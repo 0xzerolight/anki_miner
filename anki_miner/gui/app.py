@@ -61,6 +61,7 @@ from anki_miner.gui.controllers.recovery_controller import RecoveryController
 from anki_miner.gui.i18n import install_number_locale, install_translators
 from anki_miner.gui.launch import _LOG_DATE_FORMAT, _LOG_FORMAT
 from anki_miner.gui.launch import get_effective_log_path as _get_effective_log_path
+from anki_miner.gui.launch import scrub_pyinstaller_env as _scrub_pyinstaller_env
 from anki_miner.gui.main_window import MainWindow, open_log_folder
 from anki_miner.gui.presenters import GUIPresenter, GUIProgressCallback
 from anki_miner.gui.qt_log_bridge import install_qt_message_handler
@@ -121,24 +122,6 @@ class ComposedApp:
     window: MainWindow
     stats_service: StatsService
     analytics_tab: AnalyticsTab
-
-
-def _scrub_pyinstaller_env() -> None:
-    # PyInstaller's bootloader prepends _internal/ to LD_LIBRARY_PATH so
-    # bundled libs load at startup. That value leaks into every subprocess
-    # we spawn (yt-dlp, ffmpeg), where it shadows the host's newer OpenSSL
-    # with our older bundled libcrypto and breaks system binaries linked
-    # against OpenSSL >= 3.1. Restore the pre-launch value before anything
-    # else runs.
-    # https://pyinstaller.org/en/stable/runtime-information.html
-    if not getattr(sys, "frozen", False):
-        return
-    for var in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
-        orig = os.environ.pop(f"{var}_ORIG", None)
-        if orig is not None:
-            os.environ[var] = orig
-        else:
-            os.environ.pop(var, None)
 
 
 def available_impersonate_targets(stdout: str) -> list[str]:

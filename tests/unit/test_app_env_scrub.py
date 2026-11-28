@@ -49,3 +49,11 @@ def test_frozen_handles_dyld_macos(monkeypatch):
 
     assert os.environ["DYLD_LIBRARY_PATH"] == "/Users/u/lib"
     assert "DYLD_LIBRARY_PATH_ORIG" not in os.environ
+
+
+def test_the_gui_and_the_command_line_share_one_scrub():
+    """``gui.app`` keeps the name; the body lives in ``gui.launch`` so the command
+    line can run it without importing the window's code (perf)."""
+    from anki_miner.gui import launch
+
+    assert _scrub_pyinstaller_env is launch.scrub_pyinstaller_env
