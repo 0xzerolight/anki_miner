@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import itertools
 import logging
+import os
 import shutil
 import subprocess
 import tempfile
@@ -433,6 +434,7 @@ class MediaExtractorService:
         include_audio: bool = True,
         animated_format: Any = _RESOLVE,
         seq: int | None = None,
+        threads: int | None = None,
     ) -> MediaData:
         """Extract screenshot and audio for a single word.
 
@@ -456,6 +458,9 @@ class MediaExtractorService:
                 screenshot is skipped (no ffmpeg spawn).
             seq: This word's file-name discriminator, drawn by
                 extract_media_batch in input order; ``None`` draws the next one.
+            threads: The screenshot ffmpeg's thread budget, from
+                extract_media_batch; ``None`` (direct callers) adds no thread
+                flag, so ffmpeg picks its own count.
 
         Returns:
             MediaData with paths to extracted files
@@ -518,6 +523,7 @@ class MediaExtractorService:
                 proc_registry,
                 audio_window=(audio_start, audio_duration),
                 screenshot_time=screenshot_time,
+                threads=threads,
             )
 
         # Extract audio
@@ -663,6 +669,9 @@ class MediaExtractorService:
         windows: dict[tuple[float, float, tuple[float, float] | None, float | None], list[int]] = {}
         for index, word in enumerate(words):
             windows.setdefault(_media_window_key(word), []).append(index)
+        # Fixed for the whole batch, from the encodes that can run at once, so
+        # a re-mine of a few lines gets more threads per encode, not fewer.
+        threads = self._ffmpeg_threads(min(max(1, max_workers), len(windows)))
 
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             # One job per window, run by the window's first word.
@@ -679,6 +688,7 @@ class MediaExtractorService:
                     include_audio=include_audio,
                     animated_format=animated_fmt,
                     seq=seqs[indices[0]],
+                    threads=threads,
                 ): indices
                 for indices in windows.values()
             }
@@ -1098,6 +1108,7 @@ class MediaExtractorService:
         *,
         audio_window: tuple[float, float] | None = None,
         screenshot_time: float | None = None,
+        threads: int | None = None,
     ) -> bool:
         """Extract a screenshot, dispatching to the static or animated path.
 
@@ -1115,6 +1126,9 @@ class MediaExtractorService:
         curator's chosen frame, or the computed default). The animated path
         ignores it: its window comes from the clip, which ``clip_override``
         already edits.
+
+        ``threads`` is the ffmpeg thread budget (``_ffmpeg_threads``); ``None``
+        adds no thread flag.
         """
         if animated_fmt is not None:
             return self._extract_animated_screenshot(
@@ -1125,9 +1139,16 @@ class MediaExtractorService:
                 proc_registry,
                 fmt=animated_fmt,
                 audio_window=audio_window,
+                threads=threads,
             )
         return self._extract_static_screenshot(
-            video_file, start_time, duration, output_path, proc_registry, screenshot_time=screenshot_time
+            video_file,
+            start_time,
+            duration,
+            output_path,
+            proc_registry,
+            screenshot_time=screenshot_time,
+            threads=threads,
         )
 
     def _run_ffmpeg(
@@ -1252,6 +1273,7 @@ class MediaExtractorService:
         proc_registry: _FfmpegProcRegistry | None = None,
         *,
         screenshot_time: float | None = None,
+        threads: int | None = None,
     ) -> bool:
         """Extract a single still frame as JPEG."""
         # ``extract_media`` resolves the instant (the curator's chosen frame,
@@ -1273,6 +1295,7 @@ class MediaExtractorService:
             "-y",  # Overwrite output
             "-ss",
             ffmpeg_seconds(screenshot_time),
+            *([] if threads is None else ["-threads", str(threads)]),  # decoder threads (_ffmpeg_threads)
             "-i",
             str(video_file),
             "-frames:v",
@@ -1288,6 +1311,25 @@ class MediaExtractorService:
         ):
             return False
         return output_path.exists()
+
+    @staticmethod
+    def _ffmpeg_threads(concurrency: int) -> int | None:
+        """Threads for each screenshot ffmpeg when ``concurrency`` of them run at once.
+
+        Left alone, every ffmpeg starts a decoder, filter and SVT-AV1 thread per
+        core, so six to sixteen parallel encodes oversubscribe the machine many
+        times over. Each one gets its share of the cores instead, never fewer
+        than two. Both the floor of 2 and the ``None`` (no flags, ffmpeg's own
+        count) for a lone encode are measured (perf audit 2026-11-28, PLAN
+        round 3): one thread per encode left a lone encode 2.35x slower and
+        lost 7 % on an 8-window batch on 8 cores. The output bytes do not
+        depend on the count (md5-identical at every budget from 2 to 16 on two
+        ffmpeg/SVT-AV1 builds), so this only moves time.
+        """
+        cpu = os.cpu_count() or 1
+        if concurrency < 2 or cpu < 2:
+            return None
+        return max(2, cpu // concurrency)
 
     @staticmethod
     def _quality_to_avif_crf(quality: int) -> int:
@@ -1468,6 +1510,7 @@ class MediaExtractorService:
         *,
         fmt: str | None = None,
         audio_window: tuple[float, float] | None = None,
+        threads: int | None = None,
     ) -> bool:
         """Extract a short animated clip (AVIF or WebP) instead of a static frame.
 
@@ -1517,13 +1560,17 @@ class MediaExtractorService:
         height = int(self.config.screenshot_animated_height)
         quality = int(self.config.screenshot_animated_quality)
 
+        # The thread budget (``_ffmpeg_threads``) caps the filter graph, the
+        # decoder and, for AVIF, SVT-AV1's own pool; ``None`` adds no flag.
         cmd: list[str] = [
             resolve_ffmpeg(self.config),
+            *([] if threads is None else ["-filter_threads", str(threads)]),
             "-y",
             "-ss",
             ffmpeg_seconds(clip_start),
             "-t",
             ffmpeg_seconds(clip_duration),
+            *([] if threads is None else ["-threads", str(threads)]),
             "-i",
             str(video_file),
             "-an",
@@ -1544,6 +1591,7 @@ class MediaExtractorService:
                     "yuv420p",
                     "-loop",
                     "0",
+                    *([] if threads is None else ["-svtav1-params", f"lp={threads}"]),
                 ]
             )
         else:  # webp

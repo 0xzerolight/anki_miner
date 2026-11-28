@@ -149,7 +149,12 @@ def test_copies_equal_what_each_word_would_encode_alone(test_config, tmp_path):
         patch.object(solo_service, "_run_ffmpeg", side_effect=_FakeFfmpeg()),
         patch.object(solo_service, "_get_japanese_audio_stream", return_value=1),
     ):
-        solo = [solo_service.extract_media(tmp_path / "episode.mkv", w, alone, seq=i) for i, w in enumerate(words)]
+        # The batch runs its 3 windows with 6 workers, so each encode got the 3-encode thread budget.
+        threads = MediaExtractorService._ffmpeg_threads(3)
+        solo = [
+            solo_service.extract_media(tmp_path / "episode.mkv", w, alone, seq=i, threads=threads)
+            for i, w in enumerate(words)
+        ]
 
     assert [(m.screenshot_filename, m.audio_filename) for _, m in batch] == [
         (m.screenshot_filename, m.audio_filename) for m in solo
