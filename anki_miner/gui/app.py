@@ -67,7 +67,7 @@ from anki_miner.gui.qt_log_bridge import install_qt_message_handler
 from anki_miner.gui.resources import get_resource_dir
 from anki_miner.gui.resources.styles.theme import Theme, _clamp_font_scale
 from anki_miner.gui.utils.config_manager import GUIConfigManager
-from anki_miner.gui.utils.focus_ring import install_keyboard_focus_ring
+from anki_miner.gui.utils.focus_ring import install_keyboard_focus_ring, suspended_keyboard_focus_ring
 from anki_miner.gui.utils.fonts import initialize_application_fonts
 from anki_miner.gui.utils.profile_store import ProfileStore
 from anki_miner.gui.utils.run_off_thread import join_all_off_thread_workers, run_off_thread, still_running
@@ -2704,10 +2704,15 @@ def main():
             allow_collection=_allow_store_collection,
         )
 
-    composed = compose_main_window(
-        _early_config,
-        suppress_optional_startup=installer_smoke,
-    )
+    # The focus-ring filter is off while the hidden window is built: it would be
+    # called for every one of compose's ~175k style events and act on none
+    # (perf, ~0.6 s of every start). Only this call: the modals before and after
+    # it keep the ring.
+    with suspended_keyboard_focus_ring(app):
+        composed = compose_main_window(
+            _early_config,
+            suppress_optional_startup=installer_smoke,
+        )
     window = composed.window
     stats_service = composed.stats_service
     analytics_tab = composed.analytics_tab
