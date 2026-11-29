@@ -1815,10 +1815,9 @@ class SubtitleParserService:
     def _batch_tagger(self) -> LockedTagger | None:
         """The engine when it tags many lines in one call (spaCy, Kiwi), else ``None``.
 
-        fugashi (ja), Portuguese's own spaCy class and every test double tag
-        line by line, interleaved with the consumer's own tagger calls as
-        before. A bare test double answers every attribute, hence the
-        ``isinstance`` before ``can_prefetch``.
+        fugashi (ja) and every test double tag line by line, interleaved with
+        the consumer's own tagger calls as before. A bare test double answers
+        every attribute, hence the ``isinstance`` before ``can_prefetch``.
         """
         tagger = self._tagger()
         return tagger if isinstance(tagger, LockedTagger) and tagger.can_prefetch else None

@@ -1,8 +1,8 @@
-"""Batched tagging: ``LockedTagger.prefetch`` for spaCy and Kiwi, and the parser seam that feeds it.
+"""Batched tagging: ``LockedTagger.prefetch`` for spaCy (Portuguese's tagger included) and Kiwi, and the parser seam.
 
 A prefetched line must tag exactly as a lone call does, every line is tagged
 once in the parse's own order, and an engine without a class-level ``prefetch``
-(fugashi, Portuguese's tagger, any test double) keeps the per-line path.
+(fugashi, any test double) keeps the per-line path.
 """
 
 from __future__ import annotations
@@ -28,6 +28,7 @@ from anki_miner.services.subtitle_parser import SubtitleParserService
 from anki_miner.services.tagger import PREFETCH_BATCH, LockedTagger, PrefetchedResults
 
 DE_CORPUS = Path(__file__).resolve().parents[1] / "fixtures" / "de" / "pos_corpus.jsonl"
+PT_ENCLITICS = Path(__file__).resolve().parents[1] / "fixtures" / "pt" / "enclitics.jsonl"
 KO_LINES = [
     "학생이 밥을 먹었다.",
     "어디 가?",
@@ -108,7 +109,7 @@ def test_add_refuses_a_result_count_that_does_not_match():
 def test_only_a_class_level_prefetch_makes_a_batching_engine():
     assert LockedTagger(SpacyTagger(SimpleNamespace())).can_prefetch is True
     assert LockedTagger(KiwiTagger(SimpleNamespace())).can_prefetch is True
-    assert LockedTagger(PortugueseTagger(SimpleNamespace())).can_prefetch is False
+    assert LockedTagger(PortugueseTagger(SimpleNamespace())).can_prefetch is True
     # A Mock answers every attribute on the instance, never on its class.
     assert LockedTagger(MagicMock()).can_prefetch is False
 
@@ -223,6 +224,76 @@ def test_discarded_kiwi_results_are_analysed_again():
     tagger.discard_prefetch()
     tagger("학생")
     assert kiwi.calls == [["학생"], "학생"]
+
+
+def _pt_lines() -> list[str]:
+    return [json.loads(row)["sentence"] for row in PT_ENCLITICS.read_text(encoding="utf-8").splitlines() if row]
+
+
+def test_a_prefetched_portuguese_line_tags_as_a_lone_call():
+    pytest.importorskip("pt_core_news_sm")
+    from anki_miner.languages._spaced.morphology import tagging_copy
+    from anki_miner.languages.pt.morphology import PT_POST_PASSES, enclitic_copy
+    from anki_miner.languages.pt.tokenizer import build_tagger
+
+    nlp = build_tagger().nlp
+    counting = _CountingNlp(nlp)
+    tagger = PortugueseTagger(counting, post_passes=PT_POST_PASSES)
+    lone = PortugueseTagger(nlp, post_passes=PT_POST_PASSES)
+    lines = _pt_lines()
+    repeated = lines[0]  # "Dá-me o guarda-chuva, por favor.": an enclitic split
+    batch = [*lines, repeated, "", "Sem clítico aqui."]
+
+    tagger.prefetch(batch)
+    # The model reads the enclitic copy, the hyphen before the clitic a space.
+    [(copies, batch_size)] = counting.piped
+    assert batch_size == PREFETCH_BATCH
+    assert copies == [enclitic_copy(tagging_copy(line))[0] for line in batch]
+    assert copies[0].endswith("á me o guarda-chuva, por favor.")
+    assert len(tagger._prefetched._by_text[repeated]) == 2  # one doc per occurrence
+    for line in batch:
+        assert _token_sig(tagger(line)) == _token_sig(lone(line)), line
+    assert counting.alone == []
+
+    tagger(repeated)  # both its docs are taken: tagged alone again
+    assert counting.alone == [copies[0]]
+
+
+def test_discarded_portuguese_docs_are_tagged_again():
+    pytest.importorskip("pt_core_news_sm")
+    from anki_miner.languages.pt.tokenizer import build_tagger
+
+    counting = _CountingNlp(build_tagger().nlp)
+    tagger = PortugueseTagger(counting)
+    tagger.prefetch(["Chama-se João."])
+    tagger.discard_prefetch()
+    tagger("Chama-se João.")
+    [([piped], _batch_size)] = counting.piped
+    assert counting.alone == [piped]
+    assert piped.endswith("hama se João.")
+
+
+def test_portuguese_parses_the_same_batched_and_line_by_line(tmp_path, monkeypatch):
+    pytest.importorskip("pt_core_news_sm")
+    parser = get_profile("pt").create_parser(switch_language(AnkiMinerConfig(), "pt"))
+    sentences = _pt_lines()
+    lines = (sentences * (PREFETCH_BATCH // len(sentences) + 2))[: PREFETCH_BATCH + 40]
+    units = [ReadingUnit(text=text, index=i, location_label="t") for i, text in enumerate(lines)]
+    path = _srt(tmp_path / "pt.srt", lines)
+    assert parser._batch_tagger() is not None
+
+    def run():
+        parser._line_cache.clear()
+        words = parser.parse_subtitle_file(path)
+        reading, index, counts = parser.parse_text_units(units, True)
+        return _words_sig(words), _words_sig(reading), [repr(line) for line in index or ()], dict(counts)
+
+    batched = run()
+    with monkeypatch.context() as patched:
+        patched.setattr(SubtitleParserService, "_batch_tagger", lambda self: None)
+        per_line = run()
+    assert batched == per_line
+    assert batched[0]
 
 
 # ---------------------------------------------------------------------------
