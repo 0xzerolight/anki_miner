@@ -110,41 +110,47 @@ _ALLOWED_STYLE_PROPS = frozenset(
 
 # Yomitan also exposes a few style props as siblings of `tag` (top-level
 # shortcuts) instead of nested under `style`. Treat the union.
-_STYLE_SHORTCUT_KEYS = frozenset(
-    {
-        "fontStyle",
-        "fontWeight",
-        "fontSize",
-        "color",
-        "background",
-        "backgroundColor",
-        "textDecorationLine",
-        "textDecorationStyle",
-        "textDecorationColor",
-        "clipPath",
-        "verticalAlign",
-        "textAlign",
-        "textEmphasis",
-        "textShadow",
-        "borderColor",
-        "borderStyle",
-        "borderRadius",
-        "borderWidth",
-        "margin",
-        "marginTop",
-        "marginLeft",
-        "marginRight",
-        "marginBottom",
-        "padding",
-        "paddingTop",
-        "paddingLeft",
-        "paddingRight",
-        "paddingBottom",
-        "wordBreak",
-        "whiteSpace",
-        "listStyleType",
-    }
+#
+# A tuple, in the order Yomitan assigns these keys (the `if` chain of
+# `_setStructuredContentElementStyle` in ext/js/display/structured-content-
+# generator.js, yomidevs/yomitan @ 64b4eba7, minus `cursor`). Keep it a
+# sequence: iterating a frozenset gave a node with two or more shortcut keys
+# its declarations in hash-seed order, which differs per process, and every
+# spawn worker of an import is its own process.
+_STYLE_SHORTCUT_ORDER: tuple[str, ...] = (
+    "fontStyle",
+    "fontWeight",
+    "fontSize",
+    "color",
+    "background",
+    "backgroundColor",
+    "verticalAlign",
+    "textAlign",
+    "textEmphasis",
+    "textShadow",
+    "textDecorationLine",
+    "textDecorationStyle",
+    "textDecorationColor",
+    "borderColor",
+    "borderStyle",
+    "borderRadius",
+    "borderWidth",
+    "clipPath",
+    "margin",
+    "marginTop",
+    "marginLeft",
+    "marginRight",
+    "marginBottom",
+    "padding",
+    "paddingTop",
+    "paddingLeft",
+    "paddingRight",
+    "paddingBottom",
+    "wordBreak",
+    "whiteSpace",
+    "listStyleType",
 )
+_STYLE_SHORTCUT_KEYS = frozenset(_STYLE_SHORTCUT_ORDER)
 
 # Patterns/substrings forbidden inside any style value. CSS-escape sequences,
 # function calls, and angle brackets are the realistic injection vectors here.
@@ -488,7 +494,7 @@ def _collect_style(node: dict[str, YomitanNode], *, seed: dict[str, str] | None 
                 continue
             seen[prop] = coerced
 
-    for key in _STYLE_SHORTCUT_KEYS:
+    for key in _STYLE_SHORTCUT_ORDER:
         if key not in node:
             continue
         prop = _camel_to_kebab(key)

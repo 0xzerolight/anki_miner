@@ -128,14 +128,36 @@ def _has_rendered_glossary_content(content: str) -> bool:
     return bool(html.unescape(_TAG_RE.sub("", content)).strip())
 
 
-def desktop_import_workers() -> int:
-    """Worker processes a desktop import renders term banks with.
+# A worker's memory follows its bank: it peaked at 113 MB on Jitendex's banks
+# (under 5 MB of JSON each) and at 353-363 MB on a Wiktionary dictionary's
+# 25-28 MB banks (perf audit 2026-11-28). Eight workers on small banks took
+# Jitendex from 12.0 s to 7.5 s at four; on big banks eight would hold ~3 GB,
+# so any bank over the limit keeps the pool at four.
+_SMALL_BANK_BYTES = 8_000_000
+_SMALL_BANK_WORKERS = 8
+_LARGE_BANK_WORKERS = 4
 
-    One core stays with the app and the SQLite writer. Four is the ceiling:
-    a worker peaks near 350 MB on the largest banks published (28 MB of JSON),
-    and four already take Jitendex from about a minute to about ten seconds.
+
+def desktop_import_workers() -> int:
+    """Worker processes a desktop import renders term banks with, at most eight.
+
+    One core stays with the app and the SQLite writer. The bank-size half of
+    the rule (four when any term bank is over 8 MB) is applied by
+    :func:`import_yomitan_zip`, the first place the bank sizes are known.
     """
-    return min(4, max(1, (os.cpu_count() or 1) - 1))
+    return min(_SMALL_BANK_WORKERS, max(1, (os.cpu_count() or 1) - 1))
+
+
+def _bank_workers(workers: int, term_files: list[Path]) -> int:
+    """``workers``, capped at four when any term bank is over ``_SMALL_BANK_BYTES``.
+
+    Four or fewer (Android's one included) is returned without a ``stat``.
+    """
+    if workers <= _LARGE_BANK_WORKERS:
+        return workers
+    if any(path.stat().st_size > _SMALL_BANK_BYTES for path in term_files):
+        return _LARGE_BANK_WORKERS
+    return workers
 
 
 @dataclass
@@ -456,7 +478,8 @@ def import_yomitan_zip(
         workers: Processes that render term banks. 1 renders in this process,
                  the only choice on Android, whose embedded Python cannot start
                  a pool; desktop callers pass :func:`desktop_import_workers`.
-                 The index is the same either way.
+                 At most 4 when any term bank is over 8 MB. The index is the
+                 same either way.
 
     Raises:
         SetupError: On invalid input, format mismatch, or already-exists when
@@ -533,6 +556,7 @@ def import_yomitan_zip(
         term_files = sorted(tmp_path.glob("term_bank_*.json"))
         if not term_files:
             raise SetupError("Zip contains no term_bank_*.json files")
+        workers = _bank_workers(workers, term_files)
 
         # Stage to a temp dict folder, then atomic-rename
         staging = tmp_path / "_staging" / dict_id
