@@ -11,6 +11,7 @@ import pytest
 
 import anki_miner.config.config as config_module
 from anki_miner.config import AnkiMinerConfig, ChainEntry, create_default_config
+from anki_miner.config.config import default_media_workers
 from anki_miner.gui.utils.config_manager import GUIConfigManager
 
 #: Captured from the stage-0 base commit with ANKI_MINER_HOME=/fixture-home
@@ -128,6 +129,12 @@ def test_pre_change_config_loads_every_field_unchanged(isolated_config_file):
             # The fixture's disabled Jisho row is the online dictionary since
             # removed; it migrates away and the rest keeps its order.
             assert reserialized[key] == [entry for entry in value if entry["kind"] != "jisho"]
+            continue
+        if key == "max_parallel_workers":
+            # The fixture holds the old default 6, which loads as today's
+            # default (GUIConfigManager._refresh_media_workers_default).
+            assert value == 6
+            assert reserialized[key] == default_media_workers()
             continue
         if key == "anki_fields":
             # Keys added to the default mapping since the fixture are backfilled
