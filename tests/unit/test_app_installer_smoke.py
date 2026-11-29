@@ -76,6 +76,21 @@ app.main()
 """
 
 
+# Settings and Utilities are built on first open (R4-05); the installer smoke
+# builds both, so a tab that cannot be built must fail it.
+INSTALLER_SMOKE_BUILD_FAILURE_PROBE = r"""
+import sys
+
+from anki_miner.gui import app
+
+def broken(*args, **kwargs):
+    raise RuntimeError("this tab cannot be built")
+
+setattr(app, sys.argv[1], broken)
+app.main()
+"""
+
+
 def _smoke_env(home: Path, result_path: Path, *, expected_version: str) -> dict[str, str]:
     env = os.environ.copy()
     env.update(
@@ -91,9 +106,9 @@ def _smoke_env(home: Path, result_path: Path, *, expected_version: str) -> dict[
     return env
 
 
-def _run_smoke_probe(code: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+def _run_smoke_probe(code: str, env: dict[str, str], *args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-c", code],
+        [sys.executable, "-c", code, *args],
         cwd=PROJECT_ROOT,
         env=env,
         check=False,
@@ -183,6 +198,13 @@ def test_composition_suppression_builds_every_tab_without_availability_probes(
         "Utilities",
         "Settings",
     ]
+    # Settings and Utilities are built on first open (R4-05): build them here,
+    # probes still forbidden, or this test would pass without constructing them.
+    from anki_miner.gui.widgets.settings_tab import SettingsTab
+    from anki_miner.gui.widgets.subtitles_tab import SubtitlesTab
+
+    assert isinstance(composed.window.ensure_tab("subtitles"), SubtitlesTab)
+    assert isinstance(composed.window.ensure_tab("settings"), SettingsTab)
 
 
 def test_installer_smoke_runs_full_gui_and_writes_ready_result(tmp_path: Path) -> None:
@@ -220,3 +242,19 @@ def test_installer_smoke_failure_exits_nonzero_without_dialog(tmp_path: Path) ->
     assert not result_path.exists()
     assert not dialog_marker.exists()
     assert "CRITICAL" in (home / "anki_miner.log").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("builder", ["_build_utilities_tab", "_build_settings_tab"])
+def test_installer_smoke_fails_when_a_tab_built_on_first_open_cannot_be_built(tmp_path: Path, builder: str) -> None:
+    home = tmp_path / "build failure home"
+    result_path = tmp_path / "must-not-exist.txt"
+
+    result = _run_smoke_probe(
+        INSTALLER_SMOKE_BUILD_FAILURE_PROBE,
+        _smoke_env(home, result_path, expected_version=__version__),
+        builder,
+    )
+
+    assert result.returncode == 1, result.stderr
+    assert not result_path.exists()
+    assert "this tab cannot be built" in (home / "anki_miner.log").read_text(encoding="utf-8")

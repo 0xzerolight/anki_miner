@@ -50,7 +50,7 @@ class _FakeSubtitlesPanel:
 _REFUSAL = "Wait for the silence-removal download to finish, then try again."
 
 
-def _wire(tmp_path, *, refuse: bool = False, language: str = "ja"):
+def _wire(tmp_path, *, refuse: bool = False, language: str = "ja", settings_built: bool = True):
     from anki_miner.gui import app as app_module
 
     config = AnkiMinerConfig(
@@ -72,9 +72,9 @@ def _wire(tmp_path, *, refuse: bool = False, language: str = "ja"):
     )
     tab = _FakeVideoOcrTab()
     panel = _FakeSubtitlesPanel()
-    app_module._connect_video_ocr_install(
-        window, SimpleNamespace(video_ocr_tab=tab), SimpleNamespace(subtitles_panel=panel)
-    )
+    # Settings is built on first open (R4-05): the wiring looks it up at finish.
+    settings = SimpleNamespace(subtitles_panel=panel) if settings_built else None
+    app_module._connect_video_ocr_install(window, SimpleNamespace(video_ocr_tab=tab), lambda: settings)
     return config, captured, tab, panel
 
 
@@ -131,3 +131,12 @@ class TestVideoOcrInstallWiring:
         assert tab.notified == [False]
         assert panel.vad_refreshes == []
         assert tab.statuses == [_REFUSAL]
+
+    def test_an_unbuilt_settings_is_left_to_read_the_pack_when_built(self, tmp_path):
+        _config, captured, tab, panel = _wire(tmp_path, settings_built=False)
+        tab.video_ocr_install_requested.emit()
+
+        captured["on_finished"](True, "Video OCR is ready.")
+
+        assert tab.notified == [True]
+        assert panel.vad_refreshes == []

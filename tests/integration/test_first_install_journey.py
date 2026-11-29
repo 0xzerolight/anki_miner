@@ -87,9 +87,8 @@ def _progress_events(receipt: _ImportReceipt) -> list[tuple[int, int, str]]:
 
 
 def _settings_tab(window: MainWindow) -> SettingsTab:
-    index = window._settings_tab_index()
-    assert index >= 0
-    settings = window.tabs.widget(index)
+    # Settings is built the first time it is needed (R4-05); this builds it.
+    settings = window.ensure_tab("settings")
     assert isinstance(settings, SettingsTab)
     return settings
 
@@ -156,8 +155,8 @@ def test_first_install_journey(
     # SettingsTab.showEvent lazily fetches the deck / note-type dropdown lists.
     # It fires on the tab switch below (the window is already visible), which
     # would spawn two real AnkiConnect QThreads and fail this test on the socket
-    # tripwire. Patch the class: the tab is built inside compose_main_window,
-    # so an instance-level patch would be too late.
+    # tripwire. Patch the class: the tab is built by the window, so an
+    # instance-level patch would be too late.
     monkeypatch.setattr(AnkiProbeController, "refresh_name_lists", lambda _self: None)
 
     def record_information(
