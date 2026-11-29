@@ -2530,6 +2530,17 @@ def main():
 
         raise SystemExit(_vulkan_probe.main())
 
+    # Its CUDA twin. Settings -> Subtitles counts CUDA devices through
+    # _engine.cuda_device_count_isolated, which spawns a frozen bundle with this
+    # flag: ctranslate2 keeps the GIL through CUDA driver init, so counting in the
+    # GUI process stalled the window while it was being built (perf). Must run
+    # before any Qt init, or the child would start a second window instead of
+    # answering. Hidden, env-var-only; bundle_smoke.sh's cuda-probe leg proves it.
+    if os.environ.get("ANKI_MINER_ASR_CUDA_PROBE"):
+        from anki_miner.services.asr import _cuda_probe
+
+        raise SystemExit(_cuda_probe.main())
+
     # Env-var-gated libmpv bundle probe (bundle_smoke.sh). Loads the bundled
     # libmpv through mpv_loader's resolution order and constructs a display-free
     # core (vo=null/ao=null) — proves the shared library + its dependency

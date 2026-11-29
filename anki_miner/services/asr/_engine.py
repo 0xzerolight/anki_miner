@@ -38,6 +38,10 @@ logger = logging.getLogger(__name__)
 
 #: Operation label for the out-of-process Vulkan device-count probe.
 _VULKAN_PROBE_OP = "ASR Vulkan probe"
+#: Operation label for the out-of-process CUDA device-count probe.
+_CUDA_PROBE_OP = "ASR CUDA probe"
+#: Both children are answered by a 15 s bound: a child still running then reads as 0.
+_DEVICE_PROBE_TIMEOUT_S = 15
 
 
 def _captured_stderr(exc: BaseException) -> str:
@@ -150,6 +154,27 @@ def cuda_device_count() -> int:
         # Bucket B: an absent optional CUDA accelerator is a normal fallback.
         logger.debug("ASR CUDA probe: devices=0 exc=%s: %s", type(exc).__name__, exc)
         return 0
+
+
+def cuda_device_count_isolated() -> int:
+    """:func:`cuda_device_count`, counted in a child process; 0 on ANY failure.
+
+    For Settings -> Subtitles, whose probe runs while the window is being built.
+    ``ctranslate2.get_cuda_device_count`` is a pybind11 call that keeps the GIL
+    through CUDA driver init (~1.3 s measured), so even off-thread it froze the
+    GUI thread at every start on an NVIDIA machine. Here the parent only waits
+    on the child (GIL released), and a CUDA crash kills only the child (perf).
+
+    The child (``_cuda_probe``) puts the ASR pack on ``sys.path`` first, as boot
+    does here, so it imports the same ``ctranslate2``. Not memoized, on purpose:
+    after an in-session engine-pack install the panel drops its own cached count
+    and asks again, and that answer must come from a new child that sees the new
+    ``ctranslate2``. Transcription keeps the in-process :func:`cuda_device_count`.
+    """
+    if _CT2_CUDA_UNUSABLE is not None:
+        logger.debug("ASR CUDA probe: devices=0 reason=ct2_cuda_unusable")
+        return 0
+    return _child_device_count(_CUDA_PROBE_OP, "anki_miner.services.asr._cuda_probe", "ANKI_MINER_ASR_CUDA_PROBE")
 
 
 # ---------------------------------------------------------------------------
@@ -433,23 +458,33 @@ def vulkan_device_count() -> int:
 
 def _probe_vulkan_device_count() -> int:
     """Run the subprocess probe once and parse its integer stdout (0 on failure)."""
+    return _child_device_count(_VULKAN_PROBE_OP, "anki_miner.services.asr._vulkan_probe", "ANKI_MINER_ASR_VULKAN_PROBE")
+
+
+def _child_device_count(op: str, module: str, frozen_flag: str) -> int:
+    """Run a device-count probe child and parse its integer stdout (0 on failure).
+
+    *module* runs under ``-m`` from source; a frozen bundle re-invokes itself
+    with *frozen_flag* set, which ``gui.app.main()`` routes into the same probe
+    before any Qt init.
+    """
     try:
         if getattr(sys, "frozen", False):
             # A frozen bundle re-invokes itself; app.main() routes the env var
             # into the probe before any Qt init.
             argv = [sys.executable]
-            env = {**os.environ, "ANKI_MINER_ASR_VULKAN_PROBE": "1"}
+            env = {**os.environ, frozen_flag: "1"}
         else:
-            argv = [sys.executable, "-m", "anki_miner.services.asr._vulkan_probe"]
+            argv = [sys.executable, "-m", module]
             env = None
-        log_command(logger, _VULKAN_PROBE_OP, argv, timeout_s=15)
+        log_command(logger, op, argv, timeout_s=_DEVICE_PROBE_TIMEOUT_S)
         started_at = time.monotonic()
         proc = subprocess.run(
             argv,
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
-            timeout=15,
+            timeout=_DEVICE_PROBE_TIMEOUT_S,
             env=env,
             **no_window_kwargs(),
         )
@@ -459,7 +494,7 @@ def _probe_vulkan_device_count() -> int:
             # made every one of those read as "this machine has no GPU".
             log_command_result(
                 logger,
-                _VULKAN_PROBE_OP,
+                op,
                 argv,
                 returncode=proc.returncode,
                 stderr_tail=tail_for_log(proc.stderr or ""),
@@ -467,22 +502,22 @@ def _probe_vulkan_device_count() -> int:
             )
             return 0
         count = int(proc.stdout.strip())
-        logger.debug("ASR Vulkan probe: devices=%d", count)
+        logger.debug("%s: devices=%d", op, count)
         return count
     except MemoryError:
         raise  # never degrade a real allocation failure to "0 devices" (service_factory.py policy)
     except Exception as exc:  # noqa: BLE001 — timeout / spawn / parse failure all mean 0
-        # Bucket B: an absent optional Vulkan accelerator is a normal fallback.
+        # Bucket B: an absent optional GPU accelerator is a normal fallback.
         # The tail rides along: a TimeoutExpired carries whatever the child had
         # already written, which is where a driver abort message lands.
         log_command_result(
             logger,
-            _VULKAN_PROBE_OP,
+            op,
             argv,
             returncode=None,
             state=type(exc).__name__,
             stderr_tail=tail_for_log(_captured_stderr(exc)),
             elapsed_s=0.0,
         )
-        logger.debug("ASR Vulkan probe: devices=0 exc=%s: %s", type(exc).__name__, exc)
+        logger.debug("%s: devices=0 exc=%s: %s", op, type(exc).__name__, exc)
         return 0

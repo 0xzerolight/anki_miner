@@ -82,7 +82,9 @@ _BLOCKING_PATTERNS: tuple[str, ...] = (
     r"list_audio_streams\(",
     r"get_primary_video_codec\(",
     r"find_japanese_audio_stream\(",
-    r"cuda_device_count\(",
+    # The in-process count and the Settings panel's child-process one (a
+    # subprocess wait of up to 15 s): both belong off the GUI thread.
+    r"cuda_device_count(_isolated)?\(",
     r"is_downloaded\(",
     # The GUI-side wrapper over is_downloaded (+ the ggml pair). Tracked by its
     # own name because the call text callers see is this one, not is_downloaded.
@@ -193,7 +195,7 @@ ALLOWLIST: dict[str, set[str]] = {
     # cuda_device_count / is_downloaded — inside subtitles_settings_panel._probe
     # (run_off_thread). is_downloaded also appears in subtitle_creation_tab; see
     # below.
-    r"cuda_device_count\(": {
+    r"cuda_device_count(_isolated)?\(": {
         "widgets/panels/subtitles_settings_panel.py",
     },
     r"is_downloaded\(": {
