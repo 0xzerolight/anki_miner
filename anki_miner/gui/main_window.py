@@ -180,6 +180,13 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         # Main tabs built when first needed (R4-05): see add_lazy_tab.
         self._materializing = False
         self._lazy_tabs_wired = False
+        # What the window pushes into Settings before it is built, in arrival
+        # order, for replay_settings_status. The whole sequence, not the last of
+        # each kind: a push can write only part of a panel (a failed yt-dlp
+        # update leaves the button as the last verdict set it), so only the
+        # sequence reproduces the panel an eager Settings would show.
+        self._settings_replay: list[tuple[str, object]] = []
+        self.background_tasks.ytdlp_update_result.connect(self._keep_ytdlp_update_for_settings)
         self.background_tasks.jmdict_migration_finished.connect(self._on_jmdict_migration_finished)
 
         # Settings-profile sequencing (boot reconcile / switch / create). Owned
@@ -721,10 +728,18 @@ class MainWindow(ScreenIssueHost, QMainWindow):
 
     @contextmanager
     def _dictionary_mutation_guard(self, kind: str) -> Iterator[bool]:
-        """Commit pending Settings, then own dictionary mutation controls."""
+        """Commit pending Settings, then own dictionary mutation controls.
+
+        Settings is built first when it is not yet (R4-05), without being shown.
+        The token is held across whatever runs inside, and the setup wizard and
+        the queue-flush question run a nested event loop: a weekly dictionary
+        update or a Reimport All landing there is refused by this token, as it
+        was when Settings was built at start.
+        """
         if not self.prepare_dictionary_mutation():
             yield False
             return
+        self.ensure_tab("settings")
         settings_idx = self._settings_tab_index()
         if settings_idx < 0:
             yield True
@@ -752,7 +767,14 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             panel.release(token)
 
     def _acquire_resource_download_mutation(self) -> tuple[AnkiMinerConfig, Callable[[], None]] | None:
-        """Hold Settings' dictionary mutation token for one native worker run."""
+        """Hold Settings' dictionary mutation token for one native worker run.
+
+        Settings is built first when it is not yet (R4-05), without being shown:
+        the token is what keeps the Dictionaries page's Import / Remove locked
+        for the run, and the preflight is the only check that refuses a language
+        or profile switch mid-download.
+        """
+        self.ensure_tab("settings")
         settings_idx = self._settings_tab_index()
         if settings_idx < 0:
             return self.config, lambda: None
@@ -2203,16 +2225,12 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         to ``AnkiSettingsPanel.set_connection_status``. A no-op when the Settings
         tab or its ``anki_panel`` is absent — e.g. mid-teardown or in tests that
         build a bare window — so validation never crashes for want of a badge.
+        Kept for replay while Settings is not built yet.
 
         Args:
             status: one of "connected", "disconnected", "checking", "unknown".
         """
-        idx = self._settings_tab_index()
-        if idx < 0:
-            return
-        panel = getattr(self.tabs.widget(idx), "anki_panel", None)
-        if panel is not None:
-            panel.set_connection_status(status)
+        self._push_settings_status("anki_badge", status)
 
     def _set_ytdlp_status_from_validation(self, result: object) -> None:
         """Push the yt-dlp validation verdict onto Settings → YouTube.
@@ -2223,12 +2241,55 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         ``yt-dlp --version`` subprocess on the GUI thread.
 
         A no-op when the Settings tab is absent (mid-teardown, or a bare window in
-        tests), so validation never crashes for want of a status line.
+        tests), so validation never crashes for want of a status line. Kept for
+        replay while Settings is not built yet.
         """
-        idx = self._settings_tab_index()
-        if idx < 0:
+        self._push_settings_status("ytdlp_validation", result)
+
+    def _keep_ytdlp_update_for_settings(self, result: object) -> None:
+        """A yt-dlp update result reaches Settings → YouTube through its own
+        connection once Settings is built; before that it is kept for replay."""
+        index = self._settings_tab_index()
+        if index >= 0 and isinstance(self.tabs.widget(index), LazyTabPlaceholder):
+            self._settings_replay.append(("ytdlp_update", result))
+
+    def _push_settings_status(self, kind: str, value: object) -> None:
+        """Apply one status push to Settings, or keep it until Settings is built."""
+        index = self._settings_tab_index()
+        if index < 0:
             return
-        tab = self.tabs.widget(idx)
+        tab = self.tabs.widget(index)
+        if isinstance(tab, LazyTabPlaceholder):
+            self._settings_replay.append((kind, value))
+        elif tab is not None:
+            self._apply_settings_status(tab, kind, value)
+
+    def replay_settings_status(self, tab: QWidget) -> None:
+        """Replay, in arrival order, what was pushed while Settings was not built.
+
+        Called by the Settings builder, last, so the built panels show what an
+        eager tab would: the connection badge and the yt-dlp line are written
+        only by these pushes, never computed by the panels themselves.
+        """
+        pending, self._settings_replay = self._settings_replay, []
+        for kind, value in pending:
+            self._apply_settings_status(tab, kind, value)
+
+    @staticmethod
+    def _apply_settings_status(tab: QWidget, kind: str, value: object) -> None:
+        if kind == "anki_badge":
+            panel = getattr(tab, "anki_panel", None)
+            if panel is not None:
+                panel.set_connection_status(value)
+        elif kind == "ytdlp_update":
+            from_result = getattr(tab, "set_ytdlp_status_from_result", None)
+            if callable(from_result):
+                from_result(value)
+        elif kind == "ytdlp_validation":
+            MainWindow._apply_ytdlp_validation(tab, value)
+
+    @staticmethod
+    def _apply_ytdlp_validation(tab: QWidget, result: object) -> None:
         setter = getattr(tab, "set_ytdlp_status", None)
         if setter is None:
             return

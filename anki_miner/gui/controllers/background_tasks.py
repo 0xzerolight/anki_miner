@@ -203,8 +203,17 @@ class BackgroundTaskController(QObject):
     # --- Task starters -----------------------------------------------------
 
     def set_dictionary_mutation_panel(self, panel: ChainSettingsPanelBase) -> None:
-        """Set the C2 token owner used by the startup JMdict migration."""
+        """Set the C2 token owner used by the startup JMdict migration.
+
+        Settings is built on first open (R4-05), so its panel can arrive while
+        the migration already runs without a lease; it takes the token then,
+        exactly as a panel that existed at the start would hold it, and
+        ``_finish_jmdict_migration`` releases it the same way.
+        """
         self._dictionary_mutation_panel = panel
+        worker = self.jmdict_migration_worker
+        if worker is not None and self._jmdict_migration_lease is None and still_running(worker):
+            self._jmdict_migration_lease = (worker, panel, panel.hold_mutation("jmdict-migration"))
 
     def start_validation(self, service: ValidationService) -> bool:
         """Start a system validation worker unless one is already running.

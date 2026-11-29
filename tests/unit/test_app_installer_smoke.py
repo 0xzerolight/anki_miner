@@ -244,7 +244,7 @@ def test_installer_smoke_failure_exits_nonzero_without_dialog(tmp_path: Path) ->
     assert "CRITICAL" in (home / "anki_miner.log").read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("builder", ["_build_utilities_tab"])
+@pytest.mark.parametrize("builder", ["_build_utilities_tab", "_build_settings_tab"])
 def test_installer_smoke_fails_when_a_tab_built_on_first_open_cannot_be_built(tmp_path: Path, builder: str) -> None:
     home = tmp_path / "build failure home"
     result_path = tmp_path / "must-not-exist.txt"
