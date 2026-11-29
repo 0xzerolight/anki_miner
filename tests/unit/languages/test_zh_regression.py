@@ -60,6 +60,13 @@ def _fake_ankiconnect(monkeypatch):
             return [nid for nid, (deck, _) in _COLLECTION.items() if deck not in excluded]
         if action == "notesInfo":
             return [{"fields": {"Expression": {"value": _COLLECTION[nid][1], "order": 0}}} for nid in params["notes"]]
+        # The note cache's checks: no note type id, so every scan reads every note.
+        if action == "getActiveProfile":
+            return "User 1"
+        if action == "modelNamesAndIds":
+            return {}
+        if action == "notesModTime":
+            return [{"noteId": nid, "mod": 1} for nid in params["notes"]]
         raise AssertionError(f"unexpected AnkiConnect action: {action}")
 
     monkeypatch.setattr("anki_miner.services.anki_service.post_action", _post)

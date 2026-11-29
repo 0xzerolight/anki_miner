@@ -85,6 +85,13 @@ def test_a_front_the_scan_cannot_see_keeps_ankis_duplicate_rule(test_config, mak
     def fake_post(url, action, params=None, timeout=None):
         if action == "findNotes":
             return list(range(1, len(collection) + 1))
+        # The note cache's checks: an empty cache, so every note is read.
+        if action == "getActiveProfile":
+            return "User 1"
+        if action == "modelNamesAndIds":
+            return {"Basic": 1}
+        if action == "notesModTime":
+            return [{"noteId": nid, "mod": 1} for nid in params["notes"]]
         if action == "notesInfo":
             return [
                 {

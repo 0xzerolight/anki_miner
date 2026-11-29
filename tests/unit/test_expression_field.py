@@ -9,6 +9,7 @@ from anki_miner.services.expression_field import (
     choose_expression_field,
     is_word_like,
     names_word_field,
+    scan_field_names,
 )
 
 _JA = get_profile("ja")
@@ -123,6 +124,37 @@ class TestNamesWordField:
     )
     def test_other_names(self, name):
         assert not names_word_field(name)
+
+
+class TestScanFieldNames:
+    """The fields the note cache keeps: every field the expression choice can read."""
+
+    def test_first_mapped_and_word_named_fields_in_model_order(self):
+        names = ["Sentence", "Picture", "Target Word", "Key", "WordReading", "Vocab"]
+        assert scan_field_names(names, "Key") == ["Sentence", "Target Word", "Key", "Vocab"]
+
+    def test_without_a_mapping_and_with_a_mapping_on_the_first_field(self):
+        assert scan_field_names(["Expression", "Sentence", "Meaning"]) == ["Expression"]
+        assert scan_field_names(["Expression", "Sentence"], "Expression") == ["Expression"]
+
+    def test_a_mapping_the_note_type_lacks_and_no_fields(self):
+        assert scan_field_names(["Front", "Back"], "Word") == ["Front"]
+        assert scan_field_names([], "Word") == []
+
+    @pytest.mark.parametrize("mapped", ["", "Key", "Back"])
+    def test_the_choice_reads_the_same_from_the_kept_fields(self, mapped):
+        names = ["Sentence", "Back", "Target Word", "Key", "Vocab"]
+        samples = [
+            {name: {"value": value, "order": i} for i, (name, value) in enumerate(zip(names, row, strict=True))}
+            for row in (["文です。", "b", "", "鍵", "語"], ["別の文。", "c", "", "鍵", "猫"])
+        ]
+        kept = scan_field_names(names, mapped)
+        narrowed = [{name: sample[name] for name in kept} for sample in samples]
+        assert choose_expression_field(
+            kept, narrowed, script=_JA.script, sentence_rules=_JA.sentence_rules, mapped=mapped
+        ) == choose_expression_field(
+            names, samples, script=_JA.script, sentence_rules=_JA.sentence_rules, mapped=mapped
+        )
 
 
 class TestChooseExpressionField:

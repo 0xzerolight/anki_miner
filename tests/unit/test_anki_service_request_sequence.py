@@ -175,6 +175,10 @@ def test_excluded_deck_admission_scans_after_on_start_then_submits_once(tmp_path
     assert recorder.events == [
         ("on_start", 4),
         ("findNotes", 'deck:* -deck:"Archive"', 30),
+        # The note cache: profile, note types, mod times; an empty cache reads the note.
+        ("getActiveProfile", None, 15),
+        ("modelNamesAndIds", None, 15),
+        ("notesModTime", 1, 30),
         ("notesInfo", 1, 30),
         ("canAddNotesWithErrorDetail", 2, 60),
         ("multi", 2, 30),
@@ -265,6 +269,9 @@ def test_a_sentence_first_note_type_judges_duplicates_on_the_word_field(tmp_path
         ("on_start", 4),
         ("modelFieldNames", None, 15),
         ("findNotes", 'note:"Sentence First"', 30),
+        ("getActiveProfile", None, 15),
+        ("modelNamesAndIds", None, 15),
+        ("notesModTime", 1, 30),
         ("notesInfo", 1, 30),
         ("canAddNotesWithErrorDetail", 3, 60),
         ("addNotes", 3, 60),
