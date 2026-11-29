@@ -5,7 +5,7 @@ import html
 import logging
 import re
 import time
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -81,7 +81,7 @@ from anki_miner.services.morphology import (
 from anki_miner.services.number_counters import merge_number_counters
 from anki_miner.services.reading.ruby_hints import apply_author_ruby
 from anki_miner.services.subtitle_cleaner import midpoint_in_ranges, mining_events
-from anki_miner.services.tagger import get_shared_tagger
+from anki_miner.services.tagger import PREFETCH_BATCH, LockedTagger, get_shared_tagger
 from anki_miner.utils import (
     clean_subtitle_text,
     generate_furigana,
@@ -1755,32 +1755,37 @@ class SubtitleParserService:
                     continue
                 yield self._shifted_line_state(line_state, offset)
             subs = ()
-        for line in subs:
-            # Skip ASS/SSA Comment events (karaoke, sign TL, staff credits…).
-            # pysubs2 SSAEvent.is_comment is a bool; we check ``is True`` (strict
-            # identity) so that a missing attribute (SRT/VTT, or a mock object
-            # whose auto-created attr is a truthy non-bool) never triggers the skip.
-            if getattr(line, "is_comment", None) is True:
-                continue
-            text = self._clean_line_text(line.text)
-            if not text:
-                continue
-
-            # Convert timing from milliseconds to seconds. The offset is NOT
-            # applied here: what the cache stores must stay offset-neutral so a
-            # later parse at a different offset can replay it.
-            start, end = line.start / 1000.0, line.end / 1000.0
-            if id(line) in unmined:
-                # Listed like any other cue and never tokenized, as a line skip_line names.
-                line_state = (text, [], [], start, end, end - start)
-            else:
-                line_state = self._build_line_state(text, start, end)
-            line_states.append(line_state)
-            # The cache keeps every line; registered chapter spans (F-08) apply
-            # here, on the file's own timeline, as in the replay above.
-            if skip and midpoint_in_ranges(line_state[3], line_state[4], skip):
-                continue
-            yield self._shifted_line_state(line_state, offset)
+        # A batching engine (spaCy, Kiwi) tags the lines a chunk ahead instead,
+        # one call per chunk (_prefetch_chunks); every other engine keeps the lazy
+        # order just described, each cue cleaned only when the loop reaches it.
+        batch = self._batch_tagger() if subs else None
+        cues: Iterable[tuple[Any, str]] = self._cleaned_cues(subs)
+        chunks: dict[int, list[str]] = {}
+        if batch is not None:
+            cues = list(cues)
+            chunks = self._prefetch_chunks([None if id(line) in unmined else text for line, text in cues])
+        try:
+            for position, (line, text) in enumerate(cues):
+                if batch is not None and position in chunks:
+                    batch.prefetch(chunks[position])
+                # Convert timing from milliseconds to seconds. The offset is NOT
+                # applied here: what the cache stores must stay offset-neutral so a
+                # later parse at a different offset can replay it.
+                start, end = line.start / 1000.0, line.end / 1000.0
+                if id(line) in unmined:
+                    # Listed like any other cue and never tokenized, as a line skip_line names.
+                    line_state = (text, [], [], start, end, end - start)
+                else:
+                    line_state = self._build_line_state(text, start, end)
+                line_states.append(line_state)
+                # The cache keeps every line; registered chapter spans (F-08) apply
+                # here, on the file's own timeline, as in the replay above.
+                if skip and midpoint_in_ranges(line_state[3], line_state[4], skip):
+                    continue
+                yield self._shifted_line_state(line_state, offset)
+        finally:
+            if batch is not None:
+                batch.discard_prefetch()
 
         # fingerprint is None only when stat() failed, in which case _load_subs
         # above already raised, so this assignment is reachable only with a real
@@ -1793,6 +1798,51 @@ class SubtitleParserService:
             if len(self._line_cache) >= _LINE_CACHE_MAX_FILES:
                 self._line_cache.pop(next(iter(self._line_cache)))
             self._line_cache[key] = (fingerprint, line_states)
+
+    def _cleaned_cues(self, subs: Iterable[Any]) -> Iterator[tuple[Any, str]]:
+        """Each cue of a loaded file the parse lists, with its cleaned text, one at a time."""
+        for line in subs:
+            # Skip ASS/SSA Comment events (karaoke, sign TL, staff credits…).
+            # pysubs2 SSAEvent.is_comment is a bool; we check ``is True`` (strict
+            # identity) so that a missing attribute (SRT/VTT, or a mock object
+            # whose auto-created attr is a truthy non-bool) never triggers the skip.
+            if getattr(line, "is_comment", None) is True:
+                continue
+            text = self._clean_line_text(line.text)
+            if text:
+                yield line, text
+
+    def _batch_tagger(self) -> LockedTagger | None:
+        """The engine when it tags many lines in one call (spaCy, Kiwi), else ``None``.
+
+        fugashi (ja), Portuguese's own spaCy class and every test double tag
+        line by line, interleaved with the consumer's own tagger calls as
+        before. A bare test double answers every attribute, hence the
+        ``isinstance`` before ``can_prefetch``.
+        """
+        tagger = self._tagger()
+        return tagger if isinstance(tagger, LockedTagger) and tagger.can_prefetch else None
+
+    def _prefetch_chunks(self, lines: Sequence[str | None]) -> dict[int, list[str]]:
+        """The tagger inputs of the lines a loop will tag, in chunks: chunk start position -> inputs.
+
+        ``lines[i]`` is the stored line at position ``i`` of the caller's loop,
+        ``None`` where the loop never tags it (a cue of an unmined style). A
+        line ``skip_line`` names is left out as well: ``_build_line_state``
+        never tags it. The loop prefetches each chunk when it reaches the
+        chunk's first line, so at most one chunk of results is held.
+        """
+        tagged: list[tuple[int, str]] = []
+        for position, line in enumerate(lines):
+            if line is None:
+                continue
+            text = self._tokenizer_text(line)
+            if self._skip_line is None or not self._skip_line(text):
+                tagged.append((position, text))
+        return {
+            tagged[start][0]: [text for _position, text in tagged[start : start + PREFETCH_BATCH]]
+            for start in range(0, len(tagged), PREFETCH_BATCH)
+        }
 
     #: A speaker label at the start of a caption row that carries speech: （凛堂）…, (凛堂)…, 凛堂：…
     _SPEAKER_LABEL_RE = re.compile(r"\s*(?:[（(]([^（）()]{1,14})[）)]|([^「『:：（()）\s]{1,10})[:：](?!\d))\s*\S")
@@ -3223,7 +3273,7 @@ class SubtitleParserService:
         Exact because the stream is a pure function of the line within one cache
         epoch (audited 2026-11-28; re-audit before adding state the chain reads):
         - the engine (``self.tagger``) is re-acquired for the same language after
-          ``release_tagger``;
+          ``release_tagger``, and a doc its ``prefetch`` made equals a lone call's;
         - ``_mine_interjections``/``_mine_te_auxiliaries``/``_mine_person_names``
           are set in ``__init__`` and are ``PARSE_RELEVANT_CONFIG_FIELDS`` (a new
           parser per value); the whitelist (``_force_include``) loads once per run;
@@ -3545,6 +3595,15 @@ class SubtitleParserService:
                 entries.append((float(unit.index), float(unit.index), text))
         return entries
 
+    def _unit_sentences(
+        self, units: Sequence[ReadingUnit], subtitle_cleanup: bool
+    ) -> Iterator[tuple[ReadingUnit, str]]:
+        """Each unit with its :meth:`reading_sentence`, one at a time; a unit the cleanup empties is left out."""
+        for unit in units:
+            text = self.reading_sentence(unit.text, subtitle_cleanup=subtitle_cleanup)
+            if text:
+                yield unit, text
+
     def parse_text_units(
         self,
         units: Sequence[ReadingUnit],
@@ -3630,59 +3689,69 @@ class SubtitleParserService:
 
         author_ruby = get_profile(self._tagger_language).takes_author_ruby
 
-        for unit in units:
-            # The card sentence; tokenized as _tokenizer_text(text): the same
-            # string for Japanese, the no-break spaces folded for every other
-            # language (one character for one, so offsets carry over), as on the
-            # subtitle path.
-            text = self.reading_sentence(unit.text, subtitle_cleanup=subtitle_cleanup)
-            if not text:
-                continue
-            # Dummy timing: the index is both start and end (duration 0.0). No
-            # re-windowing exists — the normalized unit text is the card sentence.
-            line_state = self._build_line_state(text, float(unit.index), float(unit.index))
-            _text, raw_tokens, merged_tokens, *_ = line_state
-            text = self._tokenizer_text(text)
+        # The card sentence of each unit; tokenized as _tokenizer_text(text): the
+        # same string for Japanese, the no-break spaces folded for every other
+        # language (one character for one, so offsets carry over), as on the
+        # subtitle path. A batching engine (spaCy, Kiwi) tags them a chunk ahead,
+        # as _iter_parsed_lines does.
+        batch = self._batch_tagger() if units else None
+        sentences: Iterable[tuple[ReadingUnit, str]] = self._unit_sentences(units, subtitle_cleanup)
+        chunks: dict[int, list[str]] = {}
+        if batch is not None:
+            sentences = list(sentences)
+            chunks = self._prefetch_chunks([text for _unit, text in sentences])
+        try:
+            for position, (unit, text) in enumerate(sentences):
+                if batch is not None and position in chunks:
+                    batch.prefetch(chunks[position])
+                # Dummy timing: the index is both start and end (duration 0.0). No
+                # re-windowing exists — the normalized unit text is the card sentence.
+                line_state = self._build_line_state(text, float(unit.index), float(unit.index))
+                _text, raw_tokens, merged_tokens, *_ = line_state
+                text = self._tokenizer_text(text)
 
-            # Count through the SAME locator as the mining loop below (and
-            # count_fronts): a token mining drops (find == -1) is counted
-            # nowhere it is not mined, or the preview over-promises (T-38 — see
-            # _iter_token_spans for the drop-rule rationale).
-            # The emission mines the same tokens (a piece of the previous word's chain is
-            # neither mined nor counted): its _included_tokens is computed once, here, and
-            # handed to it (_handed_included).
-            included = self._included_tokens(text, raw_tokens, merged_tokens, rejects)
-            for token, (tok_start, tok_end, _highlight_end) in zip(*included, strict=True):
-                key = (
-                    self._extract_lemma(token)
-                    if count_by_lemma
-                    else self._card_front(token, text, tok_start, tok_end, raw_tokens)
-                )
-                counts[key] += 1
+                # Count through the SAME locator as the mining loop below (and
+                # count_fronts): a token mining drops (find == -1) is counted
+                # nowhere it is not mined, or the preview over-promises (T-38 — see
+                # _iter_token_spans for the drop-rule rationale).
+                # The emission mines the same tokens (a piece of the previous word's chain is
+                # neither mined nor counted): its _included_tokens is computed once, here, and
+                # handed to it (_handed_included).
+                included = self._included_tokens(text, raw_tokens, merged_tokens, rejects)
+                for token, (tok_start, tok_end, _highlight_end) in zip(*included, strict=True):
+                    key = (
+                        self._extract_lemma(token)
+                        if count_by_lemma
+                        else self._card_front(token, text, tok_start, tok_end, raw_tokens)
+                    )
+                    counts[key] += 1
 
-            self._handed_included = (text, raw_tokens, merged_tokens, rejects, included)
-            try:
-                # remember_display: the stream equals sentence_display_tokens(text) (the same chain on
-                # the same string), so the curator's later calls on this line cost nothing. Not on the
-                # subtitle path: its lines carry the file-level name pass, which
-                # sentence_display_tokens does not run.
-                line_words, line_lemmas_entry = self._emit_line_words_and_index(
-                    line_state,
-                    seen_mined_forms,
-                    collect_index=want_line_index,
-                    rejects=rejects,
-                    remember_display=True,
-                )
-            finally:
-                self._handed_included = None
-            unit_ruby = getattr(unit, "ruby", ())
-            if author_ruby and unit_ruby:
-                # The author's reading settles a reading the dictionary left ambiguous.
-                for front in apply_author_ruby(line_words, unit_ruby):
-                    self._ambiguous_readings.discard(front)
-            all_words.extend(line_words)
-            if line_lemmas_entry is not None:
-                line_index.append(line_lemmas_entry)
+                self._handed_included = (text, raw_tokens, merged_tokens, rejects, included)
+                try:
+                    # remember_display: the stream equals sentence_display_tokens(text) (the same chain
+                    # on the same string), so the curator's later calls on this line cost nothing. Not
+                    # on the subtitle path: its lines carry the file-level name pass, which
+                    # sentence_display_tokens does not run.
+                    line_words, line_lemmas_entry = self._emit_line_words_and_index(
+                        line_state,
+                        seen_mined_forms,
+                        collect_index=want_line_index,
+                        rejects=rejects,
+                        remember_display=True,
+                    )
+                finally:
+                    self._handed_included = None
+                unit_ruby = getattr(unit, "ruby", ())
+                if author_ruby and unit_ruby:
+                    # The author's reading settles a reading the dictionary left ambiguous.
+                    for front in apply_author_ruby(line_words, unit_ruby):
+                        self._ambiguous_readings.discard(front)
+                all_words.extend(line_words)
+                if line_lemmas_entry is not None:
+                    line_index.append(line_lemmas_entry)
+        finally:
+            if batch is not None:
+                batch.discard_prefetch()
 
         fronts = seen_mined_forms if seen_mined_forms is not None else {word.mined_form for word in all_words}
         self.last_parse_rejects = _unmined_rejects(rejects, fronts)

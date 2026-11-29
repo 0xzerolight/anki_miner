@@ -22,6 +22,8 @@ from multiple threads do not double-build.
 import logging
 import threading
 import time
+from collections import deque
+from collections.abc import Sequence
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -29,6 +31,11 @@ logger = logging.getLogger(__name__)
 _tagger_lock = threading.Lock()
 _tagger: Any | None = None
 _locked_tagger: "LockedTagger | None" = None
+
+#: Lines one ``LockedTagger.prefetch`` call tags, and spaCy's ``nlp.pipe`` batch size. ``prefetch``
+#: holds the one process-wide parse lock for the whole call: 256 lines hold it ~0.2 s, where a whole
+#: file (2,000 lines, ~1-2 s) would stall every other tab's tagging, ja included, for no more speed.
+PREFETCH_BATCH = 256
 
 
 def _create_tagger() -> Any:
@@ -79,6 +86,24 @@ class LockedTagger:
         """Acquire the parse lock and delegate to the wrapped tagger's ``parse``."""
         return self._locked_call(self._inner.parse, *args, **kwargs)
 
+    @property
+    def can_prefetch(self) -> bool:
+        """Whether the engine tags many lines in one call (``prefetch``): spaCy and Kiwi, not fugashi.
+
+        A property on the class, so ``__getattr__`` never answers it, and read
+        off the engine's class: a ``Mock`` engine answers every attribute on the
+        instance, never on its class, so a test double keeps the per-line path.
+        """
+        return callable(getattr(type(self._inner), "prefetch", None))
+
+    def prefetch(self, texts: Sequence[str]) -> None:
+        """Tag ``texts`` ahead in one engine call, under the parse lock; each later call of a text takes its result."""
+        self._locked_call(self._inner.prefetch, texts)
+
+    def discard_prefetch(self) -> None:
+        """Drop every result ``prefetch`` made that no call has taken."""
+        self._locked_call(self._inner.discard_prefetch)
+
     def _locked_call(self, fn: Any, *args: Any, **kwargs: Any) -> Any:
         """Acquire ``_parse_lock``, call ``fn``, release, and record wait time.
 
@@ -114,6 +139,38 @@ class LockedTagger:
     def __repr__(self) -> str:
         inner = object.__getattribute__(self, "_inner")
         return f"LockedTagger({inner!r})"
+
+
+class PrefetchedResults:
+    """An engine's results computed ahead for given texts, handed out one per call of the same text.
+
+    Each text keeps a queue, one result per time it was given: no result is
+    shared by two calls, because a call may change what it got (spaCy's
+    ``relemmatise_capitalised`` rewrites a doc's lemmas). Touched only under the
+    engine's ``LockedTagger`` lock.
+    """
+
+    def __init__(self) -> None:
+        self._by_text: dict[str, deque[Any]] = {}
+
+    def add(self, texts: Sequence[str], results: Any) -> None:
+        """Queue each of ``results`` under the text at the same position of ``texts``."""
+        for text, result in zip(texts, results, strict=True):
+            self._by_text.setdefault(text, deque()).append(result)
+
+    def take(self, text: str) -> Any | None:
+        """The oldest queued result for ``text``, removed; ``None`` when none is queued."""
+        queued = self._by_text.get(text)
+        if not queued:
+            return None
+        result = queued.popleft()
+        if not queued:
+            del self._by_text[text]
+        return result
+
+    def clear(self) -> None:
+        """Drop every queued result."""
+        self._by_text.clear()
 
 
 def get_shared_tagger() -> LockedTagger:
