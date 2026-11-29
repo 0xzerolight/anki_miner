@@ -1,5 +1,6 @@
 """Service for interacting with Anki via AnkiConnect."""
 
+import html
 import logging
 import math
 import re
@@ -7,8 +8,9 @@ import sqlite3
 import time
 from collections import Counter
 from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import requests
 from PyQt6.QtCore import QCoreApplication
@@ -19,7 +21,12 @@ from anki_miner.interfaces import ProgressCallback
 from anki_miner.languages.profile import CARD_FRONT_KEY
 from anki_miner.models import AnkiWriteState, CardPayload
 from anki_miner.services._ankiconnect import _expect_list, escape_anki_search, post_action, post_multi
-from anki_miner.services.anki_media_store import AnkiMediaStore
+from anki_miner.services.anki_media_store import (
+    _MEDIA_FIELD_ATTRS,
+    NOTE_MEDIA_KINDS,
+    AnkiMediaStore,
+    replay_note_media,
+)
 from anki_miner.services.anki_note_builder import (
     _RAW_HTML_FIELD_KEYS,
     BuiltNote,
@@ -97,6 +104,26 @@ _NOTE_CACHE_SAME_SECOND_SLACK_S = 120
 # or malformed file (sqlite3.Error), a missing or read-only home (OSError), a
 # row that does not decode (ValueError). Each falls back to the full scan.
 _NOTE_CACHE_ERRORS = (sqlite3.Error, OSError, ValueError)
+
+# addNotes/addNote: the base timeout, plus a second for each note-level media
+# entry the request carries (AnkiConnect 24.7.25.0 stores those one file at a
+# time, at the per-file cost storeMediaFile has), capped.
+_ADD_NOTES_TIMEOUT_S = 60
+_ADD_NOTES_TIMEOUT_CAP_S = 600
+
+
+def _media_entries(note: Mapping) -> int:
+    """How many note-level media entries ``note`` carries."""
+    return sum(len(note.get(kind) or ()) for kind in NOTE_MEDIA_KINDS)
+
+
+def _add_notes_timeout(notes: Sequence[Mapping]) -> int:
+    return min(_ADD_NOTES_TIMEOUT_CAP_S, _ADD_NOTES_TIMEOUT_S + sum(_media_entries(note) for note in notes))
+
+
+def _without_media(note: dict) -> dict:
+    """``note`` without its note-level media entries: a probe must store nothing."""
+    return {key: value for key, value in note.items() if key not in NOTE_MEDIA_KINDS}
 
 
 def _chunk_note_updates(
@@ -1424,6 +1451,9 @@ class AnkiService:
         media_store_failures = 0
         in_flight: list[str] = []
         cancelled_between_batches = False
+        # Whether card media travels inside addNotes this call; None until the
+        # first batch with card media asks Anki.
+        note_media: bool | None = None
 
         def settle(
             payloads: list[CardPayload], built: list[dict], note_ids: list[int | None], reason: str | None = None
@@ -1509,22 +1539,38 @@ class AnkiService:
                 if not batch:
                     continue
 
+                # Once per call, before the first batch with card media: does
+                # Anki read our files by path? Then card media rides inside
+                # addNotes (_attach_card_media); else every batch uploads as before.
+                if note_media is None and (first := self._media_store.first_card_media(batch)) is not None:
+                    note_media = bool(self._media_store.store_by_path_only(dict([first])))
+                    logger.debug("Anki card media inside addNotes: %s", note_media)
+
                 # Upload only this confirmed-to-be-addable batch. A Stop after
                 # it commits prevents every later batch's media and notes.
-                stored_files = self._store_media_files_batch(batch)
-                media_store_failures += self.last_media_store_failures
-                self._upload_dict_media_batch(batch)
+                entries: list[dict[str, list[dict]] | None]
+                if note_media:
+                    self._upload_dict_media_batch(batch)
+                    entries, stored_files, failures = self._attach_card_media(batch)
+                    media_store_failures += failures
+                else:
+                    stored_files = self._store_media_files_batch(batch)
+                    media_store_failures += self.last_media_store_failures
+                    self._upload_dict_media_batch(batch)
+                    entries = [None] * len(batch)
 
                 # Build notes array for this batch (field mapping lives in
                 # anki_note_builder).
                 notes = []
-                for item, allow_duplicate in zip(batch, batch_allow_duplicate, strict=True):
-                    built = self._build_note(item, stored_files)
+                for item, item_entries, allow_duplicate in zip(batch, entries, batch_allow_duplicate, strict=True):
+                    built = self._build_note(item, stored_files if item_entries is None else set())
                     if built.used_precomputed_bold:
                         bold_used += 1
                     if built.used_bold_fallback:
                         bold_fallback += 1
                     note = built.note
+                    if item_entries:
+                        note.update(item_entries)
                     # Scan-admitted, or judged on the word field: Anki's own
                     # check would compare the wrong field (_checks_word_itself).
                     if allow_duplicate or own_check:
@@ -1741,7 +1787,7 @@ class AnkiService:
                 self.config.ankiconnect_url,
                 "addNotes",
                 params={"notes": notes},
-                timeout=60,
+                timeout=_add_notes_timeout(notes),
             )
         except AnkiActionError:
             self.anki_write_state = state_before_request
@@ -1768,7 +1814,9 @@ class AnkiService:
         state_before_request = self.anki_write_state
         self.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
         try:
-            note_id = post_action(self.config.ankiconnect_url, "addNote", params={"note": note}, timeout=60)
+            note_id = post_action(
+                self.config.ankiconnect_url, "addNote", params={"note": note}, timeout=_add_notes_timeout([note])
+            )
         except AnkiActionError as e:
             self.anki_write_state = state_before_request
             return None, e.anki_error
@@ -1823,7 +1871,7 @@ class AnkiService:
         kept too, or Anki would call every probe empty. ``None`` (no run read
         it) or the word's own field keeps the word alone.
         """
-        stripped = dict(note)
+        stripped = _without_media(note)
         fields = note.get("fields") or {}
         kept = dict.fromkeys(name for name in (next(iter(fields), None), first_field) if name)
         stripped["fields"] = {name: fields.get(name, "") for name in kept}
@@ -1896,7 +1944,7 @@ class AnkiService:
             result = post_action(
                 self.config.ankiconnect_url,
                 "canAddNotesWithErrorDetail",
-                params={"notes": notes},
+                params={"notes": [_without_media(note) for note in notes]},
                 timeout=_NULL_SLOT_PROBE_TIMEOUT_S,
             )
         except Exception as e:  # noqa: BLE001 — bucket diagnostic probe: evidence is optional, the run is not
@@ -2168,6 +2216,81 @@ class AnkiService:
         stored = self._media_store.store_files(paths_by_filename)
         logger.debug("Anki store media files done: stored=%d", len(stored))
         return stored
+
+    def _attach_card_media(self, batch: list[CardPayload]) -> tuple[list[dict[str, list[dict]] | None], set[str], int]:
+        """Card media of one batch as note-level ``addNotes`` entries, where that changes no field.
+
+        The current AnkiConnect lists the whole media folder once per
+        ``storeMediaFile`` but once per ``addNotes`` request for the media the
+        notes carry: on a 76k-file collection 0.33 s a file against ~1 s for a
+        whole batch. A payload takes that route only when it provably ends up
+        with the field text :meth:`_build_note` writes after an upload: every
+        file name needs no HTML escaping (the current AnkiConnect escapes
+        refs, 24.7.25.0 does not, ours escapes only the picture), and its
+        entries, replayed in AnkiConnect's order onto the note built without
+        media, give exactly that note (two keys on one field, a ref that
+        changes under ``defuse_cloze``, … do not). Every other payload's media
+        is uploaded as before.
+
+        Writes the stored names back onto each ``MediaData`` as
+        :meth:`AnkiMediaStore.store_batch` does. Returns per payload its
+        ``{kind: [entry]}`` (``None``: its note references the uploaded names
+        in ``stored_files``), the names uploaded that way, and how many files
+        could be neither attached nor uploaded (counted as ``store_batch``
+        counts them).
+        """
+        store = self._media_store
+        paths_by_filename, refs, vanished = store.collect_card_media(batch)
+        names = store.content_addressed(paths_by_filename)
+        plans: list[dict[str, list[dict]] | None] = []
+        # Each payload's (attribute, pre-hash name) pairs, read before any name is written back.
+        item_files: list[list[tuple[str, str]]] = []
+        attached: set[str] = set()
+        uploads: dict[str, Path] = {}
+        for item in batch:
+            entries: dict[str, list[dict]] = {}
+            final: dict[str, Any] = {}
+            for field_key, fn_attr, _path_attr in _MEDIA_FIELD_ATTRS:
+                field = self.config.anki_fields.get(field_key)
+                orig = getattr(item.media, fn_attr)
+                if not field or orig not in names:
+                    continue
+                final[fn_attr] = names[orig]
+                entry = {"path": str(paths_by_filename[orig].absolute()), "filename": names[orig], "fields": [field]}
+                entries.setdefault("picture" if field_key == "picture" else "audio", []).append(entry)
+            uploaded = replace(item, media=replace(item.media, **final))
+            expected = self._build_note(uploaded, set(final.values())).note["fields"]
+            bare = self._build_note(item, set()).note["fields"]
+            files = [
+                (fn_attr, getattr(item.media, fn_attr))
+                for field_key, fn_attr, _path_attr in _MEDIA_FIELD_ATTRS
+                if self.config.anki_fields.get(field_key) and getattr(item.media, fn_attr) in refs
+            ]
+            item_files.append(files)
+            if all(html.escape(name) == name for name in final.values()) and (
+                replay_note_media(bare, entries) == expected
+            ):
+                plans.append(entries)
+                attached.update(orig for _attr, orig in files if orig in names)
+            else:
+                plans.append(None)
+                uploads.update((orig, paths_by_filename[orig]) for _attr, orig in files if orig in paths_by_filename)
+
+        rename = store.store_files(uploads) if uploads else {}
+        for item, plan, files in zip(batch, plans, item_files, strict=True):
+            confirmed = names if plan is not None else rename
+            for fn_attr, orig in files:
+                if orig in confirmed:
+                    setattr(item.media, fn_attr, confirmed[orig])
+        failures = len(vanished) + sum(1 for orig in paths_by_filename if orig not in rename and orig not in attached)
+        logger.debug(
+            "Anki card media inside addNotes: notes=%d attached=%d uploaded=%d failed=%d",
+            sum(plan is not None for plan in plans),
+            len(attached),
+            len(rename),
+            failures,
+        )
+        return plans, set(rename.values()), failures
 
     def _store_media_files_batch(
         self,
