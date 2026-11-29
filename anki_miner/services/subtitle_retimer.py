@@ -33,6 +33,7 @@ exactly as they were and the outcome says why.
 
 from __future__ import annotations
 
+import collections
 import contextlib
 import logging
 import os
@@ -73,6 +74,16 @@ __all__ = ["RetimeOutcome", "retime_subtitle"]
 #: the episode matcher. Same filesystem as *out_sub*, so ``_commit``'s
 #: ``os.replace`` cannot hit EXDEV.
 TMP_SUBDIR_NAME = ".anki-miner-retime-tmp"
+
+#: Retimes of this process now inside each working folder, keyed on the
+#: folder's resolved path so two spellings of one folder share one count. The
+#: folder is removed only when its last user leaves: Utilities -> Retime runs
+#: several files at once, and the first to finish used to remove the folder
+#: while another was still about to write into it. Guarded by
+#: ``_TMP_DIR_LOCK``, a leaf lock held only around the count and the
+#: ``mkdir``/``rmdir`` (no callback runs under it).
+_TMP_DIR_USERS: collections.Counter[Path] = collections.Counter()
+_TMP_DIR_LOCK = threading.Lock()
 
 #: Formats every alignment engine can read and write. alass v2.0.0 accepts only
 #: SubRip, SubStationAlpha and VobSub -- handed a .vtt it prints "unknown
@@ -158,10 +169,13 @@ def retime_subtitle(
     """
     logger.info("retime: %s <- %s (out %s)", video.name, in_sub.name, out_sub.name)
     tmp_dir = out_sub.parent / TMP_SUBDIR_NAME
+    tmp_key = tmp_dir.resolve()
     temps: list[Path] = []
     reference = None
     try:
-        tmp_dir.mkdir(exist_ok=True)
+        with _TMP_DIR_LOCK:
+            _TMP_DIR_USERS[tmp_key] += 1
+            tmp_dir.mkdir(exist_ok=True)
         duration_s = get_media_duration_seconds(video, resolve_ffprobe(config))
         if reference_subtitle is not None:
             reference = subtitle_file_reference(reference_subtitle, tmp_dir / (out_sub.stem + ".retime-ref.srt"))
@@ -364,12 +378,18 @@ def retime_subtitle(
             _unlink_quiet(temp)
         if reference is not None and reference.temp is not None:
             _unlink_quiet(reference.temp)
-        # Guarded, not unconditional: a concurrent run in the same folder may
-        # still have files in tmp_dir, and rmdir on a non-empty or already
-        # gone (mkdir never ran / another run already removed it) directory
-        # both raise OSError — either way there is nothing more to do here.
-        with contextlib.suppress(OSError):
-            tmp_dir.rmdir()
+        # Only the last retime of this process in the folder removes it (the
+        # count covers this process; one app instance runs per data folder,
+        # instance.lock). Under the lock, so a retime starting now cannot have
+        # its fresh folder removed under it. Still guarded: a retime of another
+        # process may have files in it, and rmdir on a non-empty or already
+        # gone directory raises OSError; either way there is nothing to do.
+        with _TMP_DIR_LOCK:
+            _TMP_DIR_USERS[tmp_key] -= 1
+            if not _TMP_DIR_USERS[tmp_key]:
+                del _TMP_DIR_USERS[tmp_key]
+                with contextlib.suppress(OSError):
+                    tmp_dir.rmdir()
 
 
 def _engine_chain(config, *, sub_reference: bool, fix_framerate: bool, cancel_event: threading.Event | None):
