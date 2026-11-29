@@ -1445,3 +1445,32 @@ def test_the_four_input_labels_share_one_column(qtbot, qapp, tmp_path):
         assert widths.pop() >= max(label.sizeHint().width() for label in labels)
     finally:
         qapp.setStyleSheet(previous)
+
+
+def test_an_error_landing_after_a_fatal_one_carries_the_fatals_summary(qtbot, tmp_path):
+    """Four files at once: a file already running when ffmpeg's encoder went missing reports later.
+
+    The banner reads the worker's first fatal live, so that later, ordinary error
+    shows the fatal's sentence with its own text as the Details. Harmless: the
+    run did stop on the fatal, and the Details still say what this file hit.
+    """
+    from anki_miner.services.audio_condenser import EncoderUnavailableError
+
+    media = tmp_path / "ep01.mkv"
+    media.write_bytes(b"fake")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.media_file_selector.set_path(str(media))
+    worker = _FakeWorker()
+    finished = _capture_signal_slots(worker.file_finished)
+    _start_condense(tab, qtbot, worker)
+    worker.fatal_exception = EncoderUnavailableError("ffmpeg encoder 'libmp3lame' is unavailable")
+
+    for slot in finished:
+        slot(0, None, "ffmpeg encoder 'libmp3lame' is unavailable")
+    for slot in finished:
+        slot(1, None, "Condensing failed for ep02.mkv")
+
+    issue = tab.issue_banner().current_issue()
+    assert issue is not None
+    assert issue.summary == tab._typed_problem_summary(worker.fatal_exception)
+    assert issue.details == "Condensing failed for ep02.mkv"
