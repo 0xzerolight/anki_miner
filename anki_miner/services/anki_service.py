@@ -1041,14 +1041,23 @@ class AnkiService:
             return None
 
         word_field = self.config.anki_fields["word"]
+        # (note type, its ordered field names) -> (field-list digest, the fields
+        # this configuration reads). Worked out once per note type, not per note:
+        # per note it cost seconds on a 27k-note collection.
+        layouts: dict[tuple[str, tuple[str, ...]], tuple[str, list[str]]] = {}
 
-        def scan_names(model: str, field_names: Sequence[str]) -> list[str]:
-            return scan_field_names(field_names, word_field if model == self.config.anki_note_type else "")
+        def layout(model: str, field_names: Sequence[str]) -> tuple[str, list[str]]:
+            key = (model, tuple(field_names))
+            if key not in layouts:
+                mapped = word_field if model == self.config.anki_note_type else ""
+                layouts[key] = (fields_digest(field_names), scan_field_names(field_names, mapped))
+            return layouts[key]
 
         # Per cached note type: its current field-list digest and the fields
         # this configuration needs from each of its notes.
         current = {
-            model: (fields_digest(names), frozenset(scan_names(model, names))) for model, names in model_fields.items()
+            model: (layout(model, names)[0], frozenset(layout(model, names)[1]))
+            for model, names in model_fields.items()
         }
         rows: dict[int, tuple[object, dict]] = {}
         stale: list[int] = []
@@ -1092,7 +1101,7 @@ class AnkiService:
                 mod = mod_of[nid]
                 if not isinstance(model, str) or (model_id := model_ids.get(model)) is None or mod is None:
                     continue  # no note type name, or one created since modelNamesAndIds: not cached
-                names = list(note_fields)
+                digest, kept = layout(model, list(note_fields))
                 refreshed.append(
                     (
                         nid,
@@ -1101,8 +1110,8 @@ class AnkiService:
                             fetched_at=fetched_at,
                             model=model,
                             model_id=model_id,
-                            field_names=names,
-                            fields={name: note_fields[name] for name in scan_names(model, names)},
+                            digest=digest,
+                            fields={name: note_fields[name] for name in kept},
                         ),
                     )
                 )

@@ -83,16 +83,14 @@ class CachedNote:
         return fields
 
     @classmethod
-    def of(
-        cls, *, mod: int, fetched_at: float, model: str, model_id: int, field_names: Sequence[str], fields: Mapping
-    ) -> CachedNote:
-        """A row for ``fields`` (already narrowed to what the scan reads) of a note type with ``field_names``."""
+    def of(cls, *, mod: int, fetched_at: float, model: str, model_id: int, digest: str, fields: Mapping) -> CachedNote:
+        """A row for ``fields`` (already narrowed to what the scan reads); ``digest`` is :func:`fields_digest`."""
         return cls(
             mod=mod,
             fetched_at=fetched_at,
             model=model,
             model_id=model_id,
-            fields_digest=fields_digest(field_names),
+            fields_digest=digest,
             fields_json=json.dumps(fields, ensure_ascii=False, separators=(",", ":")),
         )
 

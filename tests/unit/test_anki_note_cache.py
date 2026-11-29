@@ -593,7 +593,7 @@ def test_rows_round_trip_per_scope(tmp_path):
         fetched_at=cache.now(),
         model="M",
         model_id=3,
-        field_names=["Front", "Back"],
+        digest=fields_digest(["Front", "Back"]),
         fields={"Front": {"value": "犬", "order": 0}},
     )
     cache.store("u|p", [(1, row)])
