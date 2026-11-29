@@ -6,6 +6,7 @@ import html
 import itertools
 import json
 import logging
+import marshal
 import os
 import re
 import shutil
@@ -194,11 +195,58 @@ def _sample_bank(term_file: Path, *, dict_id: str) -> list[str]:
     return samples
 
 
+# Jitendex and JMdict write one row per spelling of an entry, each carrying the
+# same glossary, next to each other: a fifth of Jitendex's rows and over a third
+# of JMdict's repeat a glossary already rendered in the same run of rows. The
+# rendered row is a pure function of (glossary, "forms" tag), so a repeat
+# reuses the encoded bytes; ``==`` on the parsed JSON is a C-level walk that
+# stops at the first difference. Its media paths were collected the first time.
+_REUSE_WINDOW = 8
+
+
+# Format 2 writes no back-references or interned-string marks: those follow
+# reference counts and interning, and would make two same glossaries marshal
+# differently.
+_MARSHAL_VERSION = 2
+
+
+@dataclass
+class _Rendered:
+    """One distinct glossary of the current run and what it rendered to."""
+
+    glossary: list[Any]
+    forms: bool
+    #: Encoded content, or None when the glossary renders to nothing.
+    encoded: bytes | None
+    #: ``marshal`` bytes of ``glossary``, made on its first ``==`` match.
+    exact: bytes | None = None
+
+    def matches(self, glossary: list[Any], forms: bool) -> bool:
+        """Whether ``glossary`` renders exactly as this one did.
+
+        ``==`` first, a C-level walk that stops at the first difference. It calls
+        ``{"width": True}`` and ``{"width": 1}`` equal, and dicts with the same
+        items in another order equal, which the renderer outputs differently;
+        ``marshal`` writes every scalar's type and keeps dict order, so equal
+        bytes settle it.
+        """
+        if self.forms is not forms or self.glossary != glossary:
+            return False
+        try:
+            if self.exact is None:
+                self.exact = marshal.dumps(self.glossary, _MARSHAL_VERSION)
+            return marshal.dumps(glossary, _MARSHAL_VERSION) == self.exact
+        except ValueError:  # nested past marshal's depth limit
+            return False
+
+
 def _render_bank(term_file: Path, *, sequenced: bool, dict_id: str, content_dict: bytes) -> _BankResult:
     """Read, check, render and encode one term bank. Module-level so a pool can run it."""
     entries = _read_bank(term_file)
     codec = ContentCodec(content_dict)
     bank = _BankResult(rows=[], entry_count=len(entries))
+    recent: deque[_Rendered] = deque(maxlen=_REUSE_WINDOW)
+    run_sequence: object = object()
     for row_index, entry in enumerate(entries):
         # Structural gate the loop below implicitly assumes (list of
         # >= 6 positions, non-blank term). Count skips so a
@@ -242,13 +290,26 @@ def _render_bank(term_file: Path, *, sequenced: bool, dict_id: str, content_dict
         # deinflection condition flags. Stored raw on DictRow.rules for
         # the schema-v3 deinflector-fallback consumer (plan item 5.2).
         rules = str(entry[3]) if len(entry) > 3 and entry[3] else ""
-        content = render_glossary_entry(
-            glossary,
-            definition_tags=definition_tags,
-            dict_id=dict_id,
-            media_collector=bank.media_paths,
-        )
-        if not _has_rendered_glossary_content(content):
+        # Raw column 7, not ``sequence``: an unsequenced dictionary's rows still
+        # group by it, and a missing column groups as None.
+        row_sequence = entry[6] if len(entry) > 6 else None
+        if row_sequence != run_sequence:
+            recent.clear()
+            run_sequence = row_sequence
+        forms = "forms" in definition_tags
+        seen = next((rendered for rendered in recent if rendered.matches(glossary, forms)), None)
+        if seen is not None:
+            encoded = seen.encoded
+        else:
+            content = render_glossary_entry(
+                glossary,
+                definition_tags=definition_tags,
+                dict_id=dict_id,
+                media_collector=bank.media_paths,
+            )
+            encoded = codec.encode(content) if _has_rendered_glossary_content(content) else None
+            recent.append(_Rendered(glossary, forms, encoded))
+        if encoded is None:
             # Not counted into skipped_malformed (the row parsed
             # fine, it just renders to nothing), but it is still a
             # row the user paid for and did not get.
@@ -258,7 +319,7 @@ def _render_bank(term_file: Path, *, sequenced: bool, dict_id: str, content_dict
             DictRow(
                 term=term,
                 reading=reading,
-                content=codec.encode(content),
+                content=encoded,
                 tags=" ".join(all_tags),
                 rules=rules,
                 score=score,
