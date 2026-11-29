@@ -1,5 +1,6 @@
 """Configuration classes for Anki Miner."""
 
+import os
 import tempfile
 import types
 from dataclasses import dataclass, field, fields
@@ -109,6 +110,20 @@ PREVIOUS_SUBTITLE_CLEANUP_DEFAULTS: frozenset[str] = frozenset(
         ),
     }
 )
+
+# Card media's ffmpeg pool (max_parallel_workers) defaults to one ffmpeg per CPU
+# core, at most MEDIA_WORKERS_CAP; the old fixed six left most cores idle on
+# bigger machines. Owner ruling of 2026-11-29. A saved value of exactly the old
+# default 6 is the untouched default (no screen writes the field) and loads as
+# the current one (GUIConfigManager._refresh_media_workers_default).
+PREVIOUS_MEDIA_WORKERS_DEFAULT = 6
+MEDIA_WORKERS_CAP = 12
+
+
+def default_media_workers() -> int:
+    """One ffmpeg per CPU core for card media, at most :data:`MEDIA_WORKERS_CAP`."""
+    return min(os.cpu_count() or 1, MEDIA_WORKERS_CAP)
+
 
 # Discrete whole-UI zoom presets (whole percents) offered in the Zoom dropdown
 # (gui/widgets/panels/ui_settings_panel.py) and used to snap a folded legacy
@@ -755,7 +770,8 @@ class AnkiMinerConfig:
     first_run_setup_done: bool = False
 
     # Performance settings
-    max_parallel_workers: int = 6  # Number of parallel ffmpeg processes
+    # Number of parallel ffmpeg processes for card media (default_media_workers).
+    max_parallel_workers: int = field(default_factory=default_media_workers)
 
     # Analytics settings
     stats_db_path: Path = field(default_factory=lambda: ANKI_MINER_HOME / "stats.db")

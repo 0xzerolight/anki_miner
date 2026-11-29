@@ -681,3 +681,70 @@ class TestWinningShift:
             scale,
             shifts,
         )
+
+
+class TestSharedWorkFolder:
+    """Retimes writing into one folder share its working subfolder (Utilities runs several at once)."""
+
+    @staticmethod
+    def _race(cfg: Any, tmp_path: Path, out_b: Path) -> tuple[dict[str, object], Path]:
+        """B makes the working folder and stops before its first write; A runs start to finish; then B goes on."""
+        video_a, video_b = tmp_path / "ep01.mkv", tmp_path / "ep02.mkv"
+        video_a.touch()
+        video_b.touch()
+        sub_a = _write_sub(tmp_path / "jp01.srt", _starts())
+        sub_b = _write_sub(tmp_path / "jp02.srt", _starts())
+        out_a = tmp_path / "jp01_retimed.srt"
+        b_entered, a_done = threading.Event(), threading.Event()
+        results: dict[str, object] = {}
+
+        def duration(video: Path, _ffprobe: str) -> None:
+            if video == video_b:
+                # The duration probe is B's first step after making the folder.
+                b_entered.set()
+                assert a_done.wait(10)
+            return None
+
+        def run_b() -> None:
+            try:
+                results["b"] = retime_subtitle(cfg, video_b, sub_b, out_b)
+            except Exception as exc:  # noqa: BLE001 - reported by the assertion below
+                results["b"] = exc
+
+        with (
+            patch(_DUR, side_effect=duration),
+            patch(_FFS, side_effect=_fake_engine(1500, engine="ffsubsync")),
+            patch(_ALASS),
+        ):
+            thread = threading.Thread(target=run_b)
+            thread.start()
+            assert b_entered.wait(10)
+            assert (tmp_path / TMP_SUBDIR_NAME).is_dir()
+            results["a"] = retime_subtitle(cfg, video_a, sub_a, out_a)
+            # A left, B is still inside: the folder stays.
+            assert (tmp_path / TMP_SUBDIR_NAME).is_dir()
+            a_done.set()
+            thread.join(10)
+        assert not thread.is_alive()
+        return results, out_a
+
+    def test_the_first_to_finish_leaves_the_folder_to_the_other(self, cfg, tmp_path):
+        out_b = tmp_path / "jp02_retimed.srt"
+
+        results, out_a = self._race(cfg, tmp_path, out_b)
+
+        assert [getattr(results[k], "ok", results[k]) for k in "ab"] == [True, True]
+        assert out_a.is_file() and out_b.is_file()
+        # The last one out removed it.
+        assert not (tmp_path / TMP_SUBDIR_NAME).exists()
+
+    def test_two_spellings_of_one_folder_share_one_count(self, cfg, tmp_path):
+        link = tmp_path / "link"
+        link.symlink_to(tmp_path, target_is_directory=True)
+        out_b = link / "jp02_retimed.srt"
+
+        results, out_a = self._race(cfg, tmp_path, out_b)
+
+        assert [getattr(results[k], "ok", results[k]) for k in "ab"] == [True, True]
+        assert out_a.is_file() and (tmp_path / "jp02_retimed.srt").is_file()
+        assert not (tmp_path / TMP_SUBDIR_NAME).exists()

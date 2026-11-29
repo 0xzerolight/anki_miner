@@ -27,6 +27,7 @@ import pytest
 
 pytest.importorskip("PyQt6.QtWidgets")
 
+from anki_miner.gui.controllers.task_registry import TaskRegistry
 from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.widgets.booksync_tab import BookSyncTab
 from anki_miner.gui.widgets.condense_tab import CondenseTab
@@ -628,3 +629,113 @@ def test_config_refresh_mid_run_keeps_the_primary_disabled(spec, qtbot, tmp_path
         assert not primary.isEnabled()
     finally:
         tab.worker_thread = None
+
+
+# ---------------------------------------------------------------------------
+# The bar counts finished files, in whatever order they finish
+# ---------------------------------------------------------------------------
+
+#: The tools that run several files at once, and the attribute their run total lives in.
+_PARALLEL_TABS = [
+    pytest.param(spec, total_attr, id=spec.tab_cls.__name__)
+    for spec, total_attr in ((_CONDENSE, "_total_files"), (_RETIME, "_total_pairs"), (_TRACKS, "_total_files"))
+]
+
+
+@pytest.fixture
+def counted_run(qtbot, tmp_path):
+    """Start a three-file run on a tab bound to a registry; return (tab, registry, bar percents, composed)."""
+    registry = TaskRegistry()
+    tabs = []
+
+    def start(spec: _Spec, total_attr: str):
+        tab = spec.tab_cls(make_config(tmp_path), suppress_optional_startup=True)
+        qtbot.addWidget(tab)
+        tab.bind_task_registry(registry)
+        tabs.append(tab)
+        setattr(tab, total_attr, 3)
+        tab._begin_tool_run(3)
+        percents: list[int] = []
+        composed: list[tuple[int, int]] = []
+        real_set_percent, real_set_composed = tab.progress_widget.set_percent, tab.progress_widget.set_composed
+
+        def set_percent(percent, status=None):
+            percents.append(percent)
+            real_set_percent(percent, status)
+
+        def set_composed(done, total, status=None):
+            composed.append((done, total))
+            real_set_composed(done, total, status)
+
+        tab.progress_widget.set_percent = set_percent
+        tab.progress_widget.set_composed = set_composed
+        return tab, (lambda: registry.snapshot(tab.TASK_ID)), percents, composed
+
+    yield start
+    for tab in tabs:
+        tab.deleteLater()
+    registry.shutdown()
+
+
+@pytest.mark.parametrize(("spec", "total_attr"), _PARALLEL_TABS)
+def test_finishes_out_of_order_still_count_up(spec, total_attr, counted_run):
+    tab, snapshot, percents, composed = counted_run(spec, total_attr)
+
+    seen = []
+    for idx in (2, 0, 1):
+        tab._on_file_finished(idx, None, None)
+        seen.append(snapshot().current)
+
+    assert percents == [33, 66, 100]
+    assert seen == [1, 2, 3]
+
+
+@pytest.mark.parametrize(("spec", "total_attr"), _PARALLEL_TABS)
+def test_progress_of_a_later_file_shows_the_files_finished_so_far(spec, total_attr, counted_run):
+    """File 2 reports while files 0 and 1 are still running and file 3 is done: one of three finished."""
+    tab, snapshot, percents, composed = counted_run(spec, total_attr)
+
+    tab._on_file_finished(1, None, None)
+    tab._on_file_progress(2, 40, "Working")
+
+    assert composed == [(1, 3)]
+    assert snapshot().current == 1
+
+
+@pytest.mark.parametrize(("spec", "total_attr"), _PARALLEL_TABS)
+def test_a_one_at_a_time_run_shows_the_values_it_always_did(spec, total_attr, counted_run, tmp_path):
+    """Finished, skipped, error in queue order: the bar and the count read as idx + 1 did."""
+    tab, snapshot, percents, composed = counted_run(spec, total_attr)
+
+    counts = []
+    tab._on_file_progress(0, 50, "Working")
+    counts.append(snapshot().current)
+    tab._on_file_finished(0, tmp_path / "a.out", None)
+    counts.append(snapshot().current)
+    tab._on_file_progress(1, 100, "Skipped, exists")
+    counts.append(snapshot().current)
+    tab._on_file_skipped(1, tmp_path / "b.out", "Skipped, exists")
+    counts.append(snapshot().current)
+    tab._on_file_progress(2, 10, "Working")
+    counts.append(snapshot().current)
+    tab._on_file_finished(2, None, "boom")
+    counts.append(snapshot().current)
+
+    # idx for a progress line, idx + 1 for a finished or skipped file: what the slots read before.
+    assert composed == [(0, 3), (1, 3), (2, 3)]
+    assert percents == [0, 33, 33, 66, 66, 100]  # set_composed draws through set_percent
+    assert counts == [0, 1, 1, 2, 2, 3]
+    assert tab._run_skipped == 1
+
+
+@pytest.mark.parametrize(("spec", "total_attr"), _PARALLEL_TABS)
+def test_a_new_run_counts_from_zero(spec, total_attr, counted_run):
+    tab, snapshot, percents, composed = counted_run(spec, total_attr)
+    for idx in range(3):
+        tab._on_file_finished(idx, None, None)
+
+    tab._begin_tool_run(3)
+    tab._on_file_finished(0, None, None)
+
+    assert snapshot().current == 1
+    assert percents[-1] == 33

@@ -17,6 +17,7 @@ import functools
 import logging
 import re
 import threading
+import unicodedata
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -92,6 +93,8 @@ TRACKS_VIDEO_EXTENSIONS: frozenset[str] = frozenset(FilePairMatcher.VIDEO_EXTENS
 _EXTRACT_TIMEOUT_S = 1800.0
 #: What a language tag must look like before it may become part of a file name.
 _LANGUAGE_TAG = re.compile(r"[a-z]{2,3}(?:-[a-z0-9]{1,8})*")
+#: The track-number segment :func:`output_name` writes (``s2``, ``a1``).
+_TRACK_NUMBER_TAG = re.compile(r"[sa]\d+")
 
 
 @dataclass(frozen=True)
@@ -258,6 +261,29 @@ def output_name(
         letter = "s" if ref.kind == "subtitle" else "a"
         fixed = f".{letter}{ref.position + 1}{lang_part}{fmt.suffix}"
     return bounded_output_name(stem, fixed, directory)
+
+
+def destination_family(stem: str) -> str:
+    """A key two video stems share whenever their tracks can be saved under one name.
+
+    :func:`output_name` builds ``stem + [.s<n>|.a<n>][.<lang>] + ext`` with a
+    one-segment ext, so two stems plan one name only when one is the other
+    plus a run of tag segments: ``EP01`` + ``.jpn`` (``EP01.jpn.ass`` from
+    both), ``EP01`` + ``.s2``, ``EP01.fr.en`` + ``.s1``. Dropping *every*
+    trailing tag segment maps both to one family; dropping a fixed number
+    does not (``A.fr.en`` and ``A.fr.en.s1`` both plan ``A.fr.en.s1.ass``).
+    NFC and casefolded, because :func:`resolve_output_paths` matches existing
+    files case-insensitively on Windows; a family too wide only costs
+    parallelism. A name :func:`bounded_output_name` truncated carries a
+    12-hex hash of the full stem, which no tag segment matches, so it shares a
+    family only with a name crafted to contain that hash; not covered.
+    """
+    family = unicodedata.normalize("NFC", stem).casefold()
+    while True:
+        head, dot, tail = family.rpartition(".")
+        if not dot or not (_TRACK_NUMBER_TAG.fullmatch(tail) or _LANGUAGE_TAG.fullmatch(tail)):
+            return family
+        family = head
 
 
 def plan_outputs(

@@ -16,7 +16,12 @@ from packaging.version import InvalidVersion, Version
 
 import anki_miner.config.config as _config_module
 from anki_miner.config import ZOOM_PRESETS, AnkiMinerConfig, create_default_config
-from anki_miner.config.config import DEFAULT_SUBTITLE_CLEANUP_PATTERN, PREVIOUS_SUBTITLE_CLEANUP_DEFAULTS
+from anki_miner.config.config import (
+    DEFAULT_SUBTITLE_CLEANUP_PATTERN,
+    PREVIOUS_MEDIA_WORKERS_DEFAULT,
+    PREVIOUS_SUBTITLE_CLEANUP_DEFAULTS,
+    default_media_workers,
+)
 from anki_miner.config.paths import ANKI_MINER_HOME
 from anki_miner.languages.switching import LANGUAGE_SCOPED_FIELDS, switch_language
 from anki_miner.services._ankiconnect import redact_ankiconnect_url
@@ -576,6 +581,8 @@ class GUIConfigManager:
 
         # An untouched old cleanup default, live or parked, becomes today's.
         cls._refresh_cleanup_default(config_dict, shims)
+        # Likewise the old media-worker default (not language-scoped: no stash).
+        cls._refresh_media_workers_default(config_dict, shims)
         stash = config_dict.get("language_stash")
         if isinstance(stash, dict):
             for entry in stash.values():
@@ -682,6 +689,26 @@ class GUIConfigManager:
         if values.get("subtitle_regex_filter") in PREVIOUS_SUBTITLE_CLEANUP_DEFAULTS:
             values["subtitle_regex_filter"] = DEFAULT_SUBTITLE_CLEANUP_PATTERN
             shims.append("refresh_cleanup_default")
+
+    @staticmethod
+    def _refresh_media_workers_default(values: dict[str, Any], shims: list[str]) -> None:
+        """Move a ``max_parallel_workers`` of exactly the old default 6 to today's default.
+
+        Owner ruling of 2026-11-29, the same rule as :meth:`_refresh_cleanup_default`:
+        card media now runs one ffmpeg per core, at most 12, and no screen
+        writes the field, so a stored 6 is the untouched old default. Only an
+        ``int`` 6 moves: ``6.0``, ``"6"`` or ``true`` reach
+        ``_decode_field_types`` as before. Idempotent, and silent on a machine
+        whose new default is 6. Runs on loads and settings imports; an API run
+        file's overlay does not come through here, so an explicit 6 there stays.
+        """
+        value = values.get("max_parallel_workers")
+        if type(value) is not int or value != PREVIOUS_MEDIA_WORKERS_DEFAULT:
+            return
+        new_default = default_media_workers()
+        if new_default != value:
+            values["max_parallel_workers"] = new_default
+            shims.append("refresh_media_workers_default")
 
     @staticmethod
     def _fold_removed_fields(config_dict: dict[str, Any], shims: list[str]) -> None:

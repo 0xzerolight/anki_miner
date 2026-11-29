@@ -145,6 +145,10 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
     #: here rather than read back from the worker so the completion line never
     #: races the worker thread's teardown.
     _run_skipped: int = 0
+    #: Files finished or skipped in the current run (reset when the run
+    #: starts): the bar's count. Not the item index, because a tool that runs
+    #: several files at once finishes them in any order.
+    _run_done: int = 0
     #: The last measured position (0-99) of a one-file run's file, held through
     #: emits that carry no measurement. Reset when the run starts.
     _run_measured_pct: int | None = None
@@ -486,6 +490,7 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         """
         self._cancelled = False
         self._run_skipped = 0
+        self._run_done = 0
         self._run_measured_pct = None
         self._publish_task_start(self._strings.task_title, total=total)
 
@@ -602,21 +607,22 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         # Capped at 99 so 100% waits for file_finished; an UNMEASURED emit
         # (negative) holds the last measured value.
         total = self._item_total()
-        self.progress_widget.set_composed(idx, total, message)
+        self.progress_widget.set_composed(self._run_done, total, message)
         percent = None
         if total == 1:
             if pct >= 0:
                 self._run_measured_pct = min(pct, 99)
             percent = self._run_measured_pct
-        self._publish_task_count(current=idx, total=total, detail=message, percent=percent)
+        self._publish_task_count(current=self._run_done, total=total, detail=message, percent=percent)
 
     def _on_file_finished(self, idx: int, out_path: object, error_str: object) -> None:
         # Whole-file advance in the same percent unit system as set_composed
         # (a count-unit set_progress here would flip the ETA denominator).
+        self._run_done += 1
         total = self._item_total()
         if total:
-            self.progress_widget.set_percent(int((idx + 1) / total * 100))
-        self._publish_task_count(current=idx + 1, total=total or None, detail="")
+            self.progress_widget.set_percent(int(self._run_done / total * 100))
+        self._publish_task_count(current=self._run_done, total=total or None, detail="")
         if error_str:
             self.log_widget.append_error(str(error_str))
         else:
@@ -627,13 +633,14 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
 
     def _on_file_skipped(self, idx: int, out_path: object, reason: str = "") -> None:
         # Advance the progress bar just like a finished file.
+        self._run_done += 1
         total = self._item_total()
         if total:
-            self.progress_widget.set_percent(int((idx + 1) / total * 100))
+            self.progress_widget.set_percent(int(self._run_done / total * 100))
         self._run_skipped += 1
         # The reason rides the task detail (Activity / global surfaces), not
         # the old empty string — a skip must say why it skipped.
-        self._publish_task_count(current=idx + 1, total=total or None, detail=reason)
+        self._publish_task_count(current=self._run_done, total=total or None, detail=reason)
         path_label = str(out_path) if out_path else ""
         line = self._strings.skipped_prefix + Path(path_label).name if path_label else self._strings.skipped
         if reason:

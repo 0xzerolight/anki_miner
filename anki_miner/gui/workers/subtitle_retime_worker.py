@@ -10,6 +10,7 @@ chain, validation, keep-original guarantee) lives in
 from __future__ import annotations
 
 import logging
+import unicodedata
 from pathlib import Path
 
 from PyQt6.QtCore import pyqtSignal
@@ -72,6 +73,10 @@ class SubtitleRetimeWorker(FileQueueWorker):
     #: zero or more times per pair, always before that pair's ``file_finished``.
     file_note = pyqtSignal(int, str)
 
+    #: Four pairs at once (owner ruling 2026-11-29). Pairs that write one
+    #: output stem into one folder share a chain: see :meth:`_item_chain_key`.
+    _MAX_PARALLEL_ITEMS = 4
+
     def __init__(
         self,
         config,
@@ -101,26 +106,49 @@ class SubtitleRetimeWorker(FileQueueWorker):
     def _queue_items(self) -> list[tuple[Path, Path]]:
         return self._pairs
 
+    def _output_name(self, item: tuple[Path, Path]) -> tuple[Path, str]:
+        """The folder and file name a pair's output is planned under.
+
+        The input subtitle's own stem plus _retimed, keeping its extension. The
+        suffix is what keeps the user's original subtitle on disk — the output
+        can never be the input, so nothing has to be copied aside before the
+        commit. bounded_output_name keeps a long source name from pushing the
+        derived one past NAME_MAX.
+        """
+        video, in_sub = item
+        out_dir = self._output_dir if self._output_dir is not None else video.parent
+        return out_dir, bounded_output_name(in_sub.stem, RETIMED_SUFFIX + in_sub.suffix, out_dir)
+
+    def _output_path(self, item: tuple[Path, Path]) -> Path:
+        """The path a pair's output is written to.
+
+        resolve_output_path aims an overwrite at an existing visually-identical
+        (NFC/NFD- or case-variant) file instead of spawning a Windows duplicate.
+        """
+        return resolve_output_path(*self._output_name(item))
+
+    def _item_chain_key(self, idx: int, item: tuple[Path, Path]) -> tuple[str, str]:
+        """Pairs writing one output stem into one folder run one after another.
+
+        The retimer names its working files after the output's stem in one
+        folder (``<stem>.retime-*`` in ``.anki-miner-retime-tmp``), so ``a.srt``
+        and ``a.vtt`` (``a_retimed.srt`` / ``a_retimed.vtt``) must not run
+        together, nor two pairs aiming at one output. From the planned name,
+        not :meth:`_output_path`: that lists the folder, and an existing file
+        it may pick is the same name up to NFC and case, which the key folds.
+        """
+        out_dir, name = self._output_name(item)
+        return str(out_dir.resolve()), unicodedata.normalize("NFC", Path(name).stem).casefold()
+
     def _process_item(self, idx: int, item: tuple[Path, Path]) -> None:
         video, in_sub = item
-
-        # Determine output path: the input subtitle's own stem plus _retimed,
-        # keeping its extension. The suffix is what keeps the user's original
-        # subtitle on disk — the output can never be the input, so nothing has
-        # to be copied aside before the commit. bounded_output_name keeps a long
-        # source name from pushing the derived one past NAME_MAX, and
-        # resolve_output_path aims an overwrite at an existing
-        # visually-identical (NFC/NFD- or case-variant) file instead of spawning
-        # a Windows duplicate.
-        out_dir = self._output_dir if self._output_dir is not None else video.parent
-        name = bounded_output_name(in_sub.stem, RETIMED_SUFFIX + in_sub.suffix, out_dir)
-        out_sub = resolve_output_path(out_dir, name)
+        out_sub = self._output_path(item)
 
         if out_sub.exists() and not self._overwrite:
             logger.debug("subtitle_retime_worker: skipped %s (exists)", out_sub)
             msg = self.tr("Skipped, exists")
-            self.file_progress.emit(idx, 100, msg)
-            self.file_skipped.emit(idx, out_sub, msg)
+            self._emit(self.file_progress, idx, 100, msg)
+            self._emit(self.file_skipped, idx, out_sub, msg)
             return
 
         # Ensure output directory exists before writing.
@@ -142,7 +170,7 @@ class SubtitleRetimeWorker(FileQueueWorker):
             # log_cb forwards pipeline decision/progress lines via
             # file_progress. There is no percentage — emit UNMEASURED.
             def _log_cb(line: str) -> None:
-                self.file_progress.emit(idx, UNMEASURED, line)
+                self._emit(self.file_progress, idx, UNMEASURED, line)
 
             outcome = self._retimer(
                 self._config,
@@ -157,12 +185,12 @@ class SubtitleRetimeWorker(FileQueueWorker):
             if outcome:
                 # Transient status text only — see file_note below for the
                 # durable record of the same facts.
-                self.file_progress.emit(idx, 100, self.tr("Done"))
+                self._emit(self.file_progress, idx, 100, self.tr("Done"))
 
                 engine = getattr(outcome, "engine", None)
                 if engine:
-                    self.file_note.emit(idx, tr_format(self.tr("Retimed with %1"), engine))
-                self.file_finished.emit(idx, out_sub, None)
+                    self._emit(self.file_note, idx, tr_format(self.tr("Retimed with %1"), engine))
+                self._emit(self.file_finished, idx, out_sub, None)
             elif self.is_cancelled or getattr(outcome, "cancelled", False):
                 # Nothing: a cancel is a run-level outcome, and the tab's status
                 # label already says "Cancelled". A per-item error string logged
@@ -171,7 +199,8 @@ class SubtitleRetimeWorker(FileQueueWorker):
                 pass
             else:
                 reason = getattr(outcome, "reason", "") or self.tr("no trustworthy alignment")
-                self.file_finished.emit(
+                self._emit(
+                    self.file_finished,
                     idx,
                     None,
                     tr_format(self.tr("Retiming failed for %1: %2"), video.name, reason),
@@ -179,4 +208,4 @@ class SubtitleRetimeWorker(FileQueueWorker):
 
         except Exception as exc:  # noqa: BLE001 — per-pair isolation
             logger.exception("subtitle_retime_worker: error on %s", video)
-            self.file_finished.emit(idx, None, str(exc))
+            self._emit(self.file_finished, idx, None, str(exc))

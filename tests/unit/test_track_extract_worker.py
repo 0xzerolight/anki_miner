@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
@@ -177,7 +178,11 @@ def test_partial_run_over_two_videos(tmp_path):
     assert _run([good, bad], [SUB0], service).outcome is TerminalOutcome.PARTIAL
 
 
-def test_ffmpeg_missing_stops_the_queue(tmp_path):
+def test_ffmpeg_missing_stops_the_queue(tmp_path, monkeypatch):
+    # One video at a time: this pins what happens to the *next* video. The
+    # parallel run's rule (videos in flight finish, no new one starts) is
+    # pinned in test_file_queue_worker_parallel.py.
+    monkeypatch.setattr(TrackExtractWorker, "_MAX_PARALLEL_ITEMS", 1)
     first, second = _videos(tmp_path, "EP01.mkv", "EP02.mkv")
     service = _saving_service()
     service.extract.side_effect = FfmpegNotFoundError("ffmpeg could not be started")
@@ -214,7 +219,8 @@ def test_each_video_is_probed_once(tmp_path):
     videos = _videos(tmp_path, "EP01.mkv", "EP02.mkv")
     service = _saving_service()
     _run(videos, [SUB0, AUD0], service)
-    assert [c.args[0] for c in service.probe.call_args_list] == videos
+    # Sorted: the two videos run at once.
+    assert sorted(c.args[0] for c in service.probe.call_args_list) == videos
 
 
 def test_a_save_with_an_ffmpeg_warning_says_so(tmp_path):
@@ -244,3 +250,53 @@ def test_an_alias_of_the_listed_language_is_not_noted(tmp_path):
     ja = MediaTracks(subtitles=(SubtitleStream(2, 0, "ass", "ja", None, True),))
     rec = _run([video], [SUB0], _saving_service(ja), expected_languages={SUB0: "jpn"})
     assert rec.notes == ["Saved EP07.ja.ass"]
+
+
+def _signing_service(tracks_by_video: dict[Path, MediaTracks], release: tuple[Path, threading.Event]) -> MagicMock:
+    """Writes the video's own name into each track; *release*'s video waits for the event first."""
+    service = MagicMock()
+    service.probe.side_effect = lambda v: tracks_by_video[v]
+    held, event = release
+
+    def extract(video, plan, *, cancel_event=None):
+        if video == held:
+            # Another chain must run meanwhile: proves the videos run at once.
+            assert event.wait(10), "no other video ran while this one was saving"
+        else:
+            event.set()
+        plan.dest.write_bytes(video.name.encode())
+        return ExtractResult(ExtractStatus.SAVED)
+
+    service.extract.side_effect = extract
+    return service
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "first_lang", "second_lang"),
+    [
+        ("EP01.mkv", "EP01.mp4", "jpn", "jpn"),  # one stem, two containers
+        ("EP01.mkv", "EP01.jpn.mkv", "jpn", None),  # a tagged track and a tagged stem: both EP01.jpn.ass
+    ],
+    ids=["same-stem", "tag-in-stem"],
+)
+def test_videos_planning_one_name_run_in_queue_order_while_others_run_at_once(
+    tmp_path, monkeypatch, first, second, first_lang, second_lang
+):
+    monkeypatch.setattr("os.cpu_count", lambda: 8)
+    one, other, two = _videos(tmp_path, first, "EP02.mkv", second)
+
+    def sub(lang):
+        return MediaTracks(subtitles=(SubtitleStream(2, 0, "ass", lang, None, True),))
+
+    service = _signing_service(
+        {one: sub(first_lang), other: sub("jpn"), two: sub(second_lang)}, (one, threading.Event())
+    )
+
+    rec = _run([one, other, two], [SUB0], service, overwrite=True)
+
+    dest = tmp_path / "EP01.jpn.ass"
+    assert dest.read_bytes() == first.encode()
+    assert (tmp_path / "EP02.jpn.ass").read_bytes() == b"EP02.mkv"
+    assert "EP01.jpn.ass was already saved from another video in this run — skipped" in rec.notes
+    assert sorted(a[0] for a in rec.of("file_finished")) == [0, 1]
+    assert [a[0] for a in rec.of("file_skipped")] == [2]
