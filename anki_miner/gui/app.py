@@ -81,11 +81,23 @@ from anki_miner.gui.utils.stall_watchdog import (
 )
 from anki_miner.gui.widgets.analytics_tab import AnalyticsTab
 from anki_miner.gui.widgets.audiobook_tab import AudiobookTab
+from anki_miner.gui.widgets.backfill_tab import CardBackfillTab
 from anki_miner.gui.widgets.base import ScreenIssue
+from anki_miner.gui.widgets.booksync_tab import BookSyncTab
+from anki_miner.gui.widgets.condense_tab import CondenseTab
+from anki_miner.gui.widgets.deck_filter_tab import DeckFilterTab
+from anki_miner.gui.widgets.download_tab import DownloadTab
+from anki_miner.gui.widgets.mokuro_tab import MokuroTab
+from anki_miner.gui.widgets.readability_tab import ReadabilityTab
 from anki_miner.gui.widgets.reading_tab import ReadingTab
 from anki_miner.gui.widgets.settings_tab import SettingsTab
+from anki_miner.gui.widgets.subtitle_creation_tab import SubtitleCreationTab
+from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
 from anki_miner.gui.widgets.subtitles_tab import SubtitlesTab
+from anki_miner.gui.widgets.tracks_tab import TracksTab
+from anki_miner.gui.widgets.video_ocr_tab import VideoOcrTab
 from anki_miner.gui.widgets.video_tab import VideoTab
+from anki_miner.gui.widgets.youtube_tab import YouTubeTab
 from anki_miner.languages import AVAILABLE_LANGUAGES
 from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.services.asr.asr_pack_installer import asr_pack_root, ensure_asr_pack_on_syspath
@@ -1390,7 +1402,10 @@ def _connect_settings_validation(window: MainWindow, settings_tab: SettingsTab) 
 
 
 def _connect_anki_reachable(
-    window: MainWindow, settings_tab: SettingsTab, subtitles_tab: SubtitlesTab, reading_tab: ReadingTab
+    window: MainWindow,
+    settings_tab: SettingsTab | None = None,
+    subtitles_tab: SubtitlesTab | None = None,
+    reading_tab: ReadingTab | None = None,
 ) -> None:
     """Re-drive the deck / note-type fetches once a sweep has reached Anki.
 
@@ -1402,12 +1417,17 @@ def _connect_anki_reachable(
 
     Every slot no-ops when its list is already loaded, so this costs nothing on
     a healthy session. Extracted from ``main()`` so the connections are
-    unit-testable without standing up the whole app.
+    unit-testable without standing up the whole app. Each tab is wired when it
+    exists: Settings and Utilities are built on first open (R4-05), and a tab
+    built later fetches its lists when it is first shown.
     """
-    window.anki_reachable.connect(settings_tab.ensure_anki_name_lists)
-    window.anki_reachable.connect(subtitles_tab.deck_filter_tab.ensure_decks)
-    window.anki_reachable.connect(subtitles_tab.backfill_tab.ensure_decks)
-    window.anki_reachable.connect(reading_tab.deck_tab.ensure_decks)
+    if settings_tab is not None:
+        window.anki_reachable.connect(settings_tab.ensure_anki_name_lists)
+    if subtitles_tab is not None:
+        window.anki_reachable.connect(subtitles_tab.deck_filter_tab.ensure_decks)
+        window.anki_reachable.connect(subtitles_tab.backfill_tab.ensure_decks)
+    if reading_tab is not None:
+        window.anki_reachable.connect(reading_tab.deck_tab.ensure_decks)
 
 
 def _start_stats_load(window: QWidget, stats_service: StatsService, analytics_tab: AnalyticsTab) -> None:
@@ -1603,18 +1623,22 @@ def _connect_mokuro_install(window: MainWindow, subtitles_tab: SubtitlesTab) -> 
     )
 
 
-def _connect_video_ocr_install(window: MainWindow, subtitles_tab: SubtitlesTab, settings_tab: SettingsTab) -> None:
+def _connect_video_ocr_install(
+    window: MainWindow, subtitles_tab: SubtitlesTab, settings_lookup: Callable[[], SettingsTab | None]
+) -> None:
     """Wire Video OCR's setup card to its install worker.
 
     The task may have installed the onnxruntime pack, which Settings' silence-removal
     row also reads, even when it then failed on the models, so that row is refreshed.
     Not while that row's own download runs (the task is refused then): a refresh
-    then would clear its in-flight guard.
+    then would clear its in-flight guard. ``settings_lookup`` answers the built
+    Settings tab, or ``None``: a Settings built later reads the pack from disk.
     """
 
     def _tail(request_arg: object, ok: bool, message: str) -> None:
         subtitles_tab.video_ocr_tab.notify_install_finished(ok)
-        if not still_running(window.background_tasks.onnx_pack_download_worker):
+        settings_tab = settings_lookup()
+        if settings_tab is not None and not still_running(window.background_tasks.onnx_pack_download_worker):
             settings_tab.subtitles_panel.notify_vad_pack_download_finished(window.get_config().onnx_pack_root)
 
     def _start(request_arg: object, on_status: Callable[[str], None], on_finished: Callable[[bool, str], None]) -> None:
@@ -1634,16 +1658,17 @@ def _connect_video_ocr_install(window: MainWindow, subtitles_tab: SubtitlesTab, 
     )
 
 
-def _connect_ytdlp_download(window: MainWindow, video_tab: VideoTab, subtitles_tab: SubtitlesTab) -> None:
-    """Wire the two screens that need yt-dlp to the one updater.
+def _connect_ytdlp_download(window: MainWindow, *tabs: DownloadTab | YouTubeTab) -> None:
+    """Wire the screens that need yt-dlp (Utilities -> Download, Video -> YouTube) to the one updater.
 
     Same call as the Settings button (force=True bypasses the 24h throttle, which
     is what makes a FIRST install work from a click). No new worker: the
     controller refuses a concurrent run by itself, and the running worker's result
     reaches every listener, so a click during the startup auto-update still
-    resolves the banner.
+    resolves the banner. Each screen is wired when its tab exists; one built
+    later probes yt-dlp from disk.
     """
-    for tab in (subtitles_tab.download_tab, video_tab.youtube_tab):
+    for tab in tabs:
         tab.ytdlp_download_requested.connect(
             lambda: window.background_tasks.start_ytdlp_update(window.get_config(), force=True)
         )
@@ -1946,6 +1971,90 @@ def _bind_stats_language(window: MainWindow, stats_service: StatsService) -> Non
     window.config_refreshed.connect(_apply)
 
 
+def _built_settings_tab(window: MainWindow) -> SettingsTab | None:
+    """The Settings tab once it is built, else ``None`` (R4-05)."""
+    index = window._settings_tab_index()
+    tab = window.tabs.widget(index) if index >= 0 else None
+    return tab if isinstance(tab, SettingsTab) else None
+
+
+def _connect_run_options(window: MainWindow, root: QWidget) -> None:
+    """Persist the inline run options of every screen under ``root``.
+
+    Inline run options (the curation checkbox, Card Backfill's field groups,
+    the Condense / Download / Manga OCR options) persist by folding themselves
+    into the config and emitting run_options_changed; route it through
+    window.update_config so the value lands in gui_config.json and survives
+    restart. Discovered rather than listed: these screens sit up to three
+    levels deep inside container tabs, and a hand-kept list would silently stop
+    persisting a sub-tab that moved (the reasoning behind
+    MainWindow.iter_queue_screens). SettingsTab emits config_changed, not this
+    signal, so it is wired by its builder and cannot be connected twice.
+    """
+    for run_options_screen in root.findChildren(QWidget):
+        run_options_changed = getattr(run_options_screen, "run_options_changed", None)
+        if run_options_changed is not None:
+            run_options_changed.connect(window.update_config)
+
+
+# The eleven Utilities screens by class. The mining marker is made at start,
+# before Utilities is built, from the same screen types it always read.
+_UTILITY_SCREEN_TYPES: tuple[type[QWidget], ...] = (
+    SubtitleCreationTab,
+    SubtitleRetimeTab,
+    CondenseTab,
+    CardBackfillTab,
+    DeckFilterTab,
+    DownloadTab,
+    MokuroTab,
+    BookSyncTab,
+    ReadabilityTab,
+    TracksTab,
+    VideoOcrTab,
+)
+
+
+def _build_utilities_tab(window: MainWindow, *, suppress_optional_startup: bool) -> SubtitlesTab:
+    """Build the Utilities tab and wire it to the window, the first time it is needed (R4-05).
+
+    Built from the live config, which is what every ``config_refreshed`` before
+    now would have left an eager tab holding; its availability probes read the
+    disk as they always did at start.
+    """
+    # Nests Generate, Retime, Condense, Card Backfill and the rest as inner tabs.
+    # Non-mining (no presenter), but it DOES need config updates so an ASR model
+    # switch in Settings reaches the model-downloaded guard and the worker;
+    # SubtitlesTab.update_config fans out to every tool.
+    subtitles_tab = SubtitlesTab(window.get_config(), suppress_optional_startup=suppress_optional_startup)
+    window.config_refreshed.connect(subtitles_tab.update_config)
+    # mokuro install lives on the Manga OCR tab itself (see _connect_mokuro_install).
+    _connect_mokuro_install(window, subtitles_tab)
+    # So does the Video OCR engine download, on its own setup card.
+    _connect_video_ocr_install(window, subtitles_tab, lambda: _built_settings_tab(window))
+    # Utilities -> Download offers the same yt-dlp repair as Video -> YouTube.
+    _connect_ytdlp_download(window, subtitles_tab.download_tab)
+    # A validation sweep that reached Anki re-drives Deck Filter's and Card
+    # Backfill's deck fetches that failed while Anki was closed.
+    _connect_anki_reachable(window, subtitles_tab=subtitles_tab)
+    # Task-registry publication (W5): see compose_main_window.
+    for screen in (
+        subtitles_tab.generate_tab,
+        subtitles_tab.retime_tab,
+        subtitles_tab.condense_tab,
+        subtitles_tab.backfill_tab,
+        subtitles_tab.deck_filter_tab,
+        subtitles_tab.download_tab,
+        subtitles_tab.mokuro_tab,
+        subtitles_tab.booksync_tab,
+        subtitles_tab.readability_tab,
+        subtitles_tab.tracks_tab,
+        subtitles_tab.video_ocr_tab,
+    ):
+        screen.bind_task_registry(window.task_registry)
+    _connect_run_options(window, subtitles_tab)
+    return subtitles_tab
+
+
 def compose_main_window(
     config: AnkiMinerConfig,
     *,
@@ -2047,17 +2156,14 @@ def compose_main_window(
     )
     window.tabs.addTab(analytics_tab, QCoreApplication.translate("MainWindow", "Analytics"))
 
-    # Utilities tab (non-mining: no presenter). Nests Generate (SubtitleCreationTab)
-    # and Retime (SubtitleRetimeTab) as inner tabs; will host further tools over
-    # time. It DOES need config updates so an ASR model switch in Settings reaches
-    # the model-downloaded guard and the worker: config_changed is auto-wired by
-    # the loop below (it has update_config); config_refreshed is wired explicitly
-    # near the SettingsTab refresh connection.
-    subtitles_tab = SubtitlesTab(
-        window.get_config(),
-        suppress_optional_startup=suppress_optional_startup,
+    # Utilities is built the first time it is needed, not here (R4-05): it cost
+    # ~0.4 s of every start, and most sessions never open it. Its title and
+    # index are registered now, so the tab row is what it always was.
+    window.add_lazy_tab(
+        "subtitles",
+        QCoreApplication.translate("MainWindow", "Utilities"),
+        lambda: _build_utilities_tab(window, suppress_optional_startup=suppress_optional_startup),
     )
-    window.tabs.addTab(subtitles_tab, QCoreApplication.translate("MainWindow", "Utilities"))
 
     from anki_miner.gui.controllers import language_switch
 
@@ -2106,13 +2212,10 @@ def compose_main_window(
         _connect_language_pack_download,
     ):
         _connect(window, settings_tab)
-    # mokuro install lives on the Manga OCR tab itself (see _connect_mokuro_install).
-    _connect_mokuro_install(window, subtitles_tab)
-    # So does the Video OCR engine download, on its own setup card.
-    _connect_video_ocr_install(window, subtitles_tab, settings_tab)
-    # Utilities -> Download and Video -> YouTube offer the same repair when
-    # yt-dlp is missing; both route to the updater the Settings button uses.
-    _connect_ytdlp_download(window, video_tab, subtitles_tab)
+    # Video -> YouTube (and Utilities -> Download, wired when it is built) offer
+    # the same repair when yt-dlp is missing; both route to the updater the
+    # Settings button uses.
+    _connect_ytdlp_download(window, video_tab.youtube_tab)
     # Wire indexed-resource mutation hooks so replacing or deleting a store
     # releases cached readers across every tab first.
     settings_tab.dictionary_panel.set_release_callback(window.release_dictionary_resources)
@@ -2142,22 +2245,20 @@ def compose_main_window(
     # Mining tabs are already wired via register_mining_tab's config_refreshed
     # connection.
     window.config_refreshed.connect(settings_tab.update_config)
-    # The Subtitles tab is non-mining (not registered via register_mining_tab),
-    # so its config_refreshed connection is wired here too. SubtitlesTab.update_config
-    # fans out to both Generate and Retime children.
-    window.config_refreshed.connect(subtitles_tab.update_config)
 
-    # A validation sweep that reached Anki re-drives the four deck / note-type
-    # fetches that failed while Anki was closed.
-    _connect_anki_reachable(window, settings_tab, subtitles_tab, reading_tab)
+    # A validation sweep that reached Anki re-drives the deck / note-type
+    # fetches that failed while Anki was closed (Utilities' two are wired when
+    # it is built).
+    _connect_anki_reachable(window, settings_tab, reading_tab=reading_tab)
 
     # --- task-registry publication (W5) -----------------------------------
     # Until now only the two list queues published, so only they had the
     # ticking wait clock and the "Finishing <phase>" explanation behind Cancel,
     # and only their pinned bars showed a stage. Every remaining screen that
-    # runs work is bound here, in one place, once its tab exists. Binding is
-    # inert on a screen that declares no TASK_ID, and it never touches worker
-    # ownership -- that stays on the screen that started the run.
+    # runs work is bound here, in one place, once its tab exists (Utilities'
+    # eleven by its builder). Binding is inert on a screen that declares no
+    # TASK_ID, and it never touches worker ownership -- that stays on the
+    # screen that started the run.
     published = (
         video_tab.single_tab,
         video_tab.batch_tab,
@@ -2167,17 +2268,6 @@ def compose_main_window(
         reading_tab.subtitles_tab,
         reading_tab.text_tab,
         reading_tab.deck_tab,
-        subtitles_tab.generate_tab,
-        subtitles_tab.retime_tab,
-        subtitles_tab.condense_tab,
-        subtitles_tab.backfill_tab,
-        subtitles_tab.deck_filter_tab,
-        subtitles_tab.download_tab,
-        subtitles_tab.mokuro_tab,
-        subtitles_tab.booksync_tab,
-        subtitles_tab.readability_tab,
-        subtitles_tab.tracks_tab,
-        subtitles_tab.video_ocr_tab,
     )
     for screen in published:
         screen.bind_task_registry(window.task_registry)
@@ -2186,24 +2276,17 @@ def compose_main_window(
     window.mining_marker = MiningMarker(
         window.task_registry,
         ANKI_MINER_HOME,
-        mining_task_ids(type(screen) for screen in (video_tab.youtube_tab, audiobook_tab, *published)),
+        mining_task_ids(
+            (type(video_tab.youtube_tab), type(audiobook_tab), *(type(screen) for screen in published))
+            + _UTILITY_SCREEN_TYPES
+        ),
         parent=window,
     )
     # --- end task-registry publication ------------------------------------
 
-    # Inline run options (the curation checkbox, Card Backfill's field groups,
-    # the Condense / Download / Manga OCR options) persist by folding themselves
-    # into the config and emitting run_options_changed; route it through
-    # window.update_config so the value lands in gui_config.json and survives
-    # restart. Discovered rather than listed: these screens sit up to three
-    # levels deep inside container tabs, and a hand-kept list would silently stop
-    # persisting a sub-tab that moved (the reasoning behind
-    # MainWindow.iter_queue_screens). SettingsTab emits config_changed, not this
-    # signal, so it is wired above and cannot be connected twice.
-    for run_options_screen in window.findChildren(QWidget):
-        run_options_changed = getattr(run_options_screen, "run_options_changed", None)
-        if run_options_changed is not None:
-            run_options_changed.connect(window.update_config)
+    # Inline run options persist through window.update_config (see
+    # _connect_run_options); a tab built later wires its own screens.
+    _connect_run_options(window, window)
 
     # Reopen where the last session ended (D7). Also AFTER every addTab: the
     # saved route is addressed by stable key, so the tab it names has to be
@@ -2405,6 +2488,13 @@ def _schedule_installer_smoke(app: QApplication, window: MainWindow) -> None:
             actual_titles = [window.tabs.tabText(index) for index in range(window.tabs.count())]
             if actual_titles != expected_titles:
                 raise RuntimeError(f"main tab mismatch: expected {expected_titles!r}, got {actual_titles!r}")
+            # Built on first open everywhere else (R4-05). This is the only frozen
+            # run that composes the GUI, so it builds them, or a data file, hidden
+            # import or Qt plugin only they use would ship broken unnoticed.
+            for key, expected_class in (("subtitles", SubtitlesTab),):
+                built = window.ensure_tab(key)
+                if not isinstance(built, expected_class):
+                    raise RuntimeError(f"main tab {key!r} built as {type(built).__name__}")
 
             expected_version = os.environ.get("ANKI_MINER_SMOKE_EXPECTED_VERSION")
             if expected_version and __version__ != expected_version:

@@ -12,7 +12,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from PyQt6.QtCore import QEvent, QRect, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEvent, QRect, QSignalBlocker, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
     QAction,
     QGuiApplication,
@@ -76,6 +76,7 @@ from anki_miner.gui.widgets.dialogs.system_health_window import (
     SystemHealthWindow,
 )
 from anki_miner.gui.widgets.header_widget import HeaderWidget
+from anki_miner.gui.widgets.lazy_tab import LazyTabPlaceholder
 from anki_miner.gui.widgets.mini_job_monitor import MiniJobMonitor
 from anki_miner.gui.widgets.status_bar_widget import StatusBarWidget
 from anki_miner.languages.registry import config_language, get_profile
@@ -176,6 +177,9 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         self.background_tasks.validation_error.connect(self._on_validation_error)
         self.background_tasks.update_check_result.connect(self._on_update_check_result)
         self.background_tasks.ytdlp_update_result.connect(self._on_ytdlp_update_result)
+        # Main tabs built when first needed (R4-05): see add_lazy_tab.
+        self._materializing = False
+        self._lazy_tabs_wired = False
         self.background_tasks.jmdict_migration_finished.connect(self._on_jmdict_migration_finished)
 
         # Settings-profile sequencing (boot reconcile / switch / create). Owned
@@ -636,11 +640,84 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             self.tabs.setCurrentIndex(index)
 
     def _settings_tab_index(self) -> int:
-        """Locate the Settings tab by capability (self-healing against tab reorder)."""
+        """Locate the Settings tab by capability (self-healing against tab reorder).
+
+        An unbuilt Settings is its placeholder: every caller then reads the
+        placeholder, whose duck-typed lookups find nothing.
+        """
         for i in range(self.tabs.count()):
-            if hasattr(self.tabs.widget(i), "open_ui_subtab"):
+            widget = self.tabs.widget(i)
+            if hasattr(widget, "open_ui_subtab"):
+                return i
+            if isinstance(widget, LazyTabPlaceholder) and widget.main_tab_key == "settings":
                 return i
         return -1
+
+    def add_lazy_tab(self, key: str, title: str, build: Callable[[], QWidget]) -> int:
+        """Register main tab ``key`` now and build it the first time it is needed (R4-05).
+
+        Selecting it in any way builds it (``currentChanged``); navigation that
+        reads the tab right after selecting it calls :meth:`ensure_tab` first.
+        """
+        if not self._lazy_tabs_wired:
+            # Before the addTab below, so a placeholder can never sit current
+            # unbuilt; after install_animated_tab_bar's own connection, so the
+            # underline is sent to the selected index before the swap snaps it.
+            self._lazy_tabs_wired = True
+            self.tabs.currentChanged.connect(self._materialize_if_placeholder)
+        return self.tabs.addTab(LazyTabPlaceholder(key, build), title)
+
+    def ensure_tab(self, key: str) -> QWidget | None:
+        """Main tab ``key``, built now if it is still a placeholder; ``None`` when there is none.
+
+        Building does not select or show it.
+        """
+        index = self._main_tab_index(key)
+        if index < 0:
+            return None
+        self._materialize(index)
+        return self.tabs.widget(index)
+
+    def _materialize_if_placeholder(self, index: int) -> None:
+        """``currentChanged``: a placeholder that became current is built at once."""
+        if index >= 0:
+            self._materialize(index)
+
+    def _materialize(self, index: int) -> None:
+        """Build the tab whose placeholder sits at ``index`` and swap it in at the same index.
+
+        The swap order is load-bearing: insert the real tab after the
+        placeholder, select it when the placeholder was current, then remove the
+        placeholder. Removing the current placeholder first would make Qt show
+        its right-hand neighbour for a moment, which for a built-but-unshown
+        Settings is its first ``showEvent`` (the AnkiConnect deck fetch and a
+        chain-panel scan). This order delivers only "hide placeholder, show
+        real", and nothing at all when the placeholder is not current. The
+        signal blocker keeps the transient indexes from every listener.
+        """
+        placeholder = self.tabs.widget(index)
+        # A builder that navigated back here would otherwise build a second tab.
+        if not isinstance(placeholder, LazyTabPlaceholder) or self._materializing:
+            return
+        self._materializing = True
+        try:
+            real = placeholder.build()
+            # Before the tab is in the window, so only the stored page is ever shown.
+            pending = placeholder.current_subtab_key()
+            open_subtab = getattr(real, "open_subtab", None)
+            if pending and callable(open_subtab):
+                open_subtab(pending)
+            was_current = self.tabs.currentIndex() == index
+            with QSignalBlocker(self.tabs):
+                self.tabs.insertTab(index + 1, real, self.tabs.tabIcon(index), self.tabs.tabText(index))
+                self.tabs.setTabToolTip(index + 1, self.tabs.tabToolTip(index))
+                self.tabs.setTabWhatsThis(index + 1, self.tabs.tabWhatsThis(index))
+                if was_current:
+                    self.tabs.setCurrentIndex(index + 1)
+                self.tabs.removeTab(index)
+            placeholder.deleteLater()
+        finally:
+            self._materializing = False
 
     @contextmanager
     def _dictionary_mutation_guard(self, kind: str) -> Iterator[bool]:
@@ -716,14 +793,17 @@ class MainWindow(ScreenIssueHost, QMainWindow):
     }
 
     def _main_tab_index(self, key: str) -> int:
-        """Locate a top-level tab by stable capability key; -1 if absent."""
+        """Locate a top-level tab by stable capability key, or its unbuilt placeholder; -1 if absent."""
         if key == "settings":
             return self._settings_tab_index()
         class_name = self._MAIN_TAB_CLASSES.get(key)
         if class_name is None:
             return -1
         for i in range(self.tabs.count()):
-            if type(self.tabs.widget(i)).__name__ == class_name:
+            widget = self.tabs.widget(i)
+            if type(widget).__name__ == class_name:
+                return i
+            if isinstance(widget, LazyTabPlaceholder) and widget.main_tab_key == key:
                 return i
         return -1
 
@@ -732,6 +812,8 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         current = self.tabs.currentWidget()
         if current is None:
             return None
+        if isinstance(current, LazyTabPlaceholder):
+            return current.main_tab_key
         class_name = type(current).__name__
         for key, registered in self._MAIN_TAB_CLASSES.items():
             if registered == class_name:
@@ -1003,6 +1085,11 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         must this. The Usage Guide, a task chosen in the status bar and any
         later deep link all arrive here.
         """
+        # Built before anything else (R4-05), even for a hidden tool: a hand-off
+        # reveals a tool and then fills it (Retime's file pair, Manga OCR's
+        # folder), and the tool it fills has to exist, as it did when the tab
+        # was built at start. The sub-tab below is opened on the real tab.
+        self.ensure_tab(target.main_tab)
         hidden = hidden_utilities_on_tab(
             self.config.hidden_utilities, get_profile(config_language(self.config)).capabilities
         )
@@ -1043,6 +1130,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
 
     def _open_settings(self) -> None:
         """Open the Settings tab."""
+        self.ensure_tab("settings")
         idx = self._settings_tab_index()
         if idx >= 0:
             self.tabs.setCurrentIndex(idx)
@@ -1053,6 +1141,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         The theme list now lives on the UI sub-tab (alongside language/zoom),
         so this lands there.
         """
+        self.ensure_tab("settings")
         idx = self._settings_tab_index()
         if idx < 0:
             return
@@ -1065,6 +1154,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
 
     def _open_mining_language_settings(self) -> None:
         """Boot banner action: land on the selector itself, not just its page."""
+        self.ensure_tab("settings")
         idx = self._settings_tab_index()
         if idx < 0:
             return
@@ -1147,6 +1237,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
 
         # D14: the live settings' Export / Import / Reset run from the manager.
         # Found by capability like _settings_tab_index; absent in bare-window tests.
+        self.ensure_tab("settings")
         idx = self._settings_tab_index()
         settings = self.tabs.widget(idx) if idx >= 0 else None
         names = ("export_settings", "import_settings", "reset_settings")
@@ -1946,6 +2037,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         if box.clickedButton() is not reimport:
             self._start_prewarm()
             return
+        self.ensure_tab("settings")
         idx = self._settings_tab_index()
         if idx < 0:
             self._start_prewarm()
@@ -2637,6 +2729,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         scroll position, focus and a highlight stays in ``SettingsTab``; an
         unknown id is ignored there, so a stale deep link cannot crash the UI.
         """
+        self.ensure_tab("settings")
         idx = self._settings_tab_index()
         if idx < 0:
             return

@@ -45,8 +45,8 @@ def test_composed_card_backfill_offers_styling_as_a_field_option(qtbot, patch_he
     window = composed.window
     qtbot.addWidget(window)
 
-    utilities_index = next(i for i in range(window.tabs.count()) if window.tabs.tabText(i) == "Utilities")
-    backfill_tab = window.tabs.widget(utilities_index).backfill_tab
+    # Utilities is built on first open (R4-05).
+    backfill_tab = window.ensure_tab("subtitles").backfill_tab
     assert "styling" in backfill_tab.field_checkboxes
     assert not hasattr(window, "restyle_mined_cards")
     assert not hasattr(window.background_tasks, "start_restyle_cards")
