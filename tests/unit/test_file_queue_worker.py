@@ -104,6 +104,7 @@ def test_skipped_file_advances_authoritative_task_count():
     tab = SimpleNamespace(
         _item_total=lambda: 2,
         _run_skipped=0,
+        _run_done=0,
         progress_widget=SimpleNamespace(set_percent=local.append),
         log_widget=SimpleNamespace(append_info=logged.append),
         _strings=SimpleNamespace(skipped_prefix="Skipped: ", skipped="Skipped"),
@@ -117,6 +118,7 @@ def test_skipped_file_advances_authoritative_task_count():
     assert published == [{"current": 1, "total": 2, "detail": "Skipped, exists"}]
     assert logged == ["Skipped: ep01.srt — Skipped, exists"]
     assert tab._run_skipped == 1
+    assert tab._run_done == 1
 
 
 def test_skipped_file_without_reason_keeps_bare_line():
@@ -124,6 +126,7 @@ def test_skipped_file_without_reason_keeps_bare_line():
     tab = SimpleNamespace(
         _item_total=lambda: 1,
         _run_skipped=0,
+        _run_done=0,
         progress_widget=SimpleNamespace(set_percent=lambda _pct: None),
         log_widget=SimpleNamespace(append_info=logged.append),
         _strings=SimpleNamespace(skipped_prefix="Skipped: ", skipped="Skipped"),

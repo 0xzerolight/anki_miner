@@ -22,6 +22,7 @@ from anki_miner.services.track_extractor import (
     PlannedTrack,
     TrackExtractorService,
     TrackRef,
+    destination_family,
     plan_outputs,
     same_language,
 )
@@ -35,6 +36,9 @@ class TrackExtractWorker(FileQueueWorker):
     file_note = pyqtSignal(int, str)
     #: ffmpeg cannot start: every remaining video would fail the same way.
     _FATAL_QUEUE_EXCEPTIONS = (FfmpegNotFoundError,)
+    #: Four videos at once (owner ruling 2026-11-29). Videos whose tracks can
+    #: land under one name share a chain: see :meth:`_item_chain_key`.
+    _MAX_PARALLEL_ITEMS = 4
 
     def __init__(
         self,
@@ -59,10 +63,20 @@ class TrackExtractWorker(FileQueueWorker):
         self._expected_languages = dict(expected_languages or {})
         self._service = service or TrackExtractorService(config)
         #: Destinations this run wrote: EP01.mkv and EP01.mp4 in one folder must not overwrite each other.
+        #: Shared by the pool threads; a set's add and ``in`` are atomic, and the
+        #: chain key keeps every video that could claim one name in one chain.
         self._claimed: set[Path] = set()
 
     def _queue_items(self) -> list[Path]:
         return self._videos
+
+    def _item_chain_key(self, idx: int, video: Path) -> tuple[str, str]:
+        """Videos whose tracks can be saved under one name run one after another, in queue order.
+
+        So the "already saved from another video in this run" skip still keeps
+        the first video's track, as it does one video at a time.
+        """
+        return str((self._output_dir or video.parent).resolve()), destination_family(video.stem)
 
     def _label(self, ref: TrackRef) -> str:
         if ref.kind == "subtitle":
@@ -73,7 +87,7 @@ class TrackExtractWorker(FileQueueWorker):
         out_dir = self._output_dir or video.parent
         planned, missing = plan_outputs(video, self._service.probe(video), self._ticked, out_dir)
         for ref in missing:
-            self.file_note.emit(idx, tr_format(self.tr("%1 has no %2 — skipped"), video.name, self._label(ref)))
+            self._emit(self.file_note, idx, tr_format(self.tr("%1 has no %2 — skipped"), video.name, self._label(ref)))
         saved = 0
         failures: list[str] = []
         for n, plan in enumerate(planned):
@@ -81,12 +95,14 @@ class TrackExtractWorker(FileQueueWorker):
                 return
             reason = self._skip_reason(video, plan)
             if reason is not None:
-                self.file_note.emit(idx, reason)
+                self._emit(self.file_note, idx, reason)
                 continue
             language_note = self._language_note(video, plan)
             if language_note is not None:
-                self.file_note.emit(idx, language_note)
-            self.file_progress.emit(idx, n * 100 // len(planned), tr_format(self.tr("Saving %1"), plan.dest.name))
+                self._emit(self.file_note, idx, language_note)
+            self._emit(
+                self.file_progress, idx, n * 100 // len(planned), tr_format(self.tr("Saving %1"), plan.dest.name)
+            )
             result = self._service.extract(video, plan, cancel_event=self._cancel_event)
             if result.status is ExtractStatus.CANCELLED:
                 return
@@ -104,13 +120,13 @@ class TrackExtractWorker(FileQueueWorker):
                 note = tr_format(self.tr("Saved %1, but ffmpeg reported: %2"), plan.dest.name, result.reason)
             else:
                 note = tr_format(self.tr("Saved %1"), plan.dest.name)
-            self.file_note.emit(idx, note)
+            self._emit(self.file_note, idx, note)
         if failures:
-            self.file_finished.emit(idx, None, "\n".join(failures))
+            self._emit(self.file_finished, idx, None, "\n".join(failures))
         elif saved:
-            self.file_finished.emit(idx, video, None)
+            self._emit(self.file_finished, idx, video, None)
         else:
-            self.file_skipped.emit(idx, video, self.tr("No ticked track was saved"))
+            self._emit(self.file_skipped, idx, video, self.tr("No ticked track was saved"))
 
     def _language_note(self, video: Path, plan: PlannedTrack) -> str | None:
         """Say so when this video's track carries another language than the listed one."""

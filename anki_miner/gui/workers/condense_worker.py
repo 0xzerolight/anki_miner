@@ -197,6 +197,15 @@ class CondenseWorker(FileQueueWorker):
     #: every remaining file — stop the queue (see base loop).
     _FATAL_QUEUE_EXCEPTIONS = (EncoderUnavailableError, FilterUnavailableError)
 
+    #: Four files at once (owner ruling 2026-11-29): each condense ffmpeg is
+    #: single-threaded in aselect + loudnorm, so a season takes about a quarter
+    #: of the time, outputs byte-identical. No chain key: every item writes
+    #: files of its own. ``validate_condense_outputs`` refuses a shared output,
+    #: merge parts are named by index, the sidecars are named after the output,
+    #: every temp is ``mkstemp``-unique, and a folder scan never queues an
+    #: earlier output as an input (``is_condensed_output``).
+    _MAX_PARALLEL_ITEMS = 4
+
     def __init__(
         self,
         config,
@@ -226,7 +235,9 @@ class CondenseWorker(FileQueueWorker):
         self._merge_into = merge_into
         self._merge_metadata = merge_metadata
         self._staging_dir: Path | None = None
-        self._parts: list[CondensedPart] = []
+        #: Merge mode's condensed parts by queue index: they finish in any
+        #: order, and the merge joins them in queue order.
+        self._parts: dict[int, CondensedPart] = {}
         if merge_into is None:
             planned_outputs = (
                 plan_condense_outputs(self._items, output_dir, output_format)
@@ -287,21 +298,22 @@ class CondenseWorker(FileQueueWorker):
             return
 
         idx = len(self._items)
-        self.file_started.emit(idx)
+        self._emit(self.file_started, idx)
         if not self._parts:
-            self.file_finished.emit(idx, None, self.tr("Nothing to merge: no file was condensed."))
+            self._emit(self.file_finished, idx, None, self.tr("Nothing to merge: no file was condensed."))
             return
 
-        self.file_progress.emit(idx, 0, tr_format(self.tr("Merging %1 files into one…"), str(len(self._parts))))
+        self._emit(self.file_progress, idx, 0, tr_format(self.tr("Merging %1 files into one…"), str(len(self._parts))))
         result = merge_condensed(
             self._service,
             self._config,
-            self._parts,
+            # Queue order, which the concat list needs; the parts finished in any order.
+            [self._parts[i] for i in sorted(self._parts)],
             self._merge_into,
             write_subs=self._write_subs,
             bitrate_kbps=self._bitrate_kbps,
             metadata=self._merge_metadata,
-            progress_cb=lambda pct: self.file_progress.emit(idx, pct, tr_format(self.tr("Merging: %1%"), pct)),
+            progress_cb=lambda pct: self._emit(self.file_progress, idx, pct, tr_format(self.tr("Merging: %1%"), pct)),
             cancel_event=self._cancel_event,
         )
         self._emit_result(idx, CondenseItem(self._merge_into), result)
@@ -316,8 +328,8 @@ class CondenseWorker(FileQueueWorker):
         if out_audio.exists() and not self._overwrite:
             logger.debug("condense_worker: skipped %s (exists)", out_audio)
             msg = self.tr("Skipped, exists")
-            self.file_progress.emit(idx, 100, msg)
-            self.file_skipped.emit(idx, out_audio, msg)
+            self._emit(self.file_progress, idx, 100, msg)
+            self._emit(self.file_skipped, idx, out_audio, msg)
             return
 
         if self._output_dir is not None:
@@ -333,7 +345,7 @@ class CondenseWorker(FileQueueWorker):
         """
 
         def _progress_cb(pct: int) -> None:
-            self.file_progress.emit(idx, pct, tr_format(self.tr("Condensing: %1%"), pct))
+            self._emit(self.file_progress, idx, pct, tr_format(self.tr("Condensing: %1%"), pct))
 
         try:
             if self._merge_into is not None:
@@ -368,12 +380,12 @@ class CondenseWorker(FileQueueWorker):
         except Exception as exc:  # noqa: BLE001 — per-file isolation
             logger.exception("condense_worker: error on %s", item.media)
             if not self.is_cancelled:
-                self.file_finished.emit(idx, None, str(exc))
+                self._emit(self.file_finished, idx, None, str(exc))
             return
 
         if self._merge_into is not None:
             if result.status is CondenseStatus.SUCCESS:
-                self._parts.append(CondensedPart(out_audio, result.condensed_events, result.condensed_duration_ms))
+                self._parts[idx] = CondensedPart(out_audio, result.condensed_events, result.condensed_duration_ms)
             # Report the source file: the staged part is a temp name the user
             # never asked for and will never see again.
             result = replace(result, out_audio=item.media)
@@ -398,12 +410,12 @@ class CondenseWorker(FileQueueWorker):
                 warning = tr_format(self.tr("Tagging failed: %1"), result.tag_error)
             else:
                 warning = None
-            self.file_progress.emit(idx, 100, self.tr("Done"))
+            self._emit(self.file_progress, idx, 100, self.tr("Done"))
             if warning is not None:
                 # Durable: on file_progress the next file overwrote it, so the
                 # one thing that partly failed left no trace after the run.
-                self.file_note.emit(idx, warning)
-            self.file_finished.emit(idx, result.out_audio, None)
+                self._emit(self.file_note, idx, warning)
+            self._emit(self.file_finished, idx, result.out_audio, None)
         elif status is CondenseStatus.CANCELLED:
             # Nothing: a cancel is a run-level outcome, and the tab's status
             # label already says "Cancelled". A per-item error string logged an
@@ -411,9 +423,10 @@ class CondenseWorker(FileQueueWorker):
             # and counted the file as failed.
             pass
         elif status is CondenseStatus.NO_SOURCE:
-            self.file_finished.emit(idx, None, tr_format(self.tr("No subtitle source found for %1"), name))
+            self._emit(self.file_finished, idx, None, tr_format(self.tr("No subtitle source found for %1"), name))
         elif status is CondenseStatus.SUBTITLE_TRACK_NOT_FOUND:
-            self.file_finished.emit(
+            self._emit(
+                self.file_finished,
                 idx,
                 None,
                 tr_format(
@@ -423,7 +436,8 @@ class CondenseWorker(FileQueueWorker):
                 ),
             )
         elif status is CondenseStatus.BITMAP_ONLY:
-            self.file_finished.emit(
+            self._emit(
+                self.file_finished,
                 idx,
                 None,
                 tr_format(
@@ -433,9 +447,11 @@ class CondenseWorker(FileQueueWorker):
                 ),
             )
         elif status is CondenseStatus.EXTRACT_FAILED:
-            self.file_finished.emit(idx, None, tr_format(self.tr("Failed to extract embedded subtitle from %1"), name))
+            self._emit(
+                self.file_finished, idx, None, tr_format(self.tr("Failed to extract embedded subtitle from %1"), name)
+            )
         elif status is CondenseStatus.NO_DIALOGUE:
-            self.file_finished.emit(idx, None, tr_format(self.tr("No dialogue lines found in %1"), name))
+            self._emit(self.file_finished, idx, None, tr_format(self.tr("No dialogue lines found in %1"), name))
         elif status is CondenseStatus.CONDENSE_FAILED:
             # CONDENSE_FAILED covers a launch failure, a nonzero exit and a
             # timeout alike, so the bare name is not actionable — carry ffmpeg's
@@ -443,7 +459,8 @@ class CondenseWorker(FileQueueWorker):
             # for the aselect-depth bug the offending line was the whole 4 KB
             # filter expression, and this string lands in the Activity Log and
             # the Copy buffer behind it.
-            self.file_finished.emit(
+            self._emit(
+                self.file_finished,
                 idx,
                 None,
                 tr_format(self.tr("Condensing failed for %1"), name)

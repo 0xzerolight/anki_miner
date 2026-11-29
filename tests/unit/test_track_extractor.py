@@ -5,6 +5,7 @@ The real-ffmpeg round trip of every codec row is test_track_extractor_real_ffmpe
 
 from __future__ import annotations
 
+import itertools
 import threading
 from pathlib import Path
 from typing import Any
@@ -25,6 +26,7 @@ from anki_miner.services.track_extractor import (
     TrackExtractorService,
     TrackRef,
     build_command,
+    destination_family,
     list_videos,
     output_name,
     plan_outputs,
@@ -150,6 +152,70 @@ def test_long_stem_is_bounded_and_keeps_suffix(tmp_path, monkeypatch):
     )
     assert name.endswith(".ass")
     assert len(name.encode("utf-8")) <= 40
+
+
+# --- destination families (parallel runs) ------------------------------------
+
+_FAMILY_STEMS = (
+    "EP01",
+    "EP01.jpn",
+    "EP01.JPN",
+    "EP01.s2",
+    "EP01.s2.jpn",
+    "EP01.a1",
+    "EP01.a1.en",
+    "ep01",
+    "EP01.en.fr",
+    "A",
+    "A.fr",
+    "A.fr.en",
+    "A.fr.en.s1",
+    "A.fr.en.s1.jpn",
+    "Show.S01E01.1080p",
+    "Show.S01E02.1080p",
+    "x.s2.s3",
+)
+
+
+@pytest.mark.parametrize(
+    "stems",
+    [
+        ("EP01", "EP01.jpn", "EP01.JPN", "EP01.s2", "EP01.s2.jpn", "EP01.a1.en"),
+        ("A.fr.en", "A.fr.en.s1", "A.fr.en.s1.jpn"),
+    ],
+)
+def test_stems_that_can_share_a_track_name_share_a_family(stems):
+    assert len({destination_family(stem) for stem in stems}) == 1
+
+
+def test_episodes_of_a_season_keep_families_of_their_own():
+    assert destination_family("Show.S01E01.1080p") != destination_family("Show.S01E02.1080p")
+
+
+def test_family_folds_case_and_unicode_normalization():
+    """resolve_output_paths matches an existing file case-insensitively on Windows and up to NFC."""
+    assert destination_family("Ｅｐ" + "\u30ac") == destination_family("ｅｐ" + "\u30ab\u3099")
+
+
+def _all_names(stem: str, directory: Path) -> set[str]:
+    """Every name output_name can plan for *stem*, casefolded as a Windows folder compares them."""
+    formats = (track_format(SUB, "ass"), track_format(SUB, None), track_format(AUD, None))
+    names = set()
+    for kind, position, tag, sole, fmt in itertools.product(
+        (SUB, AUD), range(3), (None, "jpn", "en", "fr"), (True, False), formats
+    ):
+        names.add(
+            output_name(stem, TrackRef(kind, position), tag, fmt, sole_of_kind=sole, directory=directory).casefold()
+        )
+    return names
+
+
+def test_any_two_stems_that_plan_one_name_share_a_family(tmp_path):
+    """The invariant the Track Extract chain key rests on, over every name kind, position, tag and format."""
+    names = {stem: _all_names(stem, tmp_path) for stem in _FAMILY_STEMS}
+    colliding = [(a, b) for a, b in itertools.combinations(_FAMILY_STEMS, 2) if names[a] & names[b]]
+    assert len(colliding) >= 20  # the check really meets colliding pairs
+    assert [(a, b) for a, b in colliding if destination_family(a) != destination_family(b)] == []
 
 
 # --- planning ----------------------------------------------------------------

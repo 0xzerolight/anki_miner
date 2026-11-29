@@ -3,6 +3,8 @@ success/failure, per-pair error isolation, cancel, and log_cb forwarding."""
 
 from __future__ import annotations
 
+import threading
+import time
 import unicodedata
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -76,6 +78,16 @@ def _capture(worker: SubtitleRetimeWorker) -> dict:
     worker.file_skipped.connect(lambda idx, out, reason: cap["skipped"].append((idx, out, reason)))
     worker.queue_finished.connect(lambda _outcome: cap["queue_finished"].append(True))
     return cap
+
+
+@pytest.fixture()
+def one_at_a_time(monkeypatch):
+    """Pin the one-pair-at-a-time loop, for a test about what happens to the *next* pair.
+
+    The parallel run's own cancel rule (pairs in flight finish, no new one
+    starts) is pinned in ``test_file_queue_worker_parallel.py``.
+    """
+    monkeypatch.setattr(SubtitleRetimeWorker, "_MAX_PARALLEL_ITEMS", 1)
 
 
 def _fake_retimer_success(*args, cancel_event=None, log_cb=None, **kwargs):
@@ -152,10 +164,9 @@ def test_signal_contract_two_pairs(qapp, tmp_path):
     cap = _capture(worker)
     worker.run()
 
-    assert cap["started"] == [0, 1]
-    assert len(cap["finished"]) == 2
-    assert cap["finished"][0][0] == 0
-    assert cap["finished"][1][0] == 1
+    # The two pairs run at once, so their signals may come in either order.
+    assert sorted(cap["started"]) == [0, 1]
+    assert sorted(row[0] for row in cap["finished"]) == [0, 1]
     assert cap["queue_finished"] == [True]
 
 
@@ -474,11 +485,9 @@ def test_alass_not_found_is_isolated_per_pair(qapp, tmp_path):
     for p in (v1, v2, s1, s2):
         p.write_bytes(b"")
 
-    calls: list[int] = []
-
-    def _alass_missing(*args, cancel_event=None, log_cb=None, **kwargs):
-        calls.append(1)
-        if len(calls) == 1:
+    def _alass_missing(config, video, *args, cancel_event=None, log_cb=None, **kwargs):
+        # By pair, not by call count: the two pairs run at once.
+        if video == v1:
             raise AlassNotFoundError("alass binary not found: 'alass'")
         return True
 
@@ -486,12 +495,13 @@ def test_alass_not_found_is_isolated_per_pair(qapp, tmp_path):
     cap = _capture(worker)
     worker.run()
 
-    assert len(cap["finished"]) == 2
-    idx, out_path, err = cap["finished"][0]
+    finished = sorted(cap["finished"])
+    assert len(finished) == 2
+    idx, out_path, err = finished[0]
     assert (idx, out_path) == (0, None)
     assert "alass" in err.lower()
     # Pair 1 still ran and succeeded.
-    assert cap["finished"][1][2] is None
+    assert finished[1][2] is None
     assert cap["queue_finished"] == [True]
     assert worker.is_cancelled is False
 
@@ -510,11 +520,9 @@ def test_unexpected_exception_isolated_per_pair(qapp, tmp_path):
     for p in (v1, v2, s1, s2):
         p.write_bytes(b"")
 
-    call_count = [0]
-
-    def _boom_then_ok(*args, cancel_event=None, log_cb=None, **kwargs):
-        call_count[0] += 1
-        if call_count[0] == 1:
+    def _boom_then_ok(config, video, *args, cancel_event=None, log_cb=None, **kwargs):
+        # By pair, not by call count: the two pairs run at once.
+        if video == v1:
             raise RuntimeError("unexpected boom")
         return True
 
@@ -522,7 +530,7 @@ def test_unexpected_exception_isolated_per_pair(qapp, tmp_path):
     cap = _capture(worker)
     worker.run()
 
-    assert cap["started"] == [0, 1]
+    assert sorted(cap["started"]) == [0, 1]
 
     finished_map = {item[0]: item for item in cap["finished"]}
     assert finished_map[0][1] is None  # no out_path
@@ -589,7 +597,7 @@ def test_cancel_via_retimer_reports_no_per_item_outcome(qapp, tmp_path):
     assert worker._failed_count == 0
 
 
-def test_cancel_between_pairs(qapp, tmp_path):
+def test_cancel_between_pairs(qapp, tmp_path, one_at_a_time):
     """Cancel during pair 0 retiming → pair 1 is skipped."""
     v1 = tmp_path / "ep01.mkv"
     v2 = tmp_path / "ep02.mkv"
@@ -762,3 +770,72 @@ def test_source_sub_is_never_the_target(qapp, tmp_path):
     assert in_sub.read_text() == "orig"
     assert _nfc_stem_srt_count(tmp_path, _NFC) == 1
     assert _nfc_stem_srt_count(tmp_path, _NFC + "_retimed") == 1
+
+
+# ---------------------------------------------------------------------------
+# Several pairs at once: pairs sharing the retimer's working names share a chain
+# ---------------------------------------------------------------------------
+
+
+def test_chain_key_joins_pairs_with_one_output_stem_in_one_folder(tmp_path):
+    link = tmp_path / "link"
+    link.symlink_to(tmp_path, target_is_directory=True)
+    worker = _make_worker([])
+    key = worker._item_chain_key
+
+    srt = key(0, (tmp_path / "ep01.mkv", tmp_path / "a.srt"))
+    assert key(1, (tmp_path / "ep02.mkv", tmp_path / "a.vtt")) == srt  # a_retimed.srt / a_retimed.vtt
+    assert key(2, (link / "ep03.mkv", link / "a.srt")) == srt  # one folder, two spellings
+    assert key(3, (tmp_path / "ep04.mkv", tmp_path / "A.srt")) == srt  # Windows: one file
+    assert key(4, (tmp_path / "ep05.mkv", tmp_path / f"{_NFD}.srt")) == key(
+        5, (tmp_path / "ep06.mkv", tmp_path / f"{_NFC}.srt")
+    )
+    assert key(6, (tmp_path / "ep07.mkv", tmp_path / "b.srt")) != srt
+    other = tmp_path / "other"
+    assert key(7, (other / "ep08.mkv", other / "a.srt")) != srt
+
+
+def test_chain_key_follows_the_output_folder(tmp_path):
+    out = tmp_path / "out"
+    worker = SubtitleRetimeWorker(_make_config(), [], output_dir=out, retimer=_fake_retimer_success)
+
+    # Two folders of sources, one output folder: one working folder, one chain.
+    assert worker._item_chain_key(0, (tmp_path / "s1" / "ep01.mkv", tmp_path / "s1" / "a.srt")) == (
+        worker._item_chain_key(1, (tmp_path / "s2" / "ep01.mkv", tmp_path / "s2" / "a.srt"))
+    )
+
+
+def test_pairs_of_one_chain_run_in_queue_order_while_others_run_at_once(qapp, tmp_path, monkeypatch):
+    monkeypatch.setattr("os.cpu_count", lambda: 8)
+    pairs = []
+    for video, sub in (("ep01.mkv", "a.srt"), ("ep02.mkv", "b.srt"), ("ep03.mkv", "a.vtt"), ("ep04.mkv", "c.srt")):
+        (tmp_path / video).write_bytes(b"")
+        (tmp_path / sub).write_bytes(b"")
+        pairs.append((tmp_path / video, tmp_path / sub))
+    lock = threading.Lock()
+    running: list[str] = []
+    overlaps: list[tuple[str, ...]] = []
+    order: list[str] = []
+    peak = [0]
+
+    def retimer(config, video, in_sub, out_sub, **kwargs):
+        with lock:
+            running.append(out_sub.stem)
+            order.append(in_sub.name)
+            if running.count(out_sub.stem) > 1:
+                overlaps.append(tuple(running))
+            peak[0] = max(peak[0], len(running))
+        time.sleep(0.05)
+        with lock:
+            running.remove(out_sub.stem)
+        return True
+
+    worker = _make_worker(pairs, retimer=retimer)
+    cap = _capture(worker)
+    worker.run()
+
+    assert overlaps == []
+    assert order.index("a.srt") < order.index("a.vtt")
+    assert peak[0] >= 2
+    assert sorted(row[0] for row in cap["finished"]) == [0, 1, 2, 3]
+    assert all(row[2] is None for row in cap["finished"])

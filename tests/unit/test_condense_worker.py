@@ -11,6 +11,8 @@ faked. No real ffmpeg or ffprobe is invoked.
 
 from __future__ import annotations
 
+import re
+import threading
 import unicodedata
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -187,6 +189,16 @@ def _capture(worker: CondenseWorker) -> dict:
     worker.file_skipped.connect(lambda idx, out, reason: cap["skipped"].append((idx, out, reason)))
     worker.queue_finished.connect(lambda _outcome: cap["queue_finished"].append(True))
     return cap
+
+
+@pytest.fixture()
+def one_at_a_time(monkeypatch):
+    """Pin the one-file-at-a-time loop, for a test about what happens to the *next* file.
+
+    The parallel run's own rules (cancel and fatal stop with files in flight)
+    are pinned in ``test_file_queue_worker_parallel.py``.
+    """
+    monkeypatch.setattr(CondenseWorker, "_MAX_PARALLEL_ITEMS", 1)
 
 
 def _no_streams(monkeypatch) -> None:
@@ -435,7 +447,7 @@ def test_worker_keeps_existing_exact_nfc_nfd_output_twins(qapp, tmp_path, supply
     worker.run()
     worker.wait(2000)
 
-    assert cap["skipped"] == [
+    assert sorted(cap["skipped"]) == [
         (0, output_paths[0], "Skipped, exists"),
         (1, output_paths[1], "Skipped, exists"),
     ]
@@ -503,14 +515,12 @@ def test_per_file_error_isolation(qapp, tmp_path):
     s1 = _write_srt(tmp_path / "ep01.srt", [(1000, 2000, "a")])
     s2 = _write_srt(tmp_path / "ep02.srt", [(1000, 2000, "b")])
 
-    calls = {"n": 0}
-
     class _SelectiveService(_FakeService):
-        def condense(self, *args, **kwargs):
-            calls["n"] += 1
-            if calls["n"] == 1:
+        def condense(self, media, *args, **kwargs):
+            # By file, not by call count: the two files run at once.
+            if media == m1:
                 raise RuntimeError("condense boom")
-            return super().condense(*args, **kwargs)
+            return super().condense(media, *args, **kwargs)
 
     service = _SelectiveService()
     worker = _make_worker([CondenseItem(m1, s1), CondenseItem(m2, s2)], config, service=service)
@@ -518,7 +528,7 @@ def test_per_file_error_isolation(qapp, tmp_path):
     worker.run()
     worker.wait(2000)
 
-    assert cap["started"] == [0, 1]
+    assert sorted(cap["started"]) == [0, 1]
     finished = {item[0]: item for item in cap["finished"]}
     assert finished[0][1] is None and "condense boom" in finished[0][2]
     assert finished[1][1] is not None and finished[1][2] is None
@@ -592,7 +602,7 @@ def test_condense_failure_message_without_a_reason_is_unchanged(qapp, tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_cancel_between_files_still_emits_queue_finished(qapp, tmp_path):
+def test_cancel_between_files_still_emits_queue_finished(qapp, tmp_path, one_at_a_time):
     """Cancel landing during file 0's condense → file 1 skipped, queue_finished fires."""
     config = _make_config(tmp_path)
     m1 = tmp_path / "ep01.mkv"
@@ -803,7 +813,7 @@ def test_all_lines_filtered_zero_periods_no_condense(qapp, tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def test_encoder_unavailable_stops_queue(qapp, tmp_path):
+def test_encoder_unavailable_stops_queue(qapp, tmp_path, one_at_a_time):
     """File 0 hits a missing encoder → file 1 not processed, queue_finished fires."""
     config = _make_config(tmp_path)
     m1 = tmp_path / "ep01.mkv"
@@ -831,7 +841,7 @@ def test_encoder_unavailable_stops_queue(qapp, tmp_path):
     assert len(service.condense_calls) == 1
 
 
-def test_inert_aselect_stops_queue(qapp, tmp_path):
+def test_inert_aselect_stops_queue(qapp, tmp_path, one_at_a_time):
     """An ffmpeg whose aselect does not filter dooms every file — stop the queue.
 
     Otherwise each file "succeeds" and writes the whole source track, so the user
@@ -1212,7 +1222,8 @@ def test_merge_mode_stages_parts_and_merges_them(qapp, tmp_path):
     worker.wait(2000)
 
     # Parts were condensed into a staging folder, never the output folder.
-    staged = [call["out_audio"] for call in service.condense_calls]
+    # Sorted: the files run at once, and the staged names carry the queue index.
+    staged = sorted(call["out_audio"] for call in service.condense_calls)
     assert len(staged) == 2
     assert all(part.parent != out_dir for part in staged), staged
     assert all(call["uniform_layout"] is True for call in service.condense_calls)
@@ -1221,17 +1232,17 @@ def test_merge_mode_stages_parts_and_merges_them(qapp, tmp_path):
     assert service.concat_calls[0]["parts"] == staged
     assert service.concat_calls[0]["out_audio"] == final
     assert service.concat_calls[0]["bitrate_kbps"] == 128
-    # The merge is emitted as one more queue item.
-    assert cap["started"] == [0, 1, 2]
+    # The merge is emitted as one more queue item, after every file.
+    assert sorted(cap["started"][:2]) == [0, 1] and cap["started"][2:] == [2]
     assert cap["finished"][-1] == (2, final, None)
     # Per-file rows name the source file, not the staging path.
-    assert [row[1] for row in cap["finished"][:2]] == [items[0].media, items[1].media]
+    assert [row[1] for row in sorted(cap["finished"][:2])] == [items[0].media, items[1].media]
     # Staging folder is gone.
     assert not staged[0].parent.exists()
     assert list(config.media_temp_folder.glob("condense_merge_*")) == []
 
 
-def test_merge_mode_stops_on_the_first_file_when_the_final_encoder_is_missing(qapp, tmp_path):
+def test_merge_mode_stops_on_the_first_file_when_the_final_encoder_is_missing(qapp, tmp_path, one_at_a_time):
     """The parts are FLAC, so the merge's own encoder is checked before the first part is made."""
     config = _make_config(tmp_path)
     items = _merge_items(tmp_path)
@@ -1286,7 +1297,7 @@ def test_merge_mode_merges_what_succeeded(qapp, tmp_path, monkeypatch):
     worker.wait(2000)
 
     assert len(service.concat_calls[0]["parts"]) == 1
-    assert cap["finished"][1][2], "the failed episode still reports its own error"
+    assert {row[0]: row[2] for row in cap["finished"]}[1], "the failed episode still reports its own error"
     assert cap["finished"][-1] == (2, final, None)
 
 
@@ -1328,7 +1339,7 @@ def test_merge_mode_cancel_skips_the_merge_and_cleans_up(qapp, tmp_path):
     assert list(config.media_temp_folder.glob("condense_merge_*")) == []
 
 
-def test_merge_mode_stops_after_a_fatal_encoder_error(qapp, tmp_path):
+def test_merge_mode_stops_after_a_fatal_encoder_error(qapp, tmp_path, one_at_a_time):
     config = _make_config(tmp_path)
     items = _merge_items(tmp_path)
     final = tmp_path / "season.mp3"
@@ -1398,3 +1409,58 @@ def test_non_merge_run_is_unaffected(qapp, tmp_path):
     assert service.concat_calls == []
     assert service.condense_calls[0]["uniform_layout"] is False
     assert cap["finished"] == [(0, tmp_path / "ep01_condensed.mp3", None)]
+
+
+class _ReverseFinishService(_FakeService):
+    """Each file's condense waits until the next file's finished: the files finish last to first."""
+
+    def __init__(self, count: int) -> None:
+        super().__init__()
+        self._done = [threading.Event() for _ in range(count)]
+
+    def condense(self, media, periods, out_audio, **kwargs):
+        n = int(media.stem[2:]) - 1  # ep01 -> 0
+        if n + 1 < len(self._done):
+            assert self._done[n + 1].wait(10), f"file {n + 1} never finished"
+        try:
+            return super().condense(media, periods, out_audio, **kwargs)
+        finally:
+            self._done[n].set()
+
+
+def test_merge_mode_joins_parts_in_queue_order_whatever_order_they_finish(qapp, tmp_path, monkeypatch):
+    monkeypatch.setattr("os.cpu_count", lambda: 8)
+    config = _make_config(tmp_path)
+    items = _merge_items(tmp_path, count=3)
+    final = tmp_path / "season.mp3"
+    seen: dict = {}
+    real_merge = ac.merge_condensed
+
+    def _spy(service, cfg, parts, out_audio, **kwargs):
+        seen["parts"] = list(parts)
+        return real_merge(service, cfg, parts, out_audio, **kwargs)
+
+    monkeypatch.setattr("anki_miner.gui.workers.condense_worker.merge_condensed", _spy)
+    service = _ReverseFinishService(3)
+    worker = _make_worker(items, config, service=service, merge_into=final)
+    cap = _capture(worker)
+    worker.run()
+
+    # The files really finished last to first...
+    assert [row[0] for row in cap["finished"][:3]] == [2, 1, 0]
+    assert list(worker._parts) == [2, 1, 0]
+    # ...and the merge still joins them in queue order.
+    assert [part.audio.name for part in seen["parts"]] == [
+        "0000_condensed.flac",
+        "0001_condensed.flac",
+        "0002_condensed.flac",
+    ]
+    assert service.concat_calls[0]["parts"] == [part.audio for part in seen["parts"]]
+    assert cap["finished"][-1] == (3, final, None)
+
+
+@pytest.mark.parametrize("module", ["condense_worker", "subtitle_retime_worker", "track_extract_worker"])
+def test_parallel_tools_emit_only_through_the_queue(module):
+    """A direct emit from a pool thread would reach the counters and slots on the wrong thread."""
+    source = (Path(__file__).parents[2] / "anki_miner" / "gui" / "workers" / f"{module}.py").read_text(encoding="utf-8")
+    assert re.findall(r"self\.\w+\.emit\(", source) == []
