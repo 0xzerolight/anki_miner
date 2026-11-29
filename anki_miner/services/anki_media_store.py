@@ -76,6 +76,15 @@ _MEDIA_BATCH_CHUNK = 50
 # AnkiConnect's 25 ms poll tick per request dominates instead.
 _MEDIA_BATCH_MAX_BYTES = 256 * 1024
 _MAX_MEDIA_FILE_BYTES = 32 * 1024 * 1024
+# A by-path chunk's body is tiny, but Anki stores each file before it answers,
+# and the current AnkiConnect lists the whole media folder once per
+# storeMediaFile (over 0.6 s a file at ~75k files on a user's machine). A
+# 50-file chunk then outlives a flat 30 s timeout, and the timeout sent every
+# file again inline although Anki was still storing them. So a by-path chunk
+# gets 2 s a file on top of the base, capped; an inline chunk keeps 30 s.
+_MEDIA_TIMEOUT_S = 30
+_MEDIA_PATH_TIMEOUT_PER_FILE_S = 2
+_MEDIA_PATH_TIMEOUT_CAP_S = 300
 
 
 def _extract_dict_media_srcs(definition_html: str) -> list[str]:
@@ -567,12 +576,18 @@ class AnkiMediaStore:
         """
         filenames = [f for f, _ in chunk]
         actions = [a for _, a in chunk]
+        path_only = not any("data" in a["params"] for a in actions)
+        timeout = (
+            min(_MEDIA_PATH_TIMEOUT_CAP_S, _MEDIA_TIMEOUT_S + _MEDIA_PATH_TIMEOUT_PER_FILE_S * len(actions))
+            if path_only
+            else _MEDIA_TIMEOUT_S
+        )
         try:
-            sub_results = post_multi(self.config.ankiconnect_url, actions, timeout=30)
+            sub_results = post_multi(self.config.ankiconnect_url, actions, timeout=timeout)
         except AnkiConnectionError as e:
             cause = e.__cause__
             exc_name = type(cause).__name__ if cause is not None else type(e).__name__
-            if not any("data" in a["params"] for a in actions):
+            if path_only:
                 # Path-only bodies are tiny, so a per-file retry cannot help;
                 # store_files uploads these files inline next.
                 logger.warning("Media by-path multi POST failed (%s: %s); %d file(s)", exc_name, e, len(actions))
