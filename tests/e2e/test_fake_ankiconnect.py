@@ -231,3 +231,148 @@ class TestGatewayCompatibility:
         assert gateway.delete_test_deck_notes() == 1
         gateway.delete_test_deck()
         assert e2e.deck_name not in post_action(fake_anki.url, "deckNames")
+
+
+class _Clock:
+    """A settable clock for the fake's note ``mod``."""
+
+    def __init__(self, now: float = 1_700_000_000.0) -> None:
+        self.now = now
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def clocked():
+    """A started fake on a settable clock, with model M (Front, Back) and deck TestDeck."""
+    from tests.e2e.fake_ankiconnect import FakeAnkiConnect
+
+    clock = _Clock()
+    with FakeAnkiConnect(clock=clock) as fake:
+        post_action(fake.url, "createDeck", {"deck": "TestDeck"})
+        post_action(fake.url, "createModel", {"modelName": "M", "inOrderFields": ["Front", "Back"]})
+        yield fake, clock
+
+
+def _mods(fake, ids) -> list:
+    return [row.get("mod") for row in post_action(fake.url, "notesModTime", {"notes": ids})]
+
+
+class TestModTimes:
+    def test_mod_is_the_add_time_and_a_missing_note_is_empty(self, clocked):
+        fake, clock = clocked
+        (nid,) = post_action(fake.url, "addNotes", {"notes": [_note("M", "犬")]})
+        clock.now += 50.7
+        assert post_action(fake.url, "notesModTime", {"notes": [nid, 999999]}) == [
+            {"noteId": nid, "mod": 1_700_000_000},
+            {},
+        ]
+
+    def test_a_note_seeded_without_mod_reports_the_clock_at_call_time(self, clocked):
+        fake, clock = clocked
+        fake._notes[5] = {"deckName": "TestDeck", "modelName": "M", "fields": {"Front": "犬"}, "tags": []}
+        clock.now += 9
+        assert _mods(fake, [5]) == [1_700_000_009]
+
+    def test_field_edits_note_type_changes_and_repositions_bump_mod(self, clocked):
+        fake, clock = clocked
+        post_action(fake.url, "createModel", {"modelName": "N", "inOrderFields": ["Word", "Meaning"]})
+        a, b = post_action(fake.url, "addNotes", {"notes": [_note("M", "犬"), _note("M", "猫")]})
+
+        clock.now += 10
+        post_action(fake.url, "updateNoteFields", {"note": {"id": a, "fields": {"Front": "狗"}}})
+        assert _mods(fake, [a, b]) == [1_700_000_010, 1_700_000_000]
+        assert fake.notes()[0] == {"Front": "狗", "Back": "back"}
+
+        clock.now += 10
+        post_action(fake.url, "updateNoteModel", {"note": {"id": b, "modelName": "N", "fields": {"Word": "猫"}}})
+        assert _mods(fake, [b]) == [1_700_000_020]
+        assert post_action(fake.url, "notesInfo", {"notes": [b]})[0]["modelName"] == "N"
+
+        clock.now += 10
+        post_action(fake.url, "modelFieldReposition", {"modelName": "M", "fieldName": "Back", "index": 0})
+        assert post_action(fake.url, "modelFieldNames", {"modelName": "M"}) == ["Back", "Front"]
+        assert _mods(fake, [a, b]) == [1_700_000_030, 1_700_000_020]
+
+    def test_field_and_note_type_renames_keep_mod_and_the_id(self, clocked):
+        fake, clock = clocked
+        (nid,) = post_action(fake.url, "addNotes", {"notes": [_note("M", "犬")]})
+        ids_before = post_action(fake.url, "modelNamesAndIds")
+        clock.now += 30
+
+        post_action(fake.url, "modelFieldRename", {"modelName": "M", "oldFieldName": "Front", "newFieldName": "Word"})
+        fake.rename_model("M", "M2")
+
+        assert _mods(fake, [nid]) == [1_700_000_000]
+        (info,) = post_action(fake.url, "notesInfo", {"notes": [nid]})
+        assert info["modelName"] == "M2"
+        assert info["fields"]["Word"]["value"] == "犬"
+        assert post_action(fake.url, "modelNamesAndIds") == {"M2": ids_before["M"]}
+
+    def test_active_profile(self, clocked):
+        fake, _clock = clocked
+        assert post_action(fake.url, "getActiveProfile") == "User 1"
+
+
+def _media_note(tmp_path, **media) -> dict:
+    note = {"deckName": "TestDeck", "modelName": "C", "fields": {"Word": "犬", "Picture": "", "Audio": ""}}
+    for kind, entries in media.items():
+        note[kind] = entries
+    return note
+
+
+@pytest.fixture(params=["current", "legacy"])
+def media_fake(request):
+    from tests.e2e.fake_ankiconnect import FakeAnkiConnect
+
+    with FakeAnkiConnect(media_mode=request.param) as fake:
+        post_action(fake.url, "createDeck", {"deck": "TestDeck"})
+        post_action(fake.url, "createModel", {"modelName": "C", "inOrderFields": ["Word", "Picture", "Audio"]})
+        yield fake
+
+
+class TestNoteMedia:
+    def test_entries_store_the_file_and_append_refs_audio_first(self, media_fake, tmp_path):
+        (tmp_path / "p.jpg").write_bytes(b"pic")
+        (tmp_path / "a.mp3").write_bytes(b"snd")
+        note = _media_note(
+            tmp_path,
+            picture=[{"path": str(tmp_path / "p.jpg"), "filename": "p.jpg", "fields": ["Picture", "Audio"]}],
+            audio=[{"path": str(tmp_path / "a.mp3"), "filename": "a.mp3", "fields": ["Audio"]}],
+        )
+        (nid,) = post_action(media_fake.url, "addNotes", {"notes": [note]})
+
+        fields = media_fake.notes()[0]
+        assert fields["Picture"] == '<img src="p.jpg">'
+        assert fields["Audio"] == '[sound:a.mp3]<img src="p.jpg">'
+        assert media_fake._media == {"a.mp3": "c25k", "p.jpg": "cGlj"}
+        assert isinstance(nid, int)
+
+    def test_names_are_escaped_only_by_the_current_add_on(self, media_fake, tmp_path):
+        (tmp_path / "a&b.mp3").write_bytes(b"snd")
+        note = _media_note(
+            tmp_path, audio={"path": str(tmp_path / "a&b.mp3"), "filename": "a&b.mp3", "fields": ["Audio"]}
+        )
+        post_action(media_fake.url, "addNote", {"note": note})
+        expected = "[sound:a&amp;b.mp3]" if media_fake.media_mode == "current" else "[sound:a&b.mp3]"
+        assert media_fake.notes()[0]["Audio"] == expected
+
+    def test_an_entry_without_fields_is_stored_only_by_the_current_add_on(self, media_fake, tmp_path):
+        (tmp_path / "p.jpg").write_bytes(b"pic")
+        note = _media_note(tmp_path, picture=[{"path": str(tmp_path / "p.jpg"), "filename": "p.jpg", "fields": []}])
+        post_action(media_fake.url, "addNotes", {"notes": [note]})
+        assert media_fake.notes()[0]["Picture"] == ""
+        assert ("p.jpg" in media_fake._media) is (media_fake.media_mode == "current")
+
+    def test_an_unreadable_path_puts_the_error_into_the_field(self, media_fake, tmp_path):
+        missing = tmp_path / "gone.jpg"
+        note = _media_note(tmp_path, picture=[{"path": str(missing), "filename": "gone.jpg", "fields": ["Picture"]}])
+        post_action(media_fake.url, "addNotes", {"notes": [note]})
+        assert "gone.jpg" in media_fake.notes()[0]["Picture"]
+        assert "gone.jpg" not in media_fake._media
+
+    def test_add_note_refuses_a_duplicate_with_ankis_message(self, media_fake, tmp_path):
+        post_action(media_fake.url, "addNote", {"note": _media_note(tmp_path)})
+        with pytest.raises(AnkiConnectionError, match=_DUPLICATE_ERROR_SUBSTRING):
+            post_action(media_fake.url, "addNote", {"note": _media_note(tmp_path)})

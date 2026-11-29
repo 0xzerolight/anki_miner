@@ -33,7 +33,7 @@ from anki_miner.languages.pt.morphology import (
     infinitive_before_l_clitic,
 )
 from anki_miner.languages.token import LanguageToken
-from anki_miner.services.tagger import LockedTagger
+from anki_miner.services.tagger import PREFETCH_BATCH, LockedTagger, PrefetchedResults
 
 
 class PortugueseTagger:
@@ -42,10 +42,31 @@ class PortugueseTagger:
     def __init__(self, nlp: Any, *, post_passes: Sequence[TokenPass] = ()) -> None:
         self.nlp = nlp
         self._post_passes = tuple(post_passes)
+        self._prefetched = PrefetchedResults()
+
+    def prefetch(self, texts: Sequence[str]) -> None:
+        """Tag the copies of ``texts`` in one ``nlp.pipe``; the next call of each text uses its doc.
+
+        Why: one batched forward pass instead of a model call per line, as
+        ``SpacyTagger.prefetch`` does (pt, 700 cues: 1.47 s -> 0.80 s). Each doc
+        of a batch is tagged independently: ``pt_core_news_sm`` gives every
+        line's tensor and token attributes bit-identical batched or alone (perf
+        audit 2026-11-28, ``tensor_eq_pt.py``: 701 of 701 lines, 50 of them with
+        an enclitic split). One doc per given text, so a repeated line gets a
+        doc per occurrence (see ``PrefetchedResults``).
+        """
+        copies = [enclitic_copy(tagging_copy(text))[0] for text in texts]
+        self._prefetched.add(texts, self.nlp.pipe(copies, batch_size=PREFETCH_BATCH))
+
+    def discard_prefetch(self) -> None:
+        """Drop the docs no call has taken."""
+        self._prefetched.clear()
 
     def __call__(self, text: str, **_: Any) -> list[LanguageToken]:
         copy, clitic_starts = enclitic_copy(tagging_copy(text))
-        doc = self.nlp(copy)
+        doc = self._prefetched.take(text)
+        if doc is None:
+            doc = self.nlp(copy)
         tokens = to_duck_tokens(doc, text)
         kept = [tok for tok in doc if not tok.is_space]  # to_duck_tokens' own order
         for index, (tok, token) in enumerate(zip(kept, tokens, strict=True)):

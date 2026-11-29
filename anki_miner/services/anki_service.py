@@ -1,23 +1,32 @@
 """Service for interacting with Anki via AnkiConnect."""
 
+import html
 import logging
+import math
 import re
+import sqlite3
 import time
 from collections import Counter
 from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import requests
 from PyQt6.QtCore import QCoreApplication
 
-from anki_miner.config import AnkiMinerConfig
+from anki_miner.config import AnkiMinerConfig, paths
 from anki_miner.exceptions import AnkiActionError, AnkiBusyError, AnkiConnectionError, SetupError
 from anki_miner.interfaces import ProgressCallback
 from anki_miner.languages.profile import CARD_FRONT_KEY
 from anki_miner.models import AnkiWriteState, CardPayload
 from anki_miner.services._ankiconnect import _expect_list, escape_anki_search, post_action, post_multi
-from anki_miner.services.anki_media_store import AnkiMediaStore
+from anki_miner.services.anki_media_store import (
+    _MEDIA_FIELD_ATTRS,
+    NOTE_MEDIA_KINDS,
+    AnkiMediaStore,
+    replay_note_media,
+)
 from anki_miner.services.anki_note_builder import (
     _RAW_HTML_FIELD_KEYS,
     BuiltNote,
@@ -35,7 +44,8 @@ from anki_miner.services.anki_note_builder import (
 from anki_miner.services.anki_note_builder import (
     REQUIRED_FIELD_KEYS as _REQUIRED_FIELD_KEYS,
 )
-from anki_miner.services.expression_field import ExpressionFieldResolver
+from anki_miner.services.anki_note_cache import NOTE_CACHE_FILENAME, AnkiNoteCache, CachedNote, fields_digest
+from anki_miner.services.expression_field import ExpressionFieldResolver, scan_field_names
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import capped, log_summary
 
@@ -82,6 +92,39 @@ _NULL_SLOT_PROBE_TIMEOUT_S = 15
 # stack-trace-shaped one must not swallow the line.
 _NULL_REASON_CHARS = 120
 
+# The known-words scan reads note fields 1000 notes per notesInfo request, and
+# asks for modification times (a few bytes per note) 5000 at a time.
+_NOTES_INFO_BATCH = 1000
+_NOTES_MOD_TIME_BATCH = 5000
+# A cached row whose mod lies within this many seconds before its own fetch
+# time is refetched: an edit in the same second as the read keeps the mod, and
+# the slack covers an Anki clock up to two minutes behind ours.
+_NOTE_CACHE_SAME_SECOND_SLACK_S = 120
+# What makes the persisted note cache unusable for one call: a locked, read-only
+# or malformed file (sqlite3.Error), a missing or read-only home (OSError), a
+# row that does not decode (ValueError). Each falls back to the full scan.
+_NOTE_CACHE_ERRORS = (sqlite3.Error, OSError, ValueError)
+
+# addNotes/addNote: the base timeout, plus a second for each note-level media
+# entry the request carries (AnkiConnect 24.7.25.0 stores those one file at a
+# time, at the per-file cost storeMediaFile has), capped.
+_ADD_NOTES_TIMEOUT_S = 60
+_ADD_NOTES_TIMEOUT_CAP_S = 600
+
+
+def _media_entries(note: Mapping) -> int:
+    """How many note-level media entries ``note`` carries."""
+    return sum(len(note.get(kind) or ()) for kind in NOTE_MEDIA_KINDS)
+
+
+def _add_notes_timeout(notes: Sequence[Mapping]) -> int:
+    return min(_ADD_NOTES_TIMEOUT_CAP_S, _ADD_NOTES_TIMEOUT_S + sum(_media_entries(note) for note in notes))
+
+
+def _without_media(note: dict) -> dict:
+    """``note`` without its note-level media entries: a probe must store nothing."""
+    return {key: value for key, value in note.items() if key not in NOTE_MEDIA_KINDS}
+
 
 def _chunk_note_updates(
     updates: list[tuple[int, dict[str, str]]],
@@ -118,6 +161,16 @@ _DUPLICATE_ERROR_SUBSTRING = "cannot create note because it is a duplicate"
 # Yomitan (partitionAddibleNotes) falls back to two diffed canAddNotes calls
 # when canAddNotesWithErrorDetail is unavailable (backend.js:695).
 _UNSUPPORTED_ACTION_SUBSTRING = "unsupported action"
+
+
+def _is_int(value: object) -> bool:
+    """An int from a JSON reply; ``True``/``False`` are not."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_model_id_map(value: object) -> bool:
+    """A ``modelNamesAndIds`` reply: note type name -> id."""
+    return isinstance(value, dict) and all(isinstance(k, str) and _is_int(v) for k, v in value.items())
 
 
 def is_transient_anki_transport_error(exc: BaseException) -> bool:
@@ -194,6 +247,7 @@ class AnkiService:
         *,
         script: "ScriptSupport | None" = None,
         dedup_fold: Callable[[str], str] | None = None,
+        note_cache_path: Path | None = None,
     ):
         """Initialize the Anki service.
 
@@ -205,6 +259,10 @@ class AnkiService:
                 ``None`` resolves it from the configured mining language,
                 the same rule as ``script``; ja/ko profiles declare
                 none, so the key stays the Anki-stripped first field.
+            note_cache_path: The known-words scan's note cache file.
+                ``None`` is ``anki_note_cache.sqlite`` in the app home,
+                resolved at each scan (``paths.ANKI_MINER_HOME``, so the
+                test-home isolation redirects it).
 
         Raises:
             ValueError: If required field keys are missing from config
@@ -315,6 +373,10 @@ class AnkiService:
         # once per run and only when the word is not that first field.
         self._first_field: str | None = None
         self._carded_word_forms: set[str] | None = None
+        # The note cache that lets a scan reread only notes changed since the
+        # last one (_cached_notes_fields); its clock stamps each refresh.
+        self._note_cache_path = note_cache_path
+        self._note_cache_clock: Callable[[], float] = time.time
 
         # Validate required field keys upfront
         missing = self.REQUIRED_FIELD_KEYS - set(config.anki_fields.keys())
@@ -903,29 +965,244 @@ class AnkiService:
         )
 
     def _notes_fields(self, note_ids: list[int]) -> Iterator[tuple[object, dict]]:
+        """``(modelName, fields)`` of each note, in ``note_ids`` order.
+
+        A deleted note and a malformed row (non-dict or empty ``fields``) are
+        skipped. Reads through the note cache (:meth:`_cached_notes_fields`),
+        which refetches only notes changed since they were cached; when the
+        cache or AnkiConnect cannot support that, the full read
+        (:meth:`_fetch_notes_fields`) runs instead, with the same result.
+        """
+        if not note_ids:
+            return
+        rows = self._cached_notes_fields(note_ids)
+        if rows is None:
+            yield from self._fetch_notes_fields(note_ids)
+        else:
+            yield from rows
+
+    def _notes_info_batch(self, note_ids: list[int]) -> list[dict]:
+        """One ``notesInfo`` request for at most :data:`_NOTES_INFO_BATCH` notes."""
+        return _expect_list(
+            post_action(
+                self.config.ankiconnect_url,
+                "notesInfo",
+                params={"notes": note_ids},
+                timeout=30,
+            )
+            or [],
+            "notesInfo",
+            elem_type=dict,
+        )
+
+    def _fetch_notes_fields(self, note_ids: list[int]) -> Iterator[tuple[object, dict]]:
         """``(modelName, fields)`` of each note, read with ``notesInfo`` 1000 at a time.
 
         Batched to avoid timeouts on large collections. A deleted note comes
         back as ``{}`` and a malformed row may carry a non-dict ``fields``;
         both are skipped.
         """
-        batch_size = 1000
-        for i in range(0, len(note_ids), batch_size):
-            notes = _expect_list(
-                post_action(
-                    self.config.ankiconnect_url,
-                    "notesInfo",
-                    params={"notes": note_ids[i : i + batch_size]},
-                    timeout=30,
-                )
-                or [],
-                "notesInfo",
-                elem_type=dict,
-            )
-            for note in notes:
+        for i in range(0, len(note_ids), _NOTES_INFO_BATCH):
+            for note in self._notes_info_batch(note_ids[i : i + _NOTES_INFO_BATCH]):
                 fields = note.get("fields")
                 if isinstance(fields, dict) and fields:
                     yield note.get("modelName"), fields
+
+    def _cached_notes_fields(self, note_ids: list[int]) -> list[tuple[object, dict]] | None:
+        """What :meth:`_fetch_notes_fields` yields, rereading only notes changed since they were cached.
+
+        ``None`` sends the caller to the full read: AnkiConnect lacks an action
+        this needs or answers one in the wrong shape (an older or forked
+        add-on; logged at debug), or the cache file fails (one warning). The
+        whole list is built and the cache written and closed before the caller
+        sees a row, so a fallback never repeats a row and an abandoned scan
+        holds no database lock. ``notesInfo`` errors raise as they do in the
+        full read.
+
+        A cached note is reused only when all of these still hold (see
+        ``anki_note_cache``): its ``mod`` equals the one ``notesModTime``
+        reports now and lies more than the slack before its own fetch time;
+        its note type keeps its name↔id pair and its ordered field names; and
+        it holds every field this configuration can read
+        (``expression_field.scan_field_names``).
+        """
+        url = self.config.ankiconnect_url
+        cache = AnkiNoteCache(
+            self._note_cache_path or paths.ANKI_MINER_HOME / NOTE_CACHE_FILENAME,
+            clock=self._note_cache_clock,
+        )
+        try:
+            profile = post_action(url, "getActiveProfile", timeout=15)
+            model_ids = post_action(url, "modelNamesAndIds", timeout=15)
+        except AnkiConnectionError as exc:
+            logger.debug("Anki note cache skipped: step=profile error=%s", exc)
+            return None
+        if not isinstance(profile, str) or not _is_model_id_map(model_ids):
+            logger.debug("Anki note cache skipped: step=profile reason=reply_shape")
+            return None
+        scope = f"{url}|{profile}"
+        try:
+            cached = cache.load(scope)
+        except _NOTE_CACHE_ERRORS as exc:
+            self._warn_note_cache(cache.path, exc)
+            return None
+
+        fetched_at = cache.now()
+        try:
+            mods = self._notes_mod_times(note_ids)
+            # Only note types whose name still names the same type: a renamed
+            # one's rows are refetched below, never looked up by a stale name.
+            cached_models = sorted(
+                {
+                    row.model
+                    for nid in note_ids
+                    if (row := cached.get(nid)) is not None and model_ids.get(row.model) == row.model_id
+                }
+            )
+            model_fields = self._model_field_lists(cached_models)
+        except AnkiConnectionError as exc:
+            logger.debug("Anki note cache skipped: step=mod_times error=%s", exc)
+            return None
+        if mods is None or model_fields is None:
+            logger.debug("Anki note cache skipped: step=mod_times reason=reply_shape")
+            return None
+
+        word_field = self.config.anki_fields["word"]
+        # (note type, its ordered field names) -> (field-list digest, the fields
+        # this configuration reads). Worked out once per note type, not per note:
+        # per note it cost seconds on a 27k-note collection.
+        layouts: dict[tuple[str, tuple[str, ...]], tuple[str, list[str]]] = {}
+
+        def layout(model: str, field_names: Sequence[str]) -> tuple[str, list[str]]:
+            key = (model, tuple(field_names))
+            if key not in layouts:
+                mapped = word_field if model == self.config.anki_note_type else ""
+                layouts[key] = (fields_digest(field_names), scan_field_names(field_names, mapped))
+            return layouts[key]
+
+        # Per cached note type: its current field-list digest and the fields
+        # this configuration needs from each of its notes.
+        current = {
+            model: (layout(model, names)[0], frozenset(layout(model, names)[1]))
+            for model, names in model_fields.items()
+        }
+        rows: dict[int, tuple[object, dict]] = {}
+        stale: list[int] = []
+        try:
+            for nid, mod in zip(note_ids, mods, strict=True):
+                if mod is None:
+                    continue  # deleted since findNotes, as notesInfo's {} row
+                row = cached.get(nid)
+                if (
+                    row is not None
+                    and row.mod == mod
+                    and row.mod < math.floor(row.fetched_at) - _NOTE_CACHE_SAME_SECOND_SLACK_S
+                    and model_ids.get(row.model) == row.model_id
+                    and row.model in current
+                    and row.fields_digest == current[row.model][0]
+                ):
+                    fields = row.fields()
+                    if current[row.model][1] <= fields.keys():
+                        rows[nid] = (row.model, fields)
+                        continue
+                stale.append(nid)
+        except _NOTE_CACHE_ERRORS as exc:
+            self._warn_note_cache(cache.path, exc)
+            return None
+
+        reused = len(rows)
+        mod_of = dict(zip(note_ids, mods, strict=True))
+        refreshed: list[tuple[int, CachedNote]] = []
+        for i in range(0, len(stale), _NOTES_INFO_BATCH):
+            chunk = stale[i : i + _NOTES_INFO_BATCH]
+            notes = self._notes_info_batch(chunk)
+            if len(notes) != len(chunk):
+                logger.debug("Anki note cache skipped: step=notes_info reason=reply_length")
+                return None
+            for nid, note in zip(chunk, notes, strict=True):
+                note_fields = note.get("fields")
+                if not (isinstance(note_fields, dict) and note_fields):
+                    continue  # deleted or malformed: skipped, never cached
+                model = note.get("modelName")
+                rows[nid] = (model, note_fields)
+                mod = mod_of[nid]
+                if not isinstance(model, str) or (model_id := model_ids.get(model)) is None or mod is None:
+                    continue  # no note type name, or one created since modelNamesAndIds: not cached
+                digest, kept = layout(model, list(note_fields))
+                refreshed.append(
+                    (
+                        nid,
+                        CachedNote.of(
+                            mod=mod,
+                            fetched_at=fetched_at,
+                            model=model,
+                            model_id=model_id,
+                            digest=digest,
+                            fields={name: note_fields[name] for name in kept},
+                        ),
+                    )
+                )
+        result = [rows[nid] for nid in note_ids if nid in rows]
+        try:
+            cache.store(scope, refreshed)
+        except _NOTE_CACHE_ERRORS as exc:
+            self._warn_note_cache(cache.path, exc)
+            return None
+        logger.debug(
+            "Anki note cache: notes=%d reused=%d fetched=%d stored=%d",
+            len(note_ids),
+            reused,
+            len(stale),
+            len(refreshed),
+        )
+        return result
+
+    @staticmethod
+    def _warn_note_cache(path: Path, exc: Exception) -> None:
+        log_summary(
+            logger,
+            "Anki note cache unusable, reading every note",
+            level=logging.WARNING,
+            path=path,
+            exc_type=type(exc).__name__,
+            error=str(exc),
+        )
+
+    def _notes_mod_times(self, note_ids: list[int]) -> list[int | None] | None:
+        """Each note's ``mod`` (``notesModTime``), ``None`` for a deleted one; ``None`` on a wrong-shaped reply."""
+        mods: list[int | None] = []
+        for i in range(0, len(note_ids), _NOTES_MOD_TIME_BATCH):
+            chunk = note_ids[i : i + _NOTES_MOD_TIME_BATCH]
+            reply = post_action(self.config.ankiconnect_url, "notesModTime", params={"notes": chunk}, timeout=30)
+            if not isinstance(reply, list) or len(reply) != len(chunk):
+                return None
+            for nid, row in zip(chunk, reply, strict=True):
+                if row == {}:
+                    mods.append(None)
+                elif isinstance(row, dict) and row.get("noteId") == nid and _is_int(row.get("mod")):
+                    mods.append(row["mod"])
+                else:
+                    return None
+        return mods
+
+    def _model_field_lists(self, models: list[str]) -> dict[str, list[str]] | None:
+        """``modelFieldNames`` of each note type, in one ``multi``; ``None`` on a wrong-shaped reply."""
+        if not models:
+            return {}
+        actions = [{"action": "modelFieldNames", "version": 6, "params": {"modelName": model}} for model in models]
+        replies = post_multi(self.config.ankiconnect_url, actions, timeout=15)
+        if not isinstance(replies, list) or len(replies) != len(models):
+            return None
+        lists: dict[str, list[str]] = {}
+        for model, reply in zip(models, replies, strict=True):
+            if isinstance(reply, dict):
+                if reply.get("error") or "result" not in reply:
+                    return None
+                reply = reply["result"]
+            if not isinstance(reply, list) or not all(isinstance(name, str) for name in reply):
+                return None
+            lists[model] = reply
+        return lists
 
     def _word_field_forms(self) -> set[str]:
         """The word field of every note of the note type cards go into, dedup-normalized.
@@ -1174,6 +1451,9 @@ class AnkiService:
         media_store_failures = 0
         in_flight: list[str] = []
         cancelled_between_batches = False
+        # Whether card media travels inside addNotes this call; None until the
+        # first batch with card media asks Anki.
+        note_media: bool | None = None
 
         def settle(
             payloads: list[CardPayload], built: list[dict], note_ids: list[int | None], reason: str | None = None
@@ -1259,22 +1539,38 @@ class AnkiService:
                 if not batch:
                     continue
 
+                # Once per call, before the first batch with card media: does
+                # Anki read our files by path? Then card media rides inside
+                # addNotes (_attach_card_media); else every batch uploads as before.
+                if note_media is None and (first := self._media_store.first_card_media(batch)) is not None:
+                    note_media = bool(self._media_store.store_by_path_only(dict([first])))
+                    logger.debug("Anki card media inside addNotes: %s", note_media)
+
                 # Upload only this confirmed-to-be-addable batch. A Stop after
                 # it commits prevents every later batch's media and notes.
-                stored_files = self._store_media_files_batch(batch)
-                media_store_failures += self.last_media_store_failures
-                self._upload_dict_media_batch(batch)
+                entries: list[dict[str, list[dict]] | None]
+                if note_media:
+                    self._upload_dict_media_batch(batch)
+                    entries, stored_files, failures = self._attach_card_media(batch)
+                    media_store_failures += failures
+                else:
+                    stored_files = self._store_media_files_batch(batch)
+                    media_store_failures += self.last_media_store_failures
+                    self._upload_dict_media_batch(batch)
+                    entries = [None] * len(batch)
 
                 # Build notes array for this batch (field mapping lives in
                 # anki_note_builder).
                 notes = []
-                for item, allow_duplicate in zip(batch, batch_allow_duplicate, strict=True):
-                    built = self._build_note(item, stored_files)
+                for item, item_entries, allow_duplicate in zip(batch, entries, batch_allow_duplicate, strict=True):
+                    built = self._build_note(item, stored_files if item_entries is None else set())
                     if built.used_precomputed_bold:
                         bold_used += 1
                     if built.used_bold_fallback:
                         bold_fallback += 1
                     note = built.note
+                    if item_entries:
+                        note.update(item_entries)
                     # Scan-admitted, or judged on the word field: Anki's own
                     # check would compare the wrong field (_checks_word_itself).
                     if allow_duplicate or own_check:
@@ -1491,7 +1787,7 @@ class AnkiService:
                 self.config.ankiconnect_url,
                 "addNotes",
                 params={"notes": notes},
-                timeout=60,
+                timeout=_add_notes_timeout(notes),
             )
         except AnkiActionError:
             self.anki_write_state = state_before_request
@@ -1518,7 +1814,9 @@ class AnkiService:
         state_before_request = self.anki_write_state
         self.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
         try:
-            note_id = post_action(self.config.ankiconnect_url, "addNote", params={"note": note}, timeout=60)
+            note_id = post_action(
+                self.config.ankiconnect_url, "addNote", params={"note": note}, timeout=_add_notes_timeout([note])
+            )
         except AnkiActionError as e:
             self.anki_write_state = state_before_request
             return None, e.anki_error
@@ -1573,7 +1871,7 @@ class AnkiService:
         kept too, or Anki would call every probe empty. ``None`` (no run read
         it) or the word's own field keeps the word alone.
         """
-        stripped = dict(note)
+        stripped = _without_media(note)
         fields = note.get("fields") or {}
         kept = dict.fromkeys(name for name in (next(iter(fields), None), first_field) if name)
         stripped["fields"] = {name: fields.get(name, "") for name in kept}
@@ -1646,7 +1944,7 @@ class AnkiService:
             result = post_action(
                 self.config.ankiconnect_url,
                 "canAddNotesWithErrorDetail",
-                params={"notes": notes},
+                params={"notes": [_without_media(note) for note in notes]},
                 timeout=_NULL_SLOT_PROBE_TIMEOUT_S,
             )
         except Exception as e:  # noqa: BLE001 — bucket diagnostic probe: evidence is optional, the run is not
@@ -1918,6 +2216,81 @@ class AnkiService:
         stored = self._media_store.store_files(paths_by_filename)
         logger.debug("Anki store media files done: stored=%d", len(stored))
         return stored
+
+    def _attach_card_media(self, batch: list[CardPayload]) -> tuple[list[dict[str, list[dict]] | None], set[str], int]:
+        """Card media of one batch as note-level ``addNotes`` entries, where that changes no field.
+
+        The current AnkiConnect lists the whole media folder once per
+        ``storeMediaFile`` but once per ``addNotes`` request for the media the
+        notes carry: on a 76k-file collection 0.33 s a file against ~1 s for a
+        whole batch. A payload takes that route only when it provably ends up
+        with the field text :meth:`_build_note` writes after an upload: every
+        file name needs no HTML escaping (the current AnkiConnect escapes
+        refs, 24.7.25.0 does not, ours escapes only the picture), and its
+        entries, replayed in AnkiConnect's order onto the note built without
+        media, give exactly that note (two keys on one field, a ref that
+        changes under ``defuse_cloze``, … do not). Every other payload's media
+        is uploaded as before.
+
+        Writes the stored names back onto each ``MediaData`` as
+        :meth:`AnkiMediaStore.store_batch` does. Returns per payload its
+        ``{kind: [entry]}`` (``None``: its note references the uploaded names
+        in ``stored_files``), the names uploaded that way, and how many files
+        could be neither attached nor uploaded (counted as ``store_batch``
+        counts them).
+        """
+        store = self._media_store
+        paths_by_filename, refs, vanished = store.collect_card_media(batch)
+        names = store.content_addressed(paths_by_filename)
+        plans: list[dict[str, list[dict]] | None] = []
+        # Each payload's (attribute, pre-hash name) pairs, read before any name is written back.
+        item_files: list[list[tuple[str, str]]] = []
+        attached: set[str] = set()
+        uploads: dict[str, Path] = {}
+        for item in batch:
+            entries: dict[str, list[dict]] = {}
+            final: dict[str, Any] = {}
+            for field_key, fn_attr, _path_attr in _MEDIA_FIELD_ATTRS:
+                field = self.config.anki_fields.get(field_key)
+                orig = getattr(item.media, fn_attr)
+                if not field or orig not in names:
+                    continue
+                final[fn_attr] = names[orig]
+                entry = {"path": str(paths_by_filename[orig].absolute()), "filename": names[orig], "fields": [field]}
+                entries.setdefault("picture" if field_key == "picture" else "audio", []).append(entry)
+            uploaded = replace(item, media=replace(item.media, **final))
+            expected = self._build_note(uploaded, set(final.values())).note["fields"]
+            bare = self._build_note(item, set()).note["fields"]
+            files = [
+                (fn_attr, getattr(item.media, fn_attr))
+                for field_key, fn_attr, _path_attr in _MEDIA_FIELD_ATTRS
+                if self.config.anki_fields.get(field_key) and getattr(item.media, fn_attr) in refs
+            ]
+            item_files.append(files)
+            if all(html.escape(name) == name for name in final.values()) and (
+                replay_note_media(bare, entries) == expected
+            ):
+                plans.append(entries)
+                attached.update(orig for _attr, orig in files if orig in names)
+            else:
+                plans.append(None)
+                uploads.update((orig, paths_by_filename[orig]) for _attr, orig in files if orig in paths_by_filename)
+
+        rename = store.store_files(uploads) if uploads else {}
+        for item, plan, files in zip(batch, plans, item_files, strict=True):
+            confirmed = names if plan is not None else rename
+            for fn_attr, orig in files:
+                if orig in confirmed:
+                    setattr(item.media, fn_attr, confirmed[orig])
+        failures = len(vanished) + sum(1 for orig in paths_by_filename if orig not in rename and orig not in attached)
+        logger.debug(
+            "Anki card media inside addNotes: notes=%d attached=%d uploaded=%d failed=%d",
+            sum(plan is not None for plan in plans),
+            len(attached),
+            len(rename),
+            failures,
+        )
+        return plans, set(rename.values()), failures
 
     def _store_media_files_batch(
         self,

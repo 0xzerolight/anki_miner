@@ -9,7 +9,7 @@ from dataclasses import fields, replace
 from pathlib import Path
 from typing import Any, Protocol, cast, runtime_checkable
 
-from PyQt6.QtCore import QRect, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QCoreApplication, QObject, QRect, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QFont
 from PyQt6.QtWidgets import (
     QAbstractScrollArea,
@@ -149,6 +149,29 @@ class _ConfirmationSurface(Protocol):
     def flash_status(self, text: str) -> None: ...
 
 
+def make_resource_bundle_actions(parent: QObject) -> tuple[QAction, QAction]:
+    """Tools → Export / Import Resources (D14), with their text and tooltips.
+
+    Module-level so the window can put them in its menu at start, before
+    Settings is built (R4-05); the context stays "SettingsTab", so the
+    translation catalogs keep the same messages.
+    """
+    export_action = QAction(QCoreApplication.translate("SettingsTab", "Export Resources…"), parent)
+    export_action.setToolTip(
+        QCoreApplication.translate(
+            "SettingsTab",
+            "Save this language's dictionaries, frequency and pitch lists, ignore list and word lists to one file.",
+        )
+    )
+    import_action = QAction(QCoreApplication.translate("SettingsTab", "Import Resources…"), parent)
+    import_action.setToolTip(
+        QCoreApplication.translate(
+            "SettingsTab", "Install resources from a bundle file. Nothing you already have is replaced."
+        )
+    )
+    return export_action, import_action
+
+
 class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
     """Settings tab with category organization.
 
@@ -160,7 +183,8 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
     Whole-profile actions (D14): ``export_settings``, ``import_settings`` and
     ``reset_settings`` are public so the Profile Manager can run them and report
     on its own banner; ``export_resources_action`` / ``import_resources_action``
-    are the Tools menu's resource items.
+    are the Tools menu's resource items (``make_resource_bundle_actions``), run
+    through ``export_resources`` / ``import_resources``.
 
     Signals:
         validation_requested: Emitted when validation should be triggered
@@ -257,6 +281,7 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         commit_config: Callable[[AnkiMinerConfig], None] | None = None,
         commit_language_import: Callable[[AnkiMinerConfig], bool] | None = None,
         suppress_optional_startup: bool = False,
+        resource_actions: tuple[QAction, QAction] | None = None,
     ) -> None:
         """Initialize the settings tab.
 
@@ -270,10 +295,15 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
                 mining language the way a language switch does (busy refusals,
                 queue rule, hooks); returns whether it landed. ``None`` (a
                 standalone tab) commits through ``config_changed`` instead.
+            resource_actions: The window's Tools → Export / Import Resources
+                actions, made before this tab is built and already wired to
+                ``export_resources`` / ``import_resources``. ``None`` (a
+                standalone tab) makes and wires its own.
         """
         super().__init__(parent)
         self.config = config
         self._suppress_optional_startup = suppress_optional_startup
+        self._resource_actions = resource_actions
         self._commit_config: Callable[[AnkiMinerConfig], None] = (
             commit_config if commit_config is not None else self.config_changed.emit
         )
@@ -484,20 +514,15 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
 
         # Resource bundles (the active language's dictionaries, frequency and
         # pitch lists, ignore list and word lists in one file). The window puts
-        # these two in its Tools menu (D14); they stay here because the bundle
-        # flow holds this tab's chain panels' mutation lock while it runs.
-        self.export_resources_action = QAction(self.tr("Export Resources…"), self)
-        self.export_resources_action.setToolTip(
-            self.tr(
-                "Save this language's dictionaries, frequency and pitch lists, ignore list and word lists to one file."
-            )
-        )
-        self.export_resources_action.triggered.connect(self._on_export_resources)
-        self.import_resources_action = QAction(self.tr("Import Resources…"), self)
-        self.import_resources_action.setToolTip(
-            self.tr("Install resources from a bundle file. Nothing you already have is replaced.")
-        )
-        self.import_resources_action.triggered.connect(self._on_import_resources)
+        # these two in its Tools menu (D14); this tab runs them and enables them,
+        # because the bundle flow holds its chain panels' mutation lock while it
+        # runs. The window makes them before this tab exists (R4-05).
+        if self._resource_actions is not None:
+            self.export_resources_action, self.import_resources_action = self._resource_actions
+        else:
+            self.export_resources_action, self.import_resources_action = make_resource_bundle_actions(self)
+            self.export_resources_action.triggered.connect(self.export_resources)
+            self.import_resources_action.triggered.connect(self.import_resources)
 
         # Cap the whole screen, not the panels inside it. Settings is the one
         # page with a side rail, so capping each panel at the page measure would
@@ -1955,10 +1980,12 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         else:
             self._flash_save_status(self.tr("✓ Saved"))
 
-    def _on_export_resources(self) -> None:
+    def export_resources(self) -> None:
+        """Tools → Export Resources…: write the active language's resource bundle."""
         self._resource_bundle_flow.export_resources()
 
-    def _on_import_resources(self) -> None:
+    def import_resources(self) -> None:
+        """Tools → Import Resources…: install a resource bundle."""
         self._resource_bundle_flow.import_resources()
 
     def _acquire_resource_bundle_lock(self) -> bool:

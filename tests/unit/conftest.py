@@ -96,6 +96,11 @@ def _build_tabs(patch_heavy_init, test_config):
     from anki_miner.gui.app import compose_main_window
 
     window = compose_main_window(test_config).window
+    # Settings and Utilities are built on first open (R4-05); the suites on this
+    # fixture test the built tabs' wiring. tests/unit/gui/test_lazy_main_tabs.py
+    # covers the unbuilt window.
+    for key in ("subtitles", "settings"):
+        window.ensure_tab(key)
 
     tab_count = window.tabs.count()
     titles = [window.tabs.tabText(i) for i in range(tab_count)]

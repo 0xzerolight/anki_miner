@@ -676,14 +676,15 @@ class SingleEpisodeTab(MiningTabBase):
         """
         from anki_miner.gui.capabilities import CapabilityTarget
 
+        # Revealed before the lookup: Utilities is built the first time it is
+        # needed (R4-05), and the reveal is what builds it.
+        reveal = getattr(self.window(), "reveal_capability", None)
+        if callable(reveal):
+            reveal(CapabilityTarget("subtitles", "retime"))
         container = self._subtitles_container()
         if container is None:
             logger.warning("No Subtitles tab to hand the alignment off to")
             return
-
-        reveal = getattr(self.window(), "reveal_capability", None)
-        if callable(reveal):
-            reveal(CapabilityTarget("subtitles", "retime"))
         container.open_retime(video_file, subtitle_file)
 
     def _start_processing(self) -> None:

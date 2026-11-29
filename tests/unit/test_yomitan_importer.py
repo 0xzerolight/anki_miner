@@ -1644,8 +1644,8 @@ def test_rendered_content_check_matches_an_html_parse(content: str, expected: bo
     assert _reference_has_content(content) is expected
 
 
-@pytest.mark.parametrize(("cpus", "workers"), [(None, 1), (1, 1), (2, 1), (3, 2), (5, 4), (32, 4)])
-def test_desktop_import_workers_keeps_a_core_and_caps_at_four(
+@pytest.mark.parametrize(("cpus", "workers"), [(None, 1), (1, 1), (2, 1), (3, 2), (5, 4), (9, 8), (32, 8)])
+def test_desktop_import_workers_keeps_a_core_and_caps_at_eight(
     monkeypatch: pytest.MonkeyPatch, cpus: int | None, workers: int
 ) -> None:
     import os
@@ -1654,6 +1654,38 @@ def test_desktop_import_workers_keeps_a_core_and_caps_at_four(
 
     monkeypatch.setattr(os, "cpu_count", lambda: cpus)
     assert desktop_import_workers() == workers
+
+
+@pytest.mark.parametrize("workers", [1, 2, 4])
+def test_four_workers_or_fewer_are_kept_without_reading_a_bank_size(tmp_path: Path, workers: int) -> None:
+    from anki_miner.services.dictionary.importers.yomitan_importer import _bank_workers
+
+    # Paths that do not exist: a stat would raise, so none is made.
+    missing = [tmp_path / "term_bank_1.json", Path("C:\\dict\\term_bank_2.json")]
+    assert _bank_workers(workers, missing) == workers
+
+
+def test_more_workers_are_kept_when_every_bank_is_small(tmp_path: Path) -> None:
+    from anki_miner.services.dictionary.importers.yomitan_importer import _SMALL_BANK_BYTES, _bank_workers
+
+    banks = [tmp_path / f"term_bank_{i}.json" for i in (1, 2)]
+    banks[0].write_bytes(b"[]")
+    banks[1].write_bytes(b" " * _SMALL_BANK_BYTES)  # exactly at the limit is still small
+    assert _bank_workers(8, banks) == 8
+    assert _bank_workers(5, banks) == 5
+    assert _bank_workers(8, []) == 8
+
+
+def test_one_bank_over_the_limit_caps_the_workers_at_four(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import anki_miner.services.dictionary.importers.yomitan_importer as importer
+
+    monkeypatch.setattr(importer, "_SMALL_BANK_BYTES", 4)
+    banks = [tmp_path / f"term_bank_{i}.json" for i in (1, 2, 3)]
+    for bank, body in zip(banks, (b"[]", b"[1, 2]", b"[]"), strict=True):
+        bank.write_bytes(body)
+    assert importer._bank_workers(8, banks) == 4
+    assert importer._bank_workers(5, banks) == 4
+    assert importer._bank_workers(3, banks) == 3
 
 
 def _multi_bank_zip(path: Path) -> Path:
@@ -1707,8 +1739,9 @@ class TestParallelBanks:
         assert outcomes[0][1] == 120 and outcomes[0][2] == 4
         assert outcomes[0] == outcomes[1]
 
+    @pytest.mark.parametrize("workers", [2, 8])
     def test_cancel_while_the_pool_renders_leaves_no_slot_and_no_temp_files(
-        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, workers: int
     ) -> None:
         import tempfile
 
@@ -1722,7 +1755,7 @@ class TestParallelBanks:
             import_yomitan_zip(
                 zip_path,
                 tmp_path / "dicts",
-                workers=2,
+                workers=workers,
                 bank_progress=lambda done, _total: banks_seen.append(done),
                 cancel_check=lambda: bool(banks_seen),
             )
@@ -1731,14 +1764,41 @@ class TestParallelBanks:
         assert not (tmp_path / "dicts" / "test-dict-v1").exists()
         assert list(scratch.iterdir()) == []
 
-    def test_a_bad_bank_fails_the_import_from_a_worker(self, tmp_path: Path) -> None:
+    def test_a_big_bank_runs_the_pool_at_four_and_writes_the_same_index(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        import contextlib
+
+        import anki_miner.services.dictionary.importers.yomitan_importer as importer
+
+        zip_path = _multi_bank_zip(tmp_path / "src" / "multi.zip")
+        real_pool = importer._bank_pool
+        pools: list[int] = []
+
+        @contextlib.contextmanager
+        def spy_pool(workers: int, banks: int):
+            pools.append(workers)
+            with real_pool(workers, banks) as pool:
+                yield pool
+
+        monkeypatch.setattr(importer, "_bank_pool", spy_pool)
+        dumps = []
+        for label, limit in (("small", importer._SMALL_BANK_BYTES), ("big", 1)):
+            monkeypatch.setattr(importer, "_SMALL_BANK_BYTES", limit)
+            result = import_yomitan_zip(zip_path, tmp_path / f"dicts-{label}", workers=8)
+            dumps.append(self._dump(tmp_path / f"dicts-{label}" / result.dict_id / "index.sqlite"))
+        assert pools == [8, 4]
+        assert dumps[0] == dumps[1]
+
+    @pytest.mark.parametrize("workers", [2, 8])
+    def test_a_bad_bank_fails_the_import_from_a_worker(self, tmp_path: Path, workers: int) -> None:
         zip_path = tmp_path / "bad.zip"
         with zipfile.ZipFile(zip_path, "w") as zf:
             zf.writestr("index.json", '{"title": "x", "revision": "v1", "format": 3}')
             zf.writestr("term_bank_1.json", json.dumps([["食べる", "たべる", "", "", 0, ["to eat"], 1, ""]]))
             zf.writestr("term_bank_2.json", '{"oops": "object not array"}')
         with pytest.raises(SetupError, match="term_bank_2.json"):
-            import_yomitan_zip(zip_path, tmp_path / "dicts", workers=2)
+            import_yomitan_zip(zip_path, tmp_path / "dicts", workers=workers)
 
 
 @pytest.mark.parametrize(

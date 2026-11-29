@@ -295,7 +295,7 @@ There is no separate folder-orchestrator class; batch mining is driven directly 
 - **Appearance:** `theme`, `theme_favorites`, `themes_root`, `ui_language`, and `ui_zoom` (the whole UI via `QT_SCALE_FACTOR`, clamped to [0.5, 2.0]; needs a restart to take effect)
 - **Optional data:** pitch accent, frequency, known words DB, blacklist/whitelist paths and toggles
 - **Analytics:** stats DB path
-- **Performance:** max parallel workers (default 6; set in `gui_config.json` or an imported settings file, not in the GUI)
+- **Performance:** max parallel workers (default one per CPU core, at most 12; set in `gui_config.json` or an imported settings file, not in the GUI)
 - **Language:** `language` (the active mining language) and `language_stash` (parked `LANGUAGE_SCOPED_FIELDS` snapshots for every inactive language — see [Mining Languages](#mining-languages)), plus the scoped `script_variant` and `reading_tone_color`
 - **Card shape:** `card_type` (`Literal["", "word_and_sentence", "click", "sentence", "audio"]`), `card_type_marker_fields`, `strict_card_order` (create cards in order of appearance; on by default), `bold_target_in_sentence`. The `language` `anki_fields` entry writes the card's language tag: the `card_lang` tag of the sentence for the Han profiles (zh, yue), else the profile code.
 - **Downloader (Utilities → Download):** `downloader_format_preset`, `downloader_custom_format`, `downloader_write_subtitles`, `downloader_subtitle_langs`, `downloader_embed_thumbnail`, `downloader_embed_metadata`
@@ -456,7 +456,7 @@ HTTP POST to `localhost:8765` (configurable). Protocol version 6. Key actions:
 
 - **ffmpeg:** `-ss` seek + `-i` input + `-frames:v 1` for screenshots, `libmp3lame` (mp3) or `libopus` (opus) for audio extraction per `config.audio_format`; `-map 0:<index> -c copy -f <muxer>` single-track stream copy (Utilities → Tracks)
 - **ffprobe:** `-show_streams -select_streams a` for audio track detection against the active language's `LanguageProfile.audio_track_codes` (consumed by `services/media_extractor.py`, `services/audio_condenser.py`, `services/retime_reference.py` and `services/track_extractor.py`)
-- Parallel execution via `ThreadPoolExecutor` (default 6 workers)
+- Parallel execution via `ThreadPoolExecutor` (default one worker per CPU core, at most 12)
 
 **Binary resolution.** Every ffmpeg/ffprobe invocation goes through a resolver rather than assuming a bare `ffmpeg` on PATH. Order: explicit `config.ffmpeg_location` / `config.ffprobe_location` → binaries bundled inside the frozen app → PATH. Every standalone build ships GPL ffmpeg and ffprobe (the `.deb` included, since v2.10 — it packages the same full PyInstaller tree as the AppImage). On Linux and Windows they are BtbN `gpl-shared` executables over one set of `libav*`/`libsw*` libraries beside them in `_internal/bin/`, the Linux pair's rpath rewritten to `$ORIGIN` so they load those rather than the host's; macOS stays static. PyPI/`pipx` and source installs rely on PATH. A startup health check validates whatever was resolved and surfaces a clear error when nothing usable is found.
 
@@ -540,6 +540,7 @@ All persistent user data under `~/.anki_miner/`:
 | `JMdict_e` | XML | Source JMdict XML (~60MB); migrated to SQLite on first launch |
 | `dicts/<dict-id>/index.sqlite` | SQLite | Indexed offline dictionaries (e.g. `jmdict-english/`); queried by `IndexedDictProvider` |
 | `known_words.db` | SQLite | Known word cache with Anki sync. Japanese only: every other mining language gets a `known_words.<lang>.db` sibling, derived solely by `service_factory.resolve_known_words_db_path`. Its `reviewed` column (`INTEGER NOT NULL DEFAULT 0`, added in place to an older file) marks a word whose Anki card had been reviewed when a mining run last looked; `known_from_reviewed_cards` reads it |
+| `anki_note_cache.sqlite` | SQLite | The known-words scan's note cache (`services/anki_note_cache.py`): per AnkiConnect URL and Anki profile, each scanned note's first and word-named fields with its `mod`, note type id and field-list digest, so a scan rereads only notes changed since. A cache: safe to delete (the next scan reads every note) |
 | `wordlists/<lang>/{blacklist,whitelist}.txt` | Text | Word lists installed from a resource bundle; `blacklist_path` / `whitelist_path` point here |
 | `stats.db` | SQLite | Analytics. `mining_sessions` and `series_difficulty` carry a `language TEXT NOT NULL DEFAULT 'ja'` column (`_migrate_language_column`) and reads filter on it; milestones are derived at query time, not stored. `session_notes` and `session_forms` keep each run's note ids and mined forms, and `session_deleted` marks a run whose cards were deleted from Analytics (AI-16); a run recorded before these tables has no rows in them. `known_size` holds one known-words count per day and `language` (ST-05) |
 | `pitch/<source_id>/index.sqlite` | SQLite | Per-source pitch accent index; the runtime-authoritative first-hit-wins chain (`config.pitch_chain`) |

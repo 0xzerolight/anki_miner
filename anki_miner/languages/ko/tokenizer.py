@@ -38,14 +38,14 @@ from __future__ import annotations
 
 import logging
 import sys
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from importlib.util import find_spec
 from typing import Any
 
 from anki_miner.languages.ko.availability import KO_FROZEN_MODEL_REASON, KO_MODEL_DOWNLOAD_HINT
 from anki_miner.languages.ko.overrides import KO_PRE_ANALYZED_FORMS, KO_PRE_ANALYZED_SCORE
 from anki_miner.languages.token import LanguageToken
-from anki_miner.services.tagger import LockedTagger
+from anki_miner.services.tagger import LockedTagger, PrefetchedResults
 from anki_miner.utils.logging_ext import log_summary
 
 logger = logging.getLogger(__name__)
@@ -182,9 +182,26 @@ class KiwiTagger:
 
     def __init__(self, kiwi: Any) -> None:
         self._kiwi = kiwi
+        self._prefetched = PrefetchedResults()
+
+    def prefetch(self, texts: Sequence[str]) -> None:
+        """Analyse ``texts`` in one ``Kiwi.tokenize`` call; the next call of each text uses its result.
+
+        Why: a list is analysed across Kiwi's own C++ worker threads, ~5x faster
+        than one call per line, with every line's tokens identical to a lone call
+        (perf audit 2026-11-28, 700 cues).
+        """
+        self._prefetched.add(texts, self._kiwi.tokenize(list(texts), z_coda=True))
+
+    def discard_prefetch(self) -> None:
+        """Drop the results no call has taken."""
+        self._prefetched.clear()
 
     def __call__(self, text: str, **_: Any) -> list[LanguageToken]:
-        return to_duck_tokens(self._kiwi.tokenize(text, z_coda=True), text)
+        kiwi_tokens = self._prefetched.take(text)
+        if kiwi_tokens is None:
+            kiwi_tokens = self._kiwi.tokenize(text, z_coda=True)
+        return to_duck_tokens(kiwi_tokens, text)
 
     def parse(self, text: str) -> list[LanguageToken]:
         """fugashi-compatible alias so ``LockedTagger.parse`` delegates cleanly."""

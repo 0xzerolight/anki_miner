@@ -265,6 +265,61 @@ class TestParseAjt:
         with pytest.raises(ValueError):
             list(parse_ajt(tmp_path, "src"))
 
+    # parse_ajt answers "is this a file" from one listing of media/; every name
+    # must still get the answer Path.is_file() gives.
+    _ODD_NAMES = [
+        "plain.mp3",
+        "sub/nested.mp3",
+        "sub\\nested.mp3",
+        "../outside.mp3",
+        "PLAIN.MP3",
+        "folder.mp3",
+        "linked.mp3",
+        "linked-folder.mp3",
+        "dangling.mp3",
+        "missing.mp3",
+        "",
+    ]
+
+    def _odd_pack(self, tmp_path: Path) -> Path:
+        media = tmp_path / "media"
+        _make_audio(media, "plain.mp3")
+        _make_audio(media / "sub", "nested.mp3")
+        _make_audio(tmp_path, "outside.mp3")
+        (media / "folder.mp3").mkdir()
+        try:
+            (media / "linked.mp3").symlink_to(tmp_path / "outside.mp3")
+            (media / "linked-folder.mp3").symlink_to(media / "sub", target_is_directory=True)
+            (media / "dangling.mp3").symlink_to(tmp_path / "nowhere.mp3")
+        except OSError:
+            pytest.skip("symlinks need privileges on this platform")
+        _write_json(tmp_path / "index.json", {"headwords": {"語": self._ODD_NAMES}})
+        return tmp_path
+
+    def test_odd_names_get_the_filesystem_answer(self, tmp_path):
+        pack = self._odd_pack(tmp_path)
+        expected = [f"media/{name}" for name in self._ODD_NAMES if (pack / "media" / name).is_file()]
+        assert [row.file for row in parse_ajt(pack, "src")] == expected
+        assert "media/sub/nested.mp3" in expected
+        assert "media/linked.mp3" in expected
+        assert "media/dangling.mp3" not in expected
+        assert "media/folder.mp3" not in expected
+        assert "media/linked-folder.mp3" not in expected
+
+    def test_a_listing_error_falls_back_to_asking_each_file(self, tmp_path, monkeypatch):
+        pack = self._odd_pack(tmp_path)
+        expected = [row.file for row in parse_ajt(pack, "src")]
+
+        def refuse(_path):
+            raise PermissionError("listing refused")
+
+        monkeypatch.setattr("anki_miner.services.audio_packs.formats.os.scandir", refuse)
+        assert [row.file for row in parse_ajt(pack, "src")] == expected
+
+    def test_missing_media_folder_yields_nothing(self, tmp_path):
+        _write_json(tmp_path / "index.json", {"headwords": {"語": ["a.mp3"]}})
+        assert list(parse_ajt(tmp_path, "src")) == []
+
 
 # ---------------------------------------------------------------------------
 # parse_nhk16

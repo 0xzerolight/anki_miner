@@ -21,7 +21,7 @@ from anki_miner.languages._spaced.morphology import CAPITALISED_LEMMA_POS, EMPTY
 from anki_miner.languages._spaced.morphology import relemmatise_capitalised as _relemmatise_capitalised
 from anki_miner.languages._spaced.tokens import to_duck_tokens
 from anki_miner.languages.token import LanguageToken
-from anki_miner.services.tagger import LockedTagger
+from anki_miner.services.tagger import PREFETCH_BATCH, LockedTagger, PrefetchedResults
 
 #: Components never needed for mining: entities and the statistical sentence
 #: segmenter. The parser is excluded too unless a language needs the arc.
@@ -102,6 +102,31 @@ class SpacyTagger:
         self._post_passes = tuple(post_passes)
         self._relemmatise_capitalised = relemmatise_capitalised
         self._relemmatise_pos = relemmatise_pos
+        self._prefetched = PrefetchedResults()
+
+    def _tagging_copy(self, text: str) -> str:
+        """What the model reads for ``text``: ``tag_char_map`` applied, then ``tag_fold``."""
+        copy = tagging_copy(text, self._tag_char_map)
+        if self._tag_fold is not None:
+            copy = self._tag_fold(copy)
+        return copy
+
+    def prefetch(self, texts: Sequence[str]) -> None:
+        """Tag ``texts`` in one ``nlp.pipe``; the next call of each text uses its doc instead of ``nlp``.
+
+        Why: one batched forward pass is ~3x faster than a model call per line
+        (de, 700 cues), and spaCy's CNN pipelines tag each doc of a batch
+        independently: every doc's tensor and token attributes are bit-identical
+        to a lone ``nlp(copy)`` for all 20 models that build this class
+        (perf audit 2026-11-28, ``tensor_eq.py``). One doc per given text, so
+        a line that repeats gets a doc per occurrence (see ``PrefetchedResults``).
+        """
+        copies = [self._tagging_copy(text) for text in texts]
+        self._prefetched.add(texts, self.nlp.pipe(copies, batch_size=PREFETCH_BATCH))
+
+    def discard_prefetch(self) -> None:
+        """Drop the docs no call has taken."""
+        self._prefetched.clear()
 
     def __call__(self, text: str, **_: Any) -> list[LanguageToken]:
         """Tag the copy, build duck tokens over the original, then run the language's post-passes in order.
@@ -112,12 +137,12 @@ class SpacyTagger:
         ``relemmatise_capitalised`` repairs the doc's raw lemmas before the duck
         tokens (and so the casing rule) see them. ``tag_fold`` rewrites the copy
         after ``tag_char_map``; it must keep the length, because surfaces are
-        sliced from the original by offset.
+        sliced from the original by offset. A doc ``prefetch`` made for this
+        text is used instead of tagging it again.
         """
-        copy = tagging_copy(text, self._tag_char_map)
-        if self._tag_fold is not None:
-            copy = self._tag_fold(copy)
-        doc = self.nlp(copy)
+        doc = self._prefetched.take(text)
+        if doc is None:
+            doc = self.nlp(self._tagging_copy(text))
         if self._relemmatise_capitalised:
             _relemmatise_capitalised(doc, self._lemmatise_alone, pos=self._relemmatise_pos)
         tokens = to_duck_tokens(doc, text, title_case_pos=self._title_case_pos, particle_deps=self._particle_deps)

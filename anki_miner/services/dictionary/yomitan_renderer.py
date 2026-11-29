@@ -7,6 +7,7 @@ runtime path is a literal SELECT.
 
 from __future__ import annotations
 
+import functools
 import math
 import re
 from html import escape
@@ -109,41 +110,47 @@ _ALLOWED_STYLE_PROPS = frozenset(
 
 # Yomitan also exposes a few style props as siblings of `tag` (top-level
 # shortcuts) instead of nested under `style`. Treat the union.
-_STYLE_SHORTCUT_KEYS = frozenset(
-    {
-        "fontStyle",
-        "fontWeight",
-        "fontSize",
-        "color",
-        "background",
-        "backgroundColor",
-        "textDecorationLine",
-        "textDecorationStyle",
-        "textDecorationColor",
-        "clipPath",
-        "verticalAlign",
-        "textAlign",
-        "textEmphasis",
-        "textShadow",
-        "borderColor",
-        "borderStyle",
-        "borderRadius",
-        "borderWidth",
-        "margin",
-        "marginTop",
-        "marginLeft",
-        "marginRight",
-        "marginBottom",
-        "padding",
-        "paddingTop",
-        "paddingLeft",
-        "paddingRight",
-        "paddingBottom",
-        "wordBreak",
-        "whiteSpace",
-        "listStyleType",
-    }
+#
+# A tuple, in the order Yomitan assigns these keys (the `if` chain of
+# `_setStructuredContentElementStyle` in ext/js/display/structured-content-
+# generator.js, yomidevs/yomitan @ 64b4eba7, minus `cursor`). Keep it a
+# sequence: iterating a frozenset gave a node with two or more shortcut keys
+# its declarations in hash-seed order, which differs per process, and every
+# spawn worker of an import is its own process.
+_STYLE_SHORTCUT_ORDER: tuple[str, ...] = (
+    "fontStyle",
+    "fontWeight",
+    "fontSize",
+    "color",
+    "background",
+    "backgroundColor",
+    "verticalAlign",
+    "textAlign",
+    "textEmphasis",
+    "textShadow",
+    "textDecorationLine",
+    "textDecorationStyle",
+    "textDecorationColor",
+    "borderColor",
+    "borderStyle",
+    "borderRadius",
+    "borderWidth",
+    "clipPath",
+    "margin",
+    "marginTop",
+    "marginLeft",
+    "marginRight",
+    "marginBottom",
+    "padding",
+    "paddingTop",
+    "paddingLeft",
+    "paddingRight",
+    "paddingBottom",
+    "wordBreak",
+    "whiteSpace",
+    "listStyleType",
 )
+_STYLE_SHORTCUT_KEYS = frozenset(_STYLE_SHORTCUT_ORDER)
 
 # Patterns/substrings forbidden inside any style value. CSS-escape sequences,
 # function calls, and angle brackets are the realistic injection vectors here.
@@ -183,6 +190,9 @@ _DATA_KEY_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
 # Per-spec language tags are short ASCII. Reject anything that smells like
 # injection (semicolons, quotes, brackets).
 _LANG_RE = re.compile(r"^[A-Za-z0-9-]{1,35}$")
+
+# Any C0 control character; one C-level scan instead of a per-character genexpr.
+_CONTROL_CHAR_RE = re.compile(r"[\x00-\x1f]")
 
 # Tag-specific HTML attribute whitelists. Yomitan SC allows these per its
 # schema; dropping them silently lost layout in conjugation tables, expandable
@@ -387,6 +397,7 @@ def dict_media_safe_basename(rel_path: str) -> str | None:
     return "_".join(parts)
 
 
+@functools.lru_cache(maxsize=4096)
 def _camel_to_kebab(name: str) -> str:
     return _CAMEL_RE.sub(r"\1-\2", name).lower()
 
@@ -400,8 +411,10 @@ def _text_to_html(text: str) -> str:
     newline becomes a literal `<br>` (Anki collapses raw newlines in stored
     card HTML).
     """
-    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
-    return escape(normalized).replace("\n", "<br>")
+    if "\r" in text:
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
+    escaped = escape(text)
+    return escaped.replace("\n", "<br>") if "\n" in escaped else escaped
 
 
 # Directional-margin props interpret a bare number as em; every other style
@@ -445,7 +458,7 @@ def _coerce_style_value(prop: str, value: YomitanNode) -> str | None:
         return None
     if _STYLE_VALUE_BAD_RE.search(candidate):
         return None
-    if any(ord(ch) < 0x20 for ch in candidate):
+    if _CONTROL_CHAR_RE.search(candidate):
         return None
     return candidate
 
@@ -464,9 +477,11 @@ def _collect_style(node: dict[str, YomitanNode], *, seed: dict[str, str] | None 
     """
     # Dict preserves insertion order; nested `style:` block wins because it's
     # spec-canonical, top-level shortcuts overwrite only when nested didn't set.
+    style_block = node.get("style")
+    if not seed and not isinstance(style_block, dict) and node.keys().isdisjoint(_STYLE_SHORTCUT_KEYS):
+        return ""
     seen: dict[str, str] = dict(seed) if seed else {}
 
-    style_block = node.get("style")
     if isinstance(style_block, dict):
         for key, value in style_block.items():
             if not isinstance(key, str):
@@ -479,7 +494,7 @@ def _collect_style(node: dict[str, YomitanNode], *, seed: dict[str, str] | None 
                 continue
             seen[prop] = coerced
 
-    for key in _STYLE_SHORTCUT_KEYS:
+    for key in _STYLE_SHORTCUT_ORDER:
         if key not in node:
             continue
         prop = _camel_to_kebab(key)
@@ -653,7 +668,7 @@ def _render_img(
         attr = _ATTR_KEY_ALIASES.get(raw_key, raw_key.lower())
         if attr in string_attrs and isinstance(value, str):
             stripped = value.strip()
-            if stripped and len(stripped) <= 256 and not any(ord(c) < 0x20 for c in stripped):
+            if stripped and len(stripped) <= 256 and not _CONTROL_CHAR_RE.search(stripped):
                 extras.append(f'{attr}="{escape(stripped, quote=True)}"')
 
     # Size (width/height + sizeUnits) and any other inline style (verticalAlign,
@@ -698,7 +713,67 @@ def _render_img(
     )
 
 
+# Attribute values (data-*, title, lang) repeat across a dictionary's rows;
+# text nodes are mostly distinct, so they are not memoised.
+_ATTR_ESCAPE_CACHE: dict[str, str] = {}
+_ATTR_ESCAPE_CACHE_MAX = 1 << 16
+
+
+def _escape_attr(value: str) -> str:
+    escaped = _ATTR_ESCAPE_CACHE.get(value)
+    if escaped is None:
+        escaped = escape(value, quote=True)
+        if len(_ATTR_ESCAPE_CACHE) < _ATTR_ESCAPE_CACHE_MAX:
+            _ATTR_ESCAPE_CACHE[value] = escaped
+    return escaped
+
+
+# Attribute rendering was most of an import's render time, and 86-98 % of the
+# nodes in real dictionaries repeat an earlier node's attributes. _render_attrs
+# reads only the tag and the node's non-``content`` items, so its result is
+# memoised on exactly those, in order, each value with its type: ``True`` and
+# ``1`` hash alike but render differently. A node carrying a list or a nested
+# non-scalar value is rendered uncached. Anything new _render_attrs_uncached
+# reads must join the key.
+_ATTRS_CACHE: dict[tuple[object, ...], str] = {}
+_ATTRS_CACHE_MAX = 1 << 16
+_SCALAR_TYPES = frozenset({str, int, float, bool, type(None)})
+
+
+def _attrs_key(node: dict[str, Any], tag: str) -> tuple[object, ...] | None:
+    parts: list[object] = [tag]
+    for key, value in node.items():
+        if key == "content":
+            continue
+        kind = type(value)
+        if kind is dict:
+            inner: list[object] = []
+            for inner_key, inner_value in value.items():
+                inner_kind = type(inner_value)
+                if inner_kind not in _SCALAR_TYPES:
+                    return None
+                inner.append((inner_key, inner_kind, inner_value))
+            parts.append((key, kind, tuple(inner)))
+        elif kind in _SCALAR_TYPES:
+            parts.append((key, kind, value))
+        else:
+            return None
+    return tuple(parts)
+
+
 def _render_attrs(node: dict[str, YomitanNode], tag: str) -> str:
+    key = _attrs_key(node, tag)
+    if key is None:
+        return _render_attrs_uncached(node, tag)
+    cached = _ATTRS_CACHE.get(key)
+    if cached is None:
+        cached = _render_attrs_uncached(node, tag)
+        if len(_ATTRS_CACHE) < _ATTRS_CACHE_MAX:
+            _ATTRS_CACHE[key] = cached
+    return cached
+
+
+def _render_attrs_uncached(node: dict[str, YomitanNode], tag: str) -> str:
     parts: list[str] = []
 
     # Every element carries a `gloss-sc-<tag>` hook so card templates can
@@ -720,13 +795,13 @@ def _render_attrs(node: dict[str, YomitanNode], tag: str) -> str:
             safe_key = _camel_to_kebab(key)
             if not _DATA_KEY_RE.match(safe_key):
                 continue
-            parts.append(f'data-sc-{safe_key}="{escape(value, quote=True)}"')
+            parts.append(f'data-sc-{safe_key}="{_escape_attr(value)}"')
 
     lang = node.get("lang")
     if isinstance(lang, str):
         stripped = lang.strip()
         if stripped and _LANG_RE.match(stripped):
-            parts.append(f'lang="{escape(stripped, quote=True)}"')
+            parts.append(f'lang="{_escape_attr(stripped)}"')
 
     style_attr = _collect_style(node)
     if style_attr:
@@ -759,8 +834,8 @@ def _render_attrs(node: dict[str, YomitanNode], tag: str) -> str:
         attr = _ATTR_KEY_ALIASES.get(raw_key, raw_key.lower())
         if attr in string_attrs and isinstance(value, str):
             stripped = value.strip()
-            if stripped and len(stripped) <= 256 and not any(ord(c) < 0x20 for c in stripped):
-                parts.append(f'{attr}="{escape(stripped, quote=True)}"')
+            if stripped and len(stripped) <= 256 and not _CONTROL_CHAR_RE.search(stripped):
+                parts.append(f'{attr}="{_escape_attr(stripped)}"')
         elif attr in int_attrs:
             try:
                 ival = int(value)  # type: ignore[arg-type]
