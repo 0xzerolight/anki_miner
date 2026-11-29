@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from pathlib import Path
 from typing import Callable, Iterator
 
@@ -205,6 +206,15 @@ def parse_ajt(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
         raise ValueError(f"index.json 'headwords' must be an object in {pack_dir}")
 
     media_dir = pack_dir / "media"
+    # One listing answers "is this a file" for a flat name: a stat per headword
+    # file was a third of a 138k-file pack's import. A name the listing cannot
+    # vouch for (a nested path, another case spelling on a case-insensitive disk,
+    # a listing error) still asks the filesystem, so no answer changes.
+    try:
+        with os.scandir(media_dir) as listing:
+            listed_files = {entry.name for entry in listing if entry.is_file()}
+    except OSError:
+        listed_files = set()
 
     for expression, file_list in headwords.items():
         if not isinstance(file_list, list):
@@ -214,7 +224,7 @@ def parse_ajt(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
             if not isinstance(fname, str):
                 continue
             media_path = media_dir / fname
-            if not media_path.is_file():
+            if fname not in listed_files and not media_path.is_file():
                 logger.debug("ajt: skipping missing media file %s", media_path)
                 continue
 
