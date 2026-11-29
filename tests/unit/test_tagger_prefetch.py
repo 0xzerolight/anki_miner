@@ -1,4 +1,4 @@
-"""Batched tagging: ``LockedTagger.prefetch`` for spaCy, and the parser seam that feeds it.
+"""Batched tagging: ``LockedTagger.prefetch`` for spaCy and Kiwi, and the parser seam that feeds it.
 
 A prefetched line must tag exactly as a lone call does, every line is tagged
 once in the parse's own order, and an engine without a class-level ``prefetch``
@@ -18,6 +18,7 @@ import pytest
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.languages._spaced.tokenizer import SpacyTagger
+from anki_miner.languages.ko.tokenizer import KiwiTagger
 from anki_miner.languages.pt.tokenizer import PortugueseTagger
 from anki_miner.languages.registry import get_profile
 from anki_miner.languages.switching import switch_language
@@ -27,6 +28,20 @@ from anki_miner.services.subtitle_parser import SubtitleParserService
 from anki_miner.services.tagger import PREFETCH_BATCH, LockedTagger, PrefetchedResults
 
 DE_CORPUS = Path(__file__).resolve().parents[1] / "fixtures" / "de" / "pos_corpus.jsonl"
+KO_LINES = [
+    "학생이 밥을 먹었다.",
+    "어디 가?",
+    "배고파.",
+    "어제 시장에서 사과를 샀어요.",
+    "날씨가 추워서 집에 있었어요.",
+    "사랑해 정말 많이 보고 싶어 해",
+    "빨리 가 엄마가 기다려",
+    "반가워요",
+    "물… 물 좀 줘…",
+    "먹었어욥",
+    "내일 학교에 갈 거예요.",
+    "이 책은 정말 재미있네요.",
+]
 
 
 def _value_sig(value):
@@ -92,6 +107,7 @@ def test_add_refuses_a_result_count_that_does_not_match():
 
 def test_only_a_class_level_prefetch_makes_a_batching_engine():
     assert LockedTagger(SpacyTagger(SimpleNamespace())).can_prefetch is True
+    assert LockedTagger(KiwiTagger(SimpleNamespace())).can_prefetch is True
     assert LockedTagger(PortugueseTagger(SimpleNamespace())).can_prefetch is False
     # A Mock answers every attribute on the instance, never on its class.
     assert LockedTagger(MagicMock()).can_prefetch is False
@@ -120,7 +136,7 @@ def test_prefetch_and_discard_hold_the_parse_lock():
 
 
 # ---------------------------------------------------------------------------
-# SpacyTagger
+# SpacyTagger and KiwiTagger
 # ---------------------------------------------------------------------------
 
 
@@ -167,6 +183,46 @@ def test_discarded_spacy_docs_are_tagged_again():
     tagger.discard_prefetch()
     tagger("Hallo Welt.")
     assert counting.alone == ["Hallo Welt."]
+
+
+class _FakeKiwiToken:
+    def __init__(self, form, start, end):
+        self.form, self.tag, self.lemma, self.start, self.end = form, "NNG", "", start, end
+
+
+class _ListKiwi:
+    """Kiwi's ``tokenize`` shape: one text gives a token list, a list gives an iterator of them."""
+
+    def __init__(self):
+        self.calls: list[object] = []
+
+    def tokenize(self, text, **kwargs):
+        assert kwargs == {"z_coda": True}
+        self.calls.append(text)
+        if isinstance(text, str):
+            return [_FakeKiwiToken(text, 0, len(text))]
+        return iter([[_FakeKiwiToken(line, 0, len(line))] for line in text])
+
+
+def test_a_prefetched_kiwi_line_is_analysed_once_in_the_batch():
+    kiwi = _ListKiwi()
+    tagger = KiwiTagger(kiwi)
+    tagger.prefetch(["학생", "밥", "학생"])
+    assert [t.surface for t in tagger("학생")] == ["학생"]
+    assert [t.surface for t in tagger("학생")] == ["학생"]
+    assert [t.surface for t in tagger("밥")] == ["밥"]
+    assert kiwi.calls == [["학생", "밥", "학생"]]
+    tagger("학생")
+    assert kiwi.calls[-1] == "학생"
+
+
+def test_discarded_kiwi_results_are_analysed_again():
+    kiwi = _ListKiwi()
+    tagger = KiwiTagger(kiwi)
+    tagger.prefetch(["학생"])
+    tagger.discard_prefetch()
+    tagger("학생")
+    assert kiwi.calls == [["학생"], "학생"]
 
 
 # ---------------------------------------------------------------------------
@@ -354,5 +410,21 @@ def test_german_parses_the_same_batched_and_line_by_line(tmp_path, monkeypatch):
         tagger.prefetch([line])
         assert _token_sig(tagger(line)) == lone
     batched, per_line = _parse_both(monkeypatch, parser, _srt(tmp_path / "de.srt", lines), units)
+    assert batched == per_line
+    assert batched[0]
+
+
+def test_korean_parses_the_same_batched_and_line_by_line(tmp_path, monkeypatch):
+    pytest.importorskip("kiwipiepy")
+    parser = get_profile("ko").create_parser(switch_language(AnkiMinerConfig(), "ko"))
+    lines = (KO_LINES * (PREFETCH_BATCH // len(KO_LINES) + 2))[: PREFETCH_BATCH + 20]
+    units = [ReadingUnit(text=text, index=i, location_label="t") for i, text in enumerate(lines)]
+    tagger = parser._tagger()
+    assert tagger.can_prefetch
+    for line in KO_LINES:
+        lone = _token_sig(tagger(line))
+        tagger.prefetch([line])
+        assert _token_sig(tagger(line)) == lone
+    batched, per_line = _parse_both(monkeypatch, parser, _srt(tmp_path / "ko.srt", lines), units)
     assert batched == per_line
     assert batched[0]
