@@ -181,6 +181,11 @@ _LINE_CACHE_MAX_FILES: int = 256
 # matcher's existence cache).
 _FRONT_CACHE_CAP: int = 200_000
 
+# Bound for the per-parse display-stream memo (_display_tokens_memo): one token list per
+# distinct line, so a novel (~6,400 lines) fits many times over; past the cap a line is
+# rebuilt on each call, as without the memo.
+_DISPLAY_MEMO_CAP: int = 50_000
+
 
 # Term-OR-reading offline existence probe (DefinitionService.has_offline_definitions:
 # lookup_many runs ``WHERE term IN (...) OR reading IN (...)``). Reading-capable on
@@ -1193,6 +1198,9 @@ class SubtitleParserService:
         self._variant_headword_memo = {}
         clear_token_spans()
         self._handed_included: tuple[str, list, list, dict | None, tuple[list, list]] | None = None
+        # sentence_display_tokens by stored line (see _remember_display). A new dict per parse,
+        # never cleared in place.
+        self._display_tokens_memo: dict[str, list] = {}
 
     def _reset_perf_counters(self) -> None:
         """Zero the per-parse probe/tokenize cumulative counters (Task 28)."""
@@ -3192,13 +3200,50 @@ class SubtitleParserService:
         annotated again later (a line expansion, the ``--api`` word on its
         line, a swapped sentence's bold) reads as its card does, with every
         tagger correction and reading override.
+
+        Memoised per parse (``_remember_display``): the Word Curator asks once
+        per (word, line), so a line holding k candidate words was rebuilt k
+        times (a novel: 25,841 rebuilds of 6,421 lines, ~57 s). Each call gets
+        a new list; the tokens in it are shared between calls.
         """
         self._require_engine()
+        known = self._display_tokens_memo.get(sentence)
+        if known is not None:
+            return list(known)
         _stored, raw_tokens, merged_tokens, *_ = self._build_line_state(sentence, 0.0, 0.0)
         text = self._tokenizer_text(sentence)
         included_tokens, included_spans = self._included_tokens(text, raw_tokens, merged_tokens, None)
         display_tokens, _ = self._line_display(text, raw_tokens, merged_tokens, included_tokens, included_spans)
-        return display_tokens
+        self._remember_display(sentence, display_tokens)
+        return list(display_tokens)
+
+    def _remember_display(self, sentence: str, display_tokens: list) -> None:
+        """Keep ``sentence``'s display stream until the next parse resets the caches (up to ``_DISPLAY_MEMO_CAP``).
+
+        Exact because the stream is a pure function of the line within one cache
+        epoch (audited 2026-11-28; re-audit before adding state the chain reads):
+        - the engine (``self.tagger``) is re-acquired for the same language after
+          ``release_tagger``;
+        - ``_mine_interjections``/``_mine_te_auxiliaries``/``_mine_person_names``
+          are set in ``__init__`` and are ``PARSE_RELEVANT_CONFIG_FIELDS`` (a new
+          parser per value); the whitelist (``_force_include``) loads once per run;
+          ``_file_name_list`` feeds only the subtitle name pass, which this chain
+          never runs; ``_common_aware`` is a fixed property of the chain;
+        - every other attribute read is a memo of an injected lookup (each entry
+          is what the lookup answers), ``_emission_end_line`` (keyed by the token
+          list's identity) or ``_handed_included`` (``None`` outside one
+          ``parse_text_units`` line);
+        - its one write that is read back, ``_ambiguous_readings.add``, feeds
+          only ``ambiguous_reading_count``, which the processor reports straight
+          after the parse, before any curator, i+1 or expansion call (so a hit
+          that skips the add, even of a front author ruby discarded, changes
+          nothing anyone reads).
+        Consumers only read the tokens: ``WordFilterService._annotation_tokens``
+        flattens them into the furigana, reading and bold generators.
+        """
+        memo = self._display_tokens_memo
+        if len(memo) < _DISPLAY_MEMO_CAP:
+            memo.setdefault(sentence, display_tokens)
 
     def _emit_line_words_and_index(
         self,
