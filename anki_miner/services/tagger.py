@@ -33,8 +33,9 @@ _tagger: Any | None = None
 _locked_tagger: "LockedTagger | None" = None
 
 #: Lines one ``LockedTagger.prefetch`` call tags, and spaCy's ``nlp.pipe`` batch size. ``prefetch``
-#: holds the one process-wide parse lock for the whole call: 256 lines hold it ~0.2 s, where a whole
-#: file (2,000 lines, ~1-2 s) would stall every other tab's tagging, ja included, for no more speed.
+#: holds the one process-wide parse lock for the whole call, stalling every other tab's tagging (ja
+#: included): 256 lines hold it ~0.27 s on de (~1.9 s on hu's larger model), a whole file several
+#: times that, for no more speed (de, 700 lines: 0.74 s in chunks of 128 or 256, 0.83 s in 32s).
 PREFETCH_BATCH = 256
 
 
