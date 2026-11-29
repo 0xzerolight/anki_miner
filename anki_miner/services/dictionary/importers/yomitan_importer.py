@@ -250,15 +250,20 @@ class _Rendered:
         ``{"width": True}`` and ``{"width": 1}`` equal, and dicts with the same
         items in another order equal, which the renderer outputs differently;
         ``marshal`` writes every scalar's type and keeps dict order, so equal
-        bytes settle it.
+        bytes settle it. A glossary nested too deep for either check is rendered
+        on its own.
         """
-        if self.forms is not forms or self.glossary != glossary:
+        if self.forms is not forms:
             return False
         try:
+            if self.glossary != glossary:
+                return False
             if self.exact is None:
                 self.exact = marshal.dumps(self.glossary, _MARSHAL_VERSION)
             return marshal.dumps(glossary, _MARSHAL_VERSION) == self.exact
-        except ValueError:  # nested past marshal's depth limit
+        # Python 3.11 bounds the == walk by the recursion limit (about 1000
+        # levels); 3.12+ uses a deeper C-stack limit. marshal stops at 2000.
+        except (RecursionError, ValueError):
             return False
 
 
