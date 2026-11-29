@@ -1198,8 +1198,8 @@ class SubtitleParserService:
         self._variant_headword_memo = {}
         clear_token_spans()
         self._handed_included: tuple[str, list, list, dict | None, tuple[list, list]] | None = None
-        # sentence_display_tokens by stored line (see _remember_display). A new dict per parse,
-        # never cleared in place.
+        # sentence_display_tokens by stored line (see _remember_display), and the reading parse's own
+        # line streams (parse_text_units). A new dict per parse, never cleared in place.
         self._display_tokens_memo: dict[str, list] = {}
 
     def _reset_perf_counters(self) -> None:
@@ -3252,6 +3252,7 @@ class SubtitleParserService:
         *,
         collect_index: bool,
         rejects: dict[str, NotMinedReason] | None = None,
+        remember_display: bool = False,
     ) -> tuple[list[TokenizedWord], LineLemmas | None]:
         """Emit one line's deduped words plus its optional per-line lemma index.
 
@@ -3266,6 +3267,8 @@ class SubtitleParserService:
         or whenever ``collect_index`` is unset. ``collect_index`` gates exactly
         the index-only extras: ``lemma_first_span``, the zero-content-lemma line
         skip, and the ``LineLemmas`` build; word emission is unaffected.
+        ``remember_display`` keeps the line's display stream for
+        ``sentence_display_tokens`` (``parse_text_units`` only: see there).
         """
         sentence, raw_tokens, merged_tokens, start_time, end_time, duration = line_state
         # Offsets come from the line the tagger read; they slice ``sentence``
@@ -3297,6 +3300,8 @@ class SubtitleParserService:
         display_tokens, mined_forms = self._line_display(
             text, raw_tokens, merged_tokens, included_tokens, included_spans
         )
+        if remember_display:
+            self._remember_display(sentence, display_tokens)
         if self._sentence_annotation:
             sentence_furigana = generate_furigana_from_tokens(display_tokens, text=text)
             sentence_reading = generate_reading_from_tokens(display_tokens)
@@ -3657,8 +3662,16 @@ class SubtitleParserService:
 
             self._handed_included = (text, raw_tokens, merged_tokens, rejects, included)
             try:
+                # remember_display: the stream equals sentence_display_tokens(text) (the same chain on
+                # the same string), so the curator's later calls on this line cost nothing. Not on the
+                # subtitle path: its lines carry the file-level name pass, which
+                # sentence_display_tokens does not run.
                 line_words, line_lemmas_entry = self._emit_line_words_and_index(
-                    line_state, seen_mined_forms, collect_index=want_line_index, rejects=rejects
+                    line_state,
+                    seen_mined_forms,
+                    collect_index=want_line_index,
+                    rejects=rejects,
+                    remember_display=True,
                 )
             finally:
                 self._handed_included = None

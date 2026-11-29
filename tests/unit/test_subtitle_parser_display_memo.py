@@ -1,4 +1,4 @@
-"""The per-parse memo of ``sentence_display_tokens``.
+"""The per-parse memo of ``sentence_display_tokens`` and the reading parse that seeds it.
 
 The Word Curator asks for a line's display stream once per (word, line); the memo
 must hand back exactly what a fresh build gives. The unmemoised path is the same
@@ -17,7 +17,7 @@ from anki_miner.models.reading import ReadingUnit
 from anki_miner.services import subtitle_parser
 from anki_miner.services.subtitle_parser import SubtitleParserService
 from anki_miner.services.word_filter import WordFilterService
-from anki_miner.utils.text_utils import generate_furigana_from_tokens
+from anki_miner.utils.text_utils import generate_furigana_from_tokens, generate_reading_from_tokens
 
 #: お鉢: a unique attested reading corrects the sentence stream (はち); 呪言: two attested
 #: readings record an ambiguous one; the rest repeat words across lines for the curator.
@@ -126,6 +126,33 @@ def test_past_the_cap_a_line_is_built_on_every_call(tmp_path, monkeypatch):
     later = parser.sentence_display_tokens("お鉢を回した")
     assert list(parser._display_tokens_memo) == ["鉢が割れた"]
     assert _sig(later) == _sig(_parser(tmp_path).sentence_display_tokens("お鉢を回した"))
+
+
+def test_the_reading_parse_seeds_what_a_fresh_build_gives(tmp_path):
+    parser = _parser(tmp_path)
+    units = [*_units(LINES), ReadingUnit(text="", index=len(LINES), location_label="t")]
+    parser.parse_text_units(units, True)
+
+    seeded = dict(parser._display_tokens_memo)
+    assert set(seeded) == set(LINES)
+    fresh = _parser(tmp_path)
+    for line, tokens in seeded.items():
+        assert _sig(tokens) == _sig(fresh.sentence_display_tokens(line))
+        assert generate_reading_from_tokens(tokens) == generate_reading_from_tokens(fresh.sentence_display_tokens(line))
+
+
+def test_a_line_index_line_with_no_content_word_is_not_seeded(tmp_path):
+    parser = _parser(tmp_path)
+    parser.parse_text_units(_units(["ああ", "鉢が割れた"]), True)
+    assert "ああ" not in parser._display_tokens_memo
+    assert "鉢が割れた" in parser._display_tokens_memo
+
+
+def test_the_subtitle_parse_seeds_nothing(tmp_path):
+    """Its line states carry the file-level name pass, which sentence_display_tokens never runs."""
+    parser = _parser(tmp_path)
+    parser.parse_subtitle_file_with_index(_srt(tmp_path, LINES))
+    assert parser._display_tokens_memo == {}
 
 
 @pytest.mark.parametrize("path", ["subtitle", "reading"])
