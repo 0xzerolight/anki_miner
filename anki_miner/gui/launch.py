@@ -244,6 +244,30 @@ def _install_child_log_sink(
         logging.getLogger(__name__).warning("Child log sink unavailable; continuing without one", exc_info=True)
 
 
+def scrub_pyinstaller_env() -> None:
+    """Give the process back the library path it was launched with (frozen only).
+
+    Lives here, not in ``gui/app.py``, so the command line can run it without
+    importing the window's code (perf: ~0.17 s per ``--api`` call). ``gui/app.py``
+    keeps ``_scrub_pyinstaller_env`` as an alias of this function.
+    """
+    # PyInstaller's bootloader prepends _internal/ to LD_LIBRARY_PATH so
+    # bundled libs load at startup. That value leaks into every subprocess
+    # we spawn (yt-dlp, ffmpeg), where it shadows the host's newer OpenSSL
+    # with our older bundled libcrypto and breaks system binaries linked
+    # against OpenSSL >= 3.1. Restore the pre-launch value before anything
+    # else runs.
+    # https://pyinstaller.org/en/stable/runtime-information.html
+    if not getattr(sys, "frozen", False):
+        return
+    for var in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
+        orig = os.environ.pop(f"{var}_ORIG", None)
+        if orig is not None:
+            os.environ[var] = orig
+        else:
+            os.environ.pop(var, None)
+
+
 def _create_windows_app_mutex() -> None:
     global _APP_MUTEX_HANDLE
     if not (sys.platform == "win32" and getattr(sys, "frozen", False)):

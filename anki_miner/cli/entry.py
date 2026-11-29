@@ -408,14 +408,15 @@ def _cancel_on_signals(cancel: threading.Event) -> Iterator[None]:
 
 def _prepare_process() -> None:
     """The GUI boot's pre-Qt process steps a mining run also needs (no file writes)."""
-    from anki_miner.gui import app as gui_app
+    # Not gui.app: the lock-free --api calls never need the window's code, and
+    # importing it cost ~0.17 s of every call (perf).
     from anki_miner.gui import launch
     from anki_miner.services.asr.asr_pack_installer import ensure_asr_pack_on_syspath
     from anki_miner.services.language_pack_installer import ensure_language_packs_on_syspath
 
     launch._create_windows_app_mutex()
     launch._inject_system_truststore()
-    gui_app._scrub_pyinstaller_env()
+    launch.scrub_pyinstaller_env()
     ensure_language_packs_on_syspath()
     ensure_asr_pack_on_syspath()
 

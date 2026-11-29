@@ -314,6 +314,43 @@ def test_python_dash_m_version_subprocess(tmp_path: Path) -> None:
     assert json.loads(line)["status"] == "success"
 
 
+def test_process_boot_leaves_the_window_code_unimported(tmp_path: Path) -> None:
+    """The lock-free ``--api`` calls (version, profiles, check, settings-export)
+    never need ``gui.app``; importing it for the env scrub cost ~0.17 s of each
+    call (perf). The scrub itself still runs, from ``gui.launch``."""
+    code = (
+        "import sys\n"
+        "from anki_miner.cli.entry import _prepare_process\n"
+        "_prepare_process()\n"
+        "print('anki_miner.gui.app' in sys.modules)\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=REPO_ROOT,
+        env={**os.environ, "ANKI_MINER_HOME": str(tmp_path)},
+        capture_output=True,
+        timeout=120,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stderr.decode(errors="replace")
+    assert proc.stdout.decode().split() == ["False"]
+
+
+def test_process_boot_scrubs_the_bundle_library_path(monkeypatch) -> None:
+    from anki_miner.gui import launch
+
+    calls: list[str] = []
+    monkeypatch.setattr(launch, "_create_windows_app_mutex", lambda: None)
+    monkeypatch.setattr(launch, "_inject_system_truststore", lambda: None)
+    monkeypatch.setattr(launch, "scrub_pyinstaller_env", lambda: calls.append("scrub"))
+    monkeypatch.setattr("anki_miner.services.language_pack_installer.ensure_language_packs_on_syspath", lambda: None)
+    monkeypatch.setattr("anki_miner.services.asr.asr_pack_installer.ensure_asr_pack_on_syspath", lambda: None)
+
+    entry._prepare_process()
+
+    assert calls == ["scrub"]
+
+
 def _hold(path: Path):
     from PyQt6.QtCore import QLockFile
 

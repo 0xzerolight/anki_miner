@@ -61,13 +61,14 @@ from anki_miner.gui.controllers.recovery_controller import RecoveryController
 from anki_miner.gui.i18n import install_number_locale, install_translators
 from anki_miner.gui.launch import _LOG_DATE_FORMAT, _LOG_FORMAT
 from anki_miner.gui.launch import get_effective_log_path as _get_effective_log_path
+from anki_miner.gui.launch import scrub_pyinstaller_env as _scrub_pyinstaller_env
 from anki_miner.gui.main_window import MainWindow, open_log_folder
 from anki_miner.gui.presenters import GUIPresenter, GUIProgressCallback
 from anki_miner.gui.qt_log_bridge import install_qt_message_handler
 from anki_miner.gui.resources import get_resource_dir
 from anki_miner.gui.resources.styles.theme import Theme, _clamp_font_scale
 from anki_miner.gui.utils.config_manager import GUIConfigManager
-from anki_miner.gui.utils.focus_ring import install_keyboard_focus_ring
+from anki_miner.gui.utils.focus_ring import install_keyboard_focus_ring, suspended_keyboard_focus_ring
 from anki_miner.gui.utils.fonts import initialize_application_fonts
 from anki_miner.gui.utils.profile_store import ProfileStore
 from anki_miner.gui.utils.run_off_thread import join_all_off_thread_workers, run_off_thread, still_running
@@ -121,24 +122,6 @@ class ComposedApp:
     window: MainWindow
     stats_service: StatsService
     analytics_tab: AnalyticsTab
-
-
-def _scrub_pyinstaller_env() -> None:
-    # PyInstaller's bootloader prepends _internal/ to LD_LIBRARY_PATH so
-    # bundled libs load at startup. That value leaks into every subprocess
-    # we spawn (yt-dlp, ffmpeg), where it shadows the host's newer OpenSSL
-    # with our older bundled libcrypto and breaks system binaries linked
-    # against OpenSSL >= 3.1. Restore the pre-launch value before anything
-    # else runs.
-    # https://pyinstaller.org/en/stable/runtime-information.html
-    if not getattr(sys, "frozen", False):
-        return
-    for var in ("LD_LIBRARY_PATH", "DYLD_LIBRARY_PATH"):
-        orig = os.environ.pop(f"{var}_ORIG", None)
-        if orig is not None:
-            os.environ[var] = orig
-        else:
-            os.environ.pop(var, None)
 
 
 def available_impersonate_targets(stdout: str) -> list[str]:
@@ -2547,6 +2530,17 @@ def main():
 
         raise SystemExit(_vulkan_probe.main())
 
+    # Its CUDA twin. Settings -> Subtitles counts CUDA devices through
+    # _engine.cuda_device_count_isolated, which spawns a frozen bundle with this
+    # flag: ctranslate2 keeps the GIL through CUDA driver init, so counting in the
+    # GUI process stalled the window while it was being built (perf). Must run
+    # before any Qt init, or the child would start a second window instead of
+    # answering. Hidden, env-var-only; bundle_smoke.sh's cuda-probe leg proves it.
+    if os.environ.get("ANKI_MINER_ASR_CUDA_PROBE"):
+        from anki_miner.services.asr import _cuda_probe
+
+        raise SystemExit(_cuda_probe.main())
+
     # Env-var-gated libmpv bundle probe (bundle_smoke.sh). Loads the bundled
     # libmpv through mpv_loader's resolution order and constructs a display-free
     # core (vo=null/ao=null) — proves the shared library + its dependency
@@ -2704,10 +2698,15 @@ def main():
             allow_collection=_allow_store_collection,
         )
 
-    composed = compose_main_window(
-        _early_config,
-        suppress_optional_startup=installer_smoke,
-    )
+    # The focus-ring filter is off while the hidden window is built: it would be
+    # called for every one of compose's ~175k style events and act on none
+    # (perf, ~0.6 s of every start). Only this call: the modals before and after
+    # it keep the ring.
+    with suspended_keyboard_focus_ring(app):
+        composed = compose_main_window(
+            _early_config,
+            suppress_optional_startup=installer_smoke,
+        )
     window = composed.window
     stats_service = composed.stats_service
     analytics_tab = composed.analytics_tab

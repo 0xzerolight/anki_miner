@@ -379,14 +379,18 @@ def ensure_language_packs_on_syspath() -> None:
         for code in pack_codes():
             current_root = None
             pack = load_pack(code)
-            if pack is None or not pack_supported(code):
+            if pack is None:
                 continue
             root = language_pack_root(code)
             current_root = root
             # Spelled out with the module-bound ``component_complete`` (not the
             # core's ``root_has_complete_component``): the failure-logging test
             # patches this module's name to make the loop raise.
-            if any(component_complete(root, comp) for comp in pack.components):
+            # The disk check comes first on purpose: ``pack_supported`` costs
+            # find_spec probes, and asking it for all ~35 codes when few or no
+            # packs are on disk was most of this call (perf, ~0.1 s on every GUI
+            # start and command-line call). Same result: both must hold.
+            if any(component_complete(root, comp) for comp in pack.components) and pack_supported(code):
                 appended |= append_to_syspath(root)
 
         legacy_root = legacy_ko_model_root()

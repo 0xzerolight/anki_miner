@@ -19,6 +19,7 @@ from anki_miner.gui.utils.focus_ring import (
     KeyboardFocusRingFilter,
     install_keyboard_focus_ring,
     remove_keyboard_focus_ring,
+    suspended_keyboard_focus_ring,
 )
 
 
@@ -177,3 +178,65 @@ def test_non_focus_events_are_ignored(marked_list):
     QApplication.sendEvent(marked_list, QEvent(QEvent.Type.WindowActivate))
 
     assert marked_list.property(KEYBOARD_FOCUS_PROPERTY) is True
+
+
+class TestSuspendedWhileComposing:
+    """``suspended_keyboard_focus_ring`` takes the filter off for the main window's build.
+
+    Composing delivers ~175k style events to a hidden window and no focus event,
+    so the Python filter was pure cost there (perf). What matters is the far side
+    of the block: the same filter is back, once, and still marks.
+    """
+
+    @staticmethod
+    def _count_focus_in_calls(monkeypatch) -> list[QEvent.Type]:
+        seen: list[QEvent.Type] = []
+        original = KeyboardFocusRingFilter.eventFilter
+
+        def _counting(self, obj, event):  # noqa: N802 - Qt override
+            if event is not None and event.type() == QEvent.Type.FocusIn:
+                seen.append(event.type())
+            return original(self, obj, event)
+
+        monkeypatch.setattr(KeyboardFocusRingFilter, "eventFilter", _counting)
+        return seen
+
+    def test_the_filter_is_off_inside_the_block(self, qapp, marked_list, monkeypatch):
+        seen = self._count_focus_in_calls(monkeypatch)
+
+        with suspended_keyboard_focus_ring(qapp):
+            _focus_in(marked_list, Qt.FocusReason.TabFocusReason)
+
+        assert seen == []
+        assert not marked_list.property(KEYBOARD_FOCUS_PROPERTY)
+
+    def test_the_same_filter_is_back_once_and_marks(self, qapp, marked_list, monkeypatch):
+        before = qapp.findChildren(KeyboardFocusRingFilter)
+        seen = self._count_focus_in_calls(monkeypatch)
+
+        with suspended_keyboard_focus_ring(qapp):
+            pass
+        _focus_in(marked_list, Qt.FocusReason.TabFocusReason)
+
+        assert qapp.findChildren(KeyboardFocusRingFilter) == before
+        assert len(before) == 1
+        assert len(seen) == 1, "the filter must be installed exactly once after the block"
+        assert marked_list.property(KEYBOARD_FOCUS_PROPERTY) is True
+
+    def test_a_failing_build_still_gets_the_filter_back(self, qapp, marked_list):
+        with pytest.raises(RuntimeError, match="compose failed"), suspended_keyboard_focus_ring(qapp):
+            raise RuntimeError("compose failed")
+
+        _focus_in(marked_list, Qt.FocusReason.TabFocusReason)
+
+        assert marked_list.property(KEYBOARD_FOCUS_PROPERTY) is True
+
+    def test_without_an_installed_filter_it_installs_none(self, qapp, marked_list):
+        remove_keyboard_focus_ring(qapp)
+
+        with suspended_keyboard_focus_ring(qapp):
+            pass
+        _focus_in(marked_list, Qt.FocusReason.TabFocusReason)
+
+        assert qapp.findChildren(KeyboardFocusRingFilter) == []
+        assert not marked_list.property(KEYBOARD_FOCUS_PROPERTY)

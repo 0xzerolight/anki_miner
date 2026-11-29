@@ -32,6 +32,8 @@ outlived its focus then still draws nothing.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from PyQt6.QtCore import QEvent, QObject, Qt
 from PyQt6.QtGui import QFocusEvent
@@ -136,6 +138,31 @@ def install_keyboard_focus_ring(app: QApplication) -> KeyboardFocusRingFilter:
     installed.setObjectName(_FILTER_NAME)
     app.installEventFilter(installed)
     return installed
+
+
+@contextmanager
+def suspended_keyboard_focus_ring(app: QApplication) -> Iterator[None]:
+    """Take the installed filter off ``app`` for the block, then put the same one back.
+
+    For building the main window: composing it delivers ~175,000 events
+    (palette, font and style changes) and the filter, being Python, costs
+    ~3.5 µs on each while acting on none, because a hidden window's widgets get
+    no FocusIn/FocusOut. Leaving it off for that block took ~0.6 s off every
+    start.
+
+    The filter keeps its parent while it is off, so it is reinstalled rather
+    than rebuilt: ``install_keyboard_focus_ring`` would find it through
+    ``findChild`` and return early, leaving the ring off for good.
+    """
+    existing = app.findChild(KeyboardFocusRingFilter, _FILTER_NAME, Qt.FindChildOption.FindDirectChildrenOnly)
+    if existing is None:
+        yield
+        return
+    app.removeEventFilter(existing)
+    try:
+        yield
+    finally:
+        app.installEventFilter(existing)
 
 
 def remove_keyboard_focus_ring(app: QApplication) -> None:

@@ -56,6 +56,9 @@ MAIN_BOOT_STEPS = (
     "initialize_application_fonts(app)",
     "install_translators(app",
     "_acquire_instance_lock(",
+    # The focus-ring filter is off for the hidden window's build only (perf):
+    # the store-recovery modal above and the Restore/Discard offer below keep it.
+    "with suspended_keyboard_focus_ring(app):",
     "compose_main_window(",
     # The Restore/Discard offer is answered before commit_boot releases any
     # optional work: a dictionary update started meanwhile resumes the very
@@ -103,6 +106,43 @@ class TestApplicationEntryPoint:
 
         assert "unlock(" not in _main_source()
         assert "unlock()" in inspect.getsource(app_module._relaunch_if_requested)
+
+    def test_the_focus_ring_is_suspended_around_composition_only(self) -> None:
+        """Only ``compose_main_window`` runs without the ring (perf: ~175k style
+        events, no focus event). The early install stays ahead of every modal,
+        and the suspension has ended before the Restore/Discard offer."""
+        import ast
+        import textwrap
+
+        tree = ast.parse(textwrap.dedent(_main_source()))
+        suspensions = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.With)
+            and any(
+                isinstance(item.context_expr, ast.Call)
+                and ast.unparse(item.context_expr.func) == "suspended_keyboard_focus_ring"
+                for item in node.items
+            )
+        ]
+        assert len(suspensions) == 1
+        (block,) = suspensions
+        assert len(block.body) == 1
+        assert ast.unparse(block.body[0]).startswith("composed = compose_main_window(")
+
+        offer = next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and ast.unparse(node.func) == "_offer_recovery_if_locked"
+        )
+        install = next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and ast.unparse(node.func) == "install_keyboard_focus_ring"
+        )
+        assert block.end_lineno is not None
+        assert install.lineno < block.lineno
+        assert block.end_lineno < offer.lineno
 
     def test_the_entry_point_starts_no_optional_worker_of_its_own(self) -> None:
         """Every optional startup job sits behind the one first-run gate.
