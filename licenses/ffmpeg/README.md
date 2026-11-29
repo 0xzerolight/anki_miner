@@ -27,8 +27,11 @@ The bundled binaries are pre-built builds taken from:
   release tag `autobuild-2026-05-31-13-22`, FFmpeg version
   `n8.1.1-9-g58d4114d36` (the `gpl-shared-8.1` variant: `ffmpeg` and `ffprobe`
   over shared `libav*`/`libsw*` libraries, all of which are bundled).
-- **macOS (arm64)** — [osxexperts.net](https://www.osxexperts.net) static
-  FFmpeg 8.1 arm64 build.
+- **macOS (arm64)** — static FFmpeg 8.1 arm64 build originally from
+  [osxexperts.net](https://www.osxexperts.net), now served byte-identical from
+  the `vendor-ffmpeg-macos-arm64-20261129` release of
+  [0xzerolight/anki_miner_assets](https://github.com/0xzerolight/anki_miner_assets/releases)
+  (its `SOURCES.txt` records the configuration).
 - **macOS (Intel / x86_64)** — [evermeet.cx](https://evermeet.cx/ffmpeg/) static
   FFmpeg 8.1.2 Intel build.
 

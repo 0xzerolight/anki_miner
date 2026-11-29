@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -108,7 +109,8 @@ def test_a_client_error_on_the_pin_fails_the_seed_closed(tmp_path: Path, monkeyp
     assert seeds.seed(["asr"], tmp_path) == 0
 
 
-def _fake_dist(tmp_path: Path) -> Path:
+def _fake_dist(tmp_path: Path, *, cuda_probe: str = "echo 0") -> Path:
+    """A fake onedir; *cuda_probe* is what its app does under ANKI_MINER_ASR_CUDA_PROBE=1."""
     dist = tmp_path / "dist" / "AnkiMiner"
     dist.mkdir(parents=True)
     app = dist / "AnkiMiner"
@@ -132,6 +134,7 @@ def _fake_dist(tmp_path: Path) -> Path:
         "  youtube|dictimport|whispercpp) echo BUNDLED_SMOKE_PASS ;;\n"
         "  *)\n"
         '    if [ "${ANKI_MINER_ASR_VULKAN_PROBE:-}" = 1 ]; then echo 0\n'
+        f'    elif [ "${{ANKI_MINER_ASR_CUDA_PROBE:-}}" = 1 ]; then {cuda_probe}\n'
         '    elif [ "${ANKI_MINER_MPV_PROBE:-}" = 1 ]; then echo MPV_PROBE_OK\n'
         "    else exit 3\n"
         "    fi ;;\n"
@@ -234,3 +237,65 @@ def test_skip_asr_skips_only_the_seeded_leg(tmp_path: Path) -> None:
 def test_the_smoke_script_still_passes_shellcheck() -> None:
     result = subprocess.run(["shellcheck", str(SMOKE)], capture_output=True, text=True, check=False, timeout=60)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+# --- cuda-probe leg: the frozen re-exec route of the Settings CUDA count -------
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="bash is unavailable")
+def test_the_cuda_probe_leg_passes_on_one_integer(tmp_path: Path) -> None:
+    dist = _fake_dist(tmp_path)
+
+    result = _run_smoke(tmp_path, dist, tmp_path / "record.txt", None)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "BUNDLED_CUDA_PROBE_PASS" in result.stdout
+    assert "PASS cuda-probe" in result.stdout
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="bash is unavailable")
+def test_the_cuda_probe_runs_after_the_seeded_pack_lands(tmp_path: Path) -> None:
+    """With a seed the child imports ctranslate2 from the pack, so the leg must
+    run once the seeded asr leg has copied it into the home."""
+    dist = _fake_dist(tmp_path, cuda_probe='if [ -d "$ANKI_MINER_HOME/asr_pack" ]; then echo 1; else echo 0; fi')
+    seeds = tmp_path / "seeds"
+    _seed_asr(seeds)
+
+    result = _run_smoke(tmp_path, dist, tmp_path / "record.txt", seeds)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "CUDA device-count probe returned an integer: 1" in result.stdout
+    assert result.stdout.index("PASS asr\n") < result.stdout.index("PASS cuda-probe")
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="bash is unavailable")
+@pytest.mark.parametrize(
+    "cuda_probe",
+    ["echo 'GUI started'", "exit 1", "true"],
+    ids=["not-an-integer", "nonzero-exit", "no-output"],
+)
+def test_the_cuda_probe_leg_fails_closed_on_a_bad_answer(tmp_path: Path, cuda_probe: str) -> None:
+    dist = _fake_dist(tmp_path, cuda_probe=cuda_probe)
+
+    result = _run_smoke(tmp_path, dist, tmp_path / "record.txt", None)
+
+    assert result.returncode != 0
+    assert "FAIL cuda-probe" in result.stdout
+    assert "BUNDLED_CUDA_PROBE_PASS" not in result.stdout
+
+
+@pytest.mark.skipif(shutil.which("bash") is None, reason="bash is unavailable")
+def test_a_probe_that_starts_the_app_instead_fails_within_the_apps_timeout(tmp_path: Path) -> None:
+    """A broken route starts a GUI that never exits; the app would wait 15 s and
+    read 0 devices, so the leg stops it at the same bound and fails."""
+    dist = _fake_dist(tmp_path, cuda_probe="exec sleep 600")
+
+    started = time.monotonic()
+    result = _run_smoke(tmp_path, dist, tmp_path / "record.txt", None)
+    elapsed = time.monotonic() - started
+
+    assert result.returncode != 0
+    assert "FAIL cuda-probe" in result.stdout
+    assert "still running after 15 s" in result.stdout
+    assert "BUNDLED_CUDA_PROBE_PASS" not in result.stdout
+    assert 14 <= elapsed < 45

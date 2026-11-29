@@ -20,6 +20,7 @@ from anki_miner.gui.widgets.panels.subtitles_settings_panel import (
     SubtitlesSettingsPanel,
     _device_options,
 )
+from anki_miner.services.asr._engine import cuda_device_count_isolated as _real_cuda_count_isolated
 from anki_miner.utils import alass_resolver
 
 _PANEL_MOD = "anki_miner.gui.widgets.panels.subtitles_settings_panel"
@@ -558,7 +559,7 @@ def test_load_from_config_vulkan_on_macos_falls_back_to_auto(qtbot, tmp_path, mo
 def _patch_cuda(monkeypatch, *, supported: bool, gpu_count: int, installed: bool = False) -> None:
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.cuda_pack_supported", lambda: supported)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.is_installed", lambda root: installed)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: gpu_count)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: gpu_count)
 
 
 def test_cuda_button_enabled_when_supported_and_gpu_present(qtbot, tmp_path, monkeypatch):
@@ -685,7 +686,7 @@ def test_heavy_probes_run_off_the_gui_thread(qtbot, tmp_path, monkeypatch):
         return _probe
 
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", _record("available", True))
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", _record("cuda", 1))
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", _record("cuda", 1))
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", _record("model", False))
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.cuda_pack_supported", lambda: True)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.is_installed", _record("cuda_pack", False))
@@ -706,7 +707,7 @@ def test_checking_status_shown_and_buttons_disabled_while_probe_in_flight(qtbot,
     """Before the probe lands the download buttons are disabled (so a click can't
     race the probe) and a neutral status is shown."""
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 1)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 1)
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", lambda name, root: False)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.cuda_pack_supported", lambda: True)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.is_installed", lambda root: False)
@@ -742,7 +743,7 @@ def test_cuda_device_count_cached_across_reloads(qtbot, tmp_path, monkeypatch):
         return 1
 
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", _available)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", _cuda)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", _cuda)
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", lambda name, root: False)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.cuda_pack_supported", lambda: True)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.is_installed", lambda root: False)
@@ -764,7 +765,7 @@ def test_install_flags_reprobed_on_each_refresh(qtbot, tmp_path, monkeypatch):
     download, so they must be re-probed on every refresh (not cached)."""
     model_calls = {"n": 0}
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 0)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 0)
 
     def _model(name, root):
         model_calls["n"] += 1
@@ -787,7 +788,7 @@ def test_install_flags_reprobed_on_each_refresh(qtbot, tmp_path, monkeypatch):
 def test_notify_asr_download_finished_reprobes_model(qtbot, tmp_path, monkeypatch):
     """A finished model download re-probes the install flag and updates the label."""
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 0)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 0)
     state = {"downloaded": False}
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", lambda name, root: state["downloaded"])
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.cuda_pack_supported", lambda: True)
@@ -810,7 +811,7 @@ def test_notify_asr_download_finished_reprobes_model(qtbot, tmp_path, monkeypatc
 def test_asr_finish_after_model_switch_describes_the_selected_model(qtbot, tmp_path, monkeypatch):
     """Switching models mid-download: the finish re-probes the current pick, not the downloaded one."""
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 0)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 0)
     on_disk = {"large-v3": False, "small": False}
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", lambda name, root: on_disk[name])
 
@@ -843,7 +844,7 @@ def test_notify_asr_download_failure_keeps_error_status(qtbot, tmp_path, monkeyp
     clears the in-flight guard and re-enables the button.
     """
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 0)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 0)
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", lambda name, root: False)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.cuda_pack_supported", lambda: True)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.is_installed", lambda root: False)
@@ -867,7 +868,7 @@ def test_notify_asr_download_failure_keeps_error_status(qtbot, tmp_path, monkeyp
 
 def test_notify_alass_download_finished_reprobes_install(qtbot, tmp_path, monkeypatch):
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 0)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 0)
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", lambda name, root: False)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.cuda_pack_supported", lambda: False)
     monkeypatch.setattr(f"{_PANEL_MOD}.alass_installer.alass_install_supported", lambda: True)
@@ -894,7 +895,7 @@ def test_probe_error_preserves_last_known_installed_state(qtbot, tmp_path, monke
     """A probe FAILURE must not relabel an already-downloaded model as missing or
     offer its download again — it falls back to the last successful probe's flags."""
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 0)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 0)
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", lambda name, root: True)
     monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.cuda_pack_supported", lambda: False)
 
@@ -914,7 +915,7 @@ def test_inflight_reload_redispatches_latest(qtbot, tmp_path, monkeypatch):
     """A reload requested while a probe is in flight is not dropped: the latest
     config wins via a single trailing re-dispatch."""
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 0)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 0)
     seen_models: list = []
 
     def _is_downloaded(name, root):
@@ -1878,7 +1879,7 @@ def test_the_chained_model_is_the_one_selected_when_the_engine_lands(qtbot, tmp_
 def test_picking_another_model_re_probes_its_install_state(qtbot, tmp_path, monkeypatch):
     """The status beside Download describes the model now selected, not the loaded one."""
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 0)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 0)
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", lambda name, root: name == "large-v3")
     panel = SubtitlesSettingsPanel()
     qtbot.addWidget(panel)
@@ -1904,7 +1905,7 @@ def test_switching_to_a_missing_model_brings_its_download_button_back(qtbot, tmp
         return name == "large-v3"
 
     monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
-    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count", lambda: 0)
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.cuda_device_count_isolated", lambda: 0)
     monkeypatch.setattr(f"{_PANEL_MOD}.model_manager.is_downloaded", _is_downloaded)
     panel = SubtitlesSettingsPanel()
     qtbot.addWidget(panel)
@@ -1940,3 +1941,46 @@ def test_vulkan_button_tracks_the_selected_models_install_state(qtbot, tmp_path,
     panel.set_model("small")
     _wait_state_settled(qtbot, panel)
     assert panel.download_vulkan_button.isVisibleTo(panel)
+
+
+def test_a_pack_install_recounts_cuda_in_a_new_child(qtbot, tmp_path, monkeypatch):
+    """The panel counts CUDA devices in a child process with no memo underneath
+    (perf: the in-process count held the GIL while the window was built). After
+    an engine-pack install the panel drops its cached count, and the re-probe
+    must spawn a NEW child, whose answer is what the panel shows."""
+    import subprocess
+
+    from anki_miner.services.asr import _engine
+
+    # Undo the conftest stub: this test is about the real child-process seam.
+    monkeypatch.setattr(_engine, "cuda_device_count_isolated", _real_cuda_count_isolated)
+    _patch_engine_pack(monkeypatch, available=False, supported=True, frozen=False)
+    monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.cuda_pack_supported", lambda: True)
+    monkeypatch.setattr(f"{_PANEL_MOD}.cuda_pack_installer.is_installed", lambda root: False)
+    probe_argv = [sys.executable, "-m", "anki_miner.services.asr._cuda_probe"]
+    answers = iter(["0\n", "1\n"])
+    children: list[list[str]] = []
+    real_run = subprocess.run
+
+    def _run(argv, *args, **kwargs):
+        if argv != probe_argv:
+            return real_run(argv, *args, **kwargs)
+        children.append(list(argv))
+        return subprocess.CompletedProcess(argv, 0, stdout=next(answers), stderr="")
+
+    monkeypatch.setattr(subprocess, "run", _run)
+    panel = SubtitlesSettingsPanel()
+    qtbot.addWidget(panel)
+    panel.load_from_config(AnkiMinerConfig(asr_models_root=tmp_path, cuda_libs_root=tmp_path))
+    _wait_state_settled(qtbot, panel)
+    assert children == [probe_argv]
+    assert panel._cuda_device_count_cache == 0
+    assert not panel.download_cuda_button.isEnabled()
+
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", lambda: True)
+    panel.notify_asr_pack_download_finished(True)
+    _wait_state_settled(qtbot, panel)
+
+    assert children == [probe_argv, probe_argv]
+    assert panel._cuda_device_count_cache == 1
+    assert panel.download_cuda_button.isEnabled()
