@@ -6,7 +6,7 @@ import pytest
 
 from anki_miner.gui.widgets.enhanced.file_selector import FileSelector
 
-LONG_PATH = "/home/light/Downloads/Code Geass - Roze of the Recapture S01 1080p Dual Audio WEBRip DD+ x265-EMBER/[EMBER] Code Geass - Dakkan no Roze - 01.mkv"
+LONG_PATH = "/home/zerolight/Downloads/Code Geass - Roze of the Recapture S01 1080p Dual Audio WEBRip DD+ x265-EMBER/[EMBER] Code Geass - Dakkan no Roze - 01.mkv"
 
 
 @pytest.fixture

@@ -57,7 +57,7 @@ then take the SYMMETRIC diff of the mined-front sets:
     carry annotations (the new ``subtitle_cleanup`` input class) for content the
     strip ate.
 
-Corpus: ``/home/light/Downloads/sololeveling s2 subs2/``.
+Corpus: ``/home/zerolight/Downloads/sololeveling s2 subs2/``.
 """
 
 from __future__ import annotations
