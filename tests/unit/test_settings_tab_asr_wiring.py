@@ -196,7 +196,7 @@ class TestSettingsTabCudaPackWiring:
         mod = "anki_miner.gui.widgets.panels.subtitles_settings_panel"
         monkeypatch.setattr(f"{mod}.cuda_pack_installer.cuda_pack_supported", lambda: True)
         monkeypatch.setattr(f"{mod}.cuda_pack_installer.is_installed", lambda root: False)
-        monkeypatch.setattr(f"{mod}._engine.cuda_device_count", lambda: 1)
+        monkeypatch.setattr(f"{mod}._engine.cuda_device_count_isolated", lambda: 1)
 
     def test_panel_emits_makes_tab_emit_and_sets_status(self, test_config: AnkiMinerConfig, qtbot, monkeypatch):
         """Panel's cuda_pack_download_requested → tab re-emits + sets 'Downloading…'."""
