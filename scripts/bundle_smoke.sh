@@ -17,8 +17,6 @@
 #                 needs the pack seed under BUNDLE_SMOKE_PACK_SEEDS/asr (the
 #                 engine is an in-app download, not bundle content); without one
 #                 the leg skips.
-#   2h. cuda-probe ANKI_MINER_ASR_CUDA_PROBE=1 (within 15 s)  -> one integer, BUNDLED_CUDA_PROBE_PASS
-#                 (the frozen re-exec route of the Settings CUDA count; no seed, no GPU)
 #   2g. videoocr ANKI_MINER_SMOKE=videoocr                 -> BUNDLED_SMOKE_PASS
 #                 needs the onnxruntime pack + OCR models under
 #                 BUNDLE_SMOKE_PACK_SEEDS/videoocr; without them the leg skips.
@@ -198,53 +196,6 @@ else
     echo "::warning::no asr seed under BUNDLE_SMOKE_PACK_SEEDS — the ASR engine pack was not fetched, so the seeded asr leg cannot run"
     echo "SKIP asr"
   fi
-fi
-echo
-
-# --- 2h. CUDA device-count probe: the frozen re-exec route answers ------------
-# Settings -> Subtitles counts CUDA devices in a child process
-# (_engine.cuda_device_count_isolated): a frozen bundle re-runs itself with
-# ANKI_MINER_ASR_CUDA_PROBE=1, which app.main() routes into _cuda_probe before
-# any Qt init. A broken route starts a GUI instead, the app's own 15 s timeout
-# reads that as 0 devices, and every user silently loses CUDA in Settings; no
-# source run can see it, only this leg. Same 15 s bound as the app, polled with
-# kill -0 because stock macOS has no GNU timeout. After the seeded asr leg on
-# purpose: with the seed in the home the child imports ctranslate2 from the
-# pack; without one the import fails and the child still prints 0. Needs no
-# seed and no GPU (0 on hosted runners), so it runs on every leg and is never
-# skipped.
-echo "=== smoke: cuda-probe ==="
-CUDA_PROBE_OK=0
-ANKI_MINER_ASR_CUDA_PROBE=1 QT_QPA_PLATFORM=offscreen "$APP" >cuda_probe.out 2>cuda_probe_err.log &
-CUDA_PROBE_PID=$!
-CUDA_PROBE_DEADLINE=$((SECONDS + 15))
-while kill -0 "$CUDA_PROBE_PID" 2>/dev/null && [ "$SECONDS" -lt "$CUDA_PROBE_DEADLINE" ]; do
-  sleep 0.2
-done
-if kill -0 "$CUDA_PROBE_PID" 2>/dev/null; then
-  kill "$CUDA_PROBE_PID" 2>/dev/null || true
-  wait "$CUDA_PROBE_PID" 2>/dev/null || true
-  echo "::error::the CUDA probe was still running after 15 s: the frozen app started instead of answering ANKI_MINER_ASR_CUDA_PROBE"
-elif wait "$CUDA_PROBE_PID"; then
-  CUDA_PROBE_OUT=$(tr -d '[:space:]' <cuda_probe.out)
-  if printf '%s' "$CUDA_PROBE_OUT" | grep -Eq '^[0-9]+$'; then
-    echo "CUDA device-count probe returned an integer: $CUDA_PROBE_OUT (0 expected on GPU-less runners)"
-    CUDA_PROBE_OK=1
-  else
-    echo "::error::the CUDA probe did not print a single integer device count: '$CUDA_PROBE_OUT'"
-  fi
-else
-  echo "::error::the CUDA probe exited nonzero; its contract is exit 0 and one integer"
-fi
-if [ "$CUDA_PROBE_OK" = "1" ]; then
-  # Marker the integration gate reads from every build leg's log: printed ONLY
-  # on the ran-and-passed path.
-  echo "BUNDLED_CUDA_PROBE_PASS"
-  echo "PASS cuda-probe"
-else
-  cat cuda_probe_err.log >&2 || true
-  echo "FAIL cuda-probe"
-  FAILED+=("cuda-probe")
 fi
 echo
 
@@ -535,9 +486,8 @@ echo
 # OPT-IN, empty by default. BUNDLE_SMOKE_LANGS is a space-separated list of
 # mining language codes; release.yml sets it to "zh ko". Empty means the loop runs
 # zero times, which is what keeps the app-invocation count (and therefore
-# tests/unit/test_bundle_smoke.py's len(homes) == 8: youtube, asr-absent,
-# dictimport, cli, the CUDA probe, the Vulkan probe, whispercpp, mpv — the seeded
-# asr and videoocr legs skip without a seed)
+# tests/unit/test_bundle_smoke.py's len(homes) == 6: youtube, asr-absent, cli, the
+# Vulkan probe, whispercpp, mpv — the seeded asr leg skips without a seed)
 # unchanged for every caller that does not opt in.
 if [ -n "${BUNDLE_SMOKE_LANGS:-}" ]; then
   read -r -a SMOKE_LANGS <<<"${BUNDLE_SMOKE_LANGS}"

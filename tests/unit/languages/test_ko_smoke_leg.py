@@ -113,7 +113,6 @@ def _fake_dist(tmp_path: Path) -> Path:
         "  youtube|asr|asr-absent|dictimport|whispercpp) echo BUNDLED_SMOKE_PASS ;;\n"
         "  *)\n"
         '    if [ "${ANKI_MINER_ASR_VULKAN_PROBE:-}" = 1 ]; then echo 0\n'
-        '    elif [ "${ANKI_MINER_ASR_CUDA_PROBE:-}" = 1 ]; then echo 0\n'
         '    elif [ "${ANKI_MINER_MPV_PROBE:-}" = 1 ]; then echo MPV_PROBE_OK\n'
         "    else exit 3\n"
         "    fi ;;\n"

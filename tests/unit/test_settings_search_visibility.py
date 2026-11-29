@@ -170,7 +170,7 @@ _ASR_PANEL = "anki_miner.gui.widgets.panels.subtitles_settings_panel"
 def _speech_to_text(monkeypatch, *, engine: bool, model_on_disk: bool) -> None:
     """Pin the ASR probe: engine importable or not, and the selected model on disk or not."""
     monkeypatch.setattr(f"{_ASR_PANEL}._engine.available", lambda: engine)
-    monkeypatch.setattr(f"{_ASR_PANEL}._engine.cuda_device_count_isolated", lambda: 0)
+    monkeypatch.setattr(f"{_ASR_PANEL}._engine.cuda_device_count", lambda: 0)
     monkeypatch.setattr(f"{_ASR_PANEL}.asr_pack_installer.asr_pack_supported", lambda: True)
     monkeypatch.setattr(f"{_ASR_PANEL}.asr_pack_installer.is_installed", lambda: engine)
     monkeypatch.setattr(f"{_ASR_PANEL}.model_manager.is_downloaded", lambda name, root: model_on_disk)

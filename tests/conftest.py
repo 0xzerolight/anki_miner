@@ -140,8 +140,6 @@ def _stub_asr_engine_probes(request, monkeypatch):
 
     monkeypatch.setattr(_engine, "available", lambda: False)
     monkeypatch.setattr(_engine, "cuda_device_count", lambda: 0)
-    # The Settings panel counts in a child process; never spawn one per test.
-    monkeypatch.setattr(_engine, "cuda_device_count_isolated", lambda: 0)
     yield
 
 

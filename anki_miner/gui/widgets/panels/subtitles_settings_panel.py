@@ -109,8 +109,8 @@ class _AsrState:
     """Immutable snapshot of the ASR/alass availability probes.
 
     Gathered on a worker thread (see :meth:`SubtitlesSettingsPanel._probe_state`)
-    so the heavy parts — the CUDA device count (a child process, via
-    ``_engine.cuda_device_count_isolated``), ``find_spec`` via ``_engine.available``, and
+    so the heavy parts — ``ctranslate2`` import + CUDA driver init via
+    ``_engine.cuda_device_count``, ``find_spec`` via ``_engine.available``, and
     the recursive ``model_manager.is_downloaded`` disk walk — never block the GUI
     thread (notably at app startup, when SettingsTab is built eagerly).
 
@@ -940,8 +940,8 @@ class SubtitlesSettingsPanel(FormPanel):
     def _refresh_state_async(self, name: str, models_root, cuda_libs_root) -> None:
         """Probe engine/GPU/model/install state off the GUI thread, then apply it.
 
-        The heavy probes (the CUDA count's child process via
-        ``cuda_device_count_isolated``, ``find_spec`` via ``available``, the recursive
+        The heavy probes (``ctranslate2`` import + CUDA init via
+        ``cuda_device_count``, ``find_spec`` via ``available``, the recursive
         ``model.bin`` disk walk) run on a worker so the GUI thread — including
         app startup — never blocks on them.
 
@@ -1001,9 +1001,7 @@ class SubtitlesSettingsPanel(FormPanel):
                 cuda_device_count = cuda_cache
             else:
                 try:
-                    # In a child process: the in-process count holds the GIL
-                    # through CUDA init and froze the window at startup (perf).
-                    cuda_device_count = _engine.cuda_device_count_isolated()
+                    cuda_device_count = _engine.cuda_device_count()
                 except Exception as exc:  # noqa: BLE001 — bucket A: CUDA is silently disabled.
                     logger.warning(
                         "ASR probe degraded: service=%s error=%s",

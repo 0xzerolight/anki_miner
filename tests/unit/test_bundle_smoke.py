@@ -196,8 +196,6 @@ def test_bundle_smoke_uses_one_temporary_anki_miner_home(tmp_path: Path) -> None
         + 'touch "$ANKI_MINER_HOME/probe-touch"\n'
         'if [ "${ANKI_MINER_ASR_VULKAN_PROBE:-}" = 1 ]; then\n'
         "  echo 0\n"
-        'elif [ "${ANKI_MINER_ASR_CUDA_PROBE:-}" = 1 ]; then\n'
-        "  echo 0\n"
         'elif [ "${ANKI_MINER_MPV_PROBE:-}" = 1 ]; then\n'
         "  echo MPV_PROBE_OK\n"
         "else\n"
@@ -255,9 +253,7 @@ def test_bundle_smoke_uses_one_temporary_anki_miner_home(tmp_path: Path) -> None
     assert result.returncode == 0, result.stderr
     assert "PASS dictimport" in result.stdout
     homes = record.read_text(encoding="utf-8").splitlines()
-    # Eight app launches: youtube, asr-absent, dictimport, cli, the CUDA probe,
-    # the Vulkan probe, whispercpp, mpv (the seeded legs skip without seeds).
-    assert len(homes) == 8
+    assert len(homes) == 7
     assert len(set(homes)) == 1
     assert homes[0] != str(caller_home)
     assert not Path(homes[0]).exists()
@@ -276,8 +272,6 @@ def _write_smoke_dist(tmp_path: Path) -> Path:
         'printf \'%s\\n\' "$ANKI_MINER_HOME" >> "$SMOKE_HOME_RECORD"\n'
         + VERSION_ANSWER
         + 'if [ "${ANKI_MINER_ASR_VULKAN_PROBE:-}" = 1 ]; then\n'
-        "  echo 0\n"
-        'elif [ "${ANKI_MINER_ASR_CUDA_PROBE:-}" = 1 ]; then\n'
         "  echo 0\n"
         'elif [ "${ANKI_MINER_MPV_PROBE:-}" = 1 ]; then\n'
         "  echo MPV_PROBE_OK\n"
