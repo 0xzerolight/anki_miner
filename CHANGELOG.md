@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ## [Unreleased]
 
 ### Added
+
+### Changed
+
+### Fixed
+
+### Removed
+
+## [3.14.0] - 2026-11-29
+
+Japanese parsing finds more of the words worth a card: 87.7% on the monosashi benchmark (from 77.3%), first of nine Japanese parsers, and 90.8% on real anime subtitle lines (from 70.1%). Dictionary imports, mining, card creation, the known-words check, the Utilities queue tools and start-up are several times faster, and imported dictionaries take three to seven times less disk. Some changes alter card output: sentence grammar (んだ, でしょう, ください) is mined as grammar points, people's names are left out by default, helper verbs are mined where they are the line's own word, and many Japanese readings, verb fronts and highlights change. Imported dictionaries need one Reimport All before mining.
+
+### Added
 - **Mine grammar points (Settings → Word Filters, Japanese only).** On by default; turn it off to keep sentence grammar such as んだ, でしょう and ください out of mining.
 - **Mine interjections (Settings → Word Filters, Japanese only).** Off by default; turn it on to mine every interjection the dictionary lists: fillers and calls (えっと, ねえ, あのね), gasps (あっ, えっ, しまった) and laughs (ははは, フフッ). A stammer (あ、ありがとう) or a cry no dictionary lists is never mined.
 - **Mine person names (Settings → Word Filters, Japanese only).** Off by default: a person's name (佐藤, 美咲, 山田太郎) is never mined, even when your filters mine proper nouns. Turn it on to mine names again; a whitelisted name is mined either way.
@@ -266,8 +278,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - **Queues: Alt+Up and Alt+Down move the selected row past the next visible row when a filter or search hides rows.**
 - **Two retimes writing into one folder at the same time no longer fail when the first finishes while the second is still preparing** (for example Utilities → Retime and a YouTube fetch's caption retime).
 - **A dictionary element that sets two or more style properties outside its `style` block gets them in Yomitan's order on every import.** The order used to change from one import to the next; reimport such a dictionary to pick it up (Jitendex, JMdict and the Wiktionary dictionaries have none).
-
-### Removed
 
 ## [3.13.0] - 2026-11-15
 
