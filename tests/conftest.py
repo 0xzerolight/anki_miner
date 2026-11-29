@@ -1,6 +1,12 @@
 """Pytest configuration and shared fixtures."""
 
 import logging
+
+# multiprocessing.spawn copies sys.executable on its first import, and every later
+# process pool and resource tracker execs that copy. Several tests fake
+# sys.executable (no_sibling_ytdlp, the shortcut and launch tests), so take the copy
+# here, while it is still the real interpreter.
+import multiprocessing.spawn  # noqa: F401
 import os
 import sys
 from pathlib import Path

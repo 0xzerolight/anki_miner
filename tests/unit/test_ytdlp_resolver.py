@@ -3,6 +3,7 @@
 import dataclasses
 import hashlib
 import logging
+import os
 import shutil
 import threading
 import time
@@ -601,3 +602,15 @@ class TestResolutionLogging:
 
         text = "\n".join(r.getMessage() for r in caplog.records)
         assert "reason=unverified_managed_on_path" in text
+
+
+def test_faked_interpreter_never_reaches_multiprocessing_spawn(no_sibling_ytdlp):
+    """``multiprocessing.spawn`` copies ``sys.executable`` on its first import.
+
+    A first import while ``no_sibling_ytdlp`` fakes the interpreter left every later
+    process pool and resource tracker in that test worker exec'ing the fake path, so a
+    dictionary import elsewhere in the run failed with ``BrokenPipeError``.
+    """
+    import multiprocessing.spawn
+
+    assert str(no_sibling_ytdlp) not in os.fsdecode(multiprocessing.spawn.get_executable())
