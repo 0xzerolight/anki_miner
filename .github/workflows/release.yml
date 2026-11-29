@@ -298,8 +298,8 @@ jobs:
       # gpl-SHARED variant: small ffmpeg/ffprobe executables over one set of
       # libav*/libsw* libraries, so the codecs ship once instead of once per
       # tool (the static pair was 390 MiB raw / 141 MiB gz, 30% of the Linux
-      # download). macOS keeps a static build — osxexperts and evermeet publish
-      # no shared one. URLs are pinned to immutable assets and every download is
+      # download). macOS keeps a static build — neither the arm64 build we mirror
+      # nor evermeet has a shared one. URLs are pinned to immutable assets and every download is
       # SHA256-verified for reproducibility/supply-chain safety. These are GPL
       # builds (NOT minimal): they ship libmp3lame, libopus, libsvtav1, and
       # libwebp/libwebp_anim, which the bundled smoke step below asserts.
@@ -347,10 +347,13 @@ jobs:
           set -euo pipefail
           # Two arch-native static ffmpeg/ffprobe sources, selected by runner.arch:
           #
-          #   ARM64 (macos-latest) -> osxexperts.net arm64 builds. NOT version-pinned
-          #     (ffmpeg81arm.zip is overwritten when a new ffmpeg minor ships), so the
-          #     hard-coded SHA256 will hard-fail this step the day osxexperts updates
-          #     the asset. That is intentional fail-closed behavior.
+          #   ARM64 (macos-latest) -> our own mirror, the vendor-ffmpeg-macos-arm64-*
+          #     release in 0xzerolight/anki_miner_assets: FFmpeg 8.1, byte-identical to
+          #     what v3.13.0 shipped, originally osxexperts.net's ffmpeg81arm.zip. The
+          #     upstream file went 404 (2026-11-29), and the rest of that site sits
+          #     behind an anti-bot page. The mirror's assets never change; to move to a
+          #     new build, publish a new dated release there (LICENSE + SOURCES.txt
+          #     inside each zip, as in the libmpv mirror) and re-pin URL + SHA256 here.
           #
           #   X64 (macos-15-intel) -> evermeet.cx Intel builds. These URLs ARE version-pinned
           #     (ffmpeg-8.1.2.zip is immutable; new versions get new filenames), so the
@@ -360,10 +363,11 @@ jobs:
           # single top-level binary. A checksum mismatch must block the release until a
           # maintainer re-pins the hash. Do not relax to soft-verify.
           if [ "${RUNNER_ARCH}" = "ARM64" ]; then
-            FFMPEG_URL="https://www.osxexperts.net/ffmpeg81arm.zip"
-            FFMPEG_SHA256="ebb82529562b71170807bbc6b0e7eb4f0b13af8cbb0e085bb9e8f6fe709598ad"
-            FFPROBE_URL="https://www.osxexperts.net/ffprobe81arm.zip"
-            FFPROBE_SHA256="a6640a77d38a6f0527c5b597e599cb36a3427a6931444ed80bc62542421950a1"
+            BASE="https://github.com/0xzerolight/anki_miner_assets/releases/download/vendor-ffmpeg-macos-arm64-20261129"
+            FFMPEG_URL="${BASE}/ffmpeg-8.1-macos-arm64.zip"
+            FFMPEG_SHA256="a685b03f6ab926421e784e0c10fe0134fcd695f56b175d0b003d42a997c71968"
+            FFPROBE_URL="${BASE}/ffprobe-8.1-macos-arm64.zip"
+            FFPROBE_SHA256="d607e5dd5dd52e3a879598b0d2e65deef5a19979cbc5848c88464272d1f0365f"
           else
             FFMPEG_URL="https://evermeet.cx/ffmpeg/ffmpeg-8.1.2.zip"
             FFMPEG_SHA256="e91df72a1ee7c26606f90dd2dd4dcccc6a75140ff9ea6fdd50faae828b82ba69"
@@ -371,9 +375,9 @@ jobs:
             FFPROBE_SHA256="399b93f0b9862f69767afa343e90c2f48d7e7958cadbb6deb76a012d0e3b7ce3"
           fi
           mkdir -p vendor/ffmpeg
-          # --retry-all-errors: osxexperts.net intermittently resets transfers
-          # mid-stream (curl exit 18, partial file), which plain --retry does not
-          # consider transient. Integrity still rests on the shasum check below.
+          # --retry-all-errors: a host that resets a transfer mid-stream (curl exit
+          # 18, partial file) is not transient to plain --retry. Integrity still
+          # rests on the shasum check below.
           curl -fL --retry 5 --retry-delay 2 --retry-all-errors "$FFMPEG_URL" -o ffmpeg.zip
           curl -fL --retry 5 --retry-delay 2 --retry-all-errors "$FFPROBE_URL" -o ffprobe.zip
           echo "${FFMPEG_SHA256}  ffmpeg.zip" | shasum -a 256 -c -
