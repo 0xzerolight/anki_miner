@@ -75,7 +75,14 @@ def test_known_words_db(stored, probe, tmp_path, monkeypatch):
 def test_anki_vocabulary_and_the_filter(stored, probe, test_config):
     service = AnkiService(test_config, script=_AnyScript(), dedup_fold=_fold)
     with patch("anki_miner.services.anki_service.post_action") as post:
-        post.side_effect = [[1], [{"fields": {"Expression": {"value": f"<b>{stored}</b>", "order": 0}}}]]
+        # findNotes, the note cache's profile, note types and mod times, then notesInfo.
+        post.side_effect = [
+            [1],
+            "User 1",
+            {"Basic": 1},
+            [{"noteId": 1, "mod": 1}],
+            [{"modelName": "Basic", "fields": {"Expression": {"value": f"<b>{stored}</b>", "order": 0}}}],
+        ]
         vocabulary = service._collect_first_field_forms("deck:x")
 
     assert WordFilterService(test_config, dedup_fold=_fold).filter_unknown([_word(probe)], vocabulary) == []

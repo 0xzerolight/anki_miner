@@ -55,6 +55,8 @@ def test_injected_script_replaces_the_profile_one(test_config):
 def test_scan_keeps_only_forms_the_script_accepts(test_config):
     service = AnkiService(test_config, script=_HangulScript())
     with patch("anki_miner.services.anki_service.post_action") as post:
-        post.side_effect = [[1, 2, 3], _notes("사과", "猫", "cat")]
+        # findNotes, then the note cache's checks (an empty cache), then notesInfo.
+        mod_times = [{"noteId": nid, "mod": 1} for nid in (1, 2, 3)]
+        post.side_effect = [[1, 2, 3], "User 1", {}, mod_times, _notes("사과", "猫", "cat")]
         found = service._collect_first_field_forms("deck:test")
     assert found == {"사과"}

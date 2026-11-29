@@ -22,7 +22,7 @@ import hashlib
 import html
 import logging
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import replace
 from pathlib import Path
 
@@ -76,6 +76,45 @@ _MEDIA_BATCH_CHUNK = 50
 # AnkiConnect's 25 ms poll tick per request dominates instead.
 _MEDIA_BATCH_MAX_BYTES = 256 * 1024
 _MAX_MEDIA_FILE_BYTES = 32 * 1024 * 1024
+# A by-path chunk's body is tiny, but Anki stores each file before it answers,
+# and the current AnkiConnect lists the whole media folder once per
+# storeMediaFile (over 0.6 s a file at ~75k files on a user's machine). A
+# 50-file chunk then outlives a flat 30 s timeout, and the timeout sent every
+# file again inline although Anki was still storing them. So a by-path chunk
+# gets 2 s a file on top of the base, capped; an inline chunk keeps 30 s.
+_MEDIA_TIMEOUT_S = 30
+_MEDIA_PATH_TIMEOUT_PER_FILE_S = 2
+_MEDIA_PATH_TIMEOUT_CAP_S = 300
+
+
+#: Note-level media kinds of ``addNotes``, in the order both AnkiConnect
+#: generations attach them to a note (2026 rewrite ``legacy.py stage_media``;
+#: 24.7.25.0 ``addMediaFromNote``).
+NOTE_MEDIA_KINDS = ("audio", "video", "picture")
+
+
+def note_media_ref(kind: str, filename: str) -> str:
+    """The field text AnkiConnect appends for one note-level media entry.
+
+    The current AnkiConnect escapes the name, 24.7.25.0 does not, so this is
+    what both write only for a name ``html.escape`` leaves unchanged.
+    """
+    return f'<img src="{filename}">' if kind == "picture" else f"[sound:{filename}]"
+
+
+def replay_note_media(fields: Mapping[str, str], entries: Mapping[str, list[dict]]) -> dict[str, str]:
+    """``fields`` as AnkiConnect leaves them after attaching ``entries`` (``{kind: [entry]}``).
+
+    Every entry's ref is appended to each of its ``fields``, kinds in
+    :data:`NOTE_MEDIA_KINDS` order and entries in list order within a kind.
+    """
+    replayed = dict(fields)
+    for kind in NOTE_MEDIA_KINDS:
+        for entry in entries.get(kind, ()):
+            ref = note_media_ref(kind, entry["filename"])
+            for field in entry["fields"]:
+                replayed[field] = replayed.get(field, "") + ref
+    return replayed
 
 
 def _extract_dict_media_srcs(definition_html: str) -> list[str]:
@@ -343,14 +382,7 @@ class AnkiMediaStore:
         rename: dict[str, str] = {}
         # Unreadable or over-cap files are warned about here and dropped, not
         # retried inline below.
-        by_path: list[tuple[str, dict]] = []
-        orig_by_sent: dict[str, str] = {}
-        for orig, src_path in paths_by_filename.items():
-            action = _build_store_media_action(orig, src_path, content_hash=True, by_path=True)
-            if action is not None:
-                sent = action["params"]["filename"]
-                by_path.append((sent, action))
-                orig_by_sent[sent] = orig
+        by_path, orig_by_sent = self._by_path_actions(paths_by_filename)
         # Path actions carry no data, so only the action-count budget splits them.
         for path_chunk in _chunk_media_actions(by_path):
             for sent, stored_name in self._store_media_chunk(path_chunk).items():
@@ -367,6 +399,100 @@ class AnkiMediaStore:
                 if actual is not None:
                     rename[orig] = actual
         return rename
+
+    @staticmethod
+    def _by_path_actions(paths_by_filename: Mapping[str, Path]) -> tuple[list[tuple[str, dict]], dict[str, str]]:
+        """Content-addressed by-path ``storeMediaFile`` actions, and each sent name's pre-hash name.
+
+        Unreadable or over-cap files are warned about and left out.
+        """
+        by_path: list[tuple[str, dict]] = []
+        orig_by_sent: dict[str, str] = {}
+        for orig, src_path in paths_by_filename.items():
+            action = _build_store_media_action(orig, src_path, content_hash=True, by_path=True)
+            if action is not None:
+                sent = action["params"]["filename"]
+                by_path.append((sent, action))
+                orig_by_sent[sent] = orig
+        return by_path, orig_by_sent
+
+    def content_addressed(self, paths_by_filename: Mapping[str, Path]) -> dict[str, str]:
+        """``{pre-hash name: content-addressed name}`` of the files :meth:`store_files` would send.
+
+        The same validation as the upload (unreadable and over-cap files are
+        warned about and left out), for card media that travels inside
+        ``addNotes`` instead of through ``storeMediaFile``.
+        """
+        _actions, orig_by_sent = self._by_path_actions(paths_by_filename)
+        return {orig: sent for sent, orig in orig_by_sent.items()}
+
+    def store_by_path_only(self, paths_by_filename: Mapping[str, Path]) -> dict[str, str]:
+        """Store files by path in one ``multi``, with no inline retry; return the confirmed names.
+
+        ``{pre-hash name: name Anki confirmed}``: a file left out was not
+        stored, because Anki could not read its path (Flatpak's private /tmp,
+        WSL, a remote Anki) or it failed validation. The caller learns from it
+        whether Anki reads our paths at all.
+        """
+        by_path, orig_by_sent = self._by_path_actions(paths_by_filename)
+        if not by_path:
+            return {}
+        return {orig_by_sent[sent]: stored for sent, stored in self._store_media_chunk(by_path).items()}
+
+    def collect_card_media(
+        self, word_data_list: list[CardPayload]
+    ) -> tuple[dict[str, Path], dict[str, list[tuple[MediaData, str]]], set[str]]:
+        """The card media files of ``word_data_list`` whose field is mapped, deduplicated by name.
+
+        Returns ``{pre-hash name: path}`` of the files on disk (first writer
+        wins: one name is one content), every ``(MediaData, attribute)`` that
+        names each file, and the names whose file vanished from disk before
+        upload (warned about once each).
+        """
+        paths_by_filename: dict[str, Path] = {}
+        # Track filenames that had a path on disk at pipeline time but vanished
+        # before we could upload them (e.g. user deleted audio_cache/jpod101/
+        # mid-run — the documented retry procedure for miss markers). These are
+        # distinct from legitimately absent media (filename or src_path is
+        # None/empty — silently skipped). Vanished files can't be uploaded but
+        # they should count as failures so the caller can warn the user about
+        # cards landing with empty fields.
+        vanished: set[str] = set()
+        # Every (MediaData, filename_attr) that referenced each pre-hash name, so
+        # the confirmed stored name can be written back onto all of them.
+        refs: dict[str, list[tuple[MediaData, str]]] = {}
+        for item in word_data_list:
+            media = item.media
+            for field_key, fn_attr, path_attr in _MEDIA_FIELD_ATTRS:
+                if not self.config.anki_fields.get(field_key):
+                    continue
+                filename = getattr(media, fn_attr)
+                src_path = getattr(media, path_attr)
+                if not filename or not src_path:
+                    # Legitimately absent — no media for this field, stay silent.
+                    continue
+                refs.setdefault(filename, []).append((media, fn_attr))
+                if not src_path.exists():
+                    # Had a path but the file is gone; count as a failure unless
+                    # already deduped (first encounter owns the failure slot).
+                    if filename not in paths_by_filename and filename not in vanished:
+                        logger.warning("Media source file vanished before upload: %s", filename)
+                        vanished.add(filename)
+                    continue
+                if filename in paths_by_filename:
+                    continue
+                paths_by_filename[filename] = src_path
+        return paths_by_filename, refs, vanished
+
+    def first_card_media(self, word_data_list: list[CardPayload]) -> tuple[str, Path] | None:
+        """The first mapped card media file on disk, as ``(pre-hash name, path)``; ``None`` when there is none."""
+        for item in word_data_list:
+            for field_key, fn_attr, path_attr in _MEDIA_FIELD_ATTRS:
+                filename = getattr(item.media, fn_attr)
+                src_path = getattr(item.media, path_attr)
+                if self.config.anki_fields.get(field_key) and filename and src_path and src_path.exists():
+                    return filename, src_path
+        return None
 
     def store_batch(self, word_data_list: list[CardPayload]) -> set[str]:
         """Store all media files in Anki collection via batched ``multi`` POSTs.
@@ -403,39 +529,7 @@ class AnkiMediaStore:
         # Dedup by filename first (cheap, no encoding).  First writer wins —
         # duplicate filenames point at the same content, so whichever path we
         # pick encodes the same bytes.
-        paths_by_filename: dict[str, Path] = {}
-        # Track filenames that had a path on disk at pipeline time but vanished
-        # before we could upload them (e.g. user deleted audio_cache/jpod101/
-        # mid-run — the documented retry procedure for miss markers). These are
-        # distinct from legitimately absent media (filename or src_path is
-        # None/empty — silently skipped). Vanished files can't be uploaded but
-        # they should count as failures so the caller can warn the user about
-        # cards landing with empty fields.
-        vanished: set[str] = set()
-        # Every (MediaData, filename_attr) that referenced each pre-hash name, so
-        # the confirmed stored name can be written back onto all of them.
-        refs: dict[str, list[tuple[MediaData, str]]] = {}
-        for item in word_data_list:
-            media = item.media
-            for field_key, fn_attr, path_attr in _MEDIA_FIELD_ATTRS:
-                if not self.config.anki_fields.get(field_key):
-                    continue
-                filename = getattr(media, fn_attr)
-                src_path = getattr(media, path_attr)
-                if not filename or not src_path:
-                    # Legitimately absent — no media for this field, stay silent.
-                    continue
-                refs.setdefault(filename, []).append((media, fn_attr))
-                if not src_path.exists():
-                    # Had a path but the file is gone; count as a failure unless
-                    # already deduped (first encounter owns the failure slot).
-                    if filename not in paths_by_filename and filename not in vanished:
-                        logger.warning("Media source file vanished before upload: %s", filename)
-                        vanished.add(filename)
-                    continue
-                if filename in paths_by_filename:
-                    continue
-                paths_by_filename[filename] = src_path
+        paths_by_filename, refs, vanished = self.collect_card_media(word_data_list)
 
         if not paths_by_filename:
             self.last_store_failures = len(vanished)
@@ -567,12 +661,18 @@ class AnkiMediaStore:
         """
         filenames = [f for f, _ in chunk]
         actions = [a for _, a in chunk]
+        path_only = not any("data" in a["params"] for a in actions)
+        timeout = (
+            min(_MEDIA_PATH_TIMEOUT_CAP_S, _MEDIA_TIMEOUT_S + _MEDIA_PATH_TIMEOUT_PER_FILE_S * len(actions))
+            if path_only
+            else _MEDIA_TIMEOUT_S
+        )
         try:
-            sub_results = post_multi(self.config.ankiconnect_url, actions, timeout=30)
+            sub_results = post_multi(self.config.ankiconnect_url, actions, timeout=timeout)
         except AnkiConnectionError as e:
             cause = e.__cause__
             exc_name = type(cause).__name__ if cause is not None else type(e).__name__
-            if not any("data" in a["params"] for a in actions):
+            if path_only:
                 # Path-only bodies are tiny, so a per-file retry cannot help;
                 # store_files uploads these files inline next.
                 logger.warning("Media by-path multi POST failed (%s: %s); %d file(s)", exc_name, e, len(actions))

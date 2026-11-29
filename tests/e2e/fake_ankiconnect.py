@@ -23,14 +23,27 @@ Deliberately minimal semantics, matched to what the app actually issues:
 - ``ThreadingHTTPServer``: the cross-process soak has children mining while
   the parent snapshots deck counts, so requests must not serialize on one
   socket.
+- Notes carry a modification time (``mod``, whole seconds from an injectable
+  clock) with the real add-on's rules, for the incremental known-words scan:
+  set on add, bumped by ``updateNoteFields``, ``updateNoteModel`` and
+  ``modelFieldReposition``, kept by ``modelFieldRename`` and a note-type rename
+  (:meth:`FakeAnkiConnect.rename_model`), which also keeps the note type's id.
+- ``addNotes``/``addNote`` attach note-level ``audio``/``video``/``picture``
+  entries the way one of two AnkiConnect generations does (``media_mode``):
+  ``"current"`` is the 2026 rewrite (``legacy.py`` ``stage_media`` /
+  ``apply_media``), ``"legacy"`` is 24.7.25.0 (``addMediaFromNote`` /
+  ``addMedia``).
 """
 
 from __future__ import annotations
 
 import base64
+import html
 import json
 import re
 import threading
+import time
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -43,17 +56,36 @@ _DUPLICATE_ERROR = "cannot create note because it is a duplicate"
 _EMPTY_ERROR = "cannot create note because it is empty"
 #: One ``findNotes`` term: optional ``-``, a key, then a quoted or bare value.
 _QUERY_TERM = re.compile(r'(-?)(\w+):(?:"([^"]*)"|(\S+))')
+#: Note-level media kinds, in the order both AnkiConnect generations apply them.
+_MEDIA_KINDS = ("audio", "video", "picture")
+_MEDIA_MODES = ("current", "legacy")
 
 
 class FakeAnkiConnect:
-    """A loopback AnkiConnect v6 fake with an in-memory collection."""
+    """A loopback AnkiConnect v6 fake with an in-memory collection.
 
-    def __init__(self) -> None:
+    Args:
+        clock: Seconds since the epoch; a note's ``mod`` is its whole part.
+        media_mode: How ``addNotes``/``addNote`` attach note-level media
+            (module docstring): ``"current"`` or ``"legacy"``.
+    """
+
+    def __init__(self, *, clock: Callable[[], float] = time.time, media_mode: str = "current") -> None:
+        if media_mode not in _MEDIA_MODES:
+            raise ValueError(f"media_mode must be one of {_MEDIA_MODES}, not {media_mode!r}")
         self._lock = threading.Lock()
+        self._clock = clock
+        self.media_mode = media_mode
+        #: What ``getActiveProfile`` answers.
+        self.profile = "User 1"
         self._decks: set[str] = {"Default"}
         #: model name -> ordered field names
         self._models: dict[str, list[str]] = {}
-        #: note id -> {"deckName", "modelName", "fields": {name: value}, "tags"}
+        #: model name -> id; a rename keeps the id (:meth:`rename_model`)
+        self._model_ids: dict[str, int] = {}
+        self._next_model_id = 1_700_000_000_000
+        #: note id -> {"deckName", "modelName", "fields": {name: value}, "tags", "mod"}.
+        #: A note inserted here without "mod" reports the clock at call time.
         self._notes: dict[int, dict[str, Any]] = {}
         self._media: dict[str, str] = {}
         self._next_note_id = 1000
@@ -123,7 +155,20 @@ class FakeAnkiConnect:
         ``fake_anki`` fixture seeds it here.
         """
         with self._lock:
-            self._models[name] = list(fields)
+            self._register_model(name, fields)
+
+    def rename_model(self, old: str, new: str) -> None:
+        """Rename a note type the way Anki does: same id, no note's ``mod`` changes.
+
+        AnkiConnect has no action for it (only ``modelFieldRename``), so tests
+        reach it here.
+        """
+        with self._lock:
+            self._models[new] = self._models.pop(old)
+            self._model_ids[new] = self._model_ids.pop(old)
+            for note in self._notes.values():
+                if note["modelName"] == old:
+                    note["modelName"] = new
 
     def seed_deck(self, name: str) -> None:
         """Register a deck without going through ``createDeck``.
@@ -179,18 +224,59 @@ class FakeAnkiConnect:
             return None
         if action == "modelNames":
             return sorted(self._models)
+        if action == "modelNamesAndIds":
+            return {name: self._model_ids[name] for name in sorted(self._models)}
         if action == "modelFieldNames":
-            name = params.get("modelName")
-            if name not in self._models:
-                raise _FakeError(f"model was not found: {name}")
-            return list(self._models[name])
+            return list(self._model_fields(params.get("modelName")))
+        if action == "modelFieldRename":
+            # Anki renames the field in every note of the type and keeps their mod.
+            fields = self._model_fields(params.get("modelName"))
+            old, new = params.get("oldFieldName"), str(params.get("newFieldName"))
+            if old not in fields:
+                raise _FakeError(f"field was not found: {old}")
+            fields[fields.index(old)] = new
+            for note in self._notes_of(params["modelName"]):
+                note["fields"] = {(new if k == old else k): v for k, v in note["fields"].items()}
+            return None
+        if action == "modelFieldReposition":
+            # Anki rewrites every note of the type, so each one's mod moves.
+            fields = self._model_fields(params.get("modelName"))
+            name = params.get("fieldName")
+            if name not in fields:
+                raise _FakeError(f"field was not found: {name}")
+            fields.remove(name)
+            fields.insert(int(params.get("index") or 0), name)
+            for note in self._notes_of(params["modelName"]):
+                note["mod"] = self._now()
+            return None
         if action == "createModel":
-            self._models[params["modelName"]] = list(params.get("inOrderFields") or [])
-            return {"id": 1}
+            model_id = self._register_model(params["modelName"], params.get("inOrderFields") or [])
+            return {"id": model_id}
+        if action == "getActiveProfile":
+            return self.profile
         if action == "findNotes":
             return self._find_notes(params.get("query") or "")
         if action == "notesInfo":
             return [self._note_info(nid) for nid in params.get("notes") or []]
+        if action == "notesModTime":
+            return [self._note_mod_time(nid) for nid in params.get("notes") or []]
+        if action == "updateNoteFields":
+            note_params = params.get("note") or {}
+            note = self._existing_note(note_params.get("id"))
+            note["fields"].update({str(k): str(v) for k, v in (note_params.get("fields") or {}).items()})
+            note["mod"] = self._now()
+            return None
+        if action == "updateNoteModel":
+            note_params = params.get("note") or {}
+            note = self._existing_note(note_params.get("id"))
+            model = note_params.get("modelName")
+            self._model_fields(model)
+            note["modelName"] = model
+            note["fields"] = {str(k): str(v) for k, v in (note_params.get("fields") or {}).items()}
+            if "tags" in note_params:
+                note["tags"] = list(note_params.get("tags") or [])
+            note["mod"] = self._now()
+            return None
         if action == "canAddNotesWithErrorDetail":
             return [
                 {"canAdd": err is None, "error": err}
@@ -200,18 +286,17 @@ class FakeAnkiConnect:
             return [self._addability_error(n) is None for n in params.get("notes") or []]
         if action == "addNotes":
             return [self._add_note(n) for n in params.get("notes") or []]
+        if action == "addNote":
+            note = params.get("note") or {}
+            error = self._addability_error(note)
+            if error is not None:
+                raise _FakeError(error)
+            return self._add_note(note)
         if action == "storeMediaFile":
             filename = params.get("filename") or ""
-            data = params.get("data") or ""
-            if not data and params.get("path"):
-                # AnkiConnect opens the path itself; an unreadable one fails
-                # this action only, and the app uploads the file inline.
-                try:
-                    with open(params["path"], "rb") as f:
-                        data = base64.b64encode(f.read()).decode("ascii")
-                except OSError as e:
-                    raise _FakeError(str(e)) from e
-            self._media[filename] = data
+            # AnkiConnect opens a path itself; an unreadable one fails this
+            # action only, and the app uploads the file inline.
+            self._media[filename] = self._media_data(params)
             return filename
         if action == "multi":
             results: list[dict] = []
@@ -244,6 +329,38 @@ class FakeAnkiConnect:
             for nid, n in self._notes.items()
             if (deck is None or n["deckName"] == deck) and (model is None or n["modelName"] == model)
         )
+
+    def _now(self) -> int:
+        return int(self._clock())
+
+    def _register_model(self, name: str, fields: list[str]) -> int:
+        self._models[name] = list(fields)
+        if name not in self._model_ids:
+            self._model_ids[name] = self._next_model_id
+            self._next_model_id += 1
+        return self._model_ids[name]
+
+    def _model_fields(self, name: Any) -> list[str]:
+        if name not in self._models:
+            raise _FakeError(f"model was not found: {name}")
+        return self._models[name]
+
+    def _notes_of(self, model: str) -> list[dict[str, Any]]:
+        return [note for note in self._notes.values() if note["modelName"] == model]
+
+    def _existing_note(self, nid: Any) -> dict[str, Any]:
+        note = self._notes.get(nid)
+        if note is None:
+            raise _FakeError(f"note was not found: {nid}")
+        return note
+
+    def _note_mod_time(self, nid: int) -> dict:
+        note = self._notes.get(nid)
+        if note is None:
+            return {}  # AnkiConnect's missing-note shape, as notesInfo
+        # A note seeded straight into _notes has no mod: report "now", so every
+        # scan refetches it instead of trusting a stale cached copy.
+        return {"noteId": nid, "mod": note.get("mod", self._now())}
 
     def _note_info(self, nid: int) -> dict:
         note = self._notes.get(nid)
@@ -288,15 +405,101 @@ class FakeAnkiConnect:
     def _add_note(self, note: dict) -> int | None:
         if self._addability_error(note) is not None:
             return None  # AnkiConnect's null slot for a rejected duplicate
+        fields = {str(k): str(v) for k, v in (note.get("fields") or {}).items()}
+        if self.media_mode == "current":
+            self._attach_media_current(note, fields)
+        else:
+            self._attach_media_legacy(note, fields)
         nid = self._next_note_id
         self._next_note_id += 1
         self._notes[nid] = {
             "deckName": note.get("deckName") or "Default",
             "modelName": note.get("modelName") or "",
-            "fields": {str(k): str(v) for k, v in (note.get("fields") or {}).items()},
+            "fields": fields,
             "tags": list(note.get("tags") or []),
+            "mod": self._now(),
         }
         return nid
+
+    def _media_data(self, entry: dict) -> str:
+        """An entry's bytes as base64: its ``data``, or the file at its ``path``."""
+        if entry.get("data"):
+            return str(entry["data"])
+        if entry.get("path"):
+            try:
+                with open(entry["path"], "rb") as f:
+                    return base64.b64encode(f.read()).decode("ascii")
+            except OSError as e:
+                raise _FakeError(str(e)) from e
+        raise _FakeError('You must provide a "data", "path", or "url" field.')
+
+    def _media_entries(self, note: dict) -> list[tuple[str, dict]]:
+        """``(kind, entry)`` in application order: audio, video, picture; entry order within a kind."""
+        entries: list[tuple[str, dict]] = []
+        for kind in _MEDIA_KINDS:
+            value = note.get(kind)
+            for entry in value if isinstance(value, list) else [] if value is None else [value]:
+                entries.append((kind, entry))
+        return entries
+
+    def _target_fields(self, note: dict, entry: dict, fields: dict[str, str], *, once: bool) -> list[str]:
+        """The entry's target fields that exist on the note; a model field not sent starts empty.
+
+        ``once``: the current add-on appends to a field named twice once
+        (``media_targets``); 24.7.25.0 appends once per mention.
+        """
+        model_fields = self._models.get(note.get("modelName") or "") or list(fields)
+        targets: list[str] = []
+        for name in entry.get("fields") or []:
+            if name in model_fields and not (once and name in targets):
+                fields.setdefault(name, "")
+                targets.append(name)
+        return targets
+
+    def _attach_media_current(self, note: dict, fields: dict[str, str]) -> None:
+        """The 2026 AnkiConnect: read every entry first, then store and append escaped refs.
+
+        An entry whose file cannot be read puts the escaped error text into its
+        fields (``legacy.py`` ``stage_media``/``apply_media``).
+        """
+        staged: list[tuple[str, dict, str | None, str | None]] = []
+        for kind, entry in self._media_entries(note):
+            if not entry:
+                continue
+            try:
+                staged.append((kind, entry, self._media_data(entry), None))
+            except _FakeError as e:
+                staged.append((kind, entry, None, str(e)))
+        for kind, entry, data, error in staged:
+            if error is None:
+                name = str(entry.get("filename") or "")
+                self._media[name] = data or ""
+                escaped = html.escape(name, quote=True)
+                content = f'<img src="{escaped}">' if kind == "picture" else f"[sound:{escaped}]"
+            else:
+                content = html.escape(error, quote=False)
+            for field in self._target_fields(note, entry, fields, once=True):
+                fields[field] += content
+
+    def _attach_media_legacy(self, note: dict, fields: dict[str, str]) -> None:
+        """AnkiConnect 24.7.25.0: an entry without ``fields`` is ignored; refs go in unescaped.
+
+        Each entry is stored as it comes (``addMedia``); a store error puts the
+        error text, escaped, into its fields.
+        """
+        for kind, entry in self._media_entries(note):
+            if entry is None or not entry.get("fields"):
+                continue
+            try:
+                data = self._media_data(entry)
+            except _FakeError as e:
+                content = str(e).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            else:
+                name = str(entry.get("filename") or "")
+                self._media[name] = data
+                content = f'<img src="{name}">' if kind == "picture" else f"[sound:{name}]"
+            for field in self._target_fields(note, entry, fields, once=False):
+                fields[field] += content
 
 
 class _FakeError(Exception):

@@ -135,6 +135,20 @@ def names_word_field(name: str) -> bool:
     return any(good in key for good in _WORD_NAME_KEYWORDS)
 
 
+def scan_field_names(field_names: Sequence[str], mapped: str = "") -> list[str]:
+    """Every field of a note type the known-words scan can read, in model order.
+
+    The first field, ``mapped`` when the note type has it, and every later
+    field whose name says "word" (:func:`names_word_field`): every field
+    :func:`choose_expression_field` and ``AnkiService._word_field_forms`` can
+    read. The persisted note cache (``anki_note_cache``) stores only these, so
+    a rule that reads another field must widen this too.
+    """
+    if not field_names:
+        return []
+    return [field_names[0], *(name for name in field_names[1:] if name == mapped or names_word_field(name))]
+
+
 def is_word_like(text: str, *, script: ScriptSupport, sentence_rules: SentenceRules) -> bool:
     """Whether a dedup-normalized value reads as one word of the mining language.
 

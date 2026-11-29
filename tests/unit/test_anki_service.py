@@ -29,6 +29,56 @@ def _mock_response(result=None, error=None):
     return resp
 
 
+# The note cache's own checks in a vocabulary scan (AnkiService._cached_notes_fields).
+_NOTE_CACHE_CHECKS = ("getActiveProfile", "modelNamesAndIds", "notesModTime")
+
+
+def _fresh_anki_answer(action, params):
+    """What a note-cache check gets from an Anki whose notes the cache has never held.
+
+    No note type id, so nothing is cached and every scan reads every note:
+    the scripted ``notesInfo`` replies stay the whole story.
+    """
+    if action == "getActiveProfile":
+        return "User 1"
+    if action == "modelNamesAndIds":
+        return {}
+    return [{"noteId": nid, "mod": 1} for nid in params["notes"]]
+
+
+def _scripted_post(replies):
+    """``requests.post`` side effect: *replies* in order (an exception is raised), the note cache's checks answered."""
+    queue = list(replies)
+
+    def post(*args, **kwargs):
+        body = kwargs["json"]
+        if body["action"] in _NOTE_CACHE_CHECKS:
+            return _mock_response(result=_fresh_anki_answer(body["action"], body["params"]))
+        reply = queue.pop(0)
+        if isinstance(reply, BaseException):
+            raise reply
+        return reply
+
+    return post
+
+
+def _scripted_post_action(replies):
+    """``post_action`` side effect: *replies* in order, the note cache's checks answered."""
+    queue = list(replies)
+
+    def post(url, action, params=None, timeout=30):
+        if action in _NOTE_CACHE_CHECKS:
+            return _fresh_anki_answer(action, params)
+        return queue.pop(0)
+
+    return post
+
+
+def _actions(mock_post):
+    """The AnkiConnect actions a patched ``requests.post`` was asked for, in order."""
+    return [call.kwargs["json"]["action"] for call in mock_post.call_args_list]
+
+
 def _anki_without_path_access(respond):
     """``requests.post`` side effect for an Anki that cannot read our files by
     path (Flatpak's private /tmp, WSL to Windows): a by-path ``multi`` gets one
@@ -419,7 +469,9 @@ class TestGetExistingVocabulary:
             ]
         )
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             result = service.get_existing_vocabulary()
 
         assert result == {"食べる", "飲む"}
@@ -437,7 +489,9 @@ class TestGetExistingVocabulary:
         find_resp = _mock_response(result=[1])
         notes_resp = _mock_response(result=[{"fields": {"word": {"value": "‪寮"}}}])
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             result = service.get_existing_vocabulary()
 
         assert result == {"寮"}
@@ -455,7 +509,9 @@ class TestGetExistingVocabulary:
             ]
         )
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             result = service.get_existing_vocabulary()
 
         assert result == {"食べる", "飲む", "走る"}
@@ -491,7 +547,9 @@ class TestGetExistingVocabulary:
         notes_resp = _mock_response(error="Something went wrong")
 
         with (
-            patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]),
+            patch(
+                "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+            ),
             pytest.raises(AnkiConnectionError),
         ):
             service.get_existing_vocabulary()
@@ -523,7 +581,9 @@ class TestGetExistingVocabulary:
             ]
         )
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             result = service.get_existing_vocabulary()
 
         assert result == {"食べる"}
@@ -541,7 +601,9 @@ class TestGetExistingVocabulary:
             ]
         )
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             result = service.get_existing_vocabulary()
 
         assert result == {"飲む"}
@@ -590,7 +652,9 @@ class TestGetExistingVocabulary:
             ]
         )
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             result = service.get_existing_vocabulary()
 
         assert result == {"食べる", "走る"}
@@ -607,7 +671,9 @@ class TestGetExistingVocabulary:
             ]
         )
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             result = service.get_existing_vocabulary()
 
         assert result == {"飲む"}
@@ -619,7 +685,9 @@ class TestGetExistingVocabulary:
         find_resp = _mock_response(result=[1])
         notes_resp = _mock_response(result=[{"fields": {"Expression": {"value": "見る"}}}])
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]) as mock_post:
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ) as mock_post:
             result = service.get_existing_vocabulary()
 
         find_call_payload = mock_post.call_args_list[0][1]["json"]
@@ -642,7 +710,9 @@ class TestGetExistingVocabulary:
             ]
         )
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             result = service.get_existing_vocabulary()
 
         assert result == {"食べる", "飲む", "走る"}
@@ -661,7 +731,9 @@ class TestGetExistingVocabulary:
             ]
         )
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             result = service.get_existing_vocabulary()
 
         assert result == {"食べる", "日本語"}
@@ -710,23 +782,26 @@ class TestGetExistingVocabulary:
 
         with patch(
             "anki_miner.services._ankiconnect.requests.post",
-            side_effect=[find_resp, batch1_resp, batch2_resp, batch3_resp],
+            side_effect=_scripted_post([find_resp, batch1_resp, batch2_resp, batch3_resp]),
         ) as mock_post:
             result = service.get_existing_vocabulary()
 
-        # 1 findNotes + 3 notesInfo batches = 4 calls
-        assert mock_post.call_count == 4
+        # findNotes, the note cache's three checks (one notesModTime for 2500
+        # notes), then 3 notesInfo batches
+        assert _actions(mock_post) == [
+            "findNotes",
+            "getActiveProfile",
+            "modelNamesAndIds",
+            "notesModTime",
+            "notesInfo",
+            "notesInfo",
+            "notesInfo",
+        ]
         assert len(result) == 2500
 
-        # Verify batch sizes
-        for call_idx in [1, 2, 3]:
-            payload = mock_post.call_args_list[call_idx][1]["json"]
-            assert payload["action"] == "notesInfo"
-
-        # First batch: 1000 notes
-        assert len(mock_post.call_args_list[1][1]["json"]["params"]["notes"]) == 1000
-        # Last batch: 500 notes
-        assert len(mock_post.call_args_list[3][1]["json"]["params"]["notes"]) == 500
+        # Verify batch sizes: 1000, 1000, 500
+        batches = [c.kwargs["json"]["params"]["notes"] for c in mock_post.call_args_list[4:]]
+        assert [len(b) for b in batches] == [1000, 1000, 500]
 
 
 class TestExpressionFieldDetection:
@@ -750,7 +825,7 @@ class TestExpressionFieldDetection:
         find_resp = _mock_response(result=[1, 2])
         notes_resp = _mock_response(result=[self._migaku("彼は毎日走る。", "走る"), self._migaku("水を飲む。", "飲む")])
 
-        with patch(self.POST, side_effect=[find_resp, notes_resp]):
+        with patch(self.POST, side_effect=_scripted_post([find_resp, notes_resp])):
             result = service.get_existing_vocabulary()
 
         assert result == {"走る", "飲む"}
@@ -772,7 +847,7 @@ class TestExpressionFieldDetection:
             ]
         )
 
-        with patch(self.POST, side_effect=[find_resp, notes_resp]):
+        with patch(self.POST, side_effect=_scripted_post([find_resp, notes_resp])):
             result = service.get_existing_vocabulary()
 
         assert result == {"飲む"}
@@ -790,7 +865,7 @@ class TestExpressionFieldDetection:
             ]
         )
 
-        with patch(self.POST, side_effect=[find_resp, notes_resp]):
+        with patch(self.POST, side_effect=_scripted_post([find_resp, notes_resp])):
             result = service.get_existing_vocabulary()
 
         assert result == {"走る", "学生"}
@@ -806,10 +881,10 @@ class TestExpressionFieldDetection:
         batch1 = _mock_response(result=sentence_rows + lapis_rows)
         batch2 = _mock_response(result=[self._migaku("最後の文です。", "最後")])
 
-        with patch(self.POST, side_effect=[find_resp, batch1, batch2]) as mock_post:
+        with patch(self.POST, side_effect=_scripted_post([find_resp, batch1, batch2])) as mock_post:
             result = service.get_existing_vocabulary()
 
-        assert mock_post.call_count == 3
+        assert _actions(mock_post).count("notesInfo") == 2
         assert {"語0", "語199", "単0", "単799", "最後"} <= result
         assert not any(word.endswith("。") for word in result)
 
@@ -818,7 +893,7 @@ class TestExpressionFieldDetection:
         find_resp = _mock_response(result=[1])
         notes_resp = _mock_response(result=[self._migaku("彼は毎日走る。", "走る")])
 
-        with patch(self.POST, side_effect=[find_resp, notes_resp]):
+        with patch(self.POST, side_effect=_scripted_post([find_resp, notes_resp])):
             result = service.get_vocabulary_excluding_deck("Mining")
 
         assert result == {"走る"}
@@ -834,7 +909,7 @@ class TestExpressionFieldDetection:
             ]
         )
 
-        with patch(self.POST, side_effect=[find_resp, notes_resp]):
+        with patch(self.POST, side_effect=_scripted_post([find_resp, notes_resp])):
             service.get_existing_vocabulary()
 
         receipt = next(r.getMessage() for r in caplog.records if r.getMessage().startswith("Anki known words scan"))
@@ -868,7 +943,7 @@ class TestGetExistingVocabularySecondBatchTimeout:
 
         with patch(
             "anki_miner.services._ankiconnect.requests.post",
-            side_effect=[find_resp, batch1_resp, requests.exceptions.Timeout("batch 2 timed out")],
+            side_effect=_scripted_post([find_resp, batch1_resp, requests.exceptions.Timeout("batch 2 timed out")]),
         ):
             result = service.get_existing_vocabulary()
 
@@ -884,7 +959,7 @@ class TestGetExistingVocabularySecondBatchTimeout:
         with (
             patch(
                 "anki_miner.services._ankiconnect.requests.post",
-                side_effect=[find_resp, batch1_resp, requests.exceptions.Timeout("batch 2 timed out")],
+                side_effect=_scripted_post([find_resp, batch1_resp, requests.exceptions.Timeout("batch 2 timed out")]),
             ),
             caplog.at_level(logging.WARNING),
         ):
@@ -902,7 +977,7 @@ class TestGetExistingVocabularySecondBatchTimeout:
 
         with patch(
             "anki_miner.services._ankiconnect.requests.post",
-            side_effect=[find_resp, batch1_resp, requests.exceptions.Timeout("batch 2 timed out")],
+            side_effect=_scripted_post([find_resp, batch1_resp, requests.exceptions.Timeout("batch 2 timed out")]),
         ):
             service.get_existing_vocabulary()
 
@@ -919,7 +994,7 @@ class TestGetExistingVocabularySecondBatchTimeout:
         )
         with patch(
             "anki_miner.services._ankiconnect.requests.post",
-            side_effect=[good_find, good_notes],
+            side_effect=_scripted_post([good_find, good_notes]),
         ) as mock_post:
             result = service.get_existing_vocabulary()
 
@@ -1533,7 +1608,9 @@ class TestVocabCacheMergeOnCreate:
         # Populate the cache via get_existing_vocabulary
         find_resp = _mock_response(result=[1])
         notes_resp = _mock_response(result=[{"fields": {"word": {"value": "既知"}}}])
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             vocab = service.get_existing_vocabulary()
         assert "既知" in vocab
         assert service._existing_vocab_cache is not None
@@ -1558,7 +1635,9 @@ class TestVocabCacheMergeOnCreate:
         # Populate the cache
         find_resp = _mock_response(result=[1])
         notes_resp = _mock_response(result=[{"fields": {"word": {"value": "既知"}}}])
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[find_resp, notes_resp]):
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", side_effect=_scripted_post([find_resp, notes_resp])
+        ):
             service.get_existing_vocabulary()
 
         # Create a card
@@ -3474,13 +3553,14 @@ class TestExistingVocabCache:
 
         with patch(
             "anki_miner.services.anki_service.post_action",
-            side_effect=[[1], [{"fields": {"word": {"value": "食べる"}}}]],
+            side_effect=_scripted_post_action([[1], [{"fields": {"word": {"value": "食べる"}}}]]),
         ) as mock_pa:
             result1 = service.get_existing_vocabulary()
             result2 = service.get_existing_vocabulary()
 
-        # post_action should only have been called for the first query
-        assert mock_pa.call_count == 2  # findNotes + notesInfo, then no more
+        # post_action should only have been called for the first query:
+        # findNotes, getActiveProfile, modelNamesAndIds, notesModTime, notesInfo
+        assert mock_pa.call_count == 5
         assert result1 == result2 == {"食べる"}
 
     def test_cache_starts_as_none(self, test_config):
@@ -3494,7 +3574,7 @@ class TestExistingVocabCache:
 
         with patch(
             "anki_miner.services.anki_service.post_action",
-            side_effect=[[1], [{"fields": {"word": {"value": "飲む"}}}]],
+            side_effect=_scripted_post_action([[1], [{"fields": {"word": {"value": "飲む"}}}]]),
         ):
             service.get_existing_vocabulary()
 
@@ -3506,7 +3586,7 @@ class TestExistingVocabCache:
 
         with patch(
             "anki_miner.services.anki_service.post_action",
-            side_effect=[[1], [{"fields": {"word": {"value": "走る"}}}]],
+            side_effect=_scripted_post_action([[1], [{"fields": {"word": {"value": "走る"}}}]]),
         ):
             service.get_existing_vocabulary()
 
@@ -3520,7 +3600,7 @@ class TestExistingVocabCache:
 
         with patch(
             "anki_miner.services.anki_service.post_action",
-            side_effect=[[1], [{"fields": {"word": {"value": "走る"}}}]],
+            side_effect=_scripted_post_action([[1], [{"fields": {"word": {"value": "走る"}}}]]),
         ):
             service.get_existing_vocabulary()
 
@@ -3528,7 +3608,7 @@ class TestExistingVocabCache:
 
         with patch(
             "anki_miner.services.anki_service.post_action",
-            side_effect=[[2], [{"fields": {"word": {"value": "走る"}}, "fields2": {}}]],
+            side_effect=_scripted_post_action([[2], [{"fields": {"word": {"value": "走る"}}, "fields2": {}}]]),
         ) as mock_pa2:
             service.get_existing_vocabulary()
 
@@ -3592,7 +3672,7 @@ class TestExistingVocabCache:
 
         with patch(
             "anki_miner.services.anki_service.post_action",
-            side_effect=[[1], [{"fields": {"word": {"value": "食べる"}}}]],
+            side_effect=_scripted_post_action([[1], [{"fields": {"word": {"value": "食べる"}}}]]),
         ) as mock_pa:
             service.get_existing_vocabulary()
             call_count_after_first = mock_pa.call_count
@@ -3765,7 +3845,7 @@ class TestGetExistingVocabularyExcludesDecks:
 
         with patch(
             "anki_miner.services.anki_service.post_action",
-            side_effect=[[1], [{"fields": {"word": {"value": "食べる"}}}]],
+            side_effect=_scripted_post_action([[1], [{"fields": {"word": {"value": "食べる"}}}]]),
         ) as mock_pa:
             result = service.get_existing_vocabulary()
 
@@ -5004,7 +5084,7 @@ class TestGetVocabularyExcludingDeck:
 
         with patch(
             "anki_miner.services.anki_service.post_action",
-            side_effect=[[1], [{"fields": {"word": {"value": "食べる"}}}]],
+            side_effect=_scripted_post_action([[1], [{"fields": {"word": {"value": "食べる"}}}]]),
         ) as mock_pa:
             result = service.get_vocabulary_excluding_deck("Core_2k")
 
@@ -5020,7 +5100,7 @@ class TestGetVocabularyExcludingDeck:
 
         with patch(
             "anki_miner.services.anki_service.post_action",
-            side_effect=[[1], [{"fields": {"word": {"value": "違う"}}}]],
+            side_effect=_scripted_post_action([[1], [{"fields": {"word": {"value": "違う"}}}]]),
         ):
             result = service.get_vocabulary_excluding_deck("Premade")
 
