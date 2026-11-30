@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Fixed
 
+- **Japanese: よりによって is mined as one word, not より + によって.** The kana word list had no row for it, so the によって row joined its tail and より was carded alone.
+
 ### Removed
 
 ## [3.14.0] - 2026-11-29

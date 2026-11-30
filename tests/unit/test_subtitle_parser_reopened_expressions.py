@@ -111,3 +111,8 @@ class TestGrammarExpressions:
         fronts = _fronts(_service(_EXPRESSIONS), "どのように作る")
         assert "どのように" in fronts
         assert "ように" not in fronts
+
+    def test_yoriniyotte_is_one_word_not_yori_and_niyotte(self):
+        fronts = _fronts(_service((*_EXPRESSIONS, "によって", "よりによって")), "よりによって雨の日に来るとは")
+        assert "よりによって" in fronts
+        assert not {"より", "によって"} & set(fronts)
