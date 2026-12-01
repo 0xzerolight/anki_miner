@@ -45,8 +45,6 @@ license-files = [
     "licenses/wiktionary/README.md",
     "licenses/yomitan/COPYING.GPLv3",
     "licenses/yomitan/README.md",
-    "licenses/zeyrek/LICENSE",
-    "licenses/zeyrek/README.md",
     "licenses/camel-tools/LICENSE",
     "licenses/camel-tools/README.md",
     # viet_text_tools (MIT) travels with the tone fold ported into languages/vi/tones.py.
@@ -285,9 +283,9 @@ da = [
     "spacy>=3.8,<3.8.15",
 ]
 # Turkish mining engine: zeyrek (MIT, pure Python, with the Zemberek lexicon) pulls nltk and
-# regex. languages/tr/analyzer.py subclasses zeyrek 0.1.3 internals, hence the exact-minor cap.
+# regex. languages/tr/analyzer.py reads zeyrek 0.2.0 internals, hence the exact-minor cap.
 tr = [
-    "zeyrek>=0.1.3,<0.1.4",
+    "zeyrek>=0.2.0,<0.2.1",
 ]
 # Russian mining engine (same spaCy cap as en, R3) plus pymorphy3, which ru_core_news_sm's lemmatizer
 # imports, and its Russian dictionaries (MIT code, CC BY-SA 3.0 OpenCorpora data). The model is a

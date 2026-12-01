@@ -10,8 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Changed
 
+- **Turkish runs on zeyrek 0.2.0.** Upstream now fixes the four analyser bugs the app patched with ported code (history- and hash-seed-dependent analyses, in-suffix vowel harmony), so that code and its MIT notice are gone. 0.2.0 also reads the instrumental after a hard consonant and voices adjectives: `bıçakla` mines `bıçak` (was `bıçaklamak`), `milletvekilleri` `milletvekili` (was `milletvekil`), and `alçağa`, `sebeple` and `olasılıkla` are no longer skipped. Over the OpenSubtitles top 50,000 words, 142 card fronts change. Apostrophe words keep their dictionary readings (`Ekim'de` still mines `ekim`): 0.2.0's own parse would return only the proper noun before the apostrophe. The Turkish pack now carries zeyrek's `.dist-info` (its `__init__` reads its own version), and an installed 0.1.3 pack downloads again.
+
 ### Fixed
 
+- **Turkish: `olmadıklarını` mines `olmak`, not the adjective `olmadık`.** A verb's inflected participle now outranks the lexicalised adjective spelled the same, which also keeps 0.2.0's adjective voicing from turning `olmadığını` into `olmadık`; a bare `beklenmedik` stays an adjective.
 - **Japanese: よりによって is mined as one word, not より + によって.** The kana word list had no row for it, so the によって row joined its tail and より was carded alone.
 
 ### Removed

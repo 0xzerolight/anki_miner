@@ -171,13 +171,15 @@
       ],
       "universal": {
         "exclude": [],
-        "filename": "zeyrek-0.1.3-py2.py3-none-any.whl",
+        "filename": "zeyrek-0.2.0-py3-none-any.whl",
         "kind": "wheel",
         "member_prefix": "zeyrek/",
-        "root_members": [],
-        "sha256": "23649bb49322a52d1e94959029b047fa4037bc540762819feb1096aa976b25b5",
-        "size": 930996,
-        "url": "https://files.pythonhosted.org/packages/7f/5b/76970fab035d2e2649ba06af037c394b9690d0e07a8faf53817ccccb3951/zeyrek-0.1.3-py2.py3-none-any.whl"
+        "root_members": [
+          "zeyrek-0.2.0.dist-info/"
+        ],
+        "sha256": "f14accf5c6edc4b5da86fce0e6a701043c858fa7cd84c54a80301d0c0305b6d4",
+        "size": 956340,
+        "url": "https://files.pythonhosted.org/packages/d9/ce/193bbbb3fc10c6c87115b409f6803097801f1fd4eecc74aca08b18646100/zeyrek-0.2.0-py3-none-any.whl"
       }
     }
   ],

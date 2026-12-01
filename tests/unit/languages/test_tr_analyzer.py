@@ -1,15 +1,13 @@
-"""zeyrek behind the deterministic analyzer (Stage F spike; plan decisions 1-2), through the real engine."""
+"""zeyrek 0.2.0 behind the analyzer (Stage F spike; plan decisions 1-2), through the real engine."""
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import os
 import subprocess
 import sys
 import time
-import tomllib
 from pathlib import Path
 
 import pytest
@@ -17,7 +15,6 @@ import pytest
 from anki_miner.languages.tr.morphology import TrAnalysis
 
 ROOT = Path(__file__).resolve().parents[3]
-ZEYREK_LICENSE_SHA256 = "ee3498eecc1e397dcc1cb85a3958d64120d56a05cf33ef9604c79c9fe4dbe28a"
 
 
 @pytest.fixture(scope="module")
@@ -29,14 +26,15 @@ def analyzer():
 
 
 def test_a_word_parses_the_same_every_time(analyzer):
-    """Stock zeyrek: one analysis for gecikecek, then none - advance() mutated the stem's attribute set."""
+    """zeyrek 0.1.3: one analysis for gecikecek, then none - advance() mutated the stem's attribute set."""
     first = analyzer.analyse("gecikecek")
     assert first == [TrAnalysis("gecikmek", "VERB")]
     assert analyzer.analyse("gecikecek") == first == analyzer.analyse("gecikecek")
 
 
 def test_parsing_logs_and_prints_nothing(analyzer, caplog, capfd):
-    caplog.set_level(logging.DEBUG)
+    """zeyrek 0.2.0 logs every search path at DEBUG, below the app's root level (WARNING; the ``--api`` child, INFO)."""
+    caplog.set_level(logging.INFO)
     analyzer.analyse("kitapları")
     assert not [record for record in caplog.records if record.name.startswith("zeyrek")]
     out, err = capfd.readouterr()
@@ -62,6 +60,8 @@ def test_parsing_logs_and_prints_nothing(analyzer, caplog, capfd):
         ("müdür", TrAnalysis("müdür", "NOUN")),
         ("Ahmet", TrAnalysis("Ahmet", "PROPN", "Prop")),
         ("vb", TrAnalysis("vb", "X", "Abbrv")),
+        ("bıçakla", TrAnalysis("bıçak", "NOUN")),
+        ("milletvekilleri", TrAnalysis("milletvekili", "NOUN")),
     ],
 )
 def test_the_card_front_reading_comes_first(analyzer, word, first):
@@ -82,7 +82,7 @@ def test_the_card_front_reading_comes_first(analyzer, word, first):
     ],
 )
 def test_a_suffix_vowel_harmonises_with_the_vowel_before_it_in_the_suffix(analyzer, word, lemma):
-    """Fix 4: stock zeyrek harmonised the ``I`` of ``mAlI`` with the root, so ``konuş`` + ``mAlI`` gave ``malu``.
+    """zeyrek 0.1.3 harmonised the ``I`` of ``mAlI`` with the root, so ``konuş`` + ``mAlI`` gave ``malu``.
 
     Every rounded-vowel necessitative was unanalysed (``X``, never mined) or a noun (``dönmeliyim`` → ``dönme``).
     """
@@ -145,9 +145,9 @@ def _under_seed(seed: str, words: list[str]) -> dict:
 
 
 def test_the_lexicon_does_not_depend_on_the_hash_seed():
-    """Three seed dependences, all fixed (plan decision 1).
+    """Three seed dependences, fixed upstream in zeyrek 0.2.0 (plan decision 1).
 
-    Stock zeyrek under ``PYTHONHASHSEED=2`` loses every ``ad`` reading of adı/adım (the lru_cache'd set), and
+    zeyrek 0.1.3 under ``PYTHONHASHSEED=2`` loses every ``ad`` reading of adı/adım (the lru_cache'd set), and
     applies a root's ``RootAttribute``s in set-iteration order, so ``reddi`` kept both roots under seed 0 but
     only ``redd`` under seed 2, while ``tıbbı`` and ``zıddı`` lost every reading. The digest covers zeyrek's own
     9,984-word ``first-10K`` list, so the check is the whole lexicon, not the probe words.
@@ -162,14 +162,23 @@ def test_the_lexicon_does_not_depend_on_the_hash_seed():
     assert probes["zıddı"][0] == ["zıt", "NOUN", ""]
 
 
-def test_the_port_ships_zeyreks_mit_notice():
-    notice = ROOT / "licenses" / "zeyrek"
-    assert sorted(path.name for path in notice.iterdir()) == ["LICENSE", "README.md"]
-    assert hashlib.sha256((notice / "LICENSE").read_bytes()).hexdigest() == ZEYREK_LICENSE_SHA256
-    readme = (notice / "README.md").read_text(encoding="utf-8")
-    assert "anki_miner/languages/tr/analyzer.py" in readme and "Olga Bulat" in readme
-    spec = (ROOT / "anki_miner.spec").read_text(encoding="utf-8")
-    assert '"licenses", "zeyrek"' in spec and "+ zeyrek_license_datas" in spec
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert "licenses/zeyrek/LICENSE" in project["license-files"]
-    assert '"licenses/zeyrek/LICENSE",' in (ROOT / "scripts" / "check_wheel_assets.py").read_text(encoding="utf-8")
+@pytest.mark.parametrize(
+    ("word", "first"),
+    [
+        ("olmadığını", TrAnalysis("olmak", "VERB")),
+        ("Bilindiği", TrAnalysis("bilmek", "VERB")),
+        ("beklenmedik", TrAnalysis("beklenmedik", "ADJ")),
+    ],
+)
+def test_a_verb_outranks_its_own_inflected_participle_adjective(analyzer, word, first):
+    """zeyrek 0.2.0 voices adjectives, so ``olmadığını`` also reads as ``olmadık`` + ``ını``, in fewer morphemes."""
+    assert analyzer.analyse(word)[0] == first
+
+
+@pytest.mark.parametrize(
+    ("word", "first"),
+    [("Mahkemesi'nde", TrAnalysis("mahkeme", "NOUN")), ("Ekim’de", TrAnalysis("ekim", "NOUN"))],
+)
+def test_an_apostrophe_word_keeps_its_dictionary_readings(analyzer, word, first):
+    """zeyrek 0.2.0's ``_parse`` would return only the proper noun before the apostrophe (``Mahkemesi``, ``Ekim``)."""
+    assert analyzer.analyse(word)[0] == first

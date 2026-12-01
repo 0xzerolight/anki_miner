@@ -90,9 +90,9 @@ def test_the_kiwipiepy_wheels_declare_their_root_level_extension_module():
 
 #: Components whose payload has a declared piece outside the package dir: kiwipiepy's extension module,
 #: the pymorphy3 dictionaries' .dist-info (pymorphy3 finds dictionaries only through their entry point),
-#: and pycantonese's and rustling's .dist-info (each reads its own version from it at import).
+#: and pycantonese's, rustling's and zeyrek's .dist-info (each reads its own version from it at import).
 _ROOT_MEMBER_COMPONENTS = frozenset(
-    {"kiwipiepy", "pymorphy3_dicts_ru", "pymorphy3_dicts_uk", "pycantonese", "rustling"}
+    {"kiwipiepy", "pymorphy3_dicts_ru", "pymorphy3_dicts_uk", "pycantonese", "rustling", "zeyrek"}
 )
 
 

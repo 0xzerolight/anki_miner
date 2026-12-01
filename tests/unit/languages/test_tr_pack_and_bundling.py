@@ -16,12 +16,13 @@ from tests.unit.languages.test_zh_bundling import _list_body
 ROOT = Path(__file__).resolve().parents[3]
 SEED_ANCHOR = 'fetch_language_pack_seeds.py "$RUNNER_TEMP/lang_pack_seeds"'
 #: What the engine actually imports when it analyses a word.
-ENGINE = ("defusedxml", "nltk", "regex", "zeyrek")
-#: Shipped in the pack but imported only by ``nltk.util.parallelize``, which zeyrek never calls (judge finding 3:
-#: the generator's ``NOT_IMPORTED_AT_RUNTIME`` is global and vi's underthesea does import them).
-SHIPPED_UNIMPORTED = ("cloudpickle", "joblib")
-#: Reached from the probe and shipped by every bundle, each a requirements.lock pin: nltk imports numpy, and
-#: importing any ``anki_miner.languages`` module pulls the app's own PyQt6 and pysubs2.
+ENGINE = ("zeyrek",)
+#: Shipped in the pack but never imported: zeyrek 0.2.0 imports nltk (and so regex and defusedxml) only to tokenize
+#: text, and cloudpickle/joblib only through ``nltk.util.parallelize`` (judge finding 3: the generator's
+#: ``NOT_IMPORTED_AT_RUNTIME`` is global and vi's underthesea does import them).
+SHIPPED_UNIMPORTED = ("cloudpickle", "defusedxml", "joblib", "nltk", "regex")
+#: May be reached from the probe and shipped by every bundle, each a requirements.lock pin: importing any
+#: ``anki_miner.languages`` module pulls the app's own PyQt6 and pysubs2.
 BUNDLE_RESIDENT = frozenset({"numpy", "PyQt6", "pysubs2"})
 #: A Windows-only click/tqdm dependency the generator renders universal; the Windows bundle ships it (the _spacy case).
 WINDOWS_BUNDLED = "colorama"
@@ -41,7 +42,10 @@ def test_the_pack_is_the_engine_closure_from_pypi():
     by_name = {comp.import_name: comp for comp in pack.components}
     assert by_name["regex"].per_platform is not None  # the one native wheel: cp312, per platform
     zeyrek = by_name["zeyrek"].universal
-    assert zeyrek is not None and zeyrek.url.endswith("/zeyrek-0.1.3-py2.py3-none-any.whl")
+    assert zeyrek is not None and zeyrek.url.endswith("/zeyrek-0.2.0-py3-none-any.whl")
+    # zeyrek 0.2.0's __init__ reads importlib.metadata.version("zeyrek"); the versioned directory also makes an
+    # installed 0.1.3 pack incomplete, so it re-downloads.
+    assert zeyrek.root_members == ("zeyrek-0.2.0.dist-info/",)
 
 
 def test_the_manifest_leaves_out_what_the_bundle_already_ships():
@@ -86,7 +90,7 @@ def test_the_engine_import_names_resolve_here():
 
 def test_the_extra_and_the_aggregate():
     extras = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["optional-dependencies"]
-    assert extras["tr"] == ["zeyrek>=0.1.3,<0.1.4"]  # the port subclasses 0.1.3 internals (judge finding 4)
+    assert extras["tr"] == ["zeyrek>=0.2.0,<0.2.1"]  # the analyzer reads 0.2.0 internals (judge finding 4)
     assert "anki-miner[tr]" in extras["languages"]
 
 
@@ -103,7 +107,7 @@ def test_the_release_workflow_seeds_and_smokes_turkish():
 
 def test_the_spec_excludes_the_engine_but_not_colorama():
     excludes = _list_body("excludes")
-    for name in ENGINE:
+    for name in (*ENGINE, "defusedxml", "nltk", "regex"):
         assert f'"{name}",' in excludes, f"anki_miner.spec does not exclude {name}"
     assert f'"{WINDOWS_BUNDLED}",' not in excludes
 

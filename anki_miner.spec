@@ -410,12 +410,6 @@ if os.path.isdir(pymorphy3_dicts_uk_license_dir):
     pymorphy3_dicts_uk_license_datas.append(
         (pymorphy3_dicts_uk_license_dir, os.path.join("licenses", "pymorphy3_dicts_uk"))
     )
-# zeyrek (Turkish morphological analyzer) MIT notice: languages/tr/analyzer.py ports two of its methods.
-# Lands at sys._MEIPASS/licenses/zeyrek/. zeyrek itself is a language pack, never bundled.
-zeyrek_license_dir = os.path.join(project_root, "licenses", "zeyrek")
-zeyrek_license_datas = []
-if os.path.isdir(zeyrek_license_dir):
-    zeyrek_license_datas.append((zeyrek_license_dir, os.path.join("licenses", "zeyrek")))
 # IndoCollex and stopwords-iso MIT notices: their data is reduced into anki_miner/languages/id/
 # (colloquial.py, stopwords.py), which the bundle carries, so the notices travel with it. Land
 # at sys._MEIPASS/licenses/indocollex/ and licenses/stopwords-iso/.
@@ -676,7 +670,6 @@ a = Analysis(  # noqa: F821 - injected into the spec namespace by PyInstaller
     + sv_core_news_sm_license_datas
     + lt_core_news_sm_license_datas
     + da_core_news_sm_license_datas
-    + zeyrek_license_datas
     + indocollex_license_datas
     + stopwords_iso_license_datas
     + ru_core_news_sm_license_datas
@@ -912,7 +905,7 @@ a = Analysis(  # noqa: F821 - injected into the spec namespace by PyInstaller
         "pymorphy3_dicts_ru",
         "pymorphy3_dicts_uk",
         # The Turkish engine (languages/tr/pack.py, generated) is a language pack, never
-        # bundle content: zeyrek and the nltk/regex/defusedxml it imports. NOT colorama
+        # bundle content: zeyrek and the nltk/regex/defusedxml its pack carries. NOT colorama
         # (the spaCy block's reason) and not numpy, click or tqdm (bundle pins).
         "defusedxml",
         "nltk",

@@ -29,7 +29,6 @@ is a shim that refuses ``pip compile``.
 Usage:
     python scripts/pin_language_pack.py model --code de --package de_core_news_sm --version 3.8.0 --requires _spacy
     python scripts/pin_language_pack.py runtime --code _spacy --requirement "spacy>=3.8,<3.8.15" --abi 3.12
-    python scripts/pin_language_pack.py runtime --code tr --requirement "zeyrek>=0.2.0,<0.2.1" --dist-info-root zeyrek
     python scripts/pin_language_pack.py model --code ru --package ru_core_news_sm --version 3.8.0 --requires _spacy \\
         --with-wheel pymorphy3==2.0.6 --with-wheel dawg2-python==0.9.0 \\
         --with-wheel pymorphy3-dicts-ru==2.4.417150.4580142 --dist-info-root pymorphy3-dicts-ru
