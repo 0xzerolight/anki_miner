@@ -17,7 +17,8 @@ hand. Two modes:
   also pins the optional extras' closures, which a frozen bundle excludes or
   never imports); sha256 and URL from the PyPI JSON
   index; import names from each wheel's ``RECORD`` (``build/pin-cache`` holds
-  the one wheel per distribution this reads).
+  the one wheel per distribution this reads). ``--dist-info-root NAME`` works
+  here too.
 
 Both write the manifest and ``tests/fixtures/language_packs/<code>.resolved.json``;
 ``tests/unit/test_pin_language_pack.py`` re-renders every committed fixture, so a
@@ -28,6 +29,7 @@ is a shim that refuses ``pip compile``.
 Usage:
     python scripts/pin_language_pack.py model --code de --package de_core_news_sm --version 3.8.0 --requires _spacy
     python scripts/pin_language_pack.py runtime --code _spacy --requirement "spacy>=3.8,<3.8.15" --abi 3.12
+    python scripts/pin_language_pack.py runtime --code tr --requirement "zeyrek>=0.2.0,<0.2.1" --dist-info-root zeyrek
     python scripts/pin_language_pack.py model --code ru --package ru_core_news_sm --version 3.8.0 --requires _spacy \\
         --with-wheel pymorphy3==2.0.6 --with-wheel dawg2-python==0.9.0 \\
         --with-wheel pymorphy3-dicts-ru==2.4.417150.4580142 --dist-info-root pymorphy3-dicts-ru
@@ -139,6 +141,12 @@ def _artifact(filename: str, url: str, sha256: str, size: int, member_prefix: st
     }
 
 
+def _dist_info_root(filename: str) -> list[str]:
+    """A wheel's ``*.dist-info/`` directory as a pack-root member prefix."""
+    distribution, wheel_version = filename.split("-")[:2]
+    return [f"{distribution}-{wheel_version}.dist-info/"]
+
+
 def resolve_model(
     code: str,
     package: str,
@@ -209,8 +217,7 @@ def resolve_companion_wheel(
         entry["filename"], entry["url"], entry["digests"]["sha256"], int(entry["size"]), f"{packages[0]}/"
     )
     if dist_info_root:
-        distribution, wheel_version = str(entry["filename"]).split("-")[:2]
-        artifact["root_members"] = [f"{distribution}-{wheel_version}.dist-info/"]
+        artifact["root_members"] = _dist_info_root(str(entry["filename"]))
     return {
         "import_name": packages[0],
         "required": True,
@@ -328,8 +335,14 @@ def resolve_runtime(
     fetch_json: FetchJson,
     read_top_level: ReadTopLevel,
     pyproject: Path = REPO_ROOT / "pyproject.toml",
+    dist_info_roots: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Resolve a runtime closure per platform, minus what the bundle already carries."""
+    """Resolve a runtime closure per platform, minus what the bundle already carries.
+
+    ``dist_info_roots`` names the distributions whose ``*.dist-info/`` stays a pack-root member: a package that
+    reads its own ``importlib.metadata.version()`` (zeyrek 0.2) fails to import from its package directory alone.
+    """
+    roots = {_canonical(name) for name in dist_info_roots}
     bundled = _lock_names(lock_path) & _base_names(lock_path, python, run_compile, pyproject)
     abi_tag = "cp" + python.replace(".", "")
     per_key: dict[tuple[str, str], dict[str, str]] = {}
@@ -376,10 +389,15 @@ def resolve_runtime(
             raise SystemExit(f"{name}=={version}: expected one top-level package directory, found {packages or 'none'}")
         package = packages[0]
 
-        def as_artifact(entry: Mapping[str, Any], package: str = package) -> dict[str, Any]:
-            return _artifact(
+        def as_artifact(
+            entry: Mapping[str, Any], package: str = package, keep: bool = _canonical(name) in roots
+        ) -> dict[str, Any]:
+            artifact = _artifact(
                 entry["filename"], entry["url"], entry["digests"]["sha256"], int(entry["size"]), f"{package}/"
             )
+            if keep:
+                artifact["root_members"] = _dist_info_root(str(entry["filename"]))
+            return artifact
 
         for key in wanted:
             sizes[key] += int((universal if universal is not None else platform_wheels[key])["size"])
@@ -397,6 +415,9 @@ def resolve_runtime(
                 ),
             }
         )
+    unresolved = roots - {_canonical(name) for pins in per_key.values() for name in pins}
+    if unresolved:
+        raise SystemExit(f"--dist-info-root names no resolved distribution: {sorted(unresolved)}")
     return {
         "code": code,
         "approx_download_mb": max(1, math.ceil(max(sizes.values()) / 1_000_000)),
@@ -523,6 +544,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     runtime.add_argument("--requirement", action="append", required=True)
     runtime.add_argument("--abi", default="3.12")
     runtime.add_argument("--lock", type=Path, default=REPO_ROOT / "requirements.lock")
+    runtime.add_argument("--dist-info-root", action="append", default=[], metavar="NAME")
     args = parser.parse_args(argv)
     if args.mode == "model":
         resolved = resolve_model(args.code, args.package, args.version, args.requires, fetch_json)
@@ -531,7 +553,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         _write(resolved)
     else:
         _write(
-            resolve_runtime(args.code, args.requirement, args.abi, args.lock, run_compile, fetch_json, read_top_level)
+            resolve_runtime(
+                args.code,
+                args.requirement,
+                args.abi,
+                args.lock,
+                run_compile,
+                fetch_json,
+                read_top_level,
+                dist_info_roots=args.dist_info_root,
+            )
         )
     return 0
 

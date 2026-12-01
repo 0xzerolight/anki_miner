@@ -185,6 +185,46 @@ def test_a_lock_pin_only_an_extra_brings_stays_in_the_runtime_pack(tmp_path):
     assert [comp["import_name"] for comp in resolved["components"]] == ["typer"]
 
 
+def test_a_runtime_pack_keeps_a_dist_info_root(tmp_path):
+    """tr: zeyrek 0.2 reads its own importlib.metadata version, so its .dist-info ships beside the package."""
+    lock = tmp_path / "requirements.lock"
+    lock.write_text("# pins\n", encoding="utf-8")
+    pyproject = tmp_path / "pyproject.toml"
+    pyproject.write_text("[project]\ndependencies = []\n", encoding="utf-8")
+
+    def wheel(name):
+        filename = f"{name}-1.0-py3-none-any.whl"
+        url = f"https://files.pythonhosted.org/packages/xx/{filename}"
+        return {
+            "filename": filename,
+            "url": url,
+            "digests": {"sha256": "c" * 64},
+            "size": 4096,
+            "packagetype": "bdist_wheel",
+        }
+
+    def resolve(roots):
+        return pin.resolve_runtime(
+            "tr",
+            ["zeyrek"],
+            "3.12",
+            lock,
+            run_compile=lambda args, stdin: "nltk==1.0\nzeyrek==1.0\n",
+            fetch_json=lambda url: {"urls": [wheel(url.split("/pypi/")[1].split("/")[0])]},
+            read_top_level=lambda artifact: [artifact["filename"].split("-")[0]],
+            pyproject=pyproject,
+            dist_info_roots=roots,
+        )
+
+    pack = _exec_manifest(pin.render_manifest(resolve(["Zeyrek"])))
+
+    by_name = {comp.import_name: comp for comp in pack.components}
+    assert by_name["zeyrek"].universal.root_members == ("zeyrek-1.0.dist-info/",)
+    assert by_name["nltk"].universal.root_members == ()
+    with pytest.raises(SystemExit, match="dist-info-root"):
+        resolve(["regex"])
+
+
 def test_a_reported_digest_must_agree_with_the_download():
     with pytest.raises(SystemExit, match="disagrees"):
         pin.resolve_model(
