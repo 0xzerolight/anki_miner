@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Si l'Anki Miner us ha estat útil, deixeu-hi una ⭐ estrella: ajuda altres pers
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Demostració completa amb so (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Tutorial complet d'Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Tutorial complet a YouTube</a></p>
+
 ### Targetes d'exemple
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Baixeu el fitxer per a la vostra plataforma de la [darrera versió](https://gith
 
 ¹ No inclou les captures de pantalla AVIF ni l'eliminació de silencis per als subtítols generats.
 
-### Notes per al primer inici (versions sense signar)
+<details>
+<summary><strong>Notes per al primer inici (versions sense signar)</strong></summary>
 
 - **macOS**: obriu el `.dmg`, arrossegueu **AnkiMiner** a **Applications** i després inicieu-lo. El primer inici es bloqueja perquè l'aplicació no està notaritzada: tanqueu el diàleg, torneu a obrir l'aplicació i trieu **Open Anyway** (també a **System Settings** -> **Privacy & Security**). Només cal fer-ho un cop.
 - **AppImage de Linux**: feu-lo executable abans d'executar-lo amb `chmod +x AnkiMiner-*.AppImage`, o amb **Propietats** -> **Permet executar** al gestor de fitxers.
 - **SmartScreen del Windows**: **Més informació** -> **Executa igualment**.
 - **Fals positiu del Windows Defender**: restaureu-lo des de l'**Historial de protecció** o [informeu-ne Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Instal·lació des de PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Voleu que s'afegeixi un altre tema? Suggeriu-lo en una incidència de GitHub.
 ## Recursos recomanats
 
 Diccionaris i llistes de freqüència per a cada llengua d'extracció, amb enllaços de baixada: [RESOURCES.md](../RESOURCES.md). L'assistent de configuració ofereix el conjunt adequat per a la vostra llengua d'extracció.
-
-<details>
-<summary><strong>Llicència del JMnedict</strong></summary>
-
-Utilitza conjunts de noms inclosos derivats del [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (projecte JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Resolució de problemes
-
-| Problema                 | Solució                                                                          |
-|--------------------------|----------------------------------------------------------------------------------|
-| «No es pot connectar a l'Anki» | Inicieu l'Anki i assegureu-vos que l'AnkiConnect està instal·lat.          |
-| «No s'ha trobat la baralla» | Trieu una baralla existent a Paràmetres -> Targetes i Anki. Les baralles no es creen automàticament; si en necessiteu una de nova, creeu-la primer a l'Anki. |
-| «No s'ha trobat el tipus de nota» | Configureu els noms dels camps del tipus de nota a Paràmetres -> Targetes i Anki. |
-| «No s'ha trobat el ffmpeg» | Instal·leu el ffmpeg i afegiu-lo al PATH.                                      |
-| No es troben definicions | Afegiu un diccionari Yomitan a Paràmetres -> Diccionaris -> Afegeix un diccionari… |
-| L'instal·lador del Windows no s'obre / avís de SmartScreen | Vegeu les [notes per al primer inici](#notes-per-al-primer-inici-versions-sense-signar): seleccioneu **Més informació** -> **Executa igualment**; restaureu els falsos positius del Defender des de l'**Historial de protecció**. |
-| Una instal·lació nova no té definicions | Executeu Eines -> Assistent de configuració o Eines -> Baixa els recursos recomanats. Per a la importació manual, mantingueu intacte el ZIP de Yomitan (no el descomprimiu). |
-| Afegir un diccionari s'encalla o falla | Anoteu la darrera etapa visible i adjunteu els registres (vegeu «On són els registres?» més avall). Indiqueu a l'informe el nom, l'origen i la mida del ZIP del diccionari. |
-| On són els registres?    | Utilitzeu Ajuda -> Obre la carpeta de registres, o obriu `%USERPROFILE%\.anki_miner\anki_miner.log` al Windows o `~/.anki_miner/anki_miner.log` al macOS/Linux. Els registres rotats utilitzen els sufixos `.1` a `.5`. Envieu també `anki_miner.crash` si hi és (una fallada que ha tancat l'aplicació escriu la pila en aquest fitxer, no al registre) i `anki_miner.child.log`, que conté la sortida d'un procés auxiliar. |
-| Informar d'un error      | Ajuda -> Exporta el diagnòstic… escriu un ZIP a la ubicació que trieu, amb els registres (`anki_miner.log` i les seves rotacions, `anki_miner.crash`, `anki_miner.child.log`), el vostre `settings.json`, els fitxers de configuració i d'estat de la interfície, instantànies de les cues i manifests de baixades, i informes generats de l'estat de l'equip i de l'aplicació (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Reviseu-lo abans de pujar-lo, perquè conté camins i noms de fitxers del vostre ordinador. No es puja res automàticament. |
-| Més registre de diagnòstic | Definiu `ANKI_MINER_LOG_LEVEL=DEBUG` abans d'iniciar l'Anki Miner per capturar els detalls de tercers del yt-dlp, l'urllib3 i el fugashi. El valor per defecte és `WARNING`; els registres de l'Anki Miner es mantenen a DEBUG. |
-| L'àudio és en una altra llengua | L'eina tria la pista d'àudio de la llengua d'extracció i, si no n'hi ha, la primera. Trieu-la vosaltres mateixos amb Pista d'àudio… (Vídeo -> Individual). |
-| Subtítols desincronitzats | Utilitzeu el control de desfasament dels subtítols de la interfície (interval de ±300 segons). |
 
 ## Contribucions
 

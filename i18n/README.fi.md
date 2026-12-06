@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Jätä ⭐ tähti, jos Anki Minerista oli sinulle apua - se auttaa muita löytä
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Koko demo äänen kanssa (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Anki Minerin koko opastusvideo"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Koko opastusvideo YouTubessa</a></p>
+
 ### Esimerkkikortit
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Lataa alustasi tiedosto [uusimmasta julkaisusta](https://github.com/0xzerolight/
 
 ¹ Ei sisällä AVIF-kuvakaappauksia eikä luotujen tekstitysten hiljaisuuden poistoa.
 
-### Ensimmäinen käynnistys (allekirjoittamattomat versiot)
+<details>
+<summary><strong>Ensimmäinen käynnistys (allekirjoittamattomat versiot)</strong></summary>
 
 - **macOS**: avaa `.dmg`, vedä **AnkiMiner** **Ohjelmat**-kansioon ja käynnistä se. Ensimmäinen käynnistys estetään, koska sovellusta ei ole notarisoitu: sulje ikkuna, avaa sovellus uudelleen ja valitse **Avaa silti** (myös kohdassa **Järjestelmäasetukset** -> **Tietosuoja ja turvallisuus**). Vain kerran.
 - **Linux AppImage**: tee tiedostosta suoritettava ennen käynnistystä - `chmod +x AnkiMiner-*.AppImage` tai tiedostonhallinnassa **Ominaisuudet** -> **Salli suorittaminen**.
 - **Windows SmartScreen**: **Lisätietoja** -> **Suorita silti**.
 - **Windows Defenderin väärä hälytys**: palauta tiedosto kohdasta **Suojaushistoria** tai [ilmoita Microsoftille](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Asennus PyPI:stä (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Haluatko lisää teemoja? Ehdota GitHub Issuessa.
 ## Suositellut resurssit
 
 Sanakirjat ja yleisyyslistat jokaiselle louhintakielelle latauslinkkeineen: [RESOURCES.md](../RESOURCES.md). Ohjattu käyttöönotto tarjoaa louhintakielellesi sopivan kokoelman.
-
-<details>
-<summary><strong>JMnedictin lisenssi</strong></summary>
-
-Käyttää mukana tulevia nimisanastoja, jotka perustuvat [JMnedictiin](https://www.edrdg.org/enamdict/enamdict_doc.html) (JMdict/EDICT-projekti, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Vianmääritys
-
-| Ongelma                  | Ratkaisu                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| ”Ankiin ei saada yhteyttä” | Käynnistä Anki ja varmista, että AnkiConnect on asennettu.                     |
-| ”Pakkaa ei löydy”        | Valitse olemassa oleva pakka kohdassa Asetukset -> Kortit ja Anki. Pakkoja ei luoda puolestasi; jos tarvitset uuden, luo se ensin Ankissa. |
-| ”Muistiinpanotyyppiä ei löydy” | Määritä muistiinpanotyyppisi kenttien nimet kohdassa Asetukset -> Kortit ja Anki. |
-| ”ffmpegiä ei löydy”      | Asenna ffmpeg ja lisää se PATHiin.                                               |
-| Määritelmiä ei löydy     | Lisää Yomitan-sanakirja kohdassa Asetukset -> Sanakirjat -> Lisää sanakirja… |
-| Windows-asennusohjelma ei avaudu / SmartScreen-varoitus | Katso [Ensimmäinen käynnistys](#ensimmäinen-käynnistys-allekirjoittamattomat-versiot): valitse **Lisätietoja** -> **Suorita silti**; palauta Defenderin väärät hälytykset kohdasta **Suojaushistoria**. |
-| Uudessa asennuksessa ei ole määritelmiä | Suorita Työkalut -> Ohjattu käyttöönotto tai Työkalut -> Lataa suositellut resurssit. Käsin tuodessa pidä Yomitanin ZIP-tiedosto ehjänä (älä pura sitä). |
-| Sanakirjan lisäys jumittuu tai epäonnistuu | Merkitse muistiin viimeinen näkyvä vaihe ja liitä lokit mukaan (katso ”Missä lokit ovat?” alla). Kerro raportissa sanakirjan ZIP-tiedoston nimi, lähde ja koko. |
-| Missä lokit ovat?        | Valitse Ohje -> Avaa lokikansio tai avaa Windowsissa `%USERPROFILE%\.anki_miner\anki_miner.log` tai macOS:ssä/Linuxissa `~/.anki_miner/anki_miner.log`. Kierrätetyt lokit käyttävät päätteitä `.1`–`.5`. Lähetä myös `anki_miner.crash`, jos se on olemassa (sovelluksen kaatanut virhe kirjoittaa pinonsa siihen tiedostoon eikä lokiin), sekä `anki_miner.child.log`, joka sisältää apuprosessin tulosteen. |
-| Virheen ilmoittaminen    | Ohje -> Vie diagnostiikka… kirjoittaa valitsemaasi sijaintiin ZIP-tiedoston, joka sisältää lokit (`anki_miner.log` ja sen kierrätetyt versiot, `anki_miner.crash`, `anki_miner.child.log`), `settings.json`-tiedostosi, asetus- ja käyttöliittymän tilatiedostosi, jonojen tilannekuvat ja latausluettelot sekä luodut raportit koneen ja sovelluksen tilasta (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Tarkista se ennen lähettämistä, sillä se sisältää tietokoneesi tiedostopolkuja ja tiedostonimiä. Mitään ei lähetetä automaattisesti. |
-| Lisää diagnostiikkalokitusta | Aseta `ANKI_MINER_LOG_LEVEL=DEBUG` ennen Anki Minerin käynnistämistä, niin kolmansien osapuolten yt-dlp-, urllib3- ja fugashi-tiedot tallentuvat. Oletus on `WARNING`; Anki Minerin omat lokit pysyvät DEBUG-tasolla. |
-| Ääni on väärällä kielellä | Työkalu valitsee louhintakielen ääniraidan tai muuten ensimmäisen raidan. Valitse raita itse kohdasta Ääniraita… (Video -> Yksittäinen). |
-| Tekstitykset eivät ole tahdissa | Käytä käyttöliittymän tekstityksen siirron säädintä (väli ±300 sekuntia). |
 
 ## Osallistuminen
 

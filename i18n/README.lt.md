@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Jei Anki Miner jums padėjo, palikite ⭐ žvaigždutę - tai padeda kitiems ją
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Visa demonstracija su garsu (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Išsami Anki Miner pamoka"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Išsami vaizdo pamoka „YouTube“</a></p>
+
 ### Kortelių pavyzdžiai
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Atsisiųskite savo platformai skirtą failą iš [naujausios laidos](https://git
 
 ¹ Be AVIF ekrano kopijų ir tylos šalinimo generuojamiems subtitrams.
 
-### Pirmojo paleidimo pastabos (nepasirašytos versijos)
+<details>
+<summary><strong>Pirmojo paleidimo pastabos (nepasirašytos versijos)</strong></summary>
 
 - **macOS**: atverkite `.dmg`, nutempkite **AnkiMiner** į **Applications**, tada paleiskite. Pirmasis paleidimas užblokuojamas, nes programa nenotarizuota: užverkite dialogo langą, vėl atverkite programą ir pasirinkite **Open Anyway** (taip pat skiltyje **System Settings** -> **Privacy & Security**). Tik vieną kartą.
 - **Linux AppImage**: prieš paleisdami padarykite failą vykdomąjį - `chmod +x AnkiMiner-*.AppImage` arba failų tvarkytuvėje **Properties** -> **Allow executing**.
 - **Windows SmartScreen**: **More info** -> **Run anyway**.
 - **Klaidingas Windows Defender aliarmas**: atkurkite failą iš **Protection history** arba [praneškite Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Diegimas iš PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Norite, kad būtų pridėta kita tema? Pasiūlykite ją GitHub Issue.
 ## Rekomenduojami ištekliai
 
 Kiekvienos rinkimo kalbos žodynai ir dažnio sąrašai su atsisiuntimo nuorodomis: [RESOURCES.md](../RESOURCES.md). Sąrankos vediklis pasiūlo jūsų rinkimo kalbai tinkamą rinkinį.
-
-<details>
-<summary><strong>JMnedict licencija</strong></summary>
-
-Naudojami pridedami vardų rinkiniai, sudaryti iš [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (JMdict/EDICT projektas, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Trikčių šalinimas
-
-| Problema                    | Sprendimas                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| „Nepavyko prisijungti prie Anki“ | Paleiskite Anki ir įsitikinkite, kad įdiegtas AnkiConnect.                                  |
-| „Kaladė nerasta“         | Pasirinkite esamą kaladę skiltyje Nustatymai -> Kortelės ir Anki. Kaladės už jus nekuriamos; jei reikia naujos, pirmiausia sukurkite ją Anki programoje. |
-| „Užrašo tipas nerastas“    | Nustatykite užrašo tipo laukų pavadinimus skiltyje Nustatymai -> Kortelės ir Anki.               |
-| „ffmpeg nerastas“       | Įdiekite ffmpeg ir įtraukite jį į PATH.                                               |
-| Apibrėžčių nerasta     | Pridėkite Yomitan žodyną skiltyje Nustatymai -> Žodynai -> Pridėti žodyną… |
-| Windows diegimo programa neatsidaro / SmartScreen įspėjimas | Žr. [pirmojo paleidimo pastabas](#pirmojo-paleidimo-pastabos-nepasirašytos-versijos): pasirinkite **More info** -> **Run anyway**; klaidingus Defender aliarmus atkurkite iš **Protection history**. |
-| Naujai įdiegus nėra apibrėžčių | Paleiskite per meniu Įrankiai -> Sąrankos vediklis arba Įrankiai -> Atsisiųsti rekomenduojamus išteklius. Importuodami rankiniu būdu, palikite Yomitan ZIP nepakeistą (neišskleiskite jo). |
-| Žodyno pridėjimas stringa arba nepavyksta | Užsirašykite paskutinį matomą etapą ir pridėkite žurnalus (žr. „Kur yra žurnalai?“ žemiau). Pranešime nurodykite žodyno ZIP pavadinimą, šaltinį ir dydį. |
-| Kur yra žurnalai?      | Naudokite meniu Žinynas -> Atverti žurnalų aplanką arba atverkite `%USERPROFILE%\.anki_miner\anki_miner.log` Windows sistemoje ar `~/.anki_miner/anki_miner.log` macOS/Linux sistemoje. Rotuoti žurnalai turi priesagas nuo `.1` iki `.5`. Taip pat atsiųskite `anki_miner.crash`, jei jis yra (programą nutraukusi avarija savo dėklą įrašo į tą failą, o ne į žurnalą), ir `anki_miner.child.log`, kuriame yra pagalbinio proceso išvestis. |
-| Pranešimas apie klaidą          | Meniu Žinynas -> Eksportuoti diagnostiką… įrašo ZIP į jūsų pasirinktą vietą. Jame yra žurnalai (`anki_miner.log` ir jo rotacijos, `anki_miner.crash`, `anki_miner.child.log`), jūsų `settings.json`, konfigūracijos ir sąsajos būsenos failai, eilių momentinės kopijos ir atsisiuntimų manifestai bei sugeneruotos kompiuterio ir programos būsenos ataskaitos (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Prieš įkeldami jį peržiūrėkite, nes jame yra failų keliai ir failų pavadinimai iš jūsų kompiuterio. Niekas neįkeliama automatiškai. |
-| Išsamesnis diagnostinis žurnalas | Prieš paleisdami Anki Miner nustatykite `ANKI_MINER_LOG_LEVEL=DEBUG`, kad būtų užfiksuota trečiųjų šalių yt-dlp, urllib3 ir fugashi informacija. Numatytoji reikšmė – `WARNING`; Anki Miner žurnalai lieka DEBUG lygio. |
-| Garsas ne ta kalba  | Programa parenka rinkimo kalbos garso takelį, o jei jo nėra – pirmąjį. Pasirinkite jį patys mygtuku Garso takelis… (Video -> Pavienis). |
-| Subtitrai nesinchronizuoti    | Naudokite subtitrų poslinkio valdiklį programos sąsajoje (intervalas ±300 sekundžių).                 |
 
 ## Prisidėjimas
 

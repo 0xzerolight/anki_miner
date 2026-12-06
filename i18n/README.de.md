@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Bitte hinterlasse einen ⭐ Stern, wenn dir Anki Miner geholfen hat - das hilft 
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Vollständige Demo mit Ton (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Vollständiges Anki-Miner-Tutorial"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Vollständiges Tutorial auf YouTube</a></p>
+
 ### Beispielkarten
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Lade den Download für deine Plattform von der [neuesten Version](https://github
 
 ¹ Ohne AVIF-Screenshots und ohne Stilleentfernung für erzeugte Untertitel.
 
-### Hinweise zum ersten Start (unsignierte Builds)
+<details>
+<summary><strong>Hinweise zum ersten Start (unsignierte Builds)</strong></summary>
 
 - **macOS**: Das `.dmg` öffnen, **AnkiMiner** auf **Programme** ziehen und dann starten. Der erste Start wird blockiert, weil die App nicht notarisiert ist: Dialog schließen, App erneut öffnen und **Trotzdem öffnen** wählen (auch unter **Systemeinstellungen** -> **Datenschutz & Sicherheit**). Nur einmal nötig.
 - **Linux AppImage**: Vor dem Start ausführbar machen - `chmod +x AnkiMiner-*.AppImage`, oder **Eigenschaften** -> **Ausführen erlauben** im Dateimanager.
 - **Windows SmartScreen**: **Weitere Informationen** -> **Trotzdem ausführen**.
 - **Windows Defender Fehlalarm**: aus dem **Schutzverlauf** wiederherstellen oder [an Microsoft melden](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Installation über PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Möchtest du ein weiteres Theme vorschlagen? Reiche einen Vorschlag als GitHub I
 ## Empfohlene Ressourcen
 
 Wörterbücher und Frequenzlisten für jede Mining-Sprache, mit Download-Links: [RESOURCES.md](../RESOURCES.md). Der Einrichtungsassistent bietet den passenden Satz für deine Mining-Sprache an.
-
-<details>
-<summary><strong>JMnedict-Lizenz</strong></summary>
-
-Verwendet mitgelieferte Namens-Wortgruppen, abgeleitet von [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (JMdict/EDICT-Projekt, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Fehlerbehebung
-
-| Problem                    | Lösung                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| „Kann keine Verbindung zu Anki herstellen“ | Anki starten und sicherstellen, dass AnkiConnect installiert ist.  |
-| „Stapel nicht gefunden“         | Einen vorhandenen Stapel in Einstellungen -> Karten & Anki auswählen. Stapel werden nicht automatisch erstellt; lege ihn bei Bedarf zuerst in Anki an. |
-| „Notiztyp nicht gefunden“    | Die Feldnamen deines Notiztyps in Einstellungen -> Karten & Anki konfigurieren. |
-| „ffmpeg nicht gefunden“       | ffmpeg installieren und zum PATH hinzufügen.                                     |
-| Keine Definitionen gefunden     | Ein Yomitan-Wörterbuch unter Einstellungen -> Wörterbücher -> Wörterbuch hinzufügen… ergänzen. |
-| Windows-Installer öffnet nicht / SmartScreen-Warnung | Siehe [Hinweise zum ersten Start](#hinweise-zum-ersten-start-unsignierte-builds): **Weitere Informationen** -> **Trotzdem ausführen** wählen; Defender-Fehlalarme aus dem **Schutzverlauf** wiederherstellen. |
-| Frische Installation hat keine Definitionen | Extras -> Einrichtungsassistent oder Extras -> Empfohlene Ressourcen herunterladen ausführen. Für den manuellen Import die Yomitan-ZIP unverändert lassen (nicht entpacken). |
-| Wörterbuch hinzufügen bleibt hängen oder schlägt fehl | Die zuletzt sichtbare Phase notieren und Logs anhängen (siehe „Wo sind die Logs?“ unten). Name, Quelle und Größe der Wörterbuch-ZIP in der Meldung angeben. |
-| Wo sind die Logs?      | Hilfe -> Protokollordner öffnen verwenden, oder unter Windows `%USERPROFILE%\.anki_miner\anki_miner.log` bzw. unter macOS/Linux `~/.anki_miner/anki_miner.log` öffnen. Rotierte Logs verwenden die Endungen `.1` bis `.5`. Sende auch `anki_miner.crash`, falls vorhanden - ein Absturz, der die App beendet hat, schreibt seinen Stack in diese Datei und nicht ins Log - sowie `anki_miner.child.log` mit der Ausgabe eines Hilfsprozesses. |
-| Einen Fehler melden          | Hilfe -> Diagnose exportieren… schreibt eine ZIP an einen Ort deiner Wahl: die Logs (`anki_miner.log` samt Rotationen, `anki_miner.crash`, `anki_miner.child.log`), deine `settings.json`, die Konfigurations- und UI-Zustandsdateien, Warteschlangen-Snapshots und Download-Manifeste sowie erzeugte Berichte zu Rechner und App-Zustand (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Vor dem Hochladen prüfen, da sie Dateipfade und Dateinamen von deinem Computer enthält. Es wird nichts automatisch hochgeladen. |
-| Mehr Diagnoseprotokollierung | `ANKI_MINER_LOG_LEVEL=DEBUG` vor dem Start von Anki Miner setzen, um Details von yt-dlp, urllib3 und fugashi (Drittanbieter) zu erfassen. Standard ist `WARNING`; Anki-Miner-Logs bleiben bei DEBUG. |
-| Audio ist in falscher Sprache  | Das Tool wählt die Audiospur in der Mining-Sprache, sonst die erste. Mit Audiospur… (Video -> Einzeln) selbst wählen. |
-| Untertitel sind nicht synchron    | Die Untertitel-Offset-Steuerung in der GUI verwenden (Bereich ±300 Sekunden).      |
 
 ## Mitwirken
 

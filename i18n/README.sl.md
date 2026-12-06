@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Na voljo tudi za Android – <a href="https://github.com/0xzerolight/anki_miner_
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Celotna predstavitev z zvokom (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Celotna vadnica za Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Celotna video vadnica na YouTubu</a></p>
+
 ### Primeri kartic
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Prenesite datoteko za svojo platformo iz [najnovejše izdaje](https://github.com
 
 ¹ Brez posnetkov zaslona AVIF in odstranjevanja tišine pri ustvarjenih podnapisih.
 
-### Opombe ob prvem zagonu (nepodpisane različice)
+<details>
+<summary><strong>Opombe ob prvem zagonu (nepodpisane različice)</strong></summary>
 
 - **macOS**: odprite `.dmg`, povlecite **AnkiMiner** v **Applications** in ga zaženite. Prvi zagon je blokiran, ker aplikacija ni notarizirana: zaprite pogovorno okno, znova odprite aplikacijo in izberite **Open Anyway** (tudi v **System Settings** -> **Privacy & Security**). Samo enkrat.
 - **Linux AppImage**: pred zagonom datoteko naredite izvršljivo – `chmod +x AnkiMiner-*.AppImage` ali v upravitelju datotek **Lastnosti** -> **Dovoli izvajanje**.
 - **Windows SmartScreen**: **Več informacij** -> **Vseeno zaženi**.
 - **Lažno pozitivni zadetek Windows Defender**: obnovite iz **Zgodovina zaščite** ali [prijavite Microsoftu](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Namestitev iz PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Bi radi dodali še kakšno temo? Predlagajte jo v prijavi (Issue) na GitHubu.
 ## Priporočeni viri
 
 Slovarji in seznami pogostosti za vse jezike zbiranja s povezavami za prenos: [RESOURCES.md](../RESOURCES.md). Čarovnik za nastavitev ponudi ustrezen nabor za vaš jezik zbiranja.
-
-<details>
-<summary><strong>Licenca JMnedict</strong></summary>
-
-Uporablja priložene nabore imen, izpeljane iz [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (projekt JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Odpravljanje težav
-
-| Težava                    | Rešitev                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| „Povezava z Anki ni mogoča“ | Zaženite Anki in se prepričajte, da je AnkiConnect nameščen.                                  |
-| „Komplet ni najden“         | Izberite obstoječi komplet v razdelku Nastavitve -> Kartice in Anki. Kompleti se ne ustvarijo samodejno; če potrebujete novega, ga najprej ustvarite v Anki. |
-| „Vrsta zapiska ni najdena“    | Nastavite imena polj svoje vrste zapiska v razdelku Nastavitve -> Kartice in Anki.               |
-| „ffmpeg ni najden“       | Namestite ffmpeg in ga dodajte v PATH.                                               |
-| Ni najdenih definicij     | Dodajte slovar Yomitan v razdelku Nastavitve -> Slovarji -> Dodaj slovar … |
-| Namestitveni program za Windows se ne odpre / opozorilo SmartScreen | Glejte [Opombe ob prvem zagonu](#opombe-ob-prvem-zagonu-nepodpisane-različice): izberite **Več informacij** -> **Vseeno zaženi**; lažno pozitivne zadetke Defenderja obnovite iz **Zgodovina zaščite**. |
-| Nova namestitev nima definicij | Zaženite Orodja -> Čarovnik za nastavitev ali Orodja -> Prenesi priporočene vire. Pri ročnem uvozu pustite datoteko ZIP Yomitan nedotaknjeno (ne razširite je). |
-| Dodajanje slovarja obstane ali ne uspe | Zapišite si zadnjo vidno fazo in priložite dnevnike (glejte „Kje so dnevniki?“ spodaj). V poročilo vključite ime, vir in velikost datoteke ZIP slovarja. |
-| Kje so dnevniki?      | Uporabite Pomoč -> Odpri mapo z dnevniki ali odprite `%USERPROFILE%\.anki_miner\anki_miner.log` v sistemu Windows oziroma `~/.anki_miner/anki_miner.log` v sistemu macOS/Linux. Zamenjani dnevniki imajo pripone od `.1` do `.5`. Pošljite tudi `anki_miner.crash`, če obstaja (zrušitev, ki je zaprla aplikacijo, zapiše sklad v to datoteko, ne v dnevnik), in `anki_miner.child.log`, ki vsebuje izhod pomožnega procesa. |
-| Prijava napake          | Pomoč -> Izvozi diagnostiko … zapiše datoteko ZIP na izbrano mesto; vsebuje dnevnike (`anki_miner.log` in njegove zamenjane različice, `anki_miner.crash`, `anki_miner.child.log`), vašo datoteko `settings.json`, datoteke konfiguracije in stanja vmesnika, posnetke čakalnih vrst in manifeste prenosov ter ustvarjena poročila o stanju računalnika in aplikacije (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Pred nalaganjem jo preglejte, ker vsebuje poti in imena datotek z vašega računalnika. Nič se ne naloži samodejno. |
-| Podrobnejše diagnostično beleženje | Pred zagonom programa Anki Miner nastavite `ANKI_MINER_LOG_LEVEL=DEBUG`, da zajamete podrobnosti zunanjih knjižnic yt-dlp, urllib3 in fugashi. Privzeto je `WARNING`; dnevniki programa Anki Miner ostanejo na ravni DEBUG. |
-| Zvok je v napačnem jeziku  | Orodje izbere zvočno sled v jeziku zbiranja, sicer prvo. Izberite jo sami z Zvočna sled … (Video -> Posamezno). |
-| Podnapisi niso usklajeni    | Uporabite nastavitev zamika podnapisov v vmesniku (obseg ±300 sekund).                 |
 
 ## Prispevanje
 

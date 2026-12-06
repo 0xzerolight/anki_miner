@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Ako vam je Anki Miner pomogao, ostavite ⭐ zvjezdicu - tako ga i drugi lakše p
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Cijela demonstracija sa zvukom (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Cijeli vodič za Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Cijeli vodič na YouTubeu</a></p>
+
 ### Primjeri kartica
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Preuzmite datoteku za svoju platformu iz [najnovijeg izdanja](https://github.com
 
 ¹ Bez AVIF snimki zaslona i uklanjanja tišine za generirane titlove.
 
-### Napomene za prvo pokretanje (nepotpisane verzije)
+<details>
+<summary><strong>Napomene za prvo pokretanje (nepotpisane verzije)</strong></summary>
 
 - **macOS**: otvorite `.dmg`, povucite **AnkiMiner** u **Applications**, a zatim ga pokrenite. Prvo pokretanje je blokirano jer aplikacija nije notarizirana: zatvorite dijaloški okvir, ponovno otvorite aplikaciju i odaberite **Open Anyway** (također pod **System Settings** -> **Privacy & Security**). Samo jednom.
 - **Linux AppImage**: prije pokretanja učinite datoteku izvršnom - `chmod +x AnkiMiner-*.AppImage` ili **Svojstva** -> **Dopusti izvršavanje** u upravitelju datoteka.
 - **Windows SmartScreen**: **Više informacija** -> **Ipak pokreni**.
 - **Lažno pozitivan nalaz programa Windows Defender**: vratite datoteku iz **Povijesti zaštite** ili [prijavite Microsoftu](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Instalacija s PyPI-ja (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Licence tema: [LICENSE-THEMES.md](../LICENSE-THEMES.md).
 ## Preporučeni resursi
 
 Rječnici i popisi učestalosti za svaki jezik prikupljanja, s poveznicama za preuzimanje: [RESOURCES.md](../RESOURCES.md). Čarobnjak za postavljanje nudi pravi skup za vaš jezik prikupljanja.
-
-<details>
-<summary><strong>Licenca za JMnedict</strong></summary>
-
-Koristi ugrađene skupove imena izvedene iz [JMnedicta](https://www.edrdg.org/enamdict/enamdict_doc.html) (projekt JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Rješavanje problema
-
-| Problem                  | Rješenje                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| "Nije moguće povezati se s Ankijem" | Pokrenite Anki i provjerite je li AnkiConnect instaliran.                        |
-| "Špil nije pronađen"     | Odaberite postojeći špil u odjeljku Postavke -> Kartice i Anki. Špilovi se ne stvaraju automatski; ako vam treba novi, najprije ga izradite u Ankiju. |
-| "Vrsta bilješke nije pronađena" | Konfigurirajte nazive polja svoje vrste bilješke u odjeljku Postavke -> Kartice i Anki.    |
-| "ffmpeg nije pronađen"   | Instalirajte ffmpeg i dodajte ga u PATH.                                         |
-| Nisu pronađene definicije | Dodajte Yomitan rječnik: Postavke -> Rječnici -> Dodaj rječnik… |
-| Instalacijski program za Windows ne otvara se / upozorenje SmartScreena | Pogledajte [Napomene za prvo pokretanje](#napomene-za-prvo-pokretanje-nepotpisane-verzije): odaberite **Više informacija** -> **Ipak pokreni**; lažno pozitivne nalaze programa Defender vratite iz **Povijesti zaštite**. |
-| Nova instalacija nema definicija | Pokrenite Alati -> Čarobnjak za postavljanje ili Alati -> Preuzmi preporučene resurse. Za ručni uvoz ostavite Yomitan ZIP netaknutim (nemojte ga raspakirati). |
-| Dodavanje rječnika zastaje ili ne uspijeva | Zabilježite posljednju vidljivu fazu i priložite zapisnike (pogledajte "Gdje su zapisnici?" u nastavku). U prijavu uključite naziv, izvor i veličinu ZIP datoteke rječnika. |
-| Gdje su zapisnici?       | Upotrijebite Pomoć -> Otvori mapu zapisnika ili otvorite `%USERPROFILE%\.anki_miner\anki_miner.log` na Windowsima odnosno `~/.anki_miner/anki_miner.log` na macOS-u/Linuxu. Rotirani zapisnici imaju nastavke od `.1` do `.5`. Pošaljite i `anki_miner.crash` ako postoji (rušenje koje je srušilo aplikaciju zapisuje svoj stog u tu datoteku, a ne u zapisnik) te `anki_miner.child.log`, koji sadrži izlaz pomoćnog procesa. |
-| Prijava pogreške         | Pomoć -> Izvezi dijagnostiku… zapisuje ZIP na mjesto koje odaberete, a sadrži zapisnike (`anki_miner.log` i njegove rotacije, `anki_miner.crash`, `anki_miner.child.log`), vaš `settings.json`, vaše datoteke konfiguracije i stanja sučelja, snimke reda čekanja i manifeste preuzimanja te generirana izvješća o stanju računala i aplikacije (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Pregledajte ga prije slanja jer sadrži putanje i nazive datoteka s vašeg računala. Ništa se ne šalje automatski. |
-| Detaljniji dijagnostički zapisnici | Postavite `ANKI_MINER_LOG_LEVEL=DEBUG` prije pokretanja programa Anki Miner kako biste zabilježili pojedinosti vanjskih biblioteka yt-dlp, urllib3 i fugashi. Zadana vrijednost je `WARNING`; zapisnici programa Anki Miner ostaju na razini DEBUG. |
-| Zvuk je na pogrešnom jeziku | Alat odabire zvučni zapis jezika prikupljanja, a inače prvi zapis. Sami ga odaberite gumbom Zvučni zapis… (Video -> Pojedinačno). |
-| Titlovi nisu usklađeni   | Upotrijebite kontrolu pomaka titlova u sučelju (raspon ±300 sekundi).            |
 
 ## Doprinos
 

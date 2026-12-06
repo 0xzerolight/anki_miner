@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -79,6 +79,10 @@
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">הדגמה מלאה עם קול (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="מדריך מלא ל-Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">מדריך מלא ב-YouTube</a></p>
+
 ### כרטיסים לדוגמה
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -104,12 +108,15 @@
 
 ¹ ללא צילומי מסך בפורמט AVIF וללא הסרת שקט בכתוביות שנוצרות.
 
-### הערות להפעלה הראשונה (גרסאות לא חתומות)
+<details>
+<summary><strong>הערות להפעלה הראשונה (גרסאות לא חתומות)</strong></summary>
 
 - **macOS**: פותחים את קובץ ה-`.dmg`, גוררים את **AnkiMiner** אל **Applications** ומפעילים. ההפעלה הראשונה נחסמת כי היישום לא עבר notarization: סוגרים את תיבת הדו-שיח, פותחים את היישום שוב ובוחרים **Open Anyway** (נמצא גם תחת **System Settings** -> **Privacy & Security**). פעם אחת בלבד.
 - **Linux AppImage**: יש להפוך את הקובץ להרצה לפני ההפעלה - `chmod +x AnkiMiner-*.AppImage`, או **Properties** -> **Allow executing** במנהל הקבצים.
 - **Windows SmartScreen**: **More info** -> **Run anyway**.
 - **התרעת שווא של Windows Defender**: לשחזר מ-**Protection history** או [לדווח ל-Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>התקנה מ-PyPI (Python 3.11+)</strong></summary>
@@ -201,31 +208,6 @@ anki_miner_gui
 ## משאבים מומלצים
 
 מילונים ורשימות תדירות לכל שפת כרייה, עם קישורי הורדה: [RESOURCES.md](../RESOURCES.md). אשף ההגדרה מציע את הערכה המתאימה לשפת הכרייה שלכם.
-
-<details>
-<summary><strong>הרישיון של JMnedict</strong></summary>
-
-נעשה שימוש בערכות שמות מצורפות שנגזרו מ-[JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (פרויקט JMdict/EDICT,‏ EDRDG,‏ CC BY-SA 4.0).
-
-</details>
-
-## פתרון בעיות
-
-| בעיה | פתרון |
-|--------------------------|----------------------------------------------------------------------------------|
-| "Cannot connect to Anki" | יש להפעיל את Anki ולוודא ש-AnkiConnect מותקן. |
-| "Deck not found" | יש לבחור חפיסה קיימת בהגדרות ← כרטיסים ו-Anki. חפיסות אינן נוצרות אוטומטית; אם צריך חפיסה חדשה, יש ליצור אותה קודם ב-Anki. |
-| "Note type not found" | יש להגדיר את שמות השדות של סוג הפתק בהגדרות ← כרטיסים ו-Anki. |
-| "ffmpeg not found" | יש להתקין את ffmpeg ולהוסיף אותו ל-PATH. |
-| לא נמצאו הגדרות | יש להוסיף מילון Yomitan בהגדרות ← מילונים ← להוסיף מילון… |
-| תוכנית ההתקנה של Windows לא נפתחת / אזהרת SmartScreen | ראו [הערות להפעלה הראשונה](#הערות-להפעלה-הראשונה-גרסאות-לא-חתומות): לבחור **More info** -> **Run anyway**; התרעות שווא של Defender משחזרים מ-**Protection history**. |
-| בהתקנה חדשה אין הגדרות | יש להריץ את כלים ← אשף ההגדרה או את כלים ← להוריד משאבים מומלצים. בייבוא ידני, יש להשאיר את קובץ ה-ZIP של Yomitan שלם (לא לחלץ אותו). |
-| הוספת מילון נתקעת או נכשלת | יש לרשום את השלב האחרון שהוצג ולצרף יומנים (ראו "איפה היומנים?" למטה). בדיווח יש לציין את שם קובץ ה-ZIP של המילון, את המקור שלו ואת גודלו. |
-| איפה היומנים? | עזרה ← לפתוח את תיקיית היומנים, או לפתוח את `%USERPROFILE%\.anki_miner\anki_miner.log` ב-Windows או את `~/.anki_miner/anki_miner.log` ב-macOS/Linux. יומנים ישנים מקבלים את הסיומות `.1` עד `.5`. אם קיים גם `anki_miner.crash`, יש לשלוח גם אותו (קריסה שהפילה את היישום כותבת את מחסנית הקריאות שלה לקובץ הזה, ולא ליומן), וגם את `anki_miner.child.log`, שמכיל את הפלט של תהליך עזר. |
-| דיווח על באג | עזרה ← לייצא נתוני אבחון… כותב קובץ ZIP למיקום שבוחרים, ובו היומנים (`anki_miner.log` והגרסאות הישנות שלו, `anki_miner.crash`, `anki_miner.child.log`), קובץ `settings.json`, קובצי התצורה ומצב הממשק, תמונות מצב של התורים ומניפסטים של הורדות, ודוחות שנוצרו על מצב המחשב והיישום (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). כדאי לעבור עליו לפני העלאה, כי הוא מכיל נתיבים ושמות קבצים מהמחשב שלכם. שום דבר לא מועלה אוטומטית. |
-| רישום אבחון מפורט יותר | יש להגדיר `ANKI_MINER_LOG_LEVEL=DEBUG` לפני הפעלת Anki Miner כדי לתעד פרטים מרכיבי צד שלישי: yt-dlp,‏ urllib3 ו-fugashi. ברירת המחדל היא `WARNING`; היומנים של Anki Miner עצמו נשארים ברמת DEBUG. |
-| השמע בשפה הלא נכונה | הכלי בוחר את רצועת השמע של שפת הכרייה, ואם אין כזו – את הראשונה. אפשר לבחור אותה בעצמכם דרך "רצועת שמע…" (וידאו ← יחיד). |
-| הכתוביות לא מסונכרנות | יש להשתמש בפקד היסט הכתוביות בממשק (טווח ±300 שניות). |
 
 ## תרומה לפרויקט
 

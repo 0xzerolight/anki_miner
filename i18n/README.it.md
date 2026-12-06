@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Lascia una ⭐ stella se Anki Miner ti è stato utile - aiuta altri a trovarlo :
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Demo completa con audio (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Tutorial completo di Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Tutorial completo su YouTube</a></p>
+
 ### Esempi di carte
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Scarica il pacchetto per la tua piattaforma dall'[ultima versione](https://githu
 
 ¹ Senza screenshot AVIF né rimozione dei silenzi per i sottotitoli generati.
 
-### Note sul primo avvio (build non firmate)
+<details>
+<summary><strong>Note sul primo avvio (build non firmate)</strong></summary>
 
 - **macOS**: apri il `.dmg`, trascina **AnkiMiner** su **Applicazioni** e avvialo. Il primo avvio viene bloccato perché l'app non è autenticata da Apple: chiudi la finestra, riapri l'app e scegli **Apri comunque** (anche in **Impostazioni di Sistema** -> **Privacy e sicurezza**). Solo la prima volta.
 - **AppImage Linux**: rendilo eseguibile prima di avviarlo - `chmod +x AnkiMiner-*.AppImage`, oppure **Proprietà** -> **Consenti esecuzione** nel gestore file.
 - **Windows SmartScreen**: **Ulteriori informazioni** -> **Esegui comunque**.
 - **Falso positivo di Windows Defender**: ripristina da **Cronologia protezione** oppure [segnala a Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Installazione da PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Vuoi che venga aggiunto un altro tema? Proponilo in una Issue di GitHub.
 ## Risorse consigliate
 
 Dizionari e liste di frequenza per ogni lingua di mining, con i link per il download: [RESOURCES.md](../RESOURCES.md). La procedura guidata propone il set adatto alla tua lingua di mining.
-
-<details>
-<summary><strong>Licenza JMnedict</strong></summary>
-
-Utilizza insiemi di nomi in bundle derivati da [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (progetto JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Risoluzione dei problemi
-
-| Problema                    | Soluzione                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| "Impossibile connettersi ad Anki" | Avvia Anki e assicurati che AnkiConnect sia installato.                                  |
-| "Mazzo non trovato"         | Scegli un mazzo esistente in Impostazioni -> Carte e Anki. I mazzi non vengono creati automaticamente; creane uno in Anki prima se te ne serve uno nuovo. |
-| "Tipo di nota non trovato"    | Configura i nomi dei campi del tuo tipo di nota in Impostazioni -> Carte e Anki.               |
-| "ffmpeg non trovato"       | Installa ffmpeg e aggiungilo al PATH.                                               |
-| Nessuna definizione trovata     | Aggiungi un dizionario Yomitan in Impostazioni -> Dizionari -> Aggiungi dizionario… |
-| L'installer di Windows non si apre / avviso SmartScreen | Consulta [Note sul primo avvio](#note-sul-primo-avvio-build-non-firmate): seleziona **Ulteriori informazioni** -> **Esegui comunque**; ripristina i falsi positivi di Defender da **Cronologia protezione**. |
-| Un'installazione pulita non ha definizioni | Esegui Strumenti -> Procedura guidata di configurazione oppure Strumenti -> Scarica risorse consigliate. Per l'importazione manuale, mantieni intatto lo ZIP Yomitan (non estrarlo). |
-| Aggiungi dizionario si blocca o fallisce | Annota l'ultima fase visibile e allega i log (vedi "Dove si trovano i log?" più sotto). Includi nella segnalazione il nome, la fonte e la dimensione dello ZIP del dizionario. |
-| Dove si trovano i log?      | Usa Aiuto -> Apri cartella dei registri, oppure apri `%USERPROFILE%\.anki_miner\anki_miner.log` su Windows o `~/.anki_miner/anki_miner.log` su macOS/Linux. I log ruotati usano i suffissi da `.1` a `.5`. Invia anche `anki_miner.crash`, se c'è: un crash che ha chiuso l'app scrive lì il proprio stack anziché nel log, e `anki_miner.child.log`, che contiene l'output di un processo ausiliario. |
-| Segnalare un bug          | Aiuto -> Esporta diagnostica… scrive uno ZIP in una posizione a tua scelta, con i log (`anki_miner.log` e le sue rotazioni, `anki_miner.crash`, `anki_miner.child.log`), il tuo `settings.json`, i file di configurazione e di stato dell'interfaccia, gli snapshot delle code e i manifest dei download, e alcuni report generati su macchina e stato dell'app (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Controllalo prima di caricarlo perché contiene percorsi e nomi di file del tuo computer. Nulla viene caricato automaticamente. |
-| Più log diagnostici | Imposta `ANKI_MINER_LOG_LEVEL=DEBUG` prima di avviare Anki Miner per acquisire i dettagli di terze parti di yt-dlp, urllib3 e fugashi. Il valore predefinito è `WARNING`; i log di Anki Miner restano a DEBUG. |
-| L'audio è nella lingua sbagliata  | Lo strumento sceglie la traccia audio nella lingua di mining, altrimenti la prima. Sceglila tu con Traccia audio… (Video -> Singolo).      |
-| Sottotitoli non sincronizzati    | Usa il controllo di offset dei sottotitoli nell'interfaccia grafica (intervallo ±300 secondi).                 |
 
 ## Come contribuire
 

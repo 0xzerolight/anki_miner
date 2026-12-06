@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Laat een ⭐ ster achter als Anki Miner je heeft geholpen - zo vinden anderen he
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Volledige demo met geluid (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Volledige tutorial van Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Volledige tutorial op YouTube</a></p>
+
 ### Voorbeeldkaarten
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Download het bestand voor je platform uit de [nieuwste release](https://github.c
 
 ¹ Zonder AVIF-schermafbeeldingen en stilteverwijdering voor gegenereerde ondertitels.
 
-### Notities bij de eerste start (niet-ondertekende builds)
+<details>
+<summary><strong>Notities bij de eerste start (niet-ondertekende builds)</strong></summary>
 
 - **macOS**: open de `.dmg`, sleep **AnkiMiner** naar **Apps** en start het. De eerste start wordt geblokkeerd omdat de app niet genotariseerd is: sluit het venster, open de app opnieuw en kies **Toch openen** (ook te vinden onder **Systeeminstellingen** -> **Privacy en beveiliging**). Dit hoeft maar één keer.
 - **Linux AppImage**: maak het bestand uitvoerbaar voordat je het start - `chmod +x AnkiMiner-*.AppImage`, of **Eigenschappen** -> **Uitvoeren toestaan** in je bestandsbeheerder.
 - **Windows SmartScreen**: **Meer informatie** -> **Toch uitvoeren**.
 - **Vals positief van Windows Defender**: herstel het via **Beveiligingsgeschiedenis** of [meld het bij Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Installeren vanaf PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Wil je een ander thema erbij? Stel het voor in een GitHub-issue.
 ## Aanbevolen bronnen
 
 Woordenboeken en frequentielijsten voor elke miningtaal, met downloadlinks: [RESOURCES.md](../RESOURCES.md). De Configuratiewizard biedt de juiste set aan voor je miningtaal.
-
-<details>
-<summary><strong>Licentie van JMnedict</strong></summary>
-
-Gebruikt meegeleverde namenlijsten die zijn afgeleid van [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (JMdict/EDICT-project, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Probleemoplossing
-
-| Probleem                 | Oplossing                                                                        |
-|--------------------------|----------------------------------------------------------------------------------|
-| "Kan geen verbinding maken met Anki" | Start Anki en controleer of AnkiConnect is geïnstalleerd.               |
-| "Stapel niet gevonden"   | Kies een bestaande stapel in Instellingen -> Kaarten & Anki. Stapels worden niet voor je aangemaakt; maak er eerst een in Anki als je een nieuwe nodig hebt. |
-| "Notitietype niet gevonden" | Stel de veldnamen van je notitietype in via Instellingen -> Kaarten & Anki.   |
-| "ffmpeg niet gevonden"   | Installeer ffmpeg en voeg het toe aan PATH.                                      |
-| Geen definities gevonden | Voeg een Yomitan-woordenboek toe in Instellingen -> Woordenboeken -> Woordenboek toevoegen… |
-| Het Windows-installatieprogramma opent niet / SmartScreen-waarschuwing | Zie [Notities bij de eerste start](#notities-bij-de-eerste-start-niet-ondertekende-builds): kies **Meer informatie** -> **Toch uitvoeren**; herstel valse positieven van Defender via **Beveiligingsgeschiedenis**. |
-| Nieuwe installatie heeft geen definities | Voer Extra -> Configuratiewizard of Extra -> Aanbevolen bronnen downloaden uit. Laat bij handmatig importeren de Yomitan-ZIP intact (pak hem niet uit). |
-| Woordenboek toevoegen loopt vast of mislukt | Noteer de laatst zichtbare fase en voeg de logboeken toe (zie "Waar staan de logboeken?" hieronder). Vermeld in de melding de naam, de bron en de grootte van de woordenboek-ZIP. |
-| Waar staan de logboeken? | Gebruik Help -> Logboekmap openen, of open `%USERPROFILE%\.anki_miner\anki_miner.log` op Windows of `~/.anki_miner/anki_miner.log` op macOS/Linux. Geroteerde logboeken hebben de achtervoegsels `.1` tot en met `.5`. Stuur ook `anki_miner.crash` mee als dat bestaat (een crash die de app liet vastlopen schrijft de stack naar dat bestand, niet naar het logboek), en `anki_miner.child.log`, met de uitvoer van een hulpproces. |
-| Een bug melden           | Help -> Diagnostiek exporteren… schrijft een ZIP naar een locatie naar keuze, met de logboeken (`anki_miner.log` en de rotaties ervan, `anki_miner.crash`, `anki_miner.child.log`), je `settings.json`, je configuratie- en UI-statusbestanden, momentopnamen van de wachtrij en downloadmanifesten, en gegenereerde rapporten over de staat van de computer en de app (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Bekijk het bestand voordat je het uploadt, want het bevat bestandspaden en bestandsnamen van je computer. Er wordt niets automatisch geüpload. |
-| Meer diagnostische logboekregistratie | Stel `ANKI_MINER_LOG_LEVEL=DEBUG` in voordat je Anki Miner start om details van externe onderdelen (yt-dlp, urllib3 en fugashi) vast te leggen. De standaard is `WARNING`; de logboeken van Anki Miner zelf blijven op DEBUG. |
-| Audio in de verkeerde taal | Het programma kiest het audiospoor in de miningtaal, en anders het eerste. Kies het zelf met Audiospoor… (Video -> Enkel). |
-| Ondertitels niet synchroon | Gebruik de ondertitelverschuiving in de interface (bereik ±300 seconden).      |
 
 ## Bijdragen
 

@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Se o Anki Miner lhe foi útil, deixe uma ⭐ estrela - ajuda outras pessoas a en
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Demonstração completa com som (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Tutorial completo do Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Tutorial completo no YouTube</a></p>
+
 ### Exemplos de cartões
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Transfira o ficheiro para a sua plataforma a partir da [versão mais recente](ht
 
 ¹ Sem capturas de ecrã AVIF nem remoção de silêncios nas legendas geradas.
 
-### Notas para a primeira execução (versões não assinadas)
+<details>
+<summary><strong>Notas para a primeira execução (versões não assinadas)</strong></summary>
 
 - **macOS**: abra o `.dmg`, arraste o **AnkiMiner** para **Aplicações** e inicie-o. O primeiro arranque é bloqueado porque a aplicação não está notarizada: feche a caixa de diálogo, abra novamente a aplicação e escolha **Abrir mesmo assim** (também em **Definições do Sistema** -> **Privacidade e segurança**). Só é preciso uma vez.
 - **Linux AppImage**: torne o ficheiro executável antes de o executar - `chmod +x AnkiMiner-*.AppImage`, ou **Propriedades** -> **Permitir execução** no gestor de ficheiros.
 - **Windows SmartScreen**: **Mais informações** -> **Executar mesmo assim**.
 - **Falso positivo do Windows Defender**: restaure-o a partir do **Histórico de proteção** ou [comunique-o à Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Instalar a partir do PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Gostaria que fosse adicionado outro tema? Sugira-o numa Issue do GitHub.
 ## Recursos recomendados
 
 Dicionários e listas de frequência para todos os idiomas de mineração, com ligações de transferência: [RESOURCES.md](../RESOURCES.md). O assistente de configuração propõe o conjunto certo para o seu idioma de mineração.
-
-<details>
-<summary><strong>Licença do JMnedict</strong></summary>
-
-Utiliza conjuntos de nomes incluídos, derivados do [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (projeto JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Resolução de problemas
-
-| Problema                 | Solução                                                                          |
-|--------------------------|----------------------------------------------------------------------------------|
-| "Não é possível ligar ao Anki" | Inicie o Anki e confirme que o AnkiConnect está instalado.                 |
-| "Baralho não encontrado" | Escolha um baralho existente em Definições -> Cartões e Anki. Os baralhos não são criados automaticamente; se precisar de um novo, crie-o primeiro no Anki. |
-| "Tipo de nota não encontrado" | Configure os nomes dos campos do seu tipo de nota em Definições -> Cartões e Anki. |
-| "ffmpeg não encontrado"  | Instale o ffmpeg e adicione-o ao PATH.                                           |
-| Nenhuma definição encontrada | Adicione um dicionário Yomitan em Definições -> Dicionários -> Adicionar dicionário… |
-| O instalador do Windows não abre / aviso do SmartScreen | Consulte as [Notas para a primeira execução](#notas-para-a-primeira-execução-versões-não-assinadas): selecione **Mais informações** -> **Executar mesmo assim**; restaure os falsos positivos do Defender a partir do **Histórico de proteção**. |
-| Uma instalação nova não tem definições | Execute Ferramentas -> Assistente de configuração ou Ferramentas -> Transferir recursos recomendados. Na importação manual, mantenha o ZIP do Yomitan intacto (não o descompacte). |
-| Adicionar dicionário bloqueia ou falha | Anote a última fase visível e anexe os registos (consulte "Onde estão os registos?" abaixo). Inclua no relatório o nome, a origem e o tamanho do ZIP do dicionário. |
-| Onde estão os registos?  | Utilize Ajuda -> Abrir pasta de registos, ou abra `%USERPROFILE%\.anki_miner\anki_miner.log` no Windows ou `~/.anki_miner/anki_miner.log` no macOS/Linux. Os registos rodados usam os sufixos `.1` a `.5`. Envie também o `anki_miner.crash`, se existir (uma falha que encerrou a aplicação escreve a pilha nesse ficheiro, e não no registo), e o `anki_miner.child.log`, que contém a saída de um processo auxiliar. |
-| Comunicar um erro        | Ajuda -> Exportar diagnóstico… escreve um ZIP no local que escolher, com os registos (`anki_miner.log` e as respetivas rotações, `anki_miner.crash`, `anki_miner.child.log`), o seu `settings.json`, os ficheiros de configuração e de estado da interface, instantâneos das filas e manifestos de transferências, e relatórios gerados sobre o estado do computador e da aplicação (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Reveja-o antes de o enviar, porque contém caminhos e nomes de ficheiros do seu computador. Nada é enviado automaticamente. |
-| Mais registo de diagnóstico | Defina `ANKI_MINER_LOG_LEVEL=DEBUG` antes de iniciar o Anki Miner para registar os detalhes de terceiros do yt-dlp, urllib3 e fugashi. A predefinição é `WARNING`; os registos do Anki Miner mantêm-se em DEBUG. |
-| O áudio está no idioma errado | A ferramenta escolhe a faixa de áudio do idioma de mineração ou, se não existir, a primeira. Escolha-a manualmente com Faixa de áudio… (Vídeo -> Individual). |
-| Legendas dessincronizadas | Utilize o controlo de desfasamento das legendas na interface (intervalo de ±300 segundos). |
 
 ## Contribuir
 

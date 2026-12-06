@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Beri ⭐ bintang jika Anki Miner membantu Anda - ini membantu orang lain menemuk
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Demo lengkap dengan suara (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Tutorial lengkap Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Tutorial lengkap di YouTube</a></p>
+
 ### Contoh kartu
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Ambil unduhan untuk platform Anda dari [rilis terbaru](https://github.com/0xzero
 
 ¹ Tanpa tangkapan layar AVIF dan tanpa penghapusan keheningan untuk subtitel yang dihasilkan.
 
-### Catatan penjalanan pertama (build tanpa tanda tangan)
+<details>
+<summary><strong>Catatan penjalanan pertama (build tanpa tanda tangan)</strong></summary>
 
 - **macOS**: buka `.dmg`, seret **AnkiMiner** ke **Applications**, lalu jalankan. Peluncuran pertama diblokir karena aplikasi tidak dinotarisasi: tutup dialognya, buka aplikasi sekali lagi, lalu pilih **Open Anyway** (juga tersedia di **System Settings** -> **Privacy & Security**). Cukup sekali saja.
 - **AppImage Linux**: beri izin eksekusi sebelum menjalankannya - `chmod +x AnkiMiner-*.AppImage`, atau **Properties** -> **Allow executing** di pengelola berkas.
 - **Windows SmartScreen**: **Info lainnya** -> **Tetap jalankan**.
 - **Positif palsu Windows Defender**: pulihkan dari **Riwayat perlindungan** atau [laporkan ke Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Instal dari PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Ingin tema lain ditambahkan? Ajukan lewat GitHub Issue.
 ## Sumber Daya yang Direkomendasikan
 
 Kamus dan daftar frekuensi untuk setiap bahasa mining, dengan tautan unduhan: [RESOURCES.md](../RESOURCES.md). Panduan Penyiapan menawarkan set yang sesuai untuk bahasa mining Anda.
-
-<details>
-<summary><strong>Lisensi JMnedict</strong></summary>
-
-Menggunakan kumpulan kata nama bawaan yang berasal dari [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (proyek JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Pemecahan Masalah
-
-| Masalah                    | Solusi                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| "Tidak dapat terhubung ke Anki" | Jalankan Anki dan pastikan AnkiConnect sudah terpasang.                                  |
-| "Dek tidak ditemukan"         | Pilih dek yang sudah ada di Pengaturan -> Kartu & Anki. Dek tidak dibuat otomatis; buat dulu di Anki jika Anda perlu dek baru. |
-| "Tipe catatan tidak ditemukan"    | Konfigurasikan nama bidang tipe catatan Anda di Pengaturan -> Kartu & Anki.               |
-| "ffmpeg tidak ditemukan"       | Pasang ffmpeg dan tambahkan ke PATH.                                               |
-| Tidak ada definisi ditemukan     | Tambahkan kamus Yomitan di Pengaturan -> Kamus -> Tambahkan kamus… |
-| Installer Windows tidak mau terbuka / peringatan SmartScreen | Lihat [Catatan penjalanan pertama](#catatan-penjalanan-pertama-build-tanpa-tanda-tangan): pilih **Info lainnya** -> **Tetap jalankan**; pulihkan positif palsu Defender dari **Riwayat perlindungan**. |
-| Instalasi baru tidak punya definisi | Jalankan Alat -> Wizard Penyiapan atau Alat -> Unduh Sumber Daya yang Direkomendasikan. Untuk impor manual, biarkan ZIP Yomitan utuh (jangan diekstrak). |
-| Tambahkan kamus macet atau gagal | Catat tahap terakhir yang terlihat dan lampirkan log (lihat "Di mana letak lognya?" di bawah). Sertakan nama ZIP kamus, sumber, dan ukurannya dalam laporan. |
-| Di mana letak lognya?      | Gunakan Bantuan -> Buka Folder Log, atau buka `%USERPROFILE%\.anki_miner\anki_miner.log` di Windows atau `~/.anki_miner/anki_miner.log` di macOS/Linux. Log yang dirotasi memakai akhiran `.1` sampai `.5`. Kirim juga `anki_miner.crash` bila ada - crash yang mematikan aplikasi menulis stack-nya ke berkas itu, bukan ke log - dan `anki_miner.child.log`, yang memuat keluaran proses pembantu. |
-| Melaporkan bug          | Bantuan -> Ekspor Diagnostik… menulis ZIP ke lokasi pilihan Anda, berisi log (`anki_miner.log` beserta rotasinya, `anki_miner.crash`, `anki_miner.child.log`), `settings.json` Anda, berkas konfigurasi dan status antarmuka, snapshot antrean dan manifes unduhan, serta laporan yang dihasilkan tentang mesin dan status aplikasi (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Tinjau dulu sebelum mengunggahnya karena berisi jalur berkas dan nama berkas dari komputer Anda. Tidak ada yang diunggah otomatis. |
-| Logging diagnostik lebih rinci | Atur `ANKI_MINER_LOG_LEVEL=DEBUG` sebelum menjalankan Anki Miner untuk menangkap detail yt-dlp, urllib3, dan fugashi pihak ketiga. Default-nya `WARNING`; log Anki Miner tetap di DEBUG. |
-| Audio bahasanya salah  | Alat ini memilih trek audio bahasa mining, atau trek pertama jika tidak ada. Pilih sendiri lewat Trek Audio… (Video -> Tunggal).      |
-| Subtitel tidak sinkron    | Gunakan kontrol offset subtitel di GUI (rentang ±300 detik).                 |
 
 ## Berkontribusi
 

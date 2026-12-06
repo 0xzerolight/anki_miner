@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ N'hésitez pas à laisser une ⭐ star si Anki Miner vous a aidé - cela aide d'
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Démo complète avec son (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Tutoriel complet d'Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Tutoriel complet sur YouTube</a></p>
+
 ### Exemples de cartes
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Téléchargez la version adaptée à votre plateforme depuis la [dernière versi
 
 ¹ Sans captures AVIF ni suppression des silences pour les sous-titres générés.
 
-### Notes de premier lancement (versions non signées)
+<details>
+<summary><strong>Notes de premier lancement (versions non signées)</strong></summary>
 
 - **macOS** : ouvrez le `.dmg`, faites glisser **AnkiMiner** sur **Applications**, puis lancez-le. Le premier lancement est bloqué car l'application n'est pas notarisée : fermez la boîte de dialogue, rouvrez l'application et choisissez **Ouvrir quand même** (également dans **Réglages Système** -> **Confidentialité et sécurité**). Une seule fois.
 - **AppImage Linux** : rendez le fichier exécutable avant de le lancer - `chmod +x AnkiMiner-*.AppImage`, ou **Propriétés** -> **Autoriser l'exécution** dans votre gestionnaire de fichiers.
 - **SmartScreen de Windows** : **Plus d'informations** -> **Exécuter quand même**.
 - **Faux positif de Windows Defender** : restaurez depuis l'**historique de protection** ou [signalez-le à Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Installer depuis PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Vous voulez qu'un autre thème soit ajouté ? Proposez-le dans une Issue GitHub.
 ## Ressources recommandées
 
 Dictionnaires et listes de fréquence pour chaque langue d'extraction, avec les liens de téléchargement : [RESOURCES.md](../RESOURCES.md). L'assistant de configuration propose l'ensemble adapté à votre langue d'extraction.
-
-<details>
-<summary><strong>Licence JMnedict</strong></summary>
-
-Utilise des ensembles de noms propres regroupés dérivés de [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (projet JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Dépannage
-
-| Problème                 | Solution                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| « Impossible de se connecter à Anki » | Démarrez Anki et assurez-vous qu'AnkiConnect est installé.                                  |
-| « Paquet introuvable »         | Choisissez un paquet existant dans Paramètres -> Cartes et Anki. Les paquets ne sont pas créés automatiquement ; créez-en un dans Anki d'abord si vous en avez besoin d'un nouveau. |
-| « Type de note introuvable »    | Configurez les noms de champs de votre type de note dans Paramètres -> Cartes et Anki.               |
-| « ffmpeg introuvable »       | Installez ffmpeg et ajoutez-le au PATH.                                               |
-| Aucune définition trouvée     | Ajoutez un dictionnaire Yomitan dans Paramètres -> Dictionnaires -> Ajouter un dictionnaire… |
-| L'installateur Windows ne s'ouvre pas / avertissement SmartScreen | Consultez les [Notes de premier lancement](#notes-de-premier-lancement-versions-non-signées) : sélectionnez **Plus d'informations** -> **Exécuter quand même** ; restaurez les faux positifs de Defender depuis l'**historique de protection**. |
-| Une installation neuve n'a aucune définition | Exécutez Outils -> Assistant de configuration ou Outils -> Télécharger les ressources recommandées. Pour un import manuel, gardez l'archive ZIP Yomitan intacte (ne la décompressez pas). |
-| L'ajout de dictionnaire se bloque ou échoue | Notez la dernière étape visible et joignez les journaux (voir « Où sont les journaux ? » ci-dessous). Indiquez le nom, la source et la taille de l'archive ZIP du dictionnaire dans le rapport. |
-| Où sont les journaux ?      | Utilisez Aide -> Ouvrir le dossier des journaux, ou ouvrez `%USERPROFILE%\.anki_miner\anki_miner.log` sous Windows ou `~/.anki_miner/anki_miner.log` sous macOS/Linux. Les journaux archivés utilisent les suffixes `.1` à `.5`. Envoyez aussi `anki_miner.crash` s'il existe : un plantage qui a fait tomber l'application y écrit sa pile plutôt que dans le journal, ainsi que `anki_miner.child.log`, qui contient la sortie d'un processus auxiliaire. |
-| Signaler un bug          | Aide -> Exporter les diagnostics… écrit une archive ZIP à l'emplacement de votre choix, contenant les journaux (`anki_miner.log` et ses rotations, `anki_miner.crash`, `anki_miner.child.log`), votre `settings.json`, vos fichiers de configuration et d'état de l'interface, les instantanés des files d'attente et les manifestes de téléchargement, ainsi que des rapports générés sur la machine et l'état de l'application (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Vérifiez-la avant de l'envoyer car elle contient des chemins et noms de fichiers de votre ordinateur. Rien n'est envoyé automatiquement. |
-| Journalisation de diagnostic supplémentaire | Définissez `ANKI_MINER_LOG_LEVEL=DEBUG` avant de démarrer Anki Miner pour capturer les détails tiers de yt-dlp, urllib3 et fugashi. La valeur par défaut est `WARNING` ; les journaux d'Anki Miner restent en DEBUG. |
-| L'audio est dans la mauvaise langue  | L'outil choisit la piste audio de la langue d'extraction, sinon la première. Choisissez-la vous-même avec Piste audio… (Vidéo -> Unique).      |
-| Sous-titres désynchronisés    | Utilisez le réglage de décalage des sous-titres dans l'interface (plage ±300 secondes).                 |
 
 ## Contribuer
 

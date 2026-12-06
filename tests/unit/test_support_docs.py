@@ -43,38 +43,14 @@ def test_frozen_builds_offer_the_engine_download_instead_of_a_pip_command(qtbot,
     assert "² " not in installation
 
 
-def test_readme_exposes_first_install_recovery_and_troubleshooting() -> None:
+def test_readme_keeps_the_first_run_notes() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     installation = readme.split("## Installation", maxsplit=1)[1].split("## Tabs", maxsplit=1)[0]
-    visible_notes = installation.split("<details>", maxsplit=1)[0]
 
-    heading = "### First-run notes (unsigned builds)"
-    assert heading in visible_notes
-    assert "**Windows SmartScreen**: **More info** -> **Run anyway**." in visible_notes
-    assert "**Windows Defender false positive**" in visible_notes
-    assert "report to Microsoft" in visible_notes
-
-    troubleshooting = readme.split("## Troubleshooting", maxsplit=1)[1].split("## Roadmap", maxsplit=1)[0]
-    for issue in (
-        "Windows installer will not open / SmartScreen warning",
-        "Fresh install has no definitions",
-        "Add Dictionary stalls or fails",
-        "Where are the logs?",
-    ):
-        assert f"| {issue}" in troubleshooting
-    assert "[First-run notes](#first-run-notes-unsigned-builds)" in troubleshooting
-    assert "Tools -> Setup Wizard or Tools -> Download Recommended Resources" in troubleshooting
-    assert "keep the Yomitan ZIP intact (do not unzip it)" in troubleshooting
-    assert "last visible stage" in troubleshooting
-    assert "dictionary ZIP name, source, and size" in troubleshooting
-    assert "%USERPROFILE%\\.anki_miner\\anki_miner.log" in troubleshooting
-    assert "~/.anki_miner/anki_miner.log" in troubleshooting
-    assert "`.1` through `.5` suffixes" in troubleshooting
-    assert "Help -> Export Diagnostics…" in troubleshooting
-    assert (
-        "Review it before uploading because it contains file paths and file names from your computer" in troubleshooting
-    )
-    assert "`ANKI_MINER_LOG_LEVEL=DEBUG`" in troubleshooting
+    assert "<summary><strong>First-run notes (unsigned builds)</strong></summary>" in installation
+    assert "**Windows SmartScreen**: **More info** -> **Run anyway**." in installation
+    assert "**Windows Defender false positive**" in installation
+    assert "report to Microsoft" in installation
 
 
 def test_bug_report_collects_log_files_and_status() -> None:
@@ -174,20 +150,6 @@ def test_architecture_describes_the_real_crash_and_early_sinks() -> None:
     # into a record instead of silence.
     assert "paused_stall_detection" in architecture
     assert "stall detection resumed" in architecture
-
-
-def test_readme_names_every_file_a_reporter_has_to_send() -> None:
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    troubleshooting = readme.split("## Troubleshooting", maxsplit=1)[1].split("## Roadmap", maxsplit=1)[0]
-
-    assert "anki_miner.crash" in troubleshooting
-    assert "anki_miner.child.log" in troubleshooting
-    # The privacy warning stays honest only if the bundle's contents are listed.
-    assert "settings.json" in troubleshooting
-    assert "environment.txt" in troubleshooting
-    for member in ("resources.txt", "stores.txt", "disk.txt", "screens.txt", "health.txt"):
-        assert member in troubleshooting, member
-    assert "queue snapshots" in troubleshooting
 
 
 def _entry_sections(version: str) -> dict[str, str]:

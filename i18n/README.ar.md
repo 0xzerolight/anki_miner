@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -79,6 +79,10 @@
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">العرض الكامل مع الصوت (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="الشرح الكامل لـ Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">الشرح الكامل على YouTube</a></p>
+
 ### أمثلة على البطاقات
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -104,12 +108,15 @@
 
 ¹ لا يتضمن لقطات الشاشة بصيغة AVIF ولا إزالة الصمت للترجمات المولّدة.
 
-### ملاحظات التشغيل الأول (إصدارات غير موقّعة)
+<details>
+<summary><strong>ملاحظات التشغيل الأول (إصدارات غير موقّعة)</strong></summary>
 
 - **macOS**: افتح ملف `.dmg`، واسحب **AnkiMiner** إلى **التطبيقات**، ثم شغّله. يُحظر التشغيل الأول لأن التطبيق غير موثّق من Apple: أغلق مربع الحوار، وافتح التطبيق مرة أخرى، واختر **الفتح على أي حال** (موجود أيضًا في **إعدادات النظام** ← **الخصوصية والأمن**). مرة واحدة فقط.
 - **Linux AppImage**: اجعل الملف قابلًا للتنفيذ قبل تشغيله - `chmod +x AnkiMiner-*.AppImage`، أو **خصائص** ← **السماح بالتنفيذ** في مدير الملفات.
 - **Windows SmartScreen**: **مزيد من المعلومات** ← **تشغيل على أي حال**.
 - **إنذار كاذب من Windows Defender**: استعد الملف من **محفوظات الحماية** أو [أبلغ Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>التثبيت من PyPI ‏(Python 3.11+)</strong></summary>
@@ -201,31 +208,6 @@ anki_miner_gui
 ## الموارد الموصى بها
 
 القواميس وقوائم التكرار لكل لغة استخراج، مع روابط التنزيل: [RESOURCES.md](../RESOURCES.md). يقترح معالج الإعداد المجموعة المناسبة للغة الاستخراج لديك.
-
-<details>
-<summary><strong>ترخيص JMnedict</strong></summary>
-
-يستخدم مجموعات أسماء مضمّنة مشتقة من [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (مشروع JMdict/EDICT، ‏EDRDG، ‏CC BY-SA 4.0).
-
-</details>
-
-## استكشاف الأخطاء وإصلاحها
-
-| المشكلة                    | الحل                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| «Cannot connect to Anki» | شغّل Anki وتأكّد من تثبيت AnkiConnect.                                  |
-| «Deck not found»         | اختر رزمة موجودة في إعدادات ← البطاقات وAnki. لا تُنشأ الرزم تلقائيًا؛ أنشئها في Anki أولًا إذا احتجت إلى رزمة جديدة. |
-| «Note type not found»    | اضبط أسماء حقول نوع الملاحظة في إعدادات ← البطاقات وAnki.               |
-| «ffmpeg not found»       | ثبّت ffmpeg وأضفه إلى PATH.                                               |
-| لم يُعثر على تعريفات     | أضف قاموس Yomitan من إعدادات ← القواميس ← إضافة قاموس… |
-| مثبّت Windows لا يفتح / تحذير SmartScreen | راجع [ملاحظات التشغيل الأول](#ملاحظات-التشغيل-الأول-إصدارات-غير-موقّعة): اختر **مزيد من المعلومات** ← **تشغيل على أي حال**؛ واستعد الإنذارات الكاذبة من Defender عبر **محفوظات الحماية**. |
-| لا توجد تعريفات بعد تثبيت جديد | شغّل أدوات ← معالج الإعداد أو أدوات ← تنزيل الموارد الموصى بها. للاستيراد اليدوي، أبقِ ملف ZIP الخاص بـ Yomitan كما هو (لا تفك ضغطه). |
-| توقف إضافة القاموس أو فشلها | دوّن آخر مرحلة ظاهرة وأرفق السجلات (راجع «أين السجلات؟» أدناه). اذكر في البلاغ اسم ملف ZIP للقاموس ومصدره وحجمه. |
-| أين السجلات؟      | استخدم تعليمات ← فتح مجلد السجلات، أو افتح `%USERPROFILE%\.anki_miner\anki_miner.log` على Windows أو `~/.anki_miner/anki_miner.log` على macOS/Linux. تستخدم السجلات المدوّرة اللواحق من `.1` إلى `.5`. أرسل أيضًا `anki_miner.crash` إن وُجد (الانهيار الذي أغلق التطبيق يكتب مكدّسه في هذا الملف، لا في السجل)، و`anki_miner.child.log` الذي يحتوي على مخرجات عملية مساعدة. |
-| الإبلاغ عن خطأ          | يكتب تعليمات ← تصدير بيانات التشخيص… ملف ZIP في موقع تختاره، يضم السجلات (`anki_miner.log` ونسخه المدوّرة، و`anki_miner.crash`، و`anki_miner.child.log`)، وملف `settings.json`، وملفات الإعدادات وحالة الواجهة، ولقطات قائمة الانتظار وبيانات التنزيلات، وتقارير مولّدة عن حالة الجهاز والتطبيق (`environment.txt`، `health.txt`، `resources.txt`، `stores.txt`، `disk.txt`، `screens.txt`). راجعه قبل رفعه لأنه يحتوي على مسارات ملفات وأسماء ملفات من حاسوبك. لا يُرفع أي شيء تلقائيًا. |
-| مزيد من سجلات التشخيص | اضبط `ANKI_MINER_LOG_LEVEL=DEBUG` قبل تشغيل Anki Miner لالتقاط تفاصيل المكتبات الخارجية yt-dlp وurllib3 وfugashi. القيمة الافتراضية `WARNING`؛ وتبقى سجلات Anki Miner على مستوى DEBUG. |
-| الصوت بلغة خاطئة  | تختار الأداة مسار الصوت بلغة الاستخراج، وإلا فالمسار الأول. اختره بنفسك عبر مسار الصوت… (فيديو ← فردي). |
-| الترجمة غير متزامنة    | استخدم عنصر التحكم في إزاحة الترجمة في الواجهة (النطاق ±300 ثانية).                 |
 
 ## المساهمة
 

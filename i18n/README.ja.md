@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Anki Miner が役に立ったら ⭐ スターをお願いします - 他の人�
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">音声付きのフルデモ（MP4）</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Anki Miner のフルチュートリアル"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">YouTube のフルチュートリアル</a></p>
+
 ### カードの例
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Anki Miner が役に立ったら ⭐ スターをお願いします - 他の人�
 
 ¹ AVIF スクリーンショットと、生成字幕の無音除去は非対応。
 
-### 初回起動時の注意（未署名ビルド）
+<details>
+<summary><strong>初回起動時の注意（未署名ビルド）</strong></summary>
 
 - **macOS**: `.dmg` を開き、**AnkiMiner** を**アプリケーション**にドラッグしてから起動してください。公証されていないため初回起動はブロックされます。ダイアログを閉じ、もう一度アプリを開いて**このまま開く**を選びます（**システム設定** -> **プライバシーとセキュリティ**からも可能）。初回のみです。
 - **Linux AppImage**: 実行する前に実行権限を付与してください - `chmod +x AnkiMiner-*.AppImage`、またはファイルマネージャーの**プロパティ** -> **実行を許可する**。
 - **Windows SmartScreen**: **詳細情報** -> **実行**。
 - **Windows Defender の誤検知**: **保護の履歴** から復元するか、[Microsoft に報告](https://www.microsoft.com/en-us/wdsi/filesubmission)してください。
+
+</details>
 
 <details>
 <summary><strong>PyPI からインストール（Python 3.11+）</strong></summary>
@@ -199,31 +206,6 @@ anki_miner_gui
 ## 推奨リソース
 
 マイニング言語ごとの辞書と頻度リスト、そのダウンロードリンクは [RESOURCES.md](../RESOURCES.md) にあります。セットアップウィザードがマイニング言語に応じた組み合わせを提示します。
-
-<details>
-<summary><strong>JMnedict のライセンス</strong></summary>
-
-[JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html)（JMdict/EDICT プロジェクト、EDRDG、CC BY-SA 4.0）から派生した人名の単語セットを同梱して使用しています。
-
-</details>
-
-## トラブルシューティング
-
-| 問題                    | 解決方法                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| 「Anki に接続できません」 | Anki を起動し、AnkiConnect がインストールされていることを確認してください。       |
-| 「デッキが見つかりません」 | 設定 -> カードと Anki で既存のデッキを選んでください。デッキは自動では作成されません。新しいデッキが必要な場合は、先に Anki で作成してください。 |
-| 「ノートタイプが見つかりません」 | 設定 -> カードと Anki でノートタイプのフィールド名を設定してください。            |
-| 「ffmpeg が見つかりません」 | ffmpeg をインストールし、PATH に追加してください。                               |
-| 語義が見つからない       | 設定 -> 辞書 -> 辞書を追加… で Yomitan 辞書を追加してください。 |
-| Windows のインストーラーが開かない / SmartScreen の警告 | [初回起動時の注意](#初回起動時の注意未署名ビルド)を参照してください: **詳細情報** -> **実行** を選びます。Defender の誤検知は **保護の履歴** から復元してください。 |
-| 新規インストールで語義が出ない | ツール -> セットアップウィザード、またはツール -> 推奨リソースをダウンロード を実行してください。手動でインポートする場合は、Yomitan の ZIP をそのままの状態にしておいてください（解凍しないでください）。 |
-| 辞書を追加 が止まる、または失敗する | 最後に見えた段階を控え、ログを添付してください（下の「ログはどこにありますか？」を参照）。報告には辞書 ZIP の名前、入手元、サイズを含めてください。 |
-| ログはどこにありますか？ | ヘルプ -> ログフォルダを開く を使うか、Windows では `%USERPROFILE%\.anki_miner\anki_miner.log`、macOS/Linux では `~/.anki_miner/anki_miner.log` を開いてください。ローテーションされたログには `.1` から `.5` の接尾辞が付きます。 `anki_miner.crash` があれば一緒に送ってください。アプリを落としたクラッシュは、ログではなくこのファイルにスタックを書き出します。補助プロセスの出力が入る `anki_miner.child.log` も同じです。 |
-| バグを報告する           | ヘルプ -> 診断情報をエクスポート… で、ログ（`anki_miner.log` とそのローテーション、`anki_miner.crash`、`anki_miner.child.log`）、`settings.json`、設定と UI 状態のファイル、キューのスナップショットとダウンロードのマニフェスト、そしてマシンとアプリの状態をまとめたレポート（`environment.txt`、`health.txt`、`resources.txt`、`stores.txt`、`disk.txt`、`screens.txt`）を含む ZIP を任意の場所に書き出します。お使いのコンピューターのファイルパスやファイル名が含まれるため、アップロードする前に内容を確認してください。自動でアップロードされるものはありません。 |
-| 診断ログを増やしたい | Anki Miner を起動する前に `ANKI_MINER_LOG_LEVEL=DEBUG` を設定すると、サードパーティの yt-dlp、urllib3、fugashi の詳細を記録できます。既定は `WARNING` で、Anki Miner 自身のログは DEBUG のままです。 |
-| 音声の言語が違う         | マイニング言語の音声トラックを選び、なければ最初のトラックを使います。音声トラック…（動画 -> 単一）で自分で選べます。      |
-| 字幕がずれている         | GUI の字幕オフセット調整を使ってください（範囲は ±300 秒）。                     |
 
 ## 貢献
 

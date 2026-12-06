@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Anki Miner işinize yaradıysa lütfen bir ⭐ yıldız bırakın - başkaların
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Sesli tam demo (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Anki Miner tam eğitim videosu"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">YouTube'da tam eğitim videosu</a></p>
+
 ### Örnek kartlar
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Platformunuza uygun dosyayı [en son sürümden](https://github.com/0xzerolight/
 
 ¹ AVIF ekran görüntüleri ve oluşturulan altyazılar için sessizlik giderme bu sürümde yoktur.
 
-### İlk çalıştırma notları (imzasız sürümler)
+<details>
+<summary><strong>İlk çalıştırma notları (imzasız sürümler)</strong></summary>
 
 - **macOS**: `.dmg` dosyasını açın, **AnkiMiner**'ı **Uygulamalar** klasörüne sürükleyin, ardından başlatın. Uygulama noter onaylı olmadığı için ilk açılış engellenir: iletişim kutusunu kapatın, uygulamayı yeniden açın ve **Yine de Aç**'ı seçin (**Sistem Ayarları** -> **Gizlilik ve Güvenlik** altında da bulunur). Yalnızca bir kez gerekir.
 - **Linux AppImage**: çalıştırmadan önce dosyayı çalıştırılabilir yapın - `chmod +x AnkiMiner-*.AppImage` veya dosya yöneticinizde **Özellikler** -> **Çalıştırmaya izin ver**.
 - **Windows SmartScreen**: **Daha fazla bilgi** -> **Yine de çalıştır**.
 - **Windows Defender hatalı algılaması**: **Koruma geçmişi**'nden geri yükleyin veya [Microsoft'a bildirin](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>PyPI'den kurulum (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Başka bir tema eklenmesini mi istiyorsunuz? Bir GitHub Issue ile önerin.
 ## Önerilen Kaynaklar
 
 Her toplama dili için sözlükler ve sıklık listeleri, indirme bağlantılarıyla birlikte: [RESOURCES.md](../RESOURCES.md). Kurulum sihirbazı, toplama dilinize uygun seti önerir.
-
-<details>
-<summary><strong>JMnedict Lisansı</strong></summary>
-
-[JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) kaynağından türetilmiş, uygulamayla gelen ad kelime kümelerini kullanır (JMdict/EDICT projesi, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Sorun Giderme
-
-| Sorun                    | Çözüm                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| "Anki'ye bağlanılamıyor" | Anki'yi başlatın ve AnkiConnect'in yüklü olduğundan emin olun.                                  |
-| "Deste bulunamadı"         | Ayarlar -> Kartlar ve Anki bölümünden var olan bir deste seçin. Desteler sizin için oluşturulmaz; yeni bir desteye ihtiyacınız varsa önce Anki'de oluşturun. |
-| "Not türü bulunamadı"    | Not türünüzün alan adlarını Ayarlar -> Kartlar ve Anki bölümünde yapılandırın.               |
-| "ffmpeg bulunamadı"       | ffmpeg'i yükleyip PATH'e ekleyin.                                               |
-| Tanım bulunamıyor     | Ayarlar -> Sözlükler -> Sözlük ekle… ile bir Yomitan sözlüğü ekleyin. |
-| Windows yükleyicisi açılmıyor / SmartScreen uyarısı | [İlk çalıştırma notları](#i̇lk-çalıştırma-notları-imzasız-sürümler) bölümüne bakın: **Daha fazla bilgi** -> **Yine de çalıştır** öğesini seçin; Defender'ın hatalı algılamalarını **Koruma geçmişi**'nden geri yükleyin. |
-| Yeni kurulumda tanım yok | Araçlar -> Kurulum sihirbazı veya Araçlar -> Önerilen kaynakları indir öğesini çalıştırın. Elle içe aktarırken Yomitan ZIP dosyasını olduğu gibi bırakın (açmayın). |
-| Sözlük ekleme takılıyor veya başarısız oluyor | Görünen son aşamayı not edin ve günlükleri ekleyin (aşağıdaki "Günlükler nerede?" satırına bakın). Rapora sözlük ZIP dosyasının adını, kaynağını ve boyutunu ekleyin. |
-| Günlükler nerede?      | Yardım -> Günlük klasörünü aç öğesini kullanın veya Windows'ta `%USERPROFILE%\.anki_miner\anki_miner.log`, macOS/Linux'ta `~/.anki_miner/anki_miner.log` dosyasını açın. Döndürülen günlükler `.1` ile `.5` arasındaki uzantıları kullanır. Varsa `anki_miner.crash` dosyasını da gönderin (uygulamayı çökerten bir hata, yığın izini günlüğe değil bu dosyaya yazar) ve bir yardımcı işlemin çıktısını içeren `anki_miner.child.log` dosyasını da ekleyin. |
-| Hata bildirme          | Yardım -> Tanılama verilerini dışa aktar…, seçtiğiniz bir konuma bir ZIP yazar. Bu ZIP günlükleri (`anki_miner.log` ve döndürülmüş kopyaları, `anki_miner.crash`, `anki_miner.child.log`), `settings.json` dosyanızı, yapılandırma ve arayüz durumu dosyalarınızı, sıra anlık görüntülerini ve indirme bildirimlerini, ayrıca makine ve uygulama durumu için oluşturulan raporları (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`) içerir. Bilgisayarınızdaki dosya yollarını ve dosya adlarını içerdiği için yüklemeden önce gözden geçirin. Hiçbir şey otomatik olarak yüklenmez. |
-| Daha ayrıntılı tanılama günlüğü | Üçüncü taraf yt-dlp, urllib3 ve fugashi ayrıntılarını yakalamak için Anki Miner'ı başlatmadan önce `ANKI_MINER_LOG_LEVEL=DEBUG` ayarlayın. Varsayılan `WARNING` düzeyidir; Anki Miner günlükleri DEBUG düzeyinde kalır. |
-| Ses yanlış dilde  | Araç, toplama dilinin ses parçasını, yoksa ilk parçayı seçer. Ses parçası… ile kendiniz seçin (Video -> Tekli). |
-| Altyazılar senkronize değil    | Arayüzdeki altyazı kayması denetimini kullanın (±300 saniye aralığında).                 |
 
 ## Katkıda Bulunma
 

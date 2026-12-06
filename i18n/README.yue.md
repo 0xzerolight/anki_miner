@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Android 都有 - <a href="https://github.com/0xzerolight/anki_miner_android">Ank
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">有聲完整示範（MP4）</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Anki Miner 完整教學"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">YouTube 完整教學</a></p>
+
 ### 卡片例子
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Android 都有 - <a href="https://github.com/0xzerolight/anki_miner_android">Ank
 
 ¹ 唔包括 AVIF 截圖，同埋生成字幕嘅靜音移除。
 
-### 第一次執行須知（未簽署版本）
+<details>
+<summary><strong>第一次執行須知（未簽署版本）</strong></summary>
 
 - **macOS**：打開 `.dmg`，將 **AnkiMiner** 拖去 **Applications**，然後啟動佢。因為程式未經公證，第一次啟動會被阻擋：關閉對話框，再打開程式一次，然後揀 **Open Anyway**（亦可以喺 **System Settings** -> **Privacy & Security** 搵到）。只需要做一次。
 - **Linux AppImage**：執行之前要設定佢可以執行 - `chmod +x AnkiMiner-*.AppImage`，或者喺檔案管理員用 **Properties** -> **Allow executing**。
 - **Windows SmartScreen**：**More info** -> **Run anyway**。
 - **Windows Defender 誤報**：喺 **Protection history** 還原，或者[向 Microsoft 報告](https://www.microsoft.com/en-us/wdsi/filesubmission)。
+
+</details>
 
 <details>
 <summary><strong>由 PyPI 安裝（Python 3.11+）</strong></summary>
@@ -199,31 +206,6 @@ anki_miner_gui
 ## 建議資源
 
 每個採集語言嘅字典同詞頻清單，連下載連結：[RESOURCES.md](../RESOURCES.md)。設定精靈會按你嘅採集語言提供合適嘅一套。
-
-<details>
-<summary><strong>JMnedict 授權</strong></summary>
-
-使用由 [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html)（JMdict/EDICT 計劃，EDRDG，CC BY-SA 4.0）衍生嘅內建名字詞集。
-
-</details>
-
-## 疑難排解
-
-| 問題                    | 解決方法                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| 「連唔到 Anki」 | 確認 Anki 開緊，同埋已經安裝 AnkiConnect。                                  |
-| 「搵唔到牌組」         | 喺「設定 -> 卡片同 Anki」揀一個現有牌組。程式唔會幫你建立牌組；如果需要新牌組，請先喺 Anki 整好。 |
-| 「搵唔到筆記類型」    | 喺「設定 -> 卡片同 Anki」設定你筆記類型嘅欄位名稱。               |
-| 「搵唔到 ffmpeg」       | 安裝 ffmpeg 並加入 PATH。                                               |
-| 搵唔到釋義     | 喺「設定 -> 字典 -> 加入字典…」加入一部 Yomitan 字典。 |
-| Windows 安裝程式打唔開 / SmartScreen 警告 | 睇[第一次執行須知](#第一次執行須知未簽署版本)：揀 **More info** -> **Run anyway**；Defender 誤報喺 **Protection history** 還原。 |
-| 新安裝冇釋義 | 執行「工具 -> 設定精靈」或者「工具 -> 下載建議資源」。手動匯入嘅話，保持 Yomitan ZIP 完整（唔好解壓）。 |
-| 加入字典卡住或者失敗 | 記低最後見到嘅階段，並附上日誌（睇下面「日誌喺邊？」）。報告入面要寫埋字典 ZIP 嘅名、來源同大小。 |
-| 日誌喺邊？      | 用「說明 -> 打開日誌資料夾」，或者喺 Windows 打開 `%USERPROFILE%\.anki_miner\anki_miner.log`、喺 macOS/Linux 打開 `~/.anki_miner/anki_miner.log`。輪替咗嘅日誌會用 `.1` 至 `.5` 後綴。如果有 `anki_miner.crash` 都請一齊傳送（令程式當機嘅崩潰會將堆疊寫入嗰個檔案，唔係寫入日誌），仲有 `anki_miner.child.log`，入面係輔助程序嘅輸出。 |
-| 報告錯誤          | 「說明 -> 匯出診斷資料…」會將一個 ZIP 寫去你揀嘅位置，入面有日誌（`anki_miner.log` 同佢嘅輪替檔、`anki_miner.crash`、`anki_miner.child.log`）、你嘅 `settings.json`、設定同介面狀態檔案、隊列快照同下載清單，以及生成嘅電腦同程式狀態報告（`environment.txt`、`health.txt`、`resources.txt`、`stores.txt`、`disk.txt`、`screens.txt`）。上載之前請先睇一次，因為入面有你電腦上嘅檔案路徑同檔案名稱。乜嘢都唔會自動上載。 |
-| 更多診斷日誌 | 啟動 Anki Miner 之前設定 `ANKI_MINER_LOG_LEVEL=DEBUG`，就可以記錄第三方 yt-dlp、urllib3 同 fugashi 嘅詳情。預設係 `WARNING`；Anki Miner 自己嘅日誌仍然係 DEBUG。 |
-| 音訊語言唔啱  | 程式會揀採集語言嘅音訊軌道，冇就用第一條。你可以用「音訊軌道…」（影片 -> 單集）自己揀。 |
-| 字幕唔同步    | 用介面入面嘅字幕偏移控制（範圍 ±300 秒）。                 |
 
 ## 參與貢獻
 

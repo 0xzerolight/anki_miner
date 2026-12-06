@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Anki Miner가 도움이 되었다면 ⭐ 별표를 남겨 주세요. 다른 사�
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">소리가 포함된 전체 데모(MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Anki Miner 전체 튜토리얼"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">YouTube 전체 튜토리얼</a></p>
+
 ### 카드 예시
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Anki Miner가 도움이 되었다면 ⭐ 별표를 남겨 주세요. 다른 사�
 
 ¹ AVIF 스크린샷과 생성된 자막의 무음 제거는 지원하지 않습니다.
 
-### 첫 실행 시 참고 사항(서명되지 않은 빌드)
+<details>
+<summary><strong>첫 실행 시 참고 사항(서명되지 않은 빌드)</strong></summary>
 
 - **macOS**: `.dmg`를 열고 **AnkiMiner**를 **응용 프로그램**으로 끌어다 놓은 다음 실행하세요. 앱이 공증되지 않았기 때문에 첫 실행은 차단됩니다. 대화 상자를 닫고 앱을 다시 연 다음 **그래도 열기**를 선택하세요(**시스템 설정** -> **개인정보 보호 및 보안**에도 있습니다). 한 번만 하면 됩니다.
 - **Linux AppImage**: 실행하기 전에 실행 권한을 주세요 - `chmod +x AnkiMiner-*.AppImage` 또는 파일 관리자에서 **속성** -> **실행 허용**.
 - **Windows SmartScreen**: **추가 정보** -> **실행**.
 - **Windows Defender 오탐**: **보호 기록**에서 복원하거나 [Microsoft에 신고](https://www.microsoft.com/en-us/wdsi/filesubmission)하세요.
+
+</details>
 
 <details>
 <summary><strong>PyPI에서 설치(Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ anki_miner_gui
 ## 권장 리소스
 
 모든 마이닝 언어의 사전과 빈도 목록, 다운로드 링크: [RESOURCES.md](../RESOURCES.md). 설정 마법사가 마이닝 언어에 맞는 리소스 세트를 제안합니다.
-
-<details>
-<summary><strong>JMnedict 라이선스</strong></summary>
-
-[JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html)(JMdict/EDICT 프로젝트, EDRDG, CC BY-SA 4.0)에서 파생된 번들 이름 단어 세트를 사용합니다.
-
-</details>
-
-## 문제 해결
-
-| 문제                    | 해결 방법                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| "Anki에 연결할 수 없음" | Anki를 시작하고 AnkiConnect가 설치되어 있는지 확인하세요.                                  |
-| "덱을 찾을 수 없음"         | 설정 -> 카드 및 Anki에서 기존 덱을 선택하세요. 덱은 자동으로 만들어지지 않으므로, 새 덱이 필요하면 먼저 Anki에서 만드세요. |
-| "노트 유형을 찾을 수 없음"    | 설정 -> 카드 및 Anki에서 노트 유형의 필드 이름을 설정하세요.               |
-| "ffmpeg를 찾을 수 없음"       | ffmpeg를 설치하고 PATH에 추가하세요.                                               |
-| 정의를 찾을 수 없음     | 설정 -> 사전 -> 사전 추가…에서 Yomitan 사전을 추가하세요. |
-| Windows 설치 프로그램이 열리지 않음 / SmartScreen 경고 | [첫 실행 시 참고 사항](#첫-실행-시-참고-사항서명되지-않은-빌드) 참조: **추가 정보** -> **실행**을 선택하세요. Defender 오탐은 **보호 기록**에서 복원하세요. |
-| 새로 설치했는데 정의가 없음 | 도구 -> 설정 마법사 또는 도구 -> 권장 리소스 다운로드를 실행하세요. 직접 가져올 때는 Yomitan ZIP 파일을 그대로 두세요(압축을 풀지 마세요). |
-| 사전 추가가 멈추거나 실패함 | 마지막으로 표시된 단계를 기록하고 로그를 첨부하세요(아래의 "로그는 어디에 있습니까?" 참조). 보고서에 사전 ZIP 파일 이름, 출처, 크기를 포함하세요. |
-| 로그는 어디에 있습니까?      | 도움말 -> 로그 폴더 열기를 사용하거나, Windows에서는 `%USERPROFILE%\.anki_miner\anki_miner.log`, macOS/Linux에서는 `~/.anki_miner/anki_miner.log`를 여세요. 순환된 로그에는 `.1`부터 `.5`까지의 접미사가 붙습니다. `anki_miner.crash`가 있으면 함께 보내 주세요(앱을 종료시킨 충돌은 로그가 아니라 이 파일에 스택을 기록합니다). 보조 프로세스의 출력이 담긴 `anki_miner.child.log`도 함께 보내 주세요. |
-| 버그 보고          | 도움말 -> 진단 정보 내보내기…는 선택한 위치에 ZIP 파일을 저장합니다. 이 파일에는 로그(`anki_miner.log`와 순환된 로그, `anki_miner.crash`, `anki_miner.child.log`), `settings.json`, 구성 및 UI 상태 파일, 대기열 스냅샷과 다운로드 매니페스트, 그리고 컴퓨터와 앱 상태에 대해 생성된 보고서(`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`)가 들어 있습니다. 컴퓨터의 파일 경로와 파일 이름이 포함되므로 업로드하기 전에 검토하세요. 자동으로 업로드되는 것은 없습니다. |
-| 더 자세한 진단 로그 | Anki Miner를 시작하기 전에 `ANKI_MINER_LOG_LEVEL=DEBUG`를 설정하면 서드파티 yt-dlp, urllib3, fugashi의 세부 정보까지 기록됩니다. 기본값은 `WARNING`이며, Anki Miner 자체 로그는 DEBUG 수준으로 유지됩니다. |
-| 오디오 언어가 잘못됨  | 마이닝 언어의 오디오 트랙을 선택하고, 없으면 첫 번째 트랙을 사용합니다. 오디오 트랙…(동영상 -> 단일)에서 직접 선택하세요. |
-| 자막이 맞지 않음    | GUI의 자막 오프셋 컨트롤을 사용하세요(범위 ±300초).                 |
 
 ## 기여
 

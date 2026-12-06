@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Por favor, deja una ⭐ estrella si Anki Miner te ha ayudado - ayuda a que otros
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Demo completa con sonido (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Tutorial completo de Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Tutorial completo en YouTube</a></p>
+
 ### Ejemplos de tarjetas
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Descarga la versión para tu plataforma desde el [último lanzamiento](https://g
 
 ¹ Sin capturas AVIF ni eliminación de silencios en los subtítulos generados.
 
-### Notas para la primera ejecución (versiones no firmadas)
+<details>
+<summary><strong>Notas para la primera ejecución (versiones no firmadas)</strong></summary>
 
 - **macOS**: abre el `.dmg`, arrastra **AnkiMiner** a **Aplicaciones** y ábrelo. El primer arranque se bloquea porque la aplicación no está notarizada: cierra el diálogo, vuelve a abrir la aplicación y elige **Abrir de todos modos** (también en **Ajustes del Sistema** -> **Privacidad y seguridad**). Solo la primera vez.
 - **AppImage de Linux**: dale permisos de ejecución antes de abrirlo - `chmod +x AnkiMiner-*.AppImage`, o **Propiedades** -> **Permitir ejecución** en tu gestor de archivos.
 - **Windows SmartScreen**: **Más información** -> **Ejecutar de todas formas**.
 - **Falso positivo de Windows Defender**: restaura desde el **Historial de protección** o [infórmalo a Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Instalar desde PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Licencias de temas: [LICENSE-THEMES.md](../LICENSE-THEMES.md).
 ## Recursos Recomendados
 
 Diccionarios y listas de frecuencia para cada idioma de minería, con enlaces de descarga: [RESOURCES.md](../RESOURCES.md). El asistente de configuración ofrece el conjunto adecuado para tu idioma de minería.
-
-<details>
-<summary><strong>Licencia de JMnedict</strong></summary>
-
-Utiliza conjuntos de palabras de nombres incluidos derivados de [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (proyecto JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Solución de Problemas
-
-| Problema                    | Solución                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| "No se puede conectar con Anki" | Inicia Anki y asegúrate de que AnkiConnect esté instalado.                                  |
-| "Mazo no encontrado"         | Elige un mazo existente en Configuración -> Tarjetas y Anki. Los mazos no se crean automáticamente por ti; créalo primero en Anki si necesitas uno nuevo. |
-| "Tipo de nota no encontrado"    | Configura los nombres de los campos de tu tipo de nota en Configuración -> Tarjetas y Anki.               |
-| "No se encontró ffmpeg"       | Instala ffmpeg y añádelo al PATH.                                               |
-| No se encuentran definiciones     | Añade un diccionario de Yomitan en Configuración -> Diccionarios -> Añadir diccionario… |
-| El instalador de Windows no abre / advertencia de SmartScreen | Consulta las [Notas para la primera ejecución](#notas-para-la-primera-ejecución-versiones-no-firmadas): selecciona **Más información** -> **Ejecutar de todas formas**; restaura los falsos positivos de Defender desde el **Historial de protección**. |
-| Instalación limpia sin definiciones | Ejecuta Herramientas -> Asistente de configuración o Herramientas -> Descargar recursos recomendados. Para importación manual, mantén el ZIP de Yomitan intacto (no lo descomprimas). |
-| Añadir diccionario se congela o falla | Anota la última etapa visible y adjunta los registros (ver "¿Dónde están los registros?" más abajo). Incluye el nombre, el origen y el tamaño del ZIP del diccionario en el reporte. |
-| ¿Dónde están los registros?      | Usa Ayuda -> Abrir carpeta de registros, o abre `%USERPROFILE%\.anki_miner\anki_miner.log` en Windows o `~/.anki_miner/anki_miner.log` en macOS/Linux. Los registros rotados usan los sufijos `.1` a `.5`. Envía también `anki_miner.crash` si existe: un fallo que tumbó la aplicación escribe su traza en ese archivo, no en el registro, y `anki_miner.child.log`, que guarda la salida de un proceso auxiliar. |
-| Informar de un error          | Ayuda -> Exportar diagnósticos… crea un ZIP en la ubicación que elijas con los registros (`anki_miner.log` y sus rotaciones, `anki_miner.crash`, `anki_miner.child.log`), tu `settings.json`, tus archivos de configuración y de estado de la interfaz, las instantáneas de las colas y los manifiestos de descarga, y varios informes generados sobre la máquina y el estado de la aplicación (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Revísalo antes de subirlo porque contiene rutas de archivos y nombres de archivos de tu ordenador. No se sube nada automáticamente. |
-| Más registro de diagnóstico | Define `ANKI_MINER_LOG_LEVEL=DEBUG` antes de iniciar Anki Miner para capturar detalles de terceros de yt-dlp, urllib3 y fugashi. El valor predeterminado es `WARNING`; los registros de Anki Miner permanecen en DEBUG. |
-| El audio está en el idioma incorrecto  | La herramienta elige la pista de audio del idioma de minería o, si no la hay, la primera. Elígela tú con Pista de audio… (Video -> Único).      |
-| Subtítulos desincronizados    | Usa el control de desplazamiento de subtítulos en la GUI (rango ±300 segundos).                 |
 
 ## Contribuciones
 

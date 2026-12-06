@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Dacă Anki Miner v-a fost de folos, lăsați o ⭐ stea - îi ajută și pe alț
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Demonstrația completă cu sunet (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Tutorialul complet Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Tutorialul complet pe YouTube</a></p>
+
 ### Exemple de carduri
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Descărcați fișierul pentru platforma dumneavoastră din [cea mai recentă ver
 
 ¹ Fără capturi de ecran AVIF și fără eliminarea liniștii la subtitrările generate.
 
-### Note pentru prima rulare (versiuni nesemnate)
+<details>
+<summary><strong>Note pentru prima rulare (versiuni nesemnate)</strong></summary>
 
 - **macOS**: deschideți fișierul `.dmg`, trageți **AnkiMiner** în **Aplicații**, apoi lansați-l. Prima lansare este blocată deoarece aplicația nu este notarizată: închideți dialogul, deschideți din nou aplicația și alegeți **Deschide oricum** (disponibil și în **Configurări sistem** -> **Confidențialitate și securitate**). O singură dată.
 - **Linux AppImage**: faceți fișierul executabil înainte de a-l rula - `chmod +x AnkiMiner-*.AppImage` sau **Proprietăți** -> **Permite executarea** în managerul de fișiere.
 - **Windows SmartScreen**: **Mai multe informații** -> **Executați oricum**.
 - **Fals pozitiv Windows Defender**: restaurați din **Istoricul protecției** sau [raportați la Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Instalare din PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Doriți să fie adăugată altă temă? Propuneți-o într-un GitHub Issue.
 ## Resurse recomandate
 
 Dicționare și liste de frecvență pentru fiecare limbă de extragere, cu linkuri de descărcare: [RESOURCES.md](../RESOURCES.md). Asistentul de configurare oferă setul potrivit pentru limba de extragere.
-
-<details>
-<summary><strong>Licența JMnedict</strong></summary>
-
-Folosește seturi de nume incluse, derivate din [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (proiectul JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Depanare
-
-| Problemă                 | Soluție                                                                          |
-|--------------------------|----------------------------------------------------------------------------------|
-| „Cannot connect to Anki” | Porniți Anki și asigurați-vă că AnkiConnect este instalat.                       |
-| „Deck not found”         | Alegeți un pachet existent în Setări -> Carduri și Anki. Pachetele nu sunt create automat; creați-l mai întâi în Anki dacă aveți nevoie de unul nou. |
-| „Note type not found”    | Configurați numele câmpurilor tipului de notă în Setări -> Carduri și Anki.       |
-| „ffmpeg not found”       | Instalați ffmpeg și adăugați-l în PATH.                                          |
-| Nu s-au găsit definiții  | Adăugați un dicționar Yomitan în Setări -> Dicționare -> Adaugă dicționar… |
-| Programul de instalare Windows nu se deschide / avertisment SmartScreen | Vedeți [Note pentru prima rulare](#note-pentru-prima-rulare-versiuni-nesemnate): selectați **Mai multe informații** -> **Executați oricum**; restaurați falsurile pozitive Defender din **Istoricul protecției**. |
-| O instalare nouă nu are definiții | Rulați Instrumente -> Asistent de configurare sau Instrumente -> Descarcă resursele recomandate. Pentru importul manual, păstrați arhiva ZIP Yomitan intactă (nu o dezarhivați). |
-| Adăugarea dicționarului se blochează sau eșuează | Notați ultima etapă vizibilă și atașați jurnalele (vedeți „Unde sunt jurnalele?” mai jos). Includeți în raport numele arhivei ZIP a dicționarului, sursa și dimensiunea. |
-| Unde sunt jurnalele?     | Folosiți Ajutor -> Deschide dosarul jurnalelor sau deschideți `%USERPROFILE%\.anki_miner\anki_miner.log` pe Windows ori `~/.anki_miner/anki_miner.log` pe macOS/Linux. Jurnalele rotite folosesc sufixele `.1` până la `.5`. Trimiteți și `anki_miner.crash` dacă există (o eroare fatală care a închis aplicația își scrie stiva în acel fișier, nu în jurnal), precum și `anki_miner.child.log`, care conține ieșirea unui proces auxiliar. |
-| Raportarea unei erori    | Ajutor -> Exportă diagnosticul… scrie o arhivă ZIP într-o locație aleasă de dumneavoastră, cu jurnalele (`anki_miner.log` și rotațiile sale, `anki_miner.crash`, `anki_miner.child.log`), fișierul `settings.json`, fișierele de configurare și de stare a interfeței, instantanee ale cozilor și manifeste de descărcare, plus rapoarte generate despre starea computerului și a aplicației (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Verificați arhiva înainte de a o încărca, deoarece conține căi și nume de fișiere de pe computerul dumneavoastră. Nimic nu este încărcat automat. |
-| Jurnalizare de diagnostic mai detaliată | Setați `ANKI_MINER_LOG_LEVEL=DEBUG` înainte de a porni Anki Miner pentru a capta detaliile componentelor terțe yt-dlp, urllib3 și fugashi. Valoarea implicită este `WARNING`; jurnalele Anki Miner rămân la DEBUG. |
-| Audio în limba greșită   | Instrumentul alege pista audio în limba de extragere, altfel prima pistă. Alegeți-o manual cu Pistă audio… (Video -> Individual). |
-| Subtitrări desincronizate | Folosiți controlul de decalaj al subtitrării din interfață (interval ±300 de secunde). |
 
 ## Contribuții
 

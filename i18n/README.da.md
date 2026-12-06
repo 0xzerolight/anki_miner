@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Giv gerne en ⭐ stjerne, hvis Anki Miner har hjulpet dig - det hjælper andre m
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Fuld demo med lyd (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Fuld vejledning til Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Fuld vejledning på YouTube</a></p>
+
 ### Eksempler på kort
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Hent filen til din platform fra den [seneste udgivelse](https://github.com/0xzer
 
 ¹ Uden AVIF-skærmbilleder og fjernelse af stilhed i genererede undertekster.
 
-### Noter til første start (usignerede versioner)
+<details>
+<summary><strong>Noter til første start (usignerede versioner)</strong></summary>
 
 - **macOS**: åbn `.dmg`-filen, træk **AnkiMiner** over på **Programmer**, og start det. Første start blokeres, fordi appen ikke er notariseret: luk dialogen, åbn appen igen, og vælg **Åbn alligevel** (findes også under **Systemindstillinger** -> **Anonymitet og sikkerhed**). Kun første gang.
 - **Linux AppImage**: gør filen eksekverbar, før du kører den - `chmod +x AnkiMiner-*.AppImage`, eller **Egenskaber** -> **Tillad kørsel** i din filhåndtering.
 - **Windows SmartScreen**: **Flere oplysninger** -> **Kør alligevel**.
 - **Falsk positiv i Windows Defender**: gendan fra **Beskyttelseshistorik**, eller [rapportér det til Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Installér fra PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Vil du have et andet tema tilføjet? Foreslå det i et GitHub-issue.
 ## Anbefalede ressourcer
 
 Ordbøger og frekvenslister til alle udvindingssprog med downloadlinks: [RESOURCES.md](../RESOURCES.md). Opsætningsguiden tilbyder det rette sæt til dit udvindingssprog.
-
-<details>
-<summary><strong>JMnedict-licens</strong></summary>
-
-Bruger medfølgende navnelister afledt af [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (JMdict/EDICT-projektet, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Fejlfinding
-
-| Problem                  | Løsning                                                                          |
-|--------------------------|----------------------------------------------------------------------------------|
-| "Cannot connect to Anki" | Start Anki, og sørg for, at AnkiConnect er installeret.                          |
-| "Deck not found"         | Vælg et eksisterende kortsæt under Indstillinger -> Kort og Anki. Kortsæt oprettes ikke for dig; opret det først i Anki, hvis du har brug for et nyt. |
-| "Note type not found"    | Konfigurer feltnavnene for din notetype under Indstillinger -> Kort og Anki.     |
-| "ffmpeg not found"       | Installér ffmpeg, og føj det til PATH.                                           |
-| Ingen definitioner fundet | Tilføj en Yomitan-ordbog under Indstillinger -> Ordbøger -> Tilføj ordbog… |
-| Windows-installationsprogrammet vil ikke åbne / SmartScreen-advarsel | Se [Noter til første start](#noter-til-første-start-usignerede-versioner): vælg **Flere oplysninger** -> **Kør alligevel**; gendan falske positiver i Defender fra **Beskyttelseshistorik**. |
-| Ny installation har ingen definitioner | Kør Funktioner -> Opsætningsguide eller Funktioner -> Hent anbefalede ressourcer. Ved manuel import skal Yomitan-ZIP-filen forblive intakt (pak den ikke ud). |
-| Tilføj ordbog hænger eller mislykkes | Notér det sidst viste trin, og vedhæft loggene (se "Hvor er loggene?" nedenfor). Angiv ordbogs-ZIP-filens navn, kilde og størrelse i rapporten. |
-| Hvor er loggene?         | Brug Hjælp -> Åbn logmappe, eller åbn `%USERPROFILE%\.anki_miner\anki_miner.log` på Windows eller `~/.anki_miner/anki_miner.log` på macOS/Linux. Roterede logge har endelserne `.1` til `.5`. Send også `anki_miner.crash`, hvis den findes (et nedbrud, der lukkede appen, skriver sin stak til den fil, ikke til loggen), og `anki_miner.child.log`, som indeholder output fra en hjælpeproces. |
-| Rapportering af en fejl  | Hjælp -> Eksportér diagnosticering… skriver en ZIP-fil til en placering, du vælger, med loggene (`anki_miner.log` og dens rotationer, `anki_miner.crash`, `anki_miner.child.log`), din `settings.json`, dine konfigurations- og UI-tilstandsfiler, øjebliksbilleder af køen og downloadmanifester samt genererede rapporter om maskinens og appens tilstand (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Gennemse den, før du uploader den, for den indeholder filstier og filnavne fra din computer. Intet uploades automatisk. |
-| Mere diagnostisk logning | Sæt `ANKI_MINER_LOG_LEVEL=DEBUG`, før du starter Anki Miner, for at få detaljer fra tredjepartsbibliotekerne yt-dlp, urllib3 og fugashi. Standarden er `WARNING`; Anki Miners egne logge forbliver på DEBUG. |
-| Lyden er på det forkerte sprog | Værktøjet vælger lydsporet på udvindingssproget, ellers det første. Vælg det selv med Lydspor… (Video -> Enkelt). |
-| Underteksterne er ikke synkrone | Brug kontrollen til undertekstforskydning i brugerfladen (interval ±300 sekunder). |
 
 ## Bidrag
 

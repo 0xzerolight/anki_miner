@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -79,6 +79,10 @@
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">نمایش کامل با صدا (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="آموزش کامل Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">آموزش کامل در YouTube</a></p>
+
 ### نمونه کارت‌ها
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -104,12 +108,15 @@
 
 ¹ بدون تصویر صفحه AVIF و بدون حذف سکوت برای زیرنویس‌های تولیدشده.
 
-### نکته‌های اجرای نخست (نسخه‌های امضانشده)
+<details>
+<summary><strong>نکته‌های اجرای نخست (نسخه‌های امضانشده)</strong></summary>
 
 - **macOS**: فایل `.dmg` را باز کنید، **AnkiMiner** را روی **Applications** بکشید و سپس اجرا کنید. اجرای نخست مسدود می‌شود، چون برنامه notarize نشده است: پنجره را ببندید، برنامه را دوباره باز کنید و **Open Anyway** را انتخاب کنید (همچنین در **System Settings** -> **Privacy & Security**). فقط یک بار.
 - **Linux AppImage**: پیش از اجرا آن را اجرایی کنید - `chmod +x AnkiMiner-*.AppImage`، یا در مدیر فایل خود **Properties** -> **Allow executing**.
 - **Windows SmartScreen**: **More info** -> **Run anyway**.
 - **هشدار نادرست Windows Defender**: از **Protection history** بازیابی کنید یا [به Microsoft گزارش دهید](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>نصب از PyPI (Python 3.11+)</strong></summary>
@@ -201,31 +208,6 @@ anki_miner_gui
 ## منابع پیشنهادی
 
 واژه‌نامه‌ها و فهرست‌های بسامد برای هر زبان استخراج، همراه با پیوندهای دانلود: [RESOURCES.md](../RESOURCES.md). «راهنمای راه‌اندازی» مجموعه مناسب زبان استخراج شما را پیشنهاد می‌کند.
-
-<details>
-<summary><strong>مجوز JMnedict</strong></summary>
-
-از مجموعه‌های واژه نام همراه برنامه استفاده می‌کند که از [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (پروژه JMdict/EDICT، EDRDG، CC BY-SA 4.0) گرفته شده‌اند.
-
-</details>
-
-## عیب‌یابی
-
-| مشکل                    | راه‌حل                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| «اتصال به Anki ممکن نیست» | Anki را اجرا کنید و مطمئن شوید AnkiConnect نصب است.                                  |
-| «دسته یافت نشد»         | در تنظیمات ← کارت‌ها و Anki یک دسته موجود انتخاب کنید. دسته‌ها برای شما ساخته نمی‌شوند؛ اگر دسته جدیدی لازم دارید، ابتدا آن را در Anki بسازید. |
-| «نوع یادداشت یافت نشد»    | نام فیلدهای نوع یادداشت خود را در تنظیمات ← کارت‌ها و Anki پیکربندی کنید.               |
-| «ffmpeg یافت نشد»       | ffmpeg را نصب کنید و آن را به PATH بیفزایید.                                               |
-| هیچ تعریفی یافت نشد     | یک واژه‌نامه Yomitan را در تنظیمات ← واژه‌نامه‌ها ← افزودن واژه‌نامه… اضافه کنید. |
-| نصب‌کننده Windows باز نمی‌شود / هشدار SmartScreen | [نکته‌های اجرای نخست](#نکتههای-اجرای-نخست-نسخههای-امضانشده) را ببینید: **More info** -> **Run anyway** را انتخاب کنید؛ هشدارهای نادرست Defender را از **Protection history** بازیابی کنید. |
-| نصب تازه هیچ تعریفی ندارد | ابزارها ← راهنمای راه‌اندازی یا ابزارها ← دانلود منابع پیشنهادی را اجرا کنید. برای وارد کردن دستی، فایل ZIP مربوط به Yomitan را دست‌نخورده نگه دارید (آن را از حالت فشرده خارج نکنید). |
-| افزودن واژه‌نامه متوقف یا ناموفق می‌شود | آخرین مرحله نمایان را یادداشت کنید و گزارش‌ها را پیوست کنید (بخش «گزارش‌ها کجا هستند؟» در پایین را ببینید). نام، منبع و اندازه فایل ZIP واژه‌نامه را در گزارش بیاورید. |
-| گزارش‌ها کجا هستند؟      | از راهنما ← باز کردن پوشه گزارش‌ها استفاده کنید، یا در Windows فایل `%USERPROFILE%\.anki_miner\anki_miner.log` و در macOS/Linux فایل `~/.anki_miner/anki_miner.log` را باز کنید. گزارش‌های چرخشی پسوندهای `.1` تا `.5` دارند. اگر `anki_miner.crash` وجود دارد آن را هم بفرستید (فروپاشی‌ای که برنامه را از کار انداخته، پشته خود را در آن فایل می‌نویسد، نه در گزارش)، و نیز `anki_miner.child.log` را که خروجی یک فرایند کمکی را در خود دارد. |
-| گزارش اشکال          | راهنما ← صدور اطلاعات عیب‌یابی… یک فایل ZIP در مکانی که انتخاب می‌کنید می‌نویسد که شامل گزارش‌ها (`anki_miner.log` و نسخه‌های چرخشی آن، `anki_miner.crash`، `anki_miner.child.log`)، فایل `settings.json` شما، فایل‌های پیکربندی و وضعیت رابط، تصویرهای لحظه‌ای صف و فهرست‌های دانلود، و گزارش‌های تولیدشده از وضعیت دستگاه و برنامه (`environment.txt`، `health.txt`، `resources.txt`، `stores.txt`، `disk.txt`، `screens.txt`) است. پیش از بارگذاری آن را بازبینی کنید، چون مسیرها و نام فایل‌های رایانه شما را در خود دارد. هیچ چیز به‌طور خودکار بارگذاری نمی‌شود. |
-| گزارش‌گیری عیب‌یابی بیشتر | پیش از اجرای Anki Miner، `ANKI_MINER_LOG_LEVEL=DEBUG` را تنظیم کنید تا جزئیات کتابخانه‌های جانبی yt-dlp، urllib3 و fugashi ثبت شود. مقدار پیش‌فرض `WARNING` است؛ گزارش‌های خود Anki Miner در سطح DEBUG می‌مانند. |
-| زبان صوت اشتباه است  | ابزار ترک صوتی زبان استخراج را انتخاب می‌کند و در غیر این صورت نخستین ترک را. خودتان آن را با «ترک صوتی…» (ویدیو ← تکی) انتخاب کنید. |
-| زیرنویس‌ها همگام نیستند    | از کنترل جابه‌جایی زیرنویس در رابط کاربری استفاده کنید (بازه ±300 ثانیه).                 |
 
 ## مشارکت
 

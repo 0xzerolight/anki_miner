@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Jeśli Anki Miner Ci pomógł, zostaw ⭐ gwiazdkę - dzięki temu inni łatwiej
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Pełne demo z dźwiękiem (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Pełny poradnik Anki Miner"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Pełny poradnik na YouTube</a></p>
+
 ### Przykładowe karty
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Pobierz plik dla swojej platformy z [najnowszego wydania](https://github.com/0xz
 
 ¹ Bez zrzutów ekranu AVIF i bez usuwania ciszy w generowanych napisach.
 
-### Uwagi do pierwszego uruchomienia (niepodpisane kompilacje)
+<details>
+<summary><strong>Uwagi do pierwszego uruchomienia (niepodpisane kompilacje)</strong></summary>
 
 - **macOS**: otwórz plik `.dmg`, przeciągnij **AnkiMiner** do **Applications**, a potem go uruchom. Pierwsze uruchomienie zostanie zablokowane, bo aplikacja nie jest notaryzowana: zamknij okno dialogowe, otwórz aplikację ponownie i wybierz **Otwórz mimo to** (także w oknie **Ustawienia systemowe** -> **Prywatność i ochrona**). Tylko raz.
 - **Linux AppImage**: przed uruchomieniem nadaj plikowi prawo wykonywania - `chmod +x AnkiMiner-*.AppImage` albo **Właściwości** -> **Zezwól na wykonywanie** w menedżerze plików.
 - **Windows SmartScreen**: **Więcej informacji** -> **Uruchom mimo to**.
 - **Fałszywy alarm Windows Defender**: przywróć plik z **Historii ochrony** lub [zgłoś go Microsoftowi](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Instalacja z PyPI (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Chcesz, żeby pojawił się inny motyw? Zaproponuj go w zgłoszeniu na GitHub.
 ## Zalecane zasoby
 
 Słowniki i listy frekwencji dla każdego języka nauki, z linkami do pobrania: [RESOURCES.md](../RESOURCES.md). Kreator konfiguracji proponuje zestaw odpowiedni dla Twojego języka nauki.
-
-<details>
-<summary><strong>Licencja JMnedict</strong></summary>
-
-Korzysta z dołączonych zbiorów nazw własnych opartych na [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) (projekt JMdict/EDICT, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Rozwiązywanie problemów
-
-| Problem                    | Rozwiązanie                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| „Nie można połączyć się z Anki” | Uruchom Anki i upewnij się, że AnkiConnect jest zainstalowany.                                  |
-| „Nie znaleziono talii”         | Wybierz istniejącą talię w zakładce Ustawienia -> Karty i Anki. Talie nie są tworzone automatycznie; jeśli potrzebujesz nowej, najpierw utwórz ją w Anki. |
-| „Nie znaleziono typu notatki”    | Skonfiguruj nazwy pól swojego typu notatki w zakładce Ustawienia -> Karty i Anki.               |
-| „Nie znaleziono ffmpeg”       | Zainstaluj ffmpeg i dodaj go do PATH.                                               |
-| Nie znaleziono definicji     | Dodaj słownik Yomitan w zakładce Ustawienia -> Słowniki -> Dodaj słownik… |
-| Instalator Windows się nie otwiera / ostrzeżenie SmartScreen | Zobacz [Uwagi do pierwszego uruchomienia](#uwagi-do-pierwszego-uruchomienia-niepodpisane-kompilacje): wybierz **Więcej informacji** -> **Uruchom mimo to**; fałszywe alarmy Defendera przywróć z **Historii ochrony**. |
-| Świeża instalacja nie ma definicji | Uruchom Narzędzia -> Kreator konfiguracji lub Narzędzia -> Pobierz zalecane zasoby. Przy ręcznym imporcie zostaw plik ZIP Yomitan nienaruszony (nie rozpakowuj go). |
-| Dodawanie słownika zawiesza się lub kończy błędem | Zanotuj ostatni widoczny etap i dołącz dzienniki (zobacz „Gdzie są dzienniki?” poniżej). W zgłoszeniu podaj nazwę pliku ZIP słownika, jego źródło i rozmiar. |
-| Gdzie są dzienniki?      | Użyj polecenia Pomoc -> Otwórz folder dziennika albo otwórz `%USERPROFILE%\.anki_miner\anki_miner.log` w Windows lub `~/.anki_miner/anki_miner.log` w macOS/Linux. Starsze dzienniki mają przyrostki od `.1` do `.5`. Wyślij też `anki_miner.crash`, jeśli istnieje (awaria, która zamknęła aplikację, zapisuje stos wywołań do tego pliku, a nie do dziennika), oraz `anki_miner.child.log` z wyjściem procesu pomocniczego. |
-| Zgłaszanie błędu          | Pomoc -> Eksportuj diagnostykę… zapisuje w wybranym miejscu plik ZIP z dziennikami (`anki_miner.log` i jego rotacje, `anki_miner.crash`, `anki_miner.child.log`), Twoim `settings.json`, plikami konfiguracji i stanu interfejsu, migawkami kolejek i manifestami pobierania oraz wygenerowanymi raportami stanu komputera i aplikacji (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Przejrzyj go przed wysłaniem, bo zawiera ścieżki i nazwy plików z Twojego komputera. Nic nie jest wysyłane automatycznie. |
-| Więcej informacji diagnostycznych | Ustaw `ANKI_MINER_LOG_LEVEL=DEBUG` przed uruchomieniem Anki Miner, aby zapisywać szczegóły z zewnętrznych bibliotek yt-dlp, urllib3 i fugashi. Domyślna wartość to `WARNING`; dzienniki samego Anki Miner pozostają na poziomie DEBUG. |
-| Audio w złym języku  | Narzędzie wybiera ścieżkę audio w języku nauki, a w przeciwnym razie pierwszą. Wybierz ją sam przyciskiem Ścieżka audio… (Wideo -> Pojedynczo). |
-| Napisy nie są zsynchronizowane    | Użyj ustawienia przesunięcia napisów w interfejsie (zakres ±300 sekund).                 |
 
 ## Współtworzenie
 

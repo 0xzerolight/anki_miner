@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:2591c7122ac60e4d -->
+<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -77,6 +77,10 @@ Ha az Anki Miner segített, kérjük, adjon neki egy ⭐ csillagot - így mások
 
 <p align="center">⬇️ <a href="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/demo.mp4">Teljes bemutató hanggal (MP4)</a></p>
 
+<p align="center"><a href="https://www.youtube.com/watch?v=AsJwQhym6VM"><img src="https://i.ytimg.com/vi/AsJwQhym6VM/maxresdefault.jpg" width="560" alt="Az Anki Miner teljes oktatóvideója"></a></p>
+
+<p align="center">▶️ <a href="https://www.youtube.com/watch?v=AsJwQhym6VM">Teljes oktatóvideó a YouTube-on</a></p>
+
 ### Példakártyák
 
 | ![ホント](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/ホント.gif) | ![いちゃいちゃ](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/いちゃいちゃ.gif) | ![代](https://raw.githubusercontent.com/0xzerolight/anki_miner/main/gifs/代.gif) |
@@ -102,12 +106,15 @@ Töltse le a platformjának megfelelő fájlt a [legújabb kiadásból](https://
 
 ¹ AVIF képernyőképek és a generált feliratok csendeltávolítása nélkül.
 
-### Megjegyzések az első indításhoz (aláíratlan kiadások)
+<details>
+<summary><strong>Megjegyzések az első indításhoz (aláíratlan kiadások)</strong></summary>
 
 - **macOS**: nyissa meg a `.dmg` fájlt, húzza az **AnkiMiner** alkalmazást az **Alkalmazások** mappába, majd indítsa el. Az első indítás le lesz tiltva, mert az alkalmazás nincs hitelesítve (notarized): zárja be az ablakot, nyissa meg újra az alkalmazást, és válassza a **Megnyitás mindenképp** lehetőséget (a **Rendszerbeállítások** -> **Adatvédelem és biztonság** alatt is megtalálható). Csak egyszer kell.
 - **Linux AppImage**: futtatás előtt tegye futtathatóvá - `chmod +x AnkiMiner-*.AppImage`, vagy a fájlkezelőben **Tulajdonságok** -> **Futtatás engedélyezése**.
 - **Windows SmartScreen**: **További információ** -> **Futtatás mindenképpen**.
 - **Windows Defender téves riasztás**: állítsa vissza a **Védelmi előzmények** közül, vagy [jelentse a Microsoftnak](https://www.microsoft.com/en-us/wdsi/filesubmission).
+
+</details>
 
 <details>
 <summary><strong>Telepítés PyPI-ról (Python 3.11+)</strong></summary>
@@ -199,31 +206,6 @@ Más témát is szeretne? Javasolja egy GitHub Issue-ban.
 ## Ajánlott erőforrások
 
 Szótárak és gyakorisági listák minden gyűjtési nyelvhez, letöltési hivatkozásokkal: [RESOURCES.md](../RESOURCES.md). A Beállítási varázsló a gyűjtési nyelvnek megfelelő készletet kínálja fel.
-
-<details>
-<summary><strong>JMnedict-licenc</strong></summary>
-
-A mellékelt névszókészletek a [JMnedict](https://www.edrdg.org/enamdict/enamdict_doc.html) adataiból származnak (JMdict/EDICT projekt, EDRDG, CC BY-SA 4.0).
-
-</details>
-
-## Hibaelhárítás
-
-| Probléma                 | Megoldás                                                                         |
-|--------------------------|----------------------------------------------------------------------------------|
-| „Nem sikerült csatlakozni az Ankihoz” | Indítsa el az Ankit, és ellenőrizze, hogy az AnkiConnect telepítve van-e. |
-| „A pakli nem található”  | Válasszon egy meglévő paklit itt: Beállítások -> Kártyák és Anki. A program nem hoz létre paklit; ha újra van szüksége, előbb hozza létre az Ankiban. |
-| „A jegyzettípus nem található” | Állítsa be a jegyzettípus mezőneveit itt: Beállítások -> Kártyák és Anki. |
-| „Az ffmpeg nem található” | Telepítse az ffmpeget, és adja hozzá a PATH-hoz.                               |
-| Nem található definíció  | Adjon hozzá egy Yomitan-szótárat: Beállítások -> Szótárak -> Szótár hozzáadása… |
-| A Windows-telepítő nem nyílik meg / SmartScreen-figyelmeztetés | Lásd: [Megjegyzések az első indításhoz](#megjegyzések-az-első-indításhoz-aláíratlan-kiadások): válassza a **További információ** -> **Futtatás mindenképpen** lehetőséget; a Defender téves riasztásait a **Védelmi előzmények** közül állíthatja vissza. |
-| Friss telepítés után nincsenek definíciók | Futtassa: Eszközök -> Beállítási varázsló vagy Eszközök -> Ajánlott erőforrások letöltése. Kézi importálásnál hagyja érintetlenül a Yomitan ZIP-fájlt (ne csomagolja ki). |
-| A szótár hozzáadása elakad vagy sikertelen | Jegyezze fel az utolsó látható szakaszt, és csatolja a naplókat (lásd lent: „Hol vannak a naplók?”). A jelentésben adja meg a szótár ZIP-fájljának nevét, forrását és méretét. |
-| Hol vannak a naplók?     | Használja a Súgó -> Naplómappa megnyitása menüpontot, vagy nyissa meg Windowson a `%USERPROFILE%\.anki_miner\anki_miner.log`, macOS-en/Linuxon a `~/.anki_miner/anki_miner.log` fájlt. A rotált naplók a `.1`–`.5` utótagot kapják. Küldje el az `anki_miner.crash` fájlt is, ha létezik (az alkalmazást leállító összeomlás ebbe a fájlba írja a veremkivonatát, nem a naplóba), valamint az `anki_miner.child.log` fájlt, amely egy segédfolyamat kimenetét tartalmazza. |
-| Hiba jelentése           | A Súgó -> Diagnosztika exportálása… egy Ön által választott helyre ír egy ZIP-fájlt, amely tartalmazza a naplókat (`anki_miner.log` és rotált változatai, `anki_miner.crash`, `anki_miner.child.log`), a `settings.json` fájlt, a konfigurációs és felületállapot-fájlokat, a sorok pillanatképeit és a letöltési jegyzékeket, valamint a gép és az alkalmazás állapotáról generált jelentéseket (`environment.txt`, `health.txt`, `resources.txt`, `stores.txt`, `disk.txt`, `screens.txt`). Feltöltés előtt nézze át, mert a számítógépéről származó fájlútvonalakat és fájlneveket tartalmaz. Semmi sem töltődik fel automatikusan. |
-| Részletesebb diagnosztikai naplózás | Az Anki Miner indítása előtt állítsa be: `ANKI_MINER_LOG_LEVEL=DEBUG`, hogy a külső yt-dlp, urllib3 és fugashi részletei is rögzüljenek. Az alapérték `WARNING`; az Anki Miner saját naplói DEBUG szinten maradnak. |
-| A hang rossz nyelvű      | Az eszköz a gyűjtési nyelvű hangsávot választja, ennek hiányában az elsőt. Saját maga is kiválaszthatja a Hangsáv… gombbal (Videó -> Egyedi). |
-| A feliratok nincsenek szinkronban | Használja a felület felirateltolás-vezérlőjét (tartomány: ±300 másodperc). |
 
 ## Közreműködés
 
