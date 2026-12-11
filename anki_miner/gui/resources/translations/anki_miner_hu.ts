@@ -2596,8 +2596,8 @@ Indexfájl nem törlődik.</translation>
         <translation>i+1 mondatgyűjtés</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>Csak pontosan egy ismeretlen szót tartalmazó mondatok gyűjtése.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation>Csak pontosan egy, vagy legfeljebb kettő-három ismeretlen szót (i+2, i+3) tartalmazó mondatok gyűjtése.</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5532,8 +5532,8 @@ A lemezről nem törlődik fájl.</translation>
         <translation>Névlista-szűrő: %1 szó eltávolítva</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>i+1 szűrő: %1/%2 szó megtartva (%3%)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation>i+%1 szűrő: %2/%3 szó megtartva (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10748,8 +10748,8 @@ Indexfájl nem törlődik.</translation>
         <translation>A mondatából egy másik szó kapta a kártyát — Beállítások → Mondatok</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>Nincs olyan mondat, amelyben ez az egyetlen ismeretlen szó — Beállítások → Mondatok</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation>Nincs olyan mondat, amelyben elég kevés az ismeretlen szó — Beállítások → Mondatok</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11082,6 +11082,22 @@ Indexfájl nem törlődik.</translation>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>Csak olyan mondat szavait gyűjti, amelyben pontosan egy ismeretlen szó van (i+1); felülírja a mondatok szerinti duplikátumszűrést. Az engedélyezőlistás szavak így is gyűjtésre kerülnek.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation>Legfeljebb i+2 mondatok (legfeljebb két ismeretlen szó)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Csak olyan mondat szavait gyűjti, amelyben legfeljebb két ismeretlen szó van (i+1 vagy i+2). Egy ilyen mondat minden ismeretlen szava saját kártyát kaphat. Az engedélyezőlistás szavak így is gyűjtésre kerülnek.</translation>
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation>Legfeljebb i+3 mondatok (legfeljebb három ismeretlen szó)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Csak olyan mondat szavait gyűjti, amelyben legfeljebb három ismeretlen szó van (i+1-től i+3-ig). Egy ilyen mondat minden ismeretlen szava saját kártyát kaphat. Az engedélyezőlistás szavak így is gyűjtésre kerülnek.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

@@ -2599,8 +2599,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>Mining di frasi i+1</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>Estrai solo le frasi che contengono esattamente una parola sconosciuta.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation>Estrai solo le frasi che contengono esattamente una parola sconosciuta, oppure fino a due o tre (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5563,8 +5563,8 @@ Nessun file sul disco viene eliminato.</translation>
         <translation>Filtro insieme di nomi: rimosse %1 parole</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>Filtro i+1: mantenute %1/%2 parole (%3%)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation>Filtro i+%1: mantenute %2/%3 parole (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10792,8 +10792,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>Carta assegnata a un'altra parola della stessa frase — Impostazioni → Frasi</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>Nessuna frase in cui sia l'unica parola sconosciuta — Impostazioni → Frasi</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation>Nessuna frase con abbastanza poche parole sconosciute — Impostazioni → Frasi</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11128,6 +11128,22 @@ Nessun file indice viene eliminato.</translation>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>Estrai solo le parole in frasi con esattamente una parola sconosciuta (i+1); ha la precedenza sulla deduplicazione delle frasi. Le parole in whitelist vengono comunque estratte.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation>Frasi fino a i+2 (al massimo due parole sconosciute)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Estrai solo le parole in frasi con al massimo due parole sconosciute (i+1 o i+2). Ogni parola sconosciuta di una tale frase può avere una propria carta. Le parole in whitelist vengono comunque estratte.</translation>
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation>Frasi fino a i+3 (al massimo tre parole sconosciute)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Estrai solo le parole in frasi con al massimo tre parole sconosciute (da i+1 a i+3). Ogni parola sconosciuta di una tale frase può avere una propria carta. Le parole in whitelist vengono comunque estratte.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

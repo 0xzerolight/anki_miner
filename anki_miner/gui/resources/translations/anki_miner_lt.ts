@@ -2602,8 +2602,8 @@ Indekso failai neištrinami.</translation>
         <translation>i+1 sakinių rinkimas</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>Rinkite tik sakinius, kuriuose yra lygiai vienas nežinomas žodis.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation>Rinkite tik sakinius, kuriuose yra lygiai vienas nežinomas žodis arba daugiausia du ar trys (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5594,8 +5594,8 @@ Failai diske neištrinami.</translation>
         <translation>Vardų rinkinių filtras: pašalinta žodžių %1</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>i+1 filtras: palikta žodžių %1/%2 (%3%)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation>i+%1 filtras: palikta žodžių %2/%3 (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10836,8 +10836,8 @@ Indekso failai neištrinami.</translation>
         <translation>Kortelę gavo kitas to paties sakinio žodis — Nustatymai → Sakiniai</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>Nėra sakinio, kuriame jis būtų vienintelis nežinomas žodis — Nustatymai → Sakiniai</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation>Nėra sakinio su pakankamai mažai nežinomų žodžių — Nustatymai → Sakiniai</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11174,6 +11174,22 @@ Indekso failai neištrinami.</translation>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>Rinkti žodžius tik iš sakinių su lygiai vienu nežinomu žodžiu (i+1); nustelbia sakinių dublikatų šalinimą. Baltojo sąrašo žodžiai vis tiek renkami.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation>Sakiniai iki i+2 (daugiausia du nežinomi žodžiai)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Rinkti žodžius tik iš sakinių su daugiausia dviem nežinomais žodžiais (i+1 arba i+2). Kiekvienas tokio sakinio nežinomas žodis gali gauti savo kortelę. Baltojo sąrašo žodžiai vis tiek renkami.</translation>
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation>Sakiniai iki i+3 (daugiausia trys nežinomi žodžiai)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Rinkti žodžius tik iš sakinių su daugiausia trimis nežinomais žodžiais (nuo i+1 iki i+3). Kiekvienas tokio sakinio nežinomas žodis gali gauti savo kortelę. Baltojo sąrašo žodžiai vis tiek renkami.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

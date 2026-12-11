@@ -1055,6 +1055,52 @@ class TestWordFilterService:
 
             assert result == []
 
+        def test_up_to_i_plus_2_gives_both_words_their_shared_line(self, test_config):
+            """Issue #156: an i+2 line serves each of its two unknown words."""
+            service = WordFilterService(test_config)
+            lines = [self._line({"X", "Y"}, text="i+2", start=5.0, end=6.0)]
+
+            result = service.filter_i_plus_one([create_word("X"), create_word("Y")], lines, max_unknown=2)
+
+            assert [(w.lemma, w.sentence, w.start_time) for w in result] == [("X", "i+2", 5.0), ("Y", "i+2", 5.0)]
+
+        def test_up_to_i_plus_2_drops_an_i_plus_3_line_and_up_to_i_plus_3_keeps_it(self, test_config):
+            service = WordFilterService(test_config)
+            words = [create_word("X"), create_word("Y"), create_word("Z")]
+            lines = [self._line({"X", "Y", "Z"}, text="i+3")]
+
+            assert service.filter_i_plus_one(words, lines, max_unknown=2) == []
+            assert [w.sentence for w in service.filter_i_plus_one(words, lines, max_unknown=3)] == ["i+3"] * 3
+
+        def test_up_to_i_plus_2_takes_the_earliest_line_within_the_cap(self, test_config):
+            """The filter is a gate: the earliest line within the cap wins, not the one with fewest unknowns."""
+            service = WordFilterService(test_config)
+            lines = [
+                self._line({"X", "Y", "Z"}, text="i+3 first", start=0.0, end=1.0),
+                self._line({"X", "Y"}, text="i+2 second", start=10.0, end=11.0),
+                self._line({"X"}, text="i+1 third", start=20.0, end=21.0),
+            ]
+
+            result = service.filter_i_plus_one(
+                [create_word("X")], lines, all_unknown_lemmas={"X", "Y", "Z"}, max_unknown=2
+            )
+
+            assert [w.sentence for w in result] == ["i+2 second"]
+
+        def test_up_to_i_plus_2_counts_unknowns_that_are_not_targets(self, test_config):
+            """Issue #74 holds for i+N: a filtered-out unknown still counts toward the cap."""
+            service = WordFilterService(test_config)
+            lines = [self._line({"X", "Y", "filtered"}, text="three unknowns")]
+
+            result = service.filter_i_plus_one(
+                [create_word("X"), create_word("Y")],
+                lines,
+                all_unknown_lemmas={"X", "Y", "filtered"},
+                max_unknown=2,
+            )
+
+            assert result == []
+
         def test_multiple_words_independent(self, test_config):
             """Independent words pick their own earliest i+1 lines.
 

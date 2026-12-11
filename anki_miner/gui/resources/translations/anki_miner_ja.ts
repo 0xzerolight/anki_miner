@@ -2596,8 +2596,8 @@ No index files are deleted.</source>
         <translation>i+1 文マイニング</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>未知の単語をちょうど1つだけ含む文のみをマイニングします。</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation>未知の単語をちょうど1つだけ、または2つか3つまで（i+2、i+3）含む文のみをマイニングします。</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5532,8 +5532,8 @@ No files on disk are deleted.</source>
         <translation>人名単語セットフィルター: %1 単語を除去</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>i+1 フィルター: %1/%2 単語を保持（%3%）</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation>i+%1 フィルター: %2/%3 単語を保持（%4%）</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10748,8 +10748,8 @@ No index files are deleted.</source>
         <translation>同じ文の別の単語でカード作成済み — 設定 → 文</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>この単語だけが未知語の文がない — 設定 → 文</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation>未知語が十分に少ない文がない — 設定 → 文</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11082,6 +11082,22 @@ No index files are deleted.</source>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>文中の未知語がちょうど 1 つの場合のみマイニングします（i+1）。文の重複除去より優先されます。ホワイトリストに登録された単語は引き続きマイニングされます。</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation>i+2 までの文（未知語が最大 2 つ）</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>文中の未知語が最大 2 つの場合のみマイニングします（i+1 または i+2）。そのような文の未知語は、それぞれ個別のカードにできます。ホワイトリストに登録された単語は引き続きマイニングされます。</translation>
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation>i+3 までの文（未知語が最大 3 つ）</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>文中の未知語が最大 3 つの場合のみマイニングします（i+1～i+3）。そのような文の未知語は、それぞれ個別のカードにできます。ホワイトリストに登録された単語は引き続きマイニングされます。</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

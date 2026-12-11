@@ -349,26 +349,63 @@ def test_max_sentence_duration_tooltip_describes_seconds_not_chars(qtbot):
 
 
 @pytest.mark.parametrize(
-    "dedup, i1, index",
-    [(False, False, 0), (True, False, 1), (False, True, 2), (True, True, 2)],
+    "dedup, i1, max_unknown, index",
+    [
+        (False, False, 1, 0),
+        (True, False, 1, 1),
+        (False, True, 1, 2),
+        (True, True, 1, 2),
+        (False, True, 2, 3),
+        (True, True, 2, 3),
+        (False, True, 3, 4),
+        # N is read only while i+N is on.
+        (False, False, 3, 0),
+        (True, False, 2, 1),
+    ],
 )
-def test_sentence_rule_loads(qtbot, dedup, i1, index):
+def test_sentence_rule_loads(qtbot, dedup, i1, max_unknown, index):
     panel = SentencesSettingsPanel()
     qtbot.addWidget(panel)
-    panel.load_from_config(replace(create_default_config(), deduplicate_sentences=dedup, use_i_plus_one_filter=i1))
+    panel.load_from_config(
+        replace(
+            create_default_config(),
+            deduplicate_sentences=dedup,
+            use_i_plus_one_filter=i1,
+            sentence_rule_max_unknown=max_unknown,
+        )
+    )
     assert panel.sentence_rule_combo.currentIndex() == index
 
 
 @pytest.mark.parametrize(
     "index, expected",
-    [(0, (False, False)), (1, (True, False)), (2, (False, True))],
+    [
+        (0, (False, False, 1)),
+        (1, (True, False, 1)),
+        (2, (False, True, 1)),
+        (3, (False, True, 2)),
+        (4, (False, True, 3)),
+    ],
 )
 def test_sentence_rule_contributes(qtbot, index, expected):
     panel = SentencesSettingsPanel()
     qtbot.addWidget(panel)
     panel.sentence_rule_combo.setCurrentIndex(index)
-    out = panel.contribute(create_default_config())
-    assert (out.deduplicate_sentences, out.use_i_plus_one_filter) == expected
+    # A base config holding i+3 shows that every item writes its own N.
+    out = panel.contribute(replace(create_default_config(), sentence_rule_max_unknown=3))
+    assert (out.deduplicate_sentences, out.use_i_plus_one_filter, out.sentence_rule_max_unknown) == expected
+
+
+@pytest.mark.parametrize("data, cap", [("i_plus_two", "two"), ("i_plus_three", "three")])
+def test_up_to_i_plus_n_items_say_their_cap(qtbot, data, cap):
+    """Issue #156: the label and tooltip both name the most unknown words a sentence may hold."""
+    panel = SentencesSettingsPanel()
+    qtbot.addWidget(panel)
+    index = panel.sentence_rule_combo.findData(data)
+    assert f"at most {cap} unknown words" in panel.sentence_rule_combo.itemText(index)
+    tip = panel.sentence_rule_combo.itemData(index, Qt.ItemDataRole.ToolTipRole)
+    assert f"at most {cap} unknown words" in tip
+    assert "its own card" in tip
 
 
 def test_one_card_per_sentence_tooltip_says_a_losing_word_moves(qtbot):

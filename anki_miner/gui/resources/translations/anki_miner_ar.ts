@@ -2611,8 +2611,8 @@ No index files are deleted.</source>
         <translation>استخراج جمل i+1</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>استخرج فقط الجمل التي تحتوي على كلمة واحدة غير معروفة بالضبط.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation>استخرج فقط الجمل التي تحتوي على كلمة واحدة غير معروفة بالضبط، أو على كلمتين أو ثلاث كحدّ أقصى (i+2، i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5692,8 +5692,8 @@ No files on disk are deleted.</source>
         <translation>مرشّح مجموعات الأسماء: أُزيلت %1 كلمة</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>مرشّح i+1: أُبقي على %1/%2 كلمة (%3٪)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation>مرشّح i+%1: أُبقي على %2/%3 كلمة (%4٪)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10973,8 +10973,8 @@ No index files are deleted.</source>
         <translation>حصلت كلمة أخرى من جملتها على البطاقة — إعدادات ← الجمل</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>لا توجد جملة تكون فيها الكلمة المجهولة الوحيدة — إعدادات ← الجمل</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation>لا توجد جملة تقلّ فيها الكلمات المجهولة بما يكفي — إعدادات ← الجمل</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11317,6 +11317,22 @@ No index files are deleted.</source>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>لا تُستخرج إلا الكلمات في جملة تحتوي على كلمة مجهولة واحدة بالضبط (i+1)؛ ويتجاوز ذلك إزالة تكرار الجمل. تُستخرج كلمات القائمة البيضاء رغم ذلك.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation>جمل حتى i+2 (كلمتان مجهولتان على الأكثر)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>لا تُستخرج إلا الكلمات في جملة تحتوي على كلمتين مجهولتين على الأكثر (i+1 أو i+2). يمكن أن تحصل كل كلمة مجهولة في هذه الجملة على بطاقتها الخاصة. تُستخرج كلمات القائمة البيضاء رغم ذلك.</translation>
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation>جمل حتى i+3 (ثلاث كلمات مجهولة على الأكثر)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>لا تُستخرج إلا الكلمات في جملة تحتوي على ثلاث كلمات مجهولة على الأكثر (من i+1 إلى i+3). يمكن أن تحصل كل كلمة مجهولة في هذه الجملة على بطاقتها الخاصة. تُستخرج كلمات القائمة البيضاء رغم ذلك.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

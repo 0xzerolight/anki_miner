@@ -1927,11 +1927,11 @@ class EpisodeProcessor:
             _note_dropped(drops, NotMinedReason.OCCURRENCE, previous, unknown_words)
             counts.episode_rejects += before - len(unknown_words)
 
-        # i+1 sentence filtering. Restricts mining to words with an i+1 example
-        # sentence (exactly one unknown overall — checked against the pre-filter
-        # snapshot, Issue #74 — and that unknown must be mineable). Rescans
-        # lines and may swap the chosen sentence per word. Drops words with no
-        # i+1 coverage.
+        # i+N sentence filtering. Restricts mining to words with an i+N example
+        # sentence (at most N unknowns overall, N = sentence_rule_max_unknown —
+        # checked against the pre-filter snapshot, Issue #74 — and the word one
+        # of them). Rescans lines and may swap the chosen sentence per word.
+        # Drops words with no i+N coverage.
         if self.config.use_i_plus_one_filter and not self.config.bypass_optional_filters:
             before = len(unknown_words)
             previous = unknown_words
@@ -1940,6 +1940,7 @@ class EpisodeProcessor:
                 line_index or [],
                 all_unknown_lemmas=all_unknown_lemmas,
                 all_unknown_fronts=all_unknown_fronts,
+                max_unknown=self.config.sentence_rule_max_unknown,
             )
             _note_dropped(drops, NotMinedReason.I_PLUS_ONE, previous, unknown_words)
             kept = len(unknown_words)
@@ -1947,7 +1948,8 @@ class EpisodeProcessor:
             pct = (kept / before * 100.0) if before else 0.0
             self.presenter.show_info(
                 tr_format(
-                    QCoreApplication.translate("EpisodeProcessor", "i+1 filter: kept %1/%2 words (%3%)"),
+                    QCoreApplication.translate("EpisodeProcessor", "i+%1 filter: kept %2/%3 words (%4%)"),
+                    self.config.sentence_rule_max_unknown,
                     kept,
                     before,
                     f"{pct:.0f}",
@@ -1956,8 +1958,8 @@ class EpisodeProcessor:
 
         # Best sentence (F-07, ruling R5). A word that appears on several lines
         # moves to its clearest one: fewest unknown words, then a length inside
-        # the band, then the shorter, then the earlier line. After i+1, whose
-        # pick it refines among i+1 lines (every line holds the word itself, so
+        # the band, then the shorter, then the earlier line. After i+N, whose
+        # pick it refines among i+N lines (every line holds the word itself, so
         # the fewest unknowns there is 1); before dedup, which then sees the
         # chosen lines. Lines over the length caps are never picked. Whether
         # length counts words or characters is the profile's
@@ -1972,17 +1974,18 @@ class EpisodeProcessor:
                 spaced=self.profile.sentence_rules.space_aware,
                 max_duration=self.config.max_sentence_duration_seconds,
                 max_chars=self.config.max_sentence_chars,
-                # With i+1 the pick stays among i+1 lines (one unknown, the word).
-                max_unknown=1 if self.config.use_i_plus_one_filter else 0,
+                # With i+N the pick stays among i+N lines.
+                max_unknown=self.config.sentence_rule_max_unknown if self.config.use_i_plus_one_filter else 0,
             )
             _log_sentence_moves("Best sentence", previous, unknown_words)
 
-        # Sentence deduplication (one card per sentence). i+1 filter does its own
-        # sentence picking; dedup would be a no-op (post-i+1 sentences are unique
-        # by construction). With a line index, a word whose line an earlier word
-        # kept moves to another of its lines that no word holds and that passes
-        # the length caps (F-06); only a word with no such line is dropped. The
-        # one-argument call without an index is the pre-F-06 first-wins rule.
+        # Sentence deduplication (one card per sentence). The Sentence Rule picks
+        # one of dedup and i+N, and a config holding both (from before the
+        # combo) means i+N: the i+N filter does its own sentence picking. With
+        # a line index, a word whose line an earlier word kept moves to another
+        # of its lines that no word holds and that passes the length caps
+        # (F-06); only a word with no such line is dropped. The one-argument
+        # call without an index is the pre-F-06 first-wins rule.
         if (
             self.config.deduplicate_sentences
             and not self.config.use_i_plus_one_filter
@@ -2759,7 +2762,7 @@ class EpisodeProcessor:
         if config.deduplicate_sentences and not config.use_i_plus_one_filter:
             names.append("dedup")
         if config.use_i_plus_one_filter:
-            names.append("i+1")
+            names.append(f"i+{config.sentence_rule_max_unknown}")
         if config.max_sentence_duration_seconds > 0.0 or config.max_sentence_chars > 0:
             names.append("sentence-length")
         return names
@@ -3025,7 +3028,7 @@ class EpisodeProcessor:
             # Attach alternative example sentences so the curator can offer a
             # per-word sentence picker (no-op for words on a single line). The
             # picker offers only lines phase 2 could have mined the word from:
-            # inside the length caps and, under i+1, i+1 lines. Whitelist
+            # inside the length caps and, under i+N, i+N lines. Whitelist
             # force-includes bypassed those filters, so they keep every line.
             if self.config.bypass_optional_filters:
                 self.word_filter.attach_sentence_candidates(unknown_words, line_index)
@@ -3043,7 +3046,7 @@ class EpisodeProcessor:
                     max_chars=self.config.max_sentence_chars,
                     unknown_lemmas=unknown_lemmas,
                     unknown_fronts=unknown_fronts,
-                    max_unknown=1 if self.config.use_i_plus_one_filter else 0,
+                    max_unknown=self.config.sentence_rule_max_unknown if self.config.use_i_plus_one_filter else 0,
                 )
             # Per-word i+1 signal for the curator's "Unknowns in line" column.
             # Runs after the candidates, which it stamps too.
@@ -3132,11 +3135,11 @@ class EpisodeProcessor:
         kept it would be worse than not merging at all — and under phase 2's
         own gates, so a run that skipped a filter there skips it here too.
 
-        Under i+1 a merge is refused, not filtered: a window whose cues carry
-        more than one unknown word (``line_index`` against phase 2's
-        ``unknown_lemmas``/``unknown_fronts`` snapshot) would hand an i+1 card
-        an i+2 sentence, so the word keeps its i+1 fragment (P5). Force-included
-        words bypass i+1 in phase 2 and merge freely here.
+        Under i+N a merge is refused, not filtered: a window whose cues carry
+        more than N unknown words (``line_index`` against phase 2's
+        ``unknown_lemmas``/``unknown_fronts`` snapshot) would hand an i+N card
+        a sentence over its limit, so the word keeps its i+N fragment (P5).
+        Force-included words bypass i+N in phase 2 and merge freely here.
         """
         if not self.config.merge_incomplete_cues:
             return words
@@ -3158,7 +3161,7 @@ class EpisodeProcessor:
         i1_fronts = (unknown_fronts or set()) | {w.mined_form for w in words}
 
         def window_unknowns(index: int, prev_count: int, next_count: int) -> int:
-            """Distinct unknown words across the cues a merge would join (i+1's own count)."""
+            """Distinct unknown words across the cues a merge would join (i+N's own count)."""
             found: set[str] = set()
             for _start, _end, text in entries[max(0, index - prev_count) : index + next_count + 1]:
                 line = lines_by_text.get(text)
@@ -3181,7 +3184,9 @@ class EpisodeProcessor:
                 continue
             expansion = auto_line_expansion(entries, index, rules, max_seconds=budget)
             if expansion == (0, 0) or (
-                keep_i_plus_one and id(word) not in forced_ids and window_unknowns(index, *expansion) > 1
+                keep_i_plus_one
+                and id(word) not in forced_ids
+                and window_unknowns(index, *expansion) > self.config.sentence_rule_max_unknown
             ):
                 stamped.append(word)
                 continue

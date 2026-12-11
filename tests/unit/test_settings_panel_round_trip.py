@@ -122,6 +122,8 @@ def _non_default_save_config(tmp_path: Path) -> AnkiMinerConfig:
         mine_person_names=True,  # default is False
         mine_te_auxiliaries=False,  # default is True
         use_i_plus_one_filter=False,
+        # Read only while i+N is on; the "dedup" item above writes the default.
+        sentence_rule_max_unknown=1,
         max_sentence_duration_seconds=8.0,
         max_sentence_chars=50,
         reading_min_occurrence=7,
@@ -209,6 +211,7 @@ _SAVE_PATH_FIELDS = frozenset(
         "skip_opening_ending",
         "deduplicate_sentences",
         "use_i_plus_one_filter",
+        "sentence_rule_max_unknown",
         "max_sentence_duration_seconds",
         "max_sentence_chars",
         "pick_best_sentence",
@@ -448,6 +451,7 @@ class TestSavePathRoundTrip:
             "skip_opening_ending",
             "deduplicate_sentences",
             "use_i_plus_one_filter",
+            "sentence_rule_max_unknown",
             "max_sentence_duration_seconds",
             "max_sentence_chars",
             "pick_best_sentence",

@@ -344,6 +344,41 @@ def test_with_i_plus_one_the_best_sentence_never_leaves_the_i_plus_one_lines(tes
     assert kept == []
 
 
+def test_up_to_i_plus_2_mines_both_words_of_an_i_plus_2_line(test_config):
+    """Issue #156: an i+2 line gives each of its unknowns a card; an i+3 line still gives none."""
+    config = _config(test_config, use_i_plus_one_filter=True, sentence_rule_max_unknown=2)
+    pair = _line("犬と鳥がいる。", 0.0, "犬", "鳥")
+    trio = _line("猫と犬と鳥だ。", 10.0, "猫", "犬", "鳥")
+    words = [_word("犬", pair.line_text, 0.0), _word("鳥", pair.line_text, 0.0), _word("猫", trio.line_text, 10.0)]
+    processor = _processor(config)
+
+    kept, ctx = _phase2(processor, words, [pair, trio])
+
+    assert [(word.mined_form, word.sentence) for word in kept] == [("犬", pair.line_text), ("鳥", pair.line_text)]
+    assert ctx.not_mined == {"猫": NotMinedReason.I_PLUS_ONE}
+    shown = [call.args[0] for call in processor.presenter.show_info.call_args_list]
+    assert "i+2 filter: kept 2/3 words (67%)" in shown
+
+
+def test_up_to_i_plus_2_the_best_sentence_may_move_to_an_i_plus_2_line(test_config):
+    """The pick ranks inside the rule's cap: 犬's only i+1 line is over the cap, so it moves to its i+2 line."""
+    config = _config(
+        test_config,
+        pick_best_sentence=True,
+        use_i_plus_one_filter=True,
+        sentence_rule_max_unknown=2,
+        max_sentence_chars=12,
+    )
+    long = _line("公園で大きな犬が元気に走っている。", 0.0, "犬")  # i+1 for 犬, over the 12-character cap
+    pair = _line("犬と鳥がいる。", 10.0, "犬", "鳥")  # i+2, inside the cap
+    dog = _word("犬", long.line_text, 0.0)
+    bird = _word("鳥", pair.line_text, 10.0)
+
+    kept, _ctx = _phase2(_processor(config), [dog, bird], [long, pair])
+
+    assert [(word.mined_form, word.sentence) for word in kept] == [("犬", pair.line_text), ("鳥", pair.line_text)]
+
+
 @pytest.mark.parametrize(
     ("language", "terse", "full", "front"),
     [
@@ -403,6 +438,15 @@ def test_with_i_plus_one_the_picker_offers_only_i_plus_one_lines(test_config):
     assert picker["犬"] == (_TERSE.line_text, [_TERSE.line_text, _LONG.line_text])
     # 鳥's only other line is i+2: one line left, so no picker.
     assert picker["鳥"] == (_BIRD.line_text, [])
+
+
+def test_up_to_i_plus_2_the_picker_offers_i_plus_2_lines(test_config):
+    """Issue #156: the picker's unknown limit is the rule's cap."""
+    picker = _picker(_config(test_config, use_i_plus_one_filter=True, sentence_rule_max_unknown=2))
+
+    assert picker["犬"] == (_TERSE.line_text, [_TERSE.line_text, _CROWDED.line_text, _LONG.line_text])
+    # The earliest line within the cap is the i+2 one.
+    assert picker["鳥"] == (_CROWDED.line_text, [_CROWDED.line_text, _BIRD.line_text])
 
 
 def test_with_a_character_cap_the_picker_offers_only_lines_inside_it(test_config):

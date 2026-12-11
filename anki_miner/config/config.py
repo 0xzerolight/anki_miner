@@ -720,6 +720,13 @@ class AnkiMinerConfig:
     # one example sentence containing exactly one unknown lemma.
     # Supersedes deduplicate_sentences when enabled.
     use_i_plus_one_filter: bool = False
+    # The N of the Sentence Rule's "up to i+N" (Issue #156): with
+    # use_i_plus_one_filter on, a word is mined only from a sentence holding at
+    # most this many unknown words, the word itself included. 1 is plain i+1,
+    # so a config saved before the field loads as it did. Read only while
+    # use_i_plus_one_filter is on; clamped to the combo's 1-3 in __post_init__.
+    # Portable, not language-scoped, like use_i_plus_one_filter.
+    sentence_rule_max_unknown: int = 1
 
     # Sentence length filter (Issue #33). Caps the example sentence by audio
     # duration and/or character count. Active whenever either cap is above 0
@@ -1000,6 +1007,9 @@ class AnkiMinerConfig:
         object.__setattr__(
             self, "deck_builder_coverage_pct", max(1.0, min(100.0, float(self.deck_builder_coverage_pct)))
         )
+        # The same for the Sentence Rule's i+N (Issue #156): the combo offers
+        # i+1 to i+3, and a 0 would make the filter drop every word.
+        object.__setattr__(self, "sentence_rule_max_unknown", max(1, min(3, int(self.sentence_rule_max_unknown))))
 
         # Two loops so the ui_language line keeps its place between the
         # run-option resets and the ASR resets (today's evaluation order).

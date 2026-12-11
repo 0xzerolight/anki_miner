@@ -434,7 +434,7 @@ class TestBatchReceipt:
         batch_tab._on_queue_finished(40, None, report)
         batch_tab._on_run_thread_finished()
 
-        line = "No sentence where it is the only unknown word — Settings → Sentences (1): 走る"
+        line = "No sentence with few enough unknown words — Settings → Sentences (1): 走る"
         assert line in batch_tab.log_widget.full_text()
         batch_tab._on_run_thread_finished()
         assert batch_tab.log_widget.full_text().count(line) == 1

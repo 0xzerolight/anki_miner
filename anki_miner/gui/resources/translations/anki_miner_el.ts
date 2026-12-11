@@ -2599,8 +2599,8 @@ No index files are deleted.</source>
         <translation>Εξόρυξη προτάσεων i+1</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>Εξόρυξη μόνο προτάσεων που περιέχουν ακριβώς μία άγνωστη λέξη.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation>Εξόρυξη μόνο προτάσεων που περιέχουν ακριβώς μία άγνωστη λέξη ή έως δύο ή τρεις (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5563,8 +5563,8 @@ No files on disk are deleted.</source>
         <translation>Φίλτρο συνόλων ονομάτων: αφαιρέθηκαν %1 λέξεις</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>Φίλτρο i+1: διατηρήθηκαν %1/%2 λέξεις (%3%)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation>Φίλτρο i+%1: διατηρήθηκαν %2/%3 λέξεις (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10792,8 +10792,8 @@ No index files are deleted.</source>
         <translation>Την κάρτα πήρε άλλη λέξη της ίδιας πρότασης — Ρυθμίσεις → Προτάσεις</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>Καμία πρόταση όπου είναι η μόνη άγνωστη λέξη — Ρυθμίσεις → Προτάσεις</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation>Καμία πρόταση με αρκετά λίγες άγνωστες λέξεις — Ρυθμίσεις → Προτάσεις</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11128,6 +11128,22 @@ No index files are deleted.</source>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>Εξόρυξη λέξεων μόνο σε πρόταση με ακριβώς μία άγνωστη λέξη (i+1)· παρακάμπτει την αφαίρεση διπλότυπων προτάσεων. Οι λέξεις της λευκής λίστας εξορύσσονται κανονικά.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation>Προτάσεις έως i+2 (το πολύ δύο άγνωστες λέξεις)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Εξόρυξη λέξεων μόνο σε πρόταση με το πολύ δύο άγνωστες λέξεις (i+1 ή i+2). Κάθε άγνωστη λέξη μιας τέτοιας πρότασης μπορεί να πάρει τη δική της κάρτα. Οι λέξεις της λευκής λίστας εξορύσσονται κανονικά.</translation>
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation>Προτάσεις έως i+3 (το πολύ τρεις άγνωστες λέξεις)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Εξόρυξη λέξεων μόνο σε πρόταση με το πολύ τρεις άγνωστες λέξεις (i+1 έως i+3). Κάθε άγνωστη λέξη μιας τέτοιας πρότασης μπορεί να πάρει τη δική της κάρτα. Οι λέξεις της λευκής λίστας εξορύσσονται κανονικά.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

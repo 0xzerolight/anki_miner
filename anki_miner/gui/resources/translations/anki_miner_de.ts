@@ -2599,8 +2599,8 @@ Es werden keine Indexdateien gelöscht.</translation>
         <translation>i+1-Satz-Mining</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>Nur Sätze sammeln, die genau ein unbekanntes Wort enthalten.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation>Nur Sätze sammeln, die genau ein unbekanntes Wort enthalten, oder bis zu zwei oder drei (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5564,8 +5564,8 @@ Es werden keine Dateien von der Festplatte gelöscht.</translation>
         <translation>Namens-Wortsatz-Filter: %1 Wörter entfernt</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>i+1-Filter: %1/%2 Wörter behalten (%3 %)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation>i+%1-Filter: %2/%3 Wörter behalten (%4 %)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10793,8 +10793,8 @@ Es werden keine Indexdateien gelöscht.</translation>
         <translation>Ein anderes Wort aus demselben Satz hat die Karte erhalten — Einstellungen → Sätze</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>Kein Satz, in dem es das einzige unbekannte Wort ist — Einstellungen → Sätze</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation>Kein Satz mit ausreichend wenigen unbekannten Wörtern — Einstellungen → Sätze</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11129,6 +11129,22 @@ Es werden keine Indexdateien gelöscht.</translation>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>Nur Wörter in Sätzen mit genau einem unbekannten Wort sammeln (i+1); hat Vorrang vor der Satz-Deduplizierung. Wörter auf der Whitelist werden weiterhin gesammelt.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation>Sätze bis i+2 (höchstens zwei unbekannte Wörter)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Nur Wörter in Sätzen mit höchstens zwei unbekannten Wörtern sammeln (i+1 oder i+2). Jedes unbekannte Wort eines solchen Satzes kann eine eigene Karte erhalten. Wörter auf der Whitelist werden weiterhin gesammelt.</translation>
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation>Sätze bis i+3 (höchstens drei unbekannte Wörter)</translation>
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation>Nur Wörter in Sätzen mit höchstens drei unbekannten Wörtern sammeln (i+1 bis i+3). Jedes unbekannte Wort eines solchen Satzes kann eine eigene Karte erhalten. Wörter auf der Whitelist werden weiterhin gesammelt.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>
