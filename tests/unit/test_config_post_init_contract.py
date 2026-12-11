@@ -55,6 +55,7 @@ _BY_NAME = {
     "video_ocr_region",
     "deck_builder_top_n",
     "deck_builder_coverage_pct",
+    "sentence_rule_max_unknown",
     "ui_language",
     "language",
     *_ENUM_RESETS,
@@ -230,6 +231,11 @@ def test_script_variant_rejects_everything_else(variant):
         ("deck_builder_coverage_pct", 90, 90.0),
         ("deck_builder_coverage_pct", 101, 100.0),
         ("deck_builder_coverage_pct", "50", 50.0),
+        ("sentence_rule_max_unknown", 0, 1),
+        ("sentence_rule_max_unknown", 2, 2),
+        ("sentence_rule_max_unknown", 4, 3),
+        ("sentence_rule_max_unknown", "2", 2),
+        ("sentence_rule_max_unknown", 2.9, 2),
     ],
 )
 def test_clamped_field_converts_and_clamps(name, given, expected):
@@ -248,6 +254,8 @@ def test_clamped_field_converts_and_clamps(name, given, expected):
         ("deck_builder_top_n", None, TypeError),
         ("deck_builder_coverage_pct", "pct", ValueError),
         ("deck_builder_coverage_pct", None, TypeError),
+        ("sentence_rule_max_unknown", "two", ValueError),
+        ("sentence_rule_max_unknown", None, TypeError),
     ],
 )
 def test_clamped_field_raises_on_an_unconvertible_value(name, given, error):
