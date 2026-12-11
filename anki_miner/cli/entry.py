@@ -427,9 +427,10 @@ def acquire_run_lock(*, beside_window: bool = False) -> RunLock:
     Every window holds its own marker (gui/app.py WINDOW_MARKER_PREFIX), so a
     live one means a window is open even when it runs without instance.lock;
     with none live, a held instance.lock can only be another run.
-    ``beside_window`` (``--api mine``, which never touches the known-words or
-    stats databases) runs beside an open window unless it is mining
-    (gui/controllers/mining_marker.py). Every other caller refuses any open
+    ``beside_window`` (``--api mine``, which never touches the known-words
+    database, and adds its Analytics rows to stats.db in short transactions
+    that wait out a busy database) runs beside an open window unless it is
+    mining (gui/controllers/mining_marker.py). Every other caller refuses any open
     window. A dead process's marker is reclaimed by tryLock and removed.
     """
     from PyQt6.QtCore import QLockFile

@@ -21,6 +21,7 @@ import pytest
 from anki_miner.config import create_default_config
 from anki_miner.gui.utils.config_manager import GUIConfigManager
 from anki_miner.gui.utils.service_factory import resolve_known_words_db_path
+from anki_miner.services.stats_service import StatsService
 from anki_miner.utils.audio_track_detector import get_media_duration_seconds
 from tests.e2e.app_config import build_app_config
 from tests.e2e.config import E2EConfig
@@ -166,9 +167,17 @@ def test_api_mine_round_trip(home, tmp_path) -> None:
     assert "学校" in rows[1]["sentence"] and "ねえ" in rows[1]["sentence"]  # merged with the line after
     assert not (runs_dir / "ep-01" / "media").exists()
     assert (test_home / "anki_miner.api.log").exists()
-    # The call touched neither the known-words nor the stats database.
+    # The call left the known-words database alone, and Analytics counts the run with its notes.
     config = GUIConfigManager.load_config()
-    assert not resolve_known_words_db_path(config).exists() and not config.stats_db_path.exists()
+    assert not resolve_known_words_db_path(config).exists()
+    stats = StatsService(config.stats_db_path, language="ja")
+    assert stats.load()
+    [session] = stats.get_recent_sessions()
+    assert (session.series_name, session.episode_name, session.cards_created) == (tmp_path.name, "ep", 3)
+    receipt = stats.get_run_receipt(session.id)
+    assert receipt is not None and set(receipt.note_ids) == {r["note_id"] for r in rows[:3]}
+    assert receipt.mined_forms == ()  # nothing for a card delete to revert in known_words.db
+    assert stats.get_series_difficulty() == []  # every word counted unknown: no score worth keeping
 
     # Mining the run again: Anki now has every word, and nothing new is written.
     verdict = _mine(test_home, tmp_path, runs_dir, video, subtitle, words[:3])

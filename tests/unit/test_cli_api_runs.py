@@ -26,6 +26,7 @@ from anki_miner.models.reading import ReadingDocument, ReadingUnit
 from anki_miner.services import _ankiconnect, anki_service
 from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.validation_service import ValidationService
+from anki_miner.services.word_pool import MinePassStats
 from tests.unit.test_cli_api_lines import ENTRIES, _on_lines, _word
 
 WORDS = [{"word": "約束", "line_start": 30.0}, {"word": "無い"}]
@@ -183,13 +184,23 @@ def test_line_text_goes_through_the_parsers_own_cleaner(services, tmp_path, vide
     assert _result_file(tmp_path)["words"][0]["line_start"] == 30.0
 
 
-def test_mine_builds_processor_without_db_or_stats(services, tmp_path, video) -> None:
+def test_mine_builds_processor_without_known_words_db_and_with_session_stats(
+    services, tmp_path, video, test_config
+) -> None:
     runs.mine_runs(_run_file(tmp_path, video), threading.Event())
     args, kwargs = services.factory.call_args
-    assert args[2] is None  # no stats service
+    stats = args[2]  # counted in Analytics, with no difficulty row
+    assert isinstance(stats, MinePassStats)
+    assert stats._db_path == test_config.stats_db_path and stats.language == test_config.language
     assert kwargs["with_known_words_db"] is False
     assert kwargs["run_temp_root"] == tmp_path.resolve() / "ep-01" / "media"
     assert args[0].media_temp_folder == tmp_path.resolve() / "ep-01" / "media"
+
+
+@pytest.mark.parametrize("kind", [runs.Kind.DRY_RUN, runs.Kind.RENDER])
+def test_a_run_that_writes_nothing_to_anki_is_not_counted_in_analytics(services, tmp_path, video, kind) -> None:
+    runs.mine_runs(_run_file(tmp_path, video), threading.Event(), kind)
+    assert services.factory.call_args.args[2] is None
 
 
 def test_episode_tags_add_to_the_profile_tags(services, tmp_path, video, test_config) -> None:

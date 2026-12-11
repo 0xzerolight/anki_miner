@@ -3,8 +3,9 @@
 A call resolves its settings once, runs the run-level checks once, and shares
 one lookup stack across its runs. Every run's media and temp folder live under
 ``<run_dir>/<run_id>/media`` and are removed before the run ends; the
-processor gets no known-words DB and no stats service, so known_words.db and
-stats.db are never touched (the caller keeps that record). A dry run
+processor gets no known-words DB, so known_words.db is never touched (the
+caller keeps that record). A mine run is counted in Analytics (stats.db) as a
+run started in the app is, with no difficulty row (``MinePassStats``). A dry run
 (``Kind.DRY_RUN``) ends at the curation step: nothing is cut and nothing
 reaches Anki. A render (``Kind.RENDER``) runs to the notes and writes them,
 with their media, to ``<run_id>/render-<n>/`` and ``render-<n>.json``
@@ -77,7 +78,9 @@ from anki_miner.presenters.null_presenter import NullPresenter
 from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.cue_merge import merge_budget_seconds
 from anki_miner.services.reading.sentence_splitter import split_sentences
+from anki_miner.services.stats_service import StatsService
 from anki_miner.services.validation_service import ValidationService
+from anki_miner.services.word_pool import MinePassStats
 from anki_miner.utils.audio_track_detector import get_media_duration_seconds, get_primary_video_codec
 from anki_miner.utils.ffmpeg_resolver import binary_available, resolve_ffmpeg, resolve_ffprobe
 
@@ -208,10 +211,17 @@ def _mine(
     dry = kind is Kind.DRY_RUN
     render = RenderService(run_config, out) if kind is Kind.RENDER else None
     anki_service = _OfflineAnki(run_config) if dry else render if render is not None else AnkiService(run_config)
+    # Only a mine reaches Anki, so only a mine is counted in Analytics. No difficulty row:
+    # include_known_words counts every word unknown, so its score would always read 1.0.
+    stats = (
+        MinePassStats(StatsService(run_config.stats_db_path, language=run_config.language))
+        if kind is Kind.MINE
+        else None
+    )
     processor = create_episode_processor(
         run_config,
         _LogPresenter(),
-        None,
+        stats,
         anki_service=anki_service,
         shared_lookup=shared,
         with_known_words_db=False,

@@ -240,7 +240,9 @@ class MinePassStats(StatsService):
 
     The season pre-pass already recorded one difficulty row per episode
     (the ``[]`` zero-card path records difficulty on success); the mine
-    pass would insert a duplicate. A subclass rather than a duck proxy:
+    pass would insert a duplicate. An ``--api mine`` run forces
+    ``include_known_words``, so every word counts as unknown and its score
+    would always read 1.0. A subclass rather than a duck proxy:
     ``EpisodeProcessor.stats_service`` is annotated as the concrete
     ``StatsService``. Same sqlite file — ``_ensure_loaded`` lazy-inits.
     """

@@ -2,7 +2,7 @@
 
 Another program can run Anki Miner without its window. One `mine` call takes an episode and the words to mine, each optionally with the subtitle line its card should use. It reports a note ID for each word, or the reason there is none. The calling program picks the words with its own data.
 
-`mine` writes to Anki only the words it is given. Anki Miner's known-words list and statistics are never touched: the calling program keeps its own record of what the user knows and mined.
+`mine` writes to Anki only the words it is given. Anki Miner's known-words list is never touched: the calling program keeps its own record of what the user knows. Each `mine` run is counted in Anki Miner's Analytics, as a run started in the app is.
 
 Requirements: Anki running with the AnkiConnect add-on, an offline dictionary, and ffmpeg (bundled with the installers). `fetch` also needs yt-dlp; `transcribe`, `assess` and `sync` need the speech model, `ocr` needs mokuro and `video-ocr` its OCR engine, which `setup` installs.
 

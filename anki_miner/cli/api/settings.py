@@ -125,7 +125,7 @@ def apply_overlay(config: AnkiMinerConfig, overlay: Mapping[str, object]) -> Ank
 def resolve_run_config(profile_id: str | None, language: object, overlay: Mapping[str, object]) -> AnkiMinerConfig:
     """Profile, then language, then overlay — for this run only, never saved."""
     config = apply_overlay(with_language(load_profile_config(profile_id), language, code=BAD_RUN_FILE), overlay)
-    # The caller keeps its own record of what the user knows and mined
+    # The caller keeps its own record of what the user knows
     # (proposal, "Calling it"): no known-words subtraction, and no
     # known_words.db file created for it (use_known_words_db initializes one).
     # With nothing known, i+1 would keep only lines holding a single content
