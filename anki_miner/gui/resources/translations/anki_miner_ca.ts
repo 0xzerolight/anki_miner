@@ -2600,7 +2600,7 @@ No se suprimeix cap fitxer d'índex.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Extreu només les frases que contenen exactament una paraula desconeguda, o fins a dues o tres (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5564,7 +5564,7 @@ No se suprimeix cap fitxer del disc.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>Filtre i+%1: s'han conservat %2/%3 paraules (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10793,7 +10793,7 @@ No se suprimeix cap fitxer d'índex.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Cap frase amb prou poques paraules desconegudes: Paràmetres → Frases</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11131,19 +11131,19 @@ No se suprimeix cap fitxer d'índex.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Frases fins a i+2 (com a màxim dues paraules desconegudes)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Extreu només paraules de frases amb com a màxim dues paraules desconegudes (i+1 o i+2). Cada paraula desconeguda d'aquestes frases pot obtenir la seva pròpia targeta. Les paraules de la llista blanca s'extreuen igualment.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Frases fins a i+3 (com a màxim tres paraules desconegudes)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Extreu només paraules de frases amb com a màxim tres paraules desconegudes (de i+1 a i+3). Cada paraula desconeguda d'aquestes frases pot obtenir la seva pròpia targeta. Les paraules de la llista blanca s'extreuen igualment.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

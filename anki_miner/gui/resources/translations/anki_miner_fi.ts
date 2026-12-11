@@ -2600,7 +2600,7 @@ Indeksitiedostoja ei poisteta.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Louhi vain lauseita, joissa on täsmälleen yksi tuntematon sana tai enintään kaksi tai kolme (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5564,7 +5564,7 @@ Levyltä ei poisteta tiedostoja.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>i+%1-suodatin: säilytettiin %2/%3 sanaa (%4 %)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10793,7 +10793,7 @@ Indeksitiedostoja ei poisteta.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Ei lausetta, jossa olisi tarpeeksi vähän tuntemattomia sanoja — Asetukset → Lauseet</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11131,19 +11131,19 @@ Indeksitiedostoja ei poisteta.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Enintään i+2-lauseet (korkeintaan kaksi tuntematonta sanaa)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Louhi vain sanoja lauseista, joissa on enintään kaksi tuntematonta sanaa (i+1 tai i+2). Jokainen tällaisen lauseen tuntematon sana voi saada oman korttinsa. Sallittujen luettelon sanat louhitaan silti.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Enintään i+3-lauseet (korkeintaan kolme tuntematonta sanaa)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Louhi vain sanoja lauseista, joissa on enintään kolme tuntematonta sanaa (i+1–i+3). Jokainen tällaisen lauseen tuntematon sana voi saada oman korttinsa. Sallittujen luettelon sanat louhitaan silti.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

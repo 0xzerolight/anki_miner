@@ -2600,7 +2600,7 @@ Inga indexfiler raderas.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Samla bara in meningar som innehåller exakt ett okänt ord, eller upp till två eller tre (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5564,7 +5564,7 @@ Inga filer på disken raderas.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>i+%1-filter: behöll %2/%3 ord (%4 %)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10793,7 +10793,7 @@ Inga indexfiler raderas.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Ingen mening med tillräckligt få okända ord – Inställningar → Meningar</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11131,19 +11131,19 @@ Inga indexfiler raderas.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Upp till i+2-meningar (högst två okända ord)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Samla bara in ord i en mening med högst två okända ord (i+1 eller i+2). Varje okänt ord i en sådan mening kan få ett eget kort. Vitlistade ord samlas ändå in.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Upp till i+3-meningar (högst tre okända ord)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Samla bara in ord i en mening med högst tre okända ord (i+1 till i+3). Varje okänt ord i en sådan mening kan få ett eget kort. Vitlistade ord samlas ändå in.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

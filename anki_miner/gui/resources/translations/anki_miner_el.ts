@@ -2600,7 +2600,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη μόνο προτάσεων που περιέχουν ακριβώς μία άγνωστη λέξη ή έως δύο ή τρεις (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5564,7 +5564,7 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>Φίλτρο i+%1: διατηρήθηκαν %2/%3 λέξεις (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10793,7 +10793,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Καμία πρόταση με αρκετά λίγες άγνωστες λέξεις — Ρυθμίσεις → Προτάσεις</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11131,19 +11131,19 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Προτάσεις έως i+2 (το πολύ δύο άγνωστες λέξεις)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη λέξεων μόνο σε πρόταση με το πολύ δύο άγνωστες λέξεις (i+1 ή i+2). Κάθε άγνωστη λέξη μιας τέτοιας πρότασης μπορεί να πάρει τη δική της κάρτα. Οι λέξεις της λευκής λίστας εξορύσσονται κανονικά.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Προτάσεις έως i+3 (το πολύ τρεις άγνωστες λέξεις)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη λέξεων μόνο σε πρόταση με το πολύ τρεις άγνωστες λέξεις (i+1 έως i+3). Κάθε άγνωστη λέξη μιας τέτοιας πρότασης μπορεί να πάρει τη δική της κάρτα. Οι λέξεις της λευκής λίστας εξορύσσονται κανονικά.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

@@ -2600,7 +2600,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>כרייה רק של משפטים שיש בהם בדיוק מילה לא מוכרת אחת, או עד שתיים או שלוש (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5564,7 +5564,7 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>מסנן i+%1: נשמרו %2/%3 מילים (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10793,7 +10793,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>אין משפט עם מעט מספיק מילים לא מוכרות — הגדרות ← משפטים</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11131,19 +11131,19 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>משפטים עד i+2 (לכל היותר שתי מילים לא מוכרות)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>כריית מילים רק ממשפט שיש בו לכל היותר שתי מילים לא מוכרות (i+1 או i+2). כל מילה לא מוכרת במשפט כזה יכולה לקבל כרטיס משלה. מילים מהרשימה הלבנה עדיין נכרות.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>משפטים עד i+3 (לכל היותר שלוש מילים לא מוכרות)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>כריית מילים רק ממשפט שיש בו לכל היותר שלוש מילים לא מוכרות (i+1 עד i+3). כל מילה לא מוכרת במשפט כזה יכולה לקבל כרטיס משלה. מילים מהרשימה הלבנה עדיין נכרות.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

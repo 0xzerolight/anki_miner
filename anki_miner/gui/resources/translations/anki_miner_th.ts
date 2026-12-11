@@ -2597,7 +2597,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>ขุดเฉพาะประโยคที่มีคำที่ไม่รู้จักเพียงคำเดียว หรือไม่เกินสองหรือสามคำ (i+2, i+3)</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5533,7 +5533,7 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>ตัวกรอง i+%1: คงไว้ %2/%3 คำ (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10749,7 +10749,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>ไม่มีประโยคที่มีคำที่ไม่รู้น้อยพอ — การตั้งค่า → ประโยค</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11085,19 +11085,19 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>ประโยคไม่เกิน i+2 (มีคำที่ไม่รู้ไม่เกินสองคำ)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>ขุดเฉพาะคำในประโยคที่มีคำที่ไม่รู้ไม่เกินสองคำ (i+1 หรือ i+2) คำที่ไม่รู้แต่ละคำในประโยคดังกล่าวได้การ์ดแยกของตัวเองได้ คำในรายการอนุญาตยังคงถูกขุด</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>ประโยคไม่เกิน i+3 (มีคำที่ไม่รู้ไม่เกินสามคำ)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>ขุดเฉพาะคำในประโยคที่มีคำที่ไม่รู้ไม่เกินสามคำ (i+1 ถึง i+3) คำที่ไม่รู้แต่ละคำในประโยคดังกล่าวได้การ์ดแยกของตัวเองได้ คำในรายการอนุญาตยังคงถูกขุด</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

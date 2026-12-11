@@ -2600,7 +2600,7 @@ Ingen indeksfiler slettes.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Utvinn bare setninger som inneholder nøyaktig ett ukjent ord, eller opptil to eller tre (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5564,7 +5564,7 @@ Ingen filer på disken slettes.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>i+%1-filter: beholdt %2/%3 ord (%4 %)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10793,7 +10793,7 @@ Ingen indeksfiler slettes.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Ingen setning med få nok ukjente ord – Innstillinger → Setninger</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11131,19 +11131,19 @@ Ingen indeksfiler slettes.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Opptil i+2-setninger (høyst to ukjente ord)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Utvinn bare ord i en setning med høyst to ukjente ord (i+1 eller i+2). Hvert ukjent ord i en slik setning kan få sitt eget kort. Ord på hvitelisten utvinnes likevel.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Opptil i+3-setninger (høyst tre ukjente ord)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Utvinn bare ord i en setning med høyst tre ukjente ord (i+1 til i+3). Hvert ukjent ord i en slik setning kan få sitt eget kort. Ord på hvitelisten utvinnes likevel.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

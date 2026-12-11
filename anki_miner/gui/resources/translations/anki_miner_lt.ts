@@ -2603,7 +2603,7 @@ Indekso failai neištrinami.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Rinkite tik sakinius, kuriuose yra lygiai vienas nežinomas žodis arba daugiausia du ar trys (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5595,7 +5595,7 @@ Failai diske neištrinami.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>i+%1 filtras: palikta žodžių %2/%3 (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10837,7 +10837,7 @@ Indekso failai neištrinami.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Nėra sakinio su pakankamai mažai nežinomų žodžių — Nustatymai → Sakiniai</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11177,19 +11177,19 @@ Indekso failai neištrinami.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Sakiniai iki i+2 (daugiausia du nežinomi žodžiai)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Rinkti žodžius tik iš sakinių su daugiausia dviem nežinomais žodžiais (i+1 arba i+2). Kiekvienas tokio sakinio nežinomas žodis gali gauti savo kortelę. Baltojo sąrašo žodžiai vis tiek renkami.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Sakiniai iki i+3 (daugiausia trys nežinomi žodžiai)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Rinkti žodžius tik iš sakinių su daugiausia trimis nežinomais žodžiais (nuo i+1 iki i+3). Kiekvienas tokio sakinio nežinomas žodis gali gauti savo kortelę. Baltojo sąrašo žodžiai vis tiek renkami.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

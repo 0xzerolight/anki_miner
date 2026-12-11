@@ -2603,7 +2603,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Zbieraj tylko zdania zawierające dokładnie jedno nieznane słowo albo najwyżej dwa lub trzy (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5595,7 +5595,7 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>Filtr i+%1: zachowano słowa %2/%3 (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10837,7 +10837,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Brak zdania z dostatecznie małą liczbą nieznanych słów — Ustawienia → Zdania</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11177,19 +11177,19 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Zdania do i+2 (najwyżej dwa nieznane słowa)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Zbiera tylko słowa ze zdań z najwyżej dwoma nieznanymi słowami (i+1 lub i+2). Każde nieznane słowo takiego zdania może dostać własną kartę. Słowa z białej listy są nadal zbierane.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Zdania do i+3 (najwyżej trzy nieznane słowa)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Zbiera tylko słowa ze zdań z najwyżej trzema nieznanymi słowami (od i+1 do i+3). Każde nieznane słowo takiego zdania może dostać własną kartę. Słowa z białej listy są nadal zbierane.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

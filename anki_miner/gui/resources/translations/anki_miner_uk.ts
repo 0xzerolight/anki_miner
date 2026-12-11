@@ -2603,7 +2603,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Видобувайте лише речення, що містять рівно одне невідоме слово або не більше двох чи трьох (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5595,7 +5595,7 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>Фільтр i+%1: залишено %2/%3 слів (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10837,7 +10837,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Немає речення з досить малою кількістю невідомих слів — Налаштування → Речення</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11177,19 +11177,19 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Речення до i+2 (не більше двох невідомих слів)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Видобувати слова лише з речень, що мають не більше двох невідомих слів (i+1 або i+2). Кожне невідоме слово такого речення може отримати власну картку. Слова з білого списку видобуваються все одно.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Речення до i+3 (не більше трьох невідомих слів)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Видобувати слова лише з речень, що мають не більше трьох невідомих слів (від i+1 до i+3). Кожне невідоме слово такого речення може отримати власну картку. Слова з білого списку видобуваються все одно.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

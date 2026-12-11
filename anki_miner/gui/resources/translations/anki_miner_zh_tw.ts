@@ -2597,7 +2597,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>只採集剛好包含一個未知單字，或最多包含兩個或三個未知單字（i+2、i+3）的句子。</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5533,7 +5533,7 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>i+%1 篩選器：保留 %2/%3 個單字（%4%）</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10749,7 +10749,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>找不到未知單字夠少的句子——「設定」→「句子」</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11085,19 +11085,19 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>最多 i+2 句子（至多兩個未知單字）</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>僅採集最多包含兩個未知單字（i+1 或 i+2）的句子中的單字。此類句子中的每個未知單字都可各自建立一張卡片。已列入白名單的單字仍會被採集。</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>最多 i+3 句子（至多三個未知單字）</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>僅採集最多包含三個未知單字（i+1 至 i+3）的句子中的單字。此類句子中的每個未知單字都可各自建立一張卡片。已列入白名單的單字仍會被採集。</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

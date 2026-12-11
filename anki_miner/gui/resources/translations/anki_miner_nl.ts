@@ -2600,7 +2600,7 @@ Er worden geen indexbestanden gewist.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Alleen zinnen minen die precies één onbekend woord bevatten, of hooguit twee of drie (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5564,7 +5564,7 @@ Er worden geen bestanden van de schijf gewist.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>i+%1-filter: %2/%3 woorden behouden (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10793,7 +10793,7 @@ Er worden geen indexbestanden verwijderd.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Geen zin met weinig genoeg onbekende woorden — Instellingen → Zinnen</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11131,19 +11131,19 @@ Er worden geen indexbestanden verwijderd.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Tot i+2-zinnen (hooguit twee onbekende woorden)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Alleen woorden minen in een zin met hooguit twee onbekende woorden (i+1 of i+2). Elk onbekend woord in zo'n zin kan een eigen kaart krijgen. Woorden op de whitelist worden toch gemined.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Tot i+3-zinnen (hooguit drie onbekende woorden)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Alleen woorden minen in een zin met hooguit drie onbekende woorden (i+1 tot i+3). Elk onbekend woord in zo'n zin kan een eigen kaart krijgen. Woorden op de whitelist worden toch gemined.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

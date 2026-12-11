@@ -2600,7 +2600,7 @@ No se elimina ningún archivo de índice.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Mina solo oraciones que contengan exactamente una palabra desconocida, o hasta dos o tres (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5564,7 +5564,7 @@ No se elimina ningún archivo del disco.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>Filtro i+%1: se conservaron %2/%3 palabras (%4 %)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10793,7 +10793,7 @@ No se elimina ningún archivo de índice.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Ninguna oración con suficientemente pocas palabras desconocidas — Ajustes → Frases</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11131,19 +11131,19 @@ No se elimina ningún archivo de índice.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Oraciones hasta i+2 (como máximo dos palabras desconocidas)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Solo mina las palabras de una oración que tenga como máximo dos palabras desconocidas (i+1 o i+2). Cada palabra desconocida de esa oración puede obtener su propia tarjeta. Las palabras en la lista blanca se siguen minando.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Oraciones hasta i+3 (como máximo tres palabras desconocidas)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Solo mina las palabras de una oración que tenga como máximo tres palabras desconocidas (de i+1 a i+3). Cada palabra desconocida de esa oración puede obtener su propia tarjeta. Las palabras en la lista blanca se siguen minando.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

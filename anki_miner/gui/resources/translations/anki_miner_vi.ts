@@ -2597,7 +2597,7 @@ Không có tệp chỉ mục nào bị xóa.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Chỉ khai thác các câu chứa đúng một từ chưa biết, hoặc tối đa hai hay ba từ (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5533,7 +5533,7 @@ Không có tệp nào trên ổ đĩa bị xóa.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>Bộ lọc i+%1: đã giữ %2/%3 từ (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10749,7 +10749,7 @@ Không có tệp chỉ mục nào bị xóa.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Không có câu nào có đủ ít từ chưa biết — Cài đặt → Câu</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11085,19 +11085,19 @@ Không có tệp chỉ mục nào bị xóa.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Câu tối đa i+2 (nhiều nhất hai từ chưa biết)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Chỉ khai thác các từ trong câu có tối đa hai từ chưa biết (i+1 hoặc i+2). Mỗi từ chưa biết trong câu như vậy có thể có thẻ riêng. Từ trong danh sách trắng vẫn được khai thác.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Câu tối đa i+3 (nhiều nhất ba từ chưa biết)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Chỉ khai thác các từ trong câu có tối đa ba từ chưa biết (i+1 đến i+3). Mỗi từ chưa biết trong câu như vậy có thể có thẻ riêng. Từ trong danh sách trắng vẫn được khai thác.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

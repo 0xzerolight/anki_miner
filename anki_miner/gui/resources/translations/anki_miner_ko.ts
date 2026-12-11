@@ -2597,7 +2597,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>모르는 단어가 정확히 하나이거나 최대 둘 또는 셋(i+2, i+3)인 문장만 마이닝합니다.</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5533,7 +5533,7 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>i+%1 필터: 단어 %2/%3개 유지(%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10749,7 +10749,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>모르는 단어가 충분히 적은 문장이 없음 — 설정 → 문장</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11085,19 +11085,19 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>i+2까지의 문장(모르는 단어가 최대 둘)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>모르는 단어가 최대 둘인 문장(i+1 또는 i+2)의 단어만 마이닝합니다. 이런 문장의 모르는 단어는 각각 별도의 카드로 만들 수 있습니다. 화이트리스트 단어는 계속 마이닝됩니다.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>i+3까지의 문장(모르는 단어가 최대 셋)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>모르는 단어가 최대 셋인 문장(i+1~i+3)의 단어만 마이닝합니다. 이런 문장의 모르는 단어는 각각 별도의 카드로 만들 수 있습니다. 화이트리스트 단어는 계속 마이닝됩니다.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

@@ -2597,7 +2597,7 @@ Tidak ada berkas indeks yang dihapus.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Mining hanya kalimat yang mengandung tepat satu kata yang tidak dikenal, atau hingga dua atau tiga (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5533,7 +5533,7 @@ Tidak ada berkas di disk yang dihapus.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>Filter i+%1: menyimpan %2/%3 kata (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10749,7 +10749,7 @@ Tidak ada berkas indeks yang dihapus.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Tidak ada kalimat dengan jumlah kata yang tidak dikenal cukup sedikit — Pengaturan → Kalimat</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11085,19 +11085,19 @@ Tidak ada berkas indeks yang dihapus.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Kalimat hingga i+2 (paling banyak dua kata tidak diketahui)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Hanya mining kata dalam kalimat yang memiliki paling banyak dua kata tidak diketahui (i+1 atau i+2). Setiap kata tidak diketahui dalam kalimat seperti itu bisa mendapatkan kartunya sendiri. Kata pada daftar putih tetap di-mining.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Kalimat hingga i+3 (paling banyak tiga kata tidak diketahui)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Hanya mining kata dalam kalimat yang memiliki paling banyak tiga kata tidak diketahui (i+1 hingga i+3). Setiap kata tidak diketahui dalam kalimat seperti itu bisa mendapatkan kartunya sendiri. Kata pada daftar putih tetap di-mining.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

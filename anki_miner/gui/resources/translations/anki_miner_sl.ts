@@ -2606,7 +2606,7 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Zbirajte samo stavke, ki vsebujejo natanko eno neznano besedo ali največ dve oziroma tri (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5629,7 +5629,7 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>Filter i+%1: ohranjenih besed %2/%3 (%4 %)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10884,7 +10884,7 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Ni stavka z dovolj malo neznanimi besedami — Nastavitve → Stavki</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11226,19 +11226,19 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Stavki do i+2 (največ dve neznani besedi)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Zbira le besede v stavkih z največ dvema neznanima besedama (i+1 ali i+2). Vsaka neznana beseda takega stavka lahko dobi svojo kartico. Besede z belega seznama se še vedno zberejo.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Stavki do i+3 (največ tri neznane besede)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Zbira le besede v stavkih z največ tremi neznanimi besedami (od i+1 do i+3). Vsaka neznana beseda takega stavka lahko dobi svojo kartico. Besede z belega seznama se še vedno zberejo.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>

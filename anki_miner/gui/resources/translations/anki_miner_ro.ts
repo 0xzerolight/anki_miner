@@ -2603,7 +2603,7 @@ Nu se șterge niciun fișier index.</translation>
     </message>
     <message>
         <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
-        <translation type="unfinished" />
+        <translation>Extrageți doar propozițiile care conțin exact un cuvânt necunoscut sau până la două ori trei (i+2, i+3).</translation>
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5595,7 +5595,7 @@ Nu se șterge niciun fișier de pe disc.</translation>
     </message>
     <message>
         <source>i+%1 filter: kept %2/%3 words (%4%)</source>
-        <translation type="unfinished" />
+        <translation>Filtru i+%1: păstrate %2/%3 cuvinte (%4%)</translation>
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10837,7 +10837,7 @@ Nu se șterge niciun fișier index.</translation>
     </message>
     <message>
         <source>No sentence with few enough unknown words — Settings → Sentences</source>
-        <translation type="unfinished" />
+        <translation>Nicio propoziție cu suficient de puține cuvinte necunoscute — Setări → Propoziții</translation>
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11177,19 +11177,19 @@ Nu se șterge niciun fișier index.</translation>
     </message>
     <message>
         <source>Up to i+2 sentences (at most two unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Propoziții de până la i+2 (cel mult două cuvinte necunoscute)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Extrage doar cuvinte dintr-o propoziție cu cel mult două cuvinte necunoscute (i+1 sau i+2). Fiecare cuvânt necunoscut dintr-o astfel de propoziție poate primi propriul card. Cuvintele din lista albă sunt extrase în continuare.</translation>
     </message>
     <message>
         <source>Up to i+3 sentences (at most three unknown words)</source>
-        <translation type="unfinished" />
+        <translation>Propoziții de până la i+3 (cel mult trei cuvinte necunoscute)</translation>
     </message>
     <message>
         <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
-        <translation type="unfinished" />
+        <translation>Extrage doar cuvinte dintr-o propoziție cu cel mult trei cuvinte necunoscute (de la i+1 la i+3). Fiecare cuvânt necunoscut dintr-o astfel de propoziție poate primi propriul card. Cuvintele din lista albă sunt extrase în continuare.</translation>
     </message>
     <message>
         <source>Sentence Rule</source>
