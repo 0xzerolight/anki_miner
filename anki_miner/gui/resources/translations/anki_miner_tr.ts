@@ -2596,8 +2596,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>i+1 cümle toplama</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>Yalnızca tam olarak bir bilinmeyen kelime içeren cümleleri toplayın.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5532,8 +5532,8 @@ Diskteki hiçbir dosya silinmez.</translation>
         <translation>Ad kelime kümesi filtresi: %1 kelime kaldırıldı</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>i+1 filtresi: %1/%2 kelime korundu (%3%)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10748,8 +10748,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Kartı aynı cümledeki başka bir kelime aldı — Ayarlar → Cümleler</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>Tek bilinmeyen kelime olduğu bir cümle yok — Ayarlar → Cümleler</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11082,6 +11082,22 @@ Hiçbir dizin dosyası silinmez.</translation>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>Yalnızca tam olarak bir bilinmeyen kelime içeren cümlelerdeki kelimeleri toplar (i+1); cümle tekilleştirmesini geçersiz kılar. İzin listesindeki kelimeler yine toplanır.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence Rule</source>

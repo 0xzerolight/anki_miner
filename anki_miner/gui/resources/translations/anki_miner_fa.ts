@@ -2596,8 +2596,8 @@ No index files are deleted.</source>
         <translation>استخراج جمله i+1</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>فقط جمله‌هایی را استخراج کنید که دقیقاً یک واژه ناشناخته دارند.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5532,8 +5532,8 @@ No files on disk are deleted.</source>
         <translation>فیلتر مجموعه‌واژه نام‌ها: %1 واژه حذف شد</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>فیلتر i+1: %1/%2 واژه نگه داشته شد (%3٪)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10748,8 +10748,8 @@ No index files are deleted.</source>
         <translation>واژه دیگری از جمله آن کارت را گرفت — تنظیمات ← جمله‌ها</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>جمله‌ای نیست که در آن تنها واژه ناشناخته باشد — تنظیمات ← جمله‌ها</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11082,6 +11082,22 @@ No index files are deleted.</source>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>فقط واژه‌هایی را استخراج کنید که در جمله‌ای با دقیقاً یک واژه ناشناخته (i+1) هستند؛ بر حذف جمله‌های تکراری اولویت دارد. واژه‌های فهرست سفید همچنان استخراج می‌شوند.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence Rule</source>

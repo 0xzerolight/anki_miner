@@ -2596,8 +2596,8 @@ No index files are deleted.</source>
         <translation>i+1 句子挖词</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>仅挖取恰好包含一个未知单词的句子。</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5532,8 +5532,8 @@ No files on disk are deleted.</source>
         <translation>人名词集过滤器：移除了 %1 个单词</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>i+1 过滤器：保留了 %1/%2 个单词（%3%）</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10748,8 +10748,8 @@ No index files are deleted.</source>
         <translation>同句中已为另一个单词创建卡片——设置 → 句子</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>没有以它为唯一生词的句子——设置 → 句子</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11082,6 +11082,22 @@ No index files are deleted.</source>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>仅挖取恰好含有一个生词的句子中的单词（i+1）；此设置会覆盖句子去重规则。已加入白名单的单词仍会被挖取。</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence Rule</source>

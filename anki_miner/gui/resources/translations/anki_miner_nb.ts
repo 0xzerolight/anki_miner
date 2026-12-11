@@ -2599,8 +2599,8 @@ Ingen indeksfiler slettes.</translation>
         <translation>i+1-setningsutvinning</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>Utvinn bare setninger som inneholder nøyaktig ett ukjent ord.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5563,8 +5563,8 @@ Ingen filer på disken slettes.</translation>
         <translation>Navnesettfilter: fjernet %1 ord</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>i+1-filter: beholdt %1/%2 ord (%3 %)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10792,8 +10792,8 @@ Ingen indeksfiler slettes.</translation>
         <translation>Et annet ord fra setningen fikk kortet – Innstillinger → Setninger</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>Ingen setning der det er det eneste ukjente ordet – Innstillinger → Setninger</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11128,6 +11128,22 @@ Ingen indeksfiler slettes.</translation>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>Utvinn bare ord i en setning med nøyaktig ett ukjent ord (i+1); overstyrer fjerning av dupliserte setninger. Ord på hvitelisten utvinnes likevel.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence Rule</source>

@@ -2602,8 +2602,8 @@ No index files are deleted.</source>
         <translation>Майнинг предложений i+1</translation>
     </message>
     <message>
-        <source>Mine only sentences that contain exactly one unknown word.</source>
-        <translation>Майньте только предложения, содержащие ровно одно неизвестное слово.</translation>
+        <source>Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Keep words inside a frequency band</source>
@@ -5594,8 +5594,8 @@ No files on disk are deleted.</source>
         <translation>Фильтр по набору имён: удалено %1 слов</translation>
     </message>
     <message>
-        <source>i+1 filter: kept %1/%2 words (%3%)</source>
-        <translation>Фильтр i+1: оставлено %1/%2 слов (%3%)</translation>
+        <source>i+%1 filter: kept %2/%3 words (%4%)</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence deduplication: removed %1 duplicate-sentence words</source>
@@ -10836,8 +10836,8 @@ No index files are deleted.</source>
         <translation>Карточку получило другое слово из того же предложения — Настройки → Предложения</translation>
     </message>
     <message>
-        <source>No sentence where it is the only unknown word — Settings → Sentences</source>
-        <translation>Нет предложения, в котором это единственное неизвестное слово — Настройки → Предложения</translation>
+        <source>No sentence with few enough unknown words — Settings → Sentences</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence too long — Settings → Sentences</source>
@@ -11174,6 +11174,22 @@ No index files are deleted.</source>
     <message>
         <source>Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence deduplication. Whitelisted words are still mined.</source>
         <translation>Майнить только слова из предложений ровно с одним незнакомым словом (i+1); отменяет дедупликацию предложений. Слова из белого списка при этом всё равно майнятся.</translation>
+    </message>
+    <message>
+        <source>Up to i+2 sentences (at most two unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Up to i+3 sentences (at most three unknown words)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word of such a sentence can get its own card. Whitelisted words are still mined.</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Sentence Rule</source>
