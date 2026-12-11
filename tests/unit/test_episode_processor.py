@@ -3385,6 +3385,53 @@ class TestPerRunTempFolder:
         assert not first_folder.exists()
         assert not second_folder.exists()
 
+    def test_run_folder_is_made_after_the_word_review(self, test_config, mock_services, tmp_path):
+        """A folder made before the review sat empty in the system temp dir for as
+        long as the user curated, and a temp cleaner removing it there failed every
+        cut of the run: no cards after a long review."""
+        word = _make_word("食べる")
+        parser = mock_services["subtitle_parser"]
+        parser.parse_subtitle_file.return_value = [word]
+        parser.parse_subtitle_file_with_index.return_value = ([word], [])
+        mock_services["anki_service"].get_existing_vocabulary.return_value = set()
+        mock_services["word_filter"].filter_unknown.return_value = [word]
+        mock_services["definition_service"].get_definitions_batch.return_value = ["def"]
+        mock_services["anki_service"].create_cards_batch.return_value = [1]
+        processor = build_processor(config=test_config, presenter=NullPresenter(), **mock_services)
+        allocate = MagicMock(wraps=processor._allocate_run_temp_folder)
+        folders_at_review: list[int] = []
+        extract_folders: list = []
+        existed_at_extract: list[bool] = []
+
+        def _curate(words):
+            folders_at_review.append(allocate.call_count)
+            return words
+
+        def _extract(_video, words, *_args, temp_folder=None, **_kwargs):
+            extract_folders.append(temp_folder)
+            existed_at_extract.append(temp_folder is not None and temp_folder.is_dir())
+            return [(w, _make_media("a")) for w in words]
+
+        mock_services["media_extractor"].extract_media_batch.side_effect = _extract
+        with patch.object(processor, "_allocate_run_temp_folder", allocate):
+            result = processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass", curation_callback=_curate)
+
+        assert folders_at_review == [0]
+        assert allocate.call_count == 1
+        assert existed_at_extract == [True]
+        assert result.success
+        assert not extract_folders[0].exists()
+
+    def test_run_that_ends_before_media_makes_no_folder(self, test_config, mock_services, tmp_path):
+        mock_services["subtitle_parser"].parse_subtitle_file.return_value = []
+        mock_services["subtitle_parser"].parse_raw_entries.return_value = []
+        processor = build_processor(config=test_config, presenter=NullPresenter(), **mock_services)
+
+        with patch.object(processor, "_allocate_run_temp_folder") as allocate:
+            processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass")
+
+        allocate.assert_not_called()
+
     def test_keep_temp_env_var_preserves_folder(self, test_config, mock_services, tmp_path, monkeypatch):
         monkeypatch.setenv("ANKI_MINER_KEEP_TEMP", "1")
 
@@ -5214,14 +5261,20 @@ class TestPreflightCardTarget:
 
     def test_allocate_temp_folder_os_error_yields_structured_failure(self, processor, mock_services, tmp_path):
         """Task 15 / SM7: mkdtemp failure inside _allocate_run_temp_folder also
-        converts to a structured ProcessingResult instead of a raw escape."""
+        converts to a structured ProcessingResult instead of a raw escape. The
+        folder is made when phase 3 needs it, so the run gets that far first."""
+        word = _make_word("食べる")
+        mock_services["subtitle_parser"].parse_subtitle_file.return_value = [word]
+        mock_services["anki_service"].get_existing_vocabulary.return_value = set()
+        mock_services["word_filter"].filter_unknown.return_value = [word]
+
         with patch.object(processor, "_allocate_run_temp_folder", side_effect=OSError("no space left on device")):
             result = processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass")
 
         assert result.success is False
         assert result.cards_created == 0
         assert any("no space left on device" in e for e in result.errors)
-        mock_services["subtitle_parser"].parse_subtitle_file.assert_not_called()
+        mock_services["media_extractor"].extract_media_batch.assert_not_called()
 
     def test_preflight_called_before_subtitle_parsing(self, test_config, mock_services, tmp_path):
         """verify_card_target is called exactly once and before parse_subtitle_file."""

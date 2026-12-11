@@ -2815,7 +2815,7 @@ class EpisodeProcessor:
         self,
         ctx: _EpisodeContext,
         cancel_event: threading.Event | None,
-        body: Callable[[Path], ProcessingResult],
+        body: Callable[[Callable[[], Path]], ProcessingResult],
     ) -> ProcessingResult:
         """Stamp the run receipt around :meth:`_run_pipeline_body`.
 
@@ -2855,30 +2855,36 @@ class EpisodeProcessor:
         self,
         ctx: _EpisodeContext,
         cancel_event: threading.Event | None,
-        body: Callable[[Path], ProcessingResult],
+        body: Callable[[Callable[[], Path]], ProcessingResult],
     ) -> ProcessingResult:
         """Shared run skeleton for :meth:`process_episode` / :meth:`process_reading`.
 
         Owns ONLY the machinery both entry points share verbatim: the pre-flight
         gates (staleness backstop, card-target verify, then offline dictionary),
         all *outside* the main try so a ``SetupError``/``AnkiConnectionError``
-        propagates instead of collapsing into a "completed" result and *before*
-        temp allocation so no dir leaks on failure), the per-run temp folder, the
-        partial-IDs reset, the per-run ``_external_cancel`` bridge, and the
-        try/except/finally tail (partial-card harvest on failure; bridge drop +
-        definition-service run-cache clear + temp cleanup in ``finally``). A
-        narrower try wraps only the two pre-flight
-        steps that touch the network/filesystem (card-target verify, temp-folder
-        allocation): any ``AnkiMinerException`` they raise still propagates raw
-        (unchanged contract), but a genuinely unexpected exception (e.g. an
-        ``OSError`` from ``mkdtemp``) is converted to a structured
-        ``ProcessingResult`` via :meth:`_unexpected_exception_result` instead of
-        escaping with no result at all (Task 15 / SM7). ``body`` receives the
-        allocated ``run_temp_folder`` and returns this run's ``ProcessingResult``;
-        it may early-return at phase boundaries and may raise (caught here).
-        Everything path-specific — identity/ctx construction, the video-only
-        audio-stream-cache invalidation, the occurrence counts the reading
-        path hands phase 2's floor — lives in the caller's ``body`` closure.
+        propagates instead of collapsing into a "completed" result), the per-run
+        temp folder, the partial-IDs reset, the per-run ``_external_cancel``
+        bridge, and the try/except/finally tail (partial-card harvest on failure;
+        bridge drop + definition-service run-cache clear + temp cleanup in
+        ``finally``). A narrower try wraps the pre-flight network step
+        (card-target verify): any ``AnkiMinerException`` it raises still
+        propagates raw (unchanged contract), but a genuinely unexpected exception
+        is converted to a structured ``ProcessingResult`` via
+        :meth:`_unexpected_exception_result` instead of escaping with no result
+        at all (Task 15 / SM7).
+
+        ``body`` receives ``temp_folder``, which creates this run's temp folder
+        on its first call and returns the same folder after that. A phase calls
+        it when it is about to write media, which is after the word review: a
+        folder made before parse would sit empty in the system temp dir through
+        a curator wait of any length, and a temp cleaner that removes it there
+        fails every cut of the run. An ``OSError`` from ``mkdtemp`` is caught by
+        the main try and still becomes a structured result. ``body`` returns
+        this run's ``ProcessingResult``; it may early-return at phase boundaries
+        and may raise (caught here). Everything path-specific — identity/ctx
+        construction, the video-only audio-stream-cache invalidation, the
+        occurrence counts the reading path hands phase 2's floor — lives in the
+        caller's ``body`` closure.
         """
         # Reset the run-scoped Anki accumulators FIRST — before the pre-flight
         # gates, which can raise SetupError straight out of this method. A
@@ -2903,7 +2909,6 @@ class EpisodeProcessor:
         try:
             self._preflight_card_target()
             self.check_offline_dictionary()
-            run_temp_folder = self._allocate_run_temp_folder()
         except AnkiMinerException:
             # SetupError (bad note type/field mapping, no offline dictionary) and
             # AnkiConnectionError (AnkiConnect unreachable) are the documented,
@@ -2913,13 +2918,20 @@ class EpisodeProcessor:
         except MemoryError:
             raise
         except Exception as e:
-            # _preflight_card_target reaches AnkiConnect and
-            # _allocate_run_temp_folder does mkdtemp — an OSError or other bug
-            # here used to escape as a raw exception with no ProcessingResult,
-            # bypassing MiningOutcome classification entirely (Task 15 / SM7).
-            # Reuse the same conversion the pipeline body's catch-all uses below.
+            # _preflight_card_target reaches AnkiConnect — an OSError or other
+            # bug here used to escape as a raw exception with no
+            # ProcessingResult, bypassing MiningOutcome classification entirely
+            # (Task 15 / SM7). Reuse the same conversion the pipeline body's
+            # catch-all uses below.
             return self._unexpected_exception_result(ctx, e)
         keep_temp = bool(os.environ.get("ANKI_MINER_KEEP_TEMP"))
+        # At most one folder; empty while the run has written no media.
+        allocated: list[Path] = []
+
+        def temp_folder() -> Path:
+            if not allocated:
+                allocated.append(self._allocate_run_temp_folder())
+            return allocated[0]
 
         # Bridge the caller's cancel_event into this run's cancellation
         # checkpoints for the duration of this call only: the phase checkpoints
@@ -2930,7 +2942,7 @@ class EpisodeProcessor:
         if cancel_event is not None:
             self._external_cancel = cancel_event.is_set
         try:
-            result = body(run_temp_folder)
+            result = body(temp_folder)
             if result.success:
                 self._record_difficulty(ctx)
             return self._stamp_not_mined(ctx, self._stamp_whitelist_coverage(ctx, self._stamp_write_provenance(result)))
@@ -2970,13 +2982,14 @@ class EpisodeProcessor:
             # without this the cache would grow across every item instead of
             # just the one that just finished.
             self.definition_service.clear_run_cache()
-            if keep_temp:
-                logger.info(
-                    "ANKI_MINER_KEEP_TEMP set; leaving run temp folder at %s",
-                    run_temp_folder,
-                )
-            else:
-                shutil.rmtree(run_temp_folder, ignore_errors=True)
+            for run_temp_folder in allocated:
+                if keep_temp:
+                    logger.info(
+                        "ANKI_MINER_KEEP_TEMP set; leaving run temp folder at %s",
+                        run_temp_folder,
+                    )
+                else:
+                    shutil.rmtree(run_temp_folder, ignore_errors=True)
 
     def _run_curation(
         self,
@@ -3522,7 +3535,7 @@ class EpisodeProcessor:
             ),
         )
 
-        def _body(run_temp_folder: Path) -> ProcessingResult:
+        def _body(temp_folder: Callable[[], Path]) -> ProcessingResult:
             # Invalidate the per-file audio stream cache before extraction so that
             # cross-run file replacement (re-encode, swap, restore) cannot strand
             # the resolver on stale ffprobe output. Within this run the cache will
@@ -3563,7 +3576,15 @@ class EpisodeProcessor:
                 and not audio_only
                 and _outer_kind is None
             ):
-                secondary_entries = self._auto_secondary_entries(video_file, run_temp_folder)
+                # A scratch folder of its own, gone before the word review: the
+                # run's media folder is made only when phase 3 needs it (see
+                # _run_pipeline_body), and this one must not wait through the
+                # review either.
+                scratch = self._allocate_run_temp_folder()
+                try:
+                    secondary_entries = self._auto_secondary_entries(video_file, scratch)
+                finally:
+                    shutil.rmtree(scratch, ignore_errors=True)
                 translation_offset = 0.0
             # The --api callback (cli/api/lines.py WordSelection) can make a named
             # word from its named line, so an empty parse, phase 2 or merge stamp
@@ -3675,7 +3696,7 @@ class EpisodeProcessor:
                     video_file,
                     unknown_words,
                     progress_callback,
-                    run_temp_folder,
+                    temp_folder(),
                     audio_track_override,
                     audio_only=audio_only,
                 )
@@ -3796,7 +3817,7 @@ class EpisodeProcessor:
         """Convert a non-``AnkiMinerException`` failure into a structured ``ProcessingResult``.
 
         Shared by :meth:`_run_pipeline`'s own catch-all and its pre-flight wrapper
-        (``_preflight_card_target`` / ``_allocate_run_temp_folder``, Task 15 / SM7)
+        (``_preflight_card_target``, Task 15 / SM7)
         so both routes produce the identical failure shape instead of one of them
         letting the exception escape raw with no ``ProcessingResult`` at all.
         """
@@ -4170,7 +4191,7 @@ class EpisodeProcessor:
                 warnings=capped(document.warnings),
             )
 
-        def _body(run_temp_folder: Path) -> ProcessingResult:
+        def _body(temp_folder: Callable[[], Path]) -> ProcessingResult:
             # D4: fuse the triggers for building the line index. The episode
             # path splits this across caller (curation) and callee
             # (_wants_line_index); here we call parse_text_units directly, so a
@@ -4252,7 +4273,7 @@ class EpisodeProcessor:
 
             with timed_phase("reading-media", logger):
                 media_results = self._phase3_reading_media(
-                    ctx, document, unknown_words, progress_callback, run_temp_folder
+                    ctx, document, unknown_words, progress_callback, temp_folder()
                 )
             if self.cancelled:
                 return self._cancelled_result_from_ctx(ctx)

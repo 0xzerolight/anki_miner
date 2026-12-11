@@ -56,6 +56,32 @@ def test_no_chosen_file_attaches_the_picked_track_and_names_it(test_config, mock
     assert proc.auto_translation_entries(tmp_path / "ep01.mkv") == SECOND
 
 
+def test_the_pick_reads_into_a_scratch_folder_gone_before_the_review(test_config, mock_services, tmp_path):
+    # No run folder may sit empty through the word review (a temp cleaner removing
+    # it there failed every cut), and the pick runs before the review.
+    config = replace(test_config, secondary_subtitle_enabled=True)
+    _wire(mock_services, [make_word("食べる", start_time=1.0)])
+    proc = build_processor(config, presenter=MagicMock(), **mock_services)
+    scratch: list = []
+    existed_at_pick: list[bool] = []
+    existed_at_review: list[bool] = []
+
+    def _pick(_video, _config, _parser, temp_dir):
+        scratch.append(temp_dir)
+        existed_at_pick.append(temp_dir.is_dir())
+        return _sidecar_pick(tmp_path / "ep01.en.srt")
+
+    def _curate(words):
+        existed_at_review.append(scratch[0].exists())
+        return words
+
+    with patch(_PICK, side_effect=_pick):
+        proc.process_episode(tmp_path / "ep01.mkv", tmp_path / "ep01.ass", curation_callback=_curate)
+    assert existed_at_pick == [True]
+    assert existed_at_review == [False]
+    assert _extracted(mock_services)[0].sentence_translation == "I eat."
+
+
 def test_an_embedded_pick_is_named_by_its_track(test_config, mock_services, tmp_path):
     config = replace(test_config, secondary_subtitle_enabled=True)
     _wire(mock_services, [make_word("食べる", start_time=1.0)])
