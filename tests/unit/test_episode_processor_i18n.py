@@ -67,15 +67,16 @@ def test_error_arg_renders(qapp):
     assert msg == "AnkiConnect timeout"
 
 
-def test_i_plus_one_three_arg_renders(qapp):
-    """Three-placeholder i+1 filter message renders all substitutions."""
+def test_i_plus_n_four_arg_renders(qapp):
+    """Four-placeholder i+N filter message renders all substitutions."""
     msg = tr_format(
-        QCoreApplication.translate("EpisodeProcessor", "i+1 filter: kept %1/%2 words (%3%)"),
+        QCoreApplication.translate("EpisodeProcessor", "i+%1 filter: kept %2/%3 words (%4%)"),
+        2,
         8,
         15,
         "53",
     )
-    assert msg == "i+1 filter: kept 8/15 words (53%)"
+    assert msg == "i+2 filter: kept 8/15 words (53%)"
 
 
 def test_script_filter_kind_names_are_translated():

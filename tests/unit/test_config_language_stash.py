@@ -185,6 +185,7 @@ def test_pre_change_config_loads_every_field_unchanged(isolated_config_file):
         "mine_interjections",
         "mine_person_names",
         "mine_te_auxiliaries",
+        "sentence_rule_max_unknown",
     }
     assert loaded.script_variant == "" and loaded.reading_tone_color is False
 

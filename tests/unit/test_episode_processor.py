@@ -4587,7 +4587,7 @@ class TestIPlusOneFilter:
     @pytest.fixture
     def mock_services(self, mock_services):
         mock_services["word_filter"].filter_i_plus_one.side_effect = (
-            lambda words, idx, all_unknown_lemmas=None, all_unknown_fronts=None: words
+            lambda words, idx, all_unknown_lemmas=None, all_unknown_fronts=None, max_unknown=1: words
         )
         return mock_services
 
@@ -4765,7 +4765,7 @@ class TestIPlusOneFilter:
         mock_services["word_filter"].filter_unknown.return_value = [word1, word2]
         # Pretend i+1 keeps only word1.
         mock_services["word_filter"].filter_i_plus_one.side_effect = (
-            lambda words, idx, all_unknown_lemmas=None, all_unknown_fronts=None: [word1]
+            lambda words, idx, all_unknown_lemmas=None, all_unknown_fronts=None, max_unknown=1: [word1]
         )
         mock_services["media_extractor"].extract_media_batch.return_value = [(word1, _make_media())]
         mock_services["definition_service"].get_definitions_batch.return_value = ["1. def"]
@@ -5645,7 +5645,7 @@ class TestPhase2FilterOrdering:
         # All Phase-2 filters pass through so each one actually fires and the
         # pipeline reaches the next; signatures differ (positional vs kwargs).
         word_filter.filter_i_plus_one.side_effect = (
-            lambda words, idx, all_unknown_lemmas=None, all_unknown_fronts=None: words
+            lambda words, idx, all_unknown_lemmas=None, all_unknown_fronts=None, max_unknown=1: words
         )
         word_filter.filter_by_sentence_length.side_effect = lambda words, **kw: words
         word_filter.filter_by_script_type.side_effect = lambda words, **kw: words
@@ -5873,6 +5873,14 @@ class TestActiveFilterNames:
         processor = build_processor(config=config)
 
         assert "known-db" not in processor._active_filter_names()
+
+    @pytest.mark.parametrize("max_unknown", [1, 2, 3])
+    def test_the_sentence_rule_is_named_with_its_cap(self, test_config, max_unknown):
+        """Issue #156: the receipt says which i+N the run used."""
+        config = replace(test_config, use_i_plus_one_filter=True, sentence_rule_max_unknown=max_unknown)
+        processor = build_processor(config=config)
+
+        assert f"i+{max_unknown}" in processor._active_filter_names()
 
 
 # ---------------------------------------------------------------------------
@@ -8027,6 +8035,19 @@ class TestAutoMergeKeepsIPlusOne:
     def test_without_i_plus_one_the_merge_is_stamped(self, test_config, tmp_path):
         config = replace(test_config, merge_incomplete_cues=True)
         assert self._stamp(config, tmp_path, {"図書館", "見つける"}) == [(0, 1)]
+
+    def test_up_to_i_plus_2_stamps_a_merge_with_two_unknowns(self, test_config, tmp_path):
+        """Issue #156: the refusal follows the rule's cap, not a fixed one."""
+        config = replace(
+            test_config, merge_incomplete_cues=True, use_i_plus_one_filter=True, sentence_rule_max_unknown=2
+        )
+        assert self._stamp(config, tmp_path, {"図書館", "見つける"}) == [(0, 1)]
+
+    def test_up_to_i_plus_2_refuses_a_merge_with_three_unknowns(self, test_config, tmp_path):
+        config = replace(
+            test_config, merge_incomplete_cues=True, use_i_plus_one_filter=True, sentence_rule_max_unknown=2
+        )
+        assert self._stamp(config, tmp_path, {"図書館", "見つける", "本"}) == [(0, 0)]
 
     def test_whitelist_force_include_still_merges(self, test_config, tmp_path):
         """Force-included words bypass i+1 in phase 2, so the merge's i+1 check spares them too."""

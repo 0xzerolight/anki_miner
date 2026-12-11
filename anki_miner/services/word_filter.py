@@ -821,8 +821,8 @@ class WordFilterService:
             max_duration: The Sentences duration cap (``0.0`` = none).
             max_chars: The Sentences character cap (``0`` = none).
             max_unknown: The most unknown words a moved-to line may hold
-                (``0`` = no limit). The i+1 filter passes ``1`` so the pick
-                stays among i+1 lines: a word whose only i+1 line breaks a cap
+                (``0`` = no limit). An i+N run passes ``N`` so the pick
+                stays among i+N lines: a word whose only i+N line breaks a cap
                 must not move onto a line with more unknowns.
 
         Returns:
@@ -898,18 +898,23 @@ class WordFilterService:
         line_index: list[LineLemmas],
         all_unknown_lemmas: set[str] | None = None,
         all_unknown_fronts: set[str] | None = None,
+        *,
+        max_unknown: int = 1,
     ) -> list[TokenizedWord]:
-        """Restrict mining to words covered by at least one i+1 example sentence.
+        """Restrict mining to words covered by at least one i+N example sentence.
 
         An "i+1" line is a subtitle line containing exactly one UNKNOWN word
         — checked against the full unknown set — and that one unknown must
         also be a mineable target. Checking against the mineable set alone is
         wrong (Issue #74): unknowns removed by optional filters (frequency
         rank, blacklist, script type, name wordsets) are still unknown to the
-        learner, so a line packed with them must not qualify. For each
-        candidate word, the earliest such line in ``line_index`` order whose
-        card front remains compatible wins the tie-break; words with no
-        compatible i+1 line are dropped.
+        learner, so a line packed with them must not qualify. ``max_unknown``
+        widens that to "up to i+N" (Issue #156): a line holding at most N
+        unknowns serves each mineable target among them, so two words of one
+        i+2 line both keep it. For each candidate word, the earliest such line
+        in ``line_index`` order whose card front remains compatible wins the
+        tie-break, whatever its count (the best-sentence pick, when on, ranks
+        fewer unknowns first); words with no compatible line are dropped.
 
         A word is its card front (P4): a line that carries ``front_spans`` (every
         parsed line) is counted and matched on ``all_unknown_fronts``, so a
@@ -950,10 +955,12 @@ class WordFilterService:
                 basis on every line that carries fronts. ``None`` with
                 ``all_unknown_lemmas`` given keeps those lines on the lemma
                 count (a lemma-only caller).
+            max_unknown: The most unknown words a qualifying line may hold
+                (``config.sentence_rule_max_unknown``); ``1`` is i+1.
 
         Returns:
-            Filtered list of words with i+1 sentence/timing swapped in,
-            preserving the input order of ``mineable_unknowns``.
+            Filtered list of words with the chosen line's sentence/timing
+            swapped in, preserving the input order of ``mineable_unknowns``.
         """
         if not mineable_unknowns or not line_index:
             return []
@@ -966,8 +973,9 @@ class WordFilterService:
         unknown_fronts = (all_unknown_fronts | target_fronts) if all_unknown_fronts is not None else target_fronts
         by_front = all_unknown_fronts is not None or all_unknown_lemmas is None
 
-        # (position, line) per sole unknown, so the two keyings merge back
-        # into subtitle order for the earliest-line tie-break.
+        # (position, line) per unknown target of a qualifying line, so the two
+        # keyings merge back into subtitle order for the earliest-line
+        # tie-break.
         lines_by_front: dict[str, list[tuple[int, LineLemmas]]] = {}
         lines_by_lemma: dict[str, list[tuple[int, LineLemmas]]] = {}
         for position, line in enumerate(line_index):
@@ -976,10 +984,9 @@ class WordFilterService:
             else:
                 keys, unknown, targets, lines = line.lemmas, unknown_lemmas, target_lemmas, lines_by_lemma
             unknown_in_line = keys & unknown
-            if len(unknown_in_line) == 1:
-                (only,) = unknown_in_line
-                if only in targets:
-                    lines.setdefault(only, []).append((position, line))
+            if len(unknown_in_line) <= max_unknown:
+                for key in unknown_in_line & targets:
+                    lines.setdefault(key, []).append((position, line))
 
         result: list[TokenizedWord] = []
         for word in mineable_unknowns:
@@ -1349,7 +1356,7 @@ class WordFilterService:
             unknown_lemmas: Phase 2's pre-filter unknown snapshot, as lemmas.
             unknown_fronts: The same snapshot as card fronts.
             max_unknown: The most unknown words an offered line may hold
-                (``0`` = no limit). An i+1 run passes ``1``.
+                (``0`` = no limit). An i+N run passes ``N``.
         """
         if not line_index:
             return

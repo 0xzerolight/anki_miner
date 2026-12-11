@@ -52,6 +52,15 @@ class TestIPlusOneFilter:
         config = AnkiMinerConfig()
         assert config.use_i_plus_one_filter is False
 
+    def test_sentence_rule_max_unknown_defaults_to_i_plus_one(self):
+        """Issue #156: a config saved before the field loads as plain i+1."""
+        assert AnkiMinerConfig().sentence_rule_max_unknown == 1
+
+    @pytest.mark.parametrize("stored, expected", [(0, 1), (-2, 1), (1, 1), (2, 2), (3, 3), (9, 3)])
+    def test_sentence_rule_max_unknown_is_clamped_to_the_combo(self, stored, expected):
+        """A hand-edited 0 would drop every word; a 9 has no combo item to show."""
+        assert AnkiMinerConfig(sentence_rule_max_unknown=stored).sentence_rule_max_unknown == expected
+
 
 class TestSentenceDeduplication:
     """Tests for the sentence deduplication flag."""

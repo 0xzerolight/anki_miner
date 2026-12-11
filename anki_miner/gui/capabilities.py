@@ -772,10 +772,26 @@ CAPABILITIES: tuple[Capability, ...] = (
     Capability(
         id="i-plus-one",
         title=QT_TRANSLATE_NOOP("Capabilities", "i+1 sentence mining"),
-        description=QT_TRANSLATE_NOOP("Capabilities", "Mine only sentences that contain exactly one unknown word."),
+        description=QT_TRANSLATE_NOOP(
+            "Capabilities",
+            "Mine only sentences that contain exactly one unknown word, or up to two or three (i+2, i+3).",
+        ),
         category=_CAT_FILTERING,
         target=CapabilityTarget("settings", "sentences"),
-        keywords=("i+1", "n+1", "1t", "one unknown", "single unknown", "comprehensible input"),
+        keywords=(
+            "i+1",
+            "i+2",
+            "i+3",
+            "n+1",
+            "n+2",
+            "n+3",
+            "1t",
+            "one unknown",
+            "single unknown",
+            "two unknown",
+            "three unknown",
+            "comprehensible input",
+        ),
     ),
     Capability(
         id="frequency-rank-filter",

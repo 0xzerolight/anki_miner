@@ -91,7 +91,7 @@ class SentencesSettingsPanel(FormPanel):
     Provides:
     - Subtitle text cleanup: one plain-language box, the raw regex behind a disclosure (D15 extension)
     - Skipping openings, endings and signs (F-08)
-    - Sentence rule (dedup / i+1) and sentence length caps (C13)
+    - Sentence rule (dedup / up to i+N) and sentence length caps (C13)
     - Best-sentence pick (F-07)
     - Secondary-language subtitles (F7)
     - Whole-sentence merging across subtitle lines
@@ -217,6 +217,25 @@ class SentencesSettingsPanel(FormPanel):
             self.tr(
                 "Only mine words in a sentence with exactly one unknown word (i+1); overrides sentence "
                 "deduplication. Whitelisted words are still mined."
+            ),
+            Qt.ItemDataRole.ToolTipRole,
+        )
+        # Up to i+2 / i+3 (Issue #156): the same filter with a wider cap.
+        self.sentence_rule_combo.addItem(self.tr("Up to i+2 sentences (at most two unknown words)"), "i_plus_two")
+        self.sentence_rule_combo.setItemData(
+            3,
+            self.tr(
+                "Only mine words in a sentence with at most two unknown words (i+1 or i+2). Each unknown word "
+                "of such a sentence can get its own card. Whitelisted words are still mined."
+            ),
+            Qt.ItemDataRole.ToolTipRole,
+        )
+        self.sentence_rule_combo.addItem(self.tr("Up to i+3 sentences (at most three unknown words)"), "i_plus_three")
+        self.sentence_rule_combo.setItemData(
+            4,
+            self.tr(
+                "Only mine words in a sentence with at most three unknown words (i+1 to i+3). Each unknown word "
+                "of such a sentence can get its own card. Whitelisted words are still mined."
             ),
             Qt.ItemDataRole.ToolTipRole,
         )
@@ -372,7 +391,7 @@ class SentencesSettingsPanel(FormPanel):
     def set_secondary_subtitle_enabled(self, value: bool) -> None:
         self.secondary_subtitle_checkbox.setChecked(value)
 
-    # --- Sentence rule (dedup / i+1) and sentence length (C13) ---
+    # --- Sentence rule (dedup / up to i+N) and sentence length (C13) ---
 
     def _sentence_rule_search_text(self) -> tuple[str, ...]:
         """Searchable text for ``sentence_rule_combo``: every item plus its tooltip.
@@ -389,23 +408,29 @@ class SentencesSettingsPanel(FormPanel):
                 parts.append(str(tooltip))
         return tuple(parts)
 
-    #: combo item data -> (deduplicate_sentences, use_i_plus_one_filter). i+1
-    #: already overrides dedup in EpisodeProcessor, so a source config with
-    #: both booleans set selects "i_plus_one" same as one with only i+1 set.
-    _SENTENCE_RULE_VALUES: dict[str, tuple[bool, bool]] = {
-        "all": (False, False),
-        "dedup": (True, False),
-        "i_plus_one": (False, True),
+    #: combo item data -> (deduplicate_sentences, use_i_plus_one_filter,
+    #: sentence_rule_max_unknown). i+N already overrides dedup in
+    #: EpisodeProcessor, so a source config with both booleans set selects its
+    #: i+N item same as one with only i+N set. The items that are not i+N
+    #: write the default N of 1.
+    _SENTENCE_RULE_VALUES: dict[str, tuple[bool, bool, int]] = {
+        "all": (False, False, 1),
+        "dedup": (True, False, 1),
+        "i_plus_one": (False, True, 1),
+        "i_plus_two": (False, True, 2),
+        "i_plus_three": (False, True, 3),
     }
 
-    def get_sentence_rule(self) -> tuple[bool, bool]:
-        """Return (deduplicate_sentences, use_i_plus_one_filter) for the current selection."""
+    def get_sentence_rule(self) -> tuple[bool, bool, int]:
+        """Return (deduplicate_sentences, use_i_plus_one_filter, sentence_rule_max_unknown) for the selection."""
         return self._SENTENCE_RULE_VALUES[self.sentence_rule_combo.currentData()]
 
-    def set_sentence_rule(self, deduplicate_sentences: bool, use_i_plus_one_filter: bool) -> None:
-        """Select the combo item matching the two source booleans."""
+    def set_sentence_rule(
+        self, deduplicate_sentences: bool, use_i_plus_one_filter: bool, sentence_rule_max_unknown: int = 1
+    ) -> None:
+        """Select the combo item matching the source fields."""
         if use_i_plus_one_filter:
-            value = "i_plus_one"
+            value = {2: "i_plus_two", 3: "i_plus_three"}.get(sentence_rule_max_unknown, "i_plus_one")
         elif deduplicate_sentences:
             value = "dedup"
         else:
@@ -477,7 +502,9 @@ class SentencesSettingsPanel(FormPanel):
         self.set_secondary_subtitle_enabled(config.secondary_subtitle_enabled)
         self.set_merge_incomplete_cues(config.merge_incomplete_cues)
         self.set_bold_target_in_sentence(config.bold_target_in_sentence)
-        self.set_sentence_rule(config.deduplicate_sentences, config.use_i_plus_one_filter)
+        self.set_sentence_rule(
+            config.deduplicate_sentences, config.use_i_plus_one_filter, config.sentence_rule_max_unknown
+        )
         self.set_pick_best_sentence(config.pick_best_sentence)
         self.set_max_sentence_duration_seconds(config.max_sentence_duration_seconds)
         self.set_max_sentence_chars(config.max_sentence_chars)
@@ -493,7 +520,7 @@ class SentencesSettingsPanel(FormPanel):
         stays in :meth:`SettingsTab.commit_settings` — it runs before the fold
         so any invalid pattern aborts Save before ``contribute`` is ever called.
         """
-        deduplicate_sentences, use_i_plus_one_filter = self.get_sentence_rule()
+        deduplicate_sentences, use_i_plus_one_filter, sentence_rule_max_unknown = self.get_sentence_rule()
         return replace(
             config,
             subtitle_regex_filter=self.get_subtitle_regex_filter(),
@@ -505,6 +532,7 @@ class SentencesSettingsPanel(FormPanel):
             bold_target_in_sentence=self.get_bold_target_in_sentence(),
             deduplicate_sentences=deduplicate_sentences,
             use_i_plus_one_filter=use_i_plus_one_filter,
+            sentence_rule_max_unknown=sentence_rule_max_unknown,
             pick_best_sentence=self.get_pick_best_sentence(),
             max_sentence_duration_seconds=self.get_max_sentence_duration_seconds(),
             max_sentence_chars=self.get_max_sentence_chars(),

@@ -258,7 +258,7 @@ def not_mined_label(reason: NotMinedReason) -> str:
             "ResultCopy", "Another word from its sentence got the card — Settings → Sentences"
         ),
         NotMinedReason.I_PLUS_ONE: QCoreApplication.translate(
-            "ResultCopy", "No sentence where it is the only unknown word — Settings → Sentences"
+            "ResultCopy", "No sentence with few enough unknown words — Settings → Sentences"
         ),
         NotMinedReason.SENTENCE_LENGTH: QCoreApplication.translate(
             "ResultCopy", "Sentence too long — Settings → Sentences"
