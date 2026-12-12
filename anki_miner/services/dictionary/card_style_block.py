@@ -27,7 +27,9 @@ minified on embed (comments + whitespace stripped): the nine structural core
 rules always, plus the ``images`` / ``tables`` regions (delimited in
 ``glossary.css`` by ``@am-group`` marker comments) only when the field itself
 contains markup they style (``base_css``). Only the base — which we author — is
-minified; a dictionary's own CSS is embedded verbatim.
+minified; a dictionary's own CSS keeps its text but loses the selectors the
+field cannot match (``dict_css_scope.prune_scoped_css``), which is most of them:
+the block repeats in every styled field of every card.
 
 Pure string transform: no Qt, no HTTP, no disk I/O beyond ``load_glossary_css``'s
 bundled read. The scoped per-dictionary CSS is gathered separately by
@@ -44,6 +46,7 @@ from collections.abc import Iterable
 from functools import lru_cache
 
 from anki_miner.services.dictionary.card_style_presets import load_glossary_css
+from anki_miner.services.dictionary.dict_css_scope import prune_scoped_css
 
 # Conservative CSS minifier: strip /* */ comments, collapse all whitespace runs
 # to a single space, and tighten spacing around block/statement delimiters. It
@@ -246,6 +249,13 @@ def filter_dict_css_entries(field_html: str, entries: Iterable[tuple[str, str, s
     return "\n\n".join(css for dict_id, display_name, css in entries if dict_id in ids or display_name in legacy_titles)
 
 
+def _prune_dict_css(css: str, field_html: str) -> str:
+    """``css`` pruned to the selectors ``field_html`` can match: the one rule
+    both writers (attach, refresh) apply, so their outputs converge."""
+    legacy = any(match.group(2) is None for match in _ENVELOPE_RE.finditer(field_html))
+    return prune_scoped_css(css, field_html, legacy_envelopes=legacy)
+
+
 def attach_card_style_block(
     field_html: str, *, dict_css_entries: Iterable[tuple[str, str, str]], direction: str = "ltr"
 ) -> str:
@@ -261,14 +271,15 @@ def attach_card_style_block(
       does not.
 
     The embedded dict CSS is filtered to the dictionaries present in this field
-    (``filter_dict_css_entries``) and the base regions are picked against this
-    field only. ``direction`` is the active profile's
-    ``content_style.direction`` (see :data:`RTL_GLOSSARY_CSS`).
+    (``filter_dict_css_entries``) and pruned to the selectors it can match
+    (``prune_scoped_css``); the base regions are picked against this field
+    only. ``direction`` is the active profile's ``content_style.direction``
+    (see :data:`RTL_GLOSSARY_CSS`).
     """
     if not field_html or any(token not in field_html for token in _MINER_MARKUP_TOKENS):
         return field_html
     block = build_card_style_block(
-        dict_css=filter_dict_css_entries(field_html, dict_css_entries),
+        dict_css=_prune_dict_css(filter_dict_css_entries(field_html, dict_css_entries), field_html),
         card_html=field_html,
         direction=direction,
     )
@@ -302,9 +313,10 @@ def refresh_style_block(value: str, entries: Iterable[tuple[str, str, str]], *, 
     ``OWNED_STYLE_MARKER`` or the older ``--am-muted`` literal) anywhere, leading
     or trailing; a body may also carry a dictionary's own ``<style>``. The block
     is removed, its tail after the first ``\\n`` (scoped dictionary CSS plus any
-    RTL rule; the minified base is newline-free) is kept VERBATIM — never
-    re-collected, so an uninstalled dictionary keeps its CSS — and the block is
-    re-emitted at the field tail with ``base_css`` of the body.
+    RTL rule; the minified base is newline-free) is pruned against the body like
+    a fresh block — never re-collected, so an uninstalled dictionary keeps its
+    CSS, and content added to the field by hand after mining stays unstyled —
+    and the block is re-emitted at the field tail with ``base_css`` of the body.
 
     **Fresh attach** — no block of ours: ``attach_card_style_block`` with the
     current ``entries`` and ``direction``, exactly what mining writes (and a
@@ -322,7 +334,7 @@ def refresh_style_block(value: str, entries: Iterable[tuple[str, str, str]], *, 
         return attach_card_style_block(value, dict_css_entries=entries, direction=direction)
     match = ours[0]
     body = value[: match.start()] + value[match.end() :]
-    carried = match.group(1).partition("\n")[2]
+    carried = _prune_dict_css(match.group(1).partition("\n")[2], body)
     new_base = base_css(body)
     inner = f"{new_base}\n{carried}" if carried else new_base
     return f"{body}<style>{inner}</style>"

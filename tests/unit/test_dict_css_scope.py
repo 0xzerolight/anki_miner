@@ -5,7 +5,9 @@ from __future__ import annotations
 import time
 from html.parser import HTMLParser
 
-from anki_miner.services.dictionary.dict_css_scope import scope_dict_css
+import pytest
+
+from anki_miner.services.dictionary.dict_css_scope import prune_scoped_css, scope_dict_css
 
 TITLE = "Jitendex.org [2026-06-06]"
 SCOPE = '.yomitan-glossary [data-dictionary-id="Jitendex.org [2026-06-06]"]'
@@ -257,3 +259,107 @@ def test_an_escaped_quote_outside_a_string_does_not_open_a_string():
     out = scope_dict_css('.a\\"{color:red}\n.card{display:none}', "evil")
     assert '.yomitan-glossary [data-dictionary-id="evil"] .card {display:none}' in out
     assert not any(line.lstrip().startswith(".card") for line in out.splitlines())
+
+
+DICT_ID = "jitendex-id"
+ID_SCOPE = f'.yomitan-glossary [data-dictionary-id="{DICT_ID}"]'
+TITLE_SCOPE = f'.yomitan-glossary [data-dictionary="{TITLE}"]:not([data-dictionary-id])'
+TAG = '<span data-sc-content="tag">n</span>'
+
+
+def _field(inner: str, *, with_id: bool = True) -> str:
+    id_attr = f' data-dictionary-id="{DICT_ID}"' if with_id else ""
+    return f'<div class="yomitan-glossary"><ol data-count="1"><li data-dictionary="{TITLE}"{id_attr}>{inner}</li></ol></div>'
+
+
+def _prune(raw: str, field: str, *, display_name: str | None = TITLE, legacy: bool = False) -> str:
+    return prune_scoped_css(scope_dict_css(raw, DICT_ID, display_name), field, legacy_envelopes=legacy)
+
+
+class TestPruneScopedCss:
+    """Only selectors that cannot match the field go; what the field shows is
+    unchanged (the Chromium equivalence over real Jitendex fields backs this)."""
+
+    def test_title_scope_goes_when_every_envelope_has_an_id(self):
+        out = _prune('span[data-sc-content="tag"] { color: red }', _field(TAG))
+        assert out == f'{ID_SCOPE} span[data-sc-content="tag"] {{color: red}}'
+
+    def test_legacy_envelope_keeps_the_title_scope_and_drops_the_absent_id(self):
+        out = _prune('span[data-sc-content="tag"] { color: red }', _field(TAG, with_id=False), legacy=True)
+        assert out == f'{TITLE_SCOPE} span[data-sc-content="tag"] {{color: red}}'
+
+    def test_a_rule_whose_literal_the_field_lacks_goes(self):
+        raw = 'div[data-sc-content="xref"] { color: blue }\nspan[data-sc-content="tag"] { color: red }'
+        out = _prune(raw, _field(TAG), display_name=None)
+        assert out == f'{ID_SCOPE} span[data-sc-content="tag"] {{color: red}}'
+
+    def test_a_selector_list_keeps_its_live_selectors(self):
+        out = _prune(
+            'span[data-sc-content="tag"], div[data-sc-content="xref"] { color: red }', _field(TAG), display_name=None
+        )
+        assert out == f'{ID_SCOPE} span[data-sc-content="tag"] {{color: red}}'
+
+    def test_a_nested_rule_keeps_its_whole_selector_list(self):
+        # A nested `&` takes the specificity of the parent's FULL list. Dropping
+        # the (0,4,1) title selector would lower `& th` to (0,3,2), and the later
+        # forms-header-row rule would win: Jitendex forms-table headers centred.
+        raw = (
+            'li[data-sc-content="forms"] { & th { text-align: left } }\n'
+            'tr[data-sc-content="forms-header-row"] th { text-align: center }'
+        )
+        field = _field(
+            '<li data-sc-content="forms"><table><tr data-sc-content="forms-header-row"><th>x</th></tr></table></li>'
+        )
+        out = _prune(raw, field)
+        assert f'{TITLE_SCOPE} li[data-sc-content="forms"]' in out
+        assert f'{TITLE_SCOPE} tr[data-sc-content="forms-header-row"] th' not in out
+        assert f'{ID_SCOPE} tr[data-sc-content="forms-header-row"] th' in out
+
+    def test_a_nested_rule_goes_once_every_selector_is_dead(self):
+        assert _prune('div[data-sc-content="xref"] { & span { color: red } }', _field(TAG)) == ""
+
+    def test_attribute_names_match_case_insensitively(self):
+        css = scope_dict_css('[DATA-SC-CONTENT="tag"] { color: red }', DICT_ID)
+        assert prune_scoped_css(css, _field(TAG), legacy_envelopes=False) == css
+
+    @pytest.mark.parametrize("written", ["it&#x27;s", "it's"], ids=["renderer", "edited-in-anki"])
+    def test_values_compare_unescaped(self, written):
+        css = scope_dict_css('span[data-sc-content="it\'s"] { color: red }', DICT_ID)
+        field = _field(f'<span data-sc-content="{written}">x</span>')
+        assert prune_scoped_css(css, field, legacy_envelopes=False) == css
+
+    @pytest.mark.parametrize(
+        "selector",
+        [
+            'span:not([data-sc-content="nope"])',
+            'span:is([data-sc-content="nope"], b)',
+            '[data-sc-content|="nope"]',
+            '[data-sc-content^="nope"]',
+            '[data-sc-content="nope" i]',
+            '[data-sc-content="n\\6f pe"]',
+            'span[title="nope"]',
+        ],
+        ids=["not", "is", "dash-match", "prefix", "case-flag", "escape", "non-data-attr"],
+    )
+    def test_a_literal_the_field_may_lack_never_drops_the_selector(self, selector):
+        css = scope_dict_css(f"{selector} {{ color: red }}", DICT_ID)
+        assert prune_scoped_css(css, _field(TAG), legacy_envelopes=False) == css
+
+    def test_at_rules_and_rules_outside_a_dictionary_scope_pass_through_byte_for_byte(self):
+        css = (
+            f'@media (min-width: 1px) {{\n{ID_SCOPE} div[data-sc-content="xref"] {{color: red}}\n}}\n'
+            '.yomitan-glossary ol[data-count] [data-sc-content="example-sentence-a"]{unicode-bidi:plaintext}\n'
+            ".dictA{}"
+        )
+        assert prune_scoped_css(css, _field(TAG), legacy_envelopes=False) == css
+
+    def test_pruning_is_a_fixpoint(self):
+        raw = (
+            'span[data-sc-content="tag"] { color: red }\n'
+            'div[data-sc-content="xref"] { color: blue }\n'
+            'li[data-sc-content="forms"] { & th { text-align: left } }\n'
+        )
+        field = _field(TAG)
+        once = _prune(raw, field)
+        assert len(once) < len(scope_dict_css(raw, DICT_ID, TITLE))
+        assert prune_scoped_css(once, field, legacy_envelopes=False) == once

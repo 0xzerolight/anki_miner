@@ -395,9 +395,9 @@ class TestIsLegacyMarkup:
 
 
 class TestRefreshStyleBlock:
-    """Refresh OUR block at the field tail, keep the carried dict_css tail and the
-    body verbatim; fresh-attach otherwise. ``None`` only for malformed <style>
-    structure."""
+    """Refresh OUR block at the field tail, prune the carried dict_css tail
+    against the body and keep the body verbatim; fresh-attach otherwise.
+    ``None`` only for malformed <style> structure."""
 
     @pytest.mark.parametrize(
         "entries",
@@ -483,3 +483,40 @@ class TestRefreshStyleBlock:
         assert out is not None
         assert out.startswith(BARE + "<style>")
         assert "data-has-styles" not in out
+
+
+class TestDictCssPruning:
+    """Both writers embed only the dictionary selectors the field can match, and
+    converge: refreshing a block written before pruning gives the fresh mine."""
+
+    RAW = 'span[data-sc-content="tag"] { color: red }\ndiv[data-sc-content="xref"] { color: blue }'
+    FIELD = (
+        '<div class="yomitan-glossary"><ol data-count="1">'
+        '<li data-dictionary="Jit [1]" data-dictionary-id="jit-id"><span data-sc-content="tag">n</span></li></ol></div>'
+    )
+    ENTRIES = [("jit-id", "Jit [1]", scope_dict_css(RAW, "jit-id", "Jit [1]"))]
+    LIVE = '.yomitan-glossary [data-dictionary-id="jit-id"] span[data-sc-content="tag"] {color: red}'
+
+    def test_attach_embeds_only_the_matching_selectors(self):
+        out = attach_card_style_block(self.FIELD, dict_css_entries=self.ENTRIES)
+        assert out == f"{self.FIELD}<style>{base_css(self.FIELD)}\n{self.LIVE}</style>"
+
+    @pytest.mark.parametrize("direction", ["ltr", "rtl"])
+    def test_refreshing_a_pre_pruning_block_gives_the_fresh_mine(self, direction):
+        old = self.FIELD + build_card_style_block(
+            dict_css=filter_dict_css_entries(self.FIELD, self.ENTRIES), card_html=self.FIELD, direction=direction
+        )
+        mined = attach_card_style_block(self.FIELD, dict_css_entries=self.ENTRIES, direction=direction)
+        assert len(mined) < len(old)
+        assert refresh_style_block(old, self.ENTRIES, direction=direction) == mined
+        assert refresh_style_block(mined, self.ENTRIES, direction=direction) == mined
+
+    def test_a_legacy_title_only_tail_shrinks_and_then_stays(self):
+        legacy = self.FIELD.replace(' data-dictionary-id="jit-id"', "")
+        scope = '.yomitan-glossary [data-dictionary="Jit [1]"]'
+        tail = (
+            f'{scope} span[data-sc-content="tag"] {{color: red}}\n{scope} div[data-sc-content="xref"] {{color: blue}}'
+        )
+        once = refresh_style_block(f"{legacy}<style>{base_css(legacy)}\n{tail}</style>", [])
+        assert once == f'{legacy}<style>{base_css(legacy)}\n{scope} span[data-sc-content="tag"] {{color: red}}</style>'
+        assert refresh_style_block(once, []) == once

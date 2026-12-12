@@ -35,6 +35,7 @@ resolves against the scoped parent selector — exactly as it does under Yomitan
 
 from __future__ import annotations
 
+import html
 import logging
 import re
 
@@ -132,11 +133,23 @@ def _iter_rules(css: str):
     """Yield ``(prelude, body)`` for each top-level rule in ``css``.
 
     ``body`` is ``None`` for a statement at-rule (``@import …;``) — no block.
-    Comments and whitespace between rules are skipped. Strings, comments, and
-    brace nesting inside a rule are respected so a ``{``/``}``/``;`` embedded in
-    any of them does not split a rule prematurely. A backslash outside a string
-    escapes the next character, as in the browser tokenizer, so ``\\{`` is ident
-    text and never opens a block (the same applies in every scanner below).
+    See ``_iter_rule_spans`` for how the text is split.
+    """
+    for start, open_idx, end, body in _iter_rule_spans(css):
+        yield (css[start:end], None) if open_idx is None else (css[start:open_idx], body)
+
+
+def _iter_rule_spans(css: str):
+    """Yield ``(start, open_idx, end, body)`` for each top-level rule in ``css``.
+
+    ``css[start:end]`` is the whole rule, with the whitespace and comments before
+    it; ``css[start:open_idx]`` is its prelude and ``body`` the text inside its
+    braces. A statement (``@import …;``) has ``open_idx`` and ``body`` ``None``.
+    Strings, comments, and brace nesting inside a rule are respected so a
+    ``{``/``}``/``;`` embedded in any of them does not split a rule prematurely.
+    A backslash outside a string escapes the next character, as in the browser
+    tokenizer, so ``\\{`` is ident text and never opens a block (the same applies
+    in every scanner below).
     """
     i, n = 0, len(css)
     prelude_start = 0
@@ -155,18 +168,16 @@ def _iter_rules(css: str):
             i = _skip_string(css, i)
             continue
         if ch == "{":
-            prelude = css[prelude_start:i]
+            open_idx = i
             body, i = _read_block(css, i)
-            yield prelude, body
+            yield prelude_start, open_idx, i, body
             prelude_start = i
             continue
         if ch == ";":
             # Statement (e.g. @import …;) — no block. Surface prelude+';' so the
             # scoper can decide to drop it.
-            stmt = css[prelude_start : i + 1]
             i += 1
-            if stmt.strip():
-                yield stmt, None
+            yield prelude_start, None, i, None
             prelude_start = i
             continue
         i += 1
@@ -349,3 +360,149 @@ def _scope_at_rule(prelude: str, body: str | None, scopes: tuple[str, ...]) -> s
     if not inner:
         return ""
     return f"{prelude.strip()} {{\n{inner}\n}}"
+
+
+# ---------------------------------------------------------------------------
+# Per-field pruning. The scoped sheet carries every rule of the dictionary, twice
+# scoped; one field matches a fraction of them (Jitendex: 17 KB → ~5 KB), and
+# the block is repeated in every styled field of every card, so dead selectors
+# alone cost a 13k-card collection hundreds of MB. Only selectors under a
+# dictionary scope are ever dropped, and only ones that cannot match the field.
+# ---------------------------------------------------------------------------
+
+_DICT_SCOPE = ".yomitan-glossary [data-dictionary"
+_TITLE_SCOPE_OPEN = '.yomitan-glossary [data-dictionary="'
+_TITLE_SCOPE_GUARD = "]:not([data-dictionary-id])"
+
+# An exact-match data attribute in a selector. Any other operator (``|=``,
+# ``^=``, ``~=``, …), a case flag (`` i]``), spaces inside the brackets or a
+# single-quoted value fails to match, so it never counts as required. ``data-*``
+# values match case-sensitively in HTML; the name does not, hence IGNORECASE.
+_EXACT_DATA_ATTR_RE = re.compile(r'\[(data-[\w-]*)="([^"]*)"\]', re.IGNORECASE)
+
+# Attributes in field HTML, however quoted: the renderer writes them, but Anki's
+# editor re-serializes a field the user has edited.
+_FIELD_ATTR_RE = re.compile(r"""([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""")
+
+
+def _field_attribute_pairs(field_html: str) -> set[tuple[str, str]]:
+    """Every ``(name.lower(), unescaped value)`` attribute pair in ``field_html``."""
+    pairs: set[tuple[str, str]] = set()
+    for match in _FIELD_ATTR_RE.finditer(field_html):
+        value = next(v for v in match.group(2, 3, 4) if v is not None)
+        pairs.add((match.group(1).lower(), html.unescape(value)))
+    return pairs
+
+
+def _outside_parentheses(selector: str) -> str:
+    """``selector`` without anything inside ``(…)``: ``:not()``, ``:is()``,
+    ``:where()`` and ``:has()`` arguments never make a literal required."""
+    out: list[str] = []
+    depth = 0
+    i, n = 0, len(selector)
+    while i < n:
+        c = selector[i]
+        if c in "\"'":
+            j = _skip_string(selector, i)
+            if depth == 0:
+                out.append(selector[i:j])
+            i = j
+            continue
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def _has_nested_block(body: str) -> bool:
+    """Whether a rule body holds a nested rule (``& th { … }``)."""
+    i, n = 0, len(body)
+    while i < n:
+        c = body[i]
+        if c == "/" and i + 1 < n and body[i + 1] == "*":
+            end = body.find("*/", i + 2)
+            i = n if end == -1 else end + 2
+            continue
+        if c == "\\":
+            i += 2
+            continue
+        if c in "\"'":
+            i = _skip_string(body, i)
+            continue
+        if c == "{":
+            return True
+        i += 1
+    return False
+
+
+def _is_title_scoped(selector: str) -> bool:
+    """Whether ``selector`` carries ``scope_dict_css``'s legacy-title scope."""
+    if not selector.startswith(_TITLE_SCOPE_OPEN):
+        return False
+    close = _skip_string(selector, len(_TITLE_SCOPE_OPEN) - 1)
+    return selector.startswith(_TITLE_SCOPE_GUARD, close)
+
+
+def _selector_is_dead(selector: str, present: set[tuple[str, str]], legacy_envelopes: bool) -> bool:
+    if not selector.startswith(_DICT_SCOPE):
+        return False
+    if not legacy_envelopes and _is_title_scoped(selector):
+        return True
+    if "\\" in selector:
+        return False  # an escape could hide or fake a literal: keep the selector
+    return any(
+        (name.lower(), value) not in present
+        for name, value in _EXACT_DATA_ATTR_RE.findall(_outside_parentheses(selector))
+    )
+
+
+def prune_scoped_css(css: str, field_html: str, *, legacy_envelopes: bool) -> str:
+    """``css`` without the dictionary-scoped selectors ``field_html`` cannot match.
+
+    ``css`` is scoped dictionary CSS as ``scope_dict_css`` writes it, or the
+    carried tail of an embedded block (which may also hold the RTL rule and CSS
+    from older versions). A selector under a dictionary scope
+    (``.yomitan-glossary [data-dictionary…``) is dead when:
+
+    * it carries the legacy-title scope (``:not([data-dictionary-id])``) and
+      ``legacy_envelopes`` is false: the field has no envelope without an ID,
+      so the scope matches nothing in it; or
+    * one of its exact ``[data-*="v"]`` literals outside parentheses is not an
+      attribute of the field: every element it targets lies inside the field.
+
+    A flat rule loses its dead selectors and goes when none is left. A rule
+    with a nested block keeps its whole list until every selector is dead,
+    because a nested ``&`` takes the specificity of the parent's full list.
+    At-rules, statements and every other rule are copied byte-for-byte, so the
+    result is a fixpoint: pruning it again against the same field is a no-op.
+    """
+    present = _field_attribute_pairs(field_html)
+    out: list[str] = []
+    pos = 0
+    for start, open_idx, end, body in _iter_rule_spans(css):
+        if open_idx is None or body is None:
+            continue
+        prelude = css[start:open_idx]
+        stripped = _strip_css_comments(prelude).strip()
+        if stripped.startswith("@"):
+            continue
+        selectors = [s.strip() for s in _split_top_level_commas(stripped)]
+        live = [s for s in selectors if not _selector_is_dead(s, present, legacy_envelopes)]
+        if len(live) == len(selectors):
+            continue
+        if not live:
+            replacement = ""
+        elif _has_nested_block(body):
+            continue
+        else:
+            leading = prelude[: len(prelude) - len(prelude.lstrip())]
+            replacement = f"{leading}{', '.join(live)} {css[open_idx:end]}"
+        out.append(css[pos:start])
+        out.append(replacement)
+        pos = end
+    out.append(css[pos:])
+    return "".join(out).strip()
