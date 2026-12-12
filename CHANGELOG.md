@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Fixed
 
+- **Styled cards embed only the dictionary CSS their content uses, about 70% less.** A Definition or Glossary field carried its dictionary's whole stylesheet with every selector scoped twice: 18 KB per Jitendex field, enough to make a backfilled 13,000-card collection hundreds of MB larger and too big to sync. Only the selectors that can match the field are written now (about 5 KB), and cards look the same. Existing cards shrink with Utilities → Card Backfill → Styling; run Tools → Check Database in Anki afterwards to reclaim the space.
 - **Turkish: `olmadıklarını` mines `olmak`, not the adjective `olmadık`.** A verb's inflected participle now outranks the lexicalised adjective spelled the same, which also keeps 0.2.0's adjective voicing from turning `olmadığını` into `olmadık`; a bare `beklenmedik` stays an adjective.
 - **Japanese: よりによって is mined as one word, not より + によって.** The kana word list had no row for it, so the によって row joined its tail and より was carded alone.
 
