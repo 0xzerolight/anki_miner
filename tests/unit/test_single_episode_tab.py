@@ -1432,3 +1432,59 @@ def test_timing_viewer_offers_align_only_while_retime_is_shown(tab, tmp_path, qt
     viewer_cls = _run_timing_with(tab, qtbot, viewer)
 
     assert viewer_cls.call_args.kwargs["offer_align"] is offered
+
+
+# ---------------------------------------------------------------------------
+# Review words before mining: the one shared curation preference
+# ---------------------------------------------------------------------------
+
+
+def _start_and_capture_worker_kwargs(tab, tmp_path) -> dict:
+    video = tmp_path / "ep01.mkv"
+    subs = tmp_path / "ep01.ass"
+    video.touch()
+    subs.touch()
+    tab.video_selector.set_path(str(video))
+    tab.subtitle_selector.set_path(str(subs))
+    with (
+        patch(
+            "anki_miner.gui.widgets.single_episode_tab.EpisodeWorkerThread",
+            return_value=MagicMock(name="EpisodeWorkerThread"),
+        ) as worker_cls,
+        patch("anki_miner.gui.widgets.single_episode_tab.create_episode_processor"),
+    ):
+        tab._start_processing()
+    worker_cls.assert_called_once()
+    return worker_cls.call_args.kwargs
+
+
+def test_review_off_mines_without_the_curator(tab, tmp_path):
+    """P8/P9: Single opened the Word Curator with Review off; it honours the shared setting now."""
+    assert tab.review_words_checkbox.isChecked() is False  # test_config: review_words_before_mining off
+
+    assert _start_and_capture_worker_kwargs(tab, tmp_path)["curation_callback"] is None
+
+
+def test_review_on_mines_through_the_curator(tab, tmp_path):
+    tab.review_words_checkbox.setChecked(True)
+
+    assert _start_and_capture_worker_kwargs(tab, tmp_path)["curation_callback"] == tab._curation_bridge
+
+
+def test_the_review_box_follows_the_shared_setting(tab, test_config):
+    from dataclasses import replace
+
+    tab.update_config(replace(test_config, review_words_before_mining=True))
+    assert tab.review_words_checkbox.isChecked() is True
+
+    tab.update_config(replace(test_config, review_words_before_mining=False))
+    assert tab.review_words_checkbox.isChecked() is False
+
+
+def test_a_review_tick_is_saved_as_the_shared_setting(tab):
+    emitted = []
+    tab.run_options_changed.connect(emitted.append)
+
+    tab.review_words_checkbox.setChecked(True)
+
+    assert emitted[-1].review_words_before_mining is True

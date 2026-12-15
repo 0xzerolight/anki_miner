@@ -144,11 +144,9 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
     # per-call type: ignore. Bare annotation only — no runtime class attribute.
     config: AnkiMinerConfig
 
-    # The curation opt-in, built by the seven mining screens that offer it
-    # (BatchProcessingTab plus the six _QueueMiningTabBase ones, which restate
-    # this declaration). SingleEpisodeTab always curates, so it does not build
-    # one — which is why _seed_review_words_checkbox reaches it through
-    # getattr. Bare annotation only — no runtime class attribute.
+    # The curation opt-in, built by every mining screen (the _QueueMiningTabBase
+    # ones restate this declaration). Bare annotation only — no runtime class
+    # attribute.
     review_words_checkbox: QCheckBox
 
     # The per-run offset rows, built by :meth:`_build_offset_rows` on the three
@@ -980,7 +978,7 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         """Seed the curation checkbox from config and persist a user edit.
 
         Call once, immediately after the subclass builds the checkbox. The
-        preference is deliberately shared by all seven mining screens: whether
+        preference is deliberately shared by every mining screen: whether
         you want to approve words before cards are made is one decision, so
         ticking it here ticks it everywhere at the next seed.
 
@@ -999,8 +997,7 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
     def _seed_review_words_checkbox(self) -> None:
         """Re-seed the checkbox from ``self.config``; call from update_config.
 
-        ``getattr``-guarded: ``SingleEpisodeTab`` is also a ``MiningTabBase``
-        subclass and owns no such checkbox.
+        ``getattr``-guarded for a ``MiningTabBase`` built without one.
         """
         checkbox = getattr(self, "review_words_checkbox", None)
         if checkbox is None:

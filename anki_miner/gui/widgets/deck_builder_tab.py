@@ -144,7 +144,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         # A09: the shared review checkbox sits in one place on every mining
         # screen: a plain row under the last input card, outside it.
         # Issue #60: opt-in word curation popup (default off), shared across
-        # all seven mining screens.
+        # every mining screen.
         self.review_words_checkbox = QCheckBox(self.tr("Review words before mining"))
         self._bind_review_words_checkbox()
         self.review_words_checkbox.setToolTip(self.tr("Pick which words get cards, once per series."))
