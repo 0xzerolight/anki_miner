@@ -375,6 +375,12 @@ def _player_options(mpv_module: Any, *, video: bool) -> dict[str, Any]:
         "video": "auto" if video else "no",
         "keep_open": "yes",
         "hwdec": "no",
+        # With hwdec off no interop is ever used, yet a libmpv render context
+        # loads them all when it is created (the CUDA probe included), and that
+        # runs on the GUI thread inside initializeGL. It is what stalled the
+        # first curator or timing viewer of an app run for up to ~1 s; later
+        # opens find the libraries loaded. Re-enable it with hwdec, never alone.
+        "gpu_hwdec_interop": "no",
         # No LUT scalers. libmpv pads each scaler LUT row to whole RGBA texels
         # and leaves the padding uninitialized (reinit_scaler's talloc_array,
         # unchanged on mpv master). The shader reads the LUT with linear
@@ -410,6 +416,8 @@ def create_mpv_player(
       end-of-media parity; replay is seek-0-then-unpause in the controller).
     - ``hwdec="no"``: software decode incl. dav1d AV1 — the reliability win
       that retired the Issue #82 apparatus.
+    - ``gpu_hwdec_interop="no"``: no interop probe stalling the GUI thread
+      when the render context is created; see :func:`_player_options`.
     - bilinear ``scale``/``dscale``/``cscale``: no scaler LUT, whose
       uninitialized padding drew black first opens; see :func:`_player_options`.
     - ``pause=True``: present the first frame without starting playback.
