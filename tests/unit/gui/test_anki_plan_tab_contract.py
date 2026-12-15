@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from unittest.mock import MagicMock, call, patch
 
 import pytest
-from PyQt6.QtCore import QEvent
+from PyQt6.QtCore import QEvent, QSignalBlocker
 from PyQt6.QtWidgets import QApplication, QComboBox, QMessageBox, QWidget
 
 from anki_miner.config import AnkiMinerConfig
@@ -396,6 +396,63 @@ class TestDeckList:
             load.assert_called_once_with()
         tab._on_decks_fetched(["Default", "Premade"])
         assert _combo(tab, screen).count() == 3  # a refill never stacks a second copy
+
+    def test_opening_the_dropdown_fetches_the_decks_again(self, tab, screen, qtbot):
+        """A deck made in Anki while this screen is on view showed up only on the
+        next visit: the list was fetched on show, and QComboBox says nothing when
+        it opens. Opening the dropdown is the moment the user wants it fresh."""
+        combo = _combo(tab, screen)
+        with patch.object(tab, "_load_decks") as load:
+            tab.show()
+            qtbot.waitExposed(tab)
+            tab._on_decks_fetched(["Default"])
+            assert load.call_count == 1  # the show
+
+            combo.showPopup()
+            assert load.call_count == 2
+            combo.hidePopup()
+            combo.showPopup()
+            assert load.call_count == 3
+            combo.hidePopup()
+
+    def test_an_opening_during_a_run_fetches_nothing(self, tab, screen, qtbot):
+        combo = _combo(tab, screen)
+        with patch.object(tab, "_load_decks") as load:
+            tab.show()
+            qtbot.waitExposed(tab)
+            tab.worker_thread = _running()
+
+            combo.showPopup()
+            combo.hidePopup()
+            tab.worker_thread = None
+
+        assert load.call_count == 1  # the show, before the run
+
+    def test_an_unchanged_answer_leaves_the_open_dropdown_untouched(self, tab, screen):
+        combo = _combo(tab, screen)
+        tab._on_decks_fetched(["Default", "Premade"])
+        with QSignalBlocker(combo):  # picking a deck would ask Anki for its fields
+            combo.setCurrentIndex(2)
+        model = combo.model()
+        touched: list[str] = []
+        for name in ("rowsInserted", "rowsRemoved", "modelReset", "dataChanged", "layoutChanged"):
+            getattr(model, name).connect(lambda *_a, name=name: touched.append(name))
+
+        tab._on_decks_fetched(["Default", "Premade"])
+
+        assert touched == []
+        assert combo.currentText() == "Premade"
+
+    def test_a_changed_answer_refills_in_place_and_keeps_the_pick(self, tab, screen):
+        combo = _combo(tab, screen)
+        tab._on_decks_fetched(["Default", "Premade"])
+        with QSignalBlocker(combo):  # picking a deck would ask Anki for its fields
+            combo.setCurrentIndex(2)
+
+        tab._on_decks_fetched(["Default", "Made just now", "Premade"])
+
+        assert [combo.itemText(i) for i in range(1, combo.count())] == ["Default", "Made just now", "Premade"]
+        assert combo.currentText() == "Premade"
 
     def test_a_scan_message_survives_a_deck_fetch(self, tab):
         """Only the fetch failure is cleared, never whatever else wrote there."""
