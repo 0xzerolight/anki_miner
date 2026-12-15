@@ -2054,17 +2054,38 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>تعذّرت مزامنة هذا الملف الصوتي.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>اكتمل — زُومن %1 ملف</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>اكتمل — زُومن %n ملف</numerusform>
+            <numerusform>اكتمل — زُومن ملف واحد (%n)</numerusform>
+            <numerusform>اكتمل — زُومن ملفان (%n)</numerusform>
+            <numerusform>اكتمل — زُومنت %n ملفات</numerusform>
+            <numerusform>اكتمل — زُومن %n ملفًا</numerusform>
+            <numerusform>اكتمل — زُومن %n ملف</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>اكتمل — زُومن %1، وتُخطّي %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>اكتمل — زُومن %n ملف، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — زُومن ملف واحد (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — زُومن ملفان (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — زُومنت %n ملفات، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — زُومن %n ملفًا، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — زُومن %n ملف، وتُخطّي %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>لم تُكتب أي ترجمات — تُخطّيت كلها (%1)؛ راجع السجل.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>لم تُكتب أي ترجمات — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُكتب أي ترجمات — تُخطّي الملف الوحيد (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُكتب أي ترجمات — تُخطّي الملفان كلاهما (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُكتب أي ترجمات — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُكتب أي ترجمات — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُكتب أي ترجمات — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3773,17 +3794,38 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>This file could not be condensed.</source>
         <translation>تعذّر تكثيف هذا الملف.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>اكتمل — عولج %1 ملف</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n ملف</numerusform>
+            <numerusform>اكتمل — عولج ملف واحد (%n)</numerusform>
+            <numerusform>اكتمل — عولج ملفان (%n)</numerusform>
+            <numerusform>اكتمل — عولجت %n ملفات</numerusform>
+            <numerusform>اكتمل — عولج %n ملفًا</numerusform>
+            <numerusform>اكتمل — عولج %n ملف</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>اكتمل — عولج %1، وتُخطّي %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n ملف، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج ملف واحد (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج ملفان (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولجت %n ملفات، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج %n ملفًا، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج %n ملف، وتُخطّي %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>لم يُكثَّف شيء — تُخطّيت كلها (%1) لأن مخرجاتها موجودة بالفعل. فعّل الكتابة فوق الملفات للتكثيف مرة أخرى.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>لم يُكثَّف شيء — تُخطّيت كلها (%n) لأن مخرجاتها موجودة بالفعل. فعّل الكتابة فوق الملفات للتكثيف مرة أخرى.</numerusform>
+            <numerusform>لم يُكثَّف شيء — تُخطّي الملف الوحيد (%n) لأن مخرجه موجود بالفعل. فعّل الكتابة فوق الملفات للتكثيف مرة أخرى.</numerusform>
+            <numerusform>لم يُكثَّف شيء — تُخطّي الملفان كلاهما (%n) لأن مخرجاتهما موجودة بالفعل. فعّل الكتابة فوق الملفات للتكثيف مرة أخرى.</numerusform>
+            <numerusform>لم يُكثَّف شيء — تُخطّيت كلها (%n) لأن مخرجاتها موجودة بالفعل. فعّل الكتابة فوق الملفات للتكثيف مرة أخرى.</numerusform>
+            <numerusform>لم يُكثَّف شيء — تُخطّيت كلها (%n) لأن مخرجاتها موجودة بالفعل. فعّل الكتابة فوق الملفات للتكثيف مرة أخرى.</numerusform>
+            <numerusform>لم يُكثَّف شيء — تُخطّيت كلها (%n) لأن مخرجاتها موجودة بالفعل. فعّل الكتابة فوق الملفات للتكثيف مرة أخرى.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3796,10 +3838,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Audio condensing</source>
         <translation>تكثيف الصوت</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>إصدار ffmpeg هذا لا يستطيع تكثيف الصوت. ثبّت إصدارًا مختلفًا من ffmpeg.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5211,17 +5249,38 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>تعذّر تنزيل عنوان URL هذا.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>اكتمل — نُزّل %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>اكتمل — نُزّل %n عنصر</numerusform>
+            <numerusform>اكتمل — نُزّل عنصر واحد (%n)</numerusform>
+            <numerusform>اكتمل — نُزّل عنصران (%n)</numerusform>
+            <numerusform>اكتمل — نُزّلت %n عناصر</numerusform>
+            <numerusform>اكتمل — نُزّل %n عنصرًا</numerusform>
+            <numerusform>اكتمل — نُزّل %n عنصر</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>اكتمل — نُزّل %1، و%2 موجود مسبقًا</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>اكتمل — نُزّل %n عنصر، و%1 موجود مسبقًا</numerusform>
+            <numerusform>اكتمل — نُزّل عنصر واحد (%n)، و%1 موجود مسبقًا</numerusform>
+            <numerusform>اكتمل — نُزّل عنصران (%n)، و%1 موجود مسبقًا</numerusform>
+            <numerusform>اكتمل — نُزّلت %n عناصر، و%1 موجود مسبقًا</numerusform>
+            <numerusform>اكتمل — نُزّل %n عنصرًا، و%1 موجود مسبقًا</numerusform>
+            <numerusform>اكتمل — نُزّل %n عنصر، و%1 موجود مسبقًا</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>لم يُنزَّل شيء — كلها (%1) موجودة مسبقًا في مجلد التنزيل.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>لم يُنزَّل شيء — كلها (%n) موجودة مسبقًا في مجلد التنزيل.</numerusform>
+            <numerusform>لم يُنزَّل شيء — العنصر الوحيد (%n) موجود مسبقًا في مجلد التنزيل.</numerusform>
+            <numerusform>لم يُنزَّل شيء — العنصران كلاهما (%n) موجودان مسبقًا في مجلد التنزيل.</numerusform>
+            <numerusform>لم يُنزَّل شيء — كلها (%n) موجودة مسبقًا في مجلد التنزيل.</numerusform>
+            <numerusform>لم يُنزَّل شيء — كلها (%n) موجودة مسبقًا في مجلد التنزيل.</numerusform>
+            <numerusform>لم يُنزَّل شيء — كلها (%n) موجودة مسبقًا في مجلد التنزيل.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8178,17 +8237,38 @@ Words to add: %3. Continue?</source>
         <source>This volume could not be processed.</source>
         <translation>تعذّرت معالجة هذا الجزء.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>اكتمل — عولج %1 جزء</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n جزء</numerusform>
+            <numerusform>اكتمل — عولج جزء واحد (%n)</numerusform>
+            <numerusform>اكتمل — عولج جزءان (%n)</numerusform>
+            <numerusform>اكتمل — عولجت %n أجزاء</numerusform>
+            <numerusform>اكتمل — عولج %n جزءًا</numerusform>
+            <numerusform>اكتمل — عولج %n جزء</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>اكتمل — عولج %1، وكان لدى %2 ملف .mokuro مسبقًا</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n جزء، وكان لدى %1 ملف .mokuro مسبقًا</numerusform>
+            <numerusform>اكتمل — عولج جزء واحد (%n)، وكان لدى %1 ملف .mokuro مسبقًا</numerusform>
+            <numerusform>اكتمل — عولج جزءان (%n)، وكان لدى %1 ملف .mokuro مسبقًا</numerusform>
+            <numerusform>اكتمل — عولجت %n أجزاء، وكان لدى %1 ملف .mokuro مسبقًا</numerusform>
+            <numerusform>اكتمل — عولج %n جزءًا، وكان لدى %1 ملف .mokuro مسبقًا</numerusform>
+            <numerusform>اكتمل — عولج %n جزء، وكان لدى %1 ملف .mokuro مسبقًا</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>لم يُعالَج شيء — لدى كل الأجزاء (%1) ملف .mokuro مسبقًا. حدّد «إعادة المعالجة» لتشغيل OCR مرة أخرى.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>لم يُعالَج شيء — لدى كل الأجزاء (%n) ملف .mokuro مسبقًا. حدّد «إعادة المعالجة» لتشغيل OCR مرة أخرى.</numerusform>
+            <numerusform>لم يُعالَج شيء — لدى الجزء الوحيد (%n) ملف .mokuro مسبقًا. حدّد «إعادة المعالجة» لتشغيل OCR مرة أخرى.</numerusform>
+            <numerusform>لم يُعالَج شيء — لدى الجزأين كليهما (%n) ملف .mokuro مسبقًا. حدّد «إعادة المعالجة» لتشغيل OCR مرة أخرى.</numerusform>
+            <numerusform>لم يُعالَج شيء — لدى كل الأجزاء (%n) ملف .mokuro مسبقًا. حدّد «إعادة المعالجة» لتشغيل OCR مرة أخرى.</numerusform>
+            <numerusform>لم يُعالَج شيء — لدى كل الأجزاء (%n) ملف .mokuro مسبقًا. حدّد «إعادة المعالجة» لتشغيل OCR مرة أخرى.</numerusform>
+            <numerusform>لم يُعالَج شيء — لدى كل الأجزاء (%n) ملف .mokuro مسبقًا. حدّد «إعادة المعالجة» لتشغيل OCR مرة أخرى.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9401,13 +9481,27 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>تعذّرت قراءة هذا الملف.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>اكتمل — فُحص %1 ملف</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>اكتمل — فُحص %n ملف</numerusform>
+            <numerusform>اكتمل — فُحص ملف واحد (%n)</numerusform>
+            <numerusform>اكتمل — فُحص ملفان (%n)</numerusform>
+            <numerusform>اكتمل — فُحصت %n ملفات</numerusform>
+            <numerusform>اكتمل — فُحص %n ملفًا</numerusform>
+            <numerusform>اكتمل — فُحص %n ملف</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>اكتمل — فُحص %1، وتُخطّي %2 (لا كلمات بلغة الاستخراج)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>اكتمل — فُحص %n ملف، وتُخطّي %1 (لا كلمات بلغة الاستخراج)</numerusform>
+            <numerusform>اكتمل — فُحص ملف واحد (%n)، وتُخطّي %1 (لا كلمات بلغة الاستخراج)</numerusform>
+            <numerusform>اكتمل — فُحص ملفان (%n)، وتُخطّي %1 (لا كلمات بلغة الاستخراج)</numerusform>
+            <numerusform>اكتمل — فُحصت %n ملفات، وتُخطّي %1 (لا كلمات بلغة الاستخراج)</numerusform>
+            <numerusform>اكتمل — فُحص %n ملفًا، وتُخطّي %1 (لا كلمات بلغة الاستخراج)</numerusform>
+            <numerusform>اكتمل — فُحص %n ملف، وتُخطّي %1 (لا كلمات بلغة الاستخراج)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11845,6 +11939,14 @@ Your installed resources and your theme are kept.</source>
         <translation>إلغاء المعالجة</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>مراجعة الكلمات قبل الاستخراج</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>اختر الكلمات التي تحصل على بطاقات قبل إنشائها.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>تبويب استخراج الحلقة</translation>
     </message>
@@ -12090,17 +12192,38 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>تعذّر نسخ هذا الملف.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>اكتمل — عولج %1 ملف</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n ملف</numerusform>
+            <numerusform>اكتمل — عولج ملف واحد (%n)</numerusform>
+            <numerusform>اكتمل — عولج ملفان (%n)</numerusform>
+            <numerusform>اكتمل — عولجت %n ملفات</numerusform>
+            <numerusform>اكتمل — عولج %n ملفًا</numerusform>
+            <numerusform>اكتمل — عولج %n ملف</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>اكتمل — عولج %1، وتُخطّي %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n ملف، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج ملف واحد (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج ملفان (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولجت %n ملفات، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج %n ملفًا، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج %n ملف، وتُخطّي %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>لم تُولَّد أي ترجمة — تُخطّيت كلها (%1)؛ راجع السجل.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>لم تُولَّد أي ترجمة — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُولَّد أي ترجمة — تُخطّي الملف الوحيد (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُولَّد أي ترجمة — تُخطّي الملفان كلاهما (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُولَّد أي ترجمة — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُولَّد أي ترجمة — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُولَّد أي ترجمة — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12352,17 +12475,38 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>تعذّرت إعادة توقيت هذا الملف.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>اكتمل — عولج %1 ملف</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n ملف</numerusform>
+            <numerusform>اكتمل — عولج ملف واحد (%n)</numerusform>
+            <numerusform>اكتمل — عولج ملفان (%n)</numerusform>
+            <numerusform>اكتمل — عولجت %n ملفات</numerusform>
+            <numerusform>اكتمل — عولج %n ملفًا</numerusform>
+            <numerusform>اكتمل — عولج %n ملف</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>اكتمل — عولج %1، وتُخطّي %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n ملف، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج ملف واحد (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج ملفان (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولجت %n ملفات، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج %n ملفًا، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج %n ملف، وتُخطّي %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>لم يُعَد توقيت أي ملف — تُخطّيت كلها (%1) لأن مخرجاتها موجودة مسبقًا. فعّل الكتابة فوق الملفات لاستبدالها.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>لم يُعَد توقيت أي ملف — تُخطّيت كلها (%n) لأن مخرجاتها موجودة مسبقًا. فعّل الكتابة فوق الملفات لاستبدالها.</numerusform>
+            <numerusform>لم يُعَد توقيت أي ملف — تُخطّي الملف الوحيد (%n) لأن مخرجه موجود مسبقًا. فعّل الكتابة فوق الملفات لاستبداله.</numerusform>
+            <numerusform>لم يُعَد توقيت أي ملف — تُخطّي الملفان كلاهما (%n) لأن مخرجاتهما موجودة مسبقًا. فعّل الكتابة فوق الملفات لاستبدالها.</numerusform>
+            <numerusform>لم يُعَد توقيت أي ملف — تُخطّيت كلها (%n) لأن مخرجاتها موجودة مسبقًا. فعّل الكتابة فوق الملفات لاستبدالها.</numerusform>
+            <numerusform>لم يُعَد توقيت أي ملف — تُخطّيت كلها (%n) لأن مخرجاتها موجودة مسبقًا. فعّل الكتابة فوق الملفات لاستبدالها.</numerusform>
+            <numerusform>لم يُعَد توقيت أي ملف — تُخطّيت كلها (%n) لأن مخرجاتها موجودة مسبقًا. فعّل الكتابة فوق الملفات لاستبدالها.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13144,13 +13288,27 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>تعذّر حفظ بعض مسارات هذا الفيديو.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>اكتمل — حُفظت المسارات من %1 فيديو</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>اكتمل — حُفظت المسارات من %n فيديو</numerusform>
+            <numerusform>اكتمل — حُفظت المسارات من فيديو واحد (%n)</numerusform>
+            <numerusform>اكتمل — حُفظت المسارات من مقطعَي فيديو (%n)</numerusform>
+            <numerusform>اكتمل — حُفظت المسارات من %n فيديوهات</numerusform>
+            <numerusform>اكتمل — حُفظت المسارات من %n فيديو</numerusform>
+            <numerusform>اكتمل — حُفظت المسارات من %n فيديو</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>اكتمل — انتهى %1 فيديو، وتُخطّي %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>اكتمل — انتهى %n فيديو، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — انتهى فيديو واحد (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — انتهى مقطعا فيديو (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — انتهت %n فيديوهات، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — انتهى %n فيديو، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — انتهى %n فيديو، وتُخطّي %1</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13637,17 +13795,38 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>تعذّرت قراءة هذا الفيديو.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>اكتمل — عولج %1 ملف</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n ملف</numerusform>
+            <numerusform>اكتمل — عولج ملف واحد (%n)</numerusform>
+            <numerusform>اكتمل — عولج ملفان (%n)</numerusform>
+            <numerusform>اكتمل — عولجت %n ملفات</numerusform>
+            <numerusform>اكتمل — عولج %n ملفًا</numerusform>
+            <numerusform>اكتمل — عولج %n ملف</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>اكتمل — عولج %1، وتُخطّي %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>اكتمل — عولج %n ملف، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج ملف واحد (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج ملفان (%n)، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولجت %n ملفات، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج %n ملفًا، وتُخطّي %1</numerusform>
+            <numerusform>اكتمل — عولج %n ملف، وتُخطّي %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>لم تُحفظ أي ترجمة — تُخطّيت كلها (%1)؛ راجع السجل.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>لم تُحفظ أي ترجمة — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُحفظ أي ترجمة — تُخطّي الملف الوحيد (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُحفظ أي ترجمة — تُخطّي الملفان كلاهما (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُحفظ أي ترجمة — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُحفظ أي ترجمة — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+            <numerusform>لم تُحفظ أي ترجمة — تُخطّيت كلها (%n)؛ راجع السجل.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13804,6 +13983,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>تُقرأ الترجمات المصوّرة على الإطار كاملًا، لذا لا تحتاج إلى منطقة.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>مثبّت</translation>
     </message>
     <message>
         <source>Download OCR models</source>

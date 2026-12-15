@@ -2039,17 +2039,23 @@ Tidak ada berkas indeks yang dihapus.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Berkas audio ini tidak dapat disinkronkan.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Selesai — %1 berkas disinkronkan</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Selesai — %n berkas disinkronkan</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Selesai — %1 disinkronkan, %2 dilewati</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Selesai — %n disinkronkan, %1 dilewati</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Tidak ada subtitel yang ditulis — semua %1 dilewati; lihat log.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Tidak ada subtitel yang ditulis — semua %n dilewati; lihat log.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3683,17 +3689,23 @@ Ini akan mengubah %n catatan (%1) dan memberinya tag %2. Lanjutkan?</numerusform
         <source>This file could not be condensed.</source>
         <translation>Berkas ini tidak dapat dipadatkan.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Selesai — %1 berkas diproses</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Selesai — %n berkas diproses</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Selesai — %1 diproses, %2 dilewati</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Selesai — %n diproses, %1 dilewati</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Tidak ada yang dipadatkan — semua %1 dilewati karena keluarannya sudah ada. Aktifkan Timpa untuk memadatkan ulang.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Tidak ada yang dipadatkan — semua %n dilewati karena keluarannya sudah ada. Aktifkan Timpa untuk memadatkan ulang.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3706,10 +3718,6 @@ Ini akan mengubah %n catatan (%1) dan memberinya tag %2. Lanjutkan?</numerusform
     <message>
         <source>Audio condensing</source>
         <translation>Pemadatan audio</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Build ffmpeg ini tidak dapat memadatkan audio. Pasang build ffmpeg lain.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5081,17 +5089,23 @@ Tidak ada berkas di disk yang dihapus.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>URL ini tidak dapat diunduh.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Selesai — %1 diunduh</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Selesai — %n diunduh</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Selesai — %1 diunduh, %2 sudah ada</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Selesai — %n diunduh, %1 sudah ada</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Tidak ada yang diunduh — semua %1 sudah ada di folder unduhan.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Tidak ada yang diunduh — semua %n sudah ada di folder unduhan.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -7983,17 +7997,23 @@ Kata yang akan ditambahkan: %3. Lanjutkan?</translation>
         <source>This volume could not be processed.</source>
         <translation>Volume ini tidak dapat diproses.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Selesai — %1 volume diproses</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Selesai — %n volume diproses</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Selesai — %1 diproses, %2 sudah memiliki berkas .mokuro</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Selesai — %n diproses, %1 sudah memiliki berkas .mokuro</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Tidak ada yang diproses — semua %1 sudah memiliki berkas .mokuro. Centang Ulangi untuk menjalankan OCR lagi.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Tidak ada yang diproses — semua %n sudah memiliki berkas .mokuro. Centang Ulangi untuk menjalankan OCR lagi.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9186,13 +9206,17 @@ Tidak ada berkas indeks yang dihapus.</translation>
         <source>This file could not be read.</source>
         <translation>Berkas ini tidak dapat dibaca.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Selesai — %1 berkas diperiksa</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Selesai — %n berkas diperiksa</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Selesai — %1 diperiksa, %2 dilewati (tidak ada kata dalam bahasa mining)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Selesai — %n diperiksa, %1 dilewati (tidak ada kata dalam bahasa mining)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11610,6 +11634,14 @@ Sumber daya yang terpasang dan tema Anda tetap dipertahankan.</translation>
         <translation>Batalkan pemrosesan</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Tinjau kata sebelum mining</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Pilih kata mana yang mendapat kartu sebelum kartunya dibuat.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Tab Mining Episode</translation>
     </message>
@@ -11845,17 +11877,23 @@ Sumber daya yang terpasang dan tema Anda tetap dipertahankan.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Berkas ini tidak dapat ditranskripsi.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Selesai — %1 berkas diproses</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Selesai — %n berkas diproses</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Selesai — %1 diproses, %2 dilewati</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Selesai — %n diproses, %1 dilewati</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Tidak ada subtitel yang dihasilkan — semua %1 dilewati; lihat log.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Tidak ada subtitel yang dihasilkan — semua %n dilewati; lihat log.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12107,17 +12145,23 @@ Sumber daya yang terpasang dan tema Anda tetap dipertahankan.</translation>
         <source>This file could not be retimed.</source>
         <translation>Waktu berkas ini tidak dapat diatur ulang.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Selesai — %1 berkas diproses</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Selesai — %n berkas diproses</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Selesai — %1 diproses, %2 dilewati</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Selesai — %n diproses, %1 dilewati</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Tidak ada berkas yang diselaraskan ulang waktunya — semua %1 dilewati karena keluarannya sudah ada. Aktifkan Timpa untuk menggantinya.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Tidak ada berkas yang diselaraskan ulang waktunya — semua %n dilewati karena keluarannya sudah ada. Aktifkan Timpa untuk menggantinya.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12899,13 +12943,17 @@ Sumber daya yang terpasang dan tema Anda tetap dipertahankan.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Beberapa trek dari video ini tidak dapat disimpan.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Selesai — trek disimpan dari %1 video</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Selesai — trek disimpan dari %n video</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Selesai — %1 video diproses, %2 dilewati</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Selesai — %n video diproses, %1 dilewati</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13387,17 +13435,23 @@ Sumber daya yang terpasang dan tema Anda tetap dipertahankan.</translation>
         <source>This video could not be read.</source>
         <translation>Video ini tidak dapat dibaca.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Selesai — %1 berkas diproses</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Selesai — %n berkas diproses</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Selesai — %1 diproses, %2 dilewati</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Selesai — %n diproses, %1 dilewati</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Tidak ada subtitel yang disimpan — semua %1 dilewati; lihat log.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Tidak ada subtitel yang disimpan — semua %n dilewati; lihat log.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13554,6 +13608,10 @@ Sumber daya yang terpasang dan tema Anda tetap dipertahankan.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Subtitel gambar dibaca di seluruh bingkai, jadi tidak memerlukan area.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Terpasang</translation>
     </message>
     <message>
         <source>Download OCR models</source>

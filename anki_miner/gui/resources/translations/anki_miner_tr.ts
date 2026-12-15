@@ -2039,17 +2039,23 @@ Hiçbir dizin dosyası silinmez.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Bu ses dosyası eşitlenemedi.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Tamamlandı — %1 dosya eşitlendi</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Tamamlandı — %n dosya eşitlendi</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Tamamlandı — %1 eşitlendi, %2 atlandı</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Tamamlandı — %n eşitlendi, %1 atlandı</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Hiç altyazı yazılmadı — %1 dosyanın tümü atlandı; günlüğe bakın.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Hiç altyazı yazılmadı — %n dosyanın tümü atlandı; günlüğe bakın.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3683,17 +3689,23 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <source>This file could not be condensed.</source>
         <translation>Bu dosya yoğunlaştırılamadı.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Tamamlandı — %1 dosya işlendi</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Tamamlandı — %n dosya işlendi</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Tamamlandı — %1 işlendi, %2 atlandı</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Tamamlandı — %n işlendi, %1 atlandı</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Hiçbir şey yoğunlaştırılmadı — çıktıları zaten var olduğu için %1 dosyanın tümü atlandı. Yeniden yoğunlaştırmak için Üzerine yaz'ı etkinleştirin.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Hiçbir şey yoğunlaştırılmadı — çıktıları zaten var olduğu için %n dosyanın tümü atlandı. Yeniden yoğunlaştırmak için Üzerine yaz'ı etkinleştirin.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3706,10 +3718,6 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
     <message>
         <source>Audio condensing</source>
         <translation>Ses yoğunlaştırma</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Bu ffmpeg derlemesi sesi yoğunlaştıramıyor. Farklı bir ffmpeg derlemesi yükleyin.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5081,17 +5089,23 @@ Diskteki hiçbir dosya silinmez.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Bu URL indirilemedi.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Tamamlandı — %1 indirildi</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Tamamlandı — %n indirildi</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Tamamlandı — %1 indirildi, %2 zaten vardı</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Tamamlandı — %n indirildi, %1 zaten vardı</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Hiçbir şey indirilmedi — %1 öğenin tümü indirme klasöründe zaten var.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Hiçbir şey indirilmedi — %n öğenin tümü indirme klasöründe zaten var.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -7983,17 +7997,23 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <source>This volume could not be processed.</source>
         <translation>Bu cilt işlenemedi.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Tamamlandı — %1 cilt işlendi</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Tamamlandı — %n cilt işlendi</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Tamamlandı — %1 işlendi, %2 tanesinde zaten .mokuro dosyası vardı</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Tamamlandı — %n işlendi, %1 tanesinde zaten .mokuro dosyası vardı</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Hiçbir şey işlenmedi — %1 cildin tümünde zaten .mokuro dosyası var. OCR'ı yeniden çalıştırmak için Yeniden işle seçeneğini işaretleyin.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Hiçbir şey işlenmedi — %n cildin tümünde zaten .mokuro dosyası var. OCR'ı yeniden çalıştırmak için Yeniden işle seçeneğini işaretleyin.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9186,13 +9206,17 @@ Hiçbir dizin dosyası silinmez.</translation>
         <source>This file could not be read.</source>
         <translation>Bu dosya okunamadı.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Tamamlandı — %1 dosya denetlendi</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Tamamlandı — %n dosya denetlendi</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Tamamlandı — %1 denetlendi, %2 atlandı (toplama dilinde kelime yok)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Tamamlandı — %n denetlendi, %1 atlandı (toplama dilinde kelime yok)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11610,6 +11634,14 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>İşlemi iptal et</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Toplamadan önce kelimeleri gözden geçir</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Kartlar oluşturulmadan önce hangi kelimelerin kart olacağını seçin.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Bölüm toplama sekmesi</translation>
     </message>
@@ -11845,17 +11877,23 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Bu dosya transkribe edilemedi.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Tamamlandı — %1 dosya işlendi</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Tamamlandı — %n dosya işlendi</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Tamamlandı — %1 işlendi, %2 atlandı</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Tamamlandı — %n işlendi, %1 atlandı</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Hiç altyazı oluşturulmadı — %1 dosyanın tümü atlandı; günlüğe bakın.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Hiç altyazı oluşturulmadı — %n dosyanın tümü atlandı; günlüğe bakın.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12107,17 +12145,23 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <source>This file could not be retimed.</source>
         <translation>Bu dosyanın zamanlaması düzeltilemedi.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Tamamlandı — %1 dosya işlendi</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Tamamlandı — %n dosya işlendi</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Tamamlandı — %1 işlendi, %2 atlandı</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Tamamlandı — %n işlendi, %1 atlandı</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Hiçbir dosyanın zamanlaması düzeltilmedi — çıktıları zaten var olduğu için %1 dosyanın tümü atlandı. Yerine yazmak için Üzerine yaz seçeneğini etkinleştirin.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Hiçbir dosyanın zamanlaması düzeltilmedi — çıktıları zaten var olduğu için %n dosyanın tümü atlandı. Yerine yazmak için Üzerine yaz seçeneğini etkinleştirin.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12899,13 +12943,17 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Bu videonun bazı parçaları kaydedilemedi.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Tamamlandı — %1 videodan parçalar kaydedildi</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Tamamlandı — %n videodan parçalar kaydedildi</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Tamamlandı — %1 video bitti, %2 atlandı</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Tamamlandı — %n video bitti, %1 atlandı</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13387,17 +13435,23 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <source>This video could not be read.</source>
         <translation>Bu video okunamadı.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Tamamlandı — %1 dosya işlendi</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Tamamlandı — %n dosya işlendi</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Tamamlandı — %1 işlendi, %2 atlandı</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Tamamlandı — %n işlendi, %1 atlandı</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Hiç altyazı kaydedilmedi — %1 videonun tümü atlandı; günlüğe bakın.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Hiç altyazı kaydedilmedi — %n videonun tümü atlandı; günlüğe bakın.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13554,6 +13608,10 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Görüntü altyazıları karenin tamamında okunur, bu yüzden bölge gerekmez.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Yüklü</translation>
     </message>
     <message>
         <source>Download OCR models</source>

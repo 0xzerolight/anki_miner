@@ -2039,17 +2039,23 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>이 오디오 파일을 싱크할 수 없습니다.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>완료 — 파일 %1개 싱크됨</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>완료 — 파일 %n개 싱크됨</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>완료 — %1개 싱크, %2개 건너뜀</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>완료 — %n개 싱크, %1개 건너뜀</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>작성된 자막 없음 — %1개 모두 건너뜀. 로그를 확인하세요.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>작성된 자막 없음 — %n개 모두 건너뜀. 로그를 확인하세요.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3683,17 +3689,23 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>This file could not be condensed.</source>
         <translation>이 파일을 압축할 수 없습니다.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>완료 — 파일 %1개 처리됨</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>완료 — 파일 %n개 처리됨</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>완료 — %1개 처리, %2개 건너뜀</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>완료 — %n개 처리, %1개 건너뜀</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>압축된 파일 없음 — 출력이 이미 있어 %1개를 모두 건너뛰었습니다. 다시 압축하려면 덮어쓰기를 사용하세요.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>압축된 파일 없음 — 출력이 이미 있어 %n개를 모두 건너뛰었습니다. 다시 압축하려면 덮어쓰기를 사용하세요.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3706,10 +3718,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Audio condensing</source>
         <translation>오디오 압축</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>이 ffmpeg 빌드로는 오디오를 압축할 수 없습니다. 다른 ffmpeg 빌드를 설치하세요.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5081,17 +5089,23 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>이 URL을 다운로드할 수 없습니다.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>완료 — %1개 다운로드됨</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>완료 — %n개 다운로드됨</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>완료 — %1개 다운로드됨, %2개는 이미 있음</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>완료 — %n개 다운로드됨, %1개는 이미 있음</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>다운로드한 항목 없음 — %1개 모두 이미 다운로드 폴더에 있습니다.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>다운로드한 항목 없음 — %n개 모두 이미 다운로드 폴더에 있습니다.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -7983,17 +7997,23 @@ Words to add: %3. Continue?</source>
         <source>This volume could not be processed.</source>
         <translation>이 권을 처리할 수 없습니다.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>완료 — %1권 처리됨</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>완료 — %n권 처리됨</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>완료 — %1권 처리, %2권은 이미 .mokuro 파일이 있음</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>완료 — %n권 처리, %1권은 이미 .mokuro 파일이 있음</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>처리된 항목 없음 — %1권 모두 이미 .mokuro 파일이 있습니다. OCR을 다시 실행하려면 '다시 처리'를 선택하세요.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>처리된 항목 없음 — %n권 모두 이미 .mokuro 파일이 있습니다. OCR을 다시 실행하려면 '다시 처리'를 선택하세요.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9186,13 +9206,17 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>이 파일을 읽을 수 없습니다.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>완료 — 파일 %1개 확인됨</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>완료 — 파일 %n개 확인됨</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>완료 — %1개 확인, %2개 건너뜀(마이닝 언어 단어 없음)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>완료 — %n개 확인, %1개 건너뜀(마이닝 언어 단어 없음)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11610,6 +11634,14 @@ Your installed resources and your theme are kept.</source>
         <translation>처리 취소</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>마이닝 전에 단어 검토</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>카드를 만들기 전에 카드로 만들 단어를 선택합니다.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>에피소드 마이닝 탭</translation>
     </message>
@@ -11845,17 +11877,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>이 파일을 전사할 수 없습니다.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>완료 — 파일 %1개 처리됨</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>완료 — 파일 %n개 처리됨</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>완료 — %1개 처리, %2개 건너뜀</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>완료 — %n개 처리, %1개 건너뜀</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>생성된 자막 없음 — %1개 모두 건너뜀. 로그를 확인하세요.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>생성된 자막 없음 — %n개 모두 건너뜀. 로그를 확인하세요.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12107,17 +12145,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>이 파일의 타이밍을 조정할 수 없습니다.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>완료 — 파일 %1개 처리됨</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>완료 — 파일 %n개 처리됨</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>완료 — %1개 처리, %2개 건너뜀</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>완료 — %n개 처리, %1개 건너뜀</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>타이밍을 조정한 파일 없음 — 출력 파일이 이미 있어 %1개 모두 건너뛰었습니다. 교체하려면 덮어쓰기를 사용하세요.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>타이밍을 조정한 파일 없음 — 출력 파일이 이미 있어 %n개 모두 건너뛰었습니다. 교체하려면 덮어쓰기를 사용하세요.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12899,13 +12943,17 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>이 동영상의 일부 트랙을 저장할 수 없습니다.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>완료 — 동영상 %1개에서 트랙 저장됨</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>완료 — 동영상 %n개에서 트랙 저장됨</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>완료 — 동영상 %1개 완료, %2개 건너뜀</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>완료 — 동영상 %n개 완료, %1개 건너뜀</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13387,17 +13435,23 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>이 동영상을 읽을 수 없습니다.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>완료 — 파일 %1개 처리됨</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>완료 — 파일 %n개 처리됨</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>완료 — %1개 처리, %2개 건너뜀</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>완료 — %n개 처리, %1개 건너뜀</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>저장된 자막 없음 — %1개 모두 건너뜀. 로그를 확인하세요.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>저장된 자막 없음 — %n개 모두 건너뜀. 로그를 확인하세요.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13554,6 +13608,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>이미지 자막은 프레임 전체에서 읽으므로 영역이 필요 없습니다.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>설치됨</translation>
     </message>
     <message>
         <source>Download OCR models</source>

@@ -2042,17 +2042,26 @@ Ingen indeksfiler slettes.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Denne lydfilen kunne ikke synkroniseres.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Fullført – %1 fil(er) synkronisert</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Fullført – %n fil synkronisert</numerusform>
+            <numerusform>Fullført – %n filer synkronisert</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Fullført – %1 synkronisert, %2 hoppet over</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Fullført – %n synkronisert, %1 hoppet over</numerusform>
+            <numerusform>Fullført – %n synkronisert, %1 hoppet over</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Ingen undertekster skrevet – alle %1 hoppet over; se loggen.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Ingen undertekster skrevet – %n hoppet over; se loggen.</numerusform>
+            <numerusform>Ingen undertekster skrevet – alle %n hoppet over; se loggen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3700,17 +3709,26 @@ Dette endrer %n notater (%1) og merker dem med %2. Vil du fortsette?</numerusfor
         <source>This file could not be condensed.</source>
         <translation>Denne filen kunne ikke kondenseres.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Fullført – %1 filer behandlet</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Fullført – %n fil behandlet</numerusform>
+            <numerusform>Fullført – %n filer behandlet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Fullført – %1 behandlet, %2 hoppet over</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Fullført – %n behandlet, %1 hoppet over</numerusform>
+            <numerusform>Fullført – %n behandlet, %1 hoppet over</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Ingenting kondensert – alle %1 ble hoppet over fordi utdataene allerede finnes. Aktiver Overskriv for å kondensere på nytt.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Ingenting kondensert – %n ble hoppet over fordi utdataene allerede finnes. Aktiver Overskriv for å kondensere på nytt.</numerusform>
+            <numerusform>Ingenting kondensert – alle %n ble hoppet over fordi utdataene allerede finnes. Aktiver Overskriv for å kondensere på nytt.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3723,10 +3741,6 @@ Dette endrer %n notater (%1) og merker dem med %2. Vil du fortsette?</numerusfor
     <message>
         <source>Audio condensing</source>
         <translation>Kondensering av lyd</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Denne ffmpeg-versjonen kan ikke kondensere lyd. Installer en annen ffmpeg-versjon.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5106,17 +5120,26 @@ Ingen filer på disken slettes.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Denne URL-en kunne ikke lastes ned.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Fullført – %1 lastet ned</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Fullført – %n lastet ned</numerusform>
+            <numerusform>Fullført – %n lastet ned</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Fullført – %1 lastet ned, %2 fantes allerede</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Fullført – %n lastet ned, %1 fantes allerede</numerusform>
+            <numerusform>Fullført – %n lastet ned, %1 fantes allerede</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Ingenting lastet ned – alle %1 finnes allerede i nedlastingsmappen.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Ingenting lastet ned – %n finnes allerede i nedlastingsmappen.</numerusform>
+            <numerusform>Ingenting lastet ned – alle %n finnes allerede i nedlastingsmappen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8021,17 +8044,26 @@ Ord som legges til: %3. Vil du fortsette?</translation>
         <source>This volume could not be processed.</source>
         <translation>Dette bindet kunne ikke behandles.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Fullført – %1 bind behandlet</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Fullført – %n bind behandlet</numerusform>
+            <numerusform>Fullført – %n bind behandlet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Fullført – %1 behandlet, %2 hadde allerede en .mokuro-fil</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Fullført – %n behandlet, %1 hadde allerede en .mokuro-fil</numerusform>
+            <numerusform>Fullført – %n behandlet, %1 hadde allerede en .mokuro-fil</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Ingenting ble behandlet – alle %1 har allerede en .mokuro-fil. Kryss av for Gjør om for å kjøre OCR på nytt.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Ingenting ble behandlet – %n har allerede en .mokuro-fil. Kryss av for Gjør om for å kjøre OCR på nytt.</numerusform>
+            <numerusform>Ingenting ble behandlet – alle %n har allerede en .mokuro-fil. Kryss av for Gjør om for å kjøre OCR på nytt.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9228,13 +9260,19 @@ Ingen indeksfiler slettes.</translation>
         <source>This file could not be read.</source>
         <translation>Denne filen kunne ikke leses.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Fullført – %1 fil(er) kontrollert</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Fullført – %n fil kontrollert</numerusform>
+            <numerusform>Fullført – %n filer kontrollert</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Fullført – %1 kontrollert, %2 hoppet over (ingen ord på utvinningsspråket)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Fullført – %n kontrollert, %1 hoppet over (ingen ord på utvinningsspråket)</numerusform>
+            <numerusform>Fullført – %n kontrollert, %1 hoppet over (ingen ord på utvinningsspråket)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11656,6 +11694,14 @@ De installerte ressursene og temaet ditt beholdes.</translation>
         <translation>Avbryt behandlingen</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Gå gjennom ordene før utvinning</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Velg hvilke ord som får kort før de lages.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Fane for episodeutvinning</translation>
     </message>
@@ -11893,17 +11939,26 @@ De installerte ressursene og temaet ditt beholdes.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Denne filen kunne ikke transkriberes.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Fullført – %1 filer behandlet</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Fullført – %n fil behandlet</numerusform>
+            <numerusform>Fullført – %n filer behandlet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Fullført – %1 behandlet, %2 hoppet over</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Fullført – %n behandlet, %1 hoppet over</numerusform>
+            <numerusform>Fullført – %n behandlet, %1 hoppet over</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Ingen undertekster generert – alle %1 ble hoppet over; se loggen.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Ingen undertekster generert – %n ble hoppet over; se loggen.</numerusform>
+            <numerusform>Ingen undertekster generert – alle %n ble hoppet over; se loggen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12155,17 +12210,26 @@ De installerte ressursene og temaet ditt beholdes.</translation>
         <source>This file could not be retimed.</source>
         <translation>Denne filen kunne ikke tidsjusteres.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Fullført – %1 filer behandlet</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Fullført – %n fil behandlet</numerusform>
+            <numerusform>Fullført – %n filer behandlet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Fullført – %1 behandlet, %2 hoppet over</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Fullført – %n behandlet, %1 hoppet over</numerusform>
+            <numerusform>Fullført – %n behandlet, %1 hoppet over</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Ingen filer tidsjustert – alle %1 ble hoppet over fordi utdataene allerede finnes. Aktiver Overskriv for å erstatte dem.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Ingen filer tidsjustert – %n ble hoppet over fordi utdataene allerede finnes. Aktiver Overskriv for å erstatte dem.</numerusform>
+            <numerusform>Ingen filer tidsjustert – alle %n ble hoppet over fordi utdataene allerede finnes. Aktiver Overskriv for å erstatte dem.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12947,13 +13011,19 @@ De installerte ressursene og temaet ditt beholdes.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Noen spor i denne videoen kunne ikke lagres.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Fullført – spor lagret fra %1 video(er)</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Fullført – spor lagret fra %n video</numerusform>
+            <numerusform>Fullført – spor lagret fra %n videoer</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Fullført – %1 video(er) ferdig, %2 hoppet over</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Fullført – %n video ferdig, %1 hoppet over</numerusform>
+            <numerusform>Fullført – %n videoer ferdig, %1 hoppet over</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13436,17 +13506,26 @@ De installerte ressursene og temaet ditt beholdes.</translation>
         <source>This video could not be read.</source>
         <translation>Denne videoen kunne ikke leses.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Fullført – %1 filer behandlet</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Fullført – %n fil behandlet</numerusform>
+            <numerusform>Fullført – %n filer behandlet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Fullført – %1 behandlet, %2 hoppet over</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Fullført – %n behandlet, %1 hoppet over</numerusform>
+            <numerusform>Fullført – %n behandlet, %1 hoppet over</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Ingen undertekster lagret – alle %1 ble hoppet over; se loggen.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Ingen undertekster lagret – %n ble hoppet over; se loggen.</numerusform>
+            <numerusform>Ingen undertekster lagret – alle %n ble hoppet over; se loggen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13603,6 +13682,10 @@ De installerte ressursene og temaet ditt beholdes.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Bildeundertekster leses over hele bildet, så de trenger ingen region.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Installert</translation>
     </message>
     <message>
         <source>Download OCR models</source>

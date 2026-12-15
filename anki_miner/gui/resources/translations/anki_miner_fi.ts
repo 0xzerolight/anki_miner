@@ -2042,17 +2042,26 @@ Indeksitiedostoja ei poisteta.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Tätä äänitiedostoa ei voitu synkronoida.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Valmis — tiedostoja synkronoitu: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Valmis — %n tiedosto synkronoitu</numerusform>
+            <numerusform>Valmis — %n tiedostoa synkronoitu</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Valmis — %1 synkronoitu, %2 ohitettu</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Valmis — %n synkronoitu, %1 ohitettu</numerusform>
+            <numerusform>Valmis — %n synkronoitu, %1 ohitettu</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Tekstityksiä ei kirjoitettu — kaikki %1 ohitettiin; katso loki.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Tekstityksiä ei kirjoitettu — %n tiedosto ohitettiin; katso loki.</numerusform>
+            <numerusform>Tekstityksiä ei kirjoitettu — kaikki %n ohitettiin; katso loki.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3700,17 +3709,26 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <source>This file could not be condensed.</source>
         <translation>Tätä tiedostoa ei voitu tiivistää.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Valmis — %1 tiedostoa käsitelty</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Valmis — %n tiedosto käsitelty</numerusform>
+            <numerusform>Valmis — %n tiedostoa käsitelty</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Valmis — %1 käsitelty, %2 ohitettu</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Valmis — %n käsitelty, %1 ohitettu</numerusform>
+            <numerusform>Valmis — %n käsitelty, %1 ohitettu</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Mitään ei tiivistetty — kaikki %1 ohitettiin, koska niiden tuloste on jo olemassa. Ota Korvaa käyttöön tiivistääksesi uudelleen.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Mitään ei tiivistetty — %n tiedosto ohitettiin, koska sen tuloste on jo olemassa. Ota Korvaa käyttöön tiivistääksesi uudelleen.</numerusform>
+            <numerusform>Mitään ei tiivistetty — kaikki %n ohitettiin, koska niiden tuloste on jo olemassa. Ota Korvaa käyttöön tiivistääksesi uudelleen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3723,10 +3741,6 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
     <message>
         <source>Audio condensing</source>
         <translation>Äänen tiivistys</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Tämä ffmpeg-versio ei pysty tiivistämään ääntä. Asenna toinen ffmpeg-versio.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5106,17 +5120,26 @@ Levyltä ei poisteta tiedostoja.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Tätä URL-osoitetta ei voitu ladata.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Valmis — %1 ladattu</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Valmis — %n ladattu</numerusform>
+            <numerusform>Valmis — %n ladattu</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Valmis — %1 ladattu, %2 oli jo olemassa</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Valmis — %n ladattu, %1 oli jo olemassa</numerusform>
+            <numerusform>Valmis — %n ladattu, %1 oli jo olemassa</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Mitään ei ladattu — kaikki %1 ovat jo latauskansiossa.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Mitään ei ladattu — %n kohde on jo latauskansiossa.</numerusform>
+            <numerusform>Mitään ei ladattu — kaikki %n ovat jo latauskansiossa.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8021,17 +8044,26 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <source>This volume could not be processed.</source>
         <translation>Tätä nidettä ei voitu käsitellä.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Valmis — %1 nidettä käsitelty</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Valmis — %n nide käsitelty</numerusform>
+            <numerusform>Valmis — %n nidettä käsitelty</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Valmis — %1 käsitelty, %2:lla oli jo .mokuro-tiedosto</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Valmis — %n käsitelty, %1:lla oli jo .mokuro-tiedosto</numerusform>
+            <numerusform>Valmis — %n käsitelty, %1:lla oli jo .mokuro-tiedosto</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Mitään ei käsitelty — kaikilla (%1) on jo .mokuro-tiedosto. Valitse Tee uudelleen, jos haluat suorittaa OCR:n uudestaan.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Mitään ei käsitelty — %n niteellä on jo .mokuro-tiedosto. Valitse Tee uudelleen, jos haluat suorittaa OCR:n uudestaan.</numerusform>
+            <numerusform>Mitään ei käsitelty — kaikilla (%n) on jo .mokuro-tiedosto. Valitse Tee uudelleen, jos haluat suorittaa OCR:n uudestaan.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9228,13 +9260,19 @@ Indeksitiedostoja ei poisteta.</translation>
         <source>This file could not be read.</source>
         <translation>Tätä tiedostoa ei voitu lukea.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Valmis — %1 tiedostoa tarkistettu</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Valmis — %n tiedosto tarkistettu</numerusform>
+            <numerusform>Valmis — %n tiedostoa tarkistettu</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Valmis — %1 tarkistettu, %2 ohitettu (ei sanoja louhintakielellä)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Valmis — %n tarkistettu, %1 ohitettu (ei sanoja louhintakielellä)</numerusform>
+            <numerusform>Valmis — %n tarkistettu, %1 ohitettu (ei sanoja louhintakielellä)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11656,6 +11694,14 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Peruuta käsittely</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Tarkista sanat ennen louhintaa</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Valitse, mistä sanoista tehdään kortit, ennen kuin ne luodaan.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Jakson louhinta -välilehti</translation>
     </message>
@@ -11893,17 +11939,26 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Tätä tiedostoa ei voitu litteroida.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Valmis — %1 tiedostoa käsitelty</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Valmis — %n tiedosto käsitelty</numerusform>
+            <numerusform>Valmis — %n tiedostoa käsitelty</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Valmis — %1 käsitelty, %2 ohitettu</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Valmis — %n käsitelty, %1 ohitettu</numerusform>
+            <numerusform>Valmis — %n käsitelty, %1 ohitettu</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Tekstityksiä ei luotu — kaikki (%1) ohitettiin; katso loki.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Tekstityksiä ei luotu — %n tiedosto ohitettiin; katso loki.</numerusform>
+            <numerusform>Tekstityksiä ei luotu — kaikki (%n) ohitettiin; katso loki.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12155,17 +12210,26 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <source>This file could not be retimed.</source>
         <translation>Tätä tiedostoa ei voitu ajoittaa uudelleen.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Valmis — %1 tiedostoa käsitelty</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Valmis — %n tiedosto käsitelty</numerusform>
+            <numerusform>Valmis — %n tiedostoa käsitelty</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Valmis — %1 käsitelty, %2 ohitettu</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Valmis — %n käsitelty, %1 ohitettu</numerusform>
+            <numerusform>Valmis — %n käsitelty, %1 ohitettu</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Yhtään tiedostoa ei ajoitettu uudelleen — kaikki (%1) ohitettiin, koska niiden tulostiedosto on jo olemassa. Ota Korvaa käyttöön, jos haluat korvata sen.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Yhtään tiedostoa ei ajoitettu uudelleen — %n tiedosto ohitettiin, koska sen tulostiedosto on jo olemassa. Ota Korvaa käyttöön, jos haluat korvata sen.</numerusform>
+            <numerusform>Yhtään tiedostoa ei ajoitettu uudelleen — kaikki (%n) ohitettiin, koska niiden tulostiedosto on jo olemassa. Ota Korvaa käyttöön, jos haluat korvata sen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12947,13 +13011,19 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Joitakin tämän videon raitoja ei voitu tallentaa.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Valmis — raidat tallennettu %1 videosta</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Valmis — raidat tallennettu %n videosta</numerusform>
+            <numerusform>Valmis — raidat tallennettu %n videosta</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Valmis — %1 videota käsitelty, %2 ohitettu</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Valmis — %n video käsitelty, %1 ohitettu</numerusform>
+            <numerusform>Valmis — %n videota käsitelty, %1 ohitettu</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13436,17 +13506,26 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <source>This video could not be read.</source>
         <translation>Tätä videota ei voitu lukea.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Valmis — %1 tiedostoa käsitelty</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Valmis — %n tiedosto käsitelty</numerusform>
+            <numerusform>Valmis — %n tiedostoa käsitelty</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Valmis — %1 käsitelty, %2 ohitettu</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Valmis — %n käsitelty, %1 ohitettu</numerusform>
+            <numerusform>Valmis — %n käsitelty, %1 ohitettu</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Tekstityksiä ei tallennettu — kaikki (%1) ohitettiin; katso loki.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Tekstityksiä ei tallennettu — %n tiedosto ohitettiin; katso loki.</numerusform>
+            <numerusform>Tekstityksiä ei tallennettu — kaikki (%n) ohitettiin; katso loki.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13603,6 +13682,10 @@ Asennetut resurssit ja teema säilytetään.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Kuvatekstitykset luetaan koko kuva-alalta, joten ne eivät tarvitse aluetta.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Asennettu</translation>
     </message>
     <message>
         <source>Download OCR models</source>

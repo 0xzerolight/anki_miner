@@ -2039,17 +2039,23 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>この音声ファイルを同期できませんでした。</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>完了 — %1 個のファイルを同期しました</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>完了 — %n 個のファイルを同期しました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>完了 — %1 個を同期、%2 個をスキップしました</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>完了 — %n 個を同期、%1 個をスキップしました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>字幕は書き出されませんでした — %1 件すべてスキップされました。ログを確認してください。</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>字幕は書き出されませんでした — %n 件すべてスキップされました。ログを確認してください。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3683,17 +3689,23 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>This file could not be condensed.</source>
         <translation>このファイルを凝縮できませんでした。</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>完了 — %1 個のファイルを処理しました</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>完了 — %n 個のファイルを処理しました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>完了 — %1 個を処理、%2 個をスキップしました</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>完了 — %n 個を処理、%1 個をスキップしました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>凝縮対象なし — %1 個すべてが出力済みのためスキップしました。再度凝縮するには「上書き」を有効にしてください。</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>凝縮対象なし — %n 個すべてが出力済みのためスキップしました。再度凝縮するには「上書き」を有効にしてください。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3706,10 +3718,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Audio condensing</source>
         <translation>音声の凝縮</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>この ffmpeg ビルドでは音声を凝縮できません。別の ffmpeg ビルドをインストールしてください。</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5081,17 +5089,23 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>この URL をダウンロードできませんでした。</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>完了 — %1 件をダウンロードしました</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>完了 — %n 件をダウンロードしました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>完了 — %1 件をダウンロード、%2 件は既存</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>完了 — %n 件をダウンロード、%1 件は既存</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>ダウンロードなし — %1 件はすべてダウンロードフォルダに既にあります。</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>ダウンロードなし — %n 件はすべてダウンロードフォルダに既にあります。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -7983,17 +7997,23 @@ Words to add: %3. Continue?</source>
         <source>This volume could not be processed.</source>
         <translation>この巻を処理できませんでした。</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>完了 — %1 巻を処理しました</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>完了 — %n 巻を処理しました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>完了 — %1 巻を処理、%2 巻はすでに .mokuro ファイルあり</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>完了 — %n 巻を処理、%1 巻はすでに .mokuro ファイルあり</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>処理なし — %1 巻はすべて .mokuro ファイルがあります。「やり直す」にチェックを入れると、再度 OCR を実行します。</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>処理なし — %n 巻はすべて .mokuro ファイルがあります。「やり直す」にチェックを入れると、再度 OCR を実行します。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9186,13 +9206,17 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>このファイルを読み取れませんでした。</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>完了 — %1 個のファイルを確認しました</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>完了 — %n 個のファイルを確認しました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>完了 — %1 個を確認、%2 個をスキップしました（マイニング言語の単語なし）</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>完了 — %n 個を確認、%1 個をスキップしました（マイニング言語の単語なし）</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11610,6 +11634,14 @@ Your installed resources and your theme are kept.</source>
         <translation>処理をキャンセル</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>マイニング前に単語を確認</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>カードを作成する前に、どの単語をカードにするか選択します。</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>エピソードマイニングタブ</translation>
     </message>
@@ -11845,17 +11877,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>このファイルを文字起こしできませんでした。</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>完了 — %1 個のファイルを処理しました</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>完了 — %n 個のファイルを処理しました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>完了 — %1 個を処理、%2 個をスキップしました</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>完了 — %n 個を処理、%1 個をスキップしました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>字幕は生成されませんでした — %1 件すべてスキップされました。ログを確認してください。</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>字幕は生成されませんでした — %n 件すべてスキップされました。ログを確認してください。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12107,17 +12145,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>このファイルのタイミングを調整できませんでした。</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>完了 — %1 個のファイルを処理しました</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>完了 — %n 個のファイルを処理しました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>完了 — %1 個を処理、%2 個をスキップしました</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>完了 — %n 個を処理、%1 個をスキップしました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>リタイミングされたファイルはありません — 出力がすでに存在するため %1 件すべてスキップされました。置き換えるには上書きを有効にしてください。</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>リタイミングされたファイルはありません — 出力がすでに存在するため %n 件すべてスキップされました。置き換えるには上書きを有効にしてください。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12899,13 +12943,17 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>この動画の一部のトラックを保存できませんでした。</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>完了 — %1 本の動画からトラックを保存しました</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>完了 — %n 本の動画からトラックを保存しました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>完了 — %1 本の動画を処理、%2 本をスキップしました</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>完了 — %n 本の動画を処理、%1 本をスキップしました</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13387,17 +13435,23 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>この動画を読み取れませんでした。</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>完了 — %1 個のファイルを処理しました</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>完了 — %n 個のファイルを処理しました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>完了 — %1 個を処理、%2 個をスキップしました</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>完了 — %n 個を処理、%1 個をスキップしました</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>字幕は保存されませんでした — %1 件すべてスキップされました。ログを確認してください。</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>字幕は保存されませんでした — %n 件すべてスキップされました。ログを確認してください。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13554,6 +13608,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>画像字幕はフレーム全体から読み取るため、領域の指定は不要です。</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>インストール済み</translation>
     </message>
     <message>
         <source>Download OCR models</source>

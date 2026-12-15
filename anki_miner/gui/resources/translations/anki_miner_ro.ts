@@ -2045,17 +2045,29 @@ Nu se șterge niciun fișier index.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Acest fișier audio nu a putut fi sincronizat.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Finalizat — fișiere sincronizate: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier sincronizat</numerusform>
+            <numerusform>Finalizat — %n fișiere sincronizate</numerusform>
+            <numerusform>Finalizat — %n de fișiere sincronizate</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Finalizat — %1 sincronizate, %2 omise</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier sincronizat, %1 omise</numerusform>
+            <numerusform>Finalizat — %n fișiere sincronizate, %1 omise</numerusform>
+            <numerusform>Finalizat — %n de fișiere sincronizate, %1 omise</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Nicio subtitrare scrisă — toate cele %1 au fost omise; vedeți jurnalul.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nicio subtitrare scrisă — %n fișier a fost omis; vedeți jurnalul.</numerusform>
+            <numerusform>Nicio subtitrare scrisă — toate cele %n au fost omise; vedeți jurnalul.</numerusform>
+            <numerusform>Nicio subtitrare scrisă — toate cele %n au fost omise; vedeți jurnalul.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3717,17 +3729,29 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <source>This file could not be condensed.</source>
         <translation>Acest fișier nu a putut fi condensat.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Finalizat — %1 fișiere procesate</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier procesat</numerusform>
+            <numerusform>Finalizat — %n fișiere procesate</numerusform>
+            <numerusform>Finalizat — %n de fișiere procesate</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Finalizat — %1 procesate, %2 omise</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier procesat, %1 omise</numerusform>
+            <numerusform>Finalizat — %n fișiere procesate, %1 omise</numerusform>
+            <numerusform>Finalizat — %n de fișiere procesate, %1 omise</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Nimic condensat — toate cele %1 au fost omise deoarece ieșirea lor există deja. Activați Suprascrie pentru a condensa din nou.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Nimic condensat — %n fișier a fost omis deoarece ieșirea sa există deja. Activați Suprascrie pentru a condensa din nou.</numerusform>
+            <numerusform>Nimic condensat — toate cele %n au fost omise deoarece ieșirea lor există deja. Activați Suprascrie pentru a condensa din nou.</numerusform>
+            <numerusform>Nimic condensat — toate cele %n au fost omise deoarece ieșirea lor există deja. Activați Suprascrie pentru a condensa din nou.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3740,10 +3764,6 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
     <message>
         <source>Audio condensing</source>
         <translation>Condensare audio</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Această versiune de ffmpeg nu poate condensa audio. Instalați o altă versiune de ffmpeg.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5131,17 +5151,29 @@ Nu se șterge niciun fișier de pe disc.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Acest URL nu a putut fi descărcat.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Finalizat — %1 descărcate</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Finalizat — %n element descărcat</numerusform>
+            <numerusform>Finalizat — %n elemente descărcate</numerusform>
+            <numerusform>Finalizat — %n de elemente descărcate</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Finalizat — %1 descărcate, %2 existau deja</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Finalizat — %n element descărcat, %1 existau deja</numerusform>
+            <numerusform>Finalizat — %n elemente descărcate, %1 existau deja</numerusform>
+            <numerusform>Finalizat — %n de elemente descărcate, %1 existau deja</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Nimic descărcat — toate cele %1 există deja în dosarul de descărcare.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Nimic descărcat — %n element există deja în dosarul de descărcare.</numerusform>
+            <numerusform>Nimic descărcat — toate cele %n există deja în dosarul de descărcare.</numerusform>
+            <numerusform>Nimic descărcat — toate cele %n există deja în dosarul de descărcare.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8059,17 +8091,29 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <source>This volume could not be processed.</source>
         <translation>Acest volum nu a putut fi procesat.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Finalizat — %1 volume procesate</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Finalizat — %n volum procesat</numerusform>
+            <numerusform>Finalizat — %n volume procesate</numerusform>
+            <numerusform>Finalizat — %n de volume procesate</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Finalizat — %1 procesate, %2 aveau deja un fișier .mokuro</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Finalizat — %n volum procesat, %1 aveau deja un fișier .mokuro</numerusform>
+            <numerusform>Finalizat — %n volume procesate, %1 aveau deja un fișier .mokuro</numerusform>
+            <numerusform>Finalizat — %n de volume procesate, %1 aveau deja un fișier .mokuro</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Nimic procesat — toate cele %1 au deja un fișier .mokuro. Bifați Refă pentru a rula din nou OCR.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Nimic procesat — %n volum are deja un fișier .mokuro. Bifați Refă pentru a rula din nou OCR.</numerusform>
+            <numerusform>Nimic procesat — toate cele %n au deja un fișier .mokuro. Bifați Refă pentru a rula din nou OCR.</numerusform>
+            <numerusform>Nimic procesat — toate cele %n au deja un fișier .mokuro. Bifați Refă pentru a rula din nou OCR.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9270,13 +9314,21 @@ Nu se șterge niciun fișier index.</translation>
         <source>This file could not be read.</source>
         <translation>Acest fișier nu a putut fi citit.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Finalizat — %1 fișiere verificate</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier verificat</numerusform>
+            <numerusform>Finalizat — %n fișiere verificate</numerusform>
+            <numerusform>Finalizat — %n de fișiere verificate</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Finalizat — %1 verificate, %2 omise (fără cuvinte în limba de extragere)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier verificat, %1 omise (fără cuvinte în limba de extragere)</numerusform>
+            <numerusform>Finalizat — %n fișiere verificate, %1 omise (fără cuvinte în limba de extragere)</numerusform>
+            <numerusform>Finalizat — %n de fișiere verificate, %1 omise (fără cuvinte în limba de extragere)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11702,6 +11754,14 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Anulează procesarea</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Revizuiește cuvintele înainte de extragere</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Alegeți cuvintele care primesc carduri înainte ca acestea să fie create.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Fila de extragere a episodului</translation>
     </message>
@@ -11941,17 +12001,29 @@ Resursele instalate și tema se păstrează.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Acest fișier nu a putut fi transcris.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Finalizat — %1 fișiere procesate</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier procesat</numerusform>
+            <numerusform>Finalizat — %n fișiere procesate</numerusform>
+            <numerusform>Finalizat — %n de fișiere procesate</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Finalizat — %1 procesate, %2 omise</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier procesat, %1 omise</numerusform>
+            <numerusform>Finalizat — %n fișiere procesate, %1 omise</numerusform>
+            <numerusform>Finalizat — %n de fișiere procesate, %1 omise</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Nu s-au generat subtitrări — toate cele %1 au fost omise; vedeți jurnalul.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nu s-au generat subtitrări — %n fișier a fost omis; vedeți jurnalul.</numerusform>
+            <numerusform>Nu s-au generat subtitrări — toate cele %n au fost omise; vedeți jurnalul.</numerusform>
+            <numerusform>Nu s-au generat subtitrări — toate cele %n au fost omise; vedeți jurnalul.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12203,17 +12275,29 @@ Resursele instalate și tema se păstrează.</translation>
         <source>This file could not be retimed.</source>
         <translation>Acest fișier nu a putut fi resincronizat.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Finalizat — %1 fișiere procesate</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier procesat</numerusform>
+            <numerusform>Finalizat — %n fișiere procesate</numerusform>
+            <numerusform>Finalizat — %n de fișiere procesate</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Finalizat — %1 procesate, %2 omise</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier procesat, %1 omise</numerusform>
+            <numerusform>Finalizat — %n fișiere procesate, %1 omise</numerusform>
+            <numerusform>Finalizat — %n de fișiere procesate, %1 omise</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Niciun fișier resincronizat — toate cele %1 au fost omise deoarece ieșirea lor există deja. Activați Suprascrie pentru a o înlocui.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Niciun fișier resincronizat — %n fișier a fost omis deoarece ieșirea sa există deja. Activați Suprascrie pentru a o înlocui.</numerusform>
+            <numerusform>Niciun fișier resincronizat — toate cele %n au fost omise deoarece ieșirea lor există deja. Activați Suprascrie pentru a o înlocui.</numerusform>
+            <numerusform>Niciun fișier resincronizat — toate cele %n au fost omise deoarece ieșirea lor există deja. Activați Suprascrie pentru a o înlocui.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12995,13 +13079,21 @@ Resursele instalate și tema se păstrează.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Unele piste ale acestui videoclip nu au putut fi salvate.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Finalizat — piste salvate din %1 videoclipuri</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Finalizat — piste salvate din %n videoclip</numerusform>
+            <numerusform>Finalizat — piste salvate din %n videoclipuri</numerusform>
+            <numerusform>Finalizat — piste salvate din %n de videoclipuri</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Finalizat — %1 videoclipuri procesate, %2 omise</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Finalizat — %n videoclip procesat, %1 omise</numerusform>
+            <numerusform>Finalizat — %n videoclipuri procesate, %1 omise</numerusform>
+            <numerusform>Finalizat — %n de videoclipuri procesate, %1 omise</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13485,17 +13577,29 @@ Resursele instalate și tema se păstrează.</translation>
         <source>This video could not be read.</source>
         <translation>Acest videoclip nu a putut fi citit.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Finalizat — %1 fișiere procesate</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier procesat</numerusform>
+            <numerusform>Finalizat — %n fișiere procesate</numerusform>
+            <numerusform>Finalizat — %n de fișiere procesate</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Finalizat — %1 procesate, %2 omise</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Finalizat — %n fișier procesat, %1 omise</numerusform>
+            <numerusform>Finalizat — %n fișiere procesate, %1 omise</numerusform>
+            <numerusform>Finalizat — %n de fișiere procesate, %1 omise</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Nu s-au salvat subtitrări — toate cele %1 au fost omise; vedeți jurnalul.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nu s-au salvat subtitrări — %n fișier a fost omis; vedeți jurnalul.</numerusform>
+            <numerusform>Nu s-au salvat subtitrări — toate cele %n au fost omise; vedeți jurnalul.</numerusform>
+            <numerusform>Nu s-au salvat subtitrări — toate cele %n au fost omise; vedeți jurnalul.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13652,6 +13756,10 @@ Resursele instalate și tema se păstrează.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Subtitrările de tip imagine sunt citite pe tot cadrul, deci nu au nevoie de o regiune.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Instalat</translation>
     </message>
     <message>
         <source>Download OCR models</source>

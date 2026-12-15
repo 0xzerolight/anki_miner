@@ -2045,17 +2045,29 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>Nie udało się zsynchronizować tego pliku audio.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Gotowe — zsynchronizowane pliki: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Gotowe — zsynchronizowano %n plik</numerusform>
+            <numerusform>Gotowe — zsynchronizowano %n pliki</numerusform>
+            <numerusform>Gotowe — zsynchronizowano %n plików</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Gotowe — zsynchronizowano: %1, pominięto: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Gotowe — zsynchronizowano: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — zsynchronizowano: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — zsynchronizowano: %n, pominięto: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Nie zapisano napisów — pominięto wszystkie (%1); zobacz dziennik.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nie zapisano napisów — pominięto %n plik; zobacz dziennik.</numerusform>
+            <numerusform>Nie zapisano napisów — pominięto wszystkie %n pliki; zobacz dziennik.</numerusform>
+            <numerusform>Nie zapisano napisów — pominięto wszystkie %n plików; zobacz dziennik.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3717,17 +3729,29 @@ Zostanie zmienionych %n notatek (%1) i otrzymają tag %2. Kontynuować?</numerus
         <source>This file could not be condensed.</source>
         <translation>Nie udało się skondensować tego pliku.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Gotowe — przetworzone pliki: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Gotowe — przetworzono %n plik</numerusform>
+            <numerusform>Gotowe — przetworzono %n pliki</numerusform>
+            <numerusform>Gotowe — przetworzono %n plików</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Gotowe — przetworzono: %1, pominięto: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Nic nie skondensowano — pominięto wszystkie (%1), bo ich pliki wyjściowe już istnieją. Włącz nadpisywanie, aby skondensować ponownie.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Nic nie skondensowano — pominięto %n plik, bo jego plik wyjściowy już istnieje. Włącz nadpisywanie, aby skondensować ponownie.</numerusform>
+            <numerusform>Nic nie skondensowano — pominięto wszystkie %n pliki, bo ich pliki wyjściowe już istnieją. Włącz nadpisywanie, aby skondensować ponownie.</numerusform>
+            <numerusform>Nic nie skondensowano — pominięto wszystkie %n plików, bo ich pliki wyjściowe już istnieją. Włącz nadpisywanie, aby skondensować ponownie.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3740,10 +3764,6 @@ Zostanie zmienionych %n notatek (%1) i otrzymają tag %2. Kontynuować?</numerus
     <message>
         <source>Audio condensing</source>
         <translation>Kondensowanie audio</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Ta wersja ffmpeg nie potrafi kondensować audio. Zainstaluj inną wersję ffmpeg.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5131,17 +5151,29 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>Nie udało się pobrać z tego adresu URL.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Gotowe — pobrano: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Gotowe — pobrano: %n</numerusform>
+            <numerusform>Gotowe — pobrano: %n</numerusform>
+            <numerusform>Gotowe — pobrano: %n</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Gotowe — pobrano: %1, już obecne: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Gotowe — pobrano: %n, już obecne: %1</numerusform>
+            <numerusform>Gotowe — pobrano: %n, już obecne: %1</numerusform>
+            <numerusform>Gotowe — pobrano: %n, już obecne: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Nic nie pobrano — wszystkie (%1) są już w folderze pobierania.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Nic nie pobrano — %n plik jest już w folderze pobierania.</numerusform>
+            <numerusform>Nic nie pobrano — wszystkie pliki (%n) są już w folderze pobierania.</numerusform>
+            <numerusform>Nic nie pobrano — wszystkie pliki (%n) są już w folderze pobierania.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8059,17 +8091,29 @@ Słowa do dodania: %3. Kontynuować?</translation>
         <source>This volume could not be processed.</source>
         <translation>Nie udało się przetworzyć tego tomu.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Ukończono — przetworzone tomy: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Ukończono — przetworzono %n tom</numerusform>
+            <numerusform>Ukończono — przetworzono %n tomy</numerusform>
+            <numerusform>Ukończono — przetworzono %n tomów</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Ukończono — przetworzono: %1, miało już plik .mokuro: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Ukończono — przetworzono: %n, miało już plik .mokuro: %1</numerusform>
+            <numerusform>Ukończono — przetworzono: %n, miało już plik .mokuro: %1</numerusform>
+            <numerusform>Ukończono — przetworzono: %n, miało już plik .mokuro: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Nic nie przetworzono — wszystkie tomy (%1) mają już plik .mokuro. Zaznacz ponowne przetwarzanie, aby znów uruchomić OCR.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Nic nie przetworzono — %n tom ma już plik .mokuro. Zaznacz ponowne przetwarzanie, aby znów uruchomić OCR.</numerusform>
+            <numerusform>Nic nie przetworzono — wszystkie tomy (%n) mają już plik .mokuro. Zaznacz ponowne przetwarzanie, aby znów uruchomić OCR.</numerusform>
+            <numerusform>Nic nie przetworzono — wszystkie tomy (%n) mają już plik .mokuro. Zaznacz ponowne przetwarzanie, aby znów uruchomić OCR.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9270,13 +9314,21 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>Nie udało się odczytać tego pliku.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Ukończono — sprawdzone pliki: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Ukończono — sprawdzono %n plik</numerusform>
+            <numerusform>Ukończono — sprawdzono %n pliki</numerusform>
+            <numerusform>Ukończono — sprawdzono %n plików</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Ukończono — sprawdzono: %1, pominięto: %2 (brak słów w języku nauki)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Ukończono — sprawdzono: %n, pominięto: %1 (brak słów w języku nauki)</numerusform>
+            <numerusform>Ukończono — sprawdzono: %n, pominięto: %1 (brak słów w języku nauki)</numerusform>
+            <numerusform>Ukończono — sprawdzono: %n, pominięto: %1 (brak słów w języku nauki)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11702,6 +11754,14 @@ Zainstalowane zasoby i motyw zostaną zachowane.</translation>
         <translation>Anuluj przetwarzanie</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Przejrzyj słowa przed zbieraniem</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Wybierz, które słowa dostaną karty, zanim karty powstaną.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Zakładka zbierania z odcinka</translation>
     </message>
@@ -11941,17 +12001,29 @@ Zainstalowane zasoby i motyw zostaną zachowane.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Nie udało się transkrybować tego pliku.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Gotowe — przetworzone pliki: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Gotowe — przetworzono %n plik</numerusform>
+            <numerusform>Gotowe — przetworzono %n pliki</numerusform>
+            <numerusform>Gotowe — przetworzono %n plików</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Gotowe — przetworzono: %1, pominięto: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Nie wygenerowano napisów — pominięto wszystkie (%1); zobacz dziennik.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nie wygenerowano napisów — pominięto %n plik; zobacz dziennik.</numerusform>
+            <numerusform>Nie wygenerowano napisów — pominięto wszystkie %n pliki; zobacz dziennik.</numerusform>
+            <numerusform>Nie wygenerowano napisów — pominięto wszystkie %n plików; zobacz dziennik.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12203,17 +12275,29 @@ Zainstalowane zasoby i motyw zostaną zachowane.</translation>
         <source>This file could not be retimed.</source>
         <translation>Nie udało się skorygować czasu tego pliku.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Gotowe — przetworzone pliki: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Gotowe — przetworzono %n plik</numerusform>
+            <numerusform>Gotowe — przetworzono %n pliki</numerusform>
+            <numerusform>Gotowe — przetworzono %n plików</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Gotowe — przetworzono: %1, pominięto: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Nie skorygowano żadnego pliku — pominięto wszystkie (%1), bo ich pliki wyjściowe już istnieją. Włącz nadpisywanie, aby je zastąpić.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Nie skorygowano żadnego pliku — pominięto %n plik, bo jego plik wyjściowy już istnieje. Włącz nadpisywanie, aby go zastąpić.</numerusform>
+            <numerusform>Nie skorygowano żadnego pliku — pominięto wszystkie %n pliki, bo ich pliki wyjściowe już istnieją. Włącz nadpisywanie, aby je zastąpić.</numerusform>
+            <numerusform>Nie skorygowano żadnego pliku — pominięto wszystkie %n plików, bo ich pliki wyjściowe już istnieją. Włącz nadpisywanie, aby je zastąpić.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12995,13 +13079,21 @@ Zainstalowane zasoby i motyw zostaną zachowane.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Nie udało się zapisać niektórych ścieżek tego wideo.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Ukończono — zapisano ścieżki z wideo: %1</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Ukończono — zapisano ścieżki z %n wideo</numerusform>
+            <numerusform>Ukończono — zapisano ścieżki z %n wideo</numerusform>
+            <numerusform>Ukończono — zapisano ścieżki z %n wideo</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Ukończono — gotowe wideo: %1, pominięte: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Ukończono — gotowe wideo: %n, pominięte: %1</numerusform>
+            <numerusform>Ukończono — gotowe wideo: %n, pominięte: %1</numerusform>
+            <numerusform>Ukończono — gotowe wideo: %n, pominięte: %1</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13485,17 +13577,29 @@ Zainstalowane zasoby i motyw zostaną zachowane.</translation>
         <source>This video could not be read.</source>
         <translation>Nie udało się odczytać tego wideo.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Gotowe — przetworzone pliki: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Gotowe — przetworzono %n plik</numerusform>
+            <numerusform>Gotowe — przetworzono %n pliki</numerusform>
+            <numerusform>Gotowe — przetworzono %n plików</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Gotowe — przetworzono: %1, pominięto: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+            <numerusform>Gotowe — przetworzono: %n, pominięto: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Nie zapisano napisów — pominięto wszystkie (%1); zobacz dziennik.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nie zapisano napisów — pominięto %n plik; zobacz dziennik.</numerusform>
+            <numerusform>Nie zapisano napisów — pominięto wszystkie %n pliki; zobacz dziennik.</numerusform>
+            <numerusform>Nie zapisano napisów — pominięto wszystkie %n plików; zobacz dziennik.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13652,6 +13756,10 @@ Zainstalowane zasoby i motyw zostaną zachowane.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Napisy graficzne są odczytywane z całej klatki, więc nie wymagają obszaru.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Zainstalowano</translation>
     </message>
     <message>
         <source>Download OCR models</source>

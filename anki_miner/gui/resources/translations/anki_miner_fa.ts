@@ -2039,17 +2039,23 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>این فایل صوتی همگام نشد.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>کامل شد — %1 فایل همگام شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>کامل شد — %n فایل همگام شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>کامل شد — %1 همگام شد، %2 رد شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>کامل شد — %n همگام شد، %1 رد شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>هیچ زیرنویسی نوشته نشد — همه %1 مورد رد شدند؛ گزارش را ببینید.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>هیچ زیرنویسی نوشته نشد — همه %n مورد رد شدند؛ گزارش را ببینید.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3683,17 +3689,23 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>This file could not be condensed.</source>
         <translation>این فایل فشرده نشد.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>کامل شد — %1 فایل پردازش شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>کامل شد — %n فایل پردازش شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>کامل شد — %1 پردازش شد، %2 رد شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>کامل شد — %n پردازش شد، %1 رد شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>چیزی فشرده نشد — همه %1 مورد رد شدند، زیرا خروجی آن‌ها از قبل وجود دارد. برای فشرده‌سازی دوباره، «بازنویسی» را فعال کنید.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>چیزی فشرده نشد — همه %n مورد رد شدند، زیرا خروجی آن‌ها از قبل وجود دارد. برای فشرده‌سازی دوباره، «بازنویسی» را فعال کنید.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3706,10 +3718,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Audio condensing</source>
         <translation>فشرده‌سازی صوت</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>این نسخه ffmpeg نمی‌تواند صوت را فشرده کند. نسخه دیگری از ffmpeg نصب کنید.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5081,17 +5089,23 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>این URL دانلود نشد.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>کامل شد — %1 دانلود شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>کامل شد — %n دانلود شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>کامل شد — %1 دانلود شد، %2 از قبل موجود بود</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>کامل شد — %n دانلود شد، %1 از قبل موجود بود</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>چیزی دانلود نشد — همه %1 مورد از قبل در پوشه دانلود موجودند.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>چیزی دانلود نشد — همه %n مورد از قبل در پوشه دانلود موجودند.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -7983,17 +7997,23 @@ Words to add: %3. Continue?</source>
         <source>This volume could not be processed.</source>
         <translation>این جلد پردازش نشد.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>کامل شد — %1 جلد پردازش شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>کامل شد — %n جلد پردازش شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>کامل شد — %1 پردازش شد، %2 از قبل فایل .mokuro داشت</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>کامل شد — %n پردازش شد، %1 از قبل فایل .mokuro داشت</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>چیزی پردازش نشد — همه %1 مورد از قبل فایل .mokuro دارند. برای اجرای دوباره OCR، گزینه «انجام دوباره» را علامت بزنید.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>چیزی پردازش نشد — همه %n مورد از قبل فایل .mokuro دارند. برای اجرای دوباره OCR، گزینه «انجام دوباره» را علامت بزنید.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9186,13 +9206,17 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>این فایل خوانده نشد.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>کامل شد — %1 فایل بررسی شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>کامل شد — %n فایل بررسی شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>کامل شد — %1 بررسی شد، %2 رد شد (بدون واژه به زبان استخراج)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>کامل شد — %n بررسی شد، %1 رد شد (بدون واژه به زبان استخراج)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11610,6 +11634,14 @@ Your installed resources and your theme are kept.</source>
         <translation>لغو پردازش</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>بازبینی واژه‌ها پیش از استخراج</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>پیش از ساخت کارت‌ها انتخاب کنید کدام واژه‌ها کارت بگیرند.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>زبانه استخراج قسمت</translation>
     </message>
@@ -11845,17 +11877,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>این فایل رونویسی نشد.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>کامل شد — %1 فایل پردازش شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>کامل شد — %n فایل پردازش شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>کامل شد — %1 پردازش شد، %2 رد شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>کامل شد — %n پردازش شد، %1 رد شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>هیچ زیرنویسی تولید نشد — همه %1 مورد رد شدند؛ گزارش را ببینید.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>هیچ زیرنویسی تولید نشد — همه %n مورد رد شدند؛ گزارش را ببینید.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12107,17 +12145,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>زمان‌بندی این فایل اصلاح نشد.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>کامل شد — %1 فایل پردازش شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>کامل شد — %n فایل پردازش شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>کامل شد — %1 پردازش شد، %2 رد شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>کامل شد — %n پردازش شد، %1 رد شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>زمان‌بندی هیچ فایلی اصلاح نشد — همه %1 مورد رد شدند، زیرا خروجی آن‌ها از قبل وجود دارد. برای جایگزینی، «بازنویسی» را فعال کنید.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>زمان‌بندی هیچ فایلی اصلاح نشد — همه %n مورد رد شدند، زیرا خروجی آن‌ها از قبل وجود دارد. برای جایگزینی، «بازنویسی» را فعال کنید.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12899,13 +12943,17 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>برخی ترک‌های این ویدیو ذخیره نشدند.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>کامل شد — ترک‌ها از %1 ویدیو ذخیره شدند</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>کامل شد — ترک‌ها از %n ویدیو ذخیره شدند</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>کامل شد — %1 ویدیو انجام شد، %2 رد شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>کامل شد — %n ویدیو انجام شد، %1 رد شد</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13387,17 +13435,23 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>این ویدیو خوانده نشد.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>کامل شد — %1 فایل پردازش شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>کامل شد — %n فایل پردازش شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>کامل شد — %1 پردازش شد، %2 رد شد</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>کامل شد — %n پردازش شد، %1 رد شد</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>هیچ زیرنویسی ذخیره نشد — همه %1 مورد رد شدند؛ گزارش را ببینید.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>هیچ زیرنویسی ذخیره نشد — همه %n مورد رد شدند؛ گزارش را ببینید.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13554,6 +13608,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>زیرنویس‌های تصویری روی کل فریم خوانده می‌شوند، پس به ناحیه نیاز ندارند.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>نصب‌شده</translation>
     </message>
     <message>
         <source>Download OCR models</source>

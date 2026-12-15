@@ -2042,17 +2042,26 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>Δεν ήταν δυνατός ο συγχρονισμός αυτού του αρχείου ήχου.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Ολοκληρώθηκε — συγχρονίστηκαν %1 αρχεία</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — συγχρονίστηκε %n αρχείο</numerusform>
+            <numerusform>Ολοκληρώθηκε — συγχρονίστηκαν %n αρχεία</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Ολοκληρώθηκε — %1 συγχρονίστηκαν, %2 παραλείφθηκαν</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — %n συγχρονίστηκε, %1 παραλείφθηκαν</numerusform>
+            <numerusform>Ολοκληρώθηκε — %n συγχρονίστηκαν, %1 παραλείφθηκαν</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Δεν γράφτηκαν υπότιτλοι — παραλείφθηκαν και τα %1· δείτε το αρχείο καταγραφής.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Δεν γράφτηκαν υπότιτλοι — παραλείφθηκε %n αρχείο· δείτε το αρχείο καταγραφής.</numerusform>
+            <numerusform>Δεν γράφτηκαν υπότιτλοι — παραλείφθηκαν και τα %n· δείτε το αρχείο καταγραφής.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3700,17 +3709,26 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>This file could not be condensed.</source>
         <translation>Δεν ήταν δυνατή η συμπύκνωση αυτού του αρχείου.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Ολοκληρώθηκε — επεξεργάστηκαν %1 αρχεία</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκε %n αρχείο</numerusform>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκαν %n αρχεία</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Ολοκληρώθηκε — %1 επεξεργάστηκαν, %2 παραλείφθηκαν</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκε, %1 παραλείφθηκαν</numerusform>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκαν, %1 παραλείφθηκαν</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Δεν συμπυκνώθηκε τίποτα — παραλείφθηκαν και τα %1 επειδή η έξοδός τους υπάρχει ήδη. Ενεργοποιήστε την Αντικατάσταση για νέα συμπύκνωση.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Δεν συμπυκνώθηκε τίποτα — παραλείφθηκε %n αρχείο επειδή η έξοδός του υπάρχει ήδη. Ενεργοποιήστε την Αντικατάσταση για νέα συμπύκνωση.</numerusform>
+            <numerusform>Δεν συμπυκνώθηκε τίποτα — παραλείφθηκαν και τα %n επειδή η έξοδός τους υπάρχει ήδη. Ενεργοποιήστε την Αντικατάσταση για νέα συμπύκνωση.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3723,10 +3741,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Audio condensing</source>
         <translation>Συμπύκνωση ήχου</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Αυτή η έκδοση του ffmpeg δεν μπορεί να συμπυκνώσει ήχο. Εγκαταστήστε διαφορετική έκδοση του ffmpeg.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5106,17 +5120,26 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>Δεν ήταν δυνατή η λήψη αυτού του URL.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Ολοκληρώθηκε — λήφθηκαν %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — λήφθηκε %n</numerusform>
+            <numerusform>Ολοκληρώθηκε — λήφθηκαν %n</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Ολοκληρώθηκε — λήφθηκαν %1, %2 υπήρχαν ήδη</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — λήφθηκε %n, %1 υπήρχαν ήδη</numerusform>
+            <numerusform>Ολοκληρώθηκε — λήφθηκαν %n, %1 υπήρχαν ήδη</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Δεν λήφθηκε τίποτα — και τα %1 υπάρχουν ήδη στον φάκελο λήψεων.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Δεν λήφθηκε τίποτα — %n στοιχείο υπάρχει ήδη στον φάκελο λήψεων.</numerusform>
+            <numerusform>Δεν λήφθηκε τίποτα — και τα %n υπάρχουν ήδη στον φάκελο λήψεων.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8021,17 +8044,26 @@ Words to add: %3. Continue?</source>
         <source>This volume could not be processed.</source>
         <translation>Δεν ήταν δυνατή η επεξεργασία αυτού του τόμου.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Ολοκληρώθηκε — επεξεργάστηκαν %1 τόμοι</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκε %n τόμος</numerusform>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκαν %n τόμοι</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Ολοκληρώθηκε — %1 επεξεργάστηκαν, %2 είχαν ήδη αρχείο .mokuro</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκε, %1 είχαν ήδη αρχείο .mokuro</numerusform>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκαν, %1 είχαν ήδη αρχείο .mokuro</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Δεν έγινε επεξεργασία — και οι %1 έχουν ήδη αρχείο .mokuro. Επιλέξτε «Νέα επεξεργασία» για να εκτελεστεί ξανά το OCR.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Δεν έγινε επεξεργασία — %n τόμος έχει ήδη αρχείο .mokuro. Επιλέξτε «Νέα επεξεργασία» για να εκτελεστεί ξανά το OCR.</numerusform>
+            <numerusform>Δεν έγινε επεξεργασία — και οι %n έχουν ήδη αρχείο .mokuro. Επιλέξτε «Νέα επεξεργασία» για να εκτελεστεί ξανά το OCR.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9228,13 +9260,19 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση αυτού του αρχείου.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Ολοκληρώθηκε — ελέγχθηκαν %1 αρχεία</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — ελέγχθηκε %n αρχείο</numerusform>
+            <numerusform>Ολοκληρώθηκε — ελέγχθηκαν %n αρχεία</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Ολοκληρώθηκε — %1 ελέγχθηκαν, %2 παραλείφθηκαν (χωρίς λέξεις στη γλώσσα εξόρυξης)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — %n ελέγχθηκε, %1 παραλείφθηκαν (χωρίς λέξεις στη γλώσσα εξόρυξης)</numerusform>
+            <numerusform>Ολοκληρώθηκε — %n ελέγχθηκαν, %1 παραλείφθηκαν (χωρίς λέξεις στη γλώσσα εξόρυξης)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11656,6 +11694,14 @@ Your installed resources and your theme are kept.</source>
         <translation>Ακύρωση επεξεργασίας</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Έλεγχος λέξεων πριν την εξόρυξη</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Επιλέξτε ποιες λέξεις γίνονται κάρτες πριν δημιουργηθούν.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Καρτέλα εξόρυξης επεισοδίου</translation>
     </message>
@@ -11893,17 +11939,26 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>Δεν ήταν δυνατή η μεταγραφή αυτού του αρχείου.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Ολοκληρώθηκε — επεξεργάστηκαν %1 αρχεία</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκε %n αρχείο</numerusform>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκαν %n αρχεία</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Ολοκληρώθηκε — %1 επεξεργάστηκαν, %2 παραλείφθηκαν</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκε, %1 παραλείφθηκαν</numerusform>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκαν, %1 παραλείφθηκαν</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Δεν δημιουργήθηκαν υπότιτλοι — παραλείφθηκαν και τα %1· δείτε το αρχείο καταγραφής.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Δεν δημιουργήθηκαν υπότιτλοι — παραλείφθηκε %n αρχείο· δείτε το αρχείο καταγραφής.</numerusform>
+            <numerusform>Δεν δημιουργήθηκαν υπότιτλοι — παραλείφθηκαν και τα %n· δείτε το αρχείο καταγραφής.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12155,17 +12210,26 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>Δεν ήταν δυνατός ο χρονισμός αυτού του αρχείου.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Ολοκληρώθηκε — επεξεργάστηκαν %1 αρχεία</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκε %n αρχείο</numerusform>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκαν %n αρχεία</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Ολοκληρώθηκε — %1 επεξεργάστηκαν, %2 παραλείφθηκαν</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκε, %1 παραλείφθηκαν</numerusform>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκαν, %1 παραλείφθηκαν</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Δεν έγινε χρονισμός σε κανένα αρχείο — παραλείφθηκαν και τα %1 επειδή η έξοδός τους υπάρχει ήδη. Ενεργοποιήστε την Αντικατάσταση για να την αντικαταστήσετε.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Δεν έγινε χρονισμός σε κανένα αρχείο — παραλείφθηκε %n αρχείο επειδή η έξοδός του υπάρχει ήδη. Ενεργοποιήστε την Αντικατάσταση για να την αντικαταστήσετε.</numerusform>
+            <numerusform>Δεν έγινε χρονισμός σε κανένα αρχείο — παραλείφθηκαν και τα %n επειδή η έξοδός τους υπάρχει ήδη. Ενεργοποιήστε την Αντικατάσταση για να την αντικαταστήσετε.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12947,13 +13011,19 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Δεν ήταν δυνατή η αποθήκευση ορισμένων καναλιών αυτού του βίντεο.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Ολοκληρώθηκε — αποθηκεύτηκαν κανάλια από %1 βίντεο</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — αποθηκεύτηκαν κανάλια από %n βίντεο</numerusform>
+            <numerusform>Ολοκληρώθηκε — αποθηκεύτηκαν κανάλια από %n βίντεο</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Ολοκληρώθηκε — %1 βίντεο ολοκληρώθηκαν, %2 παραλείφθηκαν</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — %n βίντεο ολοκληρώθηκε, %1 παραλείφθηκαν</numerusform>
+            <numerusform>Ολοκληρώθηκε — %n βίντεο ολοκληρώθηκαν, %1 παραλείφθηκαν</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13436,17 +13506,26 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>Δεν ήταν δυνατή η ανάγνωση αυτού του βίντεο.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Ολοκληρώθηκε — επεξεργάστηκαν %1 αρχεία</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκε %n αρχείο</numerusform>
+            <numerusform>Ολοκληρώθηκε — επεξεργάστηκαν %n αρχεία</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Ολοκληρώθηκε — %1 επεξεργάστηκαν, %2 παραλείφθηκαν</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκε, %1 παραλείφθηκαν</numerusform>
+            <numerusform>Ολοκληρώθηκε — %n επεξεργάστηκαν, %1 παραλείφθηκαν</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Δεν αποθηκεύτηκαν υπότιτλοι — παραλείφθηκαν και τα %1· δείτε το αρχείο καταγραφής.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Δεν αποθηκεύτηκαν υπότιτλοι — παραλείφθηκε %n αρχείο· δείτε το αρχείο καταγραφής.</numerusform>
+            <numerusform>Δεν αποθηκεύτηκαν υπότιτλοι — παραλείφθηκαν και τα %n· δείτε το αρχείο καταγραφής.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13603,6 +13682,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Οι υπότιτλοι εικόνας διαβάζονται σε όλο το καρέ, οπότε δεν χρειάζονται περιοχή.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Εγκατεστημένο</translation>
     </message>
     <message>
         <source>Download OCR models</source>
