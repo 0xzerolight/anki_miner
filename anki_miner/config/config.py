@@ -128,9 +128,11 @@ def default_media_workers() -> int:
 # Discrete whole-UI zoom presets (whole percents) offered in the Zoom dropdown
 # (gui/widgets/panels/ui_settings_panel.py) and used to snap a folded legacy
 # ui_font_scale value onto the nearest preset (GUIConfigManager._fold_removed_fields).
-# All values sit inside the [0.5, 2.0] ui_zoom clamp range. Qt-free so the config
-# manager can import it without pulling in a widget module.
-ZOOM_PRESETS: tuple[int, ...] = (75, 100, 125, 150, 175, 200)
+# All values sit inside the [1.0, 2.0] ui_zoom clamp range. Nothing below 100%:
+# a QT_SCALE_FACTOR under 1 is outside what Qt renders, and a user at 75% got
+# missing labels and fields and popups opening away from their controls.
+# Qt-free so the config manager can import it without pulling in a widget module.
+ZOOM_PRESETS: tuple[int, ...] = (100, 125, 150, 175, 200)
 
 
 @dataclass(frozen=True)
@@ -893,8 +895,8 @@ class AnkiMinerConfig:
     # saved value into this on load). Injected as QT_SCALE_FACTOR before
     # QApplication is constructed (gui/app.py), so it scales everything
     # uniformly — fonts, spacing, fixed-size widgets, pixmaps. Restart-to-apply
-    # (Qt reads QT_SCALE_FACTOR once at startup). Clamped to [0.5, 2.0] in
-    # __post_init__.
+    # (Qt reads QT_SCALE_FACTOR once at startup). Clamped to [1.0, 2.0] in
+    # __post_init__ (see ZOOM_PRESETS for the floor).
     ui_zoom: float = 1.0
     # UI language code (BCP-47-ish short code, e.g. "en", "fr", "ru"). "en" is
     # the source language: no translator is installed for it. Persisted via
@@ -995,8 +997,8 @@ class AnkiMinerConfig:
                 ),
             )
 
-        # Clamp ui_zoom to [0.5, 2.0]
-        object.__setattr__(self, "ui_zoom", max(0.5, min(2.0, float(self.ui_zoom))))
+        # Clamp ui_zoom to [1.0, 2.0]: a saved 75% opens at 100% (see ZOOM_PRESETS).
+        object.__setattr__(self, "ui_zoom", max(1.0, min(2.0, float(self.ui_zoom))))
         object.__setattr__(self, "video_ocr_region", _valid_region(self.video_ocr_region))
 
         # Clamp the Deck Builder run options to their spinbox ranges. A config

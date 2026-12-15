@@ -196,7 +196,7 @@ class TestUIPanelRevertBaseline:
         # config_refreshed → SettingsTab.update_config (app.py:950).
         tab.config_changed.connect(tab.update_config)
         Theme.set_mode("light")
-        tab.config = replace(test_config, theme="light", ui_zoom=0.75)
+        tab.config = replace(test_config, theme="light", ui_zoom=1.25)
         tab._load_config()
         panel = tab.ui_panel
 

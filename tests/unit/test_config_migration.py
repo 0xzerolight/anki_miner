@@ -802,7 +802,7 @@ def test_caps_without_the_legacy_key_are_kept(tmp_path):
 
 @pytest.mark.parametrize(
     "font, zoom, expected",
-    [(1.5, 1.0, 1.5), (1.3, 1.0, 1.25), (0.5, 1.0, 0.75), (1.5, 1.25, 1.25), (1.0, 1.0, 1.0)],
+    [(1.5, 1.0, 1.5), (1.3, 1.0, 1.25), (0.5, 1.0, 1.0), (1.5, 1.25, 1.25), (1.0, 1.0, 1.0)],
 )
 def test_text_size_folds_into_zoom_on_load(tmp_path, font, zoom, expected):
     path = tmp_path / "gui_config.json"
@@ -813,7 +813,7 @@ def test_text_size_folds_into_zoom_on_load(tmp_path, font, zoom, expected):
 @pytest.mark.parametrize("marker", [{"config_schema_version": 4}, {}])  # {} = markerless raw config (Review Focus 1)
 @pytest.mark.parametrize(
     "font, zoom, expected",
-    [(1.5, 1.0, 1.5), (1.3, 1.0, 1.25), (0.5, 1.0, 0.75), (1.5, 1.25, 1.25), (1.0, 1.0, 1.0)],
+    [(1.5, 1.0, 1.5), (1.3, 1.0, 1.25), (0.5, 1.0, 1.0), (1.5, 1.25, 1.25), (1.0, 1.0, 1.0)],
 )
 def test_text_size_folds_into_zoom_on_import(tmp_path, marker, font, zoom, expected):
     path = tmp_path / "import.json"

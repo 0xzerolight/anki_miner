@@ -527,9 +527,9 @@ class TestUiZoom:
         cfg = AnkiMinerConfig()
         assert cfg.ui_zoom == 1.0
 
-    def test_below_min_clamps_to_0_5(self):
+    def test_below_min_clamps_to_1_0(self):
         cfg = AnkiMinerConfig(ui_zoom=0.1)
-        assert cfg.ui_zoom == 0.5
+        assert cfg.ui_zoom == 1.0
 
     def test_above_max_clamps_to_2_0(self):
         cfg = AnkiMinerConfig(ui_zoom=5.0)
@@ -540,7 +540,7 @@ class TestUiZoom:
         assert cfg.ui_zoom == 1.5
 
     def test_boundaries_unchanged(self):
-        assert AnkiMinerConfig(ui_zoom=0.5).ui_zoom == 0.5
+        assert AnkiMinerConfig(ui_zoom=1.0).ui_zoom == 1.0
         assert AnkiMinerConfig(ui_zoom=2.0).ui_zoom == 2.0
 
 

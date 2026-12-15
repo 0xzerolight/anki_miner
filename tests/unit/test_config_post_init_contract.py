@@ -217,7 +217,9 @@ def test_script_variant_rejects_everything_else(variant):
 @pytest.mark.parametrize(
     ("name", "given", "expected"),
     [
-        ("ui_zoom", 0.1, 0.5),
+        ("ui_zoom", 0.1, 1.0),
+        # Qt does not render below 100%: a saved 75% opens at 100%.
+        ("ui_zoom", 0.75, 1.0),
         ("ui_zoom", 1, 1.0),
         ("ui_zoom", 3, 2.0),
         ("ui_zoom", "1.5", 1.5),

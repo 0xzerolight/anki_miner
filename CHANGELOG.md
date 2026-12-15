@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Removed
 
+- **Zoom 75%.** Qt cannot draw an interface below 100%: at 75% labels and fields went missing and dropdowns opened away from their controls. A saved 75% opens at 100%.
+
 ## [3.14.0] - 2026-11-29
 
 Japanese parsing finds more of the words worth a card: 87.7% on the monosashi benchmark (from 77.3%), first of nine Japanese parsers, and 90.8% on real anime subtitle lines (from 70.1%). Dictionary imports, mining, card creation, the known-words check, the Utilities queue tools and start-up are several times faster, and imported dictionaries take three to seven times less disk. Some changes alter card output: sentence grammar (んだ, でしょう, ください) is mined as grammar points, people's names are left out by default, helper verbs are mined where they are the line's own word, and many Japanese readings, verb fronts and highlights change. Imported dictionaries need one Reimport All before mining.

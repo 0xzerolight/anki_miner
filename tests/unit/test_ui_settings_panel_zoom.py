@@ -71,8 +71,8 @@ class TestComboPopulation:
             assert combo.itemData(i) == p
 
     def test_presets_within_clamp_range(self) -> None:
-        # ui_zoom is clamped to [0.5, 2.0] in AnkiMinerConfig.__post_init__.
-        assert all(50 <= p <= 200 for p in ZOOM_PRESETS)
+        # ui_zoom is clamped to [1.0, 2.0] in AnkiMinerConfig.__post_init__.
+        assert all(100 <= p <= 200 for p in ZOOM_PRESETS)
 
     def test_restart_note_hidden_initially(self, panel: UISettingsPanel) -> None:
         assert panel.zoom_restart_note.isHidden() is True
@@ -88,7 +88,7 @@ class TestApplyPath:
     @pytest.mark.parametrize(
         ("percent", "expected_zoom", "needs_restart"),
         # The panel boots at 100%: picking it again changes nothing to restart for.
-        [(75, 0.75, True), (100, 1.0, False), (125, 1.25, True), (200, 2.0, True)],
+        [(100, 1.0, False), (125, 1.25, True), (200, 2.0, True)],
     )
     def test_selecting_preset_emits_and_notes_a_restart_when_it_differs(
         self, panel: UISettingsPanel, percent: int, expected_zoom: float, needs_restart: bool
