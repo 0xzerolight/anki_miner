@@ -398,7 +398,7 @@ class AnkiMinerConfig:
     # way condenser_*/downloader_* are: the screen folds its edit into a fresh
     # config and emits run_options_changed, which MainWindow.update_config
     # saves. Global, not language-scoped: each is the same decision in ja/zh/ko.
-    review_words_before_mining: bool = False  # The word curator popup, all 7 mining screens
+    review_words_before_mining: bool = False  # The word curator popup, every mining screen
     youtube_align_captions: bool = False  # Align downloaded captions to the audio
     youtube_subtitle_source: str = "auto"  # "auto" | "transcribe" | "captions"
     deck_builder_mode: str = "all"  # DeckSelectionMode value: "all" | "top_n" | "coverage_pct"
