@@ -12,7 +12,7 @@ def _data() -> dict:
 
 def test_ko_extra_pins_kiwipiepy_and_its_model():
     extras = _data()["project"]["optional-dependencies"]
-    assert extras["ko"] == ["kiwipiepy>=0.20", "kiwipiepy-model>=0.20"]
+    assert extras["ko"] == ["kiwipiepy>=0.20,<0.26", "kiwipiepy-model>=0.20,<0.26"]
 
 
 def test_languages_extra_aggregates_zh_and_ko():
