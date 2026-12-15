@@ -142,9 +142,11 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
             partial=self.tr("Finished with errors — see log"),
             run_problem=self.tr("Some videos could not be read."),
             run_problem_single=self.tr("This video could not be read."),
-            complete_template=self.tr("Complete — %1 files processed"),
-            complete_skipped_template=self.tr("Complete — %1 processed, %2 skipped"),
-            all_skipped_template=self.tr("No subtitles saved — all %1 skipped; see log."),
+            complete_line=lambda n: self.tr("Complete — %n file(s) processed", "", n),
+            complete_skipped_line=lambda done, skipped: tr_format(
+                self.tr("Complete — %n processed, %1 skipped", "", done), skipped
+            ),
+            all_skipped_line=lambda n: self.tr("No subtitles saved — all %n skipped; see log.", "", n),
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to each video"),
             task_title=self.tr("Video OCR"),

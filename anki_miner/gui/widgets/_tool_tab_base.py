@@ -80,6 +80,12 @@ class _ToolTabStrings:
     Built in each subclass via ``self.tr(...)`` so every literal stays in that
     tab's tr-context (see the module docstring). ``output_default`` is the
     "no custom folder" placeholder, which differs per tab.
+
+    The three completion lines are callables taking the counts: Qt picks a
+    plural form (``%n``) inside ``tr()`` itself, so the count must be known
+    when the string is translated. Each is a lambda around a literal
+    ``self.tr("…%n…", "", n)`` in the subclass, which keeps it in that tab's
+    tr-context and visible to pylupdate.
     """
 
     progress: str
@@ -98,14 +104,15 @@ class _ToolTabStrings:
     #: Banner summary for a file the run could not process. The failing file's
     #: message goes in Details, never here (D24).
     run_problem: str
-    complete_template: str
-    #: Completion line when some (but not all) files were skipped:
-    #: ``%1`` = processed count, ``%2`` = skipped count.
-    complete_skipped_template: str
-    #: Completion line when EVERY file was skipped: ``%1`` = skipped count.
+    #: Completion line from the processed count.
+    complete_line: Callable[[int], str]
+    #: Completion line when some (but not all) files were skipped, from the
+    #: processed and the skipped count.
+    complete_skipped_line: Callable[[int, int], str]
+    #: Completion line when EVERY file was skipped, from the skipped count.
     #: Per-tab wording so the remedy can be tool-specific (e.g. Retime names
     #: the Overwrite checkbox).
-    all_skipped_template: str
+    all_skipped_line: Callable[[int], str]
     select_output_folder: str
     output_default: str
     #: What this tool's run is called on a surface that is not this screen
@@ -686,11 +693,11 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             # All-skipped runs (the same-folder Retime case) name the remedy
             # instead of claiming success.
             if all_skipped:
-                line = tr_format(self._strings.all_skipped_template, skipped)
+                line = self._strings.all_skipped_line(skipped)
             elif skipped:
-                line = tr_format(self._strings.complete_skipped_template, total - skipped, skipped)
+                line = self._strings.complete_skipped_line(total - skipped, skipped)
             else:
-                line = tr_format(self._strings.complete_template, total)
+                line = self._strings.complete_line(total)
             self.progress_widget.show_completion(line)
         # D1: the result line the user reads, above the fold, until the next run.
         if self.action_bar is not None:

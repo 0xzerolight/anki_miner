@@ -134,9 +134,11 @@ class ReadabilityTab(_ToolTabBase):
             partial=self.tr("Finished with errors — see log"),
             run_problem=self.tr("Some files could not be read."),
             run_problem_single=self.tr("This file could not be read."),
-            complete_template=self.tr("Complete — %1 file(s) checked"),
-            complete_skipped_template=self.tr("Complete — %1 checked, %2 skipped (no words in the mining language)"),
-            all_skipped_template=self.tr("Nothing to report — no file had words in the mining language."),
+            complete_line=lambda n: self.tr("Complete — %n file(s) checked", "", n),
+            complete_skipped_line=lambda done, skipped: tr_format(
+                self.tr("Complete — %n checked, %1 skipped (no words in the mining language)", "", done), skipped
+            ),
+            all_skipped_line=lambda _n: self.tr("Nothing to report — no file had words in the mining language."),
             select_output_folder="",
             output_default="",
             task_title=self.tr("Readability check"),

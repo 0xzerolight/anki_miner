@@ -27,6 +27,8 @@ import pytest
 
 pytest.importorskip("PyQt6.QtWidgets")
 
+from PyQt6.QtCore import QTranslator
+
 from anki_miner.gui.controllers.task_registry import TaskRegistry
 from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.widgets.booksync_tab import BookSyncTab
@@ -42,7 +44,6 @@ from anki_miner.models import TerminalOutcome
 from anki_miner.services.track_extractor import InputProbe, MediaTracks, TrackRef
 from anki_miner.services.video_ocr.region import Region
 from anki_miner.utils.audio_track_detector import SubtitleStream
-from anki_miner.utils.i18n import tr_format
 from tests.unit._tool_tab_harness import OS_ACCESS, FakeToolWorker, capture_slots, make_config
 
 _ENGINE_AVAILABLE = "anki_miner.services.asr._engine.available"
@@ -528,7 +529,47 @@ def test_a_finished_run_states_its_completion_in_the_pinned_bar(spec, qtbot, tmp
     for slot in finished:
         slot(TerminalOutcome.SUCCESS)
 
-    assert tab.action_bar.stage_label.full_text == tr_format(tab._strings.complete_template, 1)
+    assert tab.action_bar.stage_label.full_text == tab._strings.complete_line(1)
+
+
+class _NumerusRecorder(QTranslator):
+    """Passes every string through untouched and records the count tr() was given."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.calls: list[tuple[str, str, int]] = []
+
+    def translate(self, context, source_text, disambiguation=None, n=-1):  # noqa: N802 - Qt override
+        self.calls.append((context, source_text, n))
+        return source_text
+
+    def isEmpty(self) -> bool:  # noqa: N802 - Qt override
+        return False
+
+
+@pytest.mark.parametrize("spec", _RUN_TABS, ids=_spec_id)
+def test_a_one_file_run_hands_its_count_to_the_plural_rule(spec, qtbot, tmp_path, qapp):
+    """P1/P2: Generate, Retime, Condense and Video OCR said "Complete — 1 files processed".
+
+    The count now reaches tr() as Qt's %n, so the catalog picks the form for one
+    (English: "1 file") instead of a sentence written for many.
+    """
+    tab = _make_tab(spec, qtbot, tmp_path)
+    worker = FakeToolWorker()
+    finished = capture_slots(worker.queue_finished)
+    _start_single_run(spec, tab, tmp_path, worker, qtbot)
+    recorder = _NumerusRecorder()
+    qapp.installTranslator(recorder)
+    try:
+        for slot in finished:
+            slot(TerminalOutcome.SUCCESS)
+    finally:
+        qapp.removeTranslator(recorder)
+
+    line = tab.action_bar.stage_label.full_text
+    counted = [source for context, source, n in recorder.calls if context == spec.tab_cls.__name__ and n == 1]
+    assert [source.replace("%n", "1") for source in counted if "%n" in source] == [line]
+    assert "1 files" not in line
 
 
 # ---------------------------------------------------------------------------

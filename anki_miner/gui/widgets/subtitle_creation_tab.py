@@ -107,12 +107,14 @@ class SubtitleCreationTab(_ToolTabBase):
             partial=self.tr("Finished with errors — see log"),
             run_problem=self.tr("Some files could not be transcribed."),
             run_problem_single=self.tr("This file could not be transcribed."),
-            complete_template=self.tr("Complete — %1 files processed"),
-            complete_skipped_template=self.tr("Complete — %1 processed, %2 skipped"),
+            complete_line=lambda n: self.tr("Complete — %n file(s) processed", "", n),
+            complete_skipped_line=lambda done, skipped: tr_format(
+                self.tr("Complete — %n processed, %1 skipped", "", done), skipped
+            ),
             # Cause-neutral: a skip here is either "output exists" or "no speech
             # detected", and the per-file line already says which. Naming one
             # cause lied about an all-silent run.
-            all_skipped_template=self.tr("No subtitles generated — all %1 skipped; see log."),
+            all_skipped_line=lambda n: self.tr("No subtitles generated — all %n skipped; see log.", "", n),
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to source media"),
             task_title=self.tr("Subtitle generation"),

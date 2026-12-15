@@ -130,9 +130,11 @@ class TracksTab(_ToolTabBase):
             partial=self.tr("Finished with errors — see log"),
             run_problem=self.tr("Some tracks could not be saved."),
             run_problem_single=self.tr("Some tracks of this video could not be saved."),
-            complete_template=self.tr("Complete — tracks saved from %1 video(s)"),
-            complete_skipped_template=self.tr("Complete — %1 video(s) done, %2 skipped"),
-            all_skipped_template=self.tr("Nothing saved — every video was skipped. The log says why."),
+            complete_line=lambda n: self.tr("Complete — tracks saved from %n video(s)", "", n),
+            complete_skipped_line=lambda done, skipped: tr_format(
+                self.tr("Complete — %n video(s) done, %1 skipped", "", done), skipped
+            ),
+            all_skipped_line=lambda _n: self.tr("Nothing saved — every video was skipped. The log says why."),
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to each video"),
             task_title=self.tr("Track extraction"),
