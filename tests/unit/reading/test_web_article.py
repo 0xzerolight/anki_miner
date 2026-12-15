@@ -10,6 +10,7 @@ import pytest
 import requests
 
 from anki_miner.languages.registry import get_profile
+from anki_miner.services import audio_fetch_common, resource_updates
 from anki_miner.services.reading import web_article
 from anki_miner.services.reading.web_article import (
     ArticleFetchError,
@@ -348,6 +349,41 @@ def test_an_invalid_address_never_reaches_the_session() -> None:
 
     assert excinfo.value.reason == "invalid_url"
     assert session.calls == []
+
+
+def _record_sends(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, str]]:
+    """Answer every request a real ``requests.Session`` sends with a page; record (session id, User-Agent)."""
+    sent: list[tuple[int, str]] = []
+
+    def send(self: requests.Session, request: requests.PreparedRequest, **kwargs) -> _FakeResponse:
+        sent.append((id(self), request.headers["User-Agent"]))
+        return _FakeResponse(_NEWS_JA.encode("utf-8"), url=str(request.url))
+
+    def browser_session() -> requests.Session:
+        raise AssertionError("web pages are fetched under Anki Miner's own User-Agent")
+
+    monkeypatch.setattr(requests.Session, "send", send)
+    monkeypatch.setattr(audio_fetch_common, "new_browser_session", browser_session)
+    return sent
+
+
+def test_an_own_session_names_anki_miner_not_a_browser(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Wikipedia answers a bot under a browser's User-Agent with HTTP 429."""
+    sent = _record_sends(monkeypatch)
+
+    fetch_article("https://ja.example.org/wiki/neko")
+
+    assert [agent for _session, agent in sent] == [resource_updates._USER_AGENT]
+    assert resource_updates._USER_AGENT.startswith("anki-miner ")
+
+
+def test_fetch_articles_sends_every_address_over_one_named_session(monkeypatch: pytest.MonkeyPatch) -> None:
+    sent = _record_sends(monkeypatch)
+
+    fetch_articles(["https://a.example/1", "https://b.example/2"])
+
+    assert [agent for _session, agent in sent] == [resource_updates._USER_AGENT] * 2
+    assert len({session for session, _agent in sent}) == 1
 
 
 def test_fetch_articles_keeps_going_after_a_failure() -> None:

@@ -348,6 +348,22 @@ def _loggable_host(url: str) -> str:
     return split[1] if split is not None else "<redacted>"
 
 
+def _new_session() -> requests.Session:
+    """A session whose User-Agent names Anki Miner, not a browser.
+
+    Wikimedia's User-Agent policy treats bot-like traffic under a browser's
+    User-Agent as malicious, and Wikipedia answered the spoofed Chrome string
+    with HTTP 429. The honest one gets the same answer as Chrome from the news
+    and blog sites probed with it.
+    """
+    # Imported here: resource_updates loads the dictionary importers.
+    from anki_miner.services.resource_updates import _USER_AGENT
+
+    session = requests.Session()
+    session.headers.update({"User-Agent": _USER_AGENT})
+    return session
+
+
 def _read_capped(response: requests.Response, url: str) -> bytes:
     chunks: list[bytes] = []
     size = 0
@@ -373,7 +389,7 @@ def fetch_article(
     ``requests`` honours the system proxy settings (``HTTP(S)_PROXY``) the
     way every other fetcher in the app does, and a frozen build's TLS trust
     comes from the boot-time truststore injection. Without a ``session`` one
-    browser-UA session is opened and closed here. Raises
+    session (:func:`_new_session`) is opened and closed here. Raises
     :class:`ArticleFetchError`; the article's ``url`` is the address after
     redirects, which also names the site.
     """
@@ -381,9 +397,7 @@ def fetch_article(
         raise ArticleFetchError(url, "invalid_url", f"Not a web address: {url}")
     own_session = session is None
     if session is None:
-        from anki_miner.services.audio_fetch_common import new_browser_session
-
-        session = new_browser_session()
+        session = _new_session()
     host = _loggable_host(url)
     try:
         try:
@@ -427,9 +441,7 @@ def fetch_articles(
     """
     own_session = session is None
     if session is None:
-        from anki_miner.services.audio_fetch_common import new_browser_session
-
-        session = new_browser_session()
+        session = _new_session()
     results: list[WebArticle | ArticleFetchError] = []
     try:
         for url in urls:
