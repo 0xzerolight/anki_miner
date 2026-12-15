@@ -257,6 +257,34 @@ def test_a_sectioned_wiki_page_drops_its_chrome() -> None:
         assert chrome not in article.text, chrome
 
 
+_POST = [
+    f"On day {day} the trail climbed through pine forest, and the river stayed in sight below us the whole time."
+    for day in ("one", "two", "three", "four", "five", "six")
+]
+_POST_HTML = "".join(f"<p>{text}</p>" for text in _POST)
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        # A lone <section> post body between an intro and an author box.
+        '<html><body><div id="page"><div class="blog-intro"><p>Welcome back to my little travel blog.</p></div>'
+        f'<section class="post">{_POST_HTML}</section>'
+        '<div class="author-profile"><p>I write about hiking every weekend.</p></div></div></body></html>',
+        # The post's section inside a wrapper section, beside a widget area.
+        f'<html><body><section id="wrapper"><section class="entry">{_POST_HTML}</section>'
+        '<div class="widget-area"><div class="widget"><p>Join my mailing list for weekly trail notes.</p></div></div>'
+        "</section></body></html>",
+    ],
+    ids=["intro-and-author-box", "wrapper-and-widget"],
+)
+def test_one_section_post_keeps_only_its_own_paragraphs(page: str) -> None:
+    """The section join is for a run of sections; one section beside other blocks is not one."""
+    article = extract_article(page, "https://blog.example.com/hike", rules=get_profile("en").sentence_rules)
+
+    assert article.text.split("\n\n") == _POST
+
+
 def test_source_label_with_only_a_site() -> None:
     assert WebArticle(url="u", title="", site="example.com", text="x").source_label == "example.com"
 
