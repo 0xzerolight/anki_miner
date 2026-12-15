@@ -49,6 +49,7 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions import YtdlpNotFoundError
 from anki_miner.gui.capabilities import CapabilityTarget
 from anki_miner.gui.resources.styles import SPACING
+from anki_miner.gui.utils.dialog_paths import display_path
 from anki_miner.gui.utils.language_names import (
     COMMON_SUBTITLE_LANGS,
     language_display_name,
@@ -182,11 +183,16 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
             partial=self.tr("Finished with errors — see log"),
             run_problem=self.tr("Some URLs could not be downloaded."),
             run_problem_single=self.tr("This URL could not be downloaded."),
-            complete_template=self.tr("Complete — %1 downloaded"),
-            complete_skipped_template=self.tr("Complete — %1 downloaded, %2 already present"),
-            all_skipped_template=self.tr("Nothing downloaded — all %1 already present in the download folder."),
+            complete_line=lambda n: self.tr("Complete — %n downloaded", "", n),
+            complete_skipped_line=lambda done, skipped: tr_format(
+                self.tr("Complete — %n downloaded, %1 already present", "", done), skipped
+            ),
+            all_skipped_line=lambda n: self.tr(
+                "Nothing downloaded — all %n already present in the download folder.", "", n
+            ),
             select_output_folder=self.tr("Select Download Folder"),
-            output_default=str(self._default_download_dir),
+            output_default=display_path(self._default_download_dir),
+            output_default_path=str(self._default_download_dir),
             task_title=self.tr("Media download"),
         )
 

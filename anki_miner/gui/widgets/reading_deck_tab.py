@@ -44,7 +44,7 @@ from PyQt6.QtWidgets import (
 
 from anki_miner.gui.capabilities import CapabilityTarget
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils.qt_helpers import install_no_scroll_on_inputs, urls_from_event
+from anki_miner.gui.utils.qt_helpers import call_on_popup_open, install_no_scroll_on_inputs, urls_from_event
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets._reading_mining_base import _ReadingMiningTabBase
 from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, cap_row_field, configure_card_layout, field_label_width
@@ -215,6 +215,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         self.deck_combo.addItem(self.tr("Select a deck…"))
         self.deck_combo.setToolTip(self.tr("The deck to mine. Its subdecks are included."))
         self.deck_combo.currentIndexChanged.connect(self._on_deck_changed)
+        call_on_popup_open(self.deck_combo, self.ensure_decks)
 
         self.sentence_combo = QComboBox()
         self.sentence_combo.addItem(self.tr("Select a field…"))
@@ -294,7 +295,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             combo.setEnabled(enabled)
 
     # ------------------------------------------------------------------
-    # Deck list (fetched on every show, refilled in place)
+    # Deck list (fetched on every show and every opening, refilled in place)
     # ------------------------------------------------------------------
 
     def showEvent(self, event) -> None:  # noqa: N802 - Qt override
@@ -305,8 +306,10 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         """Fetch the deck list unless a fetch is already in flight.
 
         Not latched on the first answer: a deck imported into Anki while Anki
-        Miner is open must show up the next time this screen is looked at. One
-        ``deckNames`` call is cheap. Also the slot for
+        Miner is open must show up the next time this screen is looked at or
+        its dropdown is opened. One ``deckNames`` call is cheap. An answer equal
+        to the list leaves the combo untouched, so a fetch landing while the
+        dropdown is open does not disturb it. Also the slot for
         ``MainWindow.anki_reachable``: when Anki starts after Anki Miner, the
         health sweep that finds it is the only retry while this tab stays on
         screen.

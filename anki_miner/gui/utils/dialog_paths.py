@@ -1,8 +1,27 @@
-"""Utilities for computing sensible start directories for file dialogs."""
+"""Path helpers for file dialogs: where one starts, and how a picked folder reads."""
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
+
+
+def display_path(path: Path | str) -> str:
+    """*path* as a folder value shows it: under the home folder, ``~`` stands for home.
+
+    Linux and macOS only: ``~`` is not how Windows names a folder, so Windows
+    shows the full path. The full path belongs in the value's tooltip.
+    """
+    text = str(path)
+    if sys.platform == "win32":
+        return text
+    home = Path.home()
+    folder = Path(text)
+    if folder == home:
+        return "~"
+    if folder.is_relative_to(home):
+        return "~/" + folder.relative_to(home).as_posix()
+    return text
 
 
 def resolve_start_dir(

@@ -233,6 +233,30 @@ def install_no_scroll_on_inputs(container: QWidget) -> None:
         widget.installEventFilter(scroll_filter)
 
 
+class _PopupOpenFilter(QObject):
+    """Call back each time the watched combo's list view is shown: its popup opened."""
+
+    def __init__(self, combo: QComboBox, on_open: Callable[[], None]) -> None:
+        super().__init__(combo)
+        self._on_open = on_open
+
+    def eventFilter(self, obj: QObject | None, event: QEvent | None) -> bool:
+        if event is not None and event.type() == QEvent.Type.Show:
+            self._on_open()
+        return super().eventFilter(obj, event)
+
+
+def call_on_popup_open(combo: QComboBox, on_open: Callable[[], None]) -> None:
+    """Run ``on_open`` every time ``combo``'s list pops open, by mouse or keyboard.
+
+    ``QComboBox`` emits no signal for it, so this watches the popup's view for
+    its Show event. The filter is parented to the combo and lives as long as it.
+    """
+    view = combo.view()
+    assert view is not None  # a QComboBox always has a list view; Qt types it Optional
+    view.installEventFilter(_PopupOpenFilter(combo, on_open))
+
+
 # ---------------------------------------------------------------------------
 # The shared data surface (decision D42)
 # ---------------------------------------------------------------------------

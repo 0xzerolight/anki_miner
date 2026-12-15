@@ -107,9 +107,11 @@ class BookSyncTab(_ToolTabBase):
             partial=self.tr("Finished with errors — see log"),
             run_problem=self.tr("Some audio files could not be synced."),
             run_problem_single=self.tr("This audio file could not be synced."),
-            complete_template=self.tr("Complete — %1 file(s) synced"),
-            complete_skipped_template=self.tr("Complete — %1 synced, %2 skipped"),
-            all_skipped_template=self.tr("No subtitles written — all %1 skipped; see log."),
+            complete_line=lambda n: self.tr("Complete — %n file(s) synced", "", n),
+            complete_skipped_line=lambda done, skipped: tr_format(
+                self.tr("Complete — %n synced, %1 skipped", "", done), skipped
+            ),
+            all_skipped_line=lambda n: self.tr("No subtitles written — all %n skipped; see log.", "", n),
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to the audio"),
             task_title=self.tr("Audiobook sync"),

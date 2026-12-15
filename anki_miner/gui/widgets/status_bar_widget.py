@@ -103,8 +103,10 @@ class StatusBarWidget(QStatusBar):
 
         # Left section: the running-task strip, ahead of the message so the live
         # register reads before the transient note about a moment that has
-        # passed. Both are ordinary (non-permanent) status-bar widgets, so a
-        # QStatusBar.showMessage() still covers them for its duration.
+        # passed. ``operation_label`` is the bar's one message surface: a
+        # QStatusBar.showMessage() paints under these widgets, and they do not
+        # stay hidden for it (the strip re-shows on every registry change, and
+        # QStatusBar re-shows the rest whenever it rebuilds its layout).
         self.task_menu = QMenu(self)
         self.task_menu.aboutToShow.connect(self._rebuild_task_menu)
 
