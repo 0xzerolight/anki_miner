@@ -375,6 +375,17 @@ def _player_options(mpv_module: Any, *, video: bool) -> dict[str, Any]:
         "video": "auto" if video else "no",
         "keep_open": "yes",
         "hwdec": "no",
+        # No LUT scalers. libmpv pads each scaler LUT row to whole RGBA texels
+        # and leaves the padding uninitialized (reinit_scaler's talloc_array,
+        # unchanged on mpv master). The shader reads the LUT with linear
+        # filtering, which weighs the padding by 0, and 0 x NaN or Inf garbage
+        # is NaN: the picture is black until the scaler is rebuilt. The default
+        # lanczos (6 taps, padded to 8) hit it on most first opens of an app
+        # run. Bilinear has no LUT; a preview pane needs nothing better, and
+        # card screenshots come from ffmpeg, not mpv.
+        "scale": "bilinear",
+        "dscale": "bilinear",
+        "cscale": "bilinear",
         "pause": True,
         "input_default_bindings": False,
         "input_vo_keyboard": False,
@@ -399,6 +410,8 @@ def create_mpv_player(
       end-of-media parity; replay is seek-0-then-unpause in the controller).
     - ``hwdec="no"``: software decode incl. dav1d AV1 — the reliability win
       that retired the Issue #82 apparatus.
+    - bilinear ``scale``/``dscale``/``cscale``: no scaler LUT, whose
+      uninitialized padding drew black first opens; see :func:`_player_options`.
     - ``pause=True``: present the first frame without starting playback.
     - ``sid="no"``: the widget's own subtitle overlay is the only subtitle
       surface; mpv must not render embedded subtitle tracks.

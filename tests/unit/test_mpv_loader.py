@@ -251,6 +251,15 @@ class TestFactoryOptions:
         assert player.kwargs["input_vo_keyboard"] is False
         assert player.kwargs["load_scripts"] is False
 
+    def test_factory_builds_no_scaler_lut(self, monkeypatch):
+        # libmpv leaves the padding of every scaler LUT row uninitialized, and
+        # linear filtering turns NaN garbage there into a black picture. Only
+        # bilinear builds no LUT; cscale would inherit scale but is pinned too.
+        monkeypatch.setitem(sys.modules, "mpv", _fake_mpv_module())
+        player = mpv_loader.create_mpv_player()
+        for option in ("scale", "dscale", "cscale"):
+            assert player.kwargs[option] == "bilinear", option
+
     @pytest.mark.parametrize("video", [True, False])
     def test_factory_disables_every_builtin_script(self, monkeypatch, video):
         # Issue #112: LuaJIT (loaded only for mpv's Lua scripts) raises
