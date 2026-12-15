@@ -1428,7 +1428,14 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             + SPACING.xs
             + 2 * self.chosen_sentence_label.fontMetrics().lineSpacing()
         )
-        self._sentence_pane_opening = sentence_minimum + (3 * row if self._has_candidates else 0)
+        opening = sentence_minimum + (3 * row if self._has_candidates else 0)
+        if self._has_candidates:
+            # The explicit minimum REPLACES the pane's layout minimum, so it
+            # has to count the list too: without it a short window crushed the
+            # list to one row or a sliver, and the second sentence could not
+            # be reached at all (a 1366x768 laptop).
+            sentence_minimum += SPACING.xs + self._two_candidate_rows()
+        self._sentence_pane_opening = max(opening, sentence_minimum)
         panes.append(("sentences", sentence_pane, 0, sentence_minimum))
 
         if self._show_dict:
@@ -1472,6 +1479,25 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         self._side_splitter.setChildrenCollapsible(False)
         vbox.addWidget(self._side_splitter)
         return container
+
+    def _two_candidate_rows(self) -> int:
+        """The candidate list's height at two rows: the least that still offers a choice.
+
+        Measured on a probe row in the content font the real rows get, through
+        the list's own delegate and sheet, then removed. Signals are blocked so
+        the probe can never read as a pick.
+        """
+        self.sentence_list.ensurePolished()
+        self.sentence_list.blockSignals(True)
+        try:
+            probe = QListWidgetItem("x")
+            probe.setFont(content_cell_font(self._content_style))
+            self.sentence_list.addItem(probe)
+            row = self.sentence_list.sizeHintForRow(0)
+            self.sentence_list.clear()
+        finally:
+            self.sentence_list.blockSignals(False)
+        return 2 * row + 2 * self.sentence_list.frameWidth()
 
     def _apply_side_split_ratio(self) -> None:
         """Open the side column at the ratio its stretch factors defend.

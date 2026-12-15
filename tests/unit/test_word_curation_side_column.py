@@ -132,6 +132,29 @@ class TestTheSentencesPaneIsAlwaysThere:
         assert sentence.top() == title.height() + layout.spacing()
         assert sentence.height() < dlg.sentence_pane.height() / 2
 
+    def test_at_its_floor_the_list_still_offers_two_sentences(self, qtbot, with_candidates):
+        """The floor once counted only the title and the sentence, so a short
+        window (a 1366x768 laptop) crushed the list to one row or a sliver and
+        the second sentence could not be reached.
+        """
+        dlg = WordCurationDialog(with_candidates(), lookup_fn=_lookup)
+        qtbot.addWidget(dlg)
+        dlg.resize(1500, 800)
+        dlg.show()
+        qtbot.waitUntil(dlg.sentence_list.isVisible)  # the first row focus fills it
+        splitter = _side_splitter(dlg)
+        assert splitter.widget(0) is dlg.sentence_pane
+        total = sum(splitter.sizes())
+        splitter.setSizes([1, total - 1])
+        qtbot.wait(10)
+        assert splitter.sizes()[0] == dlg.sentence_pane.minimumHeight()
+        viewport = dlg.sentence_list.viewport()
+        assert viewport is not None
+        for row in range(2):
+            item = dlg.sentence_list.item(row)
+            assert item is not None
+            assert viewport.rect().contains(dlg.sentence_list.visualItemRect(item))
+
     def test_a_run_with_candidates_opens_it_taller(self, qtbot, make_tokenized_words, with_candidates):
         """Room for the list below the sentence; a run that never shows one does not pay for it."""
         heights = []
