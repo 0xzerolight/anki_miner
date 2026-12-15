@@ -165,6 +165,8 @@ def test_build_app_config_basic_field_mapping(tmp_path: Path) -> None:
     assert cfg.include_known_words is False
     assert cfg.deduplicate_sentences is True
     assert cfg.allow_duplicate_cards is False
+    # Single opens the Word Curator only with the shared Review setting on.
+    assert cfg.review_words_before_mining is True
     # Frequency/pitch off by default (empty chain, no pitch file).
     assert cfg.frequency_active is False
     assert cfg.pitch_active is False
