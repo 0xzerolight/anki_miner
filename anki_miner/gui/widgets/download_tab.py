@@ -49,6 +49,7 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions import YtdlpNotFoundError
 from anki_miner.gui.capabilities import CapabilityTarget
 from anki_miner.gui.resources.styles import SPACING
+from anki_miner.gui.utils.dialog_paths import display_path
 from anki_miner.gui.utils.language_names import (
     COMMON_SUBTITLE_LANGS,
     language_display_name,
@@ -190,7 +191,8 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
                 "Nothing downloaded — all %n already present in the download folder.", "", n
             ),
             select_output_folder=self.tr("Select Download Folder"),
-            output_default=str(self._default_download_dir),
+            output_default=display_path(self._default_download_dir),
+            output_default_path=str(self._default_download_dir),
             task_title=self.tr("Media download"),
         )
 

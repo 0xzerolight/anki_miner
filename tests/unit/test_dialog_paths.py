@@ -1,10 +1,10 @@
-"""Tests for anki_miner.gui.utils.dialog_paths.resolve_start_dir."""
+"""Tests for anki_miner.gui.utils.dialog_paths: resolve_start_dir and display_path."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from anki_miner.gui.utils.dialog_paths import resolve_start_dir
+from anki_miner.gui.utils.dialog_paths import display_path, resolve_start_dir
 
 # ---------------------------------------------------------------------------
 # file_mode=True: start in the parent of current
@@ -241,3 +241,32 @@ def test_all_four_levels_in_order(tmp_path: Path) -> None:
     assert resolve_start_dir(None, file_mode=False, remembered_dir=remembered, default_dir=default) == str(remembered)
     assert resolve_start_dir(None, file_mode=False, remembered_dir=None, default_dir=default) == str(default)
     assert resolve_start_dir(None, file_mode=False) == str(Path.home())
+
+
+# ---------------------------------------------------------------------------
+# display_path: how a folder value reads
+# ---------------------------------------------------------------------------
+
+
+def test_display_path_abbreviates_home(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+
+    assert display_path(tmp_path / "Downloads") == "~/Downloads"
+    assert display_path(str(tmp_path / "a" / "b")) == "~/a/b"
+    assert display_path(tmp_path) == "~"
+
+
+def test_display_path_leaves_a_folder_outside_home(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr("sys.platform", "darwin")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path / "home"))
+
+    assert display_path(tmp_path / "homework") == str(tmp_path / "homework")
+    assert display_path("/mnt/media") == "/mnt/media"
+
+
+def test_display_path_keeps_the_full_path_on_windows(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr("sys.platform", "win32")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+
+    assert display_path(tmp_path / "Downloads") == str(tmp_path / "Downloads")

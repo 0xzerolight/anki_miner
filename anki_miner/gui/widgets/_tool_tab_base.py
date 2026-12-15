@@ -47,7 +47,7 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayou
 
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils import file_dialogs, session_state
-from anki_miner.gui.utils.dialog_paths import resolve_start_dir
+from anki_miner.gui.utils.dialog_paths import display_path, resolve_start_dir
 from anki_miner.gui.utils.keyboard_shortcuts import primary_action_shortcut
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets.base import (
@@ -125,6 +125,9 @@ class _ToolTabStrings:
     #: The Output value once a folder is chosen: ``%1`` = the folder. Empty
     #: shows the bare path; Retime keeps its naming rule beside it.
     output_custom_template: str = ""
+    #: The full path when ``output_default`` is a folder (Download), shown as
+    #: the value's tooltip; empty when the default is a sentence.
+    output_default_path: str = ""
 
 
 class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
@@ -372,7 +375,8 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
                 session_state.remember_accepted_path(self.OUTPUT_HISTORY_KEY, folder, file_mode=False)
                 self._custom_output_dir = Path(folder)
                 template = self._strings.output_custom_template
-                self.output_location_label.setText(tr_format(template, folder) if template else folder)
+                shown = display_path(folder)
+                self._show_output_value(tr_format(template, shown) if template else shown, folder)
                 self.clear_output_button.show()
 
         file_dialogs.pick_directory(
@@ -388,8 +392,13 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
 
     def _on_clear_output(self) -> None:
         self._custom_output_dir = None
-        self.output_location_label.setText(self._strings.output_default)
+        self._show_output_value(self._strings.output_default, self._strings.output_default_path)
         self.clear_output_button.hide()
+
+    def _show_output_value(self, text: str, full_path: str) -> None:
+        """Show where the output goes, a folder home-abbreviated, with its full path on hover."""
+        self.output_location_label.setText(text)
+        self.output_location_label.setToolTip(full_path)
 
     def _build_output_row(
         self,
@@ -409,8 +418,9 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         out_row.setSpacing(SPACING.xs)
         out_row.addWidget(QLabel(output_label))
 
-        self.output_location_label = QLabel(self._strings.output_default)
+        self.output_location_label = QLabel()
         self.output_location_label.setObjectName("output-location-value")
+        self._show_output_value(self._strings.output_default, self._strings.output_default_path)
         out_row.addWidget(self.output_location_label, 1)
 
         self.choose_output_button = ModernButton(choose_label, variant="secondary")

@@ -390,6 +390,39 @@ def test_choose_folder_then_reset(spec, qtbot, tmp_path):
     assert tab.clear_output_button.isHidden()
 
 
+@pytest.mark.parametrize("spec", _ALL_TABS, ids=_spec_id)
+def test_a_folder_under_home_reads_from_tilde_and_hovers_in_full(spec, qtbot, tmp_path, monkeypatch):
+    """L3: a picked folder showed as "/home/<user>/…"; the value starts at ~ now, the tooltip has it all."""
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    tab = _make_tab(spec, qtbot, tmp_path)
+    out = tmp_path / "Videos" / "out"
+    out.mkdir(parents=True)
+
+    with patch(_PICK_DIRECTORY, side_effect=lambda *a, on_done, **k: on_done(str(out))):
+        tab.choose_output_button.click()
+
+    assert tab.output_location_label.text().startswith("~/Videos/out")
+    assert str(tmp_path) not in tab.output_location_label.text()
+    assert tab.output_location_label.toolTip() == str(out)
+
+    tab.clear_output_button.click()
+
+    assert tab.output_location_label.toolTip() == tab._strings.output_default_path
+
+
+def test_downloads_default_folder_reads_from_tilde(qtbot, tmp_path, monkeypatch):
+    """L3: Download's default showed the whole /home/<user>/Downloads path."""
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    downloads = tmp_path / "Downloads"
+    with patch("anki_miner.gui.widgets.download_tab.QStandardPaths.writableLocation", return_value=str(downloads)):
+        tab = _make_tab(_DOWNLOAD, qtbot, tmp_path)
+
+    assert tab.output_location_label.text() == "~/Downloads"
+    assert tab.output_location_label.toolTip() == str(downloads)
+
+
 # ---------------------------------------------------------------------------
 # Worker lifecycle + close contract
 # ---------------------------------------------------------------------------
