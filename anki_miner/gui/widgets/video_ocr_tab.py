@@ -2,6 +2,7 @@
 
 Guard contract:
 - Engine probe fails → Read Subtitles disabled, notice visible; the setup card offers the download.
+- Engine probe passes → the setup card stays and says "Installed", with no download button.
 - No region yet → Read Subtitles raises a screen issue whose action opens the region dialog.
 - Output directory not writable → Read Subtitles aborts with a screen issue.
 
@@ -396,7 +397,7 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         return group
 
     def _create_setup_section(self) -> QFrame:
-        """The in-app engine download; hidden once the probe finds the runtime and the language's models."""
+        """The in-app engine download; once the probe finds the runtime and the language's models, it says so."""
         self.setup_card = QFrame()
         self.setup_card.setObjectName("card")
         layout = QVBoxLayout()
@@ -406,7 +407,7 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         self.install_button = ModernButton(self.tr("Download OCR engine"), variant="secondary")
         self.install_button.clicked.connect(self._on_install_clicked)
 
-        # A plain fact, not a success: the neutral grey Manga OCR's setup card uses (E08).
+        # Neutral grey unless installed, as on Manga OCR's setup card (E08).
         self.install_status_label = QLabel("")
         self.install_status_label.setObjectName("validation-status")
         self.install_status_label.setProperty("status", "info")
@@ -557,8 +558,13 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
     # ------------------------------------------------------------------
 
     def _apply_setup_state(self) -> None:
-        self.setup_card.setVisible(not self._engine_is_available)
-        if self._engine_is_available or self._install_active:
+        if self._install_active:
+            return
+        if self._engine_is_available:
+            # The card stays so the engine's state is on screen; an installed
+            # download button hides outright, as on Manga OCR.
+            self.install_button.hide()
+            self.set_install_status(self.tr("Installed"))
             return
         offerable = self._runtime_ready or onnx_pack_installer.onnx_pack_supported()
         self.install_button.setVisible(offerable)
@@ -597,8 +603,17 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         self.video_ocr_install_requested.emit()
 
     def set_install_status(self, text: str) -> None:
-        """Set the status line beside the download button."""
+        """Set the status line beside the download button.
+
+        "Installed" is the one success; every other line ("Not installed",
+        "Installing…", a download failure, the platform note) reads in the
+        neutral ``validation-status[status="info"]`` grey (E08).
+        """
         FormPanel.set_status_text(self.install_status_label, text)
+        self.install_status_label.setProperty("status", "success" if text == self.tr("Installed") else "info")
+        if style := self.install_status_label.style():
+            style.unpolish(self.install_status_label)
+            style.polish(self.install_status_label)
 
     def notify_install_finished(self, ok: bool) -> None:
         """Clear the in-flight guard; re-probe only on success (a failure keeps its message)."""
