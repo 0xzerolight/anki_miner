@@ -184,10 +184,12 @@ zh = [
 # Korean mining engine. kiwipiepy ships cp39-abi3 wheels for Linux/macOS/
 # Windows, so one wheel covers the whole 3.11-3.13 CI matrix; python-mecab-ko was
 # rejected for having no cp313 wheel (upstream #23/#24). kiwipiepy-model carries
-# the default model Kiwi() loads when no model_path is given.
+# the default model Kiwi() loads when no model_path is given. Capped below 0.26:
+# each model release re-segments text, and 0.26 reads the stutter line 눈… 눈이 와…
+# as the interjection 와 instead of 오다 (test_ko_parser); lift with the tests.
 ko = [
-    "kiwipiepy>=0.20",
-    "kiwipiepy-model>=0.20",
+    "kiwipiepy>=0.20,<0.26",
+    "kiwipiepy-model>=0.20,<0.26",
 ]
 # English mining engine. spaCy is capped below 3.8.15: gTTS (a core dependency)
 # caps click<8.2 and spaCy >=3.8.15 needs click>=8.2.1 (R3). The model wheel is a
