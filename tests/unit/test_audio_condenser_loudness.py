@@ -19,8 +19,10 @@ from tests.unit.test_audio_condenser import (
 )
 
 _GRAPH = (
-    "asetnsamples=n=64:p=0,"
-    "aselect='if(lt(t,3.000),gte(t,0.000)*lt(t,2.000),gte(t,3.000)*lt(t,5.000))',asetpts=N/SR/TB"
+    "atrim=start=0.000:end=5.000,asplit=2[a0_2][b0_2];"
+    "[a0_2]atrim=start=0.000:end=2.000,asetpts=N/SR/TB[t0];"
+    "[b0_2]atrim=start=3.000:end=5.000,asetpts=N/SR/TB[t1];"
+    "[t0][t1]concat=n=2:v=0:a=1"
 )
 
 

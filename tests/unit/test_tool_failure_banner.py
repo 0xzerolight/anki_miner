@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from anki_miner.exceptions import YtdlpNotFoundError
-from anki_miner.services.audio_condenser import FilterUnavailableError
+from anki_miner.services.audio_condenser import EncoderUnavailableError
 from tests.unit._tool_tab_harness import FakeToolWorker, capture_slots
 from tests.unit.test_tool_tab_contract import _CONDENSE, _DOWNLOAD, _RETIME, _make_tab, _start_single_run
 
@@ -48,9 +48,11 @@ def test_a_several_file_run_keeps_some(qtbot, tmp_path):
 
 
 def test_a_known_ffmpeg_fault_gets_its_own_sentence_and_no_repair(qtbot, tmp_path):
-    _tab, issue = _fail_one(_CONDENSE, qtbot, tmp_path, fatal=FilterUnavailableError("x"))
+    _tab, issue = _fail_one(_CONDENSE, qtbot, tmp_path, fatal=EncoderUnavailableError("x"))
 
-    assert issue.summary == "This ffmpeg build cannot condense audio. Install a different ffmpeg build."
+    assert issue.summary == (
+        "This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build."
+    )
     assert issue.action_text == ""
 
 
