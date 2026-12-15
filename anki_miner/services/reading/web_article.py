@@ -19,9 +19,9 @@ from __future__ import annotations
 
 import logging
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal
 from urllib.parse import urlsplit
 
 import requests
@@ -71,9 +71,14 @@ _DROP_TAGS = frozenset(
 _DROP_ROLES = frozenset({"navigation", "banner", "contentinfo", "complementary", "search", "dialog"})
 #: class/id words of blocks that are never article text, matched as whole
 #: ``-``/``_``/space-separated words so "header-image" or "shadow" never match.
+#: The last line is MediaWiki's chrome, which any wiki carries: edit links,
+#: infoboxes, navigation boxes and breadcrumbs (pathnavbox), footnote markers
+#: and lists, sister-project boxes, and ``noprint``, its own mark for what is
+#: not content.
 _JUNK_WORD = re.compile(
     r"(?:^|[-_\s])(?:comments?|share|sharing|social|related|recommend(?:ed|ations)?|promo|advert(?:isement)?|ads?"
-    r"|cookies?|consent|newsletter|subscribe|sidebar|breadcrumbs?|menu|nav|navbar|footer|masthead|popup|modal)(?:$|[-_\s])",
+    r"|cookies?|consent|newsletter|subscribe|sidebar|breadcrumbs?|menu|nav|navbar|footer|masthead|popup|modal"
+    r"|editsection|infobox|(?:path)?navbox|references?|reflist|noprint|sistersitebox)(?:$|[-_\s])",
     re.IGNORECASE,
 )
 #: Blocks whose own text scores for their container. A ``div`` with no block
@@ -208,20 +213,28 @@ def _is_leaf_div(el) -> bool:
     return not any(isinstance(child.tag, str) and child.tag.lower() in _BLOCK_TAGS for child in el.iterdescendants())
 
 
-def _best_container(body):
-    scores: dict[object, float] = {}
-    for el in body.iter():
+def _scored_blocks(root) -> Iterator[tuple[Any, float]]:
+    """Each block under ``root`` whose own text scores, with its score.
+
+    A block scores 1, plus one per punctuation mark, plus one per 100
+    characters up to three.
+    """
+    for el in root.iter():
         if not isinstance(el.tag, str):
             continue
         if el.tag.lower() not in _SCORED_TAGS and not _is_leaf_div(el):
             continue
         text = _clean(el.text_content())
-        if len(text) < _MIN_BLOCK_CHARS:
-            continue
+        if len(text) >= _MIN_BLOCK_CHARS:
+            yield el, 1.0 + len(_PUNCTUATION.findall(text)) + min(len(text) // 100, 3)
+
+
+def _best_container(body):
+    scores: dict[object, float] = {}
+    for el, score in _scored_blocks(body):
         parent = el.getparent()
         if parent is None:
             continue
-        score = 1.0 + len(_PUNCTUATION.findall(text)) + min(len(text) // 100, 3)
         scores[parent] = scores.get(parent, 0.0) + score
         grandparent = parent.getparent()
         if grandparent is not None:
@@ -229,6 +242,40 @@ def _best_container(body):
     if not scores:
         return None
     return max(scores, key=lambda el: scores[el] * (1.0 - _link_density(el)))
+
+
+def _join_sections(container):
+    """The article around a ``<section>`` container: its run of sibling sections.
+
+    A page that wraps each heading's part in a ``<section>`` (MediaWiki nests
+    them: an h2 section holds its h3 sections) splits the article, so the
+    densest (sub)section wins on its own and the lead and every other part are
+    lost. From a container that is a section or sits directly in one, climb
+    through the enclosing sections to the first ancestor that is not one, and
+    keep each of that ancestor's children whose blocks, each discounted by its
+    link density, add up to one block's base score: prose sections stay, and
+    sections of links, bare lists and leftover headings go.
+
+    A fixed floor, not Readability's fifth of the winner's score: a wiki lead
+    is one to four link-heavy paragraphs, weighing 7 to 32 on twelve
+    ja.wikipedia articles beside a winning section of 98 to 577, and that
+    fraction drops the lead on eleven of them.
+    """
+    top = container if container.tag == "section" else container.getparent()
+    if top is None or top.tag != "section":
+        return container
+    while (parent := top.getparent()) is not None and parent.tag == "section":
+        top = parent
+    article = top.getparent()
+    if article is None:
+        return container
+    for child in list(article):
+        if child is top or not isinstance(child.tag, str):
+            continue
+        weight = sum(score * (1.0 - _link_density(block)) for block, score in _scored_blocks(child))
+        if weight < 1.0:
+            child.drop_tree()
+    return article
 
 
 def extract_article(page: str, url: str, *, rules: SentenceRules | None = None) -> WebArticle:
@@ -273,7 +320,7 @@ def _article_text(doc, rules: SentenceRules | None, *, by_marker: bool) -> str:
     container = _best_container(body)
     if container is None:
         return ""
-    walked, _images = _walk_body(container, line_join=_line_join(rules))
+    walked, _images = _walk_body(_join_sections(container), line_join=_line_join(rules))
     return "\n\n".join(cleaned for cleaned in (_clean(p) for p in walked) if cleaned)
 
 
@@ -348,6 +395,22 @@ def _loggable_host(url: str) -> str:
     return split[1] if split is not None else "<redacted>"
 
 
+def _new_session() -> requests.Session:
+    """A session whose User-Agent names Anki Miner, not a browser.
+
+    Wikimedia's User-Agent policy treats bot-like traffic under a browser's
+    User-Agent as malicious, and Wikipedia answered the spoofed Chrome string
+    with HTTP 429. The honest one gets the same answer as Chrome from the news
+    and blog sites probed with it.
+    """
+    # Imported here: resource_updates loads the dictionary importers.
+    from anki_miner.services.resource_updates import _USER_AGENT
+
+    session = requests.Session()
+    session.headers.update({"User-Agent": _USER_AGENT})
+    return session
+
+
 def _read_capped(response: requests.Response, url: str) -> bytes:
     chunks: list[bytes] = []
     size = 0
@@ -373,7 +436,7 @@ def fetch_article(
     ``requests`` honours the system proxy settings (``HTTP(S)_PROXY``) the
     way every other fetcher in the app does, and a frozen build's TLS trust
     comes from the boot-time truststore injection. Without a ``session`` one
-    browser-UA session is opened and closed here. Raises
+    session (:func:`_new_session`) is opened and closed here. Raises
     :class:`ArticleFetchError`; the article's ``url`` is the address after
     redirects, which also names the site.
     """
@@ -381,9 +444,7 @@ def fetch_article(
         raise ArticleFetchError(url, "invalid_url", f"Not a web address: {url}")
     own_session = session is None
     if session is None:
-        from anki_miner.services.audio_fetch_common import new_browser_session
-
-        session = new_browser_session()
+        session = _new_session()
     host = _loggable_host(url)
     try:
         try:
@@ -427,9 +488,7 @@ def fetch_articles(
     """
     own_session = session is None
     if session is None:
-        from anki_miner.services.audio_fetch_common import new_browser_session
-
-        session = new_browser_session()
+        session = _new_session()
     results: list[WebArticle | ArticleFetchError] = []
     try:
         for url in urls:

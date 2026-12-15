@@ -26,6 +26,7 @@ from anki_miner.services.card_backfiller import (
     BackfillResult,
     FieldChange,
     NotePlan,
+    _display,
     _is_empty,
     _is_fillable,
     _NoteContext,
@@ -297,6 +298,42 @@ class TestIsEmpty:
 
     def test_sound_ref_plus_markup_is_filled(self):
         assert not _is_empty("[sound:x.mp3]<svg></svg>")
+
+
+class TestDisplay:
+    """The preview cells (Current and New) read the field, not its dedup key."""
+
+    #: A mined Definition: the app's glossary envelope around one dictionary's
+    #: sense list, then the owned style block mining appends.
+    _MINED = attach_card_style_block(
+        '<div class="yomitan-glossary"><ol data-count="1"><li data-dictionary="D" data-dictionary-id="d-id">'
+        '<ul class="gloss-sc-ul" data-sc-content="glossary">'
+        '<li class="gloss-sc-li">to put in order</li><li class="gloss-sc-li">to tidy up</li>'
+        "</ul></li></ol></div>",
+        dict_css_entries=[("d-id", "D", ".gloss-sc-li { color: red; }")],
+    )
+
+    def test_a_mined_definition_reads_as_its_glosses(self):
+        assert "<style>" in self._MINED  # the shape under test
+        assert _display(self._MINED) == "to put in order; to tidy up"
+
+    def test_style_and_script_contents_never_show(self):
+        assert _display("cat<script>alert(1)</script><style>b { color: red; }</style>") == "cat"
+
+    @pytest.mark.parametrize(
+        ("value", "shown"),
+        [
+            ("one<br>two<br><br>three", "one; two; three"),
+            ("<div>a</div> &nbsp; <div>b</div>", "a; b"),
+            ("<table><tr><td>x</td><td>y</td></tr></table>", "x; y"),
+            ("<p></p><div><br></div>", ""),
+        ],
+    )
+    def test_blocks_are_separated_once(self, value, shown):
+        assert _display(value) == shown
+
+    def test_inline_markup_joins_without_a_separator(self):
+        assert _display("<b>猫</b>は<i>かわいい</i>") == "猫はかわいい"
 
 
 # ---------------------------------------------------------------------------

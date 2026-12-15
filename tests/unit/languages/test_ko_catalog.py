@@ -54,6 +54,14 @@ def test_the_pinned_build_is_the_one_without_quoted_examples():
     assert "No.Examples" in dictionary.url
 
 
+def test_the_dictionary_url_pins_a_release_tag():
+    """``latest`` moves: upstream 2.0.0 renamed the asset (the old URL 404s)
+    and changed the row shape the ko render and rank code read."""
+    (dictionary,) = [spec for spec in KO_CATALOG if spec.kind == "dict"]
+    assert "/releases/latest/" not in dictionary.url
+    assert "/releases/download/1.0.0/" in dictionary.url
+
+
 def test_the_licence_note_credits_the_rights_holder():
     """CC BY-SA attribution runs to 국립국어원, not to the Yomitan converter."""
     (dictionary,) = [spec for spec in KO_CATALOG if spec.kind == "dict"]

@@ -20,6 +20,11 @@ example sentences quoted from publications and newspapers from the open licence
 — those are fair-use only — and that variant carries none, so its whole payload
 sits inside CC BY-SA 2.0 KR. It is also a quarter of the size.
 
+The URL pins the 1.0.0 release tag on purpose, not ``latest``: upstream 2.0.0
+renamed the asset and changed the row shape (headword markup, the hanja row's
+hangul moved to the reading column, graded scores), and the ko render/rank code
+does not read that shape yet.
+
 **Frequency — NIKL 현대 국어 사용 빈도 조사 2 (2005), 김한샘, 국립국어원.** KOGL
 Type 1 (출처표시), which permits derivatives and commercial use as long as
 국립국어원 is credited. Not listed here because it has the licence and the wrong
@@ -50,7 +55,7 @@ KO_CATALOG: tuple[ResourceSpec, ...] = (
         id="krdict-en",
         kind="dict",
         display_name="KRDICT (Korean-English)",
-        url="https://github.com/Lyroxide/yomitan-ko-dic/releases/latest/download/KO-EN.KRDICT.No.Examples.zip",
+        url="https://github.com/Lyroxide/yomitan-ko-dic/releases/download/1.0.0/KO-EN.KRDICT.No.Examples.zip",
         license_note=(
             "KRDICT — 한국어기초사전 by 국립국어원, CC BY-SA 2.0 KR; "
             "Yomitan build by Lyroxide, downloaded from upstream source."
