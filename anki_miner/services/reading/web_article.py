@@ -251,10 +251,13 @@ def _join_sections(container):
     them: an h2 section holds its h3 sections) splits the article, so the
     densest (sub)section wins on its own and the lead and every other part are
     lost. From a container that is a section or sits directly in one, climb
-    through the enclosing sections to the first ancestor that is not one, and
-    keep each of that ancestor's children whose blocks, each discounted by its
-    link density, add up to one block's base score: prose sections stay, and
-    sections of links, bare lists and leftover headings go.
+    through the enclosing sections to the first ancestor that is not one. When
+    that ancestor holds a run of sections (two or more), keep each section
+    whose blocks, each discounted by its link density, add up to one block's
+    base score, and drop its other children: prose sections stay, and sections
+    of links, bare lists and leftover headings go. A lone section (a blog
+    post's body beside an intro or a widget area) is no split article, and the
+    container stays as it was.
 
     A fixed floor, not Readability's fifth of the winner's score: a wiki lead
     is one to four link-heavy paragraphs, weighing 7 to 32 on twelve
@@ -267,15 +270,19 @@ def _join_sections(container):
     while (parent := top.getparent()) is not None and parent.tag == "section":
         top = parent
     article = top.getparent()
-    if article is None:
+    if article is None or sum(child.tag == "section" for child in article) < 2:
         return container
     for child in list(article):
         if child is top or not isinstance(child.tag, str):
             continue
-        weight = sum(score * (1.0 - _link_density(block)) for block, score in _scored_blocks(child))
-        if weight < 1.0:
+        if child.tag != "section" or _link_weight(child) < 1.0:
             child.drop_tree()
     return article
+
+
+def _link_weight(el) -> float:
+    """``el``'s block scores, each discounted by the block's link density."""
+    return sum(score * (1.0 - _link_density(block)) for block, score in _scored_blocks(el))
 
 
 def extract_article(page: str, url: str, *, rules: SentenceRules | None = None) -> WebArticle:
