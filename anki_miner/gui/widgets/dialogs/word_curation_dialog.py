@@ -83,7 +83,6 @@ from anki_miner.gui.utils.qt_helpers import (
 from anki_miner.gui.utils.run_off_thread import join_tracked_workers, run_off_thread
 from anki_miner.gui.widgets.audio_clip_editor import MAX_CLIP_SECONDS, AudioClipEditor
 from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost
-from anki_miner.gui.widgets.base.eliding_label import ElidingLabel
 from anki_miner.gui.widgets.base.sizing import metric_row_height
 from anki_miner.gui.widgets.clip_audio_player import ClipAudioPlayer
 from anki_miner.gui.widgets.dialogs.sentence_edit_dialog import SentenceEditDialog
@@ -619,22 +618,12 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         else:
             self._resize_within_screen(1100, 700)
 
+        # Vertical room is what a short screen runs out of first: at 1366x768
+        # every side pane sat at its floor, so the margins are md, not lg, and
+        # there is no title row (the window title already names the screen).
         layout = QVBoxLayout()
         layout.setSpacing(SPACING.sm)
-        layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.lg)
-
-        # Header row (outside the splitter — always visible). The title elides
-        # because it is chrome; the counter does not, because it is the only
-        # statement of position/included/shown on the screen (D32).
-        header = ElidingLabel(self.tr("Select words for card creation"))
-        header.setFont(self._make_font(16, QFont.Weight.Bold))
-        self.word_count_label = QLabel()
-        self.word_count_label.setFont(self._make_font(12, QFont.Weight.Medium))
-        header_row = QHBoxLayout()
-        header_row.setSpacing(SPACING.sm)
-        header_row.addWidget(header, 1)
-        header_row.addWidget(self.word_count_label)
-        layout.addLayout(header_row)
+        layout.setContentsMargins(SPACING.md, SPACING.md, SPACING.md, SPACING.md)
 
         # The filter/bulk toolbar spans the whole dialog rather than living in
         # the left splitter pane. Its row cannot shrink -- a 200px search field,
@@ -665,8 +654,13 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         else:
             layout.addWidget(left_pane, 1)
 
-        # Footer buttons (outside the splitter — always visible)
+        # Footer (outside the splitter — always visible): the counter beside the
+        # verb it counts for. It never elides: it is the only statement of
+        # position/included/shown on the screen (D32).
+        self.word_count_label = QLabel()
+        self.word_count_label.setFont(self._make_font(12, QFont.Weight.Medium))
         footer_layout = QHBoxLayout()
+        footer_layout.addWidget(self.word_count_label)
         footer_layout.addStretch()
 
         self.cancel_button = ModernButton(self.tr("Cancel"), variant="secondary")
@@ -1585,17 +1579,24 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         container = self.player_pane
         vbox = QVBoxLayout(container)
         vbox.setContentsMargins(0, 0, 0, 0)
-        vbox.setSpacing(SPACING.xs)
+        # xxs, not xs: on a 768px screen this pane's rows are what left the
+        # sentence list and the dictionary at their floors.
+        vbox.setSpacing(SPACING.xxs)
         vbox.addWidget(self.player_widget, 1)
         vbox.addWidget(self.clip_editor)
+        # The line expansion and the frame pick share ONE row: each used to have
+        # its own, and the second row was the height a 768px screen did not
+        # have. The cost is width: the row is this pane's width floor (a
+        # button row's width is a hard floor on a splitter pane), about 380px,
+        # and about 600 while both Reset buttons show.
+        actions_row = QHBoxLayout()
+        actions_row.setContentsMargins(0, 0, 0, 0)
+        actions_row.setSpacing(SPACING.xs)
         # Prev/next subtitle-line expansion (Issue #120). Inside this pane on
         # purpose: a new top-level pane would change _side_key and orphan every
         # saved splitter layout. Entry-less contexts (manga, reading) never
-        # build the row.
+        # build these buttons.
         if self._media_context is not None and self._media_context.subtitle_entries:
-            expand_row = QHBoxLayout()
-            expand_row.setContentsMargins(0, 0, 0, 0)
-            expand_row.setSpacing(SPACING.xs)
             self.expand_prev_button = ModernButton(self.tr("+ Previous line"), variant="ghost")
             self.expand_next_button = ModernButton(self.tr("+ Next line"), variant="ghost")
             self.expand_reset_button = ModernButton(self.tr("Reset lines"), variant="ghost")
@@ -1625,21 +1626,17 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             self.expand_reset_button.clicked.connect(self._on_expand_reset)
             for button in (self.expand_prev_button, self.expand_next_button, self.expand_reset_button):
                 button.setEnabled(False)
-                expand_row.addWidget(button)
+                actions_row.addWidget(button)
             self.expand_reset_button.hide()  # A08: shown only while there is an expansion to undo
-            expand_row.addStretch(1)
-            vbox.addLayout(expand_row)
-        # Screenshot frame pick. Its own row rather than sharing the expansion
-        # one: five buttons abreast would raise this pane's minimum width, and
-        # a button row's width is a hard floor on a splitter pane. Gated on an
-        # actual picture — an animated screenshot's window comes from the audio
-        # clip, and a preview-disabled (audio-only) player has no frame to grab.
+        # Screenshot frame pick. Gated on an actual picture — an animated
+        # screenshot's window comes from the audio clip, and a preview-disabled
+        # (audio-only) player has no frame to grab.
         surface = getattr(self.player_widget, "video_surface_available", True)
         animated = self._media_context is not None and self._media_context.screenshot_animated
         if self._show_player and surface and not animated:
-            frame_row = QHBoxLayout()
-            frame_row.setContentsMargins(0, 0, 0, 0)
-            frame_row.setSpacing(SPACING.xs)
+            if actions_row.count():
+                # Two groups, not five peers: the gap says which reset is whose.
+                actions_row.addSpacing(SPACING.md)
             self.use_frame_button = ModernButton(self.tr("Use current frame"), variant="ghost")
             self.frame_reset_button = ModernButton(self.tr("Reset frame"), variant="ghost")
             self.use_frame_button.setToolTip(
@@ -1653,10 +1650,11 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             self.frame_reset_button.clicked.connect(self._on_frame_reset)
             for button in (self.use_frame_button, self.frame_reset_button):
                 button.setEnabled(False)
-                frame_row.addWidget(button)
+                actions_row.addWidget(button)
             self.frame_reset_button.hide()  # A08: shown only while a frame is picked
-            frame_row.addStretch(1)
-            vbox.addLayout(frame_row)
+        if actions_row.count():
+            actions_row.addStretch(1)
+            vbox.addLayout(actions_row)
         return container
 
     # ------------------------------------------------------------------

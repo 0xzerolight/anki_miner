@@ -13703,10 +13703,6 @@ Your installed resources and your theme are kept.</source>
         <translation>Επιμέλεια λέξεων</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Επιλέξτε λέξεις για δημιουργία καρτών</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Ακύρωση</translation>
     </message>

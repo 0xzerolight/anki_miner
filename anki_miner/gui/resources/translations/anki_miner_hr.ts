@@ -13752,10 +13752,6 @@ Instalirani resursi i tema zadržavaju se.</translation>
         <translation>Kuriranje riječi</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Odaberite riječi za izradu kartica</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Odustani</translation>
     </message>

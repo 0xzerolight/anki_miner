@@ -13654,10 +13654,6 @@ Your installed resources and your theme are kept.</source>
         <translation>گزینش واژه</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>انتخاب واژه‌ها برای ساخت کارت</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>لغو</translation>
     </message>

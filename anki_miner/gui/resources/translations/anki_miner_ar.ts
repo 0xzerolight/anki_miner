@@ -13904,10 +13904,6 @@ Your installed resources and your theme are kept.</source>
         <translation>تنقيح الكلمات</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>اختر الكلمات لإنشاء البطاقات</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>إلغاء</translation>
     </message>

@@ -13804,10 +13804,6 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Izbira besed</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Izberite besede za ustvarjanje kartic</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Prekliči</translation>
     </message>

@@ -13703,10 +13703,6 @@ Seus recursos instalados e seu tema são mantidos.</translation>
         <translation>Curadoria de Palavras</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Selecione palavras para criação de cartões</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>

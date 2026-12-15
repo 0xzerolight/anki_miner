@@ -13654,10 +13654,6 @@ A telepített erőforrások és a téma megmarad.</translation>
         <translation>Szóválogatás</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Szavak kiválasztása kártyakészítéshez</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Mégse</translation>
     </message>

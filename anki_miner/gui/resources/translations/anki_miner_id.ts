@@ -13654,10 +13654,6 @@ Sumber daya yang terpasang dan tema Anda tetap dipertahankan.</translation>
         <translation>Kurasi Kata</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Pilih kata untuk pembuatan kartu</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Batal</translation>
     </message>

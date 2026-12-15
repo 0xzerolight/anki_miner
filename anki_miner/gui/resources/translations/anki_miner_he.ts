@@ -13703,10 +13703,6 @@ Your installed resources and your theme are kept.</source>
         <translation>בחירת מילים</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>בחירת מילים ליצירת כרטיסים</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>לבטל</translation>
     </message>

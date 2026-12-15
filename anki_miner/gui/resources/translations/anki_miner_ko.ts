@@ -13654,10 +13654,6 @@ Your installed resources and your theme are kept.</source>
         <translation>단어 선별</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>카드를 만들 단어 선택</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>

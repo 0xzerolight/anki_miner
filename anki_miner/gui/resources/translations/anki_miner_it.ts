@@ -13703,10 +13703,6 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Selezione delle parole</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Selezionare le parole per la creazione delle carte</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Annulla</translation>
     </message>

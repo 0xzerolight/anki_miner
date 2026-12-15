@@ -13703,10 +13703,6 @@ De installerte ressursene og temaet ditt beholdes.</translation>
         <translation>Ordkurering</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Velg ord det skal lages kort for</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Avbryt</translation>
     </message>

@@ -13654,10 +13654,6 @@ Your installed resources and your theme are kept.</source>
         <translation>การคัดคำ</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>เลือกคำสำหรับสร้างการ์ด</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>ยกเลิก</translation>
     </message>

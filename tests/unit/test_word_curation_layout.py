@@ -14,6 +14,8 @@ proportions*, not against pixel counts, so a font change moves them together.
 
 from __future__ import annotations
 
+from unittest.mock import MagicMock
+
 import pytest
 from PyQt6.QtCore import QPoint, QRect, Qt
 from PyQt6.QtGui import QScreen
@@ -214,3 +216,67 @@ class TestTheDialogFitsOnARealScreen:
         search_mid = dialog.search_input.geometry().center().y()
         button_mid = dialog.add_known_button.geometry().center().y()
         assert abs(search_mid - button_mid) < dialog.add_known_button.height() / 2
+
+
+class TestTheCounterSitsWithConfirm:
+    def test_it_shares_the_footer_row(self, dialog, qtbot):
+        """The title row it used to sit in cost a 768px screen a row of the side column."""
+        dialog.show()
+        qtbot.waitExposed(dialog)
+        counter, confirm = dialog.word_count_label.geometry(), dialog.confirm_button.geometry()
+        assert confirm.top() <= counter.center().y() <= confirm.bottom()
+        assert counter.right() < dialog.cancel_button.geometry().left()
+
+
+def _pane_floor(pane: QWidget) -> int:
+    """What a QSplitter enforces: an explicit minimum replaces the layout's."""
+    return pane.minimumHeight() or pane.minimumSizeHint().height()
+
+
+@pytest.fixture()
+def laptop_curator(qtbot, monkeypatch, tmp_path, make_tokenized_word):
+    """A full video curator (real player pane, mpv faked) on a 1366x768 laptop's work area."""
+    from anki_miner.gui.widgets import subtitle_player_widget as player_module
+    from anki_miner.gui.widgets.dialogs.word_curation_dialog import CurationMediaContext
+
+    monkeypatch.setattr(QScreen, "availableGeometry", lambda self: QRect(0, 0, 1366, 728))
+    player = MagicMock(name="mpv.MPV")
+    player.pause = True
+    player.track_list = []
+    player.time_pos = None
+    player.event_callback.return_value = lambda fn: fn
+    monkeypatch.setattr(player_module, "mpv_available", lambda: True)
+    monkeypatch.setattr(player_module, "create_mpv_player", lambda *args, **kwargs: player)
+    monkeypatch.setattr(player_module.SubtitlePlayerWidget, "video_surface_available", property(lambda self: True))
+    video = tmp_path / "episode.mkv"
+    video.write_bytes(b"\x00")
+    words, entries = [], []
+    for index in range(5):
+        start = 10.0 + 20 * index
+        word = make_tokenized_word(
+            surface=f"語{index}", lemma=f"語{index}", sentence="鍵が閉まったまま開かない", start_time=start
+        )
+        other = make_tokenized_word(
+            surface=f"語{index}", lemma=f"語{index}", sentence="二つ目の文", start_time=start + 5
+        )
+        word.sentence_candidates.extend([word, other])
+        words.append(word)
+        entries += [(start, start + 2.0, word.sentence), (start + 5, start + 7.0, other.sentence)]
+    ctx = CurationMediaContext(video_file=video, subtitle_entries=entries)
+    dlg = WordCurationDialog(words, media_context=ctx, lookup_fn=_lookup)
+    qtbot.addWidget(dlg)
+    dlg.show()
+    qtbot.waitExposed(dlg)
+    return dlg
+
+
+class TestA1366x768Laptop:
+    def test_every_side_pane_gets_its_floor(self, laptop_curator):
+        """Every pane sat at its floor here, so the handles had nothing to trade
+        and the sentence list was crushed to one row (a user's laptop)."""
+        side = [s for s in laptop_curator.findChildren(QSplitter) if s.orientation() == Qt.Orientation.Vertical][0]
+        assert side.count() == 3  # player, sentences, dictionary
+        for index, size in enumerate(side.sizes()):
+            pane = side.widget(index)
+            assert pane is not None
+            assert size >= _pane_floor(pane), f"pane {index} squeezed below its floor"

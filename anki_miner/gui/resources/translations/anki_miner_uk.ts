@@ -13752,10 +13752,6 @@ Your installed resources and your theme are kept.</source>
         <translation>Вибір слів</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Виберіть слова для створення карток</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Скасувати</translation>
     </message>

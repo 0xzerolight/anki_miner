@@ -13703,10 +13703,6 @@ Vos ressources installées et votre thème sont conservés.</translation>
         <translation>Curation des mots</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Sélectionnez les mots pour la création de cartes</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>

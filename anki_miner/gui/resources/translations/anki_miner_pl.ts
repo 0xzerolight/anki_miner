@@ -13752,10 +13752,6 @@ Zainstalowane zasoby i motyw zostaną zachowane.</translation>
         <translation>Wybór słów</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Wybierz słowa do utworzenia kart</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>

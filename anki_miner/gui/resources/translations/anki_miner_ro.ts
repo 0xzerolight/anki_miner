@@ -13752,10 +13752,6 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Selecția cuvintelor</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Selectați cuvintele pentru crearea cardurilor</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Anulează</translation>
     </message>

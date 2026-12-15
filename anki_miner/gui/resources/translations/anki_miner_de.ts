@@ -13704,10 +13704,6 @@ Ihre installierten Ressourcen und Ihr Design bleiben erhalten.</translation>
         <translation>Wortkuratierung</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Wörter für die Kartenerstellung auswählen</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>

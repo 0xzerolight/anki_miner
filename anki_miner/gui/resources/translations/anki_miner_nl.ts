@@ -13703,10 +13703,6 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Woordselectie</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Woorden selecteren om kaarten te maken</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Annuleren</translation>
     </message>

@@ -13703,10 +13703,6 @@ Es mantenen els recursos instal·lats i el tema.</translation>
         <translation>Selecció de paraules</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Seleccioneu les paraules per crear targetes</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Cancel·la</translation>
     </message>

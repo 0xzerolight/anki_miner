@@ -13654,10 +13654,6 @@ Tài nguyên đã cài đặt và chủ đề của bạn được giữ nguyên
         <translation>Chọn lọc từ</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Chọn từ để tạo thẻ</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Hủy</translation>
     </message>

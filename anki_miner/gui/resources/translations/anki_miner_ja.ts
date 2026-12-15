@@ -13654,10 +13654,6 @@ Your installed resources and your theme are kept.</source>
         <translation>単語の選別</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>カードを作成する単語を選択</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>

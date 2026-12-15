@@ -13703,10 +13703,6 @@ Dina installerade resurser och ditt tema behålls.</translation>
         <translation>Ordgranskning</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Välj ord att skapa kort för</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Avbryt</translation>
     </message>

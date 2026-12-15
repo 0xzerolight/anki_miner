@@ -13703,10 +13703,6 @@ Dine installerede ressourcer og dit tema bevares.</translation>
         <translation>Ordudvælgelse</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Vælg ord til oprettelse af kort</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Annuller</translation>
     </message>

@@ -13703,10 +13703,6 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Sanojen kuratointi</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Valitse sanat korttien luontia varten</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>Peruuta</translation>
     </message>

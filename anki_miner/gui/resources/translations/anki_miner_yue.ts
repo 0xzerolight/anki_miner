@@ -13654,10 +13654,6 @@ Your installed resources and your theme are kept.</source>
         <translation>詞語整理</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>揀要建立卡片嘅詞語</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>

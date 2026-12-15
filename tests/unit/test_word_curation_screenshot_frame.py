@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, PropertyMock, patch
 
 import pytest
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QWidget
 
 from anki_miner.gui.widgets.dialogs.word_curation_dialog import (
     CurationMediaContext,
@@ -95,6 +95,13 @@ class TestButtonPresence:
             dlg = WordCurationDialog(words, media_context=ctx)
         qtbot.addWidget(dlg)
         assert not hasattr(dlg, "use_frame_button")
+
+    def test_they_share_the_line_expansion_row(self, qtbot, words, existing_video):
+        """One row, not two: the second row was height a 768px screen did not have."""
+        dlg, _ = _dialog(qtbot, words, existing_video)
+        rows = [row for row in dlg.player_pane.findChildren(QHBoxLayout) if row.indexOf(dlg.use_frame_button) >= 0]
+        assert len(rows) == 1
+        assert rows[0].indexOf(dlg.expand_prev_button) >= 0
 
     def test_side_key_unchanged(self, qtbot, words, existing_video):
         """The buttons live inside the player pane, so saved layouts survive."""

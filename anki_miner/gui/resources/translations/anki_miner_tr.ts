@@ -13654,10 +13654,6 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Kelime Düzenleme</translation>
     </message>
     <message>
-        <source>Select words for card creation</source>
-        <translation>Kart oluşturmak için kelimeleri seçin</translation>
-    </message>
-    <message>
         <source>Cancel</source>
         <translation>İptal</translation>
     </message>
