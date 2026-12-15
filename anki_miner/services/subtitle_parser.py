@@ -4374,6 +4374,8 @@ class SubtitleParserService:
                 return False
             if self._is_person_name(word_token, text, tok_start, tok_end, raw_tokens):
                 return False
+            if self._name_piece_rejects and self._is_kanji_before_name(word_token, text, tok_end, raw_tokens):
+                return False
             if self._is_katakana_run_fragment(word_token, text, tok_start, tok_end, tokens):
                 return False
             if self._name_piece_rejects and self._is_letter_run_fragment(word_token, text, tok_start, tok_end):
@@ -4644,6 +4646,39 @@ class SubtitleParserService:
                     start == tok_end
                     and token.surface in self._NAME_HONORIFIC_SUFFIXES
                     and getattr(getattr(token, "feature", None), "pos1", None) == "接尾辞"
+                )
+        return False
+
+    def _is_kanji_before_name(self, word_token, text: str, tok_end: int, raw_tokens: list) -> bool:
+        """Whether a one-kanji common noun is glued right before a person's name in kanji: its first piece (桶|次郎).
+
+        UniDic cuts a name it does not know into a common noun and a name it
+        does, and the noun would be carded. The next raw token must be tagged
+        固有名詞-人名 and start where the noun ends. A prefix word stays
+        (元|村井, ``_NAME_PREFIX_HEADS``), at every setting.
+        """
+        surface = word_token.surface
+        feature = getattr(word_token, "feature", None)
+        if (
+            len(surface) != 1
+            or self._FILE_NAME_KANJI_RE.match(surface) is None
+            or getattr(word_token, "compound", False) is True
+            or getattr(feature, "pos1", None) != "名詞"
+            or getattr(feature, "pos2", None) != "普通名詞"
+            or surface in self._NAME_PREFIX_HEADS
+        ):
+            return False
+        for token, start, _end in self._iter_token_spans(text, raw_tokens):
+            if start >= tok_end:
+                following = getattr(token, "feature", None)
+                # Not before a name in katakana: there the noun is mostly a title, a kin word or a
+                # word of its own (王|name, 父|name, 半|ライス). Measured on 3,600 corpus files: about 100
+                # real words lost for 17 junk cards, against about 500 name pieces for 35 words here.
+                return (
+                    start == tok_end
+                    and getattr(following, "pos2", None) == "固有名詞"
+                    and getattr(following, "pos3", None) == "人名"
+                    and not _is_all_katakana(token.surface)
                 )
         return False
 

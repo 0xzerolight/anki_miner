@@ -233,7 +233,10 @@ class TestFileState:
         service = _service(name_piece_rejects=switch != "factory")
         if switch == "attribute":
             service._file_name_list = False
-        assert _line_cards(service, labelled) == _line_cards(_service(name_piece_rejects=False), unlabelled)
+        # The line's own rule (a one-kanji noun before a tagged name, 凛|堂) still drops a piece.
+        assert _without_pieces(_line_cards(service, labelled)) == _without_pieces(
+            _line_cards(_service(name_piece_rejects=False), unlabelled)
+        )
         tagger, tokenized = service._tagger(), []
         monkeypatch.setattr(service, "_tagger", lambda: lambda text: tokenized.append(text) or tagger(text))
         service._line_cache.clear()
@@ -536,6 +539,40 @@ class TestNamesReadAsAdjectives:
         counted = service.count_fronts(path)
         assert set(counted) == {word.mined_form for word in service.parse_subtitle_file(path)}
         assert "ハクい" not in counted and counted["広い"] == 1
+
+
+class TestKanjiBeforeAName:
+    """A one-kanji noun glued before a person's name in kanji is the name's first piece (桶|次郎), no card."""
+
+    @pytest.mark.parametrize(
+        ("text", "piece"),
+        [("桶次郎が笑う", "桶"), ("樽次郎が来た", "樽"), ("柱治郎が笑う", "柱")],
+    )
+    def test_the_piece_is_no_card(self, text: str, piece: str) -> None:
+        assert piece in _fronts(_service(name_piece_rejects=False), text)
+        assert piece not in _fronts(_service(), text)
+        assert piece not in _fronts(_service(_NAMES_MINED), text)
+
+    @pytest.mark.parametrize(
+        ("text", "word"),
+        [
+            # Before a name in katakana the noun is a title or a kin word.
+            ("我らの王ルドルフだ", "王"),
+            ("娘マリアが歌う", "娘"),
+            # A prefix word before a family name.
+            ("元村井家の者だ", "元"),
+            ("前村井社長が来た", "前"),
+        ],
+    )
+    def test_a_title_or_a_prefix_keeps_its_card(self, text: str, word: str) -> None:
+        assert word in _fronts(_service(), text)
+
+    def test_the_count_path_and_the_mining_path_agree(self, tmp_path: Path) -> None:
+        path = _srt(tmp_path / "count.srt", ["桶次郎が笑う", "桶に水を入れた"])
+        service = _service()
+        counted = service.count_fronts(path)
+        assert set(counted) == {word.mined_form for word in service.parse_subtitle_file(path)}
+        assert counted["桶"] == 1
 
 
 # Hiragana words the dictionary lists, and katakana spellings it lists as they are.
