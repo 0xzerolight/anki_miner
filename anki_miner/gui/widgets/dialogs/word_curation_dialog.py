@@ -36,6 +36,7 @@ from PyQt6.QtWidgets import (
     QApplication,
     QBoxLayout,
     QDialog,
+    QFrame,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -76,13 +77,14 @@ from anki_miner.gui.utils.qt_helpers import (
     CellRole,
     add_min_max_buttons,
     configure_data_view,
+    fit_window_minimum,
     install_copy_rows,
     make_table_item,
     update_table_item,
 )
 from anki_miner.gui.utils.run_off_thread import join_tracked_workers, run_off_thread
 from anki_miner.gui.widgets.audio_clip_editor import MAX_CLIP_SECONDS, AudioClipEditor
-from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost
+from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost, VerticalScrollArea
 from anki_miner.gui.widgets.base.sizing import metric_row_height
 from anki_miner.gui.widgets.clip_audio_player import ClipAudioPlayer
 from anki_miner.gui.widgets.dialogs.sentence_edit_dialog import SentenceEditDialog
@@ -608,7 +610,11 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         # minimum width: on a window it REPLACES the layout's minimum instead
         # of flooring it, so a flat 900 let the window shrink below the row and
         # cut "Add to Known Words" off at the right edge (Z.5).
-        self.setMinimumHeight(600)
+        # Capped at the work area: a floor taller than the screen is a trap
+        # (Zoom 125% on a 768px screen leaves about 580px).
+        screen = self.screen() or QApplication.primaryScreen()
+        available = screen.availableGeometry().size() if screen is not None else QSize(0, 600)
+        self.setMinimumHeight(fit_window_minimum(QSize(0, 600), available).height())
         if self._show_player or self._show_image or self._show_dict or self._has_candidates:
             # Taller than it used to be, and for a stated reason: a side column
             # holding a 16:9 frame, a picker and a dictionary entry wants about
@@ -1471,7 +1477,27 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             # isCollapsible() still reports it True.
             self._side_splitter.setCollapsible(index, name == "sentences")
         self._side_splitter.setChildrenCollapsible(False)
-        vbox.addWidget(self._side_splitter)
+        # The column scrolls rather than squeezing a pane below its floor: on a
+        # window shorter than the floors together (Zoom 125% on a 768px screen,
+        # a 1080p laptop at 150%) Qt otherwise shrank the video and crushed the
+        # sentence list over its own handle. The splitter fills the viewport
+        # whenever it fits, so the handles behave as before; the scroll area
+        # asks for the column's full width, so the width floor survives.
+        scroll = VerticalScrollArea()
+        scroll.setObjectName("curator-side-scroll")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        # Every curator key but confirm is scoped to the panes; a focusable
+        # scroller would take arrow keys and Space for itself.
+        scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        scroll.setWidget(self._side_splitter)
+        if viewport := scroll.viewport():
+            # Named so the stylesheet can stop it painting the window-background
+            # colour inside the surface-coloured dialog.
+            viewport.setObjectName("curator-side-scroll-viewport")
+        self._side_scroll = scroll
+        vbox.addWidget(scroll)
         return container
 
     def _two_candidate_rows(self) -> int:

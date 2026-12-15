@@ -233,13 +233,13 @@ def _pane_floor(pane: QWidget) -> int:
     return pane.minimumHeight() or pane.minimumSizeHint().height()
 
 
-@pytest.fixture()
-def laptop_curator(qtbot, monkeypatch, tmp_path, make_tokenized_word):
-    """A full video curator (real player pane, mpv faked) on a 1366x768 laptop's work area."""
+def _video_curator(qtbot, monkeypatch, tmp_path, make_tokenized_word, *, work_height: int) -> WordCurationDialog:
+    """A full video curator (real player pane, mpv faked) on a 1366px-wide work area."""
     from anki_miner.gui.widgets import subtitle_player_widget as player_module
     from anki_miner.gui.widgets.dialogs.word_curation_dialog import CurationMediaContext
+    from anki_miner.gui.widgets.mpv_video_widget import MpvVideoWidget
 
-    monkeypatch.setattr(QScreen, "availableGeometry", lambda self: QRect(0, 0, 1366, 728))
+    monkeypatch.setattr(QScreen, "availableGeometry", lambda self: QRect(0, 0, 1366, work_height))
     player = MagicMock(name="mpv.MPV")
     player.pause = True
     player.track_list = []
@@ -248,6 +248,8 @@ def laptop_curator(qtbot, monkeypatch, tmp_path, make_tokenized_word):
     monkeypatch.setattr(player_module, "mpv_available", lambda: True)
     monkeypatch.setattr(player_module, "create_mpv_player", lambda *args, **kwargs: player)
     monkeypatch.setattr(player_module.SubtitlePlayerWidget, "video_surface_available", property(lambda self: True))
+    # Showing the widget would hand the fake core to a real render context.
+    monkeypatch.setattr(MpvVideoWidget, "_create_render_context", lambda self: None)
     video = tmp_path / "episode.mkv"
     video.write_bytes(b"\x00")
     words, entries = [], []
@@ -270,13 +272,53 @@ def laptop_curator(qtbot, monkeypatch, tmp_path, make_tokenized_word):
     return dlg
 
 
+def _assert_every_side_pane_gets_its_floor(dlg: WordCurationDialog) -> None:
+    side = [s for s in dlg.findChildren(QSplitter) if s.orientation() == Qt.Orientation.Vertical][0]
+    assert side.count() == 3  # player, sentences, dictionary
+    for index, size in enumerate(side.sizes()):
+        pane = side.widget(index)
+        assert pane is not None
+        assert size >= _pane_floor(pane), f"pane {index} squeezed below its floor"
+
+
 class TestA1366x768Laptop:
-    def test_every_side_pane_gets_its_floor(self, laptop_curator):
-        """Every pane sat at its floor here, so the handles had nothing to trade
-        and the sentence list was crushed to one row (a user's laptop)."""
-        side = [s for s in laptop_curator.findChildren(QSplitter) if s.orientation() == Qt.Orientation.Vertical][0]
-        assert side.count() == 3  # player, sentences, dictionary
-        for index, size in enumerate(side.sizes()):
-            pane = side.widget(index)
-            assert pane is not None
-            assert size >= _pane_floor(pane), f"pane {index} squeezed below its floor"
+    """Every pane sat at its floor here, so the handles had nothing to trade
+    and the sentence list was crushed to one row (a user's laptop)."""
+
+    @pytest.fixture()
+    def dlg(self, qtbot, monkeypatch, tmp_path, make_tokenized_word):
+        return _video_curator(qtbot, monkeypatch, tmp_path, make_tokenized_word, work_height=728)
+
+    def test_every_side_pane_gets_its_floor(self, dlg):
+        _assert_every_side_pane_gets_its_floor(dlg)
+
+    def test_the_column_fits_without_scrolling(self, dlg):
+        bar = dlg._side_scroll.verticalScrollBar()
+        assert bar is not None
+        assert bar.maximum() == 0
+
+
+class TestAShorterScreen:
+    """Zoom 125% on a 768px screen leaves about 580px: Qt shrank the video and
+    crushed the sentence list over its own handle."""
+
+    @pytest.fixture()
+    def dlg(self, qtbot, monkeypatch, tmp_path, make_tokenized_word):
+        return _video_curator(qtbot, monkeypatch, tmp_path, make_tokenized_word, work_height=520)
+
+    def test_the_column_scrolls_instead_of_squeezing_a_pane(self, dlg):
+        _assert_every_side_pane_gets_its_floor(dlg)
+        bar = dlg._side_scroll.verticalScrollBar()
+        assert bar is not None
+        assert bar.maximum() > 0
+
+    def test_the_window_stays_on_the_screen(self, dlg):
+        assert dlg.minimumHeight() <= 520
+        assert dlg.height() <= 520
+
+    def test_the_column_keeps_its_width_floor(self, dlg):
+        """A plain scroll area asks for almost no width, which would let the
+        table squeeze the video and the buttons under it."""
+        side = _main_splitter(dlg).widget(1)
+        assert side is not None
+        assert side.width() >= dlg.player_pane.minimumSizeHint().width()

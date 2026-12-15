@@ -31,6 +31,7 @@ from .sizing import (
 )
 from .status_badge import StatusBadge
 from .task_publisher import TaskPublisherMixin
+from .vertical_scroll_area import VerticalScrollArea
 from .workflow_action_bar import (
     ACTION_BAR_OBJECT_NAME,
     ACTIVITY_DRAWER_OBJECT_NAME,
@@ -58,6 +59,7 @@ __all__ = [
     "SettingTextProvider",
     "StatusBadge",
     "TaskPublisherMixin",
+    "VerticalScrollArea",
     "ElidingLabel",
     "EnhancedDialog",
     "PAGE_FILLER_OBJECT_NAME",
