@@ -612,14 +612,18 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         # where a real denominator exists"): the file's measured position is
         # the run's, so a two-hour video no longer reads 0% until it ends.
         # Capped at 99 so 100% waits for file_finished; an UNMEASURED emit
-        # (negative) holds the last measured value.
+        # (negative) holds the last measured value. The screen's own bar shows
+        # the same position the registry is given.
         total = self._item_total()
-        self.progress_widget.set_composed(self._run_done, total, message)
         percent = None
         if total == 1:
             if pct >= 0:
                 self._run_measured_pct = min(pct, 99)
             percent = self._run_measured_pct
+        if percent is None:
+            self.progress_widget.set_composed(self._run_done, total, message)
+        else:
+            self.progress_widget.set_percent(percent, message)
         self._publish_task_count(current=self._run_done, total=total, detail=message, percent=percent)
 
     def _on_file_finished(self, idx: int, out_path: object, error_str: object) -> None:
