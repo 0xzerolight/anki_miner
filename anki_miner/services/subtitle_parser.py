@@ -1882,6 +1882,8 @@ class SubtitleParserService:
         """A line's merged tokens, with the katakana runs of that line which its file uses as names."""
 
         name_runs: frozenset[str] = frozenset()
+        #: Of those, the runs the file also calls with an honorific or puts on a speaker label.
+        honorific_runs: frozenset[str] = frozenset()
         #: Where the file's sentence-end tic starts in this line (``_with_line_end_tic``).
         tic_starts: frozenset[int] = frozenset()
 
@@ -1925,6 +1927,7 @@ class SubtitleParserService:
         honorifics: collections.Counter[str] = collections.Counter()
         called: collections.Counter[str] = collections.Counter()
         katakana: collections.Counter[str] = collections.Counter()
+        honored: set[str] = set()
         repeated: collections.Counter[str] = collections.Counter()
         endings: collections.Counter[str] = collections.Counter()
         ending_lines: collections.defaultdict[str, set[str]] = collections.defaultdict(set)
@@ -1945,7 +1948,10 @@ class SubtitleParserService:
                 labels.update(self._speaker_label_names(line.text))
                 honorifics.update(self._names_before_honorifics(line_state))
                 called.update(self._names_called(line_state))
-                katakana.update(self._katakana_runs_named(self._tokenizer_text(text)))
+                for run, by_honorific in self._katakana_runs_named(self._tokenizer_text(text)):
+                    katakana[run] += 1
+                    if by_honorific:
+                        honored.add(run)
                 repeated.update(self._one_kanji_runs(line_state))
                 for surface, _start in self._sentence_end_katakana(line_state):
                     endings[surface] += 1
@@ -1963,7 +1969,8 @@ class SubtitleParserService:
         runs = {run for run, count in katakana.items() if count >= 2}
         runs.update(name for name in labels if self._KATAKANA_RUN_RE.fullmatch(name))
         if runs:
-            line_states = [self._with_name_runs(line_state, runs) for line_state in line_states]
+            honored.update(labels)
+            line_states = [self._with_name_runs(line_state, runs, honored) for line_state in line_states]
         # A way of speaking: a short katakana word that ends eight different lines right after a
         # predicate, and stands that way in three of five of its uses. A noun at the end of a
         # relative clause does the same a few times in a file, and a sung line many times over.
@@ -1972,34 +1979,37 @@ class SubtitleParserService:
             line_states = [self._with_line_end_tic(line_state, tics) for line_state in line_states]
         return line_states
 
-    def _katakana_runs_named(self, line: str) -> list[str]:
+    def _katakana_runs_named(self, line: str) -> list[tuple[str, bool]]:
         """Each katakana run of a line that is used as a name: once for an honorific after it, once for standing alone.
 
         The run is the whole stretch of katakana, so the count is the same
         evidence ``_names_before_honorifics`` and ``_names_called`` read for a
         kanji name. A pause is the line's edge or anything that is no letter.
+        Each use comes with whether the honorific makes it.
         """
-        named: list[str] = []
+        named: list[tuple[str, bool]] = []
         for run in self._KATAKANA_RUN_RE.finditer(line):
             honorific = self._NAME_HONORIFIC_RE.match(line, run.end())
             if honorific is not None:
-                named.append(run.group())
+                named.append((run.group(), True))
             end = run.end() if honorific is None else honorific.end()
             if (run.start() == 0 or not line[run.start() - 1].isalnum()) and (
                 end == len(line) or not line[end].isalnum()
             ):
-                named.append(run.group())
+                named.append((run.group(), False))
         return named
 
     def _with_name_runs(
-        self, line_state: tuple[str, list, list, float, float, float], runs: set[str]
+        self, line_state: tuple[str, list, list, float, float, float], runs: set[str], honored: set[str]
     ) -> tuple[str, list, list, float, float, float]:
         """``line_state`` with the file's katakana name runs that stand in the line noted on its merged tokens.
 
         A new state with a new list (``_NameRunTokens``) of the same tokens.
         ``_katakana_run_is_words`` reads the note and leaves such a run in
         pieces, so the file's verdict travels with the file's own states and is
-        never part of a memo key.
+        never part of a memo key. The runs that are also in ``honored`` (the
+        file calls them with an honorific or labels them) are noted apart, for
+        ``_is_name_read_as_adjective``.
         """
         text, raw_tokens, merged_tokens, start, end, duration = line_state
         present = frozenset(
@@ -2009,6 +2019,7 @@ class SubtitleParserService:
             return line_state
         noted = self._NameRunTokens(merged_tokens)
         noted.name_runs = present
+        noted.honorific_runs = present & honored
         return (text, raw_tokens, noted, start, end, duration)
 
     def _with_line_end_tic(
@@ -2029,6 +2040,7 @@ class SubtitleParserService:
         text, raw_tokens, merged_tokens, start, end, duration = line_state
         noted = self._NameRunTokens(merged_tokens)
         noted.name_runs = getattr(merged_tokens, "name_runs", noted.name_runs)
+        noted.honorific_runs = getattr(merged_tokens, "honorific_runs", noted.honorific_runs)
         noted.tic_starts = places
         return (text, raw_tokens, noted, start, end, duration)
 
@@ -4309,7 +4321,9 @@ class SubtitleParserService:
 
         Three disjoint acceptance paths, each with its own reject layer, plus the
         dict-free U8 ellipsis truncation-fragment reject (``_ellipsis_reject``,
-        off for a parser whose factory closed that seam) applied on ALL:
+        off for a parser whose factory closed that seam) applied on ALL. A name
+        the tagger read as an adjective's stem (``_is_name_read_as_adjective``)
+        is turned away before any of them:
 
         - ``should_include`` accepts (kanji / katakana loanword): apply ONLY the
           U5 katakana run-fragment guard (``_is_katakana_run_fragment``). The U4
@@ -4345,6 +4359,11 @@ class SubtitleParserService:
         # An all-kana entry of content words the dictionary matcher joined (うまくいく): taken by name.
         if getattr(getattr(word_token, "feature", None), "kana_entry", False) is True:
             return not self._ellipsis_reject(word_token, text, tok_start, tok_end)
+        # A name the tagger read as an adjective's stem (ハク|様), on every path: kana stems are recovered.
+        if self._name_piece_rejects and self._is_name_read_as_adjective(
+            word_token, text, tok_start, tok_end, tokens, raw_tokens
+        ):
+            return False
         rejection = self._inclusion_rule.rejection(word_token)
         if rejection is not None and self._is_attested_mimetic(word_token):
             rejection = None
@@ -4592,6 +4611,41 @@ class SubtitleParserService:
         if getattr(feature, "orthBase", None) in _KANJI_FUSED_ORTH_BASES:
             return True
         return getattr(feature, "lemma", None) in _KANJI_NAME_PIECE_LEMMAS and not _is_all_katakana(word_token.surface)
+
+    def _is_name_read_as_adjective(
+        self, word_token, text: str, tok_start: int, tok_end: int, tokens: list, raw_tokens: list
+    ) -> bool:
+        """Whether an adjective's bare stem is a name the tagger read as one (ハク|様 would card ハクい, 広|ちゃん 広い).
+
+        UniDic reads some names as the stem of an adjective, cut off with no
+        ending. Such a stem is a name, at every setting (the card would be the
+        adjective, not the name):
+
+        * where a name suffix (さん, くん, 様 and the rest of
+          ``_NAME_HONORIFIC_SUFFIXES``) follows it: no adjective takes one.
+          先生 and 先輩 are nouns, and a stem before them is a prefix (若先生);
+        * where it is the whole of a katakana run that its file calls with an
+          honorific or puts on a speaker label (``honorific_runs``,
+          ``_with_name_runs``): the tagger reads the same name as the stem in
+          other places too (ハクだよ, ハクね). A katakana stem the file never
+          calls so is the slang word (ヤバ！).
+        """
+        feature = getattr(word_token, "feature", None)
+        if getattr(feature, "pos1", None) != "形容詞" or not str(getattr(feature, "cForm", "")).startswith("語幹"):
+            return False
+        if word_token.surface in getattr(tokens, "honorific_runs", ()) and not (
+            _continues_katakana_run(text[tok_start - 1 : tok_start])
+            or _continues_katakana_run(text[tok_end : tok_end + 1])
+        ):
+            return True
+        for token, start, _end in self._iter_token_spans(text, raw_tokens):
+            if start >= tok_end:
+                return (
+                    start == tok_end
+                    and token.surface in self._NAME_HONORIFIC_SUFFIXES
+                    and getattr(getattr(token, "feature", None), "pos1", None) == "接尾辞"
+                )
+        return False
 
     @staticmethod
     def _is_name_honorific_tail(word_token, text: str, tok_start: int) -> bool:

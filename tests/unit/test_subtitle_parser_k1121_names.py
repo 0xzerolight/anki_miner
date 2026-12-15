@@ -461,6 +461,83 @@ class TestKatakanaRunsOfWords:
         assert counted["サード"] == 1 and "スカイ" not in counted
 
 
+def _adjective_service(
+    config: AnkiMinerConfig | None = None, *, name_piece_rejects: bool = True
+) -> SubtitleParserService:
+    """``_service`` with a kana adjective listed, so its stem is recovered as a word."""
+    spelled = {*_HEADWORDS, "きよい"}
+    return SubtitleParserService(
+        config or AnkiMinerConfig(),
+        term_lookup=lambda terms: spelled.intersection(terms),
+        kana_attest_lookup=lambda forms: {form: form in spelled for form in forms},
+        name_piece_rejects=name_piece_rejects,
+    )
+
+
+class TestNamesReadAsAdjectives:
+    """UniDic reads some names as an adjective's bare stem (ハク as ハクい): the stem is the name, no card."""
+
+    @pytest.mark.parametrize(
+        ("text", "adjective"),
+        [
+            ("ハク様は川の向こうにいる", "ハクい"),
+            ("ハクくん、手を貸して", "ハクい"),
+            ("きよさんが笑った", "きよい"),
+            ("広ちゃんと海へ行く", "広い"),
+        ],
+    )
+    def test_a_stem_before_a_name_suffix_is_no_card(self, text: str, adjective: str) -> None:
+        assert adjective in _fronts(_adjective_service(name_piece_rejects=False), text)
+        assert adjective not in _fronts(_adjective_service(), text)
+        assert adjective not in _fronts(_adjective_service(_NAMES_MINED), text)
+
+    @pytest.mark.parametrize(
+        ("text", "adjective"),
+        [
+            ("優しい先生に会った", "優しい"),  # an adjective before a noun
+            ("白い花がきれいだ", "白い"),
+            ("若すぎる人だ", "若い"),  # the stem before another ending
+            ("ヤバ、遅刻だ", "ヤバい"),  # the slang stem, alone
+        ],
+    )
+    def test_an_adjective_stays_a_card(self, text: str, adjective: str) -> None:
+        assert adjective in _fronts(_adjective_service(), text)
+
+    _CALLED = ["ハク様は川の向こうにいる", "ハク！", "やっぱりハクだ", "ハクね、ありがとう"]
+
+    def test_a_katakana_stem_the_file_calls_by_name_is_no_card_anywhere(self, tmp_path: Path) -> None:
+        cards = dict(_line_cards(_adjective_service(), _srt(tmp_path / "called.srt", self._CALLED)))
+        assert cards["やっぱりハクだ"] == []
+        assert "ハクい" not in cards["ハクね、ありがとう"]
+        # The line alone is no evidence.
+        assert "ハクい" in _fronts(_adjective_service(), "やっぱりハクだ")
+
+    def test_a_katakana_label_is_evidence_too(self, tmp_path: Path) -> None:
+        path = _srt(tmp_path / "label.srt", ["（ハク）森へ行こう", "やっぱりハクだ"])
+        assert dict(_line_cards(_adjective_service(), path))["やっぱりハクだ"] == []
+
+    @pytest.mark.parametrize(
+        "lines",
+        [
+            # Called alone twice and never with an honorific: the slang word.
+            ["ヤバ！", "ヤバ、遅刻だ"],
+            ["ハク！", "ハク！ 待って", "やっぱりハクだ"],
+        ],
+    )
+    def test_a_run_the_file_never_calls_with_an_honorific_keeps_its_card(
+        self, lines: list[str], tmp_path: Path
+    ) -> None:
+        path = _srt(tmp_path / "plain.srt", lines)
+        assert _line_cards(_adjective_service(), path) == _line_cards(_switched_off(_adjective_service()), path)
+
+    def test_the_count_path_and_the_mining_path_agree(self, tmp_path: Path) -> None:
+        path = _srt(tmp_path / "count.srt", [*self._CALLED, "広ちゃんの家は広い"])
+        service = _adjective_service()
+        counted = service.count_fronts(path)
+        assert set(counted) == {word.mined_form for word in service.parse_subtitle_file(path)}
+        assert "ハクい" not in counted and counted["広い"] == 1
+
+
 # Hiragana words the dictionary lists, and katakana spellings it lists as they are.
 _NATIVE_WORDS = ("あんた", "あなた", "ざっくり", "これ", "それ", "その", "ゆき", "あり", "サイコ", "アリ", "コーヒー")
 
