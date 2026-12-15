@@ -353,6 +353,38 @@ class TestExistingBehaviourSurvives:
         assert "Downloading JMdict" in bar.task_button.text()
         assert bar.task_button.toolTip() == "Show what is running and go to it"
 
+    def test_the_ytdlp_note_shares_no_pixels_with_the_strip_or_ready(self, qtbot, registry):
+        """L1 / video rig 2026-12-10: "Ready" and the run strip were drawn over
+        "Updated yt-dlp to 2026.12.06.". The note went through
+        ``QStatusBar.showMessage``, which paints under the bar's widgets; the
+        strip re-showed itself on the next registry tick and a layout rebuild
+        re-showed the label. It is now the operation line itself."""
+        from types import SimpleNamespace
+
+        from anki_miner.gui.main_window import MainWindow
+
+        window = QMainWindow()
+        qtbot.addWidget(window)
+        bar = StatusBarWidget()
+        window.setStatusBar(bar)
+        bar.bind_task_registry(registry)
+        handle = registry.start(_spec("tools.booksync", "Audiobook sync"), now=0.0)
+        window.resize(1024, 768)
+        window.show()
+        qtbot.waitExposed(window)
+
+        note = "Updated yt-dlp to 2026.12.06."
+        result = SimpleNamespace(action="installed", message=note)
+        MainWindow._on_ytdlp_update_result(SimpleNamespace(status_bar=bar), result)
+        handle.count(current=0, total=1, detail="Transcribing: 42%", percent=42, now=1.0)
+        QApplication.processEvents()
+
+        assert bar.currentMessage() == ""
+        assert bar.operation_label.full_text == note
+        assert bar.operation_label.property("level") == "success"
+        assert bar.operation_label.isVisible() and bar.task_button.isVisible()
+        assert not bar.task_button.geometry().intersects(bar.operation_label.geometry())
+
     def test_an_unbound_strip_is_inert(self, qtbot):
         """MainWindow constructs the bar before it binds a registry."""
         widget = StatusBarWidget()
