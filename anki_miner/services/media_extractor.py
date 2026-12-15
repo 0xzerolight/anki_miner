@@ -48,21 +48,17 @@ _RESOLVE: Any = object()
 #: Filter-file option spellings. ``-/opt <path>`` (read an option's value from a
 #: file) arrived in ffmpeg 7.0; ``-filter_script`` was deprecated the same cycle
 #: and REMOVED in ffmpeg 9.0. No single spelling spans both ends, so
-#: :meth:`MediaExtractorService._audio_filter_capability` probes for one.
+#: :meth:`MediaExtractorService._audio_filter_file_flag` probes for one.
 _FILTER_FILE_FLAG_MODERN = "-/filter:a"
 _FILTER_FILE_FLAG_LEGACY = "-filter_script:a"
 
-#: Probe input. The duration is load-bearing: ``anullsrc`` is an INFINITE source
-#: and ``-t`` caps OUTPUT duration, so pairing an unbounded source with a
-#: select-nothing graph means no output frame ever arrives and ffmpeg spins
-#: forever. ``d=`` bounds the source itself, which terminates either way.
+#: Probe input. ``anullsrc`` is an INFINITE source, so ``d=`` bounds it and the
+#: probe terminates.
 _FILTER_PROBE_SOURCE = "anullsrc=r=44100:cl=stereo:d=0.1"
 
-#: Probe filtergraph, selecting a window far past the probe input: a healthy
-#: ``aselect`` emits nothing. Deliberately NOT the caller's real condense graph —
-#: a real episode's first keep-period often starts at t=0, which would pass the
-#: probe input legitimately and read as a broken filter.
-_FILTER_PROBE_GRAPH = "aselect='between(t,1000,1001)',asetpts=N/SR/TB"
+#: Probe filtergraph. Only the option spelling is probed, so the graph is a
+#: pass-through any build has.
+_FILTER_PROBE_GRAPH = "anull"
 
 #: Shortest audio clip window. Guards against a zero- or negative-length
 #: ffmpeg ``-t``, which ffmpeg reads as no limit.
@@ -406,10 +402,10 @@ class MediaExtractorService:
         # Keyed by ffmpeg encoder name (e.g. "libsvtav1", "libwebp_anim").
         self._animated_encoder_ok: dict[str, bool] = {}
         self._encoder_probe_lock = threading.Lock()
-        # Lazy, cached (filter-file flag, aselect works?) probe — see
-        # _audio_filter_capability. Shares _encoder_probe_lock: both are leaf
-        # probes that never call each other, so there is nothing to deadlock.
-        self._filter_capability: tuple[str, bool] | None = None
+        # Lazy, cached filter-file flag probe — see _audio_filter_file_flag.
+        # Shares _encoder_probe_lock: both are leaf probes that never call
+        # each other, so there is nothing to deadlock.
+        self._filter_file_flag: str | None = None
         # Per-extraction discriminator for temp clip filenames. Two words that
         # share lemma+start_time (kanji-variant collapse, or an
         # allow_duplicate_cards run's dedup bypass) would otherwise map to the
@@ -1382,36 +1378,28 @@ class MediaExtractorService:
                 )
             return available
 
-    def _audio_filter_capability(self) -> tuple[str, bool]:
-        """Probe ffmpeg once for the filter-file flag and a working ``aselect``.
+    def _audio_filter_file_flag(self) -> str:
+        """Probe ffmpeg once for the option that reads an audio filter graph from a file.
 
-        Returns ``(flag, aselect_ok)``:
-
-        * *flag* — :data:`_FILTER_FILE_FLAG_MODERN` on ffmpeg 7.0+, else
-          :data:`_FILTER_FILE_FLAG_LEGACY`. Guessing breaks one end or the other
-          with ``exit 8`` / "Error splitting the argument list: Option not found".
-        * *aselect_ok* — False when this build's ``aselect`` passes every frame
-          whatever its expression. Ubuntu's ffmpeg 8.0.1-3ubuntu2 ships exactly
-          that, and condensing against it silently yields FULL-LENGTH audio, so
-          the caller must refuse rather than write a useless file.
-
-        One probe answers both: run a select-nothing graph over a short synthetic
-        input and emit raw PCM to stdout. A rejected flag exits nonzero; a healthy
-        ``aselect`` writes zero bytes; an inert one writes the whole input.
+        Returns :data:`_FILTER_FILE_FLAG_MODERN` on ffmpeg 7.0+, else
+        :data:`_FILTER_FILE_FLAG_LEGACY`. Guessing breaks one end or the other
+        with ``exit 8`` / "Error splitting the argument list: Option not found".
+        The probe runs a pass-through graph over a short synthetic input; a
+        rejected spelling exits nonzero.
 
         Cached for the service's lifetime. A probe that cannot run at all (binary
-        missing, timeout) falls back to the legacy flag and assumes ``aselect``
-        works: that is the pre-probe behaviour, so an inconclusive probe cannot
-        regress a setup that works today, and a genuinely broken binary still
-        fails the real run with its own message.
+        missing, timeout) falls back to the legacy flag: that is the pre-probe
+        behaviour, so an inconclusive probe cannot regress a setup that works
+        today, and a genuinely broken binary still fails the real run with its
+        own message.
         """
         with self._encoder_probe_lock:
-            if self._filter_capability is None:
-                self._filter_capability = self._probe_audio_filter_capability()
-            return self._filter_capability
+            if self._filter_file_flag is None:
+                self._filter_file_flag = self._probe_audio_filter_file_flag()
+            return self._filter_file_flag
 
-    def _probe_audio_filter_capability(self) -> tuple[str, bool]:
-        """Run the probe for :meth:`_audio_filter_capability` (called under its lock)."""
+    def _probe_audio_filter_file_flag(self) -> str:
+        """Run the probe for :meth:`_audio_filter_file_flag` (called under its lock)."""
         with tempfile.NamedTemporaryFile(
             "w",
             suffix=".txt",
@@ -1437,14 +1425,11 @@ class MediaExtractorService:
                     _FILTER_PROBE_SOURCE,
                     flag,
                     str(graph_path),
-                    "-c:a",
-                    "pcm_s16le",
                     "-f",
-                    "s16le",
-                    "pipe:1",
+                    "null",
+                    "-",
                 ]
                 try:
-                    # No text=True: stdout is raw PCM and its SIZE is the signal.
                     proc = subprocess.run(
                         cmd,
                         capture_output=True,
@@ -1456,23 +1441,14 @@ class MediaExtractorService:
                     break
                 if proc.returncode != 0:
                     continue  # This spelling is not in this build; try the other.
-                if proc.stdout:
-                    logger.warning(
-                        "ffmpeg at %r has a non-functional 'aselect' filter: a probe graph that "
-                        "selects nothing returned %d bytes of audio. Condensing against this build "
-                        "would produce full-length output.",
-                        cmd[0],
-                        len(proc.stdout),
-                    )
-                    return flag, False
                 if flag == _FILTER_FILE_FLAG_LEGACY:
                     logger.info("ffmpeg predates 7.0; falling back to the deprecated %s.", flag)
-                return flag, True
+                return flag
         finally:
             with contextlib.suppress(OSError):
                 graph_path.unlink()
 
-        return _FILTER_FILE_FLAG_LEGACY, True
+        return _FILTER_FILE_FLAG_LEGACY
 
     def resolve_animated_format(self) -> str | None:
         """Effective animated screenshot format usable on this ffmpeg build.

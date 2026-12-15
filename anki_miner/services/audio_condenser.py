@@ -11,7 +11,7 @@ external process. The second half of the file adds
 :class:`AudioCondenserService` (ffmpeg orchestration): it composes those pure
 functions plus a :class:`MediaExtractorService` (deliberate same-package private
 reuse of ``_resolve_audio_track_global_index`` / ``_check_encoder_available`` /
-``_audio_filter_capability``) and drives a single streaming ffmpeg pass per file.
+``_audio_filter_file_flag``) and drives a single streaming ffmpeg pass per file.
 
 Reference frame (binding, see design D1/D3/D4):
 
@@ -367,20 +367,6 @@ class EncoderUnavailableError(Exception):
     """
 
 
-class FilterUnavailableError(Exception):
-    """Raised by :meth:`AudioCondenserService.condense` when this ffmpeg build's
-    ``aselect`` filter does not filter.
-
-    Some builds (Ubuntu's ffmpeg 8.0.1-3ubuntu2 among them) ship an ``aselect``
-    that passes every frame whatever its expression. The condense pass then
-    "succeeds" and writes the WHOLE source track, so the user gets a full-length
-    file named like a condensed one. Refusing is the only honest outcome.
-
-    Fatal for a batch like :class:`EncoderUnavailableError`: every remaining file
-    would hit the same binary.
-    """
-
-
 class _CondenseOutputIncomplete(Exception):
     """Internal control flow: discard a failed/cancelled staged output.
 
@@ -394,9 +380,9 @@ class _CondenseOutputIncomplete(Exception):
 
 
 #: Cap for the ffmpeg line quoted back to the user. The full tail already goes to
-#: the log; the line that named the aselect-depth bug WAS the whole 4 KB filter
-#: expression, and an Activity Log entry (and the Copy buffer behind it) must not
-#: become a wall of ffmpeg output.
+#: the log; a filter-graph error can quote the whole multi-KB graph, and an
+#: Activity Log entry (and the Copy buffer behind it) must not become a wall of
+#: ffmpeg output.
 _FAILURE_REASON_MAX_CHARS = 200
 
 
@@ -447,57 +433,58 @@ def _failure_reason(lines: Iterable[str], fallback: str = "") -> str:
     return reason
 
 
-def build_aselect_graph(periods: list[Period]) -> str:
-    """Build the ``asetnsamples``/``aselect``/``asetpts`` filter graph selecting *periods*.
+def build_trim_concat_graph(periods: list[Period]) -> str:
+    """Build the ``atrim``/``asplit``/``concat`` filter graph keeping only *periods*.
 
-    Emits ``asetnsamples=n=64:p=0,aselect='if(lt(t,m),<left>,<right>)',asetpts=N/SR/TB``,
-    a balanced binary search over the sorted, non-overlapping *periods* whose
-    leaves are half-open ``gte(t,a)*lt(t,b)`` tests, with every bound converted
-    from **integer milliseconds to float seconds** (the unit ``t`` is in).
-    ``asetpts=N/SR/TB`` restamps the surviving samples into one gapless
-    timeline. Periods beyond EOF simply select nothing (harmless).
+    A balanced binary tree over the sorted, non-overlapping *periods*: every
+    node trims its input to its periods' span (``atrim``), an inner node then
+    splits it in two (``asplit=2``) for its halves, and a leaf restamps its one
+    period to 0 (``asetpts=N/SR/TB``) into ``[tI]``; ``[t0]..[tN-1]concat``
+    joins the leaves in order. Bounds go from **integer milliseconds to
+    seconds** (``.3f``). Still one decode in one pass (D2); a period past EOF is
+    an empty piece (harmless).
 
-    ``aselect`` keeps or drops whole frames, and a decoder frame is up to 4096
-    samples (FLAC; 1024 for AAC), so each period's kept length missed
-    ``end - start`` by up to a frame and the cue timeline of
-    :func:`map_events_to_condensed`, which assumes exact cuts, drifted from the
-    audio as a random walk over the file (0.8 s on a FLAC episode).
-    ``asetnsamples`` re-frames to 64 samples first, and the half-open leaves
-    keep each period ``[a, b)`` so no per-period bias accumulates.
+    ``atrim`` cuts at the sample, so each piece is ``end - start`` long, which
+    is what :func:`map_events_to_condensed` assumes when it lays the cues out.
 
-    The search tree is what keeps 64-sample frames affordable: ``if`` evaluates
-    only the branch it takes, so each frame costs ~log2 n comparisons. A sum of
-    every period's term costs n per frame, which made a 24-minute episode with
-    291 periods take 9.6 s instead of 1.5 s.
+    ``asetpts=N/SR/TB`` on EVERY leaf is required: ``atrim`` keeps the source
+    timestamps, and ``concat`` places each piece at the previous one's end only
+    when the piece starts at 0. Without it each piece keeps its source offset
+    and the output timeline has gaps (an opus file of 4.75 s of audio probed
+    15.76 s).
 
-    The tree must also stay BALANCED -- ffmpeg's ``av_expr_parse`` has a fixed
-    parser budget (``p.stack_index = 100``, libavutil/eval.c) that a real
-    episode's period count blows in two different ways. Measured against
-    ffmpeg 8 (libavutil 60):
+    The tree must stay BALANCED. A flat ``asplit=N`` hands every frame to every
+    period not yet reached, and ffmpeg scans the whole graph per filter step,
+    so the cost grows as frames x periods: a 2-hour source with 500 periods
+    took 78 s in the flat graph, 28 s in this tree and 8 s in the old
+    ``aselect`` graph. Each frame here passes ~log2 n nodes.
 
-    * flat ``a+b+c`` -- parses at 100 terms, ``AVERROR(ENOMEM)`` at 101 and up.
-    * every ``+`` parenthesised but LEFT- or RIGHT-leaning (i.e. the tempting
-      ``functools.reduce(lambda a, b: f"({a}+{b})", terms)`` one-liner) -- parses
-      at 99, ``AVERROR(EINVAL)`` at 100 and up.
-    * balanced -- parses at 5000 terms, depth growing as log2 n.
+    Not ``aselect``: some builds (Ubuntu's ffmpeg 8.0.1-3ubuntu2) ship one that
+    passes every frame whatever its expression, which wrote the whole track
+    under a condensed name. Not ``asegment`` either: its timestamp mode counts
+    samples from the first one, so it cuts late when the audio starts after 0.
 
-    A 25-minute episode yields ~125 periods after padding-merge, so the flat
-    form failed on ordinary input for every bundle shipping ffmpeg 8 (ffmpeg 7
-    parses a 600-term flat chain happily, which is why this survived local runs
-    and CI). Do not "simplify" this into a join, a reduce or a leaning chain.
-    ``scripts/bundle_smoke.sh`` rebuilds this graph in awk; keep the two equal.
+    ``scripts/bundle_smoke.sh`` rebuilds this graph in awk; keep the two equal
+    (``test_smoke_graph_matches_build_trim_concat_graph`` pins it).
     """
     if not periods:
-        raise ValueError("build_aselect_graph requires at least one period (an empty graph selects everything)")
+        raise ValueError("build_trim_concat_graph requires at least one period")
 
-    def node(lo: int, hi: int) -> str:
+    chains: list[str] = []
+
+    def node(lo: int, hi: int, source: str) -> None:
+        trimmed = f"{source}atrim=start={periods[lo][0] / 1000:.3f}:end={periods[hi - 1][1] / 1000:.3f}"
         if hi - lo == 1:
-            start, end = periods[lo]
-            return f"gte(t,{start / 1000:.3f})*lt(t,{end / 1000:.3f})"
+            chains.append(f"{trimmed},asetpts=N/SR/TB[t{lo}]")
+            return
         mid = lo + (hi - lo) // 2
-        return f"if(lt(t,{periods[mid][0] / 1000:.3f}),{node(lo, mid)},{node(mid, hi)})"
+        chains.append(f"{trimmed},asplit=2[a{lo}_{hi}][b{lo}_{hi}]")
+        node(lo, mid, f"[a{lo}_{hi}]")
+        node(mid, hi, f"[b{lo}_{hi}]")
 
-    return f"asetnsamples=n=64:p=0,aselect='{node(0, len(periods))}',asetpts=N/SR/TB"
+    node(0, len(periods), "")
+    joined = "".join(f"[t{i}]" for i in range(len(periods)))
+    return ";".join(chains) + f";{joined}concat=n={len(periods)}:v=0:a=1"
 
 
 def _encoder_settings(suffix: str) -> tuple[str, bool, bool]:
@@ -527,8 +514,8 @@ class AudioCondenserService:
 
     Composes a :class:`MediaExtractorService` purely to reuse its private
     ``_resolve_audio_track_global_index`` (audio-track selection),
-    ``_check_encoder_available`` (encoder probe) and ``_audio_filter_capability``
-    (filter-file flag + ``aselect`` health) — a deliberate same-package reuse
+    ``_check_encoder_available`` (encoder probe) and ``_audio_filter_file_flag``
+    (filter-file option spelling) — a deliberate same-package reuse
     documented in design D1. Callers may inject an *extractor* (tests do);
     otherwise one is built from *config*.
     """
@@ -634,14 +621,13 @@ class AudioCondenserService:
         """Condense *media* down to only *periods* of audio, writing *out_audio*.
 
         Runs a single streaming ffmpeg pass (design D2): one decode, exact PTS,
-        no per-segment temp files or concat. The encoder is derived from
+        no per-segment temp files (the pieces join inside one filter graph, see
+        :func:`build_trim_concat_graph`). The encoder is derived from
         ``out_audio.suffix`` (``.mp3`` → libmp3lame, ``.opus`` → libopus + stereo
         downmix, ``.flac`` → flac). libmp3lame/libopus are pre-probed and a
         missing encoder raises :class:`EncoderUnavailableError` (so a batch
-        aborts once), and an ffmpeg whose ``aselect`` does not filter raises
-        :class:`FilterUnavailableError` the same way. An empty *periods* list
-        fails immediately (never runs
-        ffmpeg with a select-nothing graph). Progress is reported 0–100 via
+        aborts once). An empty *periods* list fails immediately (never runs
+        ffmpeg with an empty graph). Progress is reported 0–100 via
         *progress_cb* off the ``-progress`` stream; *cancel_event* kills the
         in-flight process.
 
@@ -659,9 +645,9 @@ class AudioCondenserService:
         self.require_encoder(out_audio)
         encoder, uses_bitrate, downmix = _encoder_settings(out_audio.suffix)
 
-        graph_text = build_aselect_graph(periods)
+        graph_text = build_trim_concat_graph(periods)
         if self.config.normalize_audio_loudness:
-            # F-02 (R1): the card clips' single-pass target, after the select so
+            # F-02 (R1): the card clips' single-pass target, after the concat so
             # it measures only the kept dialogue. One switch covers both.
             graph_text = f"{graph_text},{LOUDNORM_FILTER}"
         graph_fd, graph_name = tempfile.mkstemp(
@@ -674,15 +660,9 @@ class AudioCondenserService:
 
             global_index = self.extractor._resolve_audio_track_global_index(media, audio_track_override)
 
-            # One cached probe answers both "which spelling does this ffmpeg take"
-            # (-filter_script was removed in ffmpeg 9, -/filter needs 7.0+) and
-            # "does its aselect actually select". See _audio_filter_capability.
-            filter_flag, aselect_ok = self.extractor._audio_filter_capability()
-            if not aselect_ok:
-                # The user reads this line verbatim in the run log, so it states
-                # the outcome and one action. The cause (an inert 'aselect' that
-                # would write the full-length track) is above and in the log.
-                raise FilterUnavailableError("This ffmpeg build cannot condense audio; install a different ffmpeg.")
+            # Cached probe: -filter_script was removed in ffmpeg 9, -/filter
+            # needs 7.0+. See _audio_filter_file_flag.
+            filter_flag = self.extractor._audio_filter_file_flag()
 
             try:
                 with atomic_write_path(out_audio) as staged_audio:
@@ -991,9 +971,9 @@ def _emit_progress(
 # which maps each :class:`CondenseStatus` back to a translated ``tr()`` message.
 # This keeps the policy unit-testable without a QThread.
 #
-# ``EncoderUnavailableError`` and ``FilterUnavailableError`` are deliberately NOT
-# caught here: they propagate out so the worker can re-raise them into the
-# queue-stopping path (every remaining file would hit the same broken binary).
+# ``EncoderUnavailableError`` is deliberately NOT caught here: it propagates out
+# so the worker can re-raise it into the queue-stopping path (every remaining
+# file would hit the same broken binary).
 
 # Subtitle-source priority for the condenser (D9). Unlike the mining default it
 # includes ``.vtt`` — the condenser accepts WebVTT sidecars (D12).
@@ -1097,9 +1077,8 @@ def condense_one(
        result).
 
     The extracted embedded-subtitle temp file (when one was created) is always
-    deleted here before returning. :class:`EncoderUnavailableError` and
-    :class:`FilterUnavailableError` from the condense pass are NOT caught — they
-    propagate for the caller to stop the queue.
+    deleted here before returning. :class:`EncoderUnavailableError` from the
+    condense pass is NOT caught — it propagates for the caller to stop the queue.
     """
     temp_sub: Path | None = None
     try:
@@ -1163,7 +1142,7 @@ def condense_one(
     finally:
         # Delete the extracted embedded-subtitle temp file (external / sibling
         # subs are user-owned and never touched). Runs on every path, including
-        # the Encoder/FilterUnavailableError propagation.
+        # the EncoderUnavailableError propagation.
         if temp_sub is not None:
             with contextlib.suppress(OSError):
                 if temp_sub.exists():
@@ -1259,7 +1238,7 @@ def _write_merged_subs(parts: Sequence[CondensedPart], out_audio: Path, config: 
     duration, not its interval arithmetic: the parts are lossless and
     :meth:`AudioCondenserService.concat` encodes them once, so the merged
     timeline is exactly the sum of their sample counts, which the interval
-    arithmetic misses by up to a frame per part. The computed length is the
+    arithmetic only rounds to the millisecond. The computed length is the
     fallback when the probe cannot answer.
 
     Same non-fatal contract as :func:`_write_condensed_subs`: the merged audio

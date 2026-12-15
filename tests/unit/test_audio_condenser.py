@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import logging
 import math
+import re
+import shutil
 import subprocess
 import threading
 from pathlib import Path
@@ -27,11 +29,10 @@ from anki_miner.services.audio_condenser import (
     CondenseStatus,
     EncoderUnavailableError,
     FfmpegStepFailure,
-    FilterUnavailableError,
     _concat_list,
     _resolve_subtitle_source,
-    build_aselect_graph,
     build_periods,
+    build_trim_concat_graph,
     condense_one,
     filter_lines,
     load_subtitle_events,
@@ -524,14 +525,13 @@ def _make_extractor(
     global_index: int | None = None,
     encoder_ok: bool = True,
     filter_flag: str = "-/filter:a",
-    aselect_ok: bool = True,
 ) -> MagicMock:
     ext = MagicMock()
     ext._resolve_audio_track_global_index.return_value = global_index
     ext._check_encoder_available.return_value = encoder_ok
     # Must be stubbed: an unstubbed MagicMock returns a MagicMock, which would
     # land in the ffmpeg argv as a non-string.
-    ext._audio_filter_capability.return_value = (filter_flag, aselect_ok)
+    ext._audio_filter_file_flag.return_value = filter_flag
     return ext
 
 
@@ -541,67 +541,71 @@ def _service(
     global_index: int | None = None,
     encoder_ok: bool = True,
     filter_flag: str = "-/filter:a",
-    aselect_ok: bool = True,
 ) -> AudioCondenserService:
     return AudioCondenserService(
         _make_config(tmp_path),
-        _make_extractor(global_index, encoder_ok, filter_flag, aselect_ok),
+        _make_extractor(global_index, encoder_ok, filter_flag),
     )
 
 
-# --- build_aselect_graph (pure) --------------------------------------------
+# --- build_trim_concat_graph (pure) ----------------------------------------
 
 
-def test_build_aselect_graph_single_period_float_seconds():
-    assert build_aselect_graph([(0, 2000)]) == (
-        "asetnsamples=n=64:p=0,aselect='gte(t,0.000)*lt(t,2.000)',asetpts=N/SR/TB"
+def test_build_trim_concat_graph_single_period_float_seconds():
+    assert build_trim_concat_graph([(0, 2000)]) == (
+        "atrim=start=0.000:end=2.000,asetpts=N/SR/TB[t0];[t0]concat=n=1:v=0:a=1"
     )
 
 
-def test_build_aselect_graph_multi_period_ms_to_seconds():
-    graph = build_aselect_graph([(500, 1500), (3000, 4200)])
+def test_build_trim_concat_graph_multi_period_ms_to_seconds():
+    """Every leaf restamps to 0 after its trim, or concat leaves the source gaps in."""
+    graph = build_trim_concat_graph([(500, 1500), (3000, 4200), (61_005, 62_250)])
     assert graph == (
-        "asetnsamples=n=64:p=0,"
-        "aselect='if(lt(t,3.000),gte(t,0.500)*lt(t,1.500),gte(t,3.000)*lt(t,4.200))',asetpts=N/SR/TB"
+        "atrim=start=0.500:end=62.250,asplit=2[a0_3][b0_3];"
+        "[a0_3]atrim=start=0.500:end=1.500,asetpts=N/SR/TB[t0];"
+        "[b0_3]atrim=start=3.000:end=62.250,asplit=2[a1_3][b1_3];"
+        "[a1_3]atrim=start=3.000:end=4.200,asetpts=N/SR/TB[t1];"
+        "[b1_3]atrim=start=61.005:end=62.250,asetpts=N/SR/TB[t2];"
+        "[t0][t1][t2]concat=n=3:v=0:a=1"
     )
 
 
-def test_build_aselect_graph_rejects_empty_periods():
+def test_build_trim_concat_graph_rejects_empty_periods():
     with pytest.raises(ValueError):
-        build_aselect_graph([])
+        build_trim_concat_graph([])
 
 
-def _max_paren_depth(expr: str) -> int:
-    depth = peak = 0
-    for ch in expr:
-        if ch == "(":
-            depth += 1
-            peak = max(peak, depth)
-        elif ch == ")":
-            depth -= 1
-    return peak
+_NODE = re.compile(r"(?:\[(\w+)\])?atrim=[^,]+,(?:asplit=2\[(\w+)\]\[(\w+)\]|asetpts=N/SR/TB\[(\w+)\])")
 
 
-def test_build_aselect_graph_nesting_stays_logarithmic():
-    """The search tree must be BALANCED, not merely nested.
+def test_build_trim_concat_graph_tree_stays_balanced():
+    """Each frame must pass ~log2 n trims, not n.
 
-    ffmpeg's expression parser has a fixed budget that a 125-term expression
-    blows in two different ways: a flat ``a+b+c`` chain dies past 100 terms with
-    ENOMEM, and a fully-parenthesised but left- or right-leaning chain dies at
-    100 with EINVAL. Only a balanced tree (depth ~log2 n) clears both, so depth
-    is what this pins — a parens-only assertion would still pass for the leaning
-    ``functools.reduce`` spelling that reintroduces the bug.
-
-    125 periods is the count from the real 25-minute source that reported this.
+    A flat ``asplit=n`` hands every frame to every period not yet reached, and
+    ffmpeg scans the whole graph per filter step: a 2-hour source with 500
+    periods took 78 s flat against 28 s balanced. Depth is what this pins.
     """
-    graph = build_aselect_graph([(i * 2000, i * 2000 + 1000) for i in range(125)])
-    depth = _max_paren_depth(graph)
-    balanced = math.ceil(math.log2(125))  # == 7
+    count = 125
+    graph = build_trim_concat_graph([(i * 2000, i * 2000 + 1000) for i in range(count)])
+    parent: dict[str, str] = {}
+    for chain in graph.split(";")[:-1]:
+        match = _NODE.fullmatch(chain)
+        assert match is not None, chain
+        source, *outputs = match.groups()
+        for label in outputs:
+            if label is not None:
+                parent[label] = source or ""
 
-    assert graph.count("gte(t,") == 125
-    # Both bounds are load-bearing. Lower excludes a flat chain (depth 1);
-    # upper excludes a leaning chain (depth 125).
-    assert balanced <= depth <= balanced + 1
+    def depth(label: str) -> int:
+        trims = 0
+        while label:
+            label = parent[label]
+            trims += 1
+        return trims
+
+    # A leaning chain is n deep; a flat asplit=n has no asplit=2 at all.
+    assert max(depth(f"t{i}") for i in range(count)) <= math.ceil(math.log2(count)) + 1
+    assert graph.count("asplit=2") == count - 1
 
 
 # --- condense: command shape -----------------------------------------------
@@ -723,41 +727,11 @@ def test_condense_passes_the_real_graph_file_to_the_probed_flag(tmp_path):
     ):
         svc.condense(Path("/v/in.mkv"), [(0, 2000), (3000, 5000)], tmp_path / "out.mp3")
 
-    svc.extractor._audio_filter_capability.assert_called_once_with()
-    assert captured["graph"] == build_aselect_graph([(0, 2000), (3000, 5000)])
+    svc.extractor._audio_filter_file_flag.assert_called_once_with()
+    assert captured["graph"] == build_trim_concat_graph([(0, 2000), (3000, 5000)])
 
 
-def test_condense_refuses_when_aselect_does_not_filter(tmp_path):
-    """An inert ``aselect`` must abort, not write a full-length "condensed" file.
-
-    Ubuntu's ffmpeg 8.0.1-3ubuntu2 passes every frame whatever the expression, so
-    the encode "succeeds" and silently yields the whole source track.
-    """
-    svc = _service(tmp_path, global_index=0, aselect_ok=False)
-    with (
-        patch(_RESOLVE, return_value="ffmpeg"),
-        patch(_POPEN) as popen,
-        pytest.raises(FilterUnavailableError, match="cannot condense audio"),
-    ):
-        svc.condense(Path("/v/in.mkv"), [(0, 2000)], tmp_path / "out.mp3")
-
-    popen.assert_not_called()
-
-
-def test_condense_cleans_up_the_graph_file_when_aselect_is_inert(tmp_path):
-    """The graph temp is unlinked on the refusal path too (it is written first)."""
-    svc = _service(tmp_path, global_index=0, aselect_ok=False)
-    with (
-        patch(_RESOLVE, return_value="ffmpeg"),
-        patch(_POPEN),
-        pytest.raises(FilterUnavailableError),
-    ):
-        svc.condense(Path("/v/in.mkv"), [(0, 2000)], tmp_path / "out.mp3")
-
-    assert list(tmp_path.glob("condense_graph_*.txt")) == []
-
-
-def test_condense_graph_file_content_between_seconds_and_asetpts(tmp_path):
+def test_condense_graph_file_content_trims_in_seconds_and_restamps(tmp_path):
     svc = _service(tmp_path, global_index=0)
     captured: dict = {}
     with (
@@ -767,8 +741,10 @@ def test_condense_graph_file_content_between_seconds_and_asetpts(tmp_path):
         svc.condense(Path("/v/in.mkv"), [(0, 2000), (3000, 5000)], tmp_path / "out.mp3")
 
     assert captured["graph"] == (
-        "asetnsamples=n=64:p=0,"
-        "aselect='if(lt(t,3.000),gte(t,0.000)*lt(t,2.000),gte(t,3.000)*lt(t,5.000))',asetpts=N/SR/TB"
+        "atrim=start=0.000:end=5.000,asplit=2[a0_2][b0_2];"
+        "[a0_2]atrim=start=0.000:end=2.000,asetpts=N/SR/TB[t0];"
+        "[b0_2]atrim=start=3.000:end=5.000,asetpts=N/SR/TB[t1];"
+        "[t0][t1]concat=n=2:v=0:a=1"
     )
 
 
@@ -1052,7 +1028,7 @@ def test_condense_success_logs_a_debug_ok_receipt(tmp_path, caplog):
 
 
 def test_condense_failure_reason_is_truncated(tmp_path):
-    """The line that named the aselect-depth bug WAS the whole filter expression.
+    """A filter-graph error can quote the whole multi-KB graph.
 
     It reaches the Activity Log and the Copy buffer behind it, so it is capped —
     the untruncated tail stays in the log.
@@ -1975,11 +1951,33 @@ def test_merged_cues_start_where_each_part_starts_in_the_merged_audio(tmp_path, 
         assert abs(cue - onset / rate) <= 0.03, (cue, onset / rate)
 
 
-@pytest.mark.skipif(not (_VENDOR_FFMPEG / "ffmpeg").is_file(), reason="needs the vendored ffmpeg")
-def test_condensed_cues_stay_on_their_lines_across_a_whole_file(tmp_path):
-    """B3b-004: aselect keeps whole decoder frames (4096 samples for FLAC), so
-    each period's kept length used to miss its interval by up to a frame and
-    the cue timeline drifted from the audio as a random walk over the file."""
+_PATH_FFMPEG, _PATH_FFPROBE = shutil.which("ffmpeg"), shutil.which("ffprobe")
+
+
+@pytest.mark.parametrize(
+    ("ffmpeg", "ffprobe"),
+    [
+        pytest.param(
+            str(_VENDOR_FFMPEG / "ffmpeg"),
+            str(_VENDOR_FFMPEG / "ffprobe"),
+            marks=pytest.mark.skipif(not (_VENDOR_FFMPEG / "ffmpeg").is_file(), reason="needs the vendored ffmpeg"),
+            id="vendored",
+        ),
+        pytest.param(
+            _PATH_FFMPEG,
+            _PATH_FFPROBE,
+            marks=pytest.mark.skipif(not (_PATH_FFMPEG and _PATH_FFPROBE), reason="needs ffmpeg on PATH"),
+            id="path",
+        ),
+    ],
+)
+def test_condensed_cues_stay_on_their_lines_across_a_whole_file(tmp_path, ffmpeg, ffprobe):
+    """B3b-004: each period's kept length must equal its interval. The old
+    aselect kept whole decoder frames (4096 samples for FLAC), so the cue
+    timeline drifted from the audio as a random walk over the file.
+
+    Also on the system ffmpeg: Ubuntu's 8.0.1-3ubuntu2 ships an aselect that
+    passes every frame, which the app refused to condense with at all."""
     import math
     import random
     import wave
@@ -1987,7 +1985,6 @@ def test_condensed_cues_stay_on_their_lines_across_a_whole_file(tmp_path):
 
     from anki_miner.config import AnkiMinerConfig
 
-    ffmpeg, ffprobe = str(_VENDOR_FFMPEG / "ffmpeg"), str(_VENDOR_FFMPEG / "ffprobe")
     cfg = AnkiMinerConfig(media_temp_folder=tmp_path / "tmp", ffmpeg_location=ffmpeg, ffprobe_location=ffprobe)
     cfg.media_temp_folder.mkdir()
     rng = random.Random(1119)
