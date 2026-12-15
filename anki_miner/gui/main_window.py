@@ -3014,12 +3014,16 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         line. No dialog here — the manual path's dialog lives in SettingsTab
         (:meth:`SettingsTab.set_ytdlp_status_from_result`), driven off the same
         signal but gated on a user-initiated click.
+
+        Through the bar's own operation line, never ``QStatusBar.showMessage``:
+        that paints under the bar's widgets, which do not stay hidden, so
+        "Ready" and the run strip were drawn over the note.
         """
         action = getattr(result, "action", "")
         message = getattr(result, "message", "") or ""
         logger.info("yt-dlp update result: action=%s %s", action, message)
         if action == "installed" and message:
-            self.status_bar.showMessage(message, 5000)
+            self.status_bar.set_operation(message, "success")
 
     def _on_skip_update_requested(self, version: str) -> None:
         """Persist the skipped version and hide the banner.

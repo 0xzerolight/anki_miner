@@ -934,7 +934,7 @@ def test_partially_skipped_run_reports_both_counts(qtbot, tmp_path):
 
 
 def test_unskipped_run_keeps_original_completion_wording(qtbot, tmp_path):
-    """No skips → the historical 'Complete — N files processed' line is unchanged."""
+    """No skips → the plain completion line, its count in the form for one (no "1 files")."""
     config = _make_config(tmp_path)
     video = tmp_path / "episode.mp4"
     sub = tmp_path / "episode.srt"
@@ -962,7 +962,8 @@ def test_unskipped_run_keeps_original_completion_wording(qtbot, tmp_path):
         slot(TerminalOutcome.SUCCESS)
 
     status = tab.progress_widget.status_label.text()
-    assert "1 files processed" in status
+    assert status == tab._strings.complete_line(1)
+    assert "1 files" not in status
     assert "skipped" not in status
 
 

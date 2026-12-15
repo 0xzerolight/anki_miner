@@ -145,6 +145,35 @@ class TestDeckAndFields:
         assert tab.sentence_combo.currentText() == "Expression"  # the field picks were not wiped
         assert tab.mine_button.isEnabled()
 
+    def test_opening_the_dropdown_fetches_the_decks_again(self, tab, deck_service, qtbot):
+        """A deck imported while this screen is on view appears when the dropdown opens."""
+        tab.show()
+        qtbot.waitExposed(tab)
+        _pick_first_deck(tab)
+        deck_service.decks = ["Just Imported", "Show::Ep01", "Other"]
+
+        tab.deck_combo.showPopup()
+        tab.deck_combo.hidePopup()
+
+        items = [tab.deck_combo.itemText(i) for i in range(1, tab.deck_combo.count())]
+        assert items == ["Just Imported", "Show::Ep01", "Other"]
+        assert tab.deck_combo.currentText() == "Show::Ep01"
+
+    def test_an_unchanged_answer_leaves_the_open_dropdown_untouched(self, tab, qtbot):
+        tab.show()
+        qtbot.waitExposed(tab)
+        _pick_first_deck(tab)
+        touched: list[str] = []
+        model = tab.deck_combo.model()
+        for name in ("rowsInserted", "rowsRemoved", "modelReset", "dataChanged", "layoutChanged"):
+            getattr(model, name).connect(lambda *_a, name=name: touched.append(name))
+
+        tab.deck_combo.showPopup()
+        tab.deck_combo.hidePopup()
+
+        assert touched == []
+        assert tab.deck_combo.currentText() == "Show::Ep01"
+
     def test_a_picked_deck_that_disappears_resets_the_pickers(self, tab, deck_service):
         _pick_first_deck(tab)
 

@@ -2042,17 +2042,26 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>לא ניתן היה לסנכרן את קובץ השמע הזה.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>הושלם — סונכרנו %1 קבצים</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>הושלם — סונכרן קובץ %n</numerusform>
+            <numerusform>הושלם — סונכרנו %n קבצים</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>הושלם — %1 סונכרנו, %2 דולגו</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>הושלם — %n סונכרן, %1 דולגו</numerusform>
+            <numerusform>הושלם — %n סונכרנו, %1 דולגו</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>לא נכתבו כתוביות — כל %1 דולגו; פרטים ביומן.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>לא נכתבו כתוביות — דולג קובץ %n; פרטים ביומן.</numerusform>
+            <numerusform>לא נכתבו כתוביות — כל %n דולגו; פרטים ביומן.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3700,17 +3709,26 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>This file could not be condensed.</source>
         <translation>לא ניתן היה לדחוס את הקובץ הזה.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>הושלם — עובדו %1 קבצים</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>הושלם — עובד קובץ %n</numerusform>
+            <numerusform>הושלם — עובדו %n קבצים</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>הושלם — %1 עובדו, %2 דולגו</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>הושלם — %n עובד, %1 דולגו</numerusform>
+            <numerusform>הושלם — %n עובדו, %1 דולגו</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>שום דבר לא נדחס — כל %1 דולגו כי הפלט שלהם כבר קיים. יש להפעיל "לשכתב" כדי לדחוס שוב.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>שום דבר לא נדחס — דולג קובץ %n כי הפלט שלו כבר קיים. יש להפעיל "לשכתב" כדי לדחוס שוב.</numerusform>
+            <numerusform>שום דבר לא נדחס — כל %n דולגו כי הפלט שלהם כבר קיים. יש להפעיל "לשכתב" כדי לדחוס שוב.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3723,10 +3741,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Audio condensing</source>
         <translation>דחיסת שמע</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>גרסת ה-ffmpeg הזו לא יכולה לדחוס שמע. יש להתקין גרסת ffmpeg אחרת.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5106,17 +5120,26 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>לא ניתן היה להוריד את ה-URL הזה.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>הושלם — %1 הורדו</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>הושלם — %n הורד</numerusform>
+            <numerusform>הושלם — %n הורדו</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>הושלם — %1 הורדו, %2 כבר קיימים</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>הושלם — %n הורד, %1 כבר קיימים</numerusform>
+            <numerusform>הושלם — %n הורדו, %1 כבר קיימים</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>שום דבר לא הורד — כל %1 כבר קיימים בתיקיית ההורדה.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>שום דבר לא הורד — פריט %n כבר קיים בתיקיית ההורדה.</numerusform>
+            <numerusform>שום דבר לא הורד — כל %n כבר קיימים בתיקיית ההורדה.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8021,17 +8044,26 @@ Words to add: %3. Continue?</source>
         <source>This volume could not be processed.</source>
         <translation>לא ניתן היה לעבד את הכרך הזה.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>הושלם — עובדו %1 כרכים</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>הושלם — עובד כרך %n</numerusform>
+            <numerusform>הושלם — עובדו %n כרכים</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>הושלם — %1 עובדו, ל-%2 כבר היה קובץ .mokuro</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>הושלם — %n עובד, ל-%1 כבר היה קובץ .mokuro</numerusform>
+            <numerusform>הושלם — %n עובדו, ל-%1 כבר היה קובץ .mokuro</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>לא עובד דבר — לכל %1 הכרכים כבר יש קובץ .mokuro. יש לסמן "לעבד מחדש" כדי להריץ OCR שוב.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>לא עובד דבר — לכרך %n כבר יש קובץ .mokuro. יש לסמן "לעבד מחדש" כדי להריץ OCR שוב.</numerusform>
+            <numerusform>לא עובד דבר — לכל %n הכרכים כבר יש קובץ .mokuro. יש לסמן "לעבד מחדש" כדי להריץ OCR שוב.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9228,13 +9260,19 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>לא ניתן היה לקרוא את הקובץ הזה.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>הושלם — נבדקו %1 קבצים</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>הושלם — נבדק קובץ %n</numerusform>
+            <numerusform>הושלם — נבדקו %n קבצים</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>הושלם — %1 נבדקו, %2 דולגו (אין מילים בשפת הכרייה)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>הושלם — %n נבדק, %1 דולגו (אין מילים בשפת הכרייה)</numerusform>
+            <numerusform>הושלם — %n נבדקו, %1 דולגו (אין מילים בשפת הכרייה)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11656,6 +11694,14 @@ Your installed resources and your theme are kept.</source>
         <translation>לבטל את העיבוד</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>סקירת מילים לפני כרייה</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>בחירת המילים שיקבלו כרטיסים לפני שהכרטיסים נוצרים.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>לשונית כריית פרק</translation>
     </message>
@@ -11893,17 +11939,26 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>לא ניתן היה לתמלל את הקובץ הזה.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>הושלם — עובדו %1 קבצים</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>הושלם — עובד קובץ %n</numerusform>
+            <numerusform>הושלם — עובדו %n קבצים</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>הושלם — %1 עובדו, %2 דולגו</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>הושלם — %n עובד, %1 דולגו</numerusform>
+            <numerusform>הושלם — %n עובדו, %1 דולגו</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>לא נוצרו כתוביות — כל %1 הקבצים דולגו; פרטים ביומן.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>לא נוצרו כתוביות — דולג קובץ %n; פרטים ביומן.</numerusform>
+            <numerusform>לא נוצרו כתוביות — כל %n הקבצים דולגו; פרטים ביומן.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12155,17 +12210,26 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>לא ניתן היה לתזמן מחדש את הקובץ הזה.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>הושלם — עובדו %1 קבצים</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>הושלם — עובד קובץ %n</numerusform>
+            <numerusform>הושלם — עובדו %n קבצים</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>הושלם — %1 עובדו, %2 דולגו</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>הושלם — %n עובד, %1 דולגו</numerusform>
+            <numerusform>הושלם — %n עובדו, %1 דולגו</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>לא תוזמנו קבצים — כל %1 דולגו כי הפלט שלהם כבר קיים. יש להפעיל את "לשכתב" כדי להחליף אותו.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>לא תוזמנו קבצים — דולג קובץ %n כי הפלט שלו כבר קיים. יש להפעיל את "לשכתב" כדי להחליף אותו.</numerusform>
+            <numerusform>לא תוזמנו קבצים — כל %n דולגו כי הפלט שלהם כבר קיים. יש להפעיל את "לשכתב" כדי להחליף אותו.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12947,13 +13011,19 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>לא ניתן היה לשמור חלק מהרצועות של הסרטון הזה.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>הושלם — נשמרו רצועות מ-%1 סרטונים</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>הושלם — נשמרו רצועות מסרטון %n</numerusform>
+            <numerusform>הושלם — נשמרו רצועות מ-%n סרטונים</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>הושלם — %1 סרטונים עובדו, %2 דולגו</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>הושלם — סרטון %n עובד, %1 דולגו</numerusform>
+            <numerusform>הושלם — %n סרטונים עובדו, %1 דולגו</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13436,17 +13506,26 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>לא ניתן היה לקרוא את הסרטון הזה.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>הושלם — עובדו %1 קבצים</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>הושלם — עובד קובץ %n</numerusform>
+            <numerusform>הושלם — עובדו %n קבצים</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>הושלם — %1 עובדו, %2 דולגו</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>הושלם — %n עובד, %1 דולגו</numerusform>
+            <numerusform>הושלם — %n עובדו, %1 דולגו</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>לא נשמרו כתוביות — כל %1 דולגו; פרטים ביומן.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>לא נשמרו כתוביות — דולג קובץ %n; פרטים ביומן.</numerusform>
+            <numerusform>לא נשמרו כתוביות — כל %n דולגו; פרטים ביומן.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13603,6 +13682,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>כתוביות תמונה נקראות על פני כל הפריים, ולכן אין צורך באזור.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>מותקן</translation>
     </message>
     <message>
         <source>Download OCR models</source>

@@ -27,6 +27,8 @@ import pytest
 
 pytest.importorskip("PyQt6.QtWidgets")
 
+from PyQt6.QtCore import QTranslator
+
 from anki_miner.gui.controllers.task_registry import TaskRegistry
 from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.widgets.booksync_tab import BookSyncTab
@@ -42,7 +44,6 @@ from anki_miner.models import TerminalOutcome
 from anki_miner.services.track_extractor import InputProbe, MediaTracks, TrackRef
 from anki_miner.services.video_ocr.region import Region
 from anki_miner.utils.audio_track_detector import SubtitleStream
-from anki_miner.utils.i18n import tr_format
 from tests.unit._tool_tab_harness import OS_ACCESS, FakeToolWorker, capture_slots, make_config
 
 _ENGINE_AVAILABLE = "anki_miner.services.asr._engine.available"
@@ -389,6 +390,39 @@ def test_choose_folder_then_reset(spec, qtbot, tmp_path):
     assert tab.clear_output_button.isHidden()
 
 
+@pytest.mark.parametrize("spec", _ALL_TABS, ids=_spec_id)
+def test_a_folder_under_home_reads_from_tilde_and_hovers_in_full(spec, qtbot, tmp_path, monkeypatch):
+    """L3: a picked folder showed as "/home/<user>/…"; the value starts at ~ now, the tooltip has it all."""
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    tab = _make_tab(spec, qtbot, tmp_path)
+    out = tmp_path / "Videos" / "out"
+    out.mkdir(parents=True)
+
+    with patch(_PICK_DIRECTORY, side_effect=lambda *a, on_done, **k: on_done(str(out))):
+        tab.choose_output_button.click()
+
+    assert tab.output_location_label.text().startswith("~/Videos/out")
+    assert str(tmp_path) not in tab.output_location_label.text()
+    assert tab.output_location_label.toolTip() == str(out)
+
+    tab.clear_output_button.click()
+
+    assert tab.output_location_label.toolTip() == tab._strings.output_default_path
+
+
+def test_downloads_default_folder_reads_from_tilde(qtbot, tmp_path, monkeypatch):
+    """L3: Download's default showed the whole /home/<user>/Downloads path."""
+    monkeypatch.setattr("sys.platform", "linux")
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
+    downloads = tmp_path / "Downloads"
+    with patch("anki_miner.gui.widgets.download_tab.QStandardPaths.writableLocation", return_value=str(downloads)):
+        tab = _make_tab(_DOWNLOAD, qtbot, tmp_path)
+
+    assert tab.output_location_label.text() == "~/Downloads"
+    assert tab.output_location_label.toolTip() == str(downloads)
+
+
 # ---------------------------------------------------------------------------
 # Worker lifecycle + close contract
 # ---------------------------------------------------------------------------
@@ -528,7 +562,47 @@ def test_a_finished_run_states_its_completion_in_the_pinned_bar(spec, qtbot, tmp
     for slot in finished:
         slot(TerminalOutcome.SUCCESS)
 
-    assert tab.action_bar.stage_label.full_text == tr_format(tab._strings.complete_template, 1)
+    assert tab.action_bar.stage_label.full_text == tab._strings.complete_line(1)
+
+
+class _NumerusRecorder(QTranslator):
+    """Passes every string through untouched and records the count tr() was given."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.calls: list[tuple[str, str, int]] = []
+
+    def translate(self, context, source_text, disambiguation=None, n=-1):  # noqa: N802 - Qt override
+        self.calls.append((context, source_text, n))
+        return source_text
+
+    def isEmpty(self) -> bool:  # noqa: N802 - Qt override
+        return False
+
+
+@pytest.mark.parametrize("spec", _RUN_TABS, ids=_spec_id)
+def test_a_one_file_run_hands_its_count_to_the_plural_rule(spec, qtbot, tmp_path, qapp):
+    """P1/P2: Generate, Retime, Condense and Video OCR said "Complete — 1 files processed".
+
+    The count now reaches tr() as Qt's %n, so the catalog picks the form for one
+    (English: "1 file") instead of a sentence written for many.
+    """
+    tab = _make_tab(spec, qtbot, tmp_path)
+    worker = FakeToolWorker()
+    finished = capture_slots(worker.queue_finished)
+    _start_single_run(spec, tab, tmp_path, worker, qtbot)
+    recorder = _NumerusRecorder()
+    qapp.installTranslator(recorder)
+    try:
+        for slot in finished:
+            slot(TerminalOutcome.SUCCESS)
+    finally:
+        qapp.removeTranslator(recorder)
+
+    line = tab.action_bar.stage_label.full_text
+    counted = [source for context, source, n in recorder.calls if context == spec.tab_cls.__name__ and n == 1]
+    assert [source.replace("%n", "1") for source in counted if "%n" in source] == [line]
+    assert "1 files" not in line
 
 
 # ---------------------------------------------------------------------------

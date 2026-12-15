@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, cast
 from PyQt6.QtCore import pyqtSignal
 from PyQt6.QtGui import QDragEnterEvent, QDropEvent, QKeySequence
 from PyQt6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFrame,
     QHBoxLayout,
@@ -190,6 +191,14 @@ class SingleEpisodeTab(MiningTabBase):
         # File selection section with card styling
         file_group = self._create_file_selection_group()
         layout.addWidget(file_group)
+
+        # A09: the curation preference every mining screen shares, a plain row
+        # under the last input card. Off mines straight to cards, without the
+        # Word Curator.
+        self.review_words_checkbox = QCheckBox(self.tr("Review words before mining"))
+        self._bind_review_words_checkbox()
+        self.review_words_checkbox.setToolTip(self.tr("Pick which words get cards before they are made."))
+        layout.addWidget(self.review_words_checkbox)
 
         # Reset audio-track override when the video file changes
         self.video_selector.path_changed.connect(self._on_video_path_changed)
@@ -733,6 +742,7 @@ class SingleEpisodeTab(MiningTabBase):
         source_label = self.card_source_edit.text().strip() or sanitize_source_label(video_file.stem)
         if not source_label:
             source_label = video_file.stem.strip()
+        review_words = self.review_words_checkbox.isChecked()
 
         # Update config with subtitle offset
         offset = self.offset_spinbox.value()
@@ -772,7 +782,7 @@ class SingleEpisodeTab(MiningTabBase):
                 "deck": self.config.anki_deck_name,
                 "note_type": self.config.anki_note_type,
                 "language": config_language(self.config),
-                "review_words": True,  # Single always curates (see curation_cb below).
+                "review_words": review_words,
             },
         )
 
@@ -808,7 +818,7 @@ class SingleEpisodeTab(MiningTabBase):
         self._publish_task_start(self.tr("Single episode"))
 
         # Create and start worker thread
-        curation_cb = self._curation_bridge
+        curation_cb = self._curation_bridge if review_words else None
         self.worker_thread = EpisodeWorkerThread(
             None,
             video_file,
@@ -1068,6 +1078,7 @@ class SingleEpisodeTab(MiningTabBase):
         """
         self._adopt_offset_config(config)
         self._apply_secondary_gate()
+        self._seed_review_words_checkbox()
 
     def shutdown(self) -> None:
         """Invalidate in-flight Audio track…/Test Timing probe callbacks before app close.

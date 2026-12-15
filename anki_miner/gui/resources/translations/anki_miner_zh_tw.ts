@@ -2039,17 +2039,23 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>無法同步此音訊檔案。</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>完成 — 已同步 %1 個檔案</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>完成 — 已同步 %n 個檔案</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>完成 — 已同步 %1 個，已略過 %2 個</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>完成 — 已同步 %n 個，已略過 %1 個</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>未寫入任何字幕 — 全部 %1 個已略過；請查看日誌。</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>未寫入任何字幕 — 全部 %n 個已略過；請查看日誌。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3683,17 +3689,23 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>This file could not be condensed.</source>
         <translation>無法濃縮此檔案。</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>完成 — 已處理 %1 個檔案</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 個檔案</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>完成 — 已處理 %1 個，已略過 %2 個</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 個，已略過 %1 個</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>未濃縮任何檔案 — 全部 %1 個因輸出已存在而略過。啟用覆寫即可重新濃縮。</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>未濃縮任何檔案 — 全部 %n 個因輸出已存在而略過。啟用覆寫即可重新濃縮。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3706,10 +3718,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Audio condensing</source>
         <translation>音訊濃縮</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>此 ffmpeg 版本無法濃縮音訊。請安裝其他 ffmpeg 版本。</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5081,17 +5089,23 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>無法下載此網址。</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>完成 — 已下載 %1 個</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>完成 — 已下載 %n 個</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>完成 — 已下載 %1 個，%2 個已存在</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>完成 — 已下載 %n 個，%1 個已存在</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>未下載任何項目 — 這 %1 個在下載資料夾中都已存在。</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>未下載任何項目 — 這 %n 個在下載資料夾中都已存在。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -7983,17 +7997,23 @@ Words to add: %3. Continue?</source>
         <source>This volume could not be processed.</source>
         <translation>無法處理此卷。</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>完成 — 已處理 %1 卷</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 卷</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>完成 — 已處理 %1 卷，%2 卷已有 .mokuro 檔案</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 卷，%1 卷已有 .mokuro 檔案</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>未處理任何項目 — 這 %1 卷都已有 .mokuro 檔案。勾選「重做」即可再次執行 OCR。</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>未處理任何項目 — 這 %n 卷都已有 .mokuro 檔案。勾選「重做」即可再次執行 OCR。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9186,13 +9206,17 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>無法讀取此檔案。</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>完成 — 已檢查 %1 個檔案</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>完成 — 已檢查 %n 個檔案</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>完成 — 已檢查 %1 個，已略過 %2 個（沒有採集語言的單字）</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>完成 — 已檢查 %n 個，已略過 %1 個（沒有採集語言的單字）</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11610,6 +11634,14 @@ Your installed resources and your theme are kept.</source>
         <translation>取消處理</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>採集前先審閱單字</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>在製作卡片前，選擇哪些單字要製作卡片。</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>集數採集頁籤</translation>
     </message>
@@ -11845,17 +11877,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>無法轉錄此檔案。</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>完成 — 已處理 %1 個檔案</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 個檔案</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>完成 — 已處理 %1 個，已略過 %2 個</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 個，已略過 %1 個</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>未產生任何字幕 — 全部 %1 個已略過；請查看日誌。</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>未產生任何字幕 — 全部 %n 個已略過；請查看日誌。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12107,17 +12145,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>無法重新計時此檔案。</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>完成 — 已處理 %1 個檔案</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 個檔案</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>完成 — 已處理 %1 個，已略過 %2 個</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 個，已略過 %1 個</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>未重新校時任何檔案 — 全部 %1 個因輸出已存在而略過。啟用覆寫即可取代它。</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>未重新校時任何檔案 — 全部 %n 個因輸出已存在而略過。啟用覆寫即可取代它。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12899,13 +12943,17 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>此影片的部分軌道無法儲存。</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>完成 — 已從 %1 部影片儲存軌道</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>完成 — 已從 %n 部影片儲存軌道</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>完成 — 已處理 %1 部影片，已略過 %2 部</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 部影片，已略過 %1 部</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13387,17 +13435,23 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>無法讀取此影片。</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>完成 — 已處理 %1 個檔案</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 個檔案</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>完成 — 已處理 %1 個，已略過 %2 個</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>完成 — 已處理 %n 個，已略過 %1 個</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>未儲存任何字幕 — 全部 %1 個已略過；請查看日誌。</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>未儲存任何字幕 — 全部 %n 個已略過；請查看日誌。</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13554,6 +13608,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>圖像字幕會在整個畫面上辨識，因此不需要選取區域。</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>已安裝</translation>
     </message>
     <message>
         <source>Download OCR models</source>

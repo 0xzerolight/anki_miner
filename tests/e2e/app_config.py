@@ -148,5 +148,9 @@ def build_app_config(e2e: E2EConfig, test_home: Path, *, bypass_known_words: boo
         include_known_words=include_known_words,
         deduplicate_sentences=deduplicate_sentences,
         allow_duplicate_cards=allow_duplicate_cards,
+        # The drivers mine through SingleEpisodeTab, which opens the Word Curator
+        # only with the shared Review setting on; without it the curation
+        # responder (--policy) never runs and curation_offered stays empty.
+        review_words_before_mining=True,
         # Default expression_audio field stays "" (feature off) → no audio fetch.
     )

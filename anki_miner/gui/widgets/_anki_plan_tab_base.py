@@ -33,7 +33,12 @@ from PyQt6.QtWidgets import (
 )
 
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils.qt_helpers import configure_data_view, data_row_height, urls_from_event
+from anki_miner.gui.utils.qt_helpers import (
+    call_on_popup_open,
+    configure_data_view,
+    data_row_height,
+    urls_from_event,
+)
 from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost, TaskPublisherMixin, WorkflowActionBar
 from anki_miner.gui.widgets.enhanced import ModernButton
@@ -286,11 +291,19 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         event.ignore()
 
     # ------------------------------------------------------------------
-    # Deck dropdown (fetched on every show, refilled in place)
+    # Deck dropdown (fetched on every show and every opening, refilled in place)
     # ------------------------------------------------------------------
+
+    #: Whether the deck dropdown already re-fetches when it opens.
+    _deck_popup_watched: bool = False
 
     def showEvent(self, event) -> None:  # noqa: N802 - Qt override
         super().showEvent(event)
+        if not self._deck_popup_watched:
+            # Here rather than at construction so the subclasses, which build
+            # the combo, need no hook: by the first show it exists.
+            self._deck_popup_watched = True
+            call_on_popup_open(self._deck_combo(), self.ensure_decks)
         self.ensure_decks()
 
     def ensure_decks(self) -> None:
@@ -298,11 +311,13 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
 
         Not latched on the first answer: a deck made in Anki while Anki Miner
         is open (Deck Filter's own Copy target included) must show up the next
-        time this screen is looked at, and a changed AnkiConnect URL must not
-        keep the old Anki's decks. One ``deckNames`` call is cheap. Not during
-        a run: a refill that loses the picked deck re-picks "none", and a scan
-        landing after that would hold a plan for a deck the screen no longer
-        shows.
+        time this screen is looked at or its dropdown is opened, and a changed
+        AnkiConnect URL must not keep the old Anki's decks. One ``deckNames``
+        call is cheap. An answer equal to the list leaves the combo untouched,
+        so a fetch landing while the dropdown is open does not disturb it. Not
+        during a run: a refill that loses the picked deck re-picks "none", and
+        a scan landing after that would hold a plan for a deck the screen no
+        longer shows.
 
         Also the slot for ``MainWindow.anki_reachable``: a validation sweep that
         has just found Anki is the only thing that can retry while this tab is

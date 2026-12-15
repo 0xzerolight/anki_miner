@@ -2042,17 +2042,26 @@ Es werden keine Indexdateien gelöscht.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Diese Audiodatei konnte nicht synchronisiert werden.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Abgeschlossen — %1 Datei(en) synchronisiert</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei synchronisiert</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien synchronisiert</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Abgeschlossen — %1 synchronisiert, %2 übersprungen</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n synchronisiert, %1 übersprungen</numerusform>
+            <numerusform>Abgeschlossen — %n synchronisiert, %1 übersprungen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Keine Untertitel geschrieben — alle %1 übersprungen; siehe Protokoll.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Keine Untertitel geschrieben — %n Datei übersprungen; siehe Protokoll.</numerusform>
+            <numerusform>Keine Untertitel geschrieben — alle %n übersprungen; siehe Protokoll.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3701,17 +3710,26 @@ Dies ändert %n Notizen (%1) und versieht sie mit dem Tag %2. Fortfahren?</numer
         <source>This file could not be condensed.</source>
         <translation>Diese Datei konnte nicht kondensiert werden.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Abgeschlossen — %1 Dateien verarbeitet</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei verarbeitet</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien verarbeitet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Abgeschlossen — %1 Dateien verarbeitet, %2 übersprungen</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei verarbeitet, %1 übersprungen</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien verarbeitet, %1 übersprungen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Nichts kondensiert — alle %1 übersprungen, weil ihre Ausgabe bereits existiert. Aktivieren Sie Überschreiben, um erneut zu kondensieren.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Nichts kondensiert — %n Datei übersprungen, weil ihre Ausgabe bereits existiert. Aktivieren Sie Überschreiben, um erneut zu kondensieren.</numerusform>
+            <numerusform>Nichts kondensiert — alle %n übersprungen, weil ihre Ausgabe bereits existiert. Aktivieren Sie Überschreiben, um erneut zu kondensieren.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3724,10 +3742,6 @@ Dies ändert %n Notizen (%1) und versieht sie mit dem Tag %2. Fortfahren?</numer
     <message>
         <source>Audio condensing</source>
         <translation>Audiokondensierung</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Dieser ffmpeg-Build kann kein Audio kondensieren. Installieren Sie einen anderen ffmpeg-Build.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5107,17 +5121,26 @@ Es werden keine Dateien von der Festplatte gelöscht.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Diese URL konnte nicht heruntergeladen werden.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Abgeschlossen — %1 heruntergeladen</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n heruntergeladen</numerusform>
+            <numerusform>Abgeschlossen — %n heruntergeladen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Abgeschlossen — %1 heruntergeladen, %2 bereits vorhanden</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n heruntergeladen, %1 bereits vorhanden</numerusform>
+            <numerusform>Abgeschlossen — %n heruntergeladen, %1 bereits vorhanden</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Nichts heruntergeladen — alle %1 sind bereits im Download-Ordner vorhanden.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Nichts heruntergeladen — %n Element ist bereits im Download-Ordner vorhanden.</numerusform>
+            <numerusform>Nichts heruntergeladen — alle %n sind bereits im Download-Ordner vorhanden.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8022,17 +8045,26 @@ Hinzuzufügende Wörter: %3. Fortfahren?</translation>
         <source>This volume could not be processed.</source>
         <translation>Dieser Band konnte nicht verarbeitet werden.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Abgeschlossen — %1 Band/Bände verarbeitet</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Band verarbeitet</numerusform>
+            <numerusform>Abgeschlossen — %n Bände verarbeitet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Abgeschlossen — %1 verarbeitet, %2 hatten bereits eine .mokuro-Datei</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n verarbeitet, %1 hatten bereits eine .mokuro-Datei</numerusform>
+            <numerusform>Abgeschlossen — %n verarbeitet, %1 hatten bereits eine .mokuro-Datei</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Nichts verarbeitet — alle %1 haben bereits eine .mokuro-Datei. Aktivieren Sie „Erneut verarbeiten“, um OCR erneut auszuführen.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Nichts verarbeitet — %n Band hat bereits eine .mokuro-Datei. Aktivieren Sie „Erneut verarbeiten“, um OCR erneut auszuführen.</numerusform>
+            <numerusform>Nichts verarbeitet — alle %n haben bereits eine .mokuro-Datei. Aktivieren Sie „Erneut verarbeiten“, um OCR erneut auszuführen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9229,13 +9261,19 @@ Es werden keine Indexdateien gelöscht.</translation>
         <source>This file could not be read.</source>
         <translation>Diese Datei konnte nicht gelesen werden.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Abgeschlossen — %1 Datei(en) geprüft</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei geprüft</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien geprüft</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Abgeschlossen — %1 geprüft, %2 übersprungen (keine Wörter in der Mining-Sprache)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n geprüft, %1 übersprungen (keine Wörter in der Mining-Sprache)</numerusform>
+            <numerusform>Abgeschlossen — %n geprüft, %1 übersprungen (keine Wörter in der Mining-Sprache)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11657,6 +11695,14 @@ Ihre installierten Ressourcen und Ihr Design bleiben erhalten.</translation>
         <translation>Verarbeitung abbrechen</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Wörter vor dem Sammeln prüfen</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Wählen Sie aus, welche Wörter Karten erhalten, bevor diese erstellt werden.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Folgen-Mining-Tab</translation>
     </message>
@@ -11894,17 +11940,26 @@ Ihre installierten Ressourcen und Ihr Design bleiben erhalten.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Diese Datei konnte nicht transkribiert werden.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Abgeschlossen — %1 Dateien verarbeitet</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei verarbeitet</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien verarbeitet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Abgeschlossen — %1 Dateien verarbeitet, %2 übersprungen</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei verarbeitet, %1 übersprungen</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien verarbeitet, %1 übersprungen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Keine Untertitel erzeugt — alle %1 übersprungen; siehe Protokoll.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Keine Untertitel erzeugt — %n Datei übersprungen; siehe Protokoll.</numerusform>
+            <numerusform>Keine Untertitel erzeugt — alle %n übersprungen; siehe Protokoll.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12156,17 +12211,26 @@ Ihre installierten Ressourcen und Ihr Design bleiben erhalten.</translation>
         <source>This file could not be retimed.</source>
         <translation>Diese Datei konnte nicht neu getaktet werden.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Abgeschlossen — %1 Dateien verarbeitet</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei verarbeitet</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien verarbeitet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Abgeschlossen — %1 Dateien verarbeitet, %2 übersprungen</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei verarbeitet, %1 übersprungen</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien verarbeitet, %1 übersprungen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Keine Dateien neu getaktet — alle %1 übersprungen, weil ihre Ausgabe bereits existiert. Aktivieren Sie Überschreiben, um sie zu ersetzen.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Keine Dateien neu getaktet — %n Datei übersprungen, weil ihre Ausgabe bereits existiert. Aktivieren Sie Überschreiben, um sie zu ersetzen.</numerusform>
+            <numerusform>Keine Dateien neu getaktet — alle %n übersprungen, weil ihre Ausgabe bereits existiert. Aktivieren Sie Überschreiben, um sie zu ersetzen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12948,13 +13012,19 @@ Ihre installierten Ressourcen und Ihr Design bleiben erhalten.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Einige Spuren dieses Videos konnten nicht gespeichert werden.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Abgeschlossen — Spuren aus %1 Video(s) gespeichert</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Abgeschlossen — Spuren aus %n Video gespeichert</numerusform>
+            <numerusform>Abgeschlossen — Spuren aus %n Videos gespeichert</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Abgeschlossen — %1 Video(s) fertig, %2 übersprungen</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Video fertig, %1 übersprungen</numerusform>
+            <numerusform>Abgeschlossen — %n Videos fertig, %1 übersprungen</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13437,17 +13507,26 @@ Ihre installierten Ressourcen und Ihr Design bleiben erhalten.</translation>
         <source>This video could not be read.</source>
         <translation>Dieses Video konnte nicht gelesen werden.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Abgeschlossen — %1 Dateien verarbeitet</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei verarbeitet</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien verarbeitet</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Abgeschlossen — %1 Dateien verarbeitet, %2 übersprungen</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Abgeschlossen — %n Datei verarbeitet, %1 übersprungen</numerusform>
+            <numerusform>Abgeschlossen — %n Dateien verarbeitet, %1 übersprungen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Keine Untertitel gespeichert — alle %1 übersprungen; siehe Protokoll.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Keine Untertitel gespeichert — %n Datei übersprungen; siehe Protokoll.</numerusform>
+            <numerusform>Keine Untertitel gespeichert — alle %n übersprungen; siehe Protokoll.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13604,6 +13683,10 @@ Ihre installierten Ressourcen und Ihr Design bleiben erhalten.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Bilduntertitel werden über das ganze Bild gelesen und brauchen daher keinen Bereich.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Installiert</translation>
     </message>
     <message>
         <source>Download OCR models</source>

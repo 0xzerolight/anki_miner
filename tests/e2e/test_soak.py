@@ -187,6 +187,7 @@ def test_inprocess_fake_soak(isolated_home: Path, tmp_path: Path, qtbot, fake_an
         assert isinstance(s, SessionReport)
         assert s.ok, s.errors
         assert s.words_found > 0
+        assert s.curation_offered, "the Word Curator never opened, so --policy went unused"
         assert s.cards_created == per
         assert s.delta, "per-session delta should be populated"
         assert s.snapshot_pre is not None and s.snapshot_post is not None

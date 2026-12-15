@@ -10,6 +10,7 @@ import pytest
 import requests
 
 from anki_miner.languages.registry import get_profile
+from anki_miner.services import audio_fetch_common, resource_updates
 from anki_miner.services.reading import web_article
 from anki_miner.services.reading.web_article import (
     ArticleFetchError,
@@ -168,6 +169,120 @@ def test_a_junk_word_on_the_articles_wrapper_does_not_lose_the_article(wrapper: 
     article = extract_article(page, "https://www.example.com/neko")
 
     assert "吾輩は猫である。名前はまだ無い。" in article.text
+
+
+def _wiki_heading(level: int, title: str) -> str:
+    """A MediaWiki heading: the h2/h3 plus its ``[編集]`` edit link."""
+    return (
+        f'<div class="mw-heading mw-heading{level}"><h{level}>{title}</h{level}>'
+        '<span class="mw-editsection"><span class="mw-editsection-bracket">[</span>'
+        '<a href="/edit">編集</a><span class="mw-editsection-bracket">]</span></span></div>'
+    )
+
+
+def _ref(n: int) -> str:
+    return f'<sup class="mw-ref reference"><a href="#cite_note-{n}">[{n}]</a></sup>'
+
+
+_WIKI_LEAD = "架空島は、架空県の沖合に浮かぶ島である。周囲はおよそ百三十キロで、円に近い形をしている。"
+_WIKI_GEO = "島の大部分は山地で、中央には千九百メートルを超える峰がそびえる。海岸から山頂までの高低差が大きい。"
+_WIKI_CLIMATE = [
+    f"{month}の島は、海から来る湿った風が山にぶつかり、毎日のように雨が降る。山の上では霧も濃くなり、道が見えなくなることもある。"
+    for month in ("一月", "三月", "五月", "七月", "九月", "十一月")
+]
+_WIKI_HISTORY = "古い記録によれば、島には千年以上前から人が暮らしていた。漁業と林業が長く島の暮らしを支えてきた。"
+
+#: A Parsoid page: each heading's part in a <section>, an h3 section inside
+#: its h2 section, the lead in section 0 beside an infobox.
+_WIKI_PAGE = (
+    "<html><head><title>架空島 - 例のウィキ</title></head><body>"
+    '<div class="mw-body"><div class="mw-content-ltr mw-parser-output">'
+    '<section data-mw-section-id="0">'
+    '<div class="pathnavbox"><a href="/w">世界</a> &gt; <a href="/a">アジア</a> &gt; <a href="/k">架空県</a> &gt; <b>架空島</b></div>'
+    '<div class="hatnote dablink noprint">「架空」はこの項目へ転送されています。ほかの用法は別の項目を見てください。</div>'
+    '<table class="infobox"><tr><th>所在地</th><td>架空県の沖合およそ六十キロの海上</td></tr>'
+    "<tr><th>面積</th><td>五百平方キロメートルほどの広さ</td></tr>"
+    '<tr class="noprint"><td colspan="2"><a href="/t">テンプレートを表示</a></td></tr></table>'
+    f'<p>架空島は、<a href="/k">架空県</a>の沖合に浮かぶ島である{_ref(1)}。周囲はおよそ百三十キロで、円に近い形をしている。</p>'
+    "</section>"
+    f'<section data-mw-section-id="1">{_wiki_heading(2, "地理")}<p>{_WIKI_GEO}</p>'
+    f'<section data-mw-section-id="2">{_wiki_heading(3, "気候")}'
+    + "".join(f"<p>{text}{_ref(2)}</p>" for text in _WIKI_CLIMATE)
+    + "</section></section>"
+    f'<section data-mw-section-id="3">{_wiki_heading(2, "歴史")}<p>{_WIKI_HISTORY}</p></section>'
+    f'<section data-mw-section-id="4">{_wiki_heading(2, "脚注")}'
+    '<div class="reflist"><ol class="mw-references references">'
+    '<li id="cite_note-1"><a href="#r1">↑</a> <span class="mw-reference-text reference-text">架空県『架空島の記録』架空出版、二〇〇一年、十二ページ。</span></li>'
+    '<li id="cite_note-2"><a href="#r2">↑</a> <span class="mw-reference-text reference-text">架空気象台『島の雨』架空出版、二〇一〇年、三ページ。</span></li>'
+    "</ol></div></section>"
+    f'<section data-mw-section-id="5">{_wiki_heading(2, "関連項目")}'
+    '<ul><li><a href="/k">架空県</a></li><li><a href="/u">架空の海に浮かぶほかの島々の一覧</a></li></ul>'
+    '<div class="side-box sistersitebox noprint">ウィキメディア・コモンズには、架空島に関連するカテゴリがあります。</div>'
+    '<div class="side-box sisterproject noprint">ウィキブックスにCookbook関連の解説書・教科書があります。</div>'
+    '<div class="navbox"><table><tr><th class="navbox-title">架空県の島</th></tr>'
+    '<tr><td class="navbox-list"><a href="/1">架空島</a>・<a href="/2">空想島</a>・<a href="/3">夢見島</a>・<a href="/4">幻島</a></td></tr>'
+    "</table></div></section>"
+    "</div></div></body></html>"
+)
+
+
+def test_a_sectioned_wiki_page_keeps_the_lead_and_every_prose_section() -> None:
+    """The densest block is the h3 section; the article is every prose section around it.
+
+    The lead is one paragraph beside six in 気候: a sibling has to clear a
+    fixed floor, not a fraction of the winner, or the lead goes.
+    """
+    article = extract_article(_WIKI_PAGE, "https://ja.example.org/wiki/x", rules=get_profile("ja").sentence_rules)
+
+    assert article.text.split("\n\n") == [_WIKI_LEAD, "地理", _WIKI_GEO, "気候", *_WIKI_CLIMATE, "歴史", _WIKI_HISTORY]
+
+
+def test_a_sectioned_wiki_page_drops_its_chrome() -> None:
+    article = extract_article(_WIKI_PAGE, "https://ja.example.org/wiki/x", rules=get_profile("ja").sentence_rules)
+
+    for chrome in (
+        "編集",
+        "世界",
+        "転送",
+        "所在地",
+        "テンプレートを表示",
+        "[1]",
+        "↑",
+        "脚注",
+        "関連項目",
+        "ウィキメディア・コモンズ",
+        "Cookbook",
+        "夢見島",
+    ):
+        assert chrome not in article.text, chrome
+
+
+_POST = [
+    f"On day {day} the trail climbed through pine forest, and the river stayed in sight below us the whole time."
+    for day in ("one", "two", "three", "four", "five", "six")
+]
+_POST_HTML = "".join(f"<p>{text}</p>" for text in _POST)
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        # A lone <section> post body between an intro and an author box.
+        '<html><body><div id="page"><div class="blog-intro"><p>Welcome back to my little travel blog.</p></div>'
+        f'<section class="post">{_POST_HTML}</section>'
+        '<div class="author-profile"><p>I write about hiking every weekend.</p></div></div></body></html>',
+        # The post's section inside a wrapper section, beside a widget area.
+        f'<html><body><section id="wrapper"><section class="entry">{_POST_HTML}</section>'
+        '<div class="widget-area"><div class="widget"><p>Join my mailing list for weekly trail notes.</p></div></div>'
+        "</section></body></html>",
+    ],
+    ids=["intro-and-author-box", "wrapper-and-widget"],
+)
+def test_one_section_post_keeps_only_its_own_paragraphs(page: str) -> None:
+    """The section join is for a run of sections; one section beside other blocks is not one."""
+    article = extract_article(page, "https://blog.example.com/hike", rules=get_profile("en").sentence_rules)
+
+    assert article.text.split("\n\n") == _POST
 
 
 def test_source_label_with_only_a_site() -> None:
@@ -348,6 +463,41 @@ def test_an_invalid_address_never_reaches_the_session() -> None:
 
     assert excinfo.value.reason == "invalid_url"
     assert session.calls == []
+
+
+def _record_sends(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, str]]:
+    """Answer every request a real ``requests.Session`` sends with a page; record (session id, User-Agent)."""
+    sent: list[tuple[int, str]] = []
+
+    def send(self: requests.Session, request: requests.PreparedRequest, **kwargs) -> _FakeResponse:
+        sent.append((id(self), request.headers["User-Agent"]))
+        return _FakeResponse(_NEWS_JA.encode("utf-8"), url=str(request.url))
+
+    def browser_session() -> requests.Session:
+        raise AssertionError("web pages are fetched under Anki Miner's own User-Agent")
+
+    monkeypatch.setattr(requests.Session, "send", send)
+    monkeypatch.setattr(audio_fetch_common, "new_browser_session", browser_session)
+    return sent
+
+
+def test_an_own_session_names_anki_miner_not_a_browser(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Wikipedia answers a bot under a browser's User-Agent with HTTP 429."""
+    sent = _record_sends(monkeypatch)
+
+    fetch_article("https://ja.example.org/wiki/neko")
+
+    assert [agent for _session, agent in sent] == [resource_updates._USER_AGENT]
+    assert resource_updates._USER_AGENT.startswith("anki-miner ")
+
+
+def test_fetch_articles_sends_every_address_over_one_named_session(monkeypatch: pytest.MonkeyPatch) -> None:
+    sent = _record_sends(monkeypatch)
+
+    fetch_articles(["https://a.example/1", "https://b.example/2"])
+
+    assert [agent for _session, agent in sent] == [resource_updates._USER_AGENT] * 2
+    assert len({session for session, _agent in sent}) == 1
 
 
 def test_fetch_articles_keeps_going_after_a_failure() -> None:

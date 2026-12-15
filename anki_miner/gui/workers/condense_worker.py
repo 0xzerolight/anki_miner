@@ -7,8 +7,8 @@ the ffmpeg condense pass, sidecar writing) lives in
 :func:`~anki_miner.services.audio_condenser.condense_one`. This worker is the
 signal adapter: it uses the precomputed output path, runs the skip gate, calls
 ``condense_one``, and maps its structured :class:`~anki_miner.services.audio_condenser.CondenseStatus`
-back to translated messages. ``EncoderUnavailableError`` and
-``FilterUnavailableError`` are declared as queue-stopping fatal exceptions.
+back to translated messages. ``EncoderUnavailableError`` is declared as a
+queue-stopping fatal exception.
 """
 
 from __future__ import annotations
@@ -26,7 +26,6 @@ from anki_miner.services.audio_condenser import (
     CondenseResult,
     CondenseStatus,
     EncoderUnavailableError,
-    FilterUnavailableError,
     condense_one,
     merge_condensed,
 )
@@ -148,9 +147,8 @@ class CondenseWorker(FileQueueWorker):
        warning is surfaced through ``file_note`` — never as a ``file_finished``
        error (the audio is already good).
 
-    :class:`~anki_miner.services.audio_condenser.EncoderUnavailableError` and
-    :class:`~anki_miner.services.audio_condenser.FilterUnavailableError` stop the
-    entire queue (every remaining file would hit the same broken ffmpeg) after
+    :class:`~anki_miner.services.audio_condenser.EncoderUnavailableError` stops
+    the entire queue (every remaining file would hit the same broken ffmpeg) after
     emitting a per-file error for the triggering file — distinct from a
     user cancel (``is_cancelled`` stays False). All other exceptions are caught
     per-file so the queue continues.
@@ -193,12 +191,11 @@ class CondenseWorker(FileQueueWorker):
     #: reuse of retiming's channel (``subtitle_retime_worker.file_note``).
     file_note = pyqtSignal(int, str)
 
-    #: A missing encoder, or an ffmpeg whose ``aselect`` does not filter, dooms
-    #: every remaining file — stop the queue (see base loop).
-    _FATAL_QUEUE_EXCEPTIONS = (EncoderUnavailableError, FilterUnavailableError)
+    #: A missing encoder dooms every remaining file — stop the queue (see base loop).
+    _FATAL_QUEUE_EXCEPTIONS = (EncoderUnavailableError,)
 
     #: Four files at once (owner ruling 2026-11-29): each condense ffmpeg is
-    #: single-threaded in aselect + loudnorm, so a season takes about a quarter
+    #: single-threaded in its filter graph + loudnorm, so a season takes about a quarter
     #: of the time, outputs byte-identical. No chain key: every item writes
     #: files of its own. ``validate_condense_outputs`` refuses a shared output,
     #: merge parts are named by index, the sidecars are named after the output,
@@ -456,9 +453,8 @@ class CondenseWorker(FileQueueWorker):
             # CONDENSE_FAILED covers a launch failure, a nonzero exit and a
             # timeout alike, so the bare name is not actionable — carry ffmpeg's
             # own one-line diagnosis. The full 50-line tail stays in the log:
-            # for the aselect-depth bug the offending line was the whole 4 KB
-            # filter expression, and this string lands in the Activity Log and
-            # the Copy buffer behind it.
+            # a filter-graph error can quote the whole multi-KB graph, and this
+            # string lands in the Activity Log and the Copy buffer behind it.
             self._emit(
                 self.file_finished,
                 idx,

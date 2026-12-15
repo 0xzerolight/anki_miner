@@ -907,7 +907,8 @@ def test_queue_finished_success_pins_summary(qtbot, tmp_path):
     tab._cancelled = False
     tab._on_queue_finished()
     assert tab.progress_widget.progress_bar.value() == 100
-    assert tab.progress_widget.status_label.text() == "Complete — 3 files processed"
+    assert tab.progress_widget.status_label.text() == tab._strings.complete_line(3)
+    assert "3 file" in tab.progress_widget.status_label.text()
 
 
 def test_queue_finished_cancelled_keeps_the_frozen_bar(qtbot, tmp_path):

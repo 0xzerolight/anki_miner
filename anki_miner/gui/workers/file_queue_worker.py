@@ -88,7 +88,7 @@ class FileQueueWorker(CancellableWorker):
     #: triggering item's error, then stops WITHOUT touching ``_cancel_event`` —
     #: ``is_cancelled`` must stay False so callers can tell a tool error from a
     #: user cancel. Subclasses override, e.g. condense's
-    #: ``(EncoderUnavailableError, FilterUnavailableError)``. The default
+    #: ``(EncoderUnavailableError,)``. The default
     #: empty tuple means no exception stops the queue — retiming's self-tuning
     #: engine chain shortens itself on a missing alass rather than raising, so
     #: it declares no override.

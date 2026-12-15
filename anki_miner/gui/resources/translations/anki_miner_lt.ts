@@ -2045,17 +2045,29 @@ Indekso failai neištrinami.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Šio garso failo nepavyko sinchronizuoti.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Baigta — sinchronizuota failų: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Baigta — sinchronizuotas %n failas</numerusform>
+            <numerusform>Baigta — sinchronizuoti %n failai</numerusform>
+            <numerusform>Baigta — sinchronizuota %n failų</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Baigta — sinchronizuota: %1, praleista: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Baigta — sinchronizuota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — sinchronizuota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — sinchronizuota: %n, praleista: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Subtitrai neįrašyti — praleisti visi (%1); žr. žurnalą.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Subtitrai neįrašyti — praleistas %n failas; žr. žurnalą.</numerusform>
+            <numerusform>Subtitrai neįrašyti — praleisti visi %n failai; žr. žurnalą.</numerusform>
+            <numerusform>Subtitrai neįrašyti — praleisti visi (%n); žr. žurnalą.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3717,17 +3729,29 @@ Bus pakeista %n užrašų (%1) ir pažymėta žyma %2. Tęsti?</numerusform>
         <source>This file could not be condensed.</source>
         <translation>Šio failo nepavyko suspausti.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Baigta — apdorota failų: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Baigta — apdorotas %n failas</numerusform>
+            <numerusform>Baigta — apdoroti %n failai</numerusform>
+            <numerusform>Baigta — apdorota %n failų</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Baigta — apdorota: %1, praleista: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Niekas nesuspausta — praleisti visi (%1), nes jų išvestis jau yra. Įjunkite perrašymą, kad suspaustumėte dar kartą.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Niekas nesuspausta — praleistas %n failas, nes jo išvestis jau yra. Įjunkite „Perrašyti“, kad suspaustumėte dar kartą.</numerusform>
+            <numerusform>Niekas nesuspausta — praleisti visi %n failai, nes jų išvestis jau yra. Įjunkite „Perrašyti“, kad suspaustumėte dar kartą.</numerusform>
+            <numerusform>Niekas nesuspausta — praleisti visi (%n), nes jų išvestis jau yra. Įjunkite „Perrašyti“, kad suspaustumėte dar kartą.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3740,10 +3764,6 @@ Bus pakeista %n užrašų (%1) ir pažymėta žyma %2. Tęsti?</numerusform>
     <message>
         <source>Audio condensing</source>
         <translation>Garso suspaudimas</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Ši ffmpeg versija negali suspausti garso. Įdiekite kitą ffmpeg versiją.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5131,17 +5151,29 @@ Failai diske neištrinami.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Šio URL nepavyko atsisiųsti.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Baigta — atsisiųsta: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Baigta — atsisiųsta: %n</numerusform>
+            <numerusform>Baigta — atsisiųsta: %n</numerusform>
+            <numerusform>Baigta — atsisiųsta: %n</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Baigta — atsisiųsta: %1, jau buvo: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Baigta — atsisiųsta: %n, jau buvo: %1</numerusform>
+            <numerusform>Baigta — atsisiųsta: %n, jau buvo: %1</numerusform>
+            <numerusform>Baigta — atsisiųsta: %n, jau buvo: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Nieko neatsisiųsta — visi (%1) jau yra atsisiuntimų aplanke.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Nieko neatsisiųsta — %n elementas jau yra atsisiuntimų aplanke.</numerusform>
+            <numerusform>Nieko neatsisiųsta — visi %n elementai jau yra atsisiuntimų aplanke.</numerusform>
+            <numerusform>Nieko neatsisiųsta — visi (%n) jau yra atsisiuntimų aplanke.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8059,17 +8091,29 @@ Pridedamų žodžių: %3. Tęsti?</translation>
         <source>This volume could not be processed.</source>
         <translation>Šio tomo apdoroti nepavyko.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Baigta — apdorota tomų: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Baigta — apdorotas %n tomas</numerusform>
+            <numerusform>Baigta — apdoroti %n tomai</numerusform>
+            <numerusform>Baigta — apdorota %n tomų</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Baigta — apdorota: %1, jau turėjo .mokuro failą: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Baigta — apdorota: %n, jau turėjo .mokuro failą: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, jau turėjo .mokuro failą: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, jau turėjo .mokuro failą: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Niekas neapdorota — visi (%1) jau turi .mokuro failą. Pažymėkite „Perdaryti“, kad OCR būtų vykdomas dar kartą.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Niekas neapdorota — %n tomas jau turi .mokuro failą. Pažymėkite „Perdaryti“, kad OCR būtų vykdomas dar kartą.</numerusform>
+            <numerusform>Niekas neapdorota — visi %n tomai jau turi .mokuro failą. Pažymėkite „Perdaryti“, kad OCR būtų vykdomas dar kartą.</numerusform>
+            <numerusform>Niekas neapdorota — visi (%n) jau turi .mokuro failą. Pažymėkite „Perdaryti“, kad OCR būtų vykdomas dar kartą.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9270,13 +9314,21 @@ Indekso failai neištrinami.</translation>
         <source>This file could not be read.</source>
         <translation>Šio failo nuskaityti nepavyko.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Baigta — patikrinta failų: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Baigta — patikrintas %n failas</numerusform>
+            <numerusform>Baigta — patikrinti %n failai</numerusform>
+            <numerusform>Baigta — patikrinta %n failų</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Baigta — patikrinta: %1, praleista: %2 (nėra žodžių rinkimo kalba)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Baigta — patikrinta: %n, praleista: %1 (nėra žodžių rinkimo kalba)</numerusform>
+            <numerusform>Baigta — patikrinta: %n, praleista: %1 (nėra žodžių rinkimo kalba)</numerusform>
+            <numerusform>Baigta — patikrinta: %n, praleista: %1 (nėra žodžių rinkimo kalba)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11702,6 +11754,14 @@ Your installed resources and your theme are kept.</source>
         <translation>Atšaukti apdorojimą</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Peržiūrėti žodžius prieš renkant</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Pasirinkite, kuriems žodžiams kurti korteles, prieš jas sukuriant.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Serijos rinkimo skiltis</translation>
     </message>
@@ -11941,17 +12001,29 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>Šio failo transkribuoti nepavyko.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Baigta — apdorota failų: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Baigta — apdorotas %n failas</numerusform>
+            <numerusform>Baigta — apdoroti %n failai</numerusform>
+            <numerusform>Baigta — apdorota %n failų</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Baigta — apdorota: %1, praleista: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Subtitrų nesugeneruota — praleisti visi (%1); žr. žurnalą.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Subtitrų nesugeneruota — praleistas %n failas; žr. žurnalą.</numerusform>
+            <numerusform>Subtitrų nesugeneruota — praleisti visi %n failai; žr. žurnalą.</numerusform>
+            <numerusform>Subtitrų nesugeneruota — praleisti visi (%n); žr. žurnalą.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12203,17 +12275,29 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>Šio failo laiko sutapdinti nepavyko.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Baigta — apdorota failų: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Baigta — apdorotas %n failas</numerusform>
+            <numerusform>Baigta — apdoroti %n failai</numerusform>
+            <numerusform>Baigta — apdorota %n failų</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Baigta — apdorota: %1, praleista: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Nesutapdintas nė vienas failas — praleisti visi (%1), nes jų išvestis jau yra. Įjunkite „Perrašyti“, kad ją pakeistumėte.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Nesutapdintas nė vienas failas — praleistas %n failas, nes jo išvestis jau yra. Įjunkite „Perrašyti“, kad ją pakeistumėte.</numerusform>
+            <numerusform>Nesutapdintas nė vienas failas — praleisti visi %n failai, nes jų išvestis jau yra. Įjunkite „Perrašyti“, kad ją pakeistumėte.</numerusform>
+            <numerusform>Nesutapdintas nė vienas failas — praleisti visi (%n), nes jų išvestis jau yra. Įjunkite „Perrašyti“, kad ją pakeistumėte.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12995,13 +13079,21 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Kai kurių šio vaizdo įrašo takelių įrašyti nepavyko.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Baigta — takeliai įrašyti iš vaizdo įrašų: %1</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Baigta — takeliai įrašyti iš %n vaizdo įrašo</numerusform>
+            <numerusform>Baigta — takeliai įrašyti iš %n vaizdo įrašų</numerusform>
+            <numerusform>Baigta — takeliai įrašyti iš %n vaizdo įrašų</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Baigta — vaizdo įrašų apdorota: %1, praleista: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Baigta — apdorotas %n vaizdo įrašas, praleista: %1</numerusform>
+            <numerusform>Baigta — apdoroti %n vaizdo įrašai, praleista: %1</numerusform>
+            <numerusform>Baigta — apdorota %n vaizdo įrašų, praleista: %1</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13485,17 +13577,29 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>Šio vaizdo įrašo nuskaityti nepavyko.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Baigta — apdorota failų: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Baigta — apdorotas %n failas</numerusform>
+            <numerusform>Baigta — apdoroti %n failai</numerusform>
+            <numerusform>Baigta — apdorota %n failų</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Baigta — apdorota: %1, praleista: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+            <numerusform>Baigta — apdorota: %n, praleista: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Subtitrų neįrašyta — praleisti visi (%1); žr. žurnalą.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Subtitrų neįrašyta — praleistas %n failas; žr. žurnalą.</numerusform>
+            <numerusform>Subtitrų neįrašyta — praleisti visi %n failai; žr. žurnalą.</numerusform>
+            <numerusform>Subtitrų neįrašyta — praleisti visi (%n); žr. žurnalą.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13652,6 +13756,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Vaizdiniai subtitrai skaitomi visame kadre, todėl jiems sritis nereikalinga.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Įdiegta</translation>
     </message>
     <message>
         <source>Download OCR models</source>

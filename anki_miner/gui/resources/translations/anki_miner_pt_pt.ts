@@ -2042,17 +2042,26 @@ Nenhum ficheiro de índice é eliminado.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Não foi possível sincronizar este ficheiro de áudio.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Concluído — %1 ficheiro(s) sincronizado(s)</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Concluído — %n ficheiro sincronizado</numerusform>
+            <numerusform>Concluído — %n ficheiros sincronizados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Concluído — %1 sincronizados, %2 ignorados</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Concluído — %n sincronizado, %1 ignorados</numerusform>
+            <numerusform>Concluído — %n sincronizados, %1 ignorados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Nenhuma legenda escrita — todos os %1 foram ignorados; consulte o registo.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nenhuma legenda escrita — %n foi ignorado; consulte o registo.</numerusform>
+            <numerusform>Nenhuma legenda escrita — todos os %n foram ignorados; consulte o registo.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3700,17 +3709,26 @@ Isto vai alterar %n notas (%1) e etiquetá-las com %2. Continuar?</numerusform>
         <source>This file could not be condensed.</source>
         <translation>Não foi possível condensar este ficheiro.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Concluído — %1 ficheiros processados</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Concluído — %n ficheiro processado</numerusform>
+            <numerusform>Concluído — %n ficheiros processados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Concluído — %1 processados, %2 ignorados</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Concluído — %n processado, %1 ignorados</numerusform>
+            <numerusform>Concluído — %n processados, %1 ignorados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Nada condensado — todos os %1 foram ignorados porque a saída já existe. Ative Substituir para voltar a condensar.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Nada condensado — %n foi ignorado porque a saída já existe. Ative Substituir para voltar a condensar.</numerusform>
+            <numerusform>Nada condensado — todos os %n foram ignorados porque a saída já existe. Ative Substituir para voltar a condensar.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3723,10 +3741,6 @@ Isto vai alterar %n notas (%1) e etiquetá-las com %2. Continuar?</numerusform>
     <message>
         <source>Audio condensing</source>
         <translation>Condensação de áudio</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Esta compilação do ffmpeg não consegue condensar áudio. Instale outra compilação do ffmpeg.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5106,17 +5120,26 @@ Nenhum ficheiro é eliminado do disco.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Não foi possível transferir este URL.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Concluído — %1 transferidos</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Concluído — %n transferido</numerusform>
+            <numerusform>Concluído — %n transferidos</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Concluído — %1 transferidos, %2 já existentes</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Concluído — %n transferido, %1 já existentes</numerusform>
+            <numerusform>Concluído — %n transferidos, %1 já existentes</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Nada transferido — todos os %1 já existem na pasta de transferências.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Nada transferido — %n já existe na pasta de transferências.</numerusform>
+            <numerusform>Nada transferido — todos os %n já existem na pasta de transferências.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8021,17 +8044,26 @@ Palavras a adicionar: %3. Continuar?</translation>
         <source>This volume could not be processed.</source>
         <translation>Não foi possível processar este volume.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Concluído — volumes processados: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Concluído — %n volume processado</numerusform>
+            <numerusform>Concluído — %n volumes processados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Concluído — %1 processados, %2 já tinham um ficheiro .mokuro</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Concluído — %n processado, %1 já tinham um ficheiro .mokuro</numerusform>
+            <numerusform>Concluído — %n processados, %1 já tinham um ficheiro .mokuro</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Nada processado — todos os %1 já têm um ficheiro .mokuro. Assinale Refazer para executar o OCR novamente.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Nada processado — %n já tem um ficheiro .mokuro. Assinale Refazer para executar o OCR novamente.</numerusform>
+            <numerusform>Nada processado — todos os %n já têm um ficheiro .mokuro. Assinale Refazer para executar o OCR novamente.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9228,13 +9260,19 @@ Nenhum ficheiro de índice é eliminado.</translation>
         <source>This file could not be read.</source>
         <translation>Não foi possível ler este ficheiro.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Concluído — ficheiros verificados: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Concluído — %n ficheiro verificado</numerusform>
+            <numerusform>Concluído — %n ficheiros verificados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Concluído — %1 verificados, %2 ignorados (sem palavras no idioma de mineração)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Concluído — %n verificado, %1 ignorados (sem palavras no idioma de mineração)</numerusform>
+            <numerusform>Concluído — %n verificados, %1 ignorados (sem palavras no idioma de mineração)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11656,6 +11694,14 @@ Os recursos instalados e o tema são mantidos.</translation>
         <translation>Cancelar processamento</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Rever palavras antes de minerar</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Escolha que palavras dão origem a cartões antes de estes serem criados.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Separador de mineração de episódios</translation>
     </message>
@@ -11893,17 +11939,26 @@ Os recursos instalados e o tema são mantidos.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Não foi possível transcrever este ficheiro.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Concluído — %1 ficheiros processados</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Concluído — %n ficheiro processado</numerusform>
+            <numerusform>Concluído — %n ficheiros processados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Concluído — %1 processados, %2 ignorados</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Concluído — %n processado, %1 ignorados</numerusform>
+            <numerusform>Concluído — %n processados, %1 ignorados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Nenhuma legenda gerada — todos os %1 foram ignorados; consulte o registo.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nenhuma legenda gerada — %n foi ignorado; consulte o registo.</numerusform>
+            <numerusform>Nenhuma legenda gerada — todos os %n foram ignorados; consulte o registo.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12155,17 +12210,26 @@ Os recursos instalados e o tema são mantidos.</translation>
         <source>This file could not be retimed.</source>
         <translation>Não foi possível retemporizar este ficheiro.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Concluído — %1 ficheiros processados</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Concluído — %n ficheiro processado</numerusform>
+            <numerusform>Concluído — %n ficheiros processados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Concluído — %1 processados, %2 ignorados</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Concluído — %n processado, %1 ignorados</numerusform>
+            <numerusform>Concluído — %n processados, %1 ignorados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Nenhum ficheiro retemporizado — todos os %1 foram ignorados porque a saída já existe. Ative Substituir para a substituir.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Nenhum ficheiro retemporizado — %n foi ignorado porque a saída já existe. Ative Substituir para a substituir.</numerusform>
+            <numerusform>Nenhum ficheiro retemporizado — todos os %n foram ignorados porque a saída já existe. Ative Substituir para a substituir.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12947,13 +13011,19 @@ Os recursos instalados e o tema são mantidos.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Não foi possível guardar algumas faixas deste vídeo.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Concluído — faixas guardadas de %1 vídeo(s)</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Concluído — faixas guardadas de %n vídeo</numerusform>
+            <numerusform>Concluído — faixas guardadas de %n vídeos</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Concluído — %1 vídeo(s) processado(s), %2 ignorado(s)</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Concluído — %n vídeo processado, %1 ignorado(s)</numerusform>
+            <numerusform>Concluído — %n vídeos processados, %1 ignorado(s)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13436,17 +13506,26 @@ Os recursos instalados e o tema são mantidos.</translation>
         <source>This video could not be read.</source>
         <translation>Não foi possível ler este vídeo.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Concluído — %1 ficheiros processados</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Concluído — %n ficheiro processado</numerusform>
+            <numerusform>Concluído — %n ficheiros processados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Concluído — %1 processados, %2 ignorados</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Concluído — %n processado, %1 ignorados</numerusform>
+            <numerusform>Concluído — %n processados, %1 ignorados</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Nenhuma legenda guardada — todos os %1 foram ignorados; consulte o registo.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nenhuma legenda guardada — %n foi ignorado; consulte o registo.</numerusform>
+            <numerusform>Nenhuma legenda guardada — todos os %n foram ignorados; consulte o registo.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13603,6 +13682,10 @@ Os recursos instalados e o tema são mantidos.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>As legendas em imagem são lidas no fotograma inteiro, por isso não precisam de região.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Instalado</translation>
     </message>
     <message>
         <source>Download OCR models</source>

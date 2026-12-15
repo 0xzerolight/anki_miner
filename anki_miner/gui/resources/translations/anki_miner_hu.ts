@@ -2039,17 +2039,23 @@ Indexfájl nem törlődik.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Ezt a hangfájlt nem sikerült szinkronizálni.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Kész — %1 fájl szinkronizálva</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Kész — %n fájl szinkronizálva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Kész — %1 szinkronizálva, %2 kihagyva</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Kész — %n szinkronizálva, %1 kihagyva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Nem készült felirat — mind a(z) %1 kihagyva; lásd a naplót.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nem készült felirat — mind a(z) %n kihagyva; lásd a naplót.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3683,17 +3689,23 @@ Ez %n jegyzetet módosít (%1), és ezzel a címkével látja el őket: %2. Foly
         <source>This file could not be condensed.</source>
         <translation>Ezt a fájlt nem sikerült sűríteni.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Kész — %1 fájl feldolgozva</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Kész — %n fájl feldolgozva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Kész — %1 feldolgozva, %2 kihagyva</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Kész — %n feldolgozva, %1 kihagyva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Nem történt sűrítés — mind a(z) %1 kimaradt, mert a kimenetük már létezik. Az újbóli sűrítéshez kapcsolja be a Felülírás beállítást.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Nem történt sűrítés — mind a(z) %n kimaradt, mert a kimenetük már létezik. Az újbóli sűrítéshez kapcsolja be a Felülírás beállítást.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3706,10 +3718,6 @@ Ez %n jegyzetet módosít (%1), és ezzel a címkével látja el őket: %2. Foly
     <message>
         <source>Audio condensing</source>
         <translation>Hangsűrítés</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Ez az ffmpeg-változat nem tud hangot sűríteni. Telepítsen másik ffmpeg-változatot.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5081,17 +5089,23 @@ A lemezről nem törlődik fájl.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Ezt az URL-t nem sikerült letölteni.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Kész — %1 letöltve</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Kész — %n letöltve</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Kész — %1 letöltve, %2 már megvolt</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Kész — %n letöltve, %1 már megvolt</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Nem történt letöltés — mind a(z) %1 már megvan a letöltési mappában.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Nem történt letöltés — mind a(z) %n már megvan a letöltési mappában.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -7983,17 +7997,23 @@ Hozzáadandó szavak: %3. Folytatja?</translation>
         <source>This volume could not be processed.</source>
         <translation>Ezt a kötetet nem sikerült feldolgozni.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Kész — %1 kötet feldolgozva</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Kész — %n kötet feldolgozva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Kész — %1 feldolgozva, %2 már rendelkezett .mokuro fájllal</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Kész — %n feldolgozva, %1 már rendelkezett .mokuro fájllal</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Nem történt feldolgozás — mind a(z) %1 kötethez már tartozik .mokuro fájl. Az OCR újrafuttatásához jelölje be az Újrafuttatás lehetőséget.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Nem történt feldolgozás — mind a(z) %n kötethez már tartozik .mokuro fájl. Az OCR újrafuttatásához jelölje be az Újrafuttatás lehetőséget.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9186,13 +9206,17 @@ Indexfájl nem törlődik.</translation>
         <source>This file could not be read.</source>
         <translation>Ezt a fájlt nem sikerült beolvasni.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Kész — %1 fájl ellenőrizve</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Kész — %n fájl ellenőrizve</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Kész — %1 ellenőrizve, %2 kihagyva (nincs benne szó a gyűjtési nyelven)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Kész — %n ellenőrizve, %1 kihagyva (nincs benne szó a gyűjtési nyelven)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11610,6 +11634,14 @@ A telepített erőforrások és a téma megmarad.</translation>
         <translation>Feldolgozás megszakítása</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Szavak áttekintése gyűjtés előtt</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Annak kiválasztása, mely szavak kapnak kártyát, mielőtt a kártyák elkészülnek.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Epizódgyűjtés lap</translation>
     </message>
@@ -11845,17 +11877,23 @@ A telepített erőforrások és a téma megmarad.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Ezt a fájlt nem sikerült átírni.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Kész — %1 fájl feldolgozva</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Kész — %n fájl feldolgozva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Kész — %1 feldolgozva, %2 kihagyva</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Kész — %n feldolgozva, %1 kihagyva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Nem készült felirat — mind a(z) %1 kimaradt; lásd a naplót.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nem készült felirat — mind a(z) %n kimaradt; lásd a naplót.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12107,17 +12145,23 @@ A telepített erőforrások és a téma megmarad.</translation>
         <source>This file could not be retimed.</source>
         <translation>Ezt a fájlt nem sikerült újraidőzíteni.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Kész — %1 fájl feldolgozva</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Kész — %n fájl feldolgozva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Kész — %1 feldolgozva, %2 kihagyva</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Kész — %n feldolgozva, %1 kihagyva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Nem történt újraidőzítés — mind a(z) %1 kimaradt, mert a kimenetük már létezik. A cseréjéhez kapcsolja be a Felülírás lehetőséget.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Nem történt újraidőzítés — mind a(z) %n kimaradt, mert a kimenetük már létezik. A cseréjéhez kapcsolja be a Felülírás lehetőséget.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12899,13 +12943,17 @@ A telepített erőforrások és a téma megmarad.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>A videó néhány sávját nem sikerült menteni.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Kész — sávok mentve %1 videóból</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Kész — sávok mentve %n videóból</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Kész — %1 videó kész, %2 kihagyva</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Kész — %n videó kész, %1 kihagyva</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13387,17 +13435,23 @@ A telepített erőforrások és a téma megmarad.</translation>
         <source>This video could not be read.</source>
         <translation>Ezt a videót nem sikerült beolvasni.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Kész — %1 fájl feldolgozva</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Kész — %n fájl feldolgozva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Kész — %1 feldolgozva, %2 kihagyva</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Kész — %n feldolgozva, %1 kihagyva</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Nem mentődött felirat — mind a(z) %1 kimaradt; lásd a naplót.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nem mentődött felirat — mind a(z) %n kimaradt; lásd a naplót.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13554,6 +13608,10 @@ A telepített erőforrások és a téma megmarad.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>A képalapú feliratok beolvasása a teljes képkockán történik, ezért nem kell hozzájuk terület.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Telepítve</translation>
     </message>
     <message>
         <source>Download OCR models</source>

@@ -128,14 +128,42 @@ def test_an_engine_load_error_gets_its_own_summary(qtbot, test_config):
     assert tab._typed_problem_summary(ValueError("other")) is None
 
 
-def test_setup_card_hidden_when_ready(qtbot, test_config):
-    assert _make(qtbot, test_config).setup_card.isHidden()
+def test_setup_card_says_installed_when_ready(qtbot, test_config):
+    """L2: the card used to vanish once installed, so there was no "installed" state to see.
+
+    It stays, like Manga OCR's, with "Installed" in the success colour and no
+    download button (an installed download button hides outright).
+    """
+    tab = _make(qtbot, test_config)
+    assert not tab.setup_card.isHidden()
+    assert tab.install_button.isHidden()
+    assert tab.install_status_label.text() == "Installed"
+    assert tab.install_status_label.property("status") == "success"
 
 
 def test_setup_card_offers_models_when_the_runtime_imports(qtbot, test_config):
     tab = _make(qtbot, test_config, _EngineState(False, True))
     assert not tab.setup_card.isHidden()
     assert "model" in tab.install_button.text().lower()
+    assert not tab.install_button.isHidden()
+    assert tab.install_status_label.text() == "Not installed"
+    assert tab.install_status_label.property("status") == "info"
+
+
+def test_an_install_turns_the_card_to_installed_and_a_missing_model_turns_it_back(qtbot, test_config):
+    with patch.object(mod.onnx_pack_installer, "onnx_pack_supported", return_value=True):
+        tab = _make(qtbot, test_config, _EngineState(False, True))
+        tab.install_button.click()
+        assert tab.install_status_label.property("status") == "info"  # "Installing…"
+        tab.notify_install_finished(True)
+        tab._apply_probe_result(_READY)
+        assert (tab.install_button.isHidden(), tab.install_status_label.text()) == (True, "Installed")
+
+        # A language whose model is not on disk yet offers the download again.
+        tab._apply_probe_result(_EngineState(False, True))
+    assert not tab.install_button.isHidden()
+    assert tab.install_status_label.text() == "Not installed"
+    assert tab.install_status_label.property("status") == "info"
 
 
 def test_setup_card_on_an_unsupported_platform_points_to_pip(qtbot, test_config):

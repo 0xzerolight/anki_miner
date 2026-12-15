@@ -2045,17 +2045,29 @@ Nijedna datoteka indeksa neće biti izbrisana.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Ovu zvučnu datoteku nije bilo moguće sinkronizirati.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Dovršeno — sinkronizirano datoteka: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Dovršeno — %n datoteka sinkronizirana</numerusform>
+            <numerusform>Dovršeno — %n datoteke sinkronizirane</numerusform>
+            <numerusform>Dovršeno — %n datoteka sinkronizirano</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Dovršeno — sinkronizirano: %1, preskočeno: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Dovršeno — sinkronizirano: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — sinkronizirano: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — sinkronizirano: %n, preskočeno: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Nijedni titlovi nisu zapisani — preskočeno je svih %1; pogledajte zapisnik.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nijedni titlovi nisu zapisani — preskočena je %n datoteka; pogledajte zapisnik.</numerusform>
+            <numerusform>Nijedni titlovi nisu zapisani — preskočene su sve %n datoteke; pogledajte zapisnik.</numerusform>
+            <numerusform>Nijedni titlovi nisu zapisani — preskočeno je svih %n; pogledajte zapisnik.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3717,17 +3729,29 @@ Ovo će izmijeniti %n bilježaka (%1) i dodati im oznaku %2. Nastaviti?</numerus
         <source>This file could not be condensed.</source>
         <translation>Ovu datoteku nije bilo moguće sažeti.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Dovršeno — obrađeno datoteka: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Dovršeno — %n datoteka obrađena</numerusform>
+            <numerusform>Dovršeno — %n datoteke obrađene</numerusform>
+            <numerusform>Dovršeno — %n datoteka obrađeno</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Dovršeno — obrađeno: %1, preskočeno: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Ništa nije sažeto — preskočeno je svih %1 jer njihov izlaz već postoji. Omogućite prebrisivanje da biste ponovno saželi.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Ništa nije sažeto — preskočena je %n datoteka jer njezin izlaz već postoji. Omogućite Prebriši da biste ponovno saželi.</numerusform>
+            <numerusform>Ništa nije sažeto — preskočene su sve %n datoteke jer njihov izlaz već postoji. Omogućite Prebriši da biste ponovno saželi.</numerusform>
+            <numerusform>Ništa nije sažeto — preskočeno je svih %n jer njihov izlaz već postoji. Omogućite Prebriši da biste ponovno saželi.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3740,10 +3764,6 @@ Ovo će izmijeniti %n bilježaka (%1) i dodati im oznaku %2. Nastaviti?</numerus
     <message>
         <source>Audio condensing</source>
         <translation>Sažimanje zvuka</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Ova verzija programa ffmpeg ne može sažimati zvuk. Instalirajte drugu verziju programa ffmpeg.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5131,17 +5151,29 @@ Nijedna datoteka na disku neće biti izbrisana.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Ovaj URL nije bilo moguće preuzeti.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Dovršeno — preuzeto: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Dovršeno — preuzeto: %n</numerusform>
+            <numerusform>Dovršeno — preuzeto: %n</numerusform>
+            <numerusform>Dovršeno — preuzeto: %n</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Dovršeno — preuzeto: %1, već postoji: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Dovršeno — preuzeto: %n, već postoji: %1</numerusform>
+            <numerusform>Dovršeno — preuzeto: %n, već postoji: %1</numerusform>
+            <numerusform>Dovršeno — preuzeto: %n, već postoji: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Ništa nije preuzeto — svih %1 već postoji u mapi za preuzimanje.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Ništa nije preuzeto — %n stavka već postoji u mapi za preuzimanje.</numerusform>
+            <numerusform>Ništa nije preuzeto — sve %n stavke već postoje u mapi za preuzimanje.</numerusform>
+            <numerusform>Ništa nije preuzeto — svih %n već postoji u mapi za preuzimanje.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8059,17 +8091,29 @@ Riječi za dodavanje: %3. Nastaviti?</translation>
         <source>This volume could not be processed.</source>
         <translation>Ovaj svezak nije bilo moguće obraditi.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Dovršeno — obrađeno svezaka: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Dovršeno — %n svezak obrađen</numerusform>
+            <numerusform>Dovršeno — %n sveska obrađena</numerusform>
+            <numerusform>Dovršeno — %n svezaka obrađeno</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Dovršeno — obrađeno: %1, već s datotekom .mokuro: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Dovršeno — obrađeno: %n, već s datotekom .mokuro: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, već s datotekom .mokuro: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, već s datotekom .mokuro: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Ništa nije obrađeno — svi svesci (%1) već imaju datoteku .mokuro. Označite Ponovi za novi OCR.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Ništa nije obrađeno — %n svezak već ima datoteku .mokuro. Označite Ponovi za novi OCR.</numerusform>
+            <numerusform>Ništa nije obrađeno — sva %n sveska već imaju datoteku .mokuro. Označite Ponovi za novi OCR.</numerusform>
+            <numerusform>Ništa nije obrađeno — svi svesci (%n) već imaju datoteku .mokuro. Označite Ponovi za novi OCR.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9270,13 +9314,21 @@ Ne briše se nijedna datoteka indeksa.</translation>
         <source>This file could not be read.</source>
         <translation>Ovu datoteku nije bilo moguće pročitati.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Dovršeno — provjereno datoteka: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Dovršeno — %n datoteka provjerena</numerusform>
+            <numerusform>Dovršeno — %n datoteke provjerene</numerusform>
+            <numerusform>Dovršeno — %n datoteka provjereno</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Dovršeno — provjereno: %1, preskočeno: %2 (nema riječi na jeziku prikupljanja)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Dovršeno — provjereno: %n, preskočeno: %1 (nema riječi na jeziku prikupljanja)</numerusform>
+            <numerusform>Dovršeno — provjereno: %n, preskočeno: %1 (nema riječi na jeziku prikupljanja)</numerusform>
+            <numerusform>Dovršeno — provjereno: %n, preskočeno: %1 (nema riječi na jeziku prikupljanja)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11702,6 +11754,14 @@ Instalirani resursi i tema zadržavaju se.</translation>
         <translation>Otkaži obradu</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Pregledaj riječi prije prikupljanja</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Odaberite koje riječi dobivaju kartice prije nego što se kartice izrade.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Kartica za prikupljanje iz epizode</translation>
     </message>
@@ -11941,17 +12001,29 @@ Instalirani resursi i tema zadržavaju se.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Ovu datoteku nije bilo moguće transkribirati.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Dovršeno — obrađeno datoteka: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Dovršeno — %n datoteka obrađena</numerusform>
+            <numerusform>Dovršeno — %n datoteke obrađene</numerusform>
+            <numerusform>Dovršeno — %n datoteka obrađeno</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Dovršeno — obrađeno: %1, preskočeno: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Nisu generirani titlovi — preskočene su sve (%1); pogledajte zapisnik.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nisu generirani titlovi — preskočena je %n datoteka; pogledajte zapisnik.</numerusform>
+            <numerusform>Nisu generirani titlovi — preskočene su sve %n datoteke; pogledajte zapisnik.</numerusform>
+            <numerusform>Nisu generirani titlovi — preskočene su sve (%n); pogledajte zapisnik.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12203,17 +12275,29 @@ Instalirani resursi i tema zadržavaju se.</translation>
         <source>This file could not be retimed.</source>
         <translation>Ovu datoteku nije bilo moguće poravnati.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Dovršeno — obrađeno datoteka: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Dovršeno — %n datoteka obrađena</numerusform>
+            <numerusform>Dovršeno — %n datoteke obrađene</numerusform>
+            <numerusform>Dovršeno — %n datoteka obrađeno</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Dovršeno — obrađeno: %1, preskočeno: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Nijedna datoteka nije poravnata — sve (%1) su preskočene jer njihov izlaz već postoji. Omogućite Prebriši za zamjenu.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Nijedna datoteka nije poravnata — %n datoteka je preskočena jer njezin izlaz već postoji. Omogućite Prebriši za zamjenu.</numerusform>
+            <numerusform>Nijedna datoteka nije poravnata — sve %n datoteke su preskočene jer njihov izlaz već postoji. Omogućite Prebriši za zamjenu.</numerusform>
+            <numerusform>Nijedna datoteka nije poravnata — sve (%n) su preskočene jer njihov izlaz već postoji. Omogućite Prebriši za zamjenu.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12995,13 +13079,21 @@ Instalirani resursi i tema zadržavaju se.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Neke zapise ovog videozapisa nije bilo moguće spremiti.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Dovršeno — spremljeni zapisi iz videozapisa: %1</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Dovršeno — spremljeni zapisi iz %n videozapisa</numerusform>
+            <numerusform>Dovršeno — spremljeni zapisi iz %n videozapisa</numerusform>
+            <numerusform>Dovršeno — spremljeni zapisi iz %n videozapisa</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Dovršeno — obrađeno videozapisa: %1, preskočeno: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Dovršeno — %n videozapis obrađen, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — %n videozapisa obrađena, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — %n videozapisa obrađeno, preskočeno: %1</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13485,17 +13577,29 @@ Instalirani resursi i tema zadržavaju se.</translation>
         <source>This video could not be read.</source>
         <translation>Ovaj videozapis nije bilo moguće pročitati.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Dovršeno — obrađeno datoteka: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Dovršeno — %n datoteka obrađena</numerusform>
+            <numerusform>Dovršeno — %n datoteke obrađene</numerusform>
+            <numerusform>Dovršeno — %n datoteka obrađeno</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Dovršeno — obrađeno: %1, preskočeno: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+            <numerusform>Dovršeno — obrađeno: %n, preskočeno: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Nisu spremljeni titlovi — preskočeni su svi (%1); pogledajte zapisnik.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Nisu spremljeni titlovi — preskočen je %n videozapis; pogledajte zapisnik.</numerusform>
+            <numerusform>Nisu spremljeni titlovi — preskočena su sva %n videozapisa; pogledajte zapisnik.</numerusform>
+            <numerusform>Nisu spremljeni titlovi — preskočeni su svi (%n); pogledajte zapisnik.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13652,6 +13756,10 @@ Instalirani resursi i tema zadržavaju se.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Slikovni titlovi čitaju se s cijelog kadra, pa im nije potrebno područje.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Instalirano</translation>
     </message>
     <message>
         <source>Download OCR models</source>

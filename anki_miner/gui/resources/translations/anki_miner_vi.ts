@@ -2039,17 +2039,23 @@ Không có tệp chỉ mục nào bị xóa.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Không thể đồng bộ tệp âm thanh này.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Hoàn tất — đã đồng bộ %1 tệp</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Hoàn tất — đã đồng bộ %n tệp</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Hoàn tất — đã đồng bộ %1, đã bỏ qua %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Hoàn tất — đã đồng bộ %n, đã bỏ qua %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Không có phụ đề nào được ghi — tất cả %1 đã bị bỏ qua; xem nhật ký.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Không có phụ đề nào được ghi — tất cả %n đã bị bỏ qua; xem nhật ký.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3683,17 +3689,23 @@ Thao tác này sẽ sửa %n ghi chú (%1) và gắn thẻ %2 cho chúng. Tiếp
         <source>This file could not be condensed.</source>
         <translation>Không thể cô đọng tệp này.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Hoàn tất — đã xử lý %1 tệp</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n tệp</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Hoàn tất — đã xử lý %1, đã bỏ qua %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n, đã bỏ qua %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Không có gì được cô đọng — tất cả %1 đã bỏ qua do đầu ra đã tồn tại. Bật Ghi đè để cô đọng lại.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Không có gì được cô đọng — tất cả %n đã bỏ qua do đầu ra đã tồn tại. Bật Ghi đè để cô đọng lại.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3706,10 +3718,6 @@ Thao tác này sẽ sửa %n ghi chú (%1) và gắn thẻ %2 cho chúng. Tiếp
     <message>
         <source>Audio condensing</source>
         <translation>Cô đọng âm thanh</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Bản ffmpeg này không cô đọng được âm thanh. Hãy cài một bản ffmpeg khác.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5081,17 +5089,23 @@ Không có tệp nào trên ổ đĩa bị xóa.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Không thể tải URL này.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Hoàn tất — đã tải %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Hoàn tất — đã tải %n</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Hoàn tất — đã tải %1, %2 đã có sẵn</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Hoàn tất — đã tải %n, %1 đã có sẵn</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Không tải gì — cả %1 mục đều đã có trong thư mục tải về.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Không tải gì — cả %n mục đều đã có trong thư mục tải về.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -7983,17 +7997,23 @@ Số từ sẽ thêm: %3. Tiếp tục?</translation>
         <source>This volume could not be processed.</source>
         <translation>Không thể xử lý tập này.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Hoàn tất — đã xử lý %1 tập</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n tập</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Hoàn tất — đã xử lý %1, %2 đã có tệp .mokuro</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n, %1 đã có tệp .mokuro</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Không có gì được xử lý — cả %1 đều đã có tệp .mokuro. Đánh dấu Làm lại để chạy OCR lần nữa.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Không có gì được xử lý — cả %n đều đã có tệp .mokuro. Đánh dấu Làm lại để chạy OCR lần nữa.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9186,13 +9206,17 @@ Không có tệp chỉ mục nào bị xóa.</translation>
         <source>This file could not be read.</source>
         <translation>Không thể đọc tệp này.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Hoàn tất — đã kiểm tra %1 tệp</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Hoàn tất — đã kiểm tra %n tệp</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Hoàn tất — đã kiểm tra %1, đã bỏ qua %2 (không có từ nào bằng ngôn ngữ khai thác)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Hoàn tất — đã kiểm tra %n, đã bỏ qua %1 (không có từ nào bằng ngôn ngữ khai thác)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11610,6 +11634,14 @@ Tài nguyên đã cài đặt và chủ đề của bạn được giữ nguyên
         <translation>Hủy xử lý</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Xem lại từ trước khi khai thác</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Chọn từ nào được tạo thẻ trước khi tạo thẻ.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Tab khai thác tập</translation>
     </message>
@@ -11845,17 +11877,23 @@ Tài nguyên đã cài đặt và chủ đề của bạn được giữ nguyên
         <source>This file could not be transcribed.</source>
         <translation>Không thể phiên âm tệp này.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Hoàn tất — đã xử lý %1 tệp</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n tệp</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Hoàn tất — đã xử lý %1, đã bỏ qua %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n, đã bỏ qua %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Không có phụ đề nào được tạo — tất cả %1 đã bị bỏ qua; xem nhật ký.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Không có phụ đề nào được tạo — tất cả %n đã bị bỏ qua; xem nhật ký.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12107,17 +12145,23 @@ Tài nguyên đã cài đặt và chủ đề của bạn được giữ nguyên
         <source>This file could not be retimed.</source>
         <translation>Không thể căn lại thời gian cho tệp này.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Hoàn tất — đã xử lý %1 tệp</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n tệp</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Hoàn tất — đã xử lý %1, đã bỏ qua %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n, đã bỏ qua %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Không có tệp nào được chỉnh lại thời gian — tất cả %1 đã bỏ qua do đầu ra đã tồn tại. Bật Ghi đè để thay thế.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Không có tệp nào được chỉnh lại thời gian — tất cả %n đã bỏ qua do đầu ra đã tồn tại. Bật Ghi đè để thay thế.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12899,13 +12943,17 @@ Tài nguyên đã cài đặt và chủ đề của bạn được giữ nguyên
         <source>Some tracks of this video could not be saved.</source>
         <translation>Không thể lưu một số rãnh của video này.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Hoàn tất — đã lưu rãnh từ %1 video</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Hoàn tất — đã lưu rãnh từ %n video</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Hoàn tất — đã xong %1 video, đã bỏ qua %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xong %n video, đã bỏ qua %1</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13387,17 +13435,23 @@ Tài nguyên đã cài đặt và chủ đề của bạn được giữ nguyên
         <source>This video could not be read.</source>
         <translation>Không thể đọc video này.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Hoàn tất — đã xử lý %1 tệp</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n tệp</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Hoàn tất — đã xử lý %1, đã bỏ qua %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Hoàn tất — đã xử lý %n, đã bỏ qua %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Không có phụ đề nào được lưu — tất cả %1 đã bị bỏ qua; xem nhật ký.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Không có phụ đề nào được lưu — tất cả %n đã bị bỏ qua; xem nhật ký.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13554,6 +13608,10 @@ Tài nguyên đã cài đặt và chủ đề của bạn được giữ nguyên
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Phụ đề dạng ảnh được đọc trên toàn khung hình nên không cần vùng.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Đã cài đặt</translation>
     </message>
     <message>
         <source>Download OCR models</source>

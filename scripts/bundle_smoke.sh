@@ -635,22 +635,19 @@ else
 fi
 echo
 
-# --- 4. condenser filter graph: bundled ffmpeg parses a real episode's graph ---
-# ffmpeg's expression parser has a fixed budget that the Audio Condenser's
-# aselect graph can exhaust: a flat `+` chain dies past 100 terms (ENOMEM) and a
-# leaning parenthesised one at 100 (EINVAL). A 25-minute episode yields ~125
-# keep-periods, so this shipped broken while every dev box and CI (ffmpeg 7,
-# which parses a 600-term flat chain) stayed green. The unit suite cannot see
-# this — it is a property of the VENDORED binary, so it is checked here, against
-# the graph build_aselect_graph actually emits.
+# --- 4. condenser filter graph: bundled ffmpeg runs a real episode's graph ---
+# The Audio Condenser keeps a file's dialogue with one atrim/asplit tree and a
+# concat, a leaf per keep-period, and a 25-minute episode yields ~125-300 of
+# them. The unit suite cannot see whether the VENDORED binary builds and runs a
+# graph that size — that is a property of the shipped ffmpeg, so it is checked
+# here, against the graph build_trim_concat_graph actually emits, over a source
+# long enough that every period's piece flows through the concat.
 #
 # The graph is generated here in awk rather than imported from
-# build_aselect_graph: this script runs against a BUILT bundle with only the
+# build_trim_concat_graph: this script runs against a BUILT bundle with only the
 # shell's own tooling, and reaching for an interpreter made the smoke depend on
-# whichever python happened to be on PATH. awk mirrors the same balanced search —
-# the emitted SHAPE is pinned on the Python side by
-# test_build_aselect_graph_nesting_stays_logarithmic; what this proves is that
-# the VENDORED ffmpeg accepts a graph of that shape at a real episode's size.
+# whichever python happened to be on PATH. awk mirrors the same balanced tree;
+# test_smoke_graph_matches_build_trim_concat_graph pins the two byte-for-byte.
 #
 # -/filter:a unconditionally, no probe: the bundle is pinned to ffmpeg 8 and the
 # app picks this same spelling on it, so the smoke must exercise the spelling
@@ -661,28 +658,37 @@ if [ -z "$FF" ]; then
   echo "::warning::Skipping filter-graph smoke — no bundled ffmpeg (already reported above)"
 else
   GRAPH_FILE="$SMOKE_HOME/condense_graph_smoke.txt"
+  # Period i keeps [2i, 2i+1) seconds, as the Python test's (i*2000, i*2000+1000) ms.
   awk -v n="$GRAPH_TERMS" '
-    function node(lo, hi,    mid) {           # balanced search, same as the Python
-      if (hi - lo == 1)
-        return sprintf("gte(t,%.3f)*lt(t,%.3f)", lo * 2, lo * 2 + 1)
+    function node(lo, hi, src,    mid) {      # balanced tree, same as the Python
+      # Print each chain as it is built, never sprintf a subtree: mawk caps sprintf at 8 KB.
+      printf "%s%satrim=start=%.3f:end=%.3f", sep, src, lo * 2, (hi - 1) * 2 + 1
+      sep = ";"
+      if (hi - lo == 1) {
+        printf ",asetpts=N/SR/TB[t%d]", lo
+        return
+      }
       mid = lo + int((hi - lo) / 2)
-      # Concatenate, never sprintf the subtrees: mawk caps sprintf at 8 KB.
-      return sprintf("if(lt(t,%.3f),", mid * 2) node(lo, mid) "," node(mid, hi) ")"
+      printf ",asplit=2[a%d_%d][b%d_%d]", lo, hi, lo, hi
+      node(lo, mid, "[a" lo "_" hi "]")
+      node(mid, hi, "[b" lo "_" hi "]")
     }
     BEGIN {
-      printf "asetnsamples=n=64:p=0,aselect=%c", 39
-      printf "%s", node(0, n)
-      printf "%c,asetpts=N/SR/TB", 39
+      sep = ""
+      node(0, n, "")
+      printf ";"
+      for (i = 0; i < n; i++) printf "[t%d]", i
+      printf "concat=n=%d:v=0:a=1", n
     }
   ' > "$GRAPH_FILE"
   if "$FF" -hide_banner -nostdin -v error \
-      -f lavfi -i "anullsrc=r=44100:cl=stereo" -t 0.1 \
+      -f lavfi -i "anullsrc=r=44100:cl=stereo:d=$((GRAPH_TERMS * 2))" \
       -/filter:a "$GRAPH_FILE" -f null - 2>&1; then
     echo "BUNDLED_FFMPEG_GRAPH_PASS: $GRAPH_TERMS periods"
     echo "PASS condenser-filter-graph"
   else
     echo "::error::Bundled ffmpeg rejected a $GRAPH_TERMS-period condenser graph"
-    echo "  (expression-parser budget — see build_aselect_graph)"
+    echo "  (see build_trim_concat_graph)"
     FAILED+=("condenser-filter-graph")
   fi
 fi

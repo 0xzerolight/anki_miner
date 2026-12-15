@@ -73,7 +73,7 @@ from anki_miner.gui.workers.condense_worker import (
     plan_condense_outputs,
 )
 from anki_miner.languages.registry import audio_title_language, config_language, get_profile, subtitle_language
-from anki_miner.services.audio_condenser import EncoderUnavailableError, FilterUnavailableError
+from anki_miner.services.audio_condenser import EncoderUnavailableError
 from anki_miner.services.audio_tagger import TrackMetadata, prefill_track_metadata
 from anki_miner.utils import list_audio_streams
 from anki_miner.utils.audio_track_detector import list_subtitle_streams, matches_language_tag, pick_audio_stream
@@ -189,11 +189,15 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             partial=self.tr("Finished with errors — see log"),
             run_problem=self.tr("Some files could not be condensed."),
             run_problem_single=self.tr("This file could not be condensed."),
-            complete_template=self.tr("Complete — %1 files processed"),
-            complete_skipped_template=self.tr("Complete — %1 processed, %2 skipped"),
-            all_skipped_template=self.tr(
-                "Nothing condensed — all %1 skipped because their output already exists. "
-                "Enable Overwrite to condense again."
+            complete_line=lambda n: self.tr("Complete — %n file(s) processed", "", n),
+            complete_skipped_line=lambda done, skipped: tr_format(
+                self.tr("Complete — %n processed, %1 skipped", "", done), skipped
+            ),
+            all_skipped_line=lambda n: self.tr(
+                "Nothing condensed — all %n skipped because their output already exists. "
+                "Enable Overwrite to condense again.",
+                "",
+                n,
             ),
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to source"),
@@ -209,8 +213,6 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
 
     def _typed_problem_summary(self, exc: BaseException) -> str | None:
         """ffmpeg-build faults stop the whole queue; say what they mean (E13). No repair."""
-        if isinstance(exc, FilterUnavailableError):
-            return self.tr("This ffmpeg build cannot condense audio. Install a different ffmpeg build.")
         if isinstance(exc, EncoderUnavailableError):
             return self.tr(
                 "This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build."

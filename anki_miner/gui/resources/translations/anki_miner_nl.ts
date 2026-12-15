@@ -2042,17 +2042,26 @@ Er worden geen indexbestanden gewist.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Dit audiobestand kan niet worden gesynchroniseerd.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Voltooid — %1 bestand(en) gesynchroniseerd</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Voltooid — %n bestand gesynchroniseerd</numerusform>
+            <numerusform>Voltooid — %n bestanden gesynchroniseerd</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Voltooid — %1 gesynchroniseerd, %2 overgeslagen</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Voltooid — %n gesynchroniseerd, %1 overgeslagen</numerusform>
+            <numerusform>Voltooid — %n gesynchroniseerd, %1 overgeslagen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Geen ondertitels geschreven — alle %1 overgeslagen; zie logboek.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Geen ondertitels geschreven — %n overgeslagen; zie logboek.</numerusform>
+            <numerusform>Geen ondertitels geschreven — alle %n overgeslagen; zie logboek.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3700,17 +3709,26 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <source>This file could not be condensed.</source>
         <translation>Dit bestand kan niet worden gecondenseerd.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Voltooid — %1 bestanden verwerkt</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Voltooid — %n bestand verwerkt</numerusform>
+            <numerusform>Voltooid — %n bestanden verwerkt</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Voltooid — %1 verwerkt, %2 overgeslagen</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Voltooid — %n verwerkt, %1 overgeslagen</numerusform>
+            <numerusform>Voltooid — %n verwerkt, %1 overgeslagen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Niets gecondenseerd — alle %1 overgeslagen omdat de uitvoer al bestaat. Schakel Overschrijven in om opnieuw te condenseren.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Niets gecondenseerd — %n overgeslagen omdat de uitvoer al bestaat. Schakel Overschrijven in om opnieuw te condenseren.</numerusform>
+            <numerusform>Niets gecondenseerd — alle %n overgeslagen omdat de uitvoer al bestaat. Schakel Overschrijven in om opnieuw te condenseren.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3723,10 +3741,6 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
     <message>
         <source>Audio condensing</source>
         <translation>Audio condenseren</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Deze ffmpeg-build kan geen audio condenseren. Installeer een andere ffmpeg-build.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5106,17 +5120,26 @@ Er worden geen bestanden van de schijf gewist.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>Deze URL kan niet worden gedownload.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Voltooid — %1 gedownload</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Voltooid — %n gedownload</numerusform>
+            <numerusform>Voltooid — %n gedownload</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Voltooid — %1 gedownload, %2 al aanwezig</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Voltooid — %n gedownload, %1 al aanwezig</numerusform>
+            <numerusform>Voltooid — %n gedownload, %1 al aanwezig</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Niets gedownload — alle %1 al aanwezig in de downloadmap.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Niets gedownload — %n al aanwezig in de downloadmap.</numerusform>
+            <numerusform>Niets gedownload — alle %n al aanwezig in de downloadmap.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8021,17 +8044,26 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <source>This volume could not be processed.</source>
         <translation>Dit volume kan niet worden verwerkt.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Voltooid — %1 volume(s) verwerkt</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Voltooid — %n volume verwerkt</numerusform>
+            <numerusform>Voltooid — %n volumes verwerkt</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Voltooid — %1 verwerkt, %2 hadden al een .mokuro-bestand</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Voltooid — %n verwerkt, %1 hadden al een .mokuro-bestand</numerusform>
+            <numerusform>Voltooid — %n verwerkt, %1 hadden al een .mokuro-bestand</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Niets verwerkt — alle %1 hebben al een .mokuro-bestand. Vink Opnieuw doen aan om OCR opnieuw uit te voeren.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Niets verwerkt — %n heeft al een .mokuro-bestand. Vink Opnieuw doen aan om OCR opnieuw uit te voeren.</numerusform>
+            <numerusform>Niets verwerkt — alle %n hebben al een .mokuro-bestand. Vink Opnieuw doen aan om OCR opnieuw uit te voeren.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9228,13 +9260,19 @@ Er worden geen indexbestanden verwijderd.</translation>
         <source>This file could not be read.</source>
         <translation>Dit bestand kan niet worden gelezen.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Voltooid — %1 bestand(en) gecontroleerd</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Voltooid — %n bestand gecontroleerd</numerusform>
+            <numerusform>Voltooid — %n bestanden gecontroleerd</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Voltooid — %1 gecontroleerd, %2 overgeslagen (geen woorden in de miningtaal)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Voltooid — %n gecontroleerd, %1 overgeslagen (geen woorden in de miningtaal)</numerusform>
+            <numerusform>Voltooid — %n gecontroleerd, %1 overgeslagen (geen woorden in de miningtaal)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11656,6 +11694,14 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Verwerking annuleren</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Woorden controleren vóór het minen</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Kies welke woorden een kaart krijgen voordat de kaarten worden gemaakt.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Tabblad Aflevering minen</translation>
     </message>
@@ -11893,17 +11939,26 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Dit bestand kan niet worden getranscribeerd.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Voltooid — %1 bestanden verwerkt</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Voltooid — %n bestand verwerkt</numerusform>
+            <numerusform>Voltooid — %n bestanden verwerkt</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Voltooid — %1 verwerkt, %2 overgeslagen</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Voltooid — %n verwerkt, %1 overgeslagen</numerusform>
+            <numerusform>Voltooid — %n verwerkt, %1 overgeslagen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Geen ondertitels gegenereerd — alle %1 overgeslagen; zie logboek.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Geen ondertitels gegenereerd — %n overgeslagen; zie logboek.</numerusform>
+            <numerusform>Geen ondertitels gegenereerd — alle %n overgeslagen; zie logboek.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12155,17 +12210,26 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <source>This file could not be retimed.</source>
         <translation>Dit bestand kan niet worden hertimed.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Voltooid — %1 bestanden verwerkt</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Voltooid — %n bestand verwerkt</numerusform>
+            <numerusform>Voltooid — %n bestanden verwerkt</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Voltooid — %1 verwerkt, %2 overgeslagen</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Voltooid — %n verwerkt, %1 overgeslagen</numerusform>
+            <numerusform>Voltooid — %n verwerkt, %1 overgeslagen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Geen bestanden hertimed — alle %1 overgeslagen omdat de uitvoer al bestaat. Schakel Overschrijven in om die te vervangen.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Geen bestanden hertimed — %n overgeslagen omdat de uitvoer al bestaat. Schakel Overschrijven in om die te vervangen.</numerusform>
+            <numerusform>Geen bestanden hertimed — alle %n overgeslagen omdat de uitvoer al bestaat. Schakel Overschrijven in om die te vervangen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12947,13 +13011,19 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Sommige sporen van deze video konden niet worden opgeslagen.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Voltooid — sporen opgeslagen uit %1 video('s)</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Voltooid — sporen opgeslagen uit %n video</numerusform>
+            <numerusform>Voltooid — sporen opgeslagen uit %n video's</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Voltooid — %1 video('s) klaar, %2 overgeslagen</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Voltooid — %n video klaar, %1 overgeslagen</numerusform>
+            <numerusform>Voltooid — %n video's klaar, %1 overgeslagen</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13436,17 +13506,26 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <source>This video could not be read.</source>
         <translation>Deze video kan niet worden gelezen.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Voltooid — %1 bestanden verwerkt</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Voltooid — %n bestand verwerkt</numerusform>
+            <numerusform>Voltooid — %n bestanden verwerkt</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Voltooid — %1 verwerkt, %2 overgeslagen</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Voltooid — %n verwerkt, %1 overgeslagen</numerusform>
+            <numerusform>Voltooid — %n verwerkt, %1 overgeslagen</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Geen ondertitels opgeslagen — alle %1 overgeslagen; zie logboek.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Geen ondertitels opgeslagen — %n overgeslagen; zie logboek.</numerusform>
+            <numerusform>Geen ondertitels opgeslagen — alle %n overgeslagen; zie logboek.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13603,6 +13682,10 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Beeldondertitels worden over het hele beeld gelezen en hebben dus geen gebied nodig.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Geïnstalleerd</translation>
     </message>
     <message>
         <source>Download OCR models</source>

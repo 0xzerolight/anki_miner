@@ -129,11 +129,15 @@ class SubtitleRetimeTab(_ToolTabBase):
             partial=self.tr("Finished with errors — see log"),
             run_problem=self.tr("Some files could not be retimed."),
             run_problem_single=self.tr("This file could not be retimed."),
-            complete_template=self.tr("Complete — %1 files processed"),
-            complete_skipped_template=self.tr("Complete — %1 processed, %2 skipped"),
-            all_skipped_template=self.tr(
-                "No files retimed — all %1 skipped because their output already exists. "
-                "Enable Overwrite to replace it."
+            complete_line=lambda n: self.tr("Complete — %n file(s) processed", "", n),
+            complete_skipped_line=lambda done, skipped: tr_format(
+                self.tr("Complete — %n processed, %1 skipped", "", done), skipped
+            ),
+            all_skipped_line=lambda n: self.tr(
+                "No files retimed — all %n skipped because their output already exists. "
+                "Enable Overwrite to replace it.",
+                "",
+                n,
             ),
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to source video, as name_retimed.srt"),

@@ -133,10 +133,12 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
             partial=self.tr("Finished with errors — see log"),
             run_problem=self.tr("Some volumes could not be processed."),
             run_problem_single=self.tr("This volume could not be processed."),
-            complete_template=self.tr("Complete — %1 volume(s) processed"),
-            complete_skipped_template=self.tr("Complete — %1 processed, %2 already had a .mokuro file"),
-            all_skipped_template=self.tr(
-                "Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again."
+            complete_line=lambda n: self.tr("Complete — %n volume(s) processed", "", n),
+            complete_skipped_line=lambda done, skipped: tr_format(
+                self.tr("Complete — %n processed, %1 already had a .mokuro file", "", done), skipped
+            ),
+            all_skipped_line=lambda n: self.tr(
+                "Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.", "", n
             ),
             select_output_folder="",
             output_default="",

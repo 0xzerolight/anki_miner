@@ -2042,17 +2042,26 @@ Inga indexfiler raderas.</translation>
         <source>This audio file could not be synced.</source>
         <translation>Ljudfilen kunde inte synkas.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Klart – %1 fil(er) synkade</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Klart – %n fil synkad</numerusform>
+            <numerusform>Klart – %n filer synkade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Klart – %1 synkade, %2 överhoppade</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Klart – %n synkad, %1 överhoppade</numerusform>
+            <numerusform>Klart – %n synkade, %1 överhoppade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Inga undertexter skrevs – alla %1 hoppades över; se loggen.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Inga undertexter skrevs – %n hoppades över; se loggen.</numerusform>
+            <numerusform>Inga undertexter skrevs – alla %n hoppades över; se loggen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3700,17 +3709,26 @@ Detta ändrar %n anteckningar (%1) och taggar dem %2. Vill du fortsätta?</numer
         <source>This file could not be condensed.</source>
         <translation>Filen kunde inte kondenseras.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Klart – %1 filer bearbetade</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Klart – %n fil bearbetad</numerusform>
+            <numerusform>Klart – %n filer bearbetade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Klart – %1 bearbetade, %2 överhoppade</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Klart – %n bearbetad, %1 överhoppade</numerusform>
+            <numerusform>Klart – %n bearbetade, %1 överhoppade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Inget kondenserades – alla %1 hoppades över eftersom utdata redan finns. Aktivera Skriv över för att kondensera igen.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Inget kondenserades – %n hoppades över eftersom utdata redan finns. Aktivera Skriv över för att kondensera igen.</numerusform>
+            <numerusform>Inget kondenserades – alla %n hoppades över eftersom utdata redan finns. Aktivera Skriv över för att kondensera igen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3723,10 +3741,6 @@ Detta ändrar %n anteckningar (%1) och taggar dem %2. Vill du fortsätta?</numer
     <message>
         <source>Audio condensing</source>
         <translation>Kondensering av ljud</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Den här ffmpeg-versionen kan inte kondensera ljud. Installera en annan ffmpeg-version.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5106,17 +5120,26 @@ Inga filer på disken raderas.</translation>
         <source>This URL could not be downloaded.</source>
         <translation>URL:en kunde inte laddas ned.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Klart – %1 nedladdade</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Klart – %n nedladdad</numerusform>
+            <numerusform>Klart – %n nedladdade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Klart – %1 nedladdade, %2 fanns redan</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Klart – %n nedladdad, %1 fanns redan</numerusform>
+            <numerusform>Klart – %n nedladdade, %1 fanns redan</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Inget laddades ned – alla %1 finns redan i nedladdningsmappen.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Inget laddades ned – %n finns redan i nedladdningsmappen.</numerusform>
+            <numerusform>Inget laddades ned – alla %n finns redan i nedladdningsmappen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8021,17 +8044,26 @@ Ord att lägga till: %3. Vill du fortsätta?</translation>
         <source>This volume could not be processed.</source>
         <translation>Den här volymen kunde inte bearbetas.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Klart – %1 volym(er) bearbetade</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Klart – %n volym bearbetad</numerusform>
+            <numerusform>Klart – %n volymer bearbetade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Klart – %1 bearbetade, %2 hade redan en .mokuro-fil</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Klart – %n bearbetad, %1 hade redan en .mokuro-fil</numerusform>
+            <numerusform>Klart – %n bearbetade, %1 hade redan en .mokuro-fil</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Inget bearbetades – alla %1 har redan en .mokuro-fil. Kryssa för Gör om för att köra OCR igen.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Inget bearbetades – %n har redan en .mokuro-fil. Kryssa för Gör om för att köra OCR igen.</numerusform>
+            <numerusform>Inget bearbetades – alla %n har redan en .mokuro-fil. Kryssa för Gör om för att köra OCR igen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9228,13 +9260,19 @@ Inga indexfiler raderas.</translation>
         <source>This file could not be read.</source>
         <translation>Den här filen kunde inte läsas.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Klart – %1 fil(er) kontrollerade</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Klart – %n fil kontrollerad</numerusform>
+            <numerusform>Klart – %n filer kontrollerade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Klart – %1 kontrollerade, %2 överhoppade (inga ord på insamlingsspråket)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Klart – %n kontrollerad, %1 överhoppade (inga ord på insamlingsspråket)</numerusform>
+            <numerusform>Klart – %n kontrollerade, %1 överhoppade (inga ord på insamlingsspråket)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11656,6 +11694,14 @@ Dina installerade resurser och ditt tema behålls.</translation>
         <translation>Avbryt bearbetningen</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Granska ord före insamling</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Välj vilka ord som får kort innan korten skapas.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Flik för avsnittsinsamling</translation>
     </message>
@@ -11893,17 +11939,26 @@ Dina installerade resurser och ditt tema behålls.</translation>
         <source>This file could not be transcribed.</source>
         <translation>Den här filen kunde inte transkriberas.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Klart – %1 filer bearbetade</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Klart – %n fil bearbetad</numerusform>
+            <numerusform>Klart – %n filer bearbetade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Klart – %1 bearbetade, %2 överhoppade</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Klart – %n bearbetad, %1 överhoppade</numerusform>
+            <numerusform>Klart – %n bearbetade, %1 överhoppade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Inga undertexter skapades – alla %1 hoppades över; se loggen.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Inga undertexter skapades – %n hoppades över; se loggen.</numerusform>
+            <numerusform>Inga undertexter skapades – alla %n hoppades över; se loggen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12155,17 +12210,26 @@ Dina installerade resurser och ditt tema behålls.</translation>
         <source>This file could not be retimed.</source>
         <translation>Den här filen kunde inte tidsjusteras.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Klart – %1 filer bearbetade</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Klart – %n fil bearbetad</numerusform>
+            <numerusform>Klart – %n filer bearbetade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Klart – %1 bearbetade, %2 överhoppade</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Klart – %n bearbetad, %1 överhoppade</numerusform>
+            <numerusform>Klart – %n bearbetade, %1 överhoppade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Inga filer tidsjusterades – alla %1 hoppades över eftersom utdata redan finns. Aktivera Skriv över för att ersätta dem.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Inga filer tidsjusterades – %n hoppades över eftersom utdata redan finns. Aktivera Skriv över för att ersätta dem.</numerusform>
+            <numerusform>Inga filer tidsjusterades – alla %n hoppades över eftersom utdata redan finns. Aktivera Skriv över för att ersätta dem.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12947,13 +13011,19 @@ Dina installerade resurser och ditt tema behålls.</translation>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Vissa spår i den här videon kunde inte sparas.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Klart – spår sparade från %1 video(r)</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Klart – spår sparade från %n video</numerusform>
+            <numerusform>Klart – spår sparade från %n videor</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Klart – %1 video(r) klara, %2 överhoppade</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Klart – %n video klar, %1 överhoppade</numerusform>
+            <numerusform>Klart – %n videor klara, %1 överhoppade</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13436,17 +13506,26 @@ Dina installerade resurser och ditt tema behålls.</translation>
         <source>This video could not be read.</source>
         <translation>Den här videon kunde inte läsas.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Klart – %1 filer bearbetade</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Klart – %n fil bearbetad</numerusform>
+            <numerusform>Klart – %n filer bearbetade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Klart – %1 bearbetade, %2 överhoppade</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Klart – %n bearbetad, %1 överhoppade</numerusform>
+            <numerusform>Klart – %n bearbetade, %1 överhoppade</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Inga undertexter sparades – alla %1 hoppades över; se loggen.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Inga undertexter sparades – %n hoppades över; se loggen.</numerusform>
+            <numerusform>Inga undertexter sparades – alla %n hoppades över; se loggen.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13603,6 +13682,10 @@ Dina installerade resurser och ditt tema behålls.</translation>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Bildundertexter läses över hela bildrutan, så de behöver ingen region.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Installerad</translation>
     </message>
     <message>
         <source>Download OCR models</source>

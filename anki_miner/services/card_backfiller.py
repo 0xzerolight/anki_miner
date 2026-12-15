@@ -138,6 +138,13 @@ _MEDIA_KEYS = frozenset(FIELD_GROUPS["word_audio"])
 # empty so a normal fill-only scan can replace it with a real rank.
 _LEGACY_FREQ_MISS_SENTINEL = "9999999"
 _OLD_DISPLAY_CAP = 200
+# _display: elements whose text is never shown, and the tags that start or end
+# a block of their own (one separator each; empty pieces between them drop).
+_INERT_ELEMENT_RE = re.compile(r"<(style|script)\b[^>]*>.*?</\1\s*>", re.IGNORECASE | re.DOTALL)
+_BLOCK_BOUNDARY_RE = re.compile(
+    r"<(?:br|hr|/?(?:p|div|li|ul|ol|dl|dt|dd|table|tr|td|th|h[1-6]|blockquote|details|summary))\b[^>]*>",
+    re.IGNORECASE,
+)
 
 # One `kanji[reading]` furigana group as _format_furigana renders it: a run
 # without brackets/spaces, then its bracketed kana. Used by the inverse scan.
@@ -347,8 +354,16 @@ def _is_fillable(field_key: str, value: str) -> bool:
 
 
 def _display(value: str) -> str:
-    """Stripped, capped preview text for the old value (display only)."""
-    text = _strip_for_dedup(value or "")
+    """Stripped, capped preview text for a field value (display only).
+
+    ``_strip_for_dedup`` is Anki's duplicate key, not a reader: it keeps the
+    text inside the trailing ``<style>`` block every styled field carries, and
+    it glues block elements together ("to put in orderto tidy up"). So the
+    preview drops style/script contents, splits at block boundaries, and joins
+    the non-empty pieces with "; ".
+    """
+    pieces = (_strip_for_dedup(piece) for piece in _BLOCK_BOUNDARY_RE.split(_INERT_ELEMENT_RE.sub("", value or "")))
+    text = "; ".join(piece for piece in pieces if piece)
     if len(text) > _OLD_DISPLAY_CAP:
         return text[:_OLD_DISPLAY_CAP] + "…"
     return text

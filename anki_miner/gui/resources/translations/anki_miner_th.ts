@@ -2039,17 +2039,23 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>ไม่สามารถซิงก์ไฟล์เสียงนี้ได้</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>เสร็จสมบูรณ์ — ซิงก์แล้ว %1 ไฟล์</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ซิงก์แล้ว %n ไฟล์</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>เสร็จสมบูรณ์ — ซิงก์ %1 ข้าม %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ซิงก์ %n ข้าม %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>ไม่ได้เขียนคำบรรยาย — ข้ามทั้งหมด %1 รายการ ดูบันทึก</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>ไม่ได้เขียนคำบรรยาย — ข้ามทั้งหมด %n รายการ ดูบันทึก</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3683,17 +3689,23 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>This file could not be condensed.</source>
         <translation>ไม่สามารถย่อเสียงไฟล์นี้ได้</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 ไฟล์</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n ไฟล์</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 ข้าม %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n ข้าม %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>ไม่ได้ย่อเสียงใดเลย — ข้ามทั้งหมด %1 รายการเพราะมีผลลัพธ์อยู่แล้ว เปิด เขียนทับ เพื่อย่อเสียงอีกครั้ง</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>ไม่ได้ย่อเสียงใดเลย — ข้ามทั้งหมด %n รายการเพราะมีผลลัพธ์อยู่แล้ว เปิด เขียนทับ เพื่อย่อเสียงอีกครั้ง</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3706,10 +3718,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Audio condensing</source>
         <translation>การย่อเสียง</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>ffmpeg รุ่นนี้ย่อเสียงไม่ได้ โปรดติดตั้ง ffmpeg รุ่นอื่น</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5081,17 +5089,23 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>ไม่สามารถดาวน์โหลด URL นี้ได้</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>เสร็จสมบูรณ์ — ดาวน์โหลดแล้ว %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ดาวน์โหลดแล้ว %n</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>เสร็จสมบูรณ์ — ดาวน์โหลดแล้ว %1 มีอยู่แล้ว %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ดาวน์โหลดแล้ว %n มีอยู่แล้ว %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>ไม่ได้ดาวน์โหลดอะไร — ทั้งหมด %1 รายการมีอยู่ในโฟลเดอร์ดาวน์โหลดแล้ว</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>ไม่ได้ดาวน์โหลดอะไร — ทั้งหมด %n รายการมีอยู่ในโฟลเดอร์ดาวน์โหลดแล้ว</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -7983,17 +7997,23 @@ Words to add: %3. Continue?</source>
         <source>This volume could not be processed.</source>
         <translation>ไม่สามารถประมวลผลเล่มนี้ได้</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 เล่ม</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n เล่ม</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 เล่ม อีก %2 เล่มมีไฟล์ .mokuro อยู่แล้ว</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n เล่ม อีก %1 เล่มมีไฟล์ .mokuro อยู่แล้ว</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>ไม่มีการประมวลผล — ทั้ง %1 เล่มมีไฟล์ .mokuro อยู่แล้ว ทำเครื่องหมาย ทำซ้ำ เพื่อเรียกใช้ OCR อีกครั้ง</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>ไม่มีการประมวลผล — ทั้ง %n เล่มมีไฟล์ .mokuro อยู่แล้ว ทำเครื่องหมาย ทำซ้ำ เพื่อเรียกใช้ OCR อีกครั้ง</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9186,13 +9206,17 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>ไม่สามารถอ่านไฟล์นี้ได้</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>เสร็จสมบูรณ์ — ตรวจ %1 ไฟล์</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ตรวจ %n ไฟล์</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>เสร็จสมบูรณ์ — ตรวจ %1 ข้าม %2 (ไม่มีคำในภาษาที่ขุดคำ)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ตรวจ %n ข้าม %1 (ไม่มีคำในภาษาที่ขุดคำ)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11610,6 +11634,14 @@ Your installed resources and your theme are kept.</source>
         <translation>ยกเลิกการประมวลผล</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>ตรวจทานคำก่อนขุดคำ</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>เลือกคำที่จะได้การ์ดก่อนสร้างการ์ด</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>แท็บขุดคำจากตอน</translation>
     </message>
@@ -11845,17 +11877,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>ไม่สามารถถอดเสียงไฟล์นี้ได้</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 ไฟล์</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n ไฟล์</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 ข้าม %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n ข้าม %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>ไม่ได้สร้างคำบรรยาย — ข้ามทั้ง %1 รายการ ดูบันทึก</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>ไม่ได้สร้างคำบรรยาย — ข้ามทั้ง %n รายการ ดูบันทึก</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12107,17 +12145,23 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>ไม่สามารถปรับเวลาไฟล์นี้ได้</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 ไฟล์</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n ไฟล์</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 ข้าม %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n ข้าม %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>ไม่ได้ปรับเวลาไฟล์ใด — ข้ามทั้ง %1 รายการเพราะมีผลลัพธ์อยู่แล้ว เปิด เขียนทับ เพื่อแทนที่</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>ไม่ได้ปรับเวลาไฟล์ใด — ข้ามทั้ง %n รายการเพราะมีผลลัพธ์อยู่แล้ว เปิด เขียนทับ เพื่อแทนที่</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12899,13 +12943,17 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>ไม่สามารถบันทึกบางแทร็กของวิดีโอนี้ได้</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>เสร็จสมบูรณ์ — บันทึกแทร็กจาก %1 วิดีโอ</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — บันทึกแทร็กจาก %n วิดีโอ</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>เสร็จสมบูรณ์ — ทำเสร็จ %1 วิดีโอ ข้าม %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ทำเสร็จ %n วิดีโอ ข้าม %1</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13387,17 +13435,23 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>ไม่สามารถอ่านวิดีโอนี้ได้</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 ไฟล์</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n ไฟล์</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>เสร็จสมบูรณ์ — ประมวลผล %1 ข้าม %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>เสร็จสมบูรณ์ — ประมวลผล %n ข้าม %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>ไม่ได้บันทึกคำบรรยาย — ข้ามทั้ง %1 รายการ ดูบันทึก</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>ไม่ได้บันทึกคำบรรยาย — ข้ามทั้ง %n รายการ ดูบันทึก</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13554,6 +13608,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>คำบรรยายแบบภาพจะอ่านจากทั้งเฟรม จึงไม่ต้องกำหนดพื้นที่</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>ติดตั้งแล้ว</translation>
     </message>
     <message>
         <source>Download OCR models</source>

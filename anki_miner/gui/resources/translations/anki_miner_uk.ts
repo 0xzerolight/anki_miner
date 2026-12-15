@@ -2045,17 +2045,29 @@ No index files are deleted.</source>
         <source>This audio file could not be synced.</source>
         <translation>Цей аудіофайл не вдалося синхронізувати.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) synced</source>
-        <translation>Готово — синхронізовано файлів: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) synced</source>
+        <translation>
+            <numerusform>Готово — синхронізовано %n файл</numerusform>
+            <numerusform>Готово — синхронізовано %n файли</numerusform>
+            <numerusform>Готово — синхронізовано %n файлів</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 synced, %2 skipped</source>
-        <translation>Готово — синхронізовано: %1, пропущено: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n synced, %1 skipped</source>
+        <translation>
+            <numerusform>Готово — синхронізовано: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — синхронізовано: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — синхронізовано: %n, пропущено: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles written — all %1 skipped; see log.</source>
-        <translation>Субтитри не записано — пропущено всі (%1); див. журнал.</translation>
+    <message numerus="yes">
+        <source>No subtitles written — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Субтитри не записано — пропущено %n файл; див. журнал.</numerusform>
+            <numerusform>Субтитри не записано — пропущено всі %n файли; див. журнал.</numerusform>
+            <numerusform>Субтитри не записано — пропущено всі %n файлів; див. журнал.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3717,17 +3729,29 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>This file could not be condensed.</source>
         <translation>Цей файл не вдалося стиснути.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Готово — оброблено файлів: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Готово — оброблено %n файл</numerusform>
+            <numerusform>Готово — оброблено %n файли</numerusform>
+            <numerusform>Готово — оброблено %n файлів</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Готово — оброблено: %1, пропущено: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing condensed — all %1 skipped because their output already exists. Enable Overwrite to condense again.</source>
-        <translation>Нічого не стиснуто — пропущено всі (%1), бо їхній результат уже існує. Увімкніть перезапис, щоб стиснути знову.</translation>
+    <message numerus="yes">
+        <source>Nothing condensed — all %n skipped because their output already exists. Enable Overwrite to condense again.</source>
+        <translation>
+            <numerusform>Нічого не стиснуто — пропущено %n файл, бо результат уже існує. Увімкніть перезапис, щоб стиснути знову.</numerusform>
+            <numerusform>Нічого не стиснуто — пропущено всі %n файли, бо їхній результат уже існує. Увімкніть перезапис, щоб стиснути знову.</numerusform>
+            <numerusform>Нічого не стиснуто — пропущено всі %n файлів, бо їхній результат уже існує. Увімкніть перезапис, щоб стиснути знову.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -3740,10 +3764,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Audio condensing</source>
         <translation>Стиснення аудіо</translation>
-    </message>
-    <message>
-        <source>This ffmpeg build cannot condense audio. Install a different ffmpeg build.</source>
-        <translation>Ця збірка ffmpeg не може стискати аудіо. Установіть іншу збірку ffmpeg.</translation>
     </message>
     <message>
         <source>This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build.</source>
@@ -5131,17 +5151,29 @@ No files on disk are deleted.</source>
         <source>This URL could not be downloaded.</source>
         <translation>Цей URL не вдалося завантажити.</translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded</source>
-        <translation>Готово — завантажено: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded</source>
+        <translation>
+            <numerusform>Готово — завантажено: %n</numerusform>
+            <numerusform>Готово — завантажено: %n</numerusform>
+            <numerusform>Готово — завантажено: %n</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 downloaded, %2 already present</source>
-        <translation>Готово — завантажено: %1, уже наявні: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n downloaded, %1 already present</source>
+        <translation>
+            <numerusform>Готово — завантажено: %n, уже наявні: %1</numerusform>
+            <numerusform>Готово — завантажено: %n, уже наявні: %1</numerusform>
+            <numerusform>Готово — завантажено: %n, уже наявні: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing downloaded — all %1 already present in the download folder.</source>
-        <translation>Нічого не завантажено — усі (%1) уже є в теці завантажень.</translation>
+    <message numerus="yes">
+        <source>Nothing downloaded — all %n already present in the download folder.</source>
+        <translation>
+            <numerusform>Нічого не завантажено — %n файл уже є в теці завантажень.</numerusform>
+            <numerusform>Нічого не завантажено — усі %n файли вже є в теці завантажень.</numerusform>
+            <numerusform>Нічого не завантажено — усі %n файлів уже є в теці завантажень.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Download Folder</source>
@@ -8059,17 +8091,29 @@ Words to add: %3. Continue?</source>
         <source>This volume could not be processed.</source>
         <translation>Цей том не вдалося обробити.</translation>
     </message>
-    <message>
-        <source>Complete — %1 volume(s) processed</source>
-        <translation>Завершено — оброблено томів: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n volume(s) processed</source>
+        <translation>
+            <numerusform>Завершено — оброблено %n том</numerusform>
+            <numerusform>Завершено — оброблено %n томи</numerusform>
+            <numerusform>Завершено — оброблено %n томів</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 already had a .mokuro file</source>
-        <translation>Завершено — оброблено: %1, уже мали файл .mokuro: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 already had a .mokuro file</source>
+        <translation>
+            <numerusform>Завершено — оброблено: %n, уже мали файл .mokuro: %1</numerusform>
+            <numerusform>Завершено — оброблено: %n, уже мали файл .mokuro: %1</numerusform>
+            <numerusform>Завершено — оброблено: %n, уже мали файл .mokuro: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Nothing processed — all %1 already have a .mokuro file. Tick Redo to run OCR again.</source>
-        <translation>Нічого не оброблено — усі (%1) уже мають файл .mokuro. Позначте «Повторно», щоб знову запустити OCR.</translation>
+    <message numerus="yes">
+        <source>Nothing processed — all %n already have a .mokuro file. Tick Redo to run OCR again.</source>
+        <translation>
+            <numerusform>Нічого не оброблено — %n том уже має файл .mokuro. Позначте «Повторно», щоб знову запустити OCR.</numerusform>
+            <numerusform>Нічого не оброблено — усі %n томи вже мають файл .mokuro. Позначте «Повторно», щоб знову запустити OCR.</numerusform>
+            <numerusform>Нічого не оброблено — усі %n томів уже мають файл .mokuro. Позначте «Повторно», щоб знову запустити OCR.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Manga OCR</source>
@@ -9270,13 +9314,21 @@ No index files are deleted.</source>
         <source>This file could not be read.</source>
         <translation>Не вдалося прочитати цей файл.</translation>
     </message>
-    <message>
-        <source>Complete — %1 file(s) checked</source>
-        <translation>Завершено — перевірено файлів: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) checked</source>
+        <translation>
+            <numerusform>Завершено — перевірено %n файл</numerusform>
+            <numerusform>Завершено — перевірено %n файли</numerusform>
+            <numerusform>Завершено — перевірено %n файлів</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 checked, %2 skipped (no words in the mining language)</source>
-        <translation>Завершено — перевірено: %1, пропущено: %2 (немає слів мовою видобування)</translation>
+    <message numerus="yes">
+        <source>Complete — %n checked, %1 skipped (no words in the mining language)</source>
+        <translation>
+            <numerusform>Завершено — перевірено: %n, пропущено: %1 (немає слів мовою видобування)</numerusform>
+            <numerusform>Завершено — перевірено: %n, пропущено: %1 (немає слів мовою видобування)</numerusform>
+            <numerusform>Завершено — перевірено: %n, пропущено: %1 (немає слів мовою видобування)</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing to report — no file had words in the mining language.</source>
@@ -11702,6 +11754,14 @@ Your installed resources and your theme are kept.</source>
         <translation>Скасувати обробку</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Переглянути слова перед видобуванням</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards before they are made.</source>
+        <translation>Виберіть, які слова отримають картки, до їхнього створення.</translation>
+    </message>
+    <message>
         <source>Episode Mining Tab</source>
         <translation>Вкладка видобування з епізоду</translation>
     </message>
@@ -11941,17 +12001,29 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be transcribed.</source>
         <translation>Цей файл не вдалося транскрибувати.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Готово — оброблено файлів: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Готово — оброблено %n файл</numerusform>
+            <numerusform>Готово — оброблено %n файли</numerusform>
+            <numerusform>Готово — оброблено %n файлів</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Готово — оброблено: %1, пропущено: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles generated — all %1 skipped; see log.</source>
-        <translation>Субтитри не створено — пропущено всі (%1); див. журнал.</translation>
+    <message numerus="yes">
+        <source>No subtitles generated — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Субтитри не створено — пропущено %n файл; див. журнал.</numerusform>
+            <numerusform>Субтитри не створено — пропущено всі %n файли; див. журнал.</numerusform>
+            <numerusform>Субтитри не створено — пропущено всі %n файлів; див. журнал.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12203,17 +12275,29 @@ Your installed resources and your theme are kept.</source>
         <source>This file could not be retimed.</source>
         <translation>Таймінг цього файлу не вдалося виправити.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Готово — оброблено файлів: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Готово — оброблено %n файл</numerusform>
+            <numerusform>Готово — оброблено %n файли</numerusform>
+            <numerusform>Готово — оброблено %n файлів</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Готово — оброблено: %1, пропущено: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No files retimed — all %1 skipped because their output already exists. Enable Overwrite to replace it.</source>
-        <translation>Таймінг жодного файлу не виправлено — пропущено всі (%1), бо результат уже існує. Увімкніть перезапис, щоб замінити його.</translation>
+    <message numerus="yes">
+        <source>No files retimed — all %n skipped because their output already exists. Enable Overwrite to replace it.</source>
+        <translation>
+            <numerusform>Таймінг жодного файлу не виправлено — пропущено %n файл, бо результат уже існує. Увімкніть перезапис, щоб замінити його.</numerusform>
+            <numerusform>Таймінг жодного файлу не виправлено — пропущено всі %n файли, бо результат уже існує. Увімкніть перезапис, щоб замінити його.</numerusform>
+            <numerusform>Таймінг жодного файлу не виправлено — пропущено всі %n файлів, бо результат уже існує. Увімкніть перезапис, щоб замінити його.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -12995,13 +13079,21 @@ Your installed resources and your theme are kept.</source>
         <source>Some tracks of this video could not be saved.</source>
         <translation>Деякі доріжки цього відео не вдалося зберегти.</translation>
     </message>
-    <message>
-        <source>Complete — tracks saved from %1 video(s)</source>
-        <translation>Завершено — збережено доріжки з відео: %1</translation>
+    <message numerus="yes">
+        <source>Complete — tracks saved from %n video(s)</source>
+        <translation>
+            <numerusform>Завершено — збережено доріжки з %n відео</numerusform>
+            <numerusform>Завершено — збережено доріжки з %n відео</numerusform>
+            <numerusform>Завершено — збережено доріжки з %n відео</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 video(s) done, %2 skipped</source>
-        <translation>Завершено — оброблено відео: %1, пропущено: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n video(s) done, %1 skipped</source>
+        <translation>
+            <numerusform>Завершено — оброблено відео: %n, пропущено: %1</numerusform>
+            <numerusform>Завершено — оброблено відео: %n, пропущено: %1</numerusform>
+            <numerusform>Завершено — оброблено відео: %n, пропущено: %1</numerusform>
+        </translation>
     </message>
     <message>
         <source>Nothing saved — every video was skipped. The log says why.</source>
@@ -13485,17 +13577,29 @@ Your installed resources and your theme are kept.</source>
         <source>This video could not be read.</source>
         <translation>Не вдалося прочитати це відео.</translation>
     </message>
-    <message>
-        <source>Complete — %1 files processed</source>
-        <translation>Готово — оброблено файлів: %1</translation>
+    <message numerus="yes">
+        <source>Complete — %n file(s) processed</source>
+        <translation>
+            <numerusform>Готово — оброблено %n файл</numerusform>
+            <numerusform>Готово — оброблено %n файли</numerusform>
+            <numerusform>Готово — оброблено %n файлів</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>Complete — %1 processed, %2 skipped</source>
-        <translation>Готово — оброблено: %1, пропущено: %2</translation>
+    <message numerus="yes">
+        <source>Complete — %n processed, %1 skipped</source>
+        <translation>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+            <numerusform>Готово — оброблено: %n, пропущено: %1</numerusform>
+        </translation>
     </message>
-    <message>
-        <source>No subtitles saved — all %1 skipped; see log.</source>
-        <translation>Субтитри не збережено — пропущено всі (%1); див. журнал.</translation>
+    <message numerus="yes">
+        <source>No subtitles saved — all %n skipped; see log.</source>
+        <translation>
+            <numerusform>Субтитри не збережено — пропущено %n файл; див. журнал.</numerusform>
+            <numerusform>Субтитри не збережено — пропущено всі %n файли; див. журнал.</numerusform>
+            <numerusform>Субтитри не збережено — пропущено всі %n файлів; див. журнал.</numerusform>
+        </translation>
     </message>
     <message>
         <source>Select Output Folder</source>
@@ -13652,6 +13756,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Image subtitles are read over the whole frame, so they need no region.</source>
         <translation>Графічні субтитри розпізнаються по всьому кадру, тому область не потрібна.</translation>
+    </message>
+    <message>
+        <source>Installed</source>
+        <translation>Встановлено</translation>
     </message>
     <message>
         <source>Download OCR models</source>

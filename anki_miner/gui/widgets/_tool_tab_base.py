@@ -47,7 +47,7 @@ from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QScrollArea, QVBoxLayou
 
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils import file_dialogs, session_state
-from anki_miner.gui.utils.dialog_paths import resolve_start_dir
+from anki_miner.gui.utils.dialog_paths import display_path, resolve_start_dir
 from anki_miner.gui.utils.keyboard_shortcuts import primary_action_shortcut
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets.base import (
@@ -80,6 +80,12 @@ class _ToolTabStrings:
     Built in each subclass via ``self.tr(...)`` so every literal stays in that
     tab's tr-context (see the module docstring). ``output_default`` is the
     "no custom folder" placeholder, which differs per tab.
+
+    The three completion lines are callables taking the counts: Qt picks a
+    plural form (``%n``) inside ``tr()`` itself, so the count must be known
+    when the string is translated. Each is a lambda around a literal
+    ``self.tr("…%n…", "", n)`` in the subclass, which keeps it in that tab's
+    tr-context and visible to pylupdate.
     """
 
     progress: str
@@ -98,14 +104,15 @@ class _ToolTabStrings:
     #: Banner summary for a file the run could not process. The failing file's
     #: message goes in Details, never here (D24).
     run_problem: str
-    complete_template: str
-    #: Completion line when some (but not all) files were skipped:
-    #: ``%1`` = processed count, ``%2`` = skipped count.
-    complete_skipped_template: str
-    #: Completion line when EVERY file was skipped: ``%1`` = skipped count.
+    #: Completion line from the processed count.
+    complete_line: Callable[[int], str]
+    #: Completion line when some (but not all) files were skipped, from the
+    #: processed and the skipped count.
+    complete_skipped_line: Callable[[int, int], str]
+    #: Completion line when EVERY file was skipped, from the skipped count.
     #: Per-tab wording so the remedy can be tool-specific (e.g. Retime names
     #: the Overwrite checkbox).
-    all_skipped_template: str
+    all_skipped_line: Callable[[int], str]
     select_output_folder: str
     output_default: str
     #: What this tool's run is called on a surface that is not this screen
@@ -118,6 +125,9 @@ class _ToolTabStrings:
     #: The Output value once a folder is chosen: ``%1`` = the folder. Empty
     #: shows the bare path; Retime keeps its naming rule beside it.
     output_custom_template: str = ""
+    #: The full path when ``output_default`` is a folder (Download), shown as
+    #: the value's tooltip; empty when the default is a sentence.
+    output_default_path: str = ""
 
 
 class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
@@ -365,7 +375,8 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
                 session_state.remember_accepted_path(self.OUTPUT_HISTORY_KEY, folder, file_mode=False)
                 self._custom_output_dir = Path(folder)
                 template = self._strings.output_custom_template
-                self.output_location_label.setText(tr_format(template, folder) if template else folder)
+                shown = display_path(folder)
+                self._show_output_value(tr_format(template, shown) if template else shown, folder)
                 self.clear_output_button.show()
 
         file_dialogs.pick_directory(
@@ -381,8 +392,13 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
 
     def _on_clear_output(self) -> None:
         self._custom_output_dir = None
-        self.output_location_label.setText(self._strings.output_default)
+        self._show_output_value(self._strings.output_default, self._strings.output_default_path)
         self.clear_output_button.hide()
+
+    def _show_output_value(self, text: str, full_path: str) -> None:
+        """Show where the output goes, a folder home-abbreviated, with its full path on hover."""
+        self.output_location_label.setText(text)
+        self.output_location_label.setToolTip(full_path)
 
     def _build_output_row(
         self,
@@ -402,8 +418,9 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         out_row.setSpacing(SPACING.xs)
         out_row.addWidget(QLabel(output_label))
 
-        self.output_location_label = QLabel(self._strings.output_default)
+        self.output_location_label = QLabel()
         self.output_location_label.setObjectName("output-location-value")
+        self._show_output_value(self._strings.output_default, self._strings.output_default_path)
         out_row.addWidget(self.output_location_label, 1)
 
         self.choose_output_button = ModernButton(choose_label, variant="secondary")
@@ -605,14 +622,18 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         # where a real denominator exists"): the file's measured position is
         # the run's, so a two-hour video no longer reads 0% until it ends.
         # Capped at 99 so 100% waits for file_finished; an UNMEASURED emit
-        # (negative) holds the last measured value.
+        # (negative) holds the last measured value. The screen's own bar shows
+        # the same position the registry is given.
         total = self._item_total()
-        self.progress_widget.set_composed(self._run_done, total, message)
         percent = None
         if total == 1:
             if pct >= 0:
                 self._run_measured_pct = min(pct, 99)
             percent = self._run_measured_pct
+        if percent is None:
+            self.progress_widget.set_composed(self._run_done, total, message)
+        else:
+            self.progress_widget.set_percent(percent, message)
         self._publish_task_count(current=self._run_done, total=total, detail=message, percent=percent)
 
     def _on_file_finished(self, idx: int, out_path: object, error_str: object) -> None:
@@ -686,11 +707,11 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             # All-skipped runs (the same-folder Retime case) name the remedy
             # instead of claiming success.
             if all_skipped:
-                line = tr_format(self._strings.all_skipped_template, skipped)
+                line = self._strings.all_skipped_line(skipped)
             elif skipped:
-                line = tr_format(self._strings.complete_skipped_template, total - skipped, skipped)
+                line = self._strings.complete_skipped_line(total - skipped, skipped)
             else:
-                line = tr_format(self._strings.complete_template, total)
+                line = self._strings.complete_line(total)
             self.progress_widget.show_completion(line)
         # D1: the result line the user reads, above the fold, until the next run.
         if self.action_bar is not None:
