@@ -428,6 +428,18 @@ class TestDeckList:
 
         assert load.call_count == 1  # the show, before the run
 
+    def test_a_finished_fetch_releases_its_worker(self, tab, screen):
+        """Each opening fetches again, so a finished worker must not stay parented to the tab."""
+        worker = MagicMock(name="FetchDecksWorker")
+        with (
+            patch(f"{screen.module}.AnkiService"),
+            patch(f"{screen.module}.FetchDecksWorker", return_value=worker),
+        ):
+            tab._load_decks()
+
+        worker.finished.connect.assert_called_once_with(worker.deleteLater)
+        worker.start.assert_called_once_with()
+
     def test_an_unchanged_answer_leaves_the_open_dropdown_untouched(self, tab, screen):
         combo = _combo(tab, screen)
         tab._on_decks_fetched(["Default", "Premade"])

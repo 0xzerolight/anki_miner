@@ -325,6 +325,10 @@ class DeckFilterTab(_AnkiPlanTabBase):
         worker = FetchDecksWorker(service, parent=self)
         worker.result_ready.connect(self._on_decks_fetched)
         worker.error.connect(self._on_deck_fetch_error)
+        # Every opening of the dropdown fetches again; a finished fetch must not
+        # stay parented to the tab for its lifetime. The handle is only ever
+        # read through still_running(), which treats a deleted wrapper as idle.
+        worker.finished.connect(worker.deleteLater)
         self._deck_worker = worker
         worker.start()
 
