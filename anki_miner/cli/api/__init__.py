@@ -124,13 +124,14 @@ def _verdict(argv: list[str], cancel: threading.Event) -> dict[str, object]:
 
 
 def _dispatch(args: argparse.Namespace, cancel: threading.Event) -> dict[str, object]:
-    from anki_miner.cli.api import commands
-
     if args.command == "version":
         return _ok(
             "version",
             result={"schema": API_SCHEMA, "app": __version__, "commands": list(COMMANDS), "features": list(FEATURES)},
         )
+
+    from anki_miner.cli.api import commands
+
     if args.command == "profiles":
         return _ok("profiles", result=commands.profiles_result())
     if args.command == "check":

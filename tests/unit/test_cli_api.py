@@ -114,7 +114,7 @@ def _check_ok(monkeypatch, commands, **overrides) -> None:
         "check_offline_dictionary": (True, ""),
         **overrides,
     }
-    monkeypatch.setattr(commands, "ValidationService", _fake_validation(**checks))
+    monkeypatch.setattr("anki_miner.services.validation_service.ValidationService", _fake_validation(**checks))
     monkeypatch.setattr(commands, "stale_resource_reimport_error", lambda config: None)
     monkeypatch.setattr(commands, "binary_available", lambda resolved: True)
     monkeypatch.setattr(commands, "ytdlp_available", lambda config: False)

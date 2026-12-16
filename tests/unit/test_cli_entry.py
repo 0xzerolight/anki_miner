@@ -10,9 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from anki_miner.cli import entry
+from anki_miner.cli import entry, runner
 from anki_miner.cli.runner import ItemReport, SetupFailure
 from anki_miner.config import paths as config_paths
+from anki_miner.gui.utils.config_manager import GUIConfigManager
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -33,7 +34,7 @@ def booted(monkeypatch, test_config):
     monkeypatch.setattr(entry, "_prepare_process", lambda: None)
     monkeypatch.setattr(entry, "_start_log", lambda log_path: None)
     monkeypatch.setattr(entry, "_settings_exist", lambda: True)
-    monkeypatch.setattr(entry.GUIConfigManager, "load_config", classmethod(lambda cls: test_config))
+    monkeypatch.setattr(GUIConfigManager, "load_config", classmethod(lambda cls: test_config))
     return test_config
 
 
@@ -62,7 +63,7 @@ class _FakeRun:
 def fake_run(monkeypatch):
     _FakeRun.reports = [ItemReport(item=0, kind="episode", input={}, status="success", cards_created=3)]
     _FakeRun.raise_ = None
-    monkeypatch.setattr(entry, "MiningRun", _FakeRun)
+    monkeypatch.setattr(runner, "MiningRun", _FakeRun)
     return _FakeRun
 
 
@@ -162,7 +163,7 @@ def test_not_set_up_is_setup_error(booted, fake_run, monkeypatch, out, tmp_path:
 
 def test_settings_exist_follows_config_file_or_bak() -> None:
     # The real check, against the isolated home (conftest redirects CONFIG_FILE per test).
-    config_file = entry.GUIConfigManager.CONFIG_FILE
+    config_file = GUIConfigManager.CONFIG_FILE
     config_file.parent.mkdir(parents=True, exist_ok=True)
     assert not config_file.exists()
     assert not entry._settings_exist()
@@ -211,7 +212,7 @@ def test_cancelled_run_exits_130_and_releases_lock(booted, monkeypatch, out, tmp
             assert self._cancel.is_set()
             return [ItemReport(item=0, kind="episode", input={}, status="cancelled")]
 
-    monkeypatch.setattr(entry, "MiningRun", _Cancelling)
+    monkeypatch.setattr(runner, "MiningRun", _Cancelling)
     assert entry.main(_pair(tmp_path)) == 130
     assert out()[-1]["status"] == "cancelled"
     assert signal.getsignal(signal.SIGTERM) == previous
@@ -236,7 +237,7 @@ def test_stray_output_does_not_reach_stdout(booted, monkeypatch, capfd, tmp_path
             sys.__stdout__.write("buffered noise\n")
             return [ItemReport(item=0, kind="episode", input={}, status="success")]
 
-    monkeypatch.setattr(entry, "MiningRun", _Noisy)
+    monkeypatch.setattr(runner, "MiningRun", _Noisy)
     assert entry.main(_pair(tmp_path)) == 0
     sys.__stdout__.flush()  # what interpreter exit would do, now that fd 1 is the caller's again
     captured = capfd.readouterr()
@@ -439,7 +440,7 @@ def test_a_run_that_added_cards_syncs_once_when_the_setting_is_on(booted, fake_r
     from anki_miner.services.anki_service import AnkiService
 
     on = replace(booted, sync_anki_after_run=True)
-    monkeypatch.setattr(entry.GUIConfigManager, "load_config", classmethod(lambda cls: on))
+    monkeypatch.setattr(GUIConfigManager, "load_config", classmethod(lambda cls: on))
     sync = _SyncRecorder()
     monkeypatch.setattr(AnkiService, "sync", sync)
     assert entry.main(_pair(tmp_path)) == 0
@@ -458,7 +459,7 @@ def test_a_run_never_syncs_with_the_setting_off_or_no_cards(booted, fake_run, mo
     assert booted.sync_anki_after_run is False
     assert entry.main(_pair(tmp_path)) == 0
     on = replace(booted, sync_anki_after_run=True)
-    monkeypatch.setattr(entry.GUIConfigManager, "load_config", classmethod(lambda cls: on))
+    monkeypatch.setattr(GUIConfigManager, "load_config", classmethod(lambda cls: on))
     fake_run.reports = [ItemReport(item=0, kind="episode", input={}, status="success", cards_created=0)]
     assert entry.main(_pair(tmp_path)) == 0
     assert sync.calls == 0
@@ -471,7 +472,7 @@ def test_a_failed_sync_leaves_the_exit_status_unchanged(booted, fake_run, monkey
     from anki_miner.services.anki_service import AnkiService
 
     on = replace(booted, sync_anki_after_run=True)
-    monkeypatch.setattr(entry.GUIConfigManager, "load_config", classmethod(lambda cls: on))
+    monkeypatch.setattr(GUIConfigManager, "load_config", classmethod(lambda cls: on))
     sync = _SyncRecorder(AnkiConnectionError("Anki is closed"))
     monkeypatch.setattr(AnkiService, "sync", sync)
     assert entry.main(_pair(tmp_path)) == 0

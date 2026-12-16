@@ -28,17 +28,15 @@ from pathlib import Path
 from typing import IO, TYPE_CHECKING, Any, NoReturn
 
 from anki_miner import __version__
-from anki_miner.cli import runner
 from anki_miner.cli.events import SCHEMA_VERSION, EventSink, fd_writer
-from anki_miner.cli.runner import MiningRun
 from anki_miner.config import paths as config_paths
 from anki_miner.exceptions import AnkiBusyError
-from anki_miner.gui.utils.config_manager import GUIConfigManager
-from anki_miner.services.anki_service import sync_after_run
 from anki_miner.utils.logging_ext import suppressed
 
 if TYPE_CHECKING:
     from PyQt6.QtCore import QLockFile
+
+    from anki_miner.cli import runner
 
 logger = logging.getLogger(__name__)
 
@@ -170,6 +168,10 @@ def _dispatch(args_list: list[str], sink: EventSink) -> int:
 
 
 def _mine(args: argparse.Namespace, sink: EventSink) -> int:
+    from anki_miner.cli import runner
+    from anki_miner.gui.utils.config_manager import GUIConfigManager
+    from anki_miner.services.anki_service import sync_after_run
+
     try:
         jobs = _jobs(args)
     except runner.InputError as exc:
@@ -192,7 +194,7 @@ def _mine(args: argparse.Namespace, sink: EventSink) -> int:
         logger.info("CLI run start: command=%s items=%d", args.source, len(jobs))
         with _cancel_on_signals(cancel):
             try:
-                reports = MiningRun(config, sink, cancel).run(jobs)
+                reports = runner.MiningRun(config, sink, cancel).run(jobs)
             except runner.SetupFailure as exc:
                 return _finish(sink, "setup_error", str(exc))
             except AnkiBusyError as exc:
@@ -218,6 +220,8 @@ def _mine(args: argparse.Namespace, sink: EventSink) -> int:
 
 
 def _jobs(args: argparse.Namespace) -> list[runner.Job]:
+    from anki_miner.cli import runner
+
     if args.source == "batch":
         return list(runner.batch_jobs(args.video_dir, args.subtitle_dir))
     if args.source == "pairs":
@@ -472,6 +476,8 @@ def _held(path: Path) -> bool:
 
 def _settings_exist() -> bool:
     """Whether Anki Miner was ever set up (load_config silently falls back to defaults)."""
+    from anki_miner.gui.utils.config_manager import GUIConfigManager
+
     config_file = GUIConfigManager.CONFIG_FILE
     return config_file.exists() or config_file.with_name(config_file.name + ".bak").exists()
 
