@@ -66,6 +66,7 @@ FEATURES = (
     "ocr",
     "inspect",
     "assess",
+    "card-session",
 )
 
 BUSY = "BUSY"

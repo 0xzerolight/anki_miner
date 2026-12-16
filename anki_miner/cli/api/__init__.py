@@ -1,7 +1,7 @@
 """``--api``: the mining API for other programs (API.md).
 
-Each call writes exactly one JSON verdict line to fd 1 and exits 0; any other
-exit is a crash. ``mine`` (but not a dry run), ``settings-import`` and ``setup``
+Each call writes one JSON verdict line to fd 1. A session accepts multiple
+calls over stdin before exiting. ``mine`` (but not a dry run), ``settings-import`` and ``setup``
 hold the run lock: ``mine`` runs beside an idle window; ``settings-import`` and
 ``setup`` refuse any window. ``render``, ``media``, ``check``, ``version``,
 ``profiles``, ``settings-export``, ``inspect`` and the job commands (``fetch``
@@ -89,8 +89,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Sequence[str]) -> int:
-    """Run one API command; its verdict is the only line on stdout."""
+    """Run one command or serve a short-lived sequence on the caller's pipes."""
     argv = list(argv)
+    if argv == ["session"]:
+        from anki_miner.cli.api import session
+
+        with _private_stdout() as write:
+            session.serve(write)
+        return 0
+
     cancel = threading.Event()
     cancellable = bool(argv[:1]) and argv[0] in _CANCELLABLE
     if cancellable:
@@ -105,16 +112,22 @@ def main(argv: Sequence[str]) -> int:
     return 0
 
 
-def _verdict(argv: list[str], cancel: threading.Event) -> dict[str, object]:
+def _verdict(
+    argv: list[str],
+    cancel: threading.Event,
+    *,
+    prepared_parser: argparse.ArgumentParser | None = None,
+    prepare: Callable[[], None] | None = None,
+) -> dict[str, object]:
     command = argv[0] if argv and argv[0] in COMMANDS else None
     try:
-        args = build_parser().parse_args(argv)
+        args = (prepared_parser or build_parser()).parse_args(argv)
     except _UsageError as exc:
         return _failed(command, ApiError(BAD_ARGUMENTS, str(exc)))
     except SystemExit:  # --help: printed to (redirected) stdout, i.e. stderr
         return _ok(command)
     try:
-        _prepare_process()
+        (prepare or _prepare_process)()
         return _dispatch(args, cancel)
     except ApiError as exc:
         return _failed(args.command, exc)

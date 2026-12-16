@@ -77,6 +77,22 @@ A dry run, `render` and `media` take no lock.
 
 `check`, `version`, `profiles`, `settings-export`, `inspect` and the commands that make files (`fetch`, `extract`, `transcribe`, `video-ocr`, `retime`, `sync`, `ocr`, `assess`) run at any time, beside the window too. On Windows every call holds the app's mutex, so the installer waits for it.
 
+## Several calls in one process
+
+Check for `card-session` in the features from `--api version`. If present, a caller making several cards can start `AnkiMiner --api session` once and reuse its pipes. Otherwise use separate calls as above.
+
+Write one UTF-8 JSON array of strings per line to stdin, without the `--api` prefix. End each line with a newline and flush. Read the usual verdict line from stdout before sending the next request. For example, these are three separate requests.
+
+```jsonl
+["version"]
+["profiles"]
+["check", "--language", "ja"]
+```
+
+Supported commands are `version`, `profiles`, `check`, `settings-export`, `mine`, `render` and `media`. A malformed request, an unsupported command or a line over 64 KiB (including the newline) gets `BAD_ARGUMENTS`. A command failure still leaves the session ready for the next request.
+
+An optional UTF-8 byte order mark is accepted. Use a short-lived session for a burst of work. Close it before installing or updating Miner or a language or speech pack. Loaded dictionaries and pack paths persist until exit, and on Windows an open process may block the installer. Each call gets its own arguments, settings lookup, cancellation state and usual lock rules. No run lock is held while waiting for another command. Close stdin when finished and wait for exit. EOF does not cancel an active call. Use the usual cancel file for a running job. If the process dies before a verdict arrives, check the results and Anki before retrying a possible write.
+
 ## The run folder
 
 `run_dir` must exist. Each episode uses `<run_dir>/<run_id>/`; a `run_id` is 1 to 64 letters, digits, `-` and `_`, other than a Windows device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1` to `COM9`, `LPT1` to `LPT9`, in any letter case). The run_ids of one file must differ in more than letter case. Files Anki Miner writes are UTF-8 without a BOM and are replaced atomically; the run, media, fetch and settings files it reads may start with one.
@@ -589,6 +605,7 @@ A call starts by deleting the `progress.json` and `cancel` files an earlier call
 | `ocr` | the `ocr` command |
 | `assess` | the `assess` command and `assess-<n>.json` |
 | `setup-speech-ocr` | `setup`'s `--speech-model`, `--model` and `--ocr`, and its `cancel` file |
+| `card-session` | serial card calls over stdin with `--api session` |
 | `check-speech-ocr` | `check` always reports `speech_model`, and reports `ocr` and `video_ocr` |
 
 `profiles` puts `{"profiles": [{"id": "anime", "name": "Anime", "active": true}, …]}` in `result`. Before the user has created any profile, the list holds one, `default`.
