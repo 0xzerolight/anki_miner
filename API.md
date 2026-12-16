@@ -590,8 +590,11 @@ A call starts by deleting the `progress.json` and `cancel` files an earlier call
 | `assess` | the `assess` command and `assess-<n>.json` |
 | `setup-speech-ocr` | `setup`'s `--speech-model`, `--model` and `--ocr`, and its `cancel` file |
 | `check-speech-ocr` | `check` always reports `speech_model`, and reports `ocr` and `video_ocr` |
+| `settings-export-no-keys` | `settings-export --no-keys` omits the AnkiConnect URL |
 
 `profiles` puts `{"profiles": [{"id": "anime", "name": "Anime", "active": true}, …]}` in `result`. Before the user has created any profile, the list holds one, `default`.
+
+If `version` lists `settings-export-no-keys`, add `--no-keys` to omit `settings.ankiconnect_url` entirely and mark the envelope with `"keys_left_out": true`. Import keeps the receiving profile’s address. This only omits the AnkiConnect address. Other settings may still contain personal data.
 
 `settings-export --language CODE --out FILE [--profile ID]` writes what the app's Export to file… writes (Manage profiles…, under This profile), with that language's deck, note type and fields.
 - A language the profile has never used exports its defaults and `"configured": false`.

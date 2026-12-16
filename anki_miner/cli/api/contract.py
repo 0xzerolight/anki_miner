@@ -66,6 +66,7 @@ FEATURES = (
     "ocr",
     "inspect",
     "assess",
+    "settings-export-no-keys",
 )
 
 BUSY = "BUSY"
