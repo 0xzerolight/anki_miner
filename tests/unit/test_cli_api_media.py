@@ -61,6 +61,64 @@ def _cut(video_file, word, temp_folder=None, **_kw) -> MediaData:
     )
 
 
+@pytest.mark.parametrize("value", ["false", 0, 1])
+def test_audio_only_requires_a_boolean(episode, value) -> None:
+    with pytest.raises(ApiError, match="audio_only"):
+        _file(episode, [{"line_start": 12.48}], audio_only=value)
+
+
+def test_audio_only_rejects_a_reading_episode_before_cutting(episode) -> None:
+    job = {
+        "schema": 1,
+        "run_dir": str(episode),
+        "language": "ja",
+        "episodes": [
+            {
+                "run_id": "video",
+                "video_file": str(episode / "v.mkv"),
+                "subtitle_file": str(episode / "s.srt"),
+                "lines": [{"line_start": 12.48}],
+            },
+            {"run_id": "book", "reading_file": str(episode / "book.epub"), "lines": [{"unit_index": 0}]},
+        ],
+    }
+    for value in (None, False):
+        assert files.parse_media_file({**job, "audio_only": value}).audio_only is False
+    with pytest.raises(ApiError, match="audio_only"):
+        files.parse_media_file({**job, "audio_only": True})
+
+
+@pytest.mark.parametrize("audiobook", [False, True])
+def test_audio_only_keeps_the_clip_and_skips_all_picture_work(episode, test_config, audiobook) -> None:
+    def write_clip(source, start, duration, output, *args):
+        output.write_bytes(b"clip")
+        return True
+
+    lines = [{"line_start": 12.48, "line_expansion": [0, 1]}]
+    job = (_audio if audiobook else _file)(episode, lines, audio_only=True)
+    config = replace(test_config, screenshot_animated=True)
+    with (
+        patch.object(media.settings, "resolve_run_config", return_value=config),
+        patch.object(media, "require_ffmpeg"),
+        patch.object(media, "check_video"),
+        patch.object(media, "check_audio"),
+        patch.object(MediaExtractorService, "_extract_audio", side_effect=write_clip),
+        patch.object(MediaExtractorService, "resolve_animated_format") as encoder,
+        patch.object(MediaExtractorService, "_extract_screenshot") as picture,
+        patch.object(MediaExtractorService, "extract_cover_art") as cover,
+    ):
+        [verdict] = media.media_runs(job)
+    assert verdict["ok"] is True
+    encoder.assert_not_called()
+    picture.assert_not_called()
+    cover.assert_not_called()
+    folder = episode / "ep-01"
+    [line] = json.loads((folder / "media-1.json").read_text(encoding="utf-8"))["lines"]
+    assert line["picture"] is None
+    assert (folder / line["audio"]).read_bytes() == b"clip"
+    assert (line["text"], line["start"], line["end"]) == ("約束したでしょう 今日こそは言うよ", 12.48, 17.6)
+
+
 def test_media_cuts_each_named_line_and_lists_it(episode, test_config) -> None:
     config = replace(test_config, merge_incomplete_cues=False)  # a line left without line_expansion stays one line
     with (
@@ -266,11 +324,11 @@ def test_media_for_a_volume_that_does_not_load_is_source_unreadable(tmp_path, te
     assert (verdict["error"], verdict["file"]) == ("SOURCE_UNREADABLE", None)
 
 
-def _audio(tmp_path: Path, lines: list[dict]) -> files.MediaFile:
+def _audio(tmp_path: Path, lines: list[dict], **top) -> files.MediaFile:
     (tmp_path / "book.m4b").write_bytes(b"audio")
     episode = {"run_id": "ep-01", "audio_file": str(tmp_path / "book.m4b"), "subtitle_file": str(tmp_path / "s.srt")}
     return files.parse_media_file(
-        {"schema": 1, "run_dir": str(tmp_path), "language": "ja", "episodes": [{**episode, "lines": lines}]}
+        {"schema": 1, "run_dir": str(tmp_path), "language": "ja", **top, "episodes": [{**episode, "lines": lines}]}
     )
 
 

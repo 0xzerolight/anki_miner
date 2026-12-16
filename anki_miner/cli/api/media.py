@@ -118,27 +118,30 @@ def _cut_one(media_file: MediaFile, episode: MediaEpisode, config: AnkiMinerConf
         )
         for k, (_index, window) in enumerate(chosen, 1)
     ]
-    audio_only = episode.audio_file is not None
+    audiobook = episode.audio_file is not None
     cut = partial(
         extractor.extract_media,
         source,
         temp_folder=out,
         audio_track_override=episode.audio_track_override,
-        audio_only=audio_only,
+        audio_only=audiobook,
+        include_screenshot=not media_file.audio_only,
     )
     # Side by side, as a mine's media stage cuts. Not extract_media_batch: it keeps only
     # the lines whose picture was cut, and a line here keeps whichever cut worked.
     with ThreadPoolExecutor(max_workers=config.max_parallel_workers) as pool:
         cuts = list(pool.map(cut, words))
     # An audio file's picture is its embedded cover, as on an Audiobooks card: one per line.
-    cover = extractor.extract_cover_art(episode.audio_file, out) if episode.audio_file is not None else None
+    cover = None
+    if episode.audio_file is not None and not media_file.audio_only:
+        cover = extractor.extract_cover_art(episode.audio_file, out)
     rows = [
         _row(
             line_start=raw[index][0],
             start=window.start,
             end=window.end,
             text=window.text,
-            picture=_keep(cover, out, k, copy=True) if audio_only else _keep(made.screenshot_path, out, k),
+            picture=_keep(cover, out, k, copy=True) if audiobook else _keep(made.screenshot_path, out, k),
             audio=_keep(made.audio_path, out, k),
         )
         for k, ((index, window), made) in enumerate(zip(chosen, cuts, strict=True), 1)

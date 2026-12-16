@@ -66,6 +66,7 @@ FEATURES = (
     "ocr",
     "inspect",
     "assess",
+    "media-audio-only",
 )
 
 BUSY = "BUSY"
