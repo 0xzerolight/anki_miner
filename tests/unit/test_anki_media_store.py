@@ -3,6 +3,7 @@
 import base64
 import logging
 from dataclasses import replace
+from io import BytesIO
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -362,6 +363,42 @@ class TestStoreBatchLazyEncoding:
         # The single content-hashed cover name is propagated onto all 3 payloads.
         for item in items:
             assert item.media.screenshot_filename == cover_hashed
+
+
+class TestMediaReadSize:
+    def test_small_clip_uses_its_size_instead_of_the_limit(self, tmp_path):
+        path = tmp_path / "clip.mp3"
+        path.write_bytes(b"audio")
+        with (
+            patch.object(anki_media_store, "open", return_value=BytesIO(b"audio"), create=True) as opened,
+            patch.object(opened.return_value, "read", wraps=opened.return_value.read) as read,
+        ):
+            action = _build_store_media_action(path.name, path, content_hash=True, by_path=True)
+
+        read.assert_called_once_with(6)
+        assert action["params"] == {
+            "filename": _content_addressed_name(path.name, b"audio"),
+            "path": str(path.absolute()),
+        }
+
+    def test_growth_after_stat_still_hashes_the_full_file_up_to_the_limit(self, tmp_path, monkeypatch):
+        path = tmp_path / "clip.mp3"
+        path.write_bytes(b"a")
+        monkeypatch.setattr(anki_media_store, "_MAX_MEDIA_FILE_BYTES", 5)
+        with patch.object(anki_media_store, "open", return_value=BytesIO(b"audio"), create=True):
+            action = _build_store_media_action(path.name, path, content_hash=True)
+
+        assert action["params"] == {
+            "filename": _content_addressed_name(path.name, b"audio"),
+            "data": base64.b64encode(b"audio").decode(),
+        }
+
+    def test_growth_after_stat_over_the_limit_is_rejected(self, tmp_path, monkeypatch):
+        path = tmp_path / "clip.mp3"
+        path.write_bytes(b"a")
+        monkeypatch.setattr(anki_media_store, "_MAX_MEDIA_FILE_BYTES", 5)
+        with patch.object(anki_media_store, "open", return_value=BytesIO(b"audio!"), create=True):
+            assert _build_store_media_action(path.name, path, by_path=True) is None
 
 
 # ---------------------------------------------------------------------------
