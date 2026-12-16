@@ -450,6 +450,11 @@ def strip_leading_dots(text: str) -> str:
     return _LEADING_DOT_RE.sub("", text) if "・" in text else text
 
 
+# Most cues contain none of the halfwidth punctuation/kana, CJK compatibility
+# characters, radicals or strokes touched by the four Python conversion passes.
+_NEEDS_CONVERSION = re.compile(r"[\u2e80-\u2eff\u2f00-\u2fdf\u31c0-\u31ef\u3300-\u33ff\uff61-\uff9f]")
+
+
 def normalize_for_tokenization(text: str) -> str:
     """Ordered pre-tokenization normalization chain (Yomitan ja preprocessor order).
 
@@ -462,10 +467,11 @@ def normalize_for_tokenization(text: str) -> str:
     than an intermediate step, and the decoration strip).
     """
     text = strip_decoration_glyphs(text)
-    text = convert_halfwidth_katakana(text)
-    text = convert_halfwidth_punctuation(text)
-    text = normalize_cjk_compat(text)
-    text = normalize_radicals(text)
+    if _NEEDS_CONVERSION.search(text):
+        text = convert_halfwidth_katakana(text)
+        text = convert_halfwidth_punctuation(text)
+        text = normalize_cjk_compat(text)
+        text = normalize_radicals(text)
     return unicodedata.normalize("NFC", text)
 
 
