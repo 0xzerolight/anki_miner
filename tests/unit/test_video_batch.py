@@ -340,3 +340,80 @@ def test_discontinuous_or_incomplete_packet_list_is_not_shared(eligible, monkeyp
     assert not video_seeks.seek_starts(batch.source, "probe", times)
     packets.pop()
     assert not video_seeks.seek_starts(batch.source, "probe", times)
+
+
+def test_dxva2_is_explicit_and_retries_in_software(eligible, monkeypatch, make_tokenized_word, tmp_path):
+    batch, _ = eligible
+    monkeypatch.setenv("ANKI_MINER_VIDEO_BATCH", "dxva2")
+    hardware = []
+
+    def run(cmd, *args, **kw):
+        hardware.append(cmd)
+        return False
+
+    monkeypatch.setattr(batch.service, "_run_ffmpeg", run)
+    (tmp_path / "normal.jpg").write_bytes(b"image")
+    normal = Mock(return_value=media.MediaData(screenshot_path=tmp_path / "normal.jpg"))
+    monkeypatch.setattr(batch.service, "extract_media", normal)
+    words = [make_tokenized_word(start_time=t) for t in (1.0, 4.0)]
+    batch.service.extract_media_batch(batch.source, words, temp_folder=tmp_path)
+    assert normal.call_count == 2 and len(hardware) == 1
+    cmd = hardware[0]
+    assert cmd[cmd.index("-hwaccel") + 1] == "dxva2"
+    assert cmd[cmd.index("-threads") + 1] == "1"
+    assert cmd[cmd.index("-vf") + 1].startswith("hwdownload,format=nv12,format=yuv420p,")
+
+
+def test_cancel_reaps_live_batch_process(eligible, monkeypatch):
+    import sys
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    batch, cut = eligible
+    started = threading.Event()
+    live = []
+    register = batch.registry.register
+
+    def record(proc):
+        registered = register(proc)
+        live.append(proc)
+        started.set()
+        return registered
+
+    monkeypatch.setattr(batch.registry, "register", record)
+    monkeypatch.setattr(video, "_command", lambda *_: [sys.executable, "-c", "import time; time.sleep(30)"])
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        job = pool.submit(batch.take, cut)
+        try:
+            assert started.wait(5) and live[0].poll() is None
+        finally:
+            batch.registry.kill_all()
+        assert job.result(timeout=5) is None
+        assert live[0].poll() is not None
+    assert not cut.picture.exists() and not cut.clip.exists()
+
+
+@pytest.mark.parametrize("supported", [False, True])
+def test_dxva2_fallback_uses_original_worker_pool(eligible, monkeypatch, make_tokenized_word, tmp_path, supported):
+    import threading
+
+    batch, _ = eligible
+    service = media.MediaExtractorService(replace(batch.service.config, max_parallel_workers=2))
+    monkeypatch.setenv("ANKI_MINER_VIDEO_BATCH", "dxva2")
+    monkeypatch.setattr(video, "_supported", lambda *_: supported)
+    hardware = Mock(return_value=False)
+    monkeypatch.setattr(video.Batch, "_encode", hardware)
+    (tmp_path / "normal.jpg").write_bytes(b"image")
+    rendezvous = threading.Barrier(2)
+    completed = []
+
+    def normal(*args, **kw):
+        rendezvous.wait(timeout=5)
+        completed.append(kw["threads"])
+        return media.MediaData(screenshot_path=tmp_path / "normal.jpg")
+
+    monkeypatch.setattr(service, "extract_media", normal)
+    words = [make_tokenized_word(start_time=t) for t in (1.0, 4.0)]
+    service.extract_media_batch(batch.source, words, temp_folder=tmp_path)
+    assert hardware.call_count == int(supported)
+    assert completed == [service._ffmpeg_threads(2)] * 2
