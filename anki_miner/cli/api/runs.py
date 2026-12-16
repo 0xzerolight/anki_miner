@@ -30,6 +30,7 @@ from typing import TYPE_CHECKING
 
 from anki_miner.cli.api import settings
 from anki_miner.cli.api.contract import (
+    BAD_RUN_FILE,
     CANCELLED,
     INTERNAL,
     MINING_FAILED,
@@ -524,10 +525,25 @@ def mine_runs(run_file: RunFile, cancel_all: threading.Event, kind: Kind = Kind.
 
     Each run that got as far as mining writes its result-<n>.json (a render, its render-<n>.json).
     """
+    if run_file.sentence_only and kind is not Kind.RENDER:
+        raise ApiError(BAD_RUN_FILE, "sentence_only is only available for render.")
     clear_leftovers(run_file.run_dir, (episode.run_id for episode in run_file.episodes))
     config = settings.resolve_run_config(run_file.profile, run_file.language, run_file.overlay)
     cuts = any(episode.media_file is not None for episode in run_file.episodes)
     with _services(config, kind, cuts=cuts) as shared:
+        if run_file.sentence_only:
+            # Validate the full profile first. Change only this render's field mapping.
+            keep = {
+                "sentence",
+                "sentence_reading",
+                "sentence_furigana",
+                "sentence_translation",
+                "picture",
+                "audio",
+                "source",
+            }
+            fields = {role: name if role in keep else "" for role, name in config.anki_fields.items()}
+            config = replace(config, anki_fields=fields, card_type="")
         return [
             guarded(episode.run_id, partial(_mine_one, run_file.run_dir, episode, config, shared, cancel_all, kind))
             for episode in run_file.episodes

@@ -435,13 +435,14 @@ class RunFile:
     overlay: Mapping[str, object]
     episodes: tuple[Episode, ...]
     dry_run: bool = False
+    sentence_only: bool = False
 
 
 def parse_run_file(data: object) -> RunFile:
     obj = json_object(data, "The run file")
     check_keys(
         obj,
-        frozenset({"schema", "run_dir", "profile", "language", "config", "episodes", "dry_run"}),
+        frozenset({"schema", "run_dir", "profile", "language", "config", "episodes", "dry_run", "sentence_only"}),
         frozenset({"schema", "run_dir", "language", "episodes"}),
         "The run file",
     )
@@ -450,6 +451,9 @@ def parse_run_file(data: object) -> RunFile:
     dry_run = False if obj.get("dry_run") is None else obj["dry_run"]
     if not isinstance(dry_run, bool):
         raise bad("dry_run must be true or false.")
+    sentence_only = False if obj.get("sentence_only") is None else obj["sentence_only"]
+    if not isinstance(sentence_only, bool):
+        raise bad("sentence_only must be true or false.")
     raw_episodes = obj["episodes"]
     if not isinstance(raw_episodes, list) or not raw_episodes:
         raise bad("episodes must be a non-empty list.")
@@ -462,6 +466,7 @@ def parse_run_file(data: object) -> RunFile:
         overlay={} if obj.get("config") is None else json_object(obj["config"], "config"),
         episodes=episodes,
         dry_run=dry_run,
+        sentence_only=sentence_only,
     )
 
 

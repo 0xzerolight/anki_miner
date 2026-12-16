@@ -66,6 +66,7 @@ FEATURES = (
     "ocr",
     "inspect",
     "assess",
+    "sentence-render",
 )
 
 BUSY = "BUSY"

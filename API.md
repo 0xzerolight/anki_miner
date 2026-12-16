@@ -277,6 +277,8 @@ A cancel while the source loads stops the run, and its result lists every word `
 
 `render` takes the same run file as `mine` (`dry_run: true` gives `BAD_RUN_FILE`) and does everything `mine` does up to the notes. Instead of adding them, it writes each word's note fields and media to the run folder. Nothing goes to Anki and there is no duplicate check, so a word Anki already has is rendered too; Anki must still answer, for the note type's fields. It runs any time, beside calls on other `run_id`s. `render-<n>.json` has the result file's keys except `anki_write_state` and `dry_run`. A word that became a note is `rendered`; its row adds `fields` (the note's fields by Anki field name) and `files` (the files they name, in `render-<n>/`). Each file has the name `mine` sends Anki for it (Anki may shorten a very long one), so a caller can store it under that name and update a note with the fields as given. Other words have `fields: null` and `files: []`. Images inside dictionary definitions are not copied.
 
+To replace the example on an existing note, set `"sentence_only": true` at the top of the run file. This keeps the mapped sentence, sentence reading and furigana, sentence translation, picture, sentence audio and source. The word, its definition, word audio and card-type marker are omitted so a partial update leaves the front and card type intact. The profile is unchanged. Use the returned fields as a partial update. Omitting the key, `false` or `null` gives a normal render. Only `render` accepts `true`.
+
 ## media
 
 `media` cuts a clip and a picture for each line it is given, or, for a reading source, gives each unit's text and picture. The media file:
@@ -590,6 +592,7 @@ A call starts by deleting the `progress.json` and `cancel` files an earlier call
 | `assess` | the `assess` command and `assess-<n>.json` |
 | `setup-speech-ocr` | `setup`'s `--speech-model`, `--model` and `--ocr`, and its `cancel` file |
 | `check-speech-ocr` | `check` always reports `speech_model`, and reports `ocr` and `video_ocr` |
+| `sentence-render` | `render` accepts `sentence_only` to update the example on an existing note |
 
 `profiles` puts `{"profiles": [{"id": "anime", "name": "Anime", "active": true}, …]}` in `result`. Before the user has created any profile, the list holds one, `default`.
 
