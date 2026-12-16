@@ -239,3 +239,104 @@ def test_bound_only_normalized_mp3_after_fades(encoder, normalized, bounded):
         assert result == [*args[:-1], chain + ",asetnsamples=n=8192:p=0"]
     else:
         assert result == args
+
+
+def test_real_group_uses_ms_even_on_90khz_filter_link(eligible, tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        pytest.skip("FFmpeg is not on PATH")
+    batch, cut = eligible
+    monkeypatch.setattr(media, "resolve_ffmpeg", lambda _: ffmpeg)
+    source = tmp_path / "moving.mkv"
+    subprocess.run(
+        [
+            ffmpeg,
+            "-v",
+            "error",
+            "-nostdin",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=320x180:rate=25:duration=2",
+            "-c:v",
+            "ffv1",
+            "-threads",
+            "1",
+            str(source),
+        ],
+        check=True,
+        timeout=15,
+    )
+    cuts = [replace(cut, frame=t) for t in [0.125, 0.625, 1.165]]
+    picture = batch.service._still_command(source, cuts[0].frame, tmp_path / "out.jpg", 1)
+    video._select(picture, cuts, tmp_path)
+    vf = picture.index("-vf") + 1
+    picture[vf] = "settb=1/90000," + picture[vf]
+    subprocess.run(picture, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=15)
+    for j, item in enumerate(cuts, 1):
+        ref = tmp_path / f"ref{j}.jpg"
+        cmd = batch.service._still_command(source, item.frame, ref, 1)
+        subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=15)
+        assert (tmp_path / f"{j}.jpg").read_bytes() == ref.read_bytes()
+
+
+def test_group_limits_and_exact_clock(eligible, monkeypatch):
+    batch, cut = eligible
+    monkeypatch.setattr(video, "seek_starts", lambda src, probe, times: dict.fromkeys(times, 0))
+    cuts = [replace(cut, frame=i / 2) for i in range(16)]
+    extra = replace(cut, frame=2.345678)
+    groups = video._groups(batch.source, "probe", [*cuts, extra])
+    assert len(groups) == 16 and extra not in groups
+    assert groups[cuts[1]].cuts == cuts[:4]
+    assert groups[cuts[-1]].cuts == cuts[-4:]
+
+
+@pytest.mark.parametrize("missing", [False, True])
+def test_group_one_producer_and_complete_outputs(eligible, monkeypatch, missing):
+    batch, cut = eligible
+    other = replace(
+        cut, frame=cut.frame + 0.5, picture=cut.picture.with_name("other.jpg"), clip=cut.clip.with_name("other.mp3")
+    )
+    batch.prepare([cut, other])
+    monkeypatch.setattr(video, "seek_starts", lambda *_: {3125: 3000, 3625: 3000})
+
+    def run(cmd, op, **kw):
+        assert op == "Shared media" and cmd.count("-b:a") == 2 and cmd.count("192k") == 2
+        assert "gte(pts,500)" in cmd[cmd.index("-vf") + 1]
+        folder = Path(cmd[-1]).parent
+        for name in ["1.jpg", "1.mp3", "2.mp3"] + ([] if missing else ["2.jpg"]):
+            (folder / name).write_bytes(name.encode())
+        return True
+
+    called = Mock(side_effect=run)
+    monkeypatch.setattr(batch.service, "_run_ffmpeg", called)
+    assert (batch.take(other) is None) == missing
+    assert (batch.take(cut) is None) == missing
+    called.assert_called_once()
+    if missing:
+        assert not any(p.exists() for p in [cut.clip, cut.picture, other.clip, other.picture])
+    else:
+        assert other.picture.read_bytes() == b"2.jpg" and cut.clip.read_bytes() == b"1.mp3"
+
+
+def test_discontinuous_or_incomplete_packet_list_is_not_shared(eligible, monkeypatch):
+    import json
+
+    from anki_miner.services import video_seeks
+
+    batch, _ = eligible
+    times = list(range(16))
+    packets = [{"pts": 0, "pos": "42", "flags": "K"} for _ in times]
+    monkeypatch.setattr(
+        video_seeks.subprocess,
+        "run",
+        lambda *a, **k: Mock(returncode=0, stderr=b"", stdout=json.dumps({"packets": packets})),
+    )
+    assert len(video_seeks.seek_starts(batch.source, "probe", times)) == 16
+    packets[-1]["pos"] = "99"
+    assert not video_seeks.seek_starts(batch.source, "probe", times)
+    packets.pop()
+    assert not video_seeks.seek_starts(batch.source, "probe", times)

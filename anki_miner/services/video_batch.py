@@ -9,11 +9,13 @@ import subprocess
 import sys
 import tempfile
 import threading
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from decimal import Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from anki_miner.models import MediaData
+from anki_miner.services.video_seeks import seek_starts
 from anki_miner.utils.ffmpeg_resolver import resolve_ffprobe
 from anki_miner.utils.subprocess_utils import no_window_kwargs
 
@@ -21,7 +23,7 @@ if TYPE_CHECKING:
     from anki_miner.services.media_extractor import MediaExtractorService, _FfmpegProcRegistry
 
 logger = logging.getLogger(__name__)
-_MODES = {"pair"}
+_MODES = {"pair", "shared"}
 
 
 def _local(path: Path) -> bool:
@@ -91,6 +93,49 @@ class Cut:
     clip: Path
 
 
+@dataclass
+class _Group:
+    cuts: list[Cut]
+    lock: threading.Lock = field(default_factory=threading.Lock)
+    done: bool | None = None
+
+
+def _groups(source: Path, probe: str, cuts: list[Cut]) -> dict[Cut, _Group]:
+    # A fractional millisecond may land on another frame. Never round it.
+    by_time: dict[int, Cut] = {}
+    for cut in cuts:
+        if 0 <= cut.frame < 86400 and 0 < cut.duration <= 10:
+            exact = Decimal(str(cut.frame)) * 1000
+            if exact == int(exact):
+                by_time[int(exact)] = cut
+    starts = seek_starts(source, probe, sorted(by_time))
+    result: dict[Cut, _Group] = {}
+    active: list[int] = []
+    for ms, packet in starts.items():
+        if not active or starts[active[0]] != packet or ms - active[0] > 10000 or len(active) == 4:
+            active = [ms]
+            group = _Group([by_time[ms]])
+        elif ms - active[-1] >= 80:
+            active.append(ms)
+            group.cuts.append(by_time[ms])
+            result[group.cuts[0]] = result[group.cuts[-1]] = group
+    return result
+
+
+def _select(picture: list[str], cuts: list[Cut], folder: Path) -> None:
+    # After accurate seeking, pts is relative to the first requested time.
+    offsets = [round((cut.frame - cuts[0].frame) * 1000) for cut in cuts[1:]]
+    terms = ["isnan(prev_pts)"] + [f"gte(pts,{t})*lt(prev_pts,{t})" for t in offsets]
+    vf = picture.index("-vf") + 1
+    # The input stream uses millisecond ticks, but FFmpeg may negotiate a
+    # different time base between filters. Set it explicitly before select.
+    picture[vf] = "settb=1/1000,select='" + "+".join(terms) + "'," + picture[vf]
+    picture[picture.index("-frames:v") + 1] = str(len(cuts))
+    pos = picture.index("-i")
+    picture[pos:pos] = ["-t", f"{(offsets[-1] + 500) / 1000:.3f}"]
+    picture[-1:] = ["-fps_mode", "passthrough", str(folder / "%d.jpg")]
+
+
 def _bounded_audio(options: list[str]) -> list[str]:
     """Split large loudnorm flushes after the fades. Never pad the final block."""
     if "-af" in options and "-acodec" in options and options[options.index("-acodec") + 1] == "libmp3lame":
@@ -142,20 +187,29 @@ class Batch:
         self.threads = min(threads or 3, 3)
         self.mode = mode
         self._lock = threading.Lock()
+        self._pending: list[Cut] = []
+        self._groups: dict[Cut, _Group] = {}
         self._disabled = threading.Event()
         self._identity: tuple[int, ...] | None = None
+
+    def prepare(self, cuts: list[Cut]) -> None:
+        self._pending = cuts
 
     def _ready(self) -> bool:
         # Workers for this batch alone share the bounded probe. No global locks.
         with self._lock:
-            if self._disabled.is_set() or self.registry.cancelled:
+            if self.registry.cancelled:
                 return False
             if self._identity is None:
+                if self._disabled.is_set():
+                    return False
                 identity = _stamp(self.source)
                 if not _supported(resolve_ffprobe(self.service.config), self.source):
                     logger.info("Source did not pass the batch video probe. Using ordinary extraction.")
                     self._disabled.set()
                     return False
+                if self._pending and not self.registry.cancelled:
+                    self._groups = _groups(self.source, resolve_ffprobe(self.service.config), self._pending)
                 self._identity = identity
             return self._identity == _stamp(self.source)
 
@@ -165,9 +219,17 @@ class Batch:
         try:
             if not self._ready():
                 return None
-            with tempfile.TemporaryDirectory(dir=cut.picture.parent) as tmp:
-                folder = Path(tmp)
-                if self._encode([cut], folder):
+            group = self._groups.get(cut) or _Group([cut])
+            # Any member can produce the entire group. Nobody waits on a
+            # task queued behind them, even in a single-worker executor.
+            with group.lock:
+                if group.done is None:
+                    group.done = False
+                    if self._disabled.is_set() or self.registry.cancelled:
+                        return None
+                    with tempfile.TemporaryDirectory(dir=cut.picture.parent) as tmp:
+                        group.done = self._encode(group.cuts, Path(tmp))
+                if group.done and not self.registry.cancelled:
                     return MediaData(
                         screenshot_path=cut.picture,
                         audio_path=cut.clip,
@@ -200,9 +262,11 @@ class Batch:
                 return False
             sounds.append(sound)
             staged.extend([(folder / f"{number}.jpg", cut.picture), (clip, cut.clip)])
+        if len(cuts) > 1:
+            _select(picture, cuts, folder)
         cmd = _command(picture, sounds)
         if self.registry.cancelled or not self.service._run_ffmpeg(
-            cmd, "Paired media", timeout=30, proc_registry=self.registry
+            cmd, "Shared media" if len(cuts) > 1 else "Paired media", timeout=30, proc_registry=self.registry
         ):
             return False
         if not all(0 < path.stat().st_size <= 2 * 1024 * 1024 for path, _ in staged):
