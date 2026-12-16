@@ -66,6 +66,7 @@ FEATURES = (
     "ocr",
     "inspect",
     "assess",
+    "mine-readiness-v1",
 )
 
 BUSY = "BUSY"

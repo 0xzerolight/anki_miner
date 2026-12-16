@@ -558,6 +558,8 @@ A call starts by deleting the `progress.json` and `cancel` files an earlier call
 
 ## check, version, profiles, settings-export, settings-import
 
+For mining alone, add `--mine-only` when `version` lists `mine-readiness-v1`. It runs the same live checks through `ffprobe` and returns the same `ready` decision. The four optional diagnostics are omitted from `items`. Omit the flag for a complete setup report.
+
 `check --language CODE [--profile ID]` puts `{"ready": false, "items": [...]}` in `result`, one item per check. The items are `anki`, `deck`, `note_type`, `fields`, `dictionary`, `resources` (dictionary or frequency indexes that need re-importing), `language_pack`, `ffmpeg`, `ffprobe`, `yt_dlp`, `speech_model` (the model and an engine that runs it, for `fetch`, `transcribe`, `assess` and `sync`), `ocr` (Manga OCR: mokuro, and the language's text recognizer where it uses one) and `video_ocr` (Video OCR's engine and the language's models). `yt_dlp`, `speech_model`, `ocr` and `video_ocr` do not count toward `ready`: `mine` needs none of them. Each item has `name`, `ok` and `message` (null when ok). When Anki does not answer, `deck`, `note_type` and `fields` are reported as not checked.
 
 `version` puts `{"schema": 1, "app": "3.5.0", "commands": [...], "features": [...]}` in `result`. `features` names each addition this build has (table below).
@@ -589,7 +591,8 @@ A call starts by deleting the `progress.json` and `cancel` files an earlier call
 | `ocr` | the `ocr` command |
 | `assess` | the `assess` command and `assess-<n>.json` |
 | `setup-speech-ocr` | `setup`'s `--speech-model`, `--model` and `--ocr`, and its `cancel` file |
-| `check-speech-ocr` | `check` always reports `speech_model`, and reports `ocr` and `video_ocr` |
+| `check-speech-ocr` | By default `check` reports `speech_model`, and reports `ocr` and `video_ocr` |
+| `mine-readiness-v1` | `check --mine-only` limits the report to requirements for mining |
 
 `profiles` puts `{"profiles": [{"id": "anime", "name": "Anime", "active": true}, …]}` in `result`. Before the user has created any profile, the list holds one, `default`.
 
