@@ -1,8 +1,13 @@
 """Command parity and fallback behavior for video card batches."""
 
 from dataclasses import replace
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
 
 from anki_miner.services import media_extractor as media
+from anki_miner.services import video_batch as video
 
 
 def test_standalone_commands_keep_independent_times_track_and_bitrate(test_config, tmp_path, monkeypatch):
@@ -54,3 +59,168 @@ def test_standalone_commands_keep_independent_times_track_and_bitrate(test_confi
         "48000",
         str(tmp_path / "a.mp3"),
     ]
+
+
+@pytest.fixture
+def eligible(tmp_path, test_config, monkeypatch):
+    source = tmp_path / "movie.mkv"
+    source.write_bytes(b"source")
+    monkeypatch.setenv("ANKI_MINER_VIDEO_BATCH", "pair")
+    monkeypatch.setattr(video, "_local", lambda _: True)
+    monkeypatch.setattr(video, "_supported", lambda *_: True)
+    service = media.MediaExtractorService(
+        replace(
+            test_config,
+            audio_bitrate=192,
+            audio_format="mp3",
+            screenshot_animated=False,
+            max_parallel_workers=1,
+            normalize_audio_loudness=True,
+        )
+    )
+    monkeypatch.setattr(service, "_check_encoder_available", lambda _: True)
+    monkeypatch.setattr(service, "_resolve_audio_track_global_index", lambda *_: 3)
+    registry = media._FfmpegProcRegistry()
+    batch = video.create(service, source, 1, registry, None)
+    cut = video.Cut(3.125, 0.25, 1.5, tmp_path / "card.jpg", tmp_path / "card.mp3")
+    return batch, cut
+
+
+def test_real_second_track_matches_independent_commands(eligible, monkeypatch, tmp_path):
+    import shutil
+    import subprocess
+
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        pytest.skip("FFmpeg is not on PATH")
+    encoders = subprocess.check_output([ffmpeg, "-v", "error", "-encoders"], timeout=10)
+    if not all(name in encoders for name in (b"libx264", b"libmp3lame", b"flac")):
+        pytest.skip("Needs libx264, FLAC and libmp3lame")
+    batch, cut = eligible
+    source = tmp_path / "試験 movie.mkv"
+    subprocess.run(
+        [
+            ffmpeg,
+            "-nostdin",
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=320x180:rate=24:duration=4",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=770:duration=4",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=415:duration=4",
+            "-map",
+            "0",
+            "-map",
+            "1",
+            "-map",
+            "2",
+            "-c:v",
+            "libx264",
+            "-threads",
+            "1",
+            "-c:a",
+            "flac",
+            str(source),
+        ],
+        timeout=20,
+        check=True,
+    )
+    batch.source = source
+    monkeypatch.setattr(media, "resolve_ffmpeg", lambda _: ffmpeg)
+    monkeypatch.setattr(batch.service, "_resolve_audio_track_global_index", lambda *_: 2)
+    reference_image = tmp_path / "ref.jpg"
+    reference_sound = tmp_path / "ref.mp3"
+    for cmd in [
+        batch.service._still_command(source, cut.frame, reference_image, 3),
+        batch.service._audio_command(source, cut.start, cut.duration, reference_sound, 1),
+    ]:
+        subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=20)
+    assert batch.take(cut) is not None
+    assert cut.picture.read_bytes() == reference_image.read_bytes()
+    assert cut.clip.read_bytes() == reference_sound.read_bytes()
+
+
+def test_explicit_animation_bypasses_pairing(eligible, monkeypatch, make_tokenized_word, tmp_path):
+    batch, _ = eligible
+    create = Mock()
+    monkeypatch.setattr(video, "create", create)
+    monkeypatch.setattr(batch.service, "extract_media", Mock(return_value=media.MediaData()))
+    batch.service.extract_media_batch(
+        batch.source, [make_tokenized_word()], temp_folder=tmp_path, animated_format="webp"
+    )
+    create.assert_not_called()
+
+
+def test_paired_inputs_keep_seeks_and_bitrate(eligible, monkeypatch):
+    batch, cut = eligible
+
+    def run(cmd, op, timeout, proc_registry):
+        assert timeout == 30 and proc_registry is batch.registry
+        assert [cmd[i + 1] for i, flag in enumerate(cmd) if flag == "-ss"] == ["3.125", "0.25"]
+        assert [cmd[i + 1] for i, flag in enumerate(cmd) if flag == "-map"] == ["0:v:0", "1:3"]
+        assert cmd[cmd.index("-map_chapters") + 1] == "1"
+        assert cmd[cmd.index("-b:a") + 1] == "192k"
+        Path(cmd[-1]).write_bytes(b"audio")
+        Path(cmd[-1]).with_suffix(".jpg").write_bytes(b"picture")
+        return True
+
+    monkeypatch.setattr(batch.service, "_run_ffmpeg", run)
+    assert batch.take(cut).audio_path == cut.clip
+    assert cut.picture.read_bytes() == b"picture"
+
+
+@pytest.mark.parametrize("fault", ["partial", "cancel", "changed", "oversized", "failed", "track"])
+def test_pair_never_returns_unverified_files(eligible, monkeypatch, fault):
+    batch, cut = eligible
+    if fault == "track":
+        monkeypatch.setattr(batch.service, "_resolve_audio_track_global_index", lambda *_: None)
+        monkeypatch.setattr(batch.service, "_warn_no_japanese_audio_once", lambda *_: None)
+
+    def run(cmd, *args, **kwargs):
+        assert fault != "track"
+        clip = Path(cmd[-1])
+        clip.write_bytes(b"audio")
+        if fault != "partial":
+            clip.with_suffix(".jpg").write_bytes(b"p" * (2097153 if fault == "oversized" else 1))
+        if fault == "changed":
+            batch.source.write_bytes(b"edited source")
+        if fault == "cancel":
+            batch.registry.kill_all()
+        return fault != "failed"
+
+    monkeypatch.setattr(batch.service, "_run_ffmpeg", run)
+    assert batch.take(cut) is None
+    assert not cut.clip.exists() and not cut.picture.exists()
+    assert batch.source.read_bytes().endswith(b"source")
+
+
+def test_disabled_and_nonlocal_do_no_probe(eligible, monkeypatch):
+    batch, cut = eligible
+    probe = Mock()
+    monkeypatch.setattr(video, "_supported", probe)
+    for mode, local in [("pair", False), ("", True), ("unknown", True)]:
+        monkeypatch.setenv("ANKI_MINER_VIDEO_BATCH", mode)
+        monkeypatch.setattr(video, "_local", lambda _, fixed=local: fixed)
+        assert video.create(batch.service, batch.source, None, batch.registry, None) is None
+    probe.assert_not_called()
+
+
+def test_failed_pair_retries_ordinarily_and_disables_for_batch(eligible, monkeypatch, make_tokenized_word, tmp_path):
+    batch, _ = eligible
+    pair = Mock(return_value=False)
+    monkeypatch.setattr(batch.service, "_run_ffmpeg", pair)
+    (tmp_path / "normal.jpg").write_bytes(b"image")
+    normal = Mock(return_value=media.MediaData(screenshot_path=tmp_path / "normal.jpg"))
+    monkeypatch.setattr(batch.service, "extract_media", normal)
+    words = [make_tokenized_word(start_time=t) for t in (1.0, 4.0)]
+    result = batch.service.extract_media_batch(batch.source, words, temp_folder=tmp_path)
+    assert len(result) == 2 and normal.call_count == 2
+    pair.assert_called_once()

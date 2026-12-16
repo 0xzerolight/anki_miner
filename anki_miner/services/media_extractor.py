@@ -669,25 +669,52 @@ class MediaExtractorService:
         # a re-mine of a few lines gets more threads per encode, not fewer.
         threads = self._ffmpeg_threads(min(max(1, max_workers), len(windows)))
 
+        batch = None
+        if (
+            os.environ.get("ANKI_MINER_VIDEO_BATCH")
+            and include_screenshot
+            and include_audio
+            and not audio_only
+            and not self.config.screenshot_animated
+            and animated_fmt is None
+            and windows
+        ):
+            from anki_miner.services import video_batch
+
+            batch = video_batch.create(self, video_file, audio_track_override, proc_registry, threads)
+
+        def extract(index: int) -> MediaData:
+            word = words[index]
+            if batch is not None:
+                stem = _media_stem(word, seqs[index])
+                directory = temp_folder if temp_folder is not None else self.config.media_temp_folder
+                start, length = resolve_audio_window(word, self.config.audio_padding)
+                frame = resolve_screenshot_time(word, word.start_time, word.duration, self.config.screenshot_offset)
+                cut = video_batch.Cut(
+                    frame, start, length, directory / f"{stem}.jpg", directory / f"{stem}.{self.config.audio_format}"
+                )
+                result = batch.take(cut)
+                if result is not None:
+                    return result
+                if proc_registry.cancelled:
+                    return MediaData()
+            return self.extract_media(
+                video_file,
+                word,
+                temp_folder,
+                audio_track_override=audio_track_override,
+                proc_registry=proc_registry,
+                audio_only=audio_only,
+                include_screenshot=include_screenshot,
+                include_audio=include_audio,
+                animated_format=animated_fmt,
+                seq=seqs[index],
+                threads=threads,
+            )
+
         with ThreadPoolExecutor(max_workers=max_workers) as executor:
             # One job per window, run by the window's first word.
-            future_to_window = {
-                executor.submit(
-                    self.extract_media,
-                    video_file,
-                    words[indices[0]],
-                    temp_folder,
-                    audio_track_override=audio_track_override,
-                    proc_registry=proc_registry,
-                    audio_only=audio_only,
-                    include_screenshot=include_screenshot,
-                    include_audio=include_audio,
-                    animated_format=animated_fmt,
-                    seq=seqs[indices[0]],
-                    threads=threads,
-                ): indices
-                for indices in windows.values()
-            }
+            future_to_window = {executor.submit(extract, indices[0]): indices for indices in windows.values()}
 
             # Collect results as they complete. concurrent.futures.wait with a
             # short timeout (instead of as_completed) so a cancel request is
