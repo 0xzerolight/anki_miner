@@ -1,10 +1,9 @@
 """Bounded keyframe hints for opt-in video batches."""
 
 import json
-import subprocess
 from pathlib import Path
 
-from anki_miner.utils.subprocess_utils import no_window_kwargs
+from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
 
 
 def seek_starts(source: Path, probe: str, times: list[int]) -> dict[int, int]:
@@ -17,7 +16,7 @@ def seek_starts(source: Path, probe: str, times: list[int]) -> dict[int, int]:
         return {}
     intervals = ",".join(f"{ms / 1000:.3f}%+#1" for ms in times)
     try:
-        result = subprocess.run(
+        result = run_supervised(
             [
                 probe,
                 "-v",
@@ -33,12 +32,10 @@ def seek_starts(source: Path, probe: str, times: list[int]) -> dict[int, int]:
                 "json",
                 str(source),
             ],
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            timeout=1,
-            **no_window_kwargs(),
+            timeout_s=1,
+            op="ffprobe-video-seeks",
         )
-        if result.returncode or result.stderr:
+        if result.state is not SupervisedState.COMPLETED or result.returncode != 0 or result.stderr:
             return {}
         packets = json.loads(result.stdout)["packets"]
         starts = {}
@@ -59,5 +56,5 @@ def seek_starts(source: Path, probe: str, times: list[int]) -> dict[int, int]:
             position = offset
             starts[ms] = previous = keyframe
         return starts
-    except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError, AttributeError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return {}

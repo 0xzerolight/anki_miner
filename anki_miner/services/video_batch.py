@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 from anki_miner.models import MediaData
 from anki_miner.services.video_seeks import seek_starts
 from anki_miner.utils.ffmpeg_resolver import resolve_ffprobe
-from anki_miner.utils.subprocess_utils import no_window_kwargs
+from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
 
 if TYPE_CHECKING:
     from anki_miner.services.media_extractor import MediaExtractorService, _FfmpegProcRegistry
@@ -47,7 +47,7 @@ def _stamp(path: Path) -> tuple[int, ...]:
 
 def _supported(probe: str, source: Path) -> bool:
     """Do not replace FFmpeg's automatic video selection on ambiguous sources."""
-    result = subprocess.run(
+    result = run_supervised(
         [
             probe,
             "-v",
@@ -60,12 +60,10 @@ def _supported(probe: str, source: Path) -> bool:
             "json",
             str(source),
         ],
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
-        timeout=1,
-        **no_window_kwargs(),
+        timeout_s=1,
+        op="ffprobe-video-batch",
     )
-    if result.returncode or result.stderr:
+    if result.state is not SupervisedState.COMPLETED or result.returncode != 0 or result.stderr:
         return False
     data = json.loads(result.stdout)
     streams = data["streams"]
