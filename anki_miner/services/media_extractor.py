@@ -535,8 +535,8 @@ class MediaExtractorService:
                 return MediaData()
             try:
                 plan = self.media_plan(video_file, word, audio_track_override)
-            except Exception:
-                # An optional lookup must never suppress the ordinary cut.
+            except Exception as exc:
+                logger.debug("Prepared media plan unavailable (%s). Using ordinary extraction.", type(exc).__name__)
                 plan = None
             if proc_registry is not None and proc_registry.cancelled:
                 return MediaData()

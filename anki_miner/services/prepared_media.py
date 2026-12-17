@@ -6,10 +6,13 @@ import base64
 import hashlib
 import io
 import json
+import logging
 import os
 import shutil
 from collections.abc import Mapping
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 
 def _stamp(path: Path) -> list[str | int]:
@@ -130,7 +133,7 @@ def restore(entries: Mapping[str, object], spec: Mapping[str, object], image_pat
                 path.unlink(missing_ok=True)
             return False
         return True
-    except Exception:
-        # Optional decoders (Pillow and mutagen) raise format-specific errors.
-        # No payload contents or caller-provided values in the logs.
+    except Exception as exc:
+        # Format-specific exceptions may include the payload or private paths.
+        logger.debug("Prepared media unavailable (%s). Using ordinary extraction.", type(exc).__name__)
         return False

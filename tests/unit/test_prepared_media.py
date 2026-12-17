@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import io
+import logging
 import shutil
 import subprocess
 from pathlib import Path
@@ -61,6 +62,21 @@ def test_reject_before_media_decode(entry, tmp_path, monkeypatch):
     monkeypatch.setattr(media, "_valid", lambda *_: pytest.fail("decoder must not run"))
     spec = _plan(tmp_path)
     assert not media.restore({spec["key"]: entry}, spec, tmp_path / "out.jpg", tmp_path / "out.mp3")
+    assert not list(tmp_path.glob("out.*"))
+
+
+def test_decoder_failure_logs_only_the_error_type(tmp_path, monkeypatch, caplog):
+    spec = _plan(tmp_path)
+    entries = _payload(spec, b"private image", b"private audio")
+
+    def fail(*args):
+        raise ValueError(f"private data from {tmp_path}")
+
+    monkeypatch.setattr(media, "_valid", fail)
+    with caplog.at_level(logging.DEBUG, logger=media.__name__):
+        assert not media.restore(entries, spec, tmp_path / "out.jpg", tmp_path / "out.mp3")
+    assert "ValueError" in caplog.text
+    assert "private" not in caplog.text and str(tmp_path) not in caplog.text
     assert not list(tmp_path.glob("out.*"))
 
 
