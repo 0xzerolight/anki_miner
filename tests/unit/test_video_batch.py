@@ -8,6 +8,7 @@ import pytest
 
 from anki_miner.services import media_extractor as media
 from anki_miner.services import video_batch as video
+from anki_miner.utils.process_supervisor import SupervisedResult, SupervisedState
 
 
 def test_standalone_commands_keep_independent_times_track_and_bitrate(test_config, tmp_path, monkeypatch):
@@ -202,6 +203,14 @@ def test_pair_never_returns_unverified_files(eligible, monkeypatch, fault):
     assert batch.source.read_bytes().endswith(b"source")
 
 
+def test_incomplete_probe_cannot_enable_batching(tmp_path, monkeypatch):
+    # A timeout or failed reader can leave parseable output, even with a zero exit code.
+    probe = Mock(return_value=SupervisedResult(SupervisedState.TIMED_OUT, 0, "{}", ""))
+    monkeypatch.setattr(video, "run_supervised", probe)
+    assert not video._supported("ffprobe", tmp_path / "movie.mkv")
+    assert probe.call_args.kwargs["timeout_s"] == 1
+
+
 def test_disabled_and_nonlocal_do_no_probe(eligible, monkeypatch):
     batch, cut = eligible
     probe = Mock()
@@ -330,11 +339,15 @@ def test_discontinuous_or_incomplete_packet_list_is_not_shared(eligible, monkeyp
     batch, _ = eligible
     times = list(range(16))
     packets = [{"pts": 0, "pos": "42", "flags": "K"} for _ in times]
-    monkeypatch.setattr(
-        video_seeks.subprocess,
-        "run",
-        lambda *a, **k: Mock(returncode=0, stderr=b"", stdout=json.dumps({"packets": packets})),
-    )
+    state = SupervisedState.TIMED_OUT
+
+    def probe(command, *, timeout_s, op):
+        assert timeout_s == 1
+        return SupervisedResult(state, 0, json.dumps({"packets": packets}), "")
+
+    monkeypatch.setattr(video_seeks, "run_supervised", probe)
+    assert not video_seeks.seek_starts(batch.source, "probe", times)
+    state = SupervisedState.COMPLETED
     assert len(video_seeks.seek_starts(batch.source, "probe", times)) == 16
     packets[-1]["pos"] = "99"
     assert not video_seeks.seek_starts(batch.source, "probe", times)
