@@ -311,3 +311,32 @@ def test_media_for_an_audio_file_gives_the_clip_and_its_cover(episode, test_conf
         assert [line["picture"] for line in lines] == [None, None]
     assert not (episode / "ep-01" / "media-1" / "audiobook_cover_abc.jpg").exists()
     assert (lines[0]["unit_index"], lines[0]["location"], lines[0]["line_start"]) == (None, None, 12.48)
+
+
+def test_plan_resolves_video_without_encoding(episode, test_config, monkeypatch):
+    from anki_miner.services import media_extractor as service
+
+    config = replace(
+        test_config,
+        audio_padding=0.3,
+        screenshot_animated=False,
+        screenshot_offset=1.0,
+        normalize_audio_loudness=True,
+        audio_format="mp3",
+        audio_bitrate=192,
+    )
+    monkeypatch.setattr(media.settings, "resolve_run_config", lambda *_: config)
+    monkeypatch.setattr(media, "require_ffmpeg", lambda *_: None)
+    monkeypatch.setattr(media, "check_video", lambda *_: None)
+    monkeypatch.setattr(service, "resolve_ffmpeg", lambda _: str(episode / "v.mkv"))
+    monkeypatch.setattr(MediaExtractorService, "_resolve_audio_track_global_index", lambda *_: 3)
+    with patch.object(MediaExtractorService, "extract_media") as cut:
+        [result] = media.media_runs(_file(episode, [{"line_start": 12.48, "line_expansion": [0, 0]}], plan_only=True))
+    cut.assert_not_called()
+    [p] = json.loads((episode / result["run_id"] / result["file"]).read_text("utf8"))["plans"]
+    assert p["picture"] == "13.48" and p["bitrate"] == 192 and p["stream"] == 3
+    assert p["start"] == service.ffmpeg_seconds(12.48 - 0.3)
+    assert p["duration"] == service.ffmpeg_seconds(14.9 - 12.48 + 0.6)
+    assert p["audio_filter"] == service.clip_audio_filter(float(p["duration"]))
+    with pytest.raises(ApiError):
+        _file(episode, [{"line_start": 12.48}], plan_only="yes")

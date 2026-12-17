@@ -118,6 +118,10 @@ def _cut_one(media_file: MediaFile, episode: MediaEpisode, config: AnkiMinerConf
         )
         for k, (_index, window) in enumerate(chosen, 1)
     ]
+    if media_file.plan_only:
+        plans = [extractor.media_plan(source, word, episode.audio_track_override) for word in words]
+        write_json(path, {"schema": 1, "run_id": episode.run_id, "plans": plans})
+        return verdict(episode.run_id, file=path.name)
     audio_only = episode.audio_file is not None
     cut = partial(
         extractor.extract_media,

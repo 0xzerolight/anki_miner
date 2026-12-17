@@ -66,6 +66,7 @@ FEATURES = (
     "ocr",
     "inspect",
     "assess",
+    "media-plan-v1",
 )
 
 BUSY = "BUSY"
