@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- Allow API clients to supply matching prepared media for video mining and rendering.
+
 - API clients can request exact video cut plans without encoding.
 
 ### Changed

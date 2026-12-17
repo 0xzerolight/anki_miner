@@ -191,6 +191,7 @@ class _Mined:
     media_store_failures: int
     #: a render's notes by mined_form; empty for the other kinds
     rendered: dict[str, Rendered]
+    prepared_hits: int = 0
 
 
 def _mine(
@@ -201,6 +202,7 @@ def _mine(
     cancel_all: threading.Event,
     kind: Kind,
     out: Path,
+    prepared: Mapping[str, object] | None = None,
 ) -> _Mined:
     """One process_episode (or process_reading) call, media inside the run folder, cleaned up whatever happens.
 
@@ -229,6 +231,8 @@ def _mine(
         extra_whitelist=frozenset(request.word for request in episode.words),
     )
     try:
+        if prepared and episode.video_file is not None and not dry:
+            processor.media_extractor.prepared_media = prepared
         parser = processor.subtitle_parser
         fold = get_profile(config_language(config)).dedup_fold
         line_words = LineWords(
@@ -313,6 +317,7 @@ def _mine(
             ),
             media_store_failures=failures if isinstance(failures, int) else 0,
             rendered=rendered,
+            prepared_hits=processor.media_extractor.prepared_hits if prepared and episode.video_file else 0,
         )
     finally:
         processor.close()
@@ -529,7 +534,12 @@ def mine_runs(run_file: RunFile, cancel_all: threading.Event, kind: Kind = Kind.
     cuts = any(episode.media_file is not None for episode in run_file.episodes)
     with _services(config, kind, cuts=cuts) as shared:
         return [
-            guarded(episode.run_id, partial(_mine_one, run_file.run_dir, episode, config, shared, cancel_all, kind))
+            guarded(
+                episode.run_id,
+                partial(
+                    _mine_one, run_file.run_dir, episode, config, shared, cancel_all, kind, run_file.prepared_media
+                ),
+            )
             for episode in run_file.episodes
         ]
 
@@ -541,6 +551,7 @@ def _mine_one(
     shared: SharedLookupServices,
     cancel_all: threading.Event,
     kind: Kind,
+    prepared: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     folder = run_dir / episode.run_id
     folder.mkdir(exist_ok=True)
@@ -556,7 +567,7 @@ def _mine_one(
     # Numbered first: a render's files folder carries the number of its json.
     path = next_numbered(folder, "render" if kind is Kind.RENDER else "result")
     out = folder / path.stem
-    mined = _mine(config, episode, folder, shared, cancel_all, kind, out)
+    mined = _mine(config, episode, folder, shared, cancel_all, kind, out, prepared)
     error = _outcome_error(mined.result)
     words = mined.selection.report(mined.fates)
     report: dict[str, object] = {
@@ -571,6 +582,8 @@ def _mine_one(
         "media_store_failures": mined.media_store_failures,
         "words": words,
     }
+    if prepared is not None:
+        report["prepared_hits"] = mined.prepared_hits
     if kind is Kind.RENDER:  # nothing reaches Anki, and a render is never a dry run
         del report["dry_run"], report["anki_write_state"]
         report["words"] = _render_rows(words, mined.rendered, out)
