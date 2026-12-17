@@ -8,6 +8,7 @@ import pytest
 
 from anki_miner.services import media_extractor as media
 from anki_miner.services import video_batch as video
+from anki_miner.utils.process_supervisor import SupervisedResult, SupervisedState
 
 
 def test_standalone_commands_keep_independent_times_track_and_bitrate(test_config, tmp_path, monkeypatch):
@@ -200,6 +201,14 @@ def test_pair_never_returns_unverified_files(eligible, monkeypatch, fault):
     assert batch.take(cut) is None
     assert not cut.clip.exists() and not cut.picture.exists()
     assert batch.source.read_bytes().endswith(b"source")
+
+
+def test_incomplete_probe_cannot_enable_batching(tmp_path, monkeypatch):
+    # A timeout or failed reader can leave parseable output, even with a zero exit code.
+    probe = Mock(return_value=SupervisedResult(SupervisedState.TIMED_OUT, 0, "{}", ""))
+    monkeypatch.setattr(video, "run_supervised", probe)
+    assert not video._supported("ffprobe", tmp_path / "movie.mkv")
+    assert probe.call_args.kwargs["timeout_s"] == 1
 
 
 def test_disabled_and_nonlocal_do_no_probe(eligible, monkeypatch):
