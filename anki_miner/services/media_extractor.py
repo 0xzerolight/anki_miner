@@ -693,7 +693,7 @@ class MediaExtractorService:
                 frame, start, length, directory / f"{stem}.jpg", directory / f"{stem}.{self.config.audio_format}"
             )
 
-        if batch is not None and batch.mode == "shared" and 16 <= len(windows) <= 256:
+        if batch is not None and batch.mode in {"shared", "dxva2"} and 16 <= len(windows) <= 256:
             batch.prepare([make_cut(indices[0]) for indices in windows.values()])
 
         def extract(index: int) -> MediaData:

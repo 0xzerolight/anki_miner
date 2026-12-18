@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+from contextlib import nullcontext
 from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
@@ -23,7 +24,7 @@ if TYPE_CHECKING:
     from anki_miner.services.media_extractor import MediaExtractorService, _FfmpegProcRegistry
 
 logger = logging.getLogger(__name__)
-_MODES = {"pair", "shared"}
+_MODES = {"pair", "shared", "dxva2"}
 
 
 def _local(path: Path) -> bool:
@@ -182,7 +183,8 @@ class Batch:
         self.source = source
         self.track = track
         self.registry = registry
-        self.threads = min(threads or 3, 3)
+        self.threads = 1 if mode == "dxva2" else min(threads or 3, 3)
+        self._decoder = threading.Lock() if mode == "dxva2" else None
         self.mode = mode
         self._lock = threading.Lock()
         self._pending: list[Cut] = []
@@ -223,10 +225,16 @@ class Batch:
             with group.lock:
                 if group.done is None:
                     group.done = False
-                    if self._disabled.is_set() or self.registry.cancelled:
-                        return None
-                    with tempfile.TemporaryDirectory(dir=cut.picture.parent) as tmp:
-                        group.done = self._encode(group.cuts, Path(tmp))
+                    # Limit only hardware encodes, never the fallback pool.
+                    with self._decoder if self._decoder is not None else nullcontext():
+                        if self._disabled.is_set() or self.registry.cancelled:
+                            return None
+                        try:
+                            with tempfile.TemporaryDirectory(dir=cut.picture.parent) as tmp:
+                                group.done = self._encode(group.cuts, Path(tmp))
+                        finally:
+                            if not group.done:
+                                self._disabled.set()
                 if group.done and not self.registry.cancelled:
                     return MediaData(
                         screenshot_path=cut.picture,
@@ -262,6 +270,12 @@ class Batch:
             staged.extend([(folder / f"{number}.jpg", cut.picture), (clip, cut.clip)])
         if len(cuts) > 1:
             _select(picture, cuts, folder)
+        if self.mode == "dxva2":
+            # Require real hardware frames. Drivers unable to deliver them
+            # fail the batch attempt and the normal software commands retry.
+            picture[1:1] = ["-hwaccel", "dxva2", "-hwaccel_device", "0", "-hwaccel_output_format", "dxva2_vld"]
+            vf = picture.index("-vf") + 1
+            picture[vf] = "hwdownload,format=nv12,format=yuv420p," + picture[vf]
         cmd = _command(picture, sounds)
         if self.registry.cancelled or not self.service._run_ffmpeg(
             cmd, "Shared media" if len(cuts) > 1 else "Paired media", timeout=30, proc_registry=self.registry

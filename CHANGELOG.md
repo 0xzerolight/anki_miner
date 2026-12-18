@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Changed
 
 - Japanese subtitle lines skip character conversions when they contain no matching characters. Unicode normalization still runs on every line.
+- Allow explicit DXVA2 in opt-in Windows video batches with software fallback.
+
 - Optionally share the video seek for nearby cards on the same keyframe.
 
 - Limit resampler input blocks for normalized MP3 in the optional paired video path.
