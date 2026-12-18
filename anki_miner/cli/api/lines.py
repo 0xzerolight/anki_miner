@@ -1,8 +1,8 @@
 """Subtitle lines and the curation callback a mine run passes (API.md, "A word").
 
-The processor hands a curation callback the filtered words, each carrying its
-``sentence_candidates`` (one leaf variant per line it can be mined from, its
-own line included; empty when it has one line). ``WordSelection`` returns the
+The processor hands the callback all filtered words. Each possible match
+carries ``sentence_candidates`` (one variant per eligible line, its own line
+included, or none if it has only one line). ``WordSelection`` returns the
 named words, each switched to the variant on its chosen line with its
 ``line_expansion`` set: what the Word Curator's get_selected_words returns.
 Lines are ``parse_raw_entries`` indices: the same cleaned text and offset
@@ -242,6 +242,8 @@ class WordSelection:
         #: The language's comparison fold (``LanguageProfile.dedup_fold``): the last
         #: way a name matches, and how fronts compare for repeats while the merge is on.
         self._fold = fold
+        self._names = {_nfc(request.word) for request in self._requests}
+        self._folded_names = {self._key(name) for name in self._names} if fold is not None else set()
         #: ``allow_duplicate_cards``: repeats then compare exact fronts (NFC), as
         #: phase 2 keeps fold-equal words apart.
         self._allow_duplicates = allow_duplicates
@@ -268,6 +270,14 @@ class WordSelection:
         """NFC, then the language's fold (phase 2's collapse key)."""
         front = _nfc(front)
         return front if self._fold is None else self._fold(front)
+
+    def needs_sentence_candidates(self, word: TokenizedWord) -> bool:
+        """Keep every possible match from the three pools in __call__, even with duplicate cards enabled."""
+        return (
+            _nfc(word.mined_form) in self._names
+            or _nfc(word.lemma) in self._names
+            or (self._fold is not None and self._key(word.mined_form) in self._folded_names)
+        )
 
     def _repeat_key(self, front: str) -> str:
         """How fronts compare for repeats: the collapse key while the merge is on, else the exact front."""

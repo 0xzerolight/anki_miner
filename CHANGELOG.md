@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - API clients can use `--api session` to run a series of card commands through one process. Closing stdin ends the session.
 - `--api check --mine-only` skips diagnostics for unrelated commands and still checks every mining requirement.
+- **Faster API word selection.** When a run requests only a few words, Anki Miner skips building alternate sentences for unrelated words. The Word Curator still offers every alternative.
 
 ### Changed
 

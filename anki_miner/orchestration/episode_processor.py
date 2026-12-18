@@ -3030,14 +3030,23 @@ class EpisodeProcessor:
             # picker offers only lines phase 2 could have mined the word from:
             # inside the length caps and, under i+N, i+N lines. Whitelist
             # force-includes bypassed those filters, so they keep every line.
+
+            # The API only needs alternatives for possible matches. Keep
+            # all words in the i+N counts above and in the callback below.
+            needs_candidates = getattr(curation_callback, "needs_sentence_candidates", None)
+            candidate_words = (
+                [word for word in unknown_words if needs_candidates(word)]
+                if needs_candidates is not None
+                else unknown_words
+            )
             if self.config.bypass_optional_filters:
-                self.word_filter.attach_sentence_candidates(unknown_words, line_index)
+                self.word_filter.attach_sentence_candidates(candidate_words, line_index)
             else:
                 forced: list[TokenizedWord] = []
-                rest = unknown_words
+                rest = candidate_words
                 whitelist_service = self._active_whitelist()
                 if whitelist_service is not None:
-                    forced, rest = self.word_filter.partition_whitelisted(unknown_words, whitelist_service)
+                    forced, rest = self.word_filter.partition_whitelisted(candidate_words, whitelist_service)
                 self.word_filter.attach_sentence_candidates(forced, line_index)
                 self.word_filter.attach_sentence_candidates(
                     rest,
