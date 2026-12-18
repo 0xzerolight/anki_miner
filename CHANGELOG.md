@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `--api check --mine-only` skips diagnostics for unrelated commands and still checks every mining requirement.
 - **Faster API word selection.** When a run requests only a few words, Anki Miner skips building alternate sentences for unrelated words. The Word Curator still offers every alternative.
 - `--api render` can limit a render to the example fields with `sentence_only`.
+- **Audio-only clips in the API.** Set `audio_only` to `true` in the `media` file to skip video screenshots and audiobook covers when you only need the audio.
 
 ### Changed
 

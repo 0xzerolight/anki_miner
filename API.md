@@ -307,6 +307,7 @@ To replace the example on an existing note, set `"sentence_only": true` at the t
 | `language` | the mining language code |
 | `still_height` | the picture's height in pixels, animated or still; left out, the profile's (a still is at most 720 pixels high, never enlarged) |
 | `audio_bitrate` | kbps; left out, the profile's |
+| `audio_only` | `true` skips pictures for every episode and returns `picture: null` on each line. Defaults to `false`. A `reading_file` with `audio_only: true` gives `BAD_RUN_FILE`. |
 | `episodes` | one or more episodes |
 
 An episode:
@@ -322,7 +323,7 @@ An episode:
 | `audio_track_override` | 0-based audio track (0 or more), or `null` to find the mining language's track |
 
 Each line is a `line_start` (a reading source: a `unit_index`) and an optional `line_expansion` and `line_skip`, chosen and merged as for `mine`. `media` needs no parse, no dictionary and no Anki, and runs any time. It takes no `cancel` file, and a signal ends it without a verdict. `media-<n>.json` lists per line its `line_start`, `start`, `end`, `unit_index`, `location`, `text`, `picture` and `audio` (paths in the run folder, `null` when that cut failed).
-- **Audiobook:** the picture is the audio's embedded cover.
+- **Audiobook:** the picture is the audio's embedded cover unless `audio_only` is on.
 - **Reading source:** a line has its `unit_index`, `location`, `text` and `picture`, which is a manga unit's crop or a book's cover. Its `audio` is `null`, and it needs no ffmpeg. `still_height` does not apply: the picture is the card's. A unit past the source's end gives a line of `null`s but its `unit_index`. The files are `media-<n>/<k>.<ext>`, `k` being the line's place in `lines`, from 1. `still_height` and `audio_bitrate` are whole numbers of 1 or more. Without ffmpeg or ffprobe the call gives `SETUP_ERROR`. Per episode, a video that does not open gives `VIDEO_UNREADABLE`, an audio file `AUDIO_UNREADABLE`, a reading source `SOURCE_UNREADABLE`, and a subtitle that cannot be read or has no lines `SUBTITLE_UNREADABLE`.
 
 ## fetch
@@ -593,6 +594,7 @@ For mining alone, add `--mine-only` when `version` lists `mine-readiness-v1`. It
 | `dry-run` | `dry_run` in the run file, the result's `dry_run` and the `ready` status |
 | `render` | the `render` command, `render-<n>.json` and the `rendered` status |
 | `media` | the `media` command and `media-<n>.json` |
+| `media-audio-only` | `media` accepts `audio_only` to skip video frames and audiobook covers |
 | `settings-import` | the `settings-import` command |
 | `setup` | the `setup` command |
 | `fetch` | the `fetch` command, `fetch-<n>.json`, and `check`'s `yt_dlp` and `speech_model` |

@@ -503,6 +503,7 @@ class MediaFile:
     still_height: int | None
     audio_bitrate: int | None
     episodes: tuple[MediaEpisode, ...]
+    audio_only: bool = False
 
 
 def opt_positive(value: object, where: str) -> int | None:
@@ -536,11 +537,16 @@ def parse_media_file(data: object) -> MediaFile:
     obj = json_object(data, "The media file")
     check_keys(
         obj,
-        frozenset({"schema", "run_dir", "profile", "language", "still_height", "audio_bitrate", "episodes"}),
+        frozenset(
+            {"schema", "run_dir", "profile", "language", "still_height", "audio_bitrate", "audio_only", "episodes"}
+        ),
         frozenset({"schema", "run_dir", "language", "episodes"}),
         "The media file",
     )
     check_schema(obj, "The media file")
+    audio_only = False if obj.get("audio_only") is None else obj["audio_only"]
+    if not isinstance(audio_only, bool):
+        raise bad("audio_only must be true or false.")
     raw_episodes = obj["episodes"]
     if not isinstance(raw_episodes, list) or not raw_episodes:
         raise bad("episodes must be a non-empty list.")
@@ -554,6 +560,8 @@ def parse_media_file(data: object) -> MediaFile:
         if not isinstance(raw_lines, list) or not raw_lines:
             raise bad(f"{where}.lines must list at least one line.")
         reading = source.reading_file is not None
+        if reading and audio_only:
+            raise bad(f"{where} has a reading_file, which cannot be used with audio_only.")
         episodes.append(
             MediaEpisode(
                 run_id=valid_run_id(ep["run_id"], f"{where}.run_id"),
@@ -576,6 +584,7 @@ def parse_media_file(data: object) -> MediaFile:
         still_height=opt_positive(obj.get("still_height"), "still_height"),
         audio_bitrate=opt_positive(obj.get("audio_bitrate"), "audio_bitrate"),
         episodes=tuple(episodes),
+        audio_only=audio_only,
     )
 
 

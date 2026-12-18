@@ -68,6 +68,7 @@ FEATURES = (
     "card-session",
     "mine-readiness-v1",
     "sentence-render",
+    "media-audio-only",
 )
 
 BUSY = "BUSY"
