@@ -2173,7 +2173,7 @@ class SubtitleParserService:
                 if 2 <= len(run) <= 4:
                     runs.append("".join(run))
                 run = []
-            if piece and (run or (noun and not counter)):
+            if piece and token is not None and (run or (noun and not counter)):
                 run.append(token.surface)
                 closed = not noun
             counter = numeral

@@ -2393,16 +2393,16 @@ def _recut_edge(
     if pos2 == "固有名詞":
         return "KEEP", 0
     score = _RECUT_WORD_SCORE[min(len(surface), 5)]
-    keys = [surface, getattr(feature, "orthBase", None)]
+    raw: list[Any] = [surface, getattr(feature, "orthBase", None)]
     for attempt in range(2):
-        keys = [key for key in dict.fromkeys(keys) if isinstance(key, str) and key]
+        keys: list[str] = [key for key in dict.fromkeys(raw) if isinstance(key, str) and key]
         listed = exists(keys)
         for key in keys:
             if key in listed:
                 return "WORD", (score * 3 // 2 if common(key) else score) - _RECUT_WORD_COST
         if attempt or more_keys is None:
             break
-        keys = list(more_keys())
+        raw = list(more_keys())
     lemma = getattr(feature, "lemma", None)
     lemma = lemma.split("-")[0] if isinstance(lemma, str) else ""
     if lemma and lemma in exists([lemma]):
