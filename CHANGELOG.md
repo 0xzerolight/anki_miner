@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- API clients can use `--api session` to run a series of card commands through one process. Closing stdin ends the session.
+
 ### Changed
 
 - Japanese subtitle lines skip character conversions when they contain no matching characters. Unicode normalization still runs on every line.
