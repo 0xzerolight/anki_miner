@@ -547,6 +547,53 @@ def test_a_real_mine_says_dry_run_false(services, tmp_path, video) -> None:
     assert _result_file(tmp_path)["dry_run"] is False
 
 
+@pytest.mark.parametrize("kind", [runs.Kind.MINE, runs.Kind.DRY_RUN])
+def test_sentence_only_cannot_write_notes(services, tmp_path, video, kind):
+    with pytest.raises(ApiError, match="sentence_only"):
+        runs.mine_runs(replace(_run_file(tmp_path, video), sentence_only=True), threading.Event(), kind)
+    services.factory.assert_not_called()
+
+
+def test_sentence_only_preserves_example_fields_and_the_profile(services, tmp_path, video, test_config):
+    fields = dict(
+        test_config.anki_fields,
+        sentence="例文",
+        sentence_translation="Translation",
+        sentence_reading="Reading",
+        sentence_furigana="Ruby",
+        source="元",
+        audio="音声",
+        picture="絵",
+        expression_audio="WordAudio",
+        definition="意味",
+        frequency="Frequency",
+        glossary="Gloss",
+    )
+    config = replace(test_config, anki_fields=fields, card_type="click")
+    runs.settings.resolve_run_config.return_value = config
+    job = _run_file(tmp_path, video)
+    runs.mine_runs(replace(job, sentence_only=True), threading.Event(), runs.Kind.RENDER)
+    actual = services.factory.call_args.args[0].anki_fields
+    assert services.factory.call_args.args[0].card_type == ""
+    assert not actual["word"]
+    for role in (
+        "sentence",
+        "sentence_reading",
+        "sentence_furigana",
+        "audio",
+        "picture",
+        "source",
+        "sentence_translation",
+    ):
+        assert actual[role] == fields[role]
+    assert not any(actual[role] for role in ("frequency", "definition", "expression_audio", "glossary"))
+    assert config.anki_fields["definition"] == "意味"
+    assert services.check_card_target.call_args.args[0].anki_fields == fields
+    runs.mine_runs(job, threading.Event(), runs.Kind.RENDER)
+    assert services.factory.call_args.args[0].anki_fields == fields
+    assert services.factory.call_args.args[0].card_type == "click"
+
+
 def test_render_writes_render_n_beside_the_results_and_no_result_file(services, tmp_path, video) -> None:
     def process(*_args, **kwargs):
         kwargs["curation_callback"](services.words())
