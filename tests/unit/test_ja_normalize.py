@@ -393,3 +393,26 @@ class TestStripRendererGarbage:
     @pytest.mark.parametrize("kept", ["あ ➡ い", "📱うん", "話す➡️聞く"])
     def test_keeps_caption_decoration(self, kept):
         assert strip_renderer_garbage(kept) == kept
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "か\u3099っこう 📱 𠮟る",
+        "➡️ ｢ﾊﾟｰﾃｨｰ｣｡ ㍿ ⺅ ⼭ ㇐",
+        "한글。カタカナ それから、話す。",
+        "⼭",  # Kangxi radical without any other conversion trigger
+        "⺟",  # CJK Radicals Supplement
+        "㍿",
+        "ﾊﾟ",
+        "｢",
+        "ｶﾞｯﾂﾎﾟｰｽﾞ、㍻元年 ㌔。",
+        "",
+    ],
+)
+def test_fast_normalization_keeps_the_full_chain(source):
+    from anki_miner.utils.ja_normalize import convert_halfwidth_punctuation, strip_decoration_glyphs
+
+    text = convert_halfwidth_katakana(strip_decoration_glyphs(source))
+    text = normalize_radicals(normalize_cjk_compat(convert_halfwidth_punctuation(text)))
+    assert normalize_for_tokenization(source) == unicodedata.normalize("NFC", text)
