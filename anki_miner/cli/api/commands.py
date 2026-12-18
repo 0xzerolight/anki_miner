@@ -6,12 +6,10 @@ from pathlib import Path
 
 from anki_miner.cli.api import settings
 from anki_miner.cli.api.contract import BAD_ARGUMENTS, ApiError
-from anki_miner.cli.api.fetch import NO_YTDLP
 from anki_miner.cli.api.readiness import manga_ocr_problem, speech_problem, video_ocr_problem
 from anki_miner.gui.utils.config_manager import GUIConfigManager
 from anki_miner.languages.registry import get_profile
 from anki_miner.services.resource_staleness import stale_resource_reimport_error
-from anki_miner.services.validation_service import ValidationService
 from anki_miner.utils.ffmpeg_resolver import binary_available, resolve_ffmpeg, resolve_ffprobe
 from anki_miner.utils.ytdlp_resolver import ytdlp_available
 
@@ -29,6 +27,9 @@ def profiles_result() -> dict[str, object]:
 
 def check_result(profile_id: str | None, language: str) -> dict[str, object]:
     """Readiness for *language* under *profile_id*: one item per check, in the setup wizard's order."""
+    from anki_miner.cli.api.fetch import NO_YTDLP
+    from anki_miner.services.validation_service import ValidationService
+
     config = settings.with_language(settings.load_profile_config(profile_id), language, code=BAD_ARGUMENTS)
     validation = ValidationService(config)
     anki_ok, anki_message = validation.check_ankiconnect()

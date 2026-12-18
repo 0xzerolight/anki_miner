@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from anki_miner.exceptions import AnkiBusyError, AnkiConnectionError
-from anki_miner.services.anki_service import is_transient_anki_transport_error
 
 API_SCHEMA = 1
 COMMANDS = (
@@ -103,6 +102,8 @@ def setup_failure(exc: BaseException) -> ApiError:
 
     The rest are SETUP_ERROR.
     """
+    from anki_miner.services.anki_service import is_transient_anki_transport_error
+
     if isinstance(exc, AnkiBusyError) or (
         isinstance(exc, AnkiConnectionError) and is_transient_anki_transport_error(exc)
     ):

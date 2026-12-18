@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Japanese subtitle lines skip character conversions when they contain no matching characters. Unicode normalization still runs on every line.
 
 - **Turkish runs on zeyrek 0.2.0.** Upstream now fixes the four analyser bugs the app patched with ported code (history- and hash-seed-dependent analyses, in-suffix vowel harmony), so that code and its MIT notice are gone. 0.2.0 also reads the instrumental after a hard consonant and voices adjectives: `bıçakla` mines `bıçak` (was `bıçaklamak`), `milletvekilleri` `milletvekili` (was `milletvekil`), and `alçağa`, `sebeple` and `olasılıkla` are no longer skipped. Over the OpenSubtitles top 50,000 words, 142 card fronts change. Apostrophe words keep their dictionary readings (`Ekim'de` still mines `ekim`): 0.2.0's own parse would return only the proper noun before the apostrophe. The Turkish pack now carries zeyrek's `.dist-info` (its `__init__` reads its own version), and an installed 0.1.3 pack downloads again.
+- API lookups such as `version`, `profiles` and `settings-export` start faster by loading mining services only when needed.
 
 ### Fixed
 

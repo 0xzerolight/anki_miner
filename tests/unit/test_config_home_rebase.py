@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 import anki_miner.config.config as config_module
-from anki_miner.cli import entry
+from anki_miner.cli import entry, runner
 from anki_miner.config import AnkiMinerConfig, create_default_config
 from anki_miner.gui.utils.config_manager import GUIConfigManager
 from anki_miner.gui.utils.profile_store import ProfileStore
@@ -134,7 +134,7 @@ def test_cli_load_path_rebases(home_a, home_b, monkeypatch, tmp_path):
 
     monkeypatch.setattr(entry, "_prepare_process", lambda: None)
     monkeypatch.setattr(entry, "_start_log", lambda log_path: seen.setdefault("log_path", log_path))
-    monkeypatch.setattr(entry, "MiningRun", _Run)
+    monkeypatch.setattr(runner, "MiningRun", _Run)
     (tmp_path / "e1.mkv").touch()
     (tmp_path / "e1.srt").touch()
 
