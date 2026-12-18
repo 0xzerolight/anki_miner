@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Added
 
 - API clients can use `--api session` to run a series of card commands through one process. Closing stdin ends the session.
+- `--api check --mine-only` skips diagnostics for unrelated commands and still checks every mining requirement.
 
 ### Changed
 

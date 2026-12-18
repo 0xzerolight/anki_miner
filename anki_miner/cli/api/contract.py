@@ -66,6 +66,7 @@ FEATURES = (
     "inspect",
     "assess",
     "card-session",
+    "mine-readiness-v1",
 )
 
 BUSY = "BUSY"

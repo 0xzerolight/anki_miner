@@ -16,16 +16,13 @@ from anki_miner.utils.ytdlp_resolver import ytdlp_available
 _ANKI_DOWN = "Not checked: Anki is not reachable."
 _NO_NOTE_TYPE = "Not checked: the note type is not in Anki."
 _NO_TOOL = "{name} was not found. Install ffmpeg, or set its location in Anki Miner's settings."
-#: Only fetch and the speech and OCR commands need these: a video-only caller gates mine on ``ready``,
-#: and a missing yt-dlp or speech model must not flip it.
-_NOT_FOR_MINE = frozenset({"yt_dlp", "speech_model", "ocr", "video_ocr"})
 
 
 def profiles_result() -> dict[str, object]:
     return {"profiles": settings.profiles()}
 
 
-def check_result(profile_id: str | None, language: str) -> dict[str, object]:
+def check_result(profile_id: str | None, language: str, *, mine_only: bool = False) -> dict[str, object]:
     """Readiness for *language* under *profile_id*: one item per check, in the setup wizard's order."""
     from anki_miner.cli.api.fetch import NO_YTDLP
     from anki_miner.services.validation_service import ValidationService
@@ -51,6 +48,10 @@ def check_result(profile_id: str | None, language: str) -> dict[str, object]:
     items.append(_item("language_pack", not reason, reason))
     for name, resolved in (("ffmpeg", resolve_ffmpeg(config)), ("ffprobe", resolve_ffprobe(config))):
         items.append(_item(name, binary_available(resolved), _NO_TOOL.format(name=name)))
+    # The remaining probes report on other commands and never affect mining readiness.
+    ready = all(item["ok"] for item in items)
+    if mine_only:
+        return {"ready": ready, "items": items}
     items.append(_item("yt_dlp", ytdlp_available(config), NO_YTDLP))
     for name, problem_of in (
         ("speech_model", speech_problem),
@@ -59,7 +60,7 @@ def check_result(profile_id: str | None, language: str) -> dict[str, object]:
     ):
         problem = problem_of(config)
         items.append(_item(name, problem is None, problem))
-    return {"ready": all(item["ok"] for item in items if item["name"] not in _NOT_FOR_MINE), "items": items}
+    return {"ready": ready, "items": items}
 
 
 def _item(name: str, ok: bool, message: str | None) -> dict[str, object]:

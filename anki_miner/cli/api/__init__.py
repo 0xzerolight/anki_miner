@@ -61,6 +61,7 @@ def build_parser() -> argparse.ArgumentParser:
     check = commands.add_parser("check")
     check.add_argument("--profile")
     check.add_argument("--language", required=True)
+    check.add_argument("--mine-only", action="store_true")
     commands.add_parser("version")
     commands.add_parser("profiles")
     export = commands.add_parser("settings-export")
@@ -148,7 +149,7 @@ def _dispatch(args: argparse.Namespace, cancel: threading.Event) -> dict[str, ob
     if args.command == "profiles":
         return _ok("profiles", result=commands.profiles_result())
     if args.command == "check":
-        return _ok("check", result=commands.check_result(args.profile, args.language))
+        return _ok("check", result=commands.check_result(args.profile, args.language, mine_only=args.mine_only))
     if args.command == "settings-export":
         commands.settings_export(args.profile, args.language, args.out)
         return _ok("settings-export")

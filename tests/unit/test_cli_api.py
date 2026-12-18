@@ -150,6 +150,24 @@ def test_check_reports_every_item(verdict, monkeypatch, test_config) -> None:
     assert items["anki"]["message"] is None and "yt-dlp" in items["yt_dlp"]["message"]
 
 
+@pytest.mark.parametrize("failure", [None, "check_ankiconnect", "check_field_names", "check_offline_dictionary"])
+def test_mine_only_keeps_every_required_check(verdict, monkeypatch, test_config, failure):
+    from anki_miner.cli.api import commands
+
+    assert "mine-readiness-v1" in contract.FEATURES
+    monkeypatch.setattr(commands.settings, "load_profile_config", lambda pid: test_config)
+    args = ("check", "--language", "ja")
+    _check_ok(monkeypatch, commands)
+    assert verdict(*args, "--mine-only")["result"]["ready"]
+    _check_ok(monkeypatch, commands, **({failure: (False, "Unavailable")} if failure else {}))
+    full = verdict(*args)["result"]
+    for name in ("ytdlp_available", "speech_problem", "manga_ocr_problem", "video_ocr_problem"):
+        monkeypatch.setattr(commands, name, lambda config: pytest.fail("unexpected non-mining diagnostic"))
+    short = verdict(*args, "--mine-only")["result"]
+    assert full["ready"] is (failure is None)
+    assert short == {"ready": full["ready"], "items": full["items"][:9]}
+
+
 def test_check_skips_anki_items_when_unreachable(verdict, monkeypatch, test_config) -> None:
     from anki_miner.cli.api import commands
 
