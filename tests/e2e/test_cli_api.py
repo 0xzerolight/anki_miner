@@ -91,7 +91,14 @@ def _plain(field_html: str) -> str:
 
 
 def _mine(
-    home: Path, tmp_path: Path, runs_dir: Path, video: Path, subtitle: Path, words: list[dict], command: str = "mine"
+    home: Path,
+    tmp_path: Path,
+    runs_dir: Path,
+    video: Path,
+    subtitle: Path,
+    words: list[dict],
+    command: str = "mine",
+    **top: object,
 ) -> dict:
     run_file = tmp_path / "run.json"
     run_file.write_text(
@@ -119,6 +126,7 @@ def _mine(
                         "words": words,
                     }
                 ],
+                **top,
             }
         ),
         encoding="utf-8",
@@ -340,6 +348,27 @@ def test_api_render_and_media(home, tmp_path) -> None:
         check=True,
     )
     assert probe.stdout.strip() == "120"
+
+
+def test_api_sentence_only_render_on_a_word_first_note_type(home, tmp_path) -> None:
+    """The word is unmapped for the render, and still the note type's first field: only the example fields come back."""
+    test_home, fake = home
+    fake.seed_model(E2EConfig().note_type, ["Front", "Back", *_EXTRA_FIELDS.values()])
+    video = tmp_path / "ep.mkv"
+    shutil.copy(get_test_video(), video)
+    runs_dir = tmp_path / "runs"
+    runs_dir.mkdir()
+    subtitle = tmp_path / "ep.ja.srt"
+    subtitle.write_text(_srt(_ROUND_TRIP), encoding="utf-8")
+
+    words = [{"word": "本", "line_start": 2.9, "line_expansion": [0, 0]}]
+    verdict = _mine(test_home, tmp_path, runs_dir, video, subtitle, words, command="render", sentence_only=True)
+    assert verdict["ok"] is True, verdict
+    [row] = json.loads((runs_dir / "ep-01" / "render-1.json").read_text(encoding="utf-8"))["words"]
+    assert row["status"] == "rendered", row
+    assert set(row["fields"]) == set(_EXTRA_FIELDS.values()), row
+    assert _plain(row["fields"]["Sentence"]) == "ねえ、新しい本を買いました"
+    assert row["files"] and all((runs_dir / "ep-01" / name).is_file() for name in row["files"]), row
 
 
 def test_api_settings_import_round_trip(isolated_home, tmp_path) -> None:

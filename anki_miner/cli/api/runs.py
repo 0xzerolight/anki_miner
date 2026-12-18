@@ -123,6 +123,18 @@ class _OfflineAnki(AnkiService):
         return None
 
 
+class _ExampleRender(RenderService):
+    """A ``sentence_only`` render's Anki: no card-target check per episode.
+
+    The run checked the full profile (``_services``). Checked again under the example-only
+    mapping, a note type whose first field holds the word fails the first-field rule, which
+    guards adding a note; the caller's partial update adds none.
+    """
+
+    def verify_card_target(self) -> None:
+        return None
+
+
 def require_ffmpeg(config: AnkiMinerConfig) -> None:
     """SETUP_ERROR unless both ffmpeg and ffprobe run."""
     tools = (("ffmpeg", resolve_ffmpeg(config)), ("ffprobe", resolve_ffprobe(config)))
@@ -204,6 +216,8 @@ def _mine(
     kind: Kind,
     out: Path,
     prepared: Mapping[str, object] | None = None,
+    *,
+    sentence_only: bool = False,
 ) -> _Mined:
     """One process_episode (or process_reading) call, media inside the run folder, cleaned up whatever happens.
 
@@ -212,7 +226,8 @@ def _mine(
     """
     run_config = _episode_config(config, episode, folder)
     dry = kind is Kind.DRY_RUN
-    render = RenderService(run_config, out) if kind is Kind.RENDER else None
+    render_class = _ExampleRender if sentence_only else RenderService
+    render = render_class(run_config, out) if kind is Kind.RENDER else None
     anki_service = _OfflineAnki(run_config) if dry else render if render is not None else AnkiService(run_config)
     # Only a mine reaches Anki, so only a mine is counted in Analytics. No difficulty row:
     # include_known_words counts every word unknown, so its score would always read 1.0.
@@ -553,7 +568,15 @@ def mine_runs(run_file: RunFile, cancel_all: threading.Event, kind: Kind = Kind.
             guarded(
                 episode.run_id,
                 partial(
-                    _mine_one, run_file.run_dir, episode, config, shared, cancel_all, kind, run_file.prepared_media
+                    _mine_one,
+                    run_file.run_dir,
+                    episode,
+                    config,
+                    shared,
+                    cancel_all,
+                    kind,
+                    run_file.prepared_media,
+                    sentence_only=run_file.sentence_only,
                 ),
             )
             for episode in run_file.episodes
@@ -568,6 +591,8 @@ def _mine_one(
     cancel_all: threading.Event,
     kind: Kind,
     prepared: Mapping[str, object] | None = None,
+    *,
+    sentence_only: bool = False,
 ) -> dict[str, object]:
     folder = run_dir / episode.run_id
     folder.mkdir(exist_ok=True)
@@ -583,7 +608,7 @@ def _mine_one(
     # Numbered first: a render's files folder carries the number of its json.
     path = next_numbered(folder, "render" if kind is Kind.RENDER else "result")
     out = folder / path.stem
-    mined = _mine(config, episode, folder, shared, cancel_all, kind, out, prepared)
+    mined = _mine(config, episode, folder, shared, cancel_all, kind, out, prepared, sentence_only=sentence_only)
     error = _outcome_error(mined.result)
     words = mined.selection.report(mined.fates)
     report: dict[str, object] = {
