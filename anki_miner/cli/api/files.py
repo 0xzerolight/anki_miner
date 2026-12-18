@@ -436,13 +436,26 @@ class RunFile:
     episodes: tuple[Episode, ...]
     dry_run: bool = False
     sentence_only: bool = False
+    prepared_media: Mapping[str, object] | None = None
 
 
 def parse_run_file(data: object) -> RunFile:
     obj = json_object(data, "The run file")
     check_keys(
         obj,
-        frozenset({"schema", "run_dir", "profile", "language", "config", "episodes", "dry_run", "sentence_only"}),
+        frozenset(
+            {
+                "schema",
+                "run_dir",
+                "profile",
+                "language",
+                "config",
+                "episodes",
+                "dry_run",
+                "sentence_only",
+                "prepared_media",
+            }
+        ),
         frozenset({"schema", "run_dir", "language", "episodes"}),
         "The run file",
     )
@@ -459,7 +472,11 @@ def parse_run_file(data: object) -> RunFile:
         raise bad("episodes must be a non-empty list.")
     episodes = tuple(parse_episode(raw, f"episodes[{i}]") for i, raw in enumerate(raw_episodes))
     _unique_run_ids([episode.run_id for episode in episodes])
+    prepared = obj.get("prepared_media")
+    if prepared is not None and (dry_run or not isinstance(prepared, dict) or len(prepared) > 64):
+        raise bad("prepared_media requires a non-dry run and a map of at most 64 entries.")
     return RunFile(
+        prepared_media=prepared,
         run_dir=existing_run_dir(obj["run_dir"]),
         profile=opt_text(obj.get("profile"), "profile"),
         language=obj["language"],

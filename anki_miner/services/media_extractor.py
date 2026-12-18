@@ -11,7 +11,7 @@ import tempfile
 import threading
 import time
 import wave
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from decimal import Decimal
 from pathlib import Path
@@ -390,6 +390,8 @@ class MediaExtractorService:
         """
         self.config = config
         self._still_height = still_height
+        self.prepared_media: Mapping[str, object] | None = None
+        self.prepared_hits = 0
         ensure_directory(config.media_temp_folder)
         self._audio_stream_cache: dict[Path, int | None] = {}
         self._audio_stream_list_cache: dict[Path, list[AudioStream]] = {}
@@ -518,6 +520,37 @@ class MediaExtractorService:
         output_dir = temp_folder if temp_folder is not None else self.config.media_temp_folder
         screenshot_path = output_dir / screenshot_file
         audio_path = output_dir / audio_file
+
+        if (
+            self.prepared_media
+            and not audio_only
+            and include_audio
+            and include_screenshot
+            and effective_fmt is None
+            and temp_folder is not None
+        ):
+            from anki_miner.services.prepared_media import restore
+
+            if proc_registry is not None and proc_registry.cancelled:
+                return MediaData()
+            try:
+                plan = self.media_plan(video_file, word, audio_track_override)
+            except Exception as exc:
+                logger.debug("Prepared media plan unavailable (%s). Using ordinary extraction.", type(exc).__name__)
+                plan = None
+            if proc_registry is not None and proc_registry.cancelled:
+                return MediaData()
+            if plan and restore(self.prepared_media, plan, screenshot_path, audio_path):
+                if proc_registry is not None and proc_registry.cancelled:
+                    return MediaData()
+                with self._cache_lock:
+                    self.prepared_hits += 1
+                return MediaData(
+                    screenshot_path=screenshot_path,
+                    audio_path=audio_path,
+                    screenshot_filename=screenshot_file,
+                    audio_filename=audio_file,
+                )
 
         # OVH-049: two separate ffmpeg invocations each re-open the source
         # container.  Merging them into one ``-i input -map 0:v -map 0:a``

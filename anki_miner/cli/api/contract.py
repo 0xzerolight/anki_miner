@@ -71,6 +71,7 @@ FEATURES = (
     "media-audio-only",
     "settings-export-no-keys",
     "media-plan-v1",
+    "prepared-media-v1",
 )
 
 BUSY = "BUSY"
