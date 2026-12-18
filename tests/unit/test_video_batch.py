@@ -233,3 +233,18 @@ def test_failed_pair_retries_ordinarily_and_disables_for_batch(eligible, monkeyp
     result = batch.service.extract_media_batch(batch.source, words, temp_folder=tmp_path)
     assert len(result) == 2 and normal.call_count == 2
     pair.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "encoder,normalized,bounded", [("libmp3lame", True, True), ("libmp3lame", False, False), ("libopus", True, False)]
+)
+def test_bound_only_normalized_mp3_after_fades(encoder, normalized, bounded):
+    chain = "loudnorm=I=-16,afade=t=in:d=0.03"
+    args = ["-acodec", encoder, "-b:a", "192k"]
+    if normalized:
+        args += ["-af", chain]
+    result = video._bounded_audio(args.copy())
+    if bounded:
+        assert result == [*args[:-1], chain + ",asetnsamples=n=8192:p=0"]
+    else:
+        assert result == args

@@ -89,6 +89,15 @@ class Cut:
     clip: Path
 
 
+def _bounded_audio(options: list[str]) -> list[str]:
+    """Split large loudnorm flushes after the fades. Never pad the final block."""
+    if "-af" in options and "-acodec" in options and options[options.index("-acodec") + 1] == "libmp3lame":
+        chain = options.index("-af") + 1
+        if options[chain].startswith("loudnorm="):
+            options[chain] += ",asetnsamples=n=8192:p=0"
+    return options
+
+
 def _command(picture: list[str], sounds: list[list[str]]) -> list[str]:
     """One process, independent input seeks. Keep the track, chapters and output options."""
     vi = picture.index("-i") + 2
@@ -106,7 +115,9 @@ def _command(picture: list[str], sounds: list[list[str]]) -> list[str]:
         ):
             raise ValueError("unresolved audio stream or mismatched source")
         inputs.extend(["-threads", "1", *sound[2:ai]])
-        outputs.extend(["-map", str(number) + sound[ai + 1][1:], "-map_chapters", str(number), *sound[ai + 2 :]])
+        outputs.extend(
+            ["-map", str(number) + sound[ai + 1][1:], "-map_chapters", str(number), *_bounded_audio(sound[ai + 2 :])]
+        )
     return inputs + outputs
 
 

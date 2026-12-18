@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 ### Changed
 
 - Japanese subtitle lines skip character conversions when they contain no matching characters. Unicode normalization still runs on every line.
+- Limit resampler input blocks for normalized MP3 in the optional paired video path.
+
 - Opt in to paired FFmpeg video card cuts on Windows with `ANKI_MINER_VIDEO_BATCH=pair`. See [video batches](VIDEO_BATCHES.md).
 
 - Separate still and audio command construction from execution. Standalone FFmpeg arguments are unchanged.
