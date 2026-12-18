@@ -321,7 +321,11 @@ def _build_store_media_action(
             )
             return None
         with open(src_path, "rb") as f:
-            raw = f.read(_MAX_MEDIA_FILE_BYTES + 1)
+            # BufferedReader can allocate the full requested size for every tiny clip.
+            # One extra byte detects growth since stat. Keep the same hard limit on a retry.
+            raw = f.read(raw_size + 1)
+            if len(raw) > raw_size:
+                raw += f.read(_MAX_MEDIA_FILE_BYTES + 1 - len(raw))
     except OSError as e:
         logger.warning("Failed to read media file %s: %s", filename, e)
         return None
