@@ -731,3 +731,9 @@ result = json.loads((runs / "ep05" / run["file"]).read_text(encoding="utf-8"))
 for word in result["words"]:
     print(word["word"], word["status"], word["note_id"])
 ```
+
+### Optional cut plans
+
+With `media-plan-v1`, set `plan_only` to `true` in a `media` request for video episodes. This resolves subtitle offsets, selected lines, expansion, audio stream and profile settings without encoding. The numbered JSON has `plans` in the order of `lines`. A null entry means use ordinary extraction. The v1 profile is a static square-pixel JPEG, quality 2, up to 720p, plus normalized mono 48 kHz MP3 at 96 or 192 kbps. Animated images, custom heights and other profiles are excluded.
+
+Each plan includes an opaque `key`, source and FFmpeg stamps (normalized real path, device, inode, size, modification and change times in ns), the global audio `stream`, exact independent input seeks `picture` and `start` and audio `duration` in decimal seconds, video and audio filters, sample rate, codecs and bitrate. Paths are for identity only. Never execute a command from a plan.

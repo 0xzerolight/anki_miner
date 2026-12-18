@@ -417,6 +417,40 @@ class MediaExtractorService:
         # pool starts; a direct extract_media call draws its own.
         self._clip_seq = itertools.count()
 
+    def media_plan(self, source: Path, word: TokenizedWord, track: int | None) -> dict[str, object] | None:
+        """Describe only combinations covered by the versioned still + MP3 contract."""
+        cfg = self.config
+        if (
+            cfg.screenshot_animated
+            or self._still_height is not None
+            or cfg.audio_format != "mp3"
+            or not cfg.normalize_audio_loudness
+            or cfg.audio_bitrate not in (96, 192)
+        ):
+            return None
+        from anki_miner.services.prepared_media import plan
+
+        try:
+            stream = self._resolve_audio_track_global_index(source, track)
+            if stream is None:
+                return None
+            start, duration = resolve_audio_window(word, cfg.audio_padding)
+            frame = resolve_screenshot_time(word, word.start_time, word.duration, cfg.screenshot_offset)
+            return plan(
+                source,
+                resolve_ffmpeg(cfg),
+                stream,
+                ffmpeg_seconds(frame),
+                ffmpeg_seconds(start),
+                ffmpeg_seconds(duration),
+                cfg.audio_bitrate,
+                clip_audio_filter(duration),
+                LOUDNORM_SAMPLE_RATE,
+                f"{SQUARE_PIXELS_FILTER},scale=-2:'min({STILL_MAX_HEIGHT},ih)'",
+            )
+        except (OSError, ValueError, RuntimeError):
+            return None
+
     def extract_media(
         self,
         video_file: Path,

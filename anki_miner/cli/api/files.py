@@ -504,6 +504,7 @@ class MediaFile:
     audio_bitrate: int | None
     episodes: tuple[MediaEpisode, ...]
     audio_only: bool = False
+    plan_only: bool = False
 
 
 def opt_positive(value: object, where: str) -> int | None:
@@ -538,7 +539,17 @@ def parse_media_file(data: object) -> MediaFile:
     check_keys(
         obj,
         frozenset(
-            {"schema", "run_dir", "profile", "language", "still_height", "audio_bitrate", "audio_only", "episodes"}
+            {
+                "schema",
+                "run_dir",
+                "profile",
+                "language",
+                "still_height",
+                "audio_bitrate",
+                "audio_only",
+                "episodes",
+                "plan_only",
+            }
         ),
         frozenset({"schema", "run_dir", "language", "episodes"}),
         "The media file",
@@ -577,7 +588,11 @@ def parse_media_file(data: object) -> MediaFile:
             )
         )
     _unique_run_ids([episode.run_id for episode in episodes])
+    plan = obj.get("plan_only", False)
+    if not isinstance(plan, bool) or (plan and any(ep.video_file is None for ep in episodes)):
+        raise bad("plan_only must be a boolean and requires video episodes.")
     return MediaFile(
+        plan_only=plan,
         run_dir=existing_run_dir(obj["run_dir"]),
         profile=opt_text(obj.get("profile"), "profile"),
         language=obj["language"],

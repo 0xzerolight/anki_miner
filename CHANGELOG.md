@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `--api render` can limit a render to the example fields with `sentence_only`.
 - **Audio-only clips in the API.** Set `audio_only` to `true` in the `media` file to skip video screenshots and audiobook covers when you only need the audio.
 - `--api settings-export --no-keys` omits the AnkiConnect address, which may contain an API key.
+- API clients can request exact video cut plans without encoding.
 
 ### Changed
 

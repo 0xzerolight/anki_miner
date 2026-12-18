@@ -70,6 +70,7 @@ FEATURES = (
     "sentence-render",
     "media-audio-only",
     "settings-export-no-keys",
+    "media-plan-v1",
 )
 
 BUSY = "BUSY"
