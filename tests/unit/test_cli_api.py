@@ -220,6 +220,26 @@ def test_settings_export_marks_unconfigured_language(verdict, tmp_path, test_con
     assert data["anki_miner_settings"] == 1
 
 
+def test_no_keys_export_omits_address_and_preserves_receivers_url(verdict, tmp_path, test_config):
+    from anki_miner.gui.utils.config_manager import GUIConfigManager
+
+    assert "settings-export-no-keys" in contract.FEATURES
+    source = replace(test_config, ankiconnect_url="http://127.0.0.1:8765?key=example-only")
+    GUIConfigManager.save_config(source)
+    out = tmp_path / "portable.json"
+    args = ("settings-export", "--language", source.language, "--out", str(out))
+    assert verdict(*args)["ok"]
+    expected = json.loads(out.read_text("utf-8"))
+    assert expected["settings"].pop("ankiconnect_url") == source.ankiconnect_url
+    assert "keys_left_out" not in expected
+    assert verdict(*args, "--no-keys")["ok"]
+    text = out.read_text("utf-8")
+    assert "example-only" not in text
+    assert json.loads(text) == {**expected, "keys_left_out": True}
+    receiver = replace(test_config, ankiconnect_url="http://127.0.0.1:9999")
+    assert GUIConfigManager.import_config(out, receiver).config.ankiconnect_url == receiver.ankiconnect_url
+
+
 def test_settings_export_bad_out_folder(verdict, tmp_path) -> None:
     v = verdict("settings-export", "--language", "ja", "--out", str(tmp_path / "no" / "x.json"))
     assert v["error"] == "BAD_ARGUMENTS"

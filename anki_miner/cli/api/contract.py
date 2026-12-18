@@ -69,6 +69,7 @@ FEATURES = (
     "mine-readiness-v1",
     "sentence-render",
     "media-audio-only",
+    "settings-export-no-keys",
 )
 
 BUSY = "BUSY"

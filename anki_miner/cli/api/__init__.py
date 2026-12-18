@@ -68,6 +68,7 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--profile")
     export.add_argument("--language", required=True)
     export.add_argument("--out", type=Path, required=True)
+    export.add_argument("--no-keys", action="store_true")
     imported = commands.add_parser("settings-import")
     imported.add_argument("file", type=Path)
     imported.add_argument("--language", required=True)
@@ -151,7 +152,7 @@ def _dispatch(args: argparse.Namespace, cancel: threading.Event) -> dict[str, ob
     if args.command == "check":
         return _ok("check", result=commands.check_result(args.profile, args.language, mine_only=args.mine_only))
     if args.command == "settings-export":
-        commands.settings_export(args.profile, args.language, args.out)
+        commands.settings_export(args.profile, args.language, args.out, no_keys=args.no_keys)
         return _ok("settings-export")
     if args.command == "render":
         return _render(args, cancel)

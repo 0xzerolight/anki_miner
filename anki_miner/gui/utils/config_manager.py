@@ -850,7 +850,14 @@ class GUIConfigManager:
         }
 
     @classmethod
-    def export_config(cls, config: AnkiMinerConfig, path: Path, *, extra: Mapping[str, object] | None = None) -> None:
+    def export_config(
+        cls,
+        config: AnkiMinerConfig,
+        path: Path,
+        *,
+        extra: Mapping[str, object] | None = None,
+        omit_ankiconnect_url: bool = False,
+    ) -> None:
         """Write a portable settings export to ``path``.
 
         The payload is an envelope ``{"anki_miner_settings": 1, "app_version":
@@ -866,6 +873,9 @@ class GUIConfigManager:
 
         settings = cls._paths_to_strings(cls._config_to_serializable_dict(config))
         excluded = cls.machine_specific_fields()
+        if omit_ankiconnect_url:
+            # The address may include a key. Omit the field before any data reaches disk.
+            excluded = excluded | {"ankiconnect_url"}
         stripped = sorted(set(settings) & excluded)
         settings = {k: v for k, v in settings.items() if k not in excluded}
         payload = {

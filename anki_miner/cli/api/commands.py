@@ -67,7 +67,7 @@ def _item(name: str, ok: bool, message: str | None) -> dict[str, object]:
     return {"name": name, "ok": bool(ok), "message": None if ok else (message or None)}
 
 
-def settings_export(profile_id: str | None, language: str, out: Path) -> None:
+def settings_export(profile_id: str | None, language: str, out: Path, *, no_keys: bool = False) -> None:
     """What Settings -> Export writes, for *language* (stashed settings, or defaults if never used)."""
     if not out.parent.is_dir():
         raise ApiError(BAD_ARGUMENTS, f"The folder for --out does not exist: {out.parent}")
@@ -75,6 +75,9 @@ def settings_export(profile_id: str | None, language: str, out: Path) -> None:
     exported = settings.with_language(config, language, code=BAD_ARGUMENTS)
     configured = language == config.language or language in config.language_stash
     try:
-        GUIConfigManager.export_config(exported, out, extra={"configured": configured})
+        extra = {"configured": configured}
+        if no_keys:
+            extra["keys_left_out"] = True
+        GUIConfigManager.export_config(exported, out, extra=extra, omit_ankiconnect_url=no_keys)
     except OSError as exc:
         raise ApiError(BAD_ARGUMENTS, f"--out cannot be written: {exc}") from exc
