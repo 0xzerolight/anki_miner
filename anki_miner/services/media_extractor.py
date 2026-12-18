@@ -1278,6 +1278,16 @@ class MediaExtractorService:
         if screenshot_time is None:
             screenshot_time = resolve_screenshot_time(None, start_time, duration, self.config.screenshot_offset)
 
+        cmd = self._still_command(video_file, screenshot_time, output_path, threads)
+        if not self._run_ffmpeg(
+            cmd, "Static screenshot extraction", timeout=30, context=output_path.name, proc_registry=proc_registry
+        ):
+            return False
+        return output_path.exists()
+
+    def _still_command(
+        self, video_file: Path, screenshot_time: float, output_path: Path, threads: int | None
+    ) -> list[str]:
         # The quotes are filtergraph quoting for the comma inside min(); ffmpeg
         # reads them itself, so they belong in the argv element.
         scale = [
@@ -1286,7 +1296,7 @@ class MediaExtractorService:
             + ","
             + (f"scale=-2:{self._still_height}" if self._still_height else f"scale=-2:'min({STILL_MAX_HEIGHT},ih)'"),
         ]
-        cmd = [
+        return [
             resolve_ffmpeg(self.config),
             "-y",  # Overwrite output
             "-ss",
@@ -1301,12 +1311,6 @@ class MediaExtractorService:
             "2",  # Quality (2 = high)
             str(output_path),
         ]
-
-        if not self._run_ffmpeg(
-            cmd, "Static screenshot extraction", timeout=30, context=output_path.name, proc_registry=proc_registry
-        ):
-            return False
-        return output_path.exists()
 
     @staticmethod
     def _ffmpeg_threads(concurrency: int) -> int | None:
@@ -1719,11 +1723,28 @@ class MediaExtractorService:
         Returns:
             True if successful, False otherwise
         """
+        cmd = self._audio_command(video_file, audio_start, audio_duration, output_path, audio_track_override)
+        if cmd is None:
+            return False
+        if not self._run_ffmpeg(
+            cmd, "Audio extraction", timeout=30, context=output_path.name, proc_registry=proc_registry
+        ):
+            return False
+        return output_path.exists()
+
+    def _audio_command(
+        self,
+        video_file: Path,
+        audio_start: float,
+        audio_duration: float,
+        output_path: Path,
+        audio_track_override: int | None,
+    ) -> list[str] | None:
         # Resolve encoder for the configured format and probe ffmpeg for support
         # before launching the encode. Cached probe; failure logs a clear error.
         encoder = "libopus" if self.config.audio_format == "opus" else "libmp3lame"
         if not self._check_encoder_available(encoder):
-            return False
+            return None
 
         # Resolve audio stream: honour override when set, else JP auto-detect.
         global_index = self._resolve_audio_track_global_index(video_file, audio_track_override)
@@ -1773,9 +1794,4 @@ class MediaExtractorService:
             cmd.extend(["-af", clip_audio_filter(audio_duration), "-ar", LOUDNORM_SAMPLE_RATE])
 
         cmd.append(str(output_path))
-
-        if not self._run_ffmpeg(
-            cmd, "Audio extraction", timeout=30, context=output_path.name, proc_registry=proc_registry
-        ):
-            return False
-        return output_path.exists()
+        return cmd
