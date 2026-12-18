@@ -91,7 +91,7 @@ Write one UTF-8 JSON array of strings per line to stdin, without the `--api` pre
 
 Supported commands are `version`, `profiles`, `check`, `settings-export`, `mine`, `render` and `media`. A malformed request, an unsupported command or a line over 64 KiB (including the newline) gets `BAD_ARGUMENTS`. A command failure still leaves the session ready for the next request.
 
-An optional UTF-8 byte order mark is accepted. Use a short-lived session for a burst of work. Close it before installing or updating Miner or a language or speech pack. Loaded dictionaries and pack paths persist until exit, and on Windows an open process may block the installer. Each call gets its own arguments, settings lookup, cancellation state and usual lock rules. No run lock is held while waiting for another command. Close stdin when finished and wait for exit. EOF does not cancel an active call. Use the usual cancel file for a running job. If the process dies before a verdict arrives, check the results and Anki before retrying a possible write.
+An optional UTF-8 byte order mark is accepted. Use a short-lived session for a burst of work. Close it before installing or updating Anki Miner or a language or speech pack. Loaded dictionaries and pack paths persist until exit, and on Windows an open process may block the installer. Each call gets its own arguments, settings lookup, cancellation state and usual lock rules. No run lock is held while waiting for another command. Close stdin when finished and wait for exit. EOF does not cancel an active call. Use the usual cancel file for a running job. If the process dies before a verdict arrives, check the results and Anki before retrying a possible write.
 
 ## The run folder
 
@@ -616,10 +616,12 @@ For mining alone, add `--mine-only` when `version` lists `mine-readiness-v1`. It
 | `mine-readiness-v1` | `check --mine-only` limits the report to requirements for mining |
 | `sentence-render` | `render` accepts `sentence_only` to update the example on an existing note |
 | `settings-export-no-keys` | `settings-export --no-keys` omits the AnkiConnect URL |
+| `media-plan-v1` | `media` accepts `plan_only` (Optional cut plans) |
+| `prepared-media-v1` | `mine` and `render` accept `prepared_media` (Optional prepared video pairs) |
 
 `profiles` puts `{"profiles": [{"id": "anime", "name": "Anime", "active": true}, …]}` in `result`. Before the user has created any profile, the list holds one, `default`.
 
-If `version` lists `settings-export-no-keys`, add `--no-keys` to omit `settings.ankiconnect_url` entirely and mark the envelope with `"keys_left_out": true`. Import keeps the receiving profile’s address. This only omits the AnkiConnect address. Other settings may still contain personal data.
+If `version` lists `settings-export-no-keys`, add `--no-keys` to omit `settings.ankiconnect_url` entirely and mark the envelope with `"keys_left_out": true`. Import keeps the receiving profile's address. This only omits the AnkiConnect address. Other settings may still contain personal data.
 
 `settings-export --language CODE --out FILE [--profile ID]` writes what the app's Export to file… writes (Manage profiles…, under This profile), with that language's deck, note type and fields.
 - A language the profile has never used exports its defaults and `"configured": false`.
@@ -742,4 +744,4 @@ Each plan includes an opaque `key`, source and FFmpeg stamps (normalized real pa
 
 With `prepared-media-v1` a trusted local caller may include a `prepared_media` object in a `mine` or `render` run file. Omit it for older builds, dry runs or when no pairs are available. A dry run with this field or a map larger than 64 entries is a request error. Each entry uses the opaque plan key as its name. Its value contains `picture` and `audio` as standard base64 strings and `sha256` as the lowercase hex digest of the ASCII key followed by raw JPEG then raw MP3 bytes. No filenames, programs, callbacks, extra processes or waits are accepted. The existing 8 MiB request limit still applies. Use a private, short-lived request file and never log the payload.
 
-Miner still selects the actual windows. Only matching plans and complete pairs qualify. Each file is limited to 2 MiB. Version one accepts 1280×720 JPEG and normalized mono 48 kHz MP3 matching the requested bitrate and duration within one MP3 frame. Use the same source, FFmpeg build and settings. The digest only detects accidental corruption. The caller is responsible for the media's contents. Source files are still required. Missing or invalid pairs fall through to ordinary extraction independently. A result with this option includes `prepared_hits`, the number of unique media windows restored. Ordinary duplicate, cancellation and write rules still apply.
+Anki Miner still selects the actual windows. Only matching plans and complete pairs qualify. Each file is limited to 2 MiB. Version one accepts 1280×720 JPEG and normalized mono 48 kHz MP3 matching the requested bitrate and duration within one MP3 frame. Use the same source, FFmpeg build and settings. The digest only detects accidental corruption. The caller is responsible for the media's contents. Source files are still required. Missing or invalid pairs fall through to ordinary extraction independently. A result with this option includes `prepared_hits`, the number of unique media windows restored. Ordinary duplicate, cancellation and write rules still apply.

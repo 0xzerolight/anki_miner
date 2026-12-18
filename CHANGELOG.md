@@ -8,35 +8,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
-- API clients can use `--api session` to run a series of card commands through one process. Closing stdin ends the session.
-- `--api check --mine-only` skips diagnostics for unrelated commands and still checks every mining requirement.
-- **Faster API word selection.** When a run requests only a few words, Anki Miner skips building alternate sentences for unrelated words. The Word Curator still offers every alternative.
-- `--api render` can limit a render to the example fields with `sentence_only`.
-- **Audio-only clips in the API.** Set `audio_only` to `true` in the `media` file to skip video screenshots and audiobook covers when you only need the audio.
-- `--api settings-export --no-keys` omits the AnkiConnect address, which may contain an API key.
-- Allow API clients to supply matching prepared media for video mining and rendering.
-
-- API clients can request exact video cut plans without encoding.
+- **`--api session` runs several calls in one process.** A caller writes one JSON argument list per line on stdin and reads one verdict line back; closing stdin ends it. Feature `card-session`.
+- **`--api check --mine-only` reports only what mining needs.** It skips the yt-dlp, speech-model and OCR probes and gives the same `ready` answer.
+- **`--api render` can return just the example fields** with `sentence_only`, to update an existing note's sentence, picture and audio without touching its word or card type.
+- **`--api media` can cut audio alone** with `audio_only`: no screenshots and no audiobook covers.
+- **`--api settings-export --no-keys` leaves out the AnkiConnect address.**
+- **`--api media` can return cut plans** with `plan_only`: the exact times, audio stream and encoder settings, without cutting anything.
+- **`--api mine` and `render` accept prepared media.** A run file's `prepared_media` can carry a picture and clip for a cut plan. Anki Miner checks each pair and cuts any that is missing or does not match.
 
 ### Changed
 
-- Japanese subtitle lines skip character conversions when they contain no matching characters. Unicode normalization still runs on every line.
-- Allow explicit DXVA2 in opt-in Windows video batches with software fallback.
-
-- Optionally share the video seek for nearby cards on the same keyframe.
-
-- Limit resampler input blocks for normalized MP3 in the optional paired video path.
-
-- Opt in to paired FFmpeg video card cuts on Windows with `ANKI_MINER_VIDEO_BATCH=pair`. See [video batches](VIDEO_BATCHES.md).
-
-- Separate still and audio command construction from execution. Standalone FFmpeg arguments are unchanged.
-
 - **Turkish runs on zeyrek 0.2.0.** Upstream now fixes the four analyser bugs the app patched with ported code (history- and hash-seed-dependent analyses, in-suffix vowel harmony), so that code and its MIT notice are gone. 0.2.0 also reads the instrumental after a hard consonant and voices adjectives: `bıçakla` mines `bıçak` (was `bıçaklamak`), `milletvekilleri` `milletvekili` (was `milletvekil`), and `alçağa`, `sebeple` and `olasılıkla` are no longer skipped. Over the OpenSubtitles top 50,000 words, 142 card fronts change. Apostrophe words keep their dictionary readings (`Ekim'de` still mines `ekim`): 0.2.0's own parse would return only the proper noun before the apostrophe. The Turkish pack now carries zeyrek's `.dist-info` (its `__init__` reads its own version), and an installed 0.1.3 pack downloads again.
-- API lookups such as `version`, `profiles` and `settings-export` start faster by loading mining services only when needed.
+- **API word selection is faster.** When a run names a few words, alternate sentences are built only for those words. The Word Curator still offers every alternative.
+- **API lookups start faster.** `version`, `profiles` and `settings-export` no longer load the mining services.
+- **Japanese subtitle normalization is faster.** A line with no halfwidth kana, squared characters or radicals skips those four conversions.
+- **Experimental: fewer FFmpeg launches for video cards on Windows.** With `ANKI_MINER_VIDEO_BATCH` set to `pair`, `shared` or `dxva2`, eligible H.264 MKV files on a local drive cut the picture and sound in one FFmpeg run, share one seek across nearby cards, or decode on the GPU. It is off by default, and any failure falls back to the usual cuts. See [VIDEO_BATCHES.md](VIDEO_BATCHES.md).
 
 ### Fixed
 
-- Preparing a small media file for Anki now sizes the read buffer to the file. The 32 MiB upload limit still applies if the file grows during the read.
+- **Sending a small media file to Anki no longer reserves 32 MiB of memory.** The read is sized to the file; the 32 MiB upload limit still applies.
 - **The Word Curator fits a 1366×768 screen.** The sentence list keeps at least two rows, so a second sentence can always be picked. The title row is gone (the counter sits beside Confirm), and +Previous/+Next line share a row with Use current frame, which leaves the dividers room to trade. On a shorter window (Zoom 125% on a 768-pixel screen) the side column scrolls instead of shrinking the video and crushing the list.
 - **Styled cards embed only the dictionary CSS their content uses, about 70% less.** A Definition or Glossary field carried its dictionary's whole stylesheet with every selector scoped twice: 18 KB per Jitendex field, enough to make a backfilled 13,000-card collection hundreds of MB larger and too big to sync. Only the selectors that can match the field are written now (about 5 KB), and cards look the same. Existing cards shrink with Utilities → Card Backfill → Styling; run Tools → Check Database in Anki afterwards to reclaim the space.
 - **Turkish: `olmadıklarını` mines `olmak`, not the adjective `olmadık`.** A verb's inflected participle now outranks the lexicalised adjective spelled the same, which also keeps 0.2.0's adjective voicing from turning `olmadığını` into `olmadık`; a bare `beklenmedik` stays an adjective.
