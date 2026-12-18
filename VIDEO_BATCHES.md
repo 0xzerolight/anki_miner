@@ -7,3 +7,5 @@ The option is off by default. Unset it to use ordinary extraction. It applies to
 A batch stages files privately, checks the source again before publishing and falls back to separate cuts on failure. There is no persistent cache or extra background process.
 
 When pairing normalized MP3, `asetnsamples` splits the filter output after the fades into blocks of at most 8,192 samples. It never pads the final block. This reduces peak memory in the resampler. Builds missing that filter use the ordinary commands. Validate output against the same FFmpeg build.
+
+Use `ANKI_MINER_VIDEO_BATCH=shared` to include pairing and try one video seek for up to four nearby frames per packet. This runs one additional bounded FFprobe for 16–256 eligible timestamps. Fractional milliseconds, ambiguous packets and long clips stay separate. Audio seeks remain independent. Any worker can lead a group. Missing output triggers ordinary extraction.

@@ -683,16 +683,23 @@ class MediaExtractorService:
 
             batch = video_batch.create(self, video_file, audio_track_override, proc_registry, threads)
 
+        def make_cut(index: int) -> "video_batch.Cut":
+            word = words[index]
+            stem = _media_stem(word, seqs[index])
+            directory = temp_folder if temp_folder is not None else self.config.media_temp_folder
+            start, length = resolve_audio_window(word, self.config.audio_padding)
+            frame = resolve_screenshot_time(word, word.start_time, word.duration, self.config.screenshot_offset)
+            return video_batch.Cut(
+                frame, start, length, directory / f"{stem}.jpg", directory / f"{stem}.{self.config.audio_format}"
+            )
+
+        if batch is not None and batch.mode == "shared" and 16 <= len(windows) <= 256:
+            batch.prepare([make_cut(indices[0]) for indices in windows.values()])
+
         def extract(index: int) -> MediaData:
             word = words[index]
             if batch is not None:
-                stem = _media_stem(word, seqs[index])
-                directory = temp_folder if temp_folder is not None else self.config.media_temp_folder
-                start, length = resolve_audio_window(word, self.config.audio_padding)
-                frame = resolve_screenshot_time(word, word.start_time, word.duration, self.config.screenshot_offset)
-                cut = video_batch.Cut(
-                    frame, start, length, directory / f"{stem}.jpg", directory / f"{stem}.{self.config.audio_format}"
-                )
+                cut = make_cut(index)
                 result = batch.take(cut)
                 if result is not None:
                     return result
