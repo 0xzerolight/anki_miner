@@ -168,7 +168,9 @@ class MiningLanguageSettingsPanel(FormPanel):
         Signals blocked: this runs from ``load_from_config`` and from the
         window's re-point after a refused switch, and an emit there would ask
         for the switch that was just refused. Any pending download offer is
-        dropped: the language in force changed under it. A language in force
+        dropped: the language in force changed under it. A language in force that
+        needs its pack (an app update moved the pin) gets the offer itself: it is
+        already selected, so picking it again would propose nothing. A language in force
         that cannot be offered here selects nothing (index -1), so the combo
         never names another language as current and any pick proposes a switch.
         """
@@ -180,6 +182,7 @@ class MiningLanguageSettingsPanel(FormPanel):
             self.mining_language_combo.setCurrentIndex(index)
         finally:
             self.mining_language_combo.blockSignals(False)
+        self.propose_download(code)
 
     def _on_mining_language_changed(self, index: int) -> None:
         """Propose a switch, or offer the download a language still needs (D12)."""

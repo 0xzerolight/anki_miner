@@ -1,8 +1,8 @@
-"""Honorific -세요 forms kiwi misreads on its own: 계세요, 주무세요, 드세요.
+"""What languages/ko/overrides.py corrects: the -세요 honorifics, and compounds KRDICT lacks.
 
 Real-engine test: kiwipiepy is installed for this session and a skip here would
 hide a broken tokenizer at the gate. The tagger is built ONCE per module because
-tests/conftest.py clears the shared tagger cache per test and the model is 88 MB.
+tests/conftest.py clears the shared tagger cache per test and the model is 98 MB.
 """
 
 from __future__ import annotations
@@ -25,9 +25,19 @@ HONORIFIC_LINES = [
     ("여기 계세요", "계시다", "계세"),
     ("할머니께서는 벌써 주무세요.", "주무시다", "주무"),
     ("안녕히 주무세요.", "주무시다", "주무"),
-    ("식사 맛있게 드세요.", "드시다", "드세다"),
-    ("하루에 세 번 식후에 드세요.", "드시다", "드세다"),
-    ("많이 드세요.", "드시다", "드세다"),
+    ("식사 맛있게 드세요.", "들다", "드세다"),
+    ("하루에 세 번 식후에 드세요.", "들다", "드세다"),
+    ("많이 드세요.", "들다", "드세다"),
+    ("드세요.", "들다", "드세다"),
+]
+
+#: line, the verb a card needs (KRDICT has it), the compound it has no headword for.
+SPLIT_LINES = [
+    ("뭐 드실래요?", "들다", "드시다"),
+    ("식사하셨어요? 드셨어요?", "들다", "드시다"),
+    ("제가 도와드리겠습니다.", "돕다", "도와드리다"),
+    ("불이 갑자기 켜졌어.", "켜다", "켜지다"),
+    ("집까지 데려다줄게.", "데리다", "데려다주다"),
 ]
 
 
@@ -47,10 +57,29 @@ def test_honorific_seyo_form_tokenizes_as_its_verb(tagger, line, verb, wrong):
 
 @pytest.mark.parametrize(
     ("line", "verb"),
-    [("계셨어요", "계시다"), ("주무시고", "주무시다"), ("드셨어요", "드시다"), ("가세요", "가다")],
+    [
+        ("계셨어요", "계시다"),
+        ("주무시고", "주무시다"),
+        ("드셨어요", "들다"),
+        ("가세요", "가다"),
+        ("도와줘", "도와주다"),
+    ],
 )
 def test_other_forms_keep_kiwis_own_analysis(tagger, line, verb):
     assert [t.feature.lemma for t in tagger(line) if t.feature.pos1 == "VV"] == [verb]
+
+
+@pytest.mark.parametrize("line", ["힘드세요?", "많이 힘드세요?", "요즘 힘드세요"])
+def test_the_deuseyo_row_leaves_himdeuseyo_whole(tagger, line):
+    """A row also matches the end of a longer word; its score is what keeps 힘들다 one word."""
+    assert "힘들다" in [t.feature.lemma for t in tagger(line)]
+
+
+@pytest.mark.parametrize(("line", "verb", "compound"), SPLIT_LINES)
+def test_a_compound_without_a_headword_is_cut_into_its_verbs(tagger, line, verb, compound):
+    tokens = tagger(line)
+    assert verb in [t.feature.lemma for t in tokens if t.feature.pos1 == "VV"]
+    assert compound not in [t.feature.lemma for t in tokens]
 
 
 def test_parser_mines_the_honorific_verb_not_the_unrelated_noun(tagger, monkeypatch):

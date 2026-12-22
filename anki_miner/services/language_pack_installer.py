@@ -1,7 +1,7 @@
 """In-app installer for the per-language dependency packs.
 
 Stateless, GUI-free service. The PyInstaller bundle cannot carry every mining
-language's engine and model — the Korean model alone is ~88 MB — so a language
+language's engine and model — the Korean model alone is ~98 MB — so a language
 whose dependencies stay out of the bundle declares them in a
 ``languages/<code>/pack.py`` manifest and this module fetches them on demand.
 Japanese has no manifest: its engine is bundled.
@@ -18,19 +18,14 @@ puts those roots on ``sys.path`` so a plain ``import jieba`` resolves.
 A component is skipped when it is already satisfied — by an extracted directory
 whose sentinels are all present, or by a package importable from outside the
 pack roots (a pip install with the language's extra needs no pack at all). That
-is what keeps the download proportional: a bundled Korean user fetches the
-model, not the engine that shipped beside it.
-
-``ko_model/`` is a READ-ONLY legacy tier: installs that downloaded the Korean
-model before packs existed keep working, and nothing is ever written there
-again. Fresh downloads land in ``language_packs/ko/``.
+is what keeps the download proportional.
 """
 
 from __future__ import annotations
 
 import importlib
 import logging
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from functools import cache
 from importlib.util import find_spec
 from pathlib import Path
@@ -58,21 +53,15 @@ __all__ = [
     "component_path",
     "component_satisfied",
     "ensure_language_packs_on_syspath",
+    "imports_from_pack",
     "install_language_pack",
     "is_installed",
     "language_pack_root",
-    "legacy_ko_model_root",
     "load_pack",
     "pack_codes",
     "pack_supported",
     "requirement_satisfied",
 ]
-
-#: The one component with a pre-pack home on disk (``ko_model/``), read as a
-#: fallback so an install that downloaded the Korean model before packs existed
-#: is not asked to download it again.
-_LEGACY_KO_CODE = "ko"
-_LEGACY_KO_COMPONENT = "kiwipiepy_model"
 
 
 def language_pack_root(code: str) -> Path:
@@ -84,22 +73,6 @@ def language_pack_root(code: str) -> Path:
     like every other managed directory.
     """
     return paths.ANKI_MINER_HOME / "language_packs" / code
-
-
-def legacy_ko_model_root(config_dir: Path | None = None) -> Path:
-    """Return the pre-pack Korean model directory (read-only).
-
-    The directory the retired ``ko_model_installer`` wrote. Nothing writes here
-    any more — the bundle smoke seeds ``language_packs/<code>/`` like an install
-    would — and it is consulted only so an existing 88 MB download from before
-    packs existed keeps counting as installed.
-
-    Args:
-        config_dir: Optional override for the app home; defaults to
-            ``ANKI_MINER_HOME``.
-    """
-    base = paths.ANKI_MINER_HOME if config_dir is None else Path(config_dir)
-    return base / "ko_model"
 
 
 @cache
@@ -166,24 +139,9 @@ def _requirement_available(code: str) -> bool:
     )
 
 
-def _pack_roots(code: str) -> tuple[Path, ...]:
-    """Return every directory this module may have put *code*'s packages in."""
-    roots = [language_pack_root(code)]
-    if code == _LEGACY_KO_CODE:
-        roots.append(legacy_ko_model_root())
-    return tuple(roots)
-
-
-def _candidate_bases(code: str, import_name: str) -> Iterator[Path]:
-    """Yield the pack roots that could hold *import_name*, best first."""
-    yield language_pack_root(code)
-    if code == _LEGACY_KO_CODE and import_name == _LEGACY_KO_COMPONENT:
-        yield legacy_ko_model_root()
-
-
 def _installed_dir(code: str, comp: PackComponent) -> Path | None:
     """Return the extracted directory providing *comp*, or None."""
-    return installed_dir(comp, tuple(_candidate_bases(code, comp.import_name)))
+    return installed_dir(comp, (language_pack_root(code),))
 
 
 def component_path(code: str, import_name: str) -> Path | None:
@@ -200,18 +158,31 @@ def component_path(code: str, import_name: str) -> Path | None:
     return None if comp is None else _installed_dir(code, comp)
 
 
+def imports_from_pack(code: str, import_name: str) -> bool:
+    """Return True when a plain ``import import_name`` would load *code*'s own pack copy.
+
+    That copy is only good while its component is complete: with half of a pack
+    replaced by a newer pin, the root is on ``sys.path`` and the other half still
+    imports from it.
+    """
+    try:
+        found = find_spec(import_name) is not None
+    except (ImportError, ValueError):
+        return False
+    return found and not importable_outside(import_name, (language_pack_root(code),))
+
+
 def component_satisfied(code: str, comp: PackComponent, root: Path | None = None) -> bool:
     """Return True when *comp* needs no download into *root*.
 
     For the canonical root (``root=None``, or *root* equal to
     :func:`language_pack_root`) the full ladder applies: a complete extracted
-    component (the pack, or the legacy ``ko_model/`` tier) OR a package importable
-    from OUTSIDE both of those directories (a pip install with the language's
-    extra) — see ``pack_installer.importable_outside`` for why "outside" is
-    load-bearing.
+    component OR a package importable from OUTSIDE the pack root (a pip install
+    with the language's extra) — see ``pack_installer.importable_outside`` for why
+    "outside" is load-bearing.
 
     For any OTHER root the answer comes from that directory alone — no
-    ``find_spec``, no legacy tier. Two reasons, both about the same caller:
+    ``find_spec``. Two reasons, both about the same caller:
     ``install_language_pack`` is asked to FILL a directory (CI seeds one under
     ``$RUNNER_TEMP`` for the release smokes), and a runner that pip-installed the
     language extra would otherwise report every component satisfied and seed an
@@ -223,7 +194,9 @@ def component_satisfied(code: str, comp: PackComponent, root: Path | None = None
     something a pip install already provided.
     """
     if root is None or root == language_pack_root(code):
-        return _installed_dir(code, comp) is not None or importable_outside(comp.import_name, _pack_roots(code))
+        return _installed_dir(code, comp) is not None or importable_outside(
+            comp.import_name, (language_pack_root(code),)
+        )
     return component_complete(root, comp)
 
 
@@ -366,9 +339,8 @@ def ensure_language_packs_on_syspath() -> None:
     Walks the mining languages and the shared engine packs (:func:`pack_codes`).
     A pack root holding at least one sentinel-complete component is appended to
     ``sys.path`` so ``import jieba`` / ``import kiwipiepy`` resolve against the
-    extracted copy; the legacy ``ko_model/`` directory is appended on the same
-    terms. Idempotent, and best-effort: a path problem must never be what stops
-    the app from starting, so nothing here raises.
+    extracted copy. Idempotent, and best-effort: a path problem must never be what
+    stops the app from starting, so nothing here raises.
     """
     appended = False
     # The root under consideration when something goes wrong: without it the
@@ -392,17 +364,6 @@ def ensure_language_packs_on_syspath() -> None:
             # start and command-line call). Same result: both must hold.
             if any(component_complete(root, comp) for comp in pack.components) and pack_supported(code):
                 appended |= append_to_syspath(root)
-
-        legacy_root = legacy_ko_model_root()
-        current_root = legacy_root
-        legacy_pack = load_pack(_LEGACY_KO_CODE)
-        legacy_comp = (
-            next((c for c in legacy_pack.components if c.import_name == _LEGACY_KO_COMPONENT), None)
-            if legacy_pack is not None
-            else None
-        )
-        if legacy_comp is not None and component_complete(legacy_root, legacy_comp):
-            appended |= append_to_syspath(legacy_root)
 
         if appended:
             importlib.invalidate_caches()

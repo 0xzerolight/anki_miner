@@ -3,17 +3,23 @@
 kiwipiepy ships an abi3 wheel (built once against the stable ABI, so one
 per-platform pin covers every CPython minor version — ``abi=None``). Its
 compiled core sits at the WHEEL ROOT, not inside ``kiwipiepy/``:
-``kiwipiepy/_wrap.py`` does ``import _kiwipiepy``, so the ~41 MB
-``_kiwipiepy.abi3.so`` (``.pyd`` on Windows) is declared as a ``root_members``
-prefix and lands beside the package dir in the pack root.
-kiwipiepy_model's pin is the same sdist bytes the retired ko model installer
-downloaded into ``ko_model/``; keep them identical or a version bump re-fetches
-the ~88 MB model for users who already have it.
+``kiwipiepy/_wrap.py`` does ``import _kiwipiepy``, so ``_kiwipiepy.abi3.so``
+(``.pyd`` on Windows) is declared as a ``root_members`` prefix and lands beside
+the package dir in the pack root.
+
+The engine refuses a model from another minor version and the two are pinned
+together, so each component also carries its version as a root member (the
+wheel's ``.dist-info``, the sdist's ``PKG-INFO``). A pack downloaded for an
+older pin lacks that marker, counts as incomplete, and is offered for download
+again. Bump the marker with the pin.
 """
 
 from __future__ import annotations
 
 from anki_miner.languages.pack_spec import ArtifactSpec, LanguagePack, PackComponent
+
+#: The compiled core, and the version marker (module docstring).
+_ENGINE_ROOT_MEMBERS = ("_kiwipiepy.", "kiwipiepy-0.26.0.dist-info/")
 
 _KIWIPIEPY = PackComponent(
     import_name="kiwipiepy",
@@ -22,64 +28,64 @@ _KIWIPIEPY = PackComponent(
     abi=None,
     per_platform={
         ("linux", "x86_64"): ArtifactSpec(
-            # kiwipiepy-0.23.2-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+            # kiwipiepy-0.26.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
             url=(
-                "https://files.pythonhosted.org/packages/7f/0a/"
-                "c3d4c9e4e43494ede5badd39ef157de33e46eb5668659afd80ef7c713dda/"
-                "kiwipiepy-0.23.2-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
+                "https://files.pythonhosted.org/packages/74/a7/"
+                "c112c432e25d18abd023bcaaa714f6a79555d8b0a00cf7291212eac49027/"
+                "kiwipiepy-0.26.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl"
             ),
-            sha256="46a0a9fd36727736e8010ff54c655639f5df1c2ec34b92679cd3a94e8734d81f",
+            sha256="804aa5ccedc511a6ff636d16111e66787b34439e42f76ed465ddd34e4782dd0e",
             kind="wheel",
             member_prefix="kiwipiepy/",
-            root_members=("_kiwipiepy.",),
+            root_members=_ENGINE_ROOT_MEMBERS,
         ),
         ("linux", "aarch64"): ArtifactSpec(
-            # kiwipiepy-0.23.2-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl
+            # kiwipiepy-0.26.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl
             url=(
-                "https://files.pythonhosted.org/packages/81/c9/"
-                "622cb3800e04b887d2fddfc05746e326f1864b4518fa3746d8887fefc219/"
-                "kiwipiepy-0.23.2-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+                "https://files.pythonhosted.org/packages/ee/66/"
+                "0af2f0282cc3a791bf38c947c15a0ca1be853e355e32785d38ff8d4e9fef/"
+                "kiwipiepy-0.26.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
             ),
-            sha256="c9cbe16ab16236935e8c596209ead8513c3fc54c162e7218fa06d484522812bc",
+            sha256="cc70a9a9db2ace677fbcc8f3946091b3a38dc4a0a169d2058a0d4d1f8d558b01",
             kind="wheel",
             member_prefix="kiwipiepy/",
-            root_members=("_kiwipiepy.",),
+            root_members=_ENGINE_ROOT_MEMBERS,
         ),
         ("win32", "AMD64"): ArtifactSpec(
-            # kiwipiepy-0.23.2-cp39-abi3-win_amd64.whl
+            # kiwipiepy-0.26.0-cp39-abi3-win_amd64.whl
             url=(
-                "https://files.pythonhosted.org/packages/c6/5d/"
-                "a18b133599bed0adbf62878deff1e786f7edafefa8b843b269f1c7bd92ac/"
-                "kiwipiepy-0.23.2-cp39-abi3-win_amd64.whl"
+                "https://files.pythonhosted.org/packages/62/f3/"
+                "d0199769bc8af5023cea2e510b41da47bf4dc212e5f4cea458dc60bc391f/"
+                "kiwipiepy-0.26.0-cp39-abi3-win_amd64.whl"
             ),
-            sha256="2ee49d007b55955ffe4d91d56c9adaae6f358f8c6d5c281efbdf8162ecbad3e2",
+            sha256="fbb1610b7757577e329cfc49af90607fd1ec43d888cbee2bc7fc031b1f0eade7",
             kind="wheel",
             member_prefix="kiwipiepy/",
-            root_members=("_kiwipiepy.",),
+            root_members=_ENGINE_ROOT_MEMBERS,
         ),
         ("darwin", "arm64"): ArtifactSpec(
-            # kiwipiepy-0.23.2-cp39-abi3-macosx_11_0_arm64.whl
+            # kiwipiepy-0.26.0-cp39-abi3-macosx_11_0_arm64.whl
             url=(
-                "https://files.pythonhosted.org/packages/4b/dd/"
-                "10dd6b63daf1c3e25ca72512d6c0ebbdac15911782f37ca283f10d3b753a/"
-                "kiwipiepy-0.23.2-cp39-abi3-macosx_11_0_arm64.whl"
+                "https://files.pythonhosted.org/packages/85/91/"
+                "4a13b328d26590d55c74d3fd13544be97f2e7eced077c0b8575c5ed0de8e/"
+                "kiwipiepy-0.26.0-cp39-abi3-macosx_11_0_arm64.whl"
             ),
-            sha256="8410195a640b1c3ec164e69f3249e2d7c9b3dcd2222f5a5a245eed1c27f1ca55",
+            sha256="0cfd606d5a27640bf232c2c3e55497974902c6539039b0c4e52274c48b1064c2",
             kind="wheel",
             member_prefix="kiwipiepy/",
-            root_members=("_kiwipiepy.",),
+            root_members=_ENGINE_ROOT_MEMBERS,
         ),
         ("darwin", "x86_64"): ArtifactSpec(
-            # kiwipiepy-0.23.2-cp39-abi3-macosx_10_14_x86_64.whl
+            # kiwipiepy-0.26.0-cp39-abi3-macosx_10_14_x86_64.whl
             url=(
-                "https://files.pythonhosted.org/packages/fe/d8/"
-                "9d6bde6ad64e0b1d4d66fcc1a45c819b4afbf9d21763d7e1e427913dab13/"
-                "kiwipiepy-0.23.2-cp39-abi3-macosx_10_14_x86_64.whl"
+                "https://files.pythonhosted.org/packages/c8/0c/"
+                "4973fd94e50019aa52ba3d9a35ed33f235dd2ec1e0df886b799a70ccd0da/"
+                "kiwipiepy-0.26.0-cp39-abi3-macosx_10_14_x86_64.whl"
             ),
-            sha256="951aa58836697f467d4436fefddb91ccb864673415f3dcd805c67f757100cb2e",
+            sha256="c34d30761784b8099143e86a2b804eb3b19d74eff3b9788594da0b0fe54dece6",
             kind="wheel",
             member_prefix="kiwipiepy/",
-            root_members=("_kiwipiepy.",),
+            root_members=_ENGINE_ROOT_MEMBERS,
         ),
     },
 )
@@ -87,25 +93,25 @@ _KIWIPIEPY = PackComponent(
 _KIWIPIEPY_MODEL = PackComponent(
     import_name="kiwipiepy_model",
     required=True,
-    # The files Kiwi() cannot start without; also what the legacy ``ko_model/``
-    # tier is checked against.
+    # The files Kiwi() cannot start without.
     sentinels=("sj.morph", "default.dict", "combiningRule.txt"),
     universal=ArtifactSpec(
-        # kiwipiepy_model-0.23.0.tar.gz
+        # kiwipiepy_model-0.26.0.tar.gz
         url=(
-            "https://files.pythonhosted.org/packages/77/59/"
-            "28403890c5f757254bf2068ff321fb3e656fb2e5658a3de8bfc092e4fd83/"
-            "kiwipiepy_model-0.23.0.tar.gz"
+            "https://files.pythonhosted.org/packages/b2/a3/"
+            "4c00792cd2317f844663783ed56c47da7aff7baf7c57fe8c2e93af77b187/"
+            "kiwipiepy_model-0.26.0.tar.gz"
         ),
-        sha256="498a22f5585e6c4a162423d7557eb3ee3f71cddc6e0aeb2650c50467e85933e2",
+        sha256="79d1782ae762dba69e2379b311a705b2babfdb791a766d879800b2e5b534e9d4",
         kind="sdist",
-        member_prefix="kiwipiepy_model-0.23.0/kiwipiepy_model/",
+        member_prefix="kiwipiepy_model-0.26.0/kiwipiepy_model/",
+        root_members=("kiwipiepy_model-0.26.0/PKG-INFO",),
     ),
 )
 
 PACK = LanguagePack(
     code="ko",
-    approx_download_mb=100,
+    approx_download_mb=110,
     components=(_KIWIPIEPY, _KIWIPIEPY_MODEL),
 )
 

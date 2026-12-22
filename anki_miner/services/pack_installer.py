@@ -7,8 +7,7 @@ installed into one managed root directory that is then appended to
 ``sys.path`` so a plain ``import <name>`` resolves. Two adapters build on it:
 
 * ``services/language_pack_installer.py`` — the per-language engine packs
-  (``language_packs/<code>/``, manifests in ``languages/<code>/pack.py``),
-  plus the read-only legacy ``ko_model/`` tier.
+  (``language_packs/<code>/``, manifests in ``languages/<code>/pack.py``).
 * ``services/asr/asr_pack_installer.py`` — the ASR engine pack
   (``asr_pack/``, manifest ``services/asr/asr_pack.py``): faster-whisper,
   CTranslate2, PyAV and their exclusive dependencies, which the frozen bundle
@@ -31,8 +30,9 @@ The rules the adapters share, and why:
   ``$ORIGIN``-relative rpath — are promoted there beside the package dir
   (``ArtifactSpec.root_members``; a prefix ending in ``/`` names a directory).
 * Placement is atomic staging: members are extracted into a private staging dir
-  *inside* the root (same filesystem), root members are promoted first and the
-  package dir last with ``os.replace``, so no partial package is ever visible.
+  *inside* the root (same filesystem), then the package dir is swapped in and
+  its root members follow with ``os.replace``. A component missing one of them is
+  incomplete, so a kill between the two leaves something the next download fixes.
   The downloaded ``.part`` artifact is always removed (success, failure, or
   cancel).
 """
@@ -76,7 +76,7 @@ __all__ = [
     "root_member_present",
 ]
 
-#: The largest pinned artifact is the ~88 MB Korean model, then the ~40 MB
+#: The largest pinned artifact is the ~98 MB Korean model, then the ~40 MB
 #: Linux ctranslate2 wheel; cap well below resource_downloader's 600 MB default
 #: so a wrong or oversized download fails fast instead of filling the disk.
 MAX_ARTIFACT_BYTES = 200 * 1024 * 1024
@@ -537,9 +537,10 @@ def _extract_component(part_path: Path, root: Path, comp: PackComponent, spec: A
     ``spec.root_members`` are staged separately, because they belong at the pack
     root rather than inside the package dir.
 
-    Promotion order is root members first, package dir last: the package dir is
-    what satisfaction keys on, so it becomes visible only once its siblings are
-    already in place.
+    Promotion order is package dir first, root members last. A root member can be
+    the component's version marker (``languages/ko/pack.py``), and over an older
+    pack it must not land beside the old package dir: a kill right there would
+    leave the mix reported as installed.
     """
     staging = Path(tempfile.mkdtemp(prefix=f".staging-pack-{comp.import_name}-", dir=root))
     pkg_dir = staging / comp.import_name
@@ -576,8 +577,8 @@ def _extract_component(part_path: Path, root: Path, comp: PackComponent, spec: A
         for relative, digest in spec.inner_sha256:
             verify_sha256(pkg_dir / relative, digest, f"{comp.import_name} {relative}")
 
-        _promote_root_members(root_stage, root)
         atomic_replace_dir(pkg_dir, root / comp.import_name)
+        _promote_root_members(root_stage, root)
     finally:
         # Best-effort cleanup on success or an already-failing extraction path.
         shutil.rmtree(staging, ignore_errors=True)

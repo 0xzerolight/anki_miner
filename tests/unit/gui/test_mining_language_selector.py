@@ -259,6 +259,27 @@ def test_download_and_switch_downloads_then_switches(qtbot, test_config, german_
     assert panel.pending_download_row.isHidden()
 
 
+def test_a_language_in_force_that_lost_its_pack_is_offered_the_download(
+    qtbot, test_config, german_downloadable, monkeypatch
+):
+    """An app update moved the pin: German is already selected, so there is nothing left to pick."""
+    panel = _panel(qtbot, dataclasses.replace(test_config, language="de"))
+    downloads: list[str] = []
+    panel.language_pack_download_requested.connect(downloads.append)
+    assert panel.mining_language_combo.currentData() == "de"
+    assert not panel.pending_download_row.isHidden()
+
+    panel.cancel_pending_switch()  # leaving the page and coming back
+    assert not panel.pending_download_row.isHidden()
+
+    panel.download_and_switch_button.click()
+    assert downloads == ["de"]
+    monkeypatch.setattr(spaced_availability, "find_spec", lambda _name: object())
+    panel.notify_language_pack_download_finished("de")
+    assert panel.pending_download_row.isHidden()
+    assert panel.mining_language_combo.currentData() == "de"
+
+
 def test_leaving_the_page_cancels_the_switch_not_the_download(qtbot, test_config, german_downloadable, monkeypatch):
     panel = _panel(qtbot, test_config)
     requested: list[str] = []

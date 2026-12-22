@@ -138,7 +138,7 @@ def test_print_manifest_resolves_every_artifact_without_downloading(tmp_path, mo
     assert len([comp for comp in opencc if comp["artifact"] is not None]) <= 1
 
     ko = {comp["import_name"]: comp for comp in packs["ko"]["components"]}
-    assert ko["kiwipiepy_model"]["artifact"]["url"].endswith("kiwipiepy_model-0.23.0.tar.gz")
+    assert ko["kiwipiepy_model"]["artifact"]["url"].endswith("kiwipiepy_model-0.26.0.tar.gz")
     # Per-platform wheel: resolved for the four release platforms, null elsewhere.
     assert "artifact" in ko["kiwipiepy"]
 

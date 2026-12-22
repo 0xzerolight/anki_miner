@@ -1,9 +1,9 @@
-kiwipiepy - Korean morphological analyser (LGPL-3.0-or-later)
+kiwipiepy - Korean morphological analyser (Apache-2.0)
 Upstream source: https://github.com/bab2min/kiwipiepy
 Model data (kiwipiepy_model): https://github.com/bab2min/kiwipiepy_model
 
 The binaries this application downloads are the unmodified PyPI artifacts for
-kiwipiepy 0.23.2 and kiwipiepy_model 0.23.0. Those versions are not resolved at
+kiwipiepy 0.26.0 and kiwipiepy_model 0.26.0. Those versions are not resolved at
 build time: they are pinned, with their SHA-256 digests, in
 anki_miner/languages/ko/pack.py. Corresponding source for the exact versions
 downloaded is available from the URLs above and from PyPI:

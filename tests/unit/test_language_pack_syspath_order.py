@@ -17,6 +17,7 @@ import pytest
 
 from anki_miner.languages.pack_spec import PackComponent
 from anki_miner.services import language_pack_installer as installer
+from anki_miner.services.pack_installer import artifact_for
 
 
 @pytest.fixture
@@ -39,6 +40,12 @@ def _write_component(root: Path, comp: PackComponent, *, skip_sentinel: bool = F
     for name in sentinels:
         (directory / name).parent.mkdir(parents=True, exist_ok=True)
         (directory / name).write_bytes(b"x")
+    spec = artifact_for(comp)
+    for member in spec.root_members if spec is not None else ():
+        # A trailing "/" names a directory, anything else starts a file's name.
+        path = root / (member + "x")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x")
 
 
 def _components(code: str) -> tuple[PackComponent, ...]:
@@ -57,10 +64,6 @@ def _old_order_additions() -> list[str]:
         root = installer.language_pack_root(code)
         if any(installer.component_complete(root, comp) for comp in pack.components):
             added.append(str(root))
-    legacy_root = installer.legacy_ko_model_root()
-    legacy_comp = next(c for c in _components("ko") if c.import_name == "kiwipiepy_model")
-    if installer.component_complete(legacy_root, legacy_comp):
-        added.append(str(legacy_root))
     return added
 
 
@@ -144,13 +147,4 @@ def test_every_pack_complete_gives_the_same_additions_in_the_same_order(home) ->
     expected = _old_order_additions()
 
     assert len(expected) >= 2, "the scenario must append several roots to pin their order"
-    assert _new_additions() == expected
-
-
-def test_the_legacy_korean_root_is_unchanged(home) -> None:
-    legacy_comp = next(c for c in _components("ko") if c.import_name == "kiwipiepy_model")
-    _write_component(installer.legacy_ko_model_root(), legacy_comp)
-    expected = _old_order_additions()
-
-    assert expected == [str(installer.legacy_ko_model_root())]
     assert _new_additions() == expected

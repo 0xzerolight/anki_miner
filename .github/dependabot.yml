@@ -12,6 +12,12 @@ updates:
       # click>=8.2.1. Remove once a gTTS release lifts its click cap.
       - dependency-name: "spacy"
         versions: [">=3.8.15"]
+    groups:
+      # The Korean engine refuses a model of another minor version, so a PR that
+      # moves only one of the two can never pass.
+      kiwipiepy:
+        patterns:
+          - "kiwipiepy*"
 
   - package-ecosystem: github-actions
     directory: "/"

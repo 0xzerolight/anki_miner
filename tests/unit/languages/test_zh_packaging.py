@@ -52,7 +52,7 @@ def test_the_lock_pins_the_zh_engine() -> None:
 #: Same for the Korean engine: the lock's regeneration recipe installs `.[asr]`,
 #: so kiwipiepy needs a pinned block of its own or a bundle floats onto a
 #: tokenizer the Sejong POS tables were never run against.
-KO_LOCK_PINS = ("kiwipiepy==0.23.2", "kiwipiepy-model==0.23.0")
+KO_LOCK_PINS = ("kiwipiepy==0.26.0", "kiwipiepy-model==0.26.0")
 
 
 def test_the_lock_pins_the_ko_engine() -> None:
