@@ -73,10 +73,12 @@ def resolve_model_path() -> str | None:
     1. The ``kiwipiepy_model`` PACKAGE. A pip install with the ``[ko]`` extra and
        every dev/CI env has it, and Kiwi's own native loader finds it — so the
        answer is None and nothing about those environments changes.
-    2. The in-app download PACK (``services.language_pack_installer``), or the
-       pre-pack ``ko_model/`` directory it still reads. The frozen bundle
-       deliberately excludes the ~88 MB model, so this is the path a bundled
-       install takes once the user has downloaded it.
+    2. The in-app download PACK (``services.language_pack_installer``), once its
+       model is complete at the pinned version. The frozen bundle deliberately
+       excludes the ~98 MB model, so this is the path a bundled install takes once
+       the user has downloaded it. The pack root is on ``sys.path``, so a model an
+       interrupted upgrade left behind is importable too; tier 1 must not take it,
+       because the engine refuses a model of another minor version.
     3. Neither: raise ``ImportError`` naming the download. ``tagger_provider``
        chains it into the ``ValueError`` every caller already handles, so the
        reason reaches the user instead of a bare "No tokenizer registered". A
@@ -87,8 +89,10 @@ def resolve_model_path() -> str | None:
     Resolved through ``find_spec`` and a couple of stat calls — nothing is
     imported or loaded here.
     """
+    from anki_miner.services.language_pack_installer import component_path, imports_from_pack
+
     try:
-        package_present = find_spec("kiwipiepy_model") is not None
+        package_present = find_spec("kiwipiepy_model") is not None and not imports_from_pack("ko", "kiwipiepy_model")
     except (ImportError, ValueError) as exc:
         # A raising probe means the model package IS installed and broken. The
         # ladder still falls through to the pack, but the user whose pip model
@@ -103,8 +107,6 @@ def resolve_model_path() -> str | None:
         package_present = False
     if package_present:
         return None
-
-    from anki_miner.services.language_pack_installer import component_path
 
     model_dir = component_path("ko", "kiwipiepy_model")
     if model_dir is not None:

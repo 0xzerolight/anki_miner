@@ -237,9 +237,14 @@ def _ko_model_component() -> PackComponent:
     return next(comp for comp in pack.components if comp.import_name == "kiwipiepy_model")
 
 
-def _install_legacy_ko_model(home: Path) -> Path:
-    """Lay down the pre-pack ``ko_model/kiwipiepy_model`` tree."""
-    return _write_component(installer.legacy_ko_model_root(), _ko_model_component())
+def _install_ko_model(root: Path) -> Path:
+    """Lay down a complete ``kiwipiepy_model`` extraction, version marker included."""
+    comp = _ko_model_component()
+    assert comp.universal is not None
+    for member in comp.universal.root_members:
+        (root / member).parent.mkdir(parents=True, exist_ok=True)
+        (root / member).write_bytes(b"x")
+    return _write_component(root, comp)
 
 
 # ----------------------------------------------------------------------
@@ -254,10 +259,6 @@ class TestRoots:
         # directory, exactly as ko_model_root used to be redirected.
         monkeypatch.setattr(installer.paths, "ANKI_MINER_HOME", tmp_path / "elsewhere")
         assert installer.language_pack_root("ko") == tmp_path / "elsewhere" / "language_packs" / "ko"
-
-    def test_the_legacy_ko_root_is_the_pre_pack_directory(self, home) -> None:
-        assert installer.legacy_ko_model_root() == home / "ko_model"
-        assert installer.legacy_ko_model_root(home / "other") == home / "other" / "ko_model"
 
 
 class TestLoadPack:
@@ -434,45 +435,6 @@ class TestPackProvidedImportsStayGated:
 
         assert installer.component_satisfied("xx", _ROOT_COMPONENT) is True
         assert installer.is_installed("xx") is True
-
-    def test_the_legacy_ko_root_counts_as_pack_provided(self, home, monkeypatch) -> None:
-        model = _ko_model_component()
-        legacy = _install_legacy_ko_model(home)
-        (legacy / model.sentinels[0]).unlink()
-        monkeypatch.setattr(
-            core,
-            "find_spec",
-            lambda _name: SimpleNamespace(
-                origin=str(legacy / "__init__.py"),
-                submodule_search_locations=[str(legacy)],
-            ),
-        )
-
-        assert installer.component_satisfied("ko", model) is False
-
-
-class TestLegacyKoTier:
-    def test_the_pre_pack_ko_model_dir_satisfies_the_model_component(self, home, monkeypatch) -> None:
-        monkeypatch.setattr(core, "find_spec", lambda _name: None)
-        assert installer.component_satisfied("ko", _ko_model_component()) is False
-
-        legacy = _install_legacy_ko_model(home)
-        assert installer.component_satisfied("ko", _ko_model_component()) is True
-        assert installer.component_path("ko", "kiwipiepy_model") == legacy
-
-    def test_the_new_pack_dir_wins_over_the_legacy_one(self, home, monkeypatch) -> None:
-        monkeypatch.setattr(core, "find_spec", lambda _name: None)
-        _install_legacy_ko_model(home)
-        fresh = _write_component(installer.language_pack_root("ko"), _ko_model_component())
-
-        assert installer.component_path("ko", "kiwipiepy_model") == fresh
-
-    def test_the_legacy_tier_is_ko_only(self, home, monkeypatch) -> None:
-        monkeypatch.setattr(core, "find_spec", lambda _name: None)
-        _install_legacy_ko_model(home)
-        model = _ko_model_component()
-
-        assert installer.component_satisfied("zh", model) is False
 
 
 class TestIsInstalled:
@@ -891,6 +853,62 @@ class TestRootMembers:
         assert not (home / "escaped.so").exists()
 
 
+def _versioned_pack(version: str, members: dict[str, bytes]) -> tuple[ArtifactSpec, bytes, LanguagePack]:
+    """kiwipiepy's shape at *version*: an extension at the wheel root and its .dist-info as the version marker."""
+    marker = f"xxroot-{version}.dist-info/"
+    payload = _make_wheel({**members, "_xxroot.abi3.so": version.encode(), f"{marker}METADATA": b"metadata"})
+    spec = _spec(payload, kind="wheel", member_prefix="xxroot/", root_members=("_xxroot.", marker))
+    comp = PackComponent(import_name="xxroot", required=True, sentinels=("__init__.py",), universal=spec)
+    return spec, payload, LanguagePack(code="xx", approx_download_mb=1, components=(comp,))
+
+
+class TestVersionedUpgrade:
+    """A pin bump reaches an installed pack through the component's version marker."""
+
+    @pytest.fixture
+    def upgraded(self, home, downloader, monkeypatch) -> tuple[Path, PackComponent]:
+        """Version 1.0 on disk, the app's manifest at 2.0."""
+        monkeypatch.setattr(core, "find_spec", lambda _name: None)
+        root = installer.language_pack_root("xx")
+        old_spec, old_bytes, old_pack = _versioned_pack("1.0", {"xxroot/__init__.py": b"old", "xxroot/gone.py": b"old"})
+        new_spec, new_bytes, new_pack = _versioned_pack("2.0", {"xxroot/__init__.py": b"new"})
+        downloader.register((old_spec, old_bytes), (new_spec, new_bytes))
+        monkeypatch.setattr(installer, "load_pack", lambda _code: old_pack)
+        installer.install_language_pack("xx", root)
+        assert installer.is_installed("xx") is True
+        monkeypatch.setattr(installer, "load_pack", lambda _code: new_pack)
+        return root, new_pack.components[0]
+
+    def test_the_old_pack_counts_as_missing_and_its_files_are_replaced(self, upgraded) -> None:
+        root, comp = upgraded
+        assert installer.component_satisfied("xx", comp) is False
+        assert installer.component_path("xx", "xxroot") is None
+
+        installer.install_language_pack("xx", root)
+
+        assert installer.is_installed("xx") is True
+        assert (root / "xxroot" / "__init__.py").read_bytes() == b"new"
+        assert not (root / "xxroot" / "gone.py").exists()
+        assert (root / "_xxroot.abi3.so").read_bytes() == b"2.0"
+
+    def test_a_kill_between_the_two_promotions_is_repaired_by_the_next_download(self, upgraded, monkeypatch) -> None:
+        root, _comp = upgraded
+        real = core.atomic_replace_dir
+
+        def _killed_after(*args) -> None:
+            real(*args)
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(core, "atomic_replace_dir", _killed_after)
+        with pytest.raises(KeyboardInterrupt):
+            installer.install_language_pack("xx", root)
+        assert installer.is_installed("xx") is False  # new package dir, old extension module
+
+        monkeypatch.setattr(core, "atomic_replace_dir", real)
+        installer.install_language_pack("xx", root)
+        assert installer.is_installed("xx") is True
+
+
 class TestCustomInstallRoot:
     """``root`` steers the skip logic, not only where the bytes land.
 
@@ -984,13 +1002,6 @@ class TestSysPathInjection:
 
         assert sys.path == before
 
-    def test_the_legacy_ko_root_is_added_on_its_own_sentinels(self, home, clean_syspath) -> None:
-        _install_legacy_ko_model(home)
-
-        installer.ensure_language_packs_on_syspath()
-
-        assert str(installer.legacy_ko_model_root()) in sys.path
-
     def test_the_import_caches_are_invalidated_once(self, home, clean_syspath, monkeypatch) -> None:
         calls: list[int] = []
         monkeypatch.setattr(installer.importlib, "invalidate_caches", lambda: calls.append(1))
@@ -1018,10 +1029,10 @@ class TestSysPathInjection:
 
 
 class TestKoResolutionLadder:
-    """The Korean model resolves from the package, the pack, or the legacy dir.
+    """The Korean model resolves from the package or the pack.
 
     Absorbed from ``tests/unit/languages/test_ko_model_pack.py``: the bundle
-    ships the kiwipiepy ENGINE without its ~88 MB model, so both halves of the
+    ships the kiwipiepy ENGINE without its ~98 MB model, so both halves of the
     ladder matter — a dev/CI machine with ``kiwipiepy-model`` on ``sys.path``
     keeps working untouched, and a bundled install reaches the pack.
     """
@@ -1037,17 +1048,27 @@ class TestKoResolutionLadder:
         from anki_miner.languages.ko import tokenizer
 
         monkeypatch.setattr(tokenizer, "find_spec", lambda _name: None)
-        model = _write_component(installer.language_pack_root("ko"), _ko_model_component())
+        model = _install_ko_model(installer.language_pack_root("ko"))
 
         assert tokenizer.resolve_model_path() == str(model)
 
-    def test_the_legacy_directory_still_answers(self, home, monkeypatch) -> None:
-        from anki_miner.languages.ko import tokenizer
+    def test_a_model_of_an_older_pin_never_reaches_the_new_engine(self, home, monkeypatch) -> None:
+        """An upgrade stopped after the engine: the root is on ``sys.path``, so the old model still imports."""
+        from anki_miner.languages.ko import availability, tokenizer
 
-        monkeypatch.setattr(tokenizer, "find_spec", lambda _name: None)
-        legacy = _install_legacy_ko_model(home)
+        root = installer.language_pack_root("ko")
+        stale = _write_component(root, _ko_model_component())  # every sentinel, no 0.26 marker
+        spec = SimpleNamespace(origin=str(stale / "__init__.py"), submodule_search_locations=[str(stale)])
+        for module in (tokenizer, installer, core):
+            monkeypatch.setattr(module, "find_spec", lambda _name: spec)
+        monkeypatch.setattr(availability, "module_importable", lambda _name: True)
 
-        assert tokenizer.resolve_model_path() == str(legacy)
+        with pytest.raises(ImportError, match="Mining Language"):
+            tokenizer.resolve_model_path()
+        assert "Mining Language" in (availability.ko_missing_required_reason() or "")
+
+        _install_ko_model(root)  # the download finished
+        assert tokenizer.resolve_model_path() == str(stale)
 
     def test_a_half_written_pack_is_not_accepted(self, home, monkeypatch) -> None:
         from anki_miner.languages.ko import tokenizer
@@ -1103,13 +1124,13 @@ class TestKoResolutionLadder:
 
 
 class TestKoAvailability:
-    """Also absorbed: the availability gate reads the same three tiers."""
+    """Also absorbed: the availability gate reads the same tiers."""
 
     def test_the_pack_alone_satisfies_the_model_requirement(self, home, monkeypatch) -> None:
         from anki_miner.languages.ko import availability
 
         monkeypatch.setattr(availability, "module_importable", lambda name: name != "kiwipiepy_model")
-        _write_component(installer.language_pack_root("ko"), _ko_model_component())
+        _install_ko_model(installer.language_pack_root("ko"))
 
         assert availability.ko_missing_required_reason() is None
 
@@ -1130,7 +1151,7 @@ class TestKoAvailability:
         from anki_miner.languages.ko import availability
 
         monkeypatch.setattr(availability, "module_importable", lambda name: name != "kiwipiepy")
-        _write_component(installer.language_pack_root("ko"), _ko_model_component())
+        _install_ko_model(installer.language_pack_root("ko"))
 
         reason = availability.ko_missing_required_reason() or ""
 
@@ -1142,6 +1163,6 @@ class TestKoAvailability:
         from anki_miner.languages.ko import availability
 
         monkeypatch.setattr(availability, "module_importable", lambda name: name != "kiwipiepy_model")
-        _write_component(installer.language_pack_root("ko"), _ko_model_component())
+        _install_ko_model(installer.language_pack_root("ko"))
 
         assert "ko" in [code for code, _name in language_choices.available_mining_languages()]

@@ -1,4 +1,4 @@
-"""kiwipiepy spec wiring, LGPL notices and the release install target.
+"""kiwipiepy spec wiring, licence notices and the release install target.
 
 The engine itself is no longer bundled — it arrives as a language pack — so what
 is pinned here is the notice that must travel with it and the absence of every
@@ -12,9 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_licenses_dir_carries_lgpl_text_and_source_pointer():
+def test_licenses_dir_carries_the_licence_texts_and_source_pointer():
     lic = ROOT / "licenses" / "kiwipiepy"
-    assert "GNU LESSER GENERAL PUBLIC LICENSE" in (lic / "COPYING.LGPLv3").read_text(encoding="utf-8")
+    assert "Apache License" in (lic / "LICENSE.txt").read_text(encoding="utf-8")
+    assert "NOTICE of Kiwi" in (lic / "NOTICE").read_text(encoding="utf-8")
     assert "github.com/bab2min/kiwipiepy" in (lic / "SOURCES.txt").read_text(encoding="utf-8")
 
 

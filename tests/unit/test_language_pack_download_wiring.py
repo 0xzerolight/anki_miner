@@ -1,7 +1,7 @@
 """The in-app language-pack downloads, end to end through the GUI seam.
 
 A frozen bundle cannot carry every mining language's engine and model -- the
-Korean model alone is ~88 MB -- so each language that declares a pack has to be
+Korean model alone is ~98 MB -- so each language that declares a pack has to be
 downloadable from the UI or a bundled user can never mine it: the pack is also
 what the availability probe gates on, so the language is absent from the mining-
 language selector until the download lands. Since D12 the selector itself lists

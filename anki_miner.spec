@@ -172,11 +172,11 @@ if os.path.isdir(vulkan_loader_license_dir):
         (vulkan_loader_license_dir, os.path.join("licenses", "vulkan-loader"))
     )
 
-# kiwipiepy (Korean analyser) LGPL-3.0 notices: shipped whenever the license dir
+# kiwipiepy (Korean analyser) Apache-2.0 notices: shipped whenever the license dir
 # exists. Lands at sys._MEIPASS/licenses/kiwipiepy/ in the bundle. The engine
 # itself is excluded from the graph and arrives as a language pack the app
 # downloads — the notice ships anyway, because the app is what delivers the
-# engine to the user and the LGPL notice has to travel with it.
+# engine to the user and the notice has to travel with it.
 kiwipiepy_license_dir = os.path.join(project_root, "licenses", "kiwipiepy")
 kiwipiepy_license_datas = []
 if os.path.isdir(kiwipiepy_license_dir):

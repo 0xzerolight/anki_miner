@@ -11,10 +11,14 @@ and no ``ko_unavailable_reason`` counterpart to the zh module's: ``Kiwi()`` rais
 without the model, which leaves nothing degraded to fall back to. They are not
 satisfied the same way, though. The engine comes from the ``[ko]`` extra, the
 bundle, or the download pack — a pack install lands it on ``sys.path``, so
-``find_spec`` sees it like any other. The MODEL is ~88 MB and stays out of the
+``find_spec`` sees it like any other. The MODEL is ~98 MB and stays out of the
 bundle, so it is satisfied by the ``kiwipiepy_model`` package OR by the same
 pack (``services.language_pack_installer``) — and when neither is there, the
 reason names the button rather than a pip line the bundled user cannot run.
+
+A pack copy counts only while its component is complete. Kiwi refuses a model
+from another minor version, so an upgrade stopped halfway (new engine, model of
+the old pin) has to read as "download the pack", not as an importable model.
 """
 
 from __future__ import annotations
@@ -46,9 +50,11 @@ def _available(name: str) -> bool:
     through the same "needs kiwipiepy" sentence as an absence; the shared probe
     logs it, so the log is the only place the two differ.
     """
-    if name == "kiwipiepy_model":
-        return module_importable(name) or pack_component_present("ko", name)
-    return module_importable(name)
+    if name == "kiwipiepy_model" and pack_component_present("ko", name):
+        return True
+    from anki_miner.services.language_pack_installer import component_path, imports_from_pack
+
+    return module_importable(name) and (not imports_from_pack("ko", name) or component_path("ko", name) is not None)
 
 
 def ko_missing_required_reason() -> str | None:
