@@ -1,4 +1,4 @@
-"""zeyrek 0.2.0 behind the analyzer (Stage F spike; plan decisions 1-2), through the real engine."""
+"""zeyrek 1.1.0 behind the analyzer (Stage F spike; plan decisions 1-2), through the real engine."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def test_a_word_parses_the_same_every_time(analyzer):
 
 
 def test_parsing_logs_and_prints_nothing(analyzer, caplog, capfd):
-    """zeyrek 0.2.0 logs every search path at DEBUG, below the app's root level (WARNING; the ``--api`` child, INFO)."""
+    """zeyrek logs every search path at DEBUG, below the app's root level (WARNING; the ``--api`` child, INFO)."""
     caplog.set_level(logging.INFO)
     analyzer.analyse("kitapları")
     assert not [record for record in caplog.records if record.name.startswith("zeyrek")]
@@ -62,6 +62,11 @@ def test_parsing_logs_and_prints_nothing(analyzer, caplog, capfd):
         ("vb", TrAnalysis("vb", "X", "Abbrv")),
         ("bıçakla", TrAnalysis("bıçak", "NOUN")),
         ("milletvekilleri", TrAnalysis("milletvekili", "NOUN")),
+        ("içeri", TrAnalysis("içeri", "ADJ")),  # not the postposition of kapıdan içeri
+        ("dışarı", TrAnalysis("dışarı", "ADV")),
+        ("lan", TrAnalysis("lan", "INTJ")),  # not la "the note" + possessive: only LAN the abbreviation shares it
+        ("uğruna", TrAnalysis("uğur", "NOUN")),  # not uğru "thief"
+        ("karşılaştık", TrAnalysis("karşılaşmak", "VERB")),
     ],
 )
 def test_the_card_front_reading_comes_first(analyzer, word, first):
@@ -145,7 +150,7 @@ def _under_seed(seed: str, words: list[str]) -> dict:
 
 
 def test_the_lexicon_does_not_depend_on_the_hash_seed():
-    """Three seed dependences, fixed upstream in zeyrek 0.2.0 (plan decision 1).
+    """Three seed dependences, fixed upstream since zeyrek 0.2.0 (plan decision 1).
 
     zeyrek 0.1.3 under ``PYTHONHASHSEED=2`` loses every ``ad`` reading of adı/adım (the lru_cache'd set), and
     applies a root's ``RootAttribute``s in set-iteration order, so ``reddi`` kept both roots under seed 0 but
@@ -171,7 +176,7 @@ def test_the_lexicon_does_not_depend_on_the_hash_seed():
     ],
 )
 def test_a_verb_outranks_its_own_inflected_participle_adjective(analyzer, word, first):
-    """zeyrek 0.2.0 voices adjectives, so ``olmadığını`` also reads as ``olmadık`` + ``ını``, in fewer morphemes."""
+    """zeyrek voices adjectives, so ``olmadığını`` also reads as ``olmadık`` + ``ını``, in fewer morphemes."""
     assert analyzer.analyse(word)[0] == first
 
 
@@ -180,5 +185,17 @@ def test_a_verb_outranks_its_own_inflected_participle_adjective(analyzer, word, 
     [("Mahkemesi'nde", TrAnalysis("mahkeme", "NOUN")), ("Ekim’de", TrAnalysis("ekim", "NOUN"))],
 )
 def test_an_apostrophe_word_keeps_its_dictionary_readings(analyzer, word, first):
-    """zeyrek 0.2.0's ``_parse`` would return only the proper noun before the apostrophe (``Mahkemesi``, ``Ekim``)."""
+    """zeyrek's search reads no apostrophe, so the word is searched without it."""
+    assert analyzer.analyse(word)[0] == first
+
+
+@pytest.mark.parametrize(
+    ("word", "first"),
+    [
+        ("hâlâ", TrAnalysis("hâlâ", "ADV")),
+        ("kârı", TrAnalysis("kâr", "NOUN")),  # not karı "wife"
+        ("lâzım", TrAnalysis("lazım", "ADJ")),  # the dictionary's only circumflex Lâzım is a name
+    ],
+)
+def test_a_circumflex_picks_its_own_word_but_never_only_a_name(analyzer, word, first):
     assert analyzer.analyse(word)[0] == first
