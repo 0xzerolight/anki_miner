@@ -94,7 +94,7 @@ def test_surface_is_the_verbatim_source_slice_so_spans_are_findable():
 
 def test_build_tagger_wraps_one_kiwi_in_the_shared_parse_lock(monkeypatch):
     _FakeKiwi.builds = []
-    monkeypatch.setattr(ko_tokenizer, "_create_kiwi", _FakeKiwi)
+    monkeypatch.setattr(ko_tokenizer, "_create_kiwi", lambda: (_FakeKiwi(), None))
     tagger = ko_tokenizer.build_tagger()
     assert isinstance(tagger, LockedTagger)
     results: list[list[LanguageToken]] = []
@@ -111,7 +111,7 @@ def test_tagger_provider_resolves_ko_through_the_generic_module_branch(monkeypat
     """2A.4's importlib branch finds ko/tokenizer.py::build_tagger and CACHES it."""
     _FakeKiwi.builds = []
     monkeypatch.setattr(tagger_provider, "_TAGGERS", {})
-    monkeypatch.setattr(ko_tokenizer, "_create_kiwi", _FakeKiwi)
+    monkeypatch.setattr(ko_tokenizer, "_create_kiwi", lambda: (_FakeKiwi(), None))
     first = tagger_provider.get_tagger("ko")
     assert isinstance(first, LockedTagger)
     assert tagger_provider.get_tagger("ko") is first
@@ -159,6 +159,85 @@ def test_a_stutter_line_keeps_its_one_syllable_word(ko_parser, line, word):
     """와 = 오다 and 줘 = 주다 are one syllable; the Japanese truncation guard read them as severed fragments."""
     words, _index, _counts = ko_parser.parse_text_units([ReadingUnit(text=line, index=0, location_label="t")], False)
     assert word in {w.mined_form for w in words}
+
+
+@pytest.fixture(scope="module")
+def ko_tagger():
+    pytest.importorskip("kiwipiepy")
+    return ko_tokenizer.build_tagger()
+
+
+#: line, the syllable the 0.26 model reads as an interjection (IC), the verb it is.
+MISREAD_VERBS = [
+    ("눈… 눈이 와…", "와", "오다"),
+    ("친구가 와.", "와", "오다"),
+    ("나도 와.", "와", "오다"),
+    ("너는 자.", "자", "자다"),
+    ("지금 자요.", "자", "자다"),
+    ("아시겠어요?", "아", "알다"),
+    ("이 만화 아세요?", "아", "알다"),
+]
+
+#: Lines whose 와 or 자 is the interjection or a particle, never a verb.
+NOT_VERBS = [
+    "와, 진짜 크다!",
+    "와! 눈이다.",
+    "자, 시작하자.",
+    "자 이제 가자.",
+    "오빠는 와, 진짜 대단해.",
+    "친구와 밥을 먹었어.",
+]
+
+
+def _verbs(tokens) -> set[str]:
+    return {t.feature.lemma for t in tokens if t.feature.pos1 == "VV"}
+
+
+@pytest.mark.parametrize("prefetched", [False, True])
+def test_a_verb_kiwi_reads_as_an_interjection_is_the_verb(ko_tagger, prefetched):
+    if prefetched:
+        ko_tagger.prefetch([line for line, _surface, _verb in MISREAD_VERBS])
+    for line, surface, verb in MISREAD_VERBS:
+        token = next(t for t in ko_tagger(line) if t.feature.lemma == verb)
+        assert (token.surface[:1], token.feature.pos1, token.feature.pos2) == (surface, "VV", ""), line
+
+
+@pytest.mark.parametrize("prefetched", [False, True])
+def test_a_real_interjection_is_no_verb(ko_tagger, prefetched):
+    if prefetched:
+        ko_tagger.prefetch(NOT_VERBS)
+    for line in NOT_VERBS:
+        assert not _verbs(ko_tagger(line)) & {"오다", "자다"}, line
+
+
+def _interjection_after(tag: str, following: tuple[str, str, str] | None = None):
+    tokens = [_FakeKiwiToken("눈", "NNG", "", 0, 1), _FakeKiwiToken("이", tag, "", 1, 2)]
+    tokens.append(_FakeKiwiToken("와", "IC", "와", 3, 4))
+    if following is not None:
+        form, next_tag, lemma = following
+        tokens.append(_FakeKiwiToken(form, next_tag, lemma, 5, 5 + len(form)))
+    return ko_tokenizer.to_duck_tokens(tokens, "눈이 와 하고 갔다")[2].feature
+
+
+@pytest.mark.parametrize("tag", ["JKS", "JKC", "JKO", "JKB", "JX"])
+def test_an_interjection_after_a_particle_that_needs_a_predicate_is_the_verb(tag):
+    feature = _interjection_after(tag)
+    assert (feature.pos1, feature.pos2, feature.lemma) == ("VV", "", "오다")
+
+
+@pytest.mark.parametrize(
+    ("tag", "following"),
+    [
+        ("NNG", None),
+        ("JKG", None),  # 의
+        ("JKV", None),  # 민수야, 와!
+        ("JC", None),
+        ("JX", (",", "SP", "")),  # 오빠는 와, 진짜 대단해
+        ("JKS", ("하", "VV", "하다")),  # 관중이 와 하고 함성을 질렀다
+    ],
+)
+def test_an_interjection_that_can_stand_there_stays_one(tag, following):
+    assert _interjection_after(tag, following).pos1 == "IC"
 
 
 #: A Korean fansub SAMI file, cp949 like most of them: each cue is cleared by an

@@ -198,7 +198,7 @@ class _ListKiwi:
         self.calls: list[object] = []
 
     def tokenize(self, text, **kwargs):
-        assert kwargs == {"z_coda": True}
+        assert kwargs == {"z_coda": True, "blocklist": None}
         self.calls.append(text)
         if isinstance(text, str):
             return [_FakeKiwiToken(text, 0, len(text))]

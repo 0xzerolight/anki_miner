@@ -123,5 +123,5 @@ opencc==1.4.2
 # Kiwi() loads, and a model/engine version skew re-segments Korean text the
 # Sejong POS tables were tuned against. Regenerate with
 # `pip install -e ".[ko]"` and freeze just these names.
-kiwipiepy==0.23.2
-kiwipiepy-model==0.23.0
+kiwipiepy==0.26.0
+kiwipiepy-model==0.26.0

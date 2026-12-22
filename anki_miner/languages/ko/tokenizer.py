@@ -43,7 +43,13 @@ from importlib.util import find_spec
 from typing import Any
 
 from anki_miner.languages.ko.availability import KO_FROZEN_MODEL_REASON, KO_MODEL_DOWNLOAD_HINT
-from anki_miner.languages.ko.overrides import KO_PRE_ANALYZED_FORMS, KO_PRE_ANALYZED_SCORE
+from anki_miner.languages.ko.overrides import (
+    KO_CONTRACTED_VERBS,
+    KO_PRE_ANALYZED_FORMS,
+    KO_PRE_ANALYZED_SCORE,
+    KO_SPLIT_VERBS,
+    KO_VERB_STEMS,
+)
 from anki_miner.languages.token import LanguageToken
 from anki_miner.services.tagger import LockedTagger, PrefetchedResults
 from anki_miner.utils.logging_ext import log_summary
@@ -52,6 +58,11 @@ logger = logging.getLogger(__name__)
 
 #: kiwi's own synthetic coda tag - never mined, never emitted (see docstring).
 Z_CODA_TAG = "Z_CODA"
+
+#: Particles that mark the phrase before them for a predicate still to come:
+#: subject, complement, object, adverbial. The vocative and the genitive are not
+#: among them (민수야, 와! can be either).
+_CASE_PARTICLES = frozenset({"JKS", "JKC", "JKO", "JKB"})
 
 
 def resolve_model_path() -> str | None:
@@ -103,20 +114,21 @@ def resolve_model_path() -> str | None:
     raise ImportError(f"The Korean language model is not installed. {KO_MODEL_DOWNLOAD_HINT}")
 
 
-def _create_kiwi() -> Any:
-    """Build a raw kiwipiepy.Kiwi against whichever model this install has.
+def _create_kiwi() -> tuple[Any, Any]:
+    """Build a raw kiwipiepy.Kiwi against whichever model this install has, and its blocklist.
 
     Imported function-locally: an install without the [ko] extra must fail here,
     with an actionable message, not at module import time. The forms kiwi's
-    model misreads are registered on the new instance (languages/ko/overrides.py).
+    model misreads are registered on the new instance, and the compounds it
+    should cut are the blocklist (both: languages/ko/overrides.py).
     """
-    from kiwipiepy import Kiwi
+    from kiwipiepy import Kiwi, MorphemeSet
 
     model_path = resolve_model_path()
     kiwi = Kiwi() if model_path is None else Kiwi(model_path=model_path)
     for form, analysis in KO_PRE_ANALYZED_FORMS.items():
         kiwi.add_pre_analyzed_word(form, analysis, KO_PRE_ANALYZED_SCORE)
-    return kiwi
+    return kiwi, MorphemeSet(kiwi, KO_SPLIT_VERBS)
 
 
 def base_tag(tag: str) -> str:
@@ -138,6 +150,29 @@ def _source_slice(tok: Any, text: str) -> str:
     return str(tok.form)
 
 
+def _misread_verb(tokens: Sequence[Any], index: int) -> str | None:
+    """Dictionary form of the verb kiwi read as the interjection (IC) at *index*, or None.
+
+    An interjection stands alone, which leaves two places one cannot be
+    (tables: languages/ko/overrides.py):
+
+    * right after a case particle, or after an auxiliary particle (JX: 나도 와)
+      unless a comma sets it off (오빠는 와, 진짜 대단해). A following 하다 quotes
+      the sound instead: 관중이 와 하고 함성을 질렀다;
+    * right before an ending or particle written onto it (아세요, 자요).
+    """
+    tok = tokens[index]
+    following = tokens[index + 1] if index + 1 < len(tokens) else None
+    if following is not None and following.tag[0] in "EJ" and following.start <= tok.end:
+        return KO_VERB_STEMS.get(tok.form)
+    previous = base_tag(tokens[index - 1].tag) if index else ""
+    if previous not in _CASE_PARTICLES and previous != "JX":
+        return None
+    if following is not None and (following.lemma == "하다" or (previous == "JX" and following.tag == "SP")):
+        return None
+    return KO_CONTRACTED_VERBS.get(tok.form)
+
+
 def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]:
     """Convert kiwi Tokens to fugashi-shaped LanguageTokens.
 
@@ -149,10 +184,17 @@ def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]
     an empty span is dropped for the same reason: kiwi restores a copula the line
     leaves out (공짜야 = 공짜 + 이/VCP + 야), and searching for its 이 lost every word
     up to the next 이 in the line.
+
+    A verb misread as an interjection (``_misread_verb``) is emitted as the verb.
+    That is the whole correction: a rightly read 와 is 오/VV + 어/EF on one span,
+    and the rule above keeps only the first of the two. So is an auxiliary verb
+    that opens a sentence, where it has no verb to help (드셨어요? came out as
+    들/VX, a class that is not mined).
     """
     out: list[LanguageToken] = []
     covered_end = 0
-    for tok in kiwi_tokens:
+    tokens = list(kiwi_tokens)
+    for index, tok in enumerate(tokens):
         raw_tag = str(getattr(tok, "tag", "") or "")
         base = base_tag(raw_tag)
         if base == Z_CODA_TAG:
@@ -160,7 +202,7 @@ def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]
         surface = _source_slice(tok, text)
         start = getattr(tok, "start", None)
         end = getattr(tok, "end", None)
-        if isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= len(text):
+        if isinstance(start, int) and isinstance(end, int) and 0 <= start <= end <= len(text):
             if end <= covered_end or start == end:
                 continue
             if start < covered_end:
@@ -168,6 +210,12 @@ def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]
             covered_end = end
         coarse = base[:2]
         lemma = str(getattr(tok, "lemma", "") or "") or str(tok.form)
+        verb = _misread_verb(tokens, index) if base == "IC" else None
+        if verb is not None:
+            base = coarse = "VV"
+            lemma = verb
+        elif base == "VX" and (index == 0 or tokens[index - 1].tag == "SF"):
+            base = coarse = "VV"
         out.append(
             LanguageToken(
                 surface=surface,
@@ -183,9 +231,14 @@ def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]
 class KiwiTagger:
     """Callable with the fugashi tagger contract: tagger(text) -> tokens."""
 
-    def __init__(self, kiwi: Any) -> None:
+    def __init__(self, kiwi: Any, blocklist: Any = None) -> None:
         self._kiwi = kiwi
+        self._blocklist = blocklist
         self._prefetched = PrefetchedResults()
+
+    def _tokenize(self, text: str | list[str]) -> Any:
+        """The one ``Kiwi.tokenize`` call, so a line reads the same alone and in a batch."""
+        return self._kiwi.tokenize(text, z_coda=True, blocklist=self._blocklist)
 
     def prefetch(self, texts: Sequence[str]) -> None:
         """Analyse ``texts`` in one ``Kiwi.tokenize`` call; the next call of each text uses its result.
@@ -194,7 +247,7 @@ class KiwiTagger:
         than one call per line, with every line's tokens identical to a lone call
         (perf audit 2026-11-28, 700 cues).
         """
-        self._prefetched.add(texts, self._kiwi.tokenize(list(texts), z_coda=True))
+        self._prefetched.add(texts, self._tokenize(list(texts)))
 
     def discard_prefetch(self) -> None:
         """Drop the results no call has taken."""
@@ -203,7 +256,7 @@ class KiwiTagger:
     def __call__(self, text: str, **_: Any) -> list[LanguageToken]:
         kiwi_tokens = self._prefetched.take(text)
         if kiwi_tokens is None:
-            kiwi_tokens = self._kiwi.tokenize(text, z_coda=True)
+            kiwi_tokens = self._tokenize(text)
         return to_duck_tokens(kiwi_tokens, text)
 
     def parse(self, text: str) -> list[LanguageToken]:
@@ -213,4 +266,4 @@ class KiwiTagger:
 
 def build_tagger() -> LockedTagger:
     """Build the lock-guarded Korean tokenizer (tagger_provider's entry point)."""
-    return LockedTagger(KiwiTagger(_create_kiwi()))
+    return LockedTagger(KiwiTagger(*_create_kiwi()))
