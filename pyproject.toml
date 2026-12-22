@@ -189,7 +189,7 @@ zh = [
 # as the interjection 와 instead of 오다 (test_ko_parser); lift with the tests.
 ko = [
     "kiwipiepy>=0.20,<0.26",
-    "kiwipiepy-model>=0.20,<0.26",
+    "kiwipiepy-model>=0.20,<0.27",
 ]
 # English mining engine. spaCy is capped below 3.8.15: gTTS (a core dependency)
 # caps click<8.2 and spaCy >=3.8.15 needs click>=8.2.1 (R3). The model wheel is a
