@@ -16,13 +16,17 @@ KO_PRE_ANALYZED_SCORE     the score each row is registered with, and the window 
                           from -2 up 힘드세요 (힘들다) splits into 힘 + 드세요. At -5
                           힘이 드세요? is read as 드세다 again.
 
+KO_USER_WORDS             words added to kiwi's dictionary, with the score that
+                          wins in every frame measured. Bare kiwi cuts 대박
+                          ("jackpot, awesome") into 대 + 박 ("gourd").
+
 KO_SPLIT_VERBS            compound verbs the 0.26 model reads as one word although
                           KRDICT has no headword for them, so the line made no
                           card. Blocked, each comes out as the words KRDICT does
                           have: 도와드리다 is 돕다 + 드리다, 켜지다 is 켜다 + 지다.
                           A compound KRDICT lists (도와주다, 물어보다) stays whole.
                           드시다 is 들다 + -시-: KRDICT gives "eat (honorific)" as a
-                          sense of 들다 and has no 드시다.
+                          sense of 들다 and has no 드시다. 오시다 is 오다 + -시-.
 
 KO_CONTRACTED_VERBS       one-syllable verb forms kiwi can mistake for the
                           interjection spelled the same: 와 (오다 / "wow") and 자
@@ -51,6 +55,9 @@ KO_PRE_ANALYZED_FORMS: Mapping[str, tuple[PreAnalyzedMorpheme, ...]] = {
 
 KO_PRE_ANALYZED_SCORE = -3.0
 
+#: (word, Sejong tag, score), the arguments of ``Kiwi.add_user_word``.
+KO_USER_WORDS: tuple[tuple[str, str, float], ...] = (("대박", "NNG", 4.0),)
+
 #: (stem, Sejong tag) pairs, the shape of kiwi's ``blocklist``.
 KO_SPLIT_VERBS: tuple[tuple[str, str], ...] = tuple(
     (stem, "VV")
@@ -69,6 +76,7 @@ KO_SPLIT_VERBS: tuple[tuple[str, str], ...] = tuple(
         "쉬워지",
         "예뻐지",
         "예뻐하",
+        "오시",
         "이뻐하",
         "잊혀지",
         "켜지",

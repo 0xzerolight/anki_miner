@@ -290,6 +290,26 @@ def test_a_bilingual_smi_mines_each_korean_cue_for_its_shown_time(ko_parser, tmp
     assert all(w.end_time > w.start_time for w in words)
 
 
+@pytest.mark.parametrize("line", ["진짜 대박.", "이거 완전 대박인데?", "대박이 났다.", "대박나세요"])
+def test_daebak_is_one_word(ko_tagger, line):
+    assert "대박" in [token.surface for token in ko_tagger(line)]
+
+
+@pytest.mark.parametrize(
+    ("line", "pos1"),
+    [
+        ("뻔해.", "XR"),
+        ("너무 뻔하잖아.", "XR"),
+        ("뻔한 얘기야.", "XR"),
+        ("죽을 뻔했어.", "NN"),
+        ("큰일 날 뻔했네.", "NN"),
+    ],
+)
+def test_obvious_is_a_root_and_almost_a_bound_noun(ko_tagger, line, pos1):
+    """Only a root merges with its 하 into the headword (뻔하다)."""
+    assert [token.feature.pos1 for token in ko_tagger(line) if token.surface == "뻔"] == [pos1]
+
+
 @pytest.mark.parametrize("text", ["학생이 밥을 먹었다."])
 def test_real_kiwi_tokenizes_into_duck_tokens(text):
     pytest.importorskip("kiwipiepy")

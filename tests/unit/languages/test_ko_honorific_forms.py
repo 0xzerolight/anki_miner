@@ -82,6 +82,21 @@ def test_a_compound_without_a_headword_is_cut_into_its_verbs(tagger, line, verb,
     assert compound not in [t.feature.lemma for t in tokens]
 
 
+@pytest.mark.parametrize(
+    ("line", "lemma", "pos1"),
+    [
+        ("누가 드세요?", "들다", "VV"),
+        ("할머니가 드세요.", "들다", "VV"),
+        ("성격이 드세요.", "드세다", "VA"),
+        ("오셨어요?", "오다", "VV"),
+        ("선생님이 오셨다.", "오다", "VV"),
+    ],
+)
+def test_a_bare_honorific_after_its_subject(tagger, line, lemma, pos1):
+    predicates = [t for t in tagger(line) if t.feature.pos1 in ("VV", "VA")]
+    assert [(t.feature.lemma, t.feature.pos1) for t in predicates] == [(lemma, pos1)]
+
+
 def test_parser_mines_the_honorific_verb_not_the_unrelated_noun(tagger, monkeypatch):
     # subtitle_parser does `from ...tagger_provider import get_tagger` at module
     # scope, so the patch target is the name it bound.

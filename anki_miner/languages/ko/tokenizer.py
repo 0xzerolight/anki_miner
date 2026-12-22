@@ -48,6 +48,7 @@ from anki_miner.languages.ko.overrides import (
     KO_PRE_ANALYZED_FORMS,
     KO_PRE_ANALYZED_SCORE,
     KO_SPLIT_VERBS,
+    KO_USER_WORDS,
     KO_VERB_STEMS,
 )
 from anki_miner.languages.token import LanguageToken
@@ -130,6 +131,8 @@ def _create_kiwi() -> tuple[Any, Any]:
     kiwi = Kiwi() if model_path is None else Kiwi(model_path=model_path)
     for form, analysis in KO_PRE_ANALYZED_FORMS.items():
         kiwi.add_pre_analyzed_word(form, analysis, KO_PRE_ANALYZED_SCORE)
+    for word, tag, score in KO_USER_WORDS:
+        kiwi.add_user_word(word, tag, score)
     return kiwi, MorphemeSet(kiwi, KO_SPLIT_VERBS)
 
 
@@ -175,6 +178,35 @@ def _misread_verb(tokens: Sequence[Any], index: int) -> str | None:
     return KO_CONTRACTED_VERBS.get(tok.form)
 
 
+def _is_eat_honorific(tokens: Sequence[Any], index: int, text: str) -> bool:
+    """Whether the 드세/VA (드세다 "tough") at *index* is 드세요, 들다 + -시-, after a subject in 가.
+
+    The registered 드세요 row loses to 드세다 there (할머니가 드세요), and no score wins it back without splitting
+    힘드세요. The subjects that are tough take 이 (성격이, 고집이, 바람이) and keep 드세다.
+    """
+    tok = tokens[index]
+    previous = tokens[index - 1] if index else None
+    return (
+        tok.form == "드세"
+        and text[tok.end : tok.end + 1] == "요"
+        and previous is not None
+        and (previous.tag, previous.form) == ("JKS", "가")
+    )
+
+
+def _is_obvious_root(tokens: Sequence[Any], index: int) -> bool:
+    """Whether the 뻔/NNB at *index* is the root of 뻔하다 "obvious", not the bound noun of 죽을 뻔했다 "almost".
+
+    The bound noun always follows a modifier ending (ETM).
+    """
+    return (
+        tokens[index].form == "뻔"
+        and tokens[index + 1 : index + 2] != []
+        and tokens[index + 1].tag == "XSA"
+        and (index == 0 or tokens[index - 1].tag != "ETM")
+    )
+
+
 def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]:
     """Convert kiwi Tokens to fugashi-shaped LanguageTokens.
 
@@ -191,7 +223,8 @@ def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]
     That is the whole correction: a rightly read 와 is 오/VV + 어/EF on one span,
     and the rule above keeps only the first of the two. So is an auxiliary verb
     that opens a sentence, where it has no verb to help (드셨어요? came out as
-    들/VX, a class that is not mined).
+    들/VX, a class that is not mined). ``_is_eat_honorific`` and
+    ``_is_obvious_root`` settle one word each.
     """
     out: list[LanguageToken] = []
     covered_end = 0
@@ -218,6 +251,11 @@ def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]
             lemma = verb
         elif base == "VX" and (index == 0 or tokens[index - 1].tag == "SF"):
             base = coarse = "VV"
+        elif base == "VA" and _is_eat_honorific(tokens, index, text):
+            base = coarse = "VV"
+            lemma = "들다"
+        elif base == "NNB" and _is_obvious_root(tokens, index):
+            base = coarse = "XR"
         out.append(
             LanguageToken(
                 surface=surface,
