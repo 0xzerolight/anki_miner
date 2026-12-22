@@ -145,7 +145,10 @@ def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]
     2-3 + 어/EC 2-3). Copying that slice twice lets iter_token_spans' running
     cursor match the second copy at a LATER occurrence of the syllable and drop
     every token in between, so a token already covered by an emitted span is
-    skipped and a partly covered one keeps only its uncovered tail.
+    skipped and a partly covered one keeps only its uncovered tail. A token with
+    an empty span is dropped for the same reason: kiwi restores a copula the line
+    leaves out (공짜야 = 공짜 + 이/VCP + 야), and searching for its 이 lost every word
+    up to the next 이 in the line.
     """
     out: list[LanguageToken] = []
     covered_end = 0
@@ -158,7 +161,7 @@ def to_duck_tokens(kiwi_tokens: Iterable[Any], text: str) -> list[LanguageToken]
         start = getattr(tok, "start", None)
         end = getattr(tok, "end", None)
         if isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= len(text):
-            if end <= covered_end:
+            if end <= covered_end or start == end:
                 continue
             if start < covered_end:
                 surface = text[covered_end:end]

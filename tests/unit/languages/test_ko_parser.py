@@ -240,6 +240,23 @@ def test_contracted_ending_sharing_a_span_does_not_steal_a_later_syllable():
     assert [t.surface for t in tokens] == ["빨리", "가", "엄마", "가", "기다려"]
 
 
+def test_a_restored_copula_does_not_swallow_the_words_up_to_a_later_one():
+    # kiwi on "공짜야 정말 이거": the copula the line leaves out is 이/VCP 2-2.
+    text = "공짜야 정말 이거"
+    tokens = ko_tokenizer.to_duck_tokens(
+        [
+            _FakeKiwiToken("공짜", "NNG", "", 0, 2),
+            _FakeKiwiToken("이", "VCP", "이다", 2, 2),
+            _FakeKiwiToken("야", "EF", "", 2, 3),
+            _FakeKiwiToken("정말", "MAG", "", 4, 6),
+            _FakeKiwiToken("이거", "NP", "", 7, 9),
+        ],
+        text,
+    )
+    located = [t.surface for t, _start, _end in iter_token_spans(text, tokens)]
+    assert located == ["공짜", "야", "정말", "이거"]
+
+
 def test_partly_covered_ending_keeps_only_its_uncovered_tail():
     # kiwi on "반가워요": 반갑/VA-I 0-3, 어요/EF 2-4.
     tokens = ko_tokenizer.to_duck_tokens(
