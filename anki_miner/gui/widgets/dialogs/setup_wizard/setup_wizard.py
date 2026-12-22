@@ -91,7 +91,7 @@ class SetupWizard(QWizard):
                 System Health's AnkiConnect Fix passes "anki" (B09).
         """
         super().__init__(parent)
-        self._close_check_requested.connect(  # type: ignore[call-arg]
+        self._close_check_requested.connect(
             self._finalize_close,
             Qt.ConnectionType.QueuedConnection,
         )

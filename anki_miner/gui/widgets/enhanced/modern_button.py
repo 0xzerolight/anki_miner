@@ -3,8 +3,7 @@
 from collections.abc import Sequence
 from typing import Literal
 
-# pyqtProperty is present at runtime but missing from the PyQt6 stubs.
-from PyQt6.QtCore import QEvent, QRectF, Qt, pyqtProperty  # type: ignore[attr-defined]
+from PyQt6.QtCore import QEvent, QRectF, Qt, pyqtProperty
 from PyQt6.QtGui import QAction, QColor, QHideEvent, QPainter, QPaintEvent, QPalette
 from PyQt6.QtWidgets import QApplication, QMenu, QPushButton
 

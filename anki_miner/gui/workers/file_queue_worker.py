@@ -121,8 +121,8 @@ class FileQueueWorker(CancellableWorker):
         self._outbox: queue.SimpleQueue[Any] | None = None
         #: Guards the first-fatal-wins update of the stop state across pool threads.
         self._state_lock = threading.Lock()
-        self.file_finished.connect(self._record_file_finished, Qt.ConnectionType.DirectConnection)  # type: ignore[call-arg]
-        self.file_skipped.connect(self._record_file_skipped, Qt.ConnectionType.DirectConnection)  # type: ignore[call-arg]
+        self.file_finished.connect(self._record_file_finished, Qt.ConnectionType.DirectConnection)
+        self.file_skipped.connect(self._record_file_skipped, Qt.ConnectionType.DirectConnection)
 
     def run(self) -> None:
         """Process every queued item on the background thread."""

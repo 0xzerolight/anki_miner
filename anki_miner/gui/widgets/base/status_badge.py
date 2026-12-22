@@ -1,7 +1,6 @@
 """Unified status badge widget for consistent status indicators."""
 
-# pyqtProperty is present at runtime but missing from the PyQt6 stubs.
-from PyQt6.QtCore import Qt, pyqtProperty, pyqtSignal  # type: ignore[attr-defined]
+from PyQt6.QtCore import Qt, pyqtProperty, pyqtSignal
 from PyQt6.QtGui import QCursor, QFont, QHideEvent
 from PyQt6.QtWidgets import QGraphicsOpacityEffect, QLabel, QSizePolicy
 
