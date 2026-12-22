@@ -188,7 +188,7 @@ zh = [
 # each model release re-segments text, and 0.26 reads the stutter line 눈… 눈이 와…
 # as the interjection 와 instead of 오다 (test_ko_parser); lift with the tests.
 ko = [
-    "kiwipiepy>=0.20,<0.26",
+    "kiwipiepy>=0.20,<0.27",
     "kiwipiepy-model>=0.20,<0.26",
 ]
 # English mining engine. spaCy is capped below 3.8.15: gTTS (a core dependency)
