@@ -157,7 +157,7 @@ class StatusBarWidget(QStatusBar):
         self.system_status_widget = QWidget()
         self.system_status_widget.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.system_status_widget.setToolTip(self.tr("Open System Health"))
-        self.system_status_widget.mousePressEvent = lambda event: self._on_system_status_clicked(event)  # type: ignore[method-assign,assignment]
+        self.system_status_widget.mousePressEvent = lambda event: self._on_system_status_clicked(event)  # type: ignore[method-assign]
 
         system_layout = QHBoxLayout()
         system_layout.setContentsMargins(0, 0, 0, 0)

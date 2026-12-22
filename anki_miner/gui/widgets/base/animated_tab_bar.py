@@ -14,8 +14,7 @@ bar needs no theme lookup of its own.
 
 from __future__ import annotations
 
-# pyqtProperty is present at runtime but missing from the PyQt6 stubs.
-from PyQt6.QtCore import QRectF, Qt, pyqtProperty  # type: ignore[attr-defined]
+from PyQt6.QtCore import QRectF, Qt, pyqtProperty
 from PyQt6.QtGui import QColor, QPainter, QPaintEvent, QPalette, QResizeEvent, QShowEvent
 from PyQt6.QtWidgets import QTabBar, QTabWidget
 

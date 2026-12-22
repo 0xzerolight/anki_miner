@@ -239,30 +239,30 @@ class TestShutdownJoinsOffThreadWorkers:
 
     def test_shutdown_cancels_and_joins_live_off_thread_worker(self, shutdown_controller, qtbot):
         """A dispatched run_off_thread worker is cancelled+joined by shutdown()."""
+        import threading
         import time
 
         from PyQt6.QtCore import QObject
 
         from anki_miner.gui.utils.run_off_thread import run_off_thread
-        from anki_miner.gui.workers.base_worker import CancellableWorker
 
         class _Sink(QObject):
             pass
 
-        class _SleepWorker(CancellableWorker):
-            def run(self) -> None:
-                deadline = time.monotonic() + 5.0
-                while time.monotonic() < deadline:
-                    if self.check_cancelled():
-                        return
-                    time.sleep(0.01)
+        started = threading.Event()
+
+        def _work(cancelled) -> None:
+            started.set()
+            deadline = time.monotonic() + 5.0
+            while time.monotonic() < deadline and not cancelled():
+                time.sleep(0.01)
 
         ctrl, tabs = shutdown_controller
         parent = _Sink()
-        worker = run_off_thread(parent, lambda: _SleepWorker().run(), lambda _v: None)
-        # The above immediately runs run() on the worker thread; cooperative cancel
-        # is what shutdown relies on. Wait until it's actually running.
-        qtbot.waitUntil(lambda: worker.isRunning(), timeout=2000)
+        worker = run_off_thread(parent, _work, lambda _v: None, pass_cancel_check=True)
+        # isRunning() turns true before the work is entered, and a cancel landing
+        # in that gap would skip the work this test means to interrupt.
+        assert started.wait(2.0)
 
         laggards = ctrl.shutdown(tabs)
 

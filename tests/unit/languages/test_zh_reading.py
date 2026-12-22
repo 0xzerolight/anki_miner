@@ -110,10 +110,15 @@ class TestNonHanziRuns:
     def test_a_word_with_no_hanzi_still_reads_as_nothing(self, word: str) -> None:
         assert word_pinyin(word) == ""
 
-    def test_a_character_pypinyin_cannot_read_emits_nothing_not_itself(self) -> None:
+    def test_a_character_pypinyin_cannot_read_emits_nothing_not_itself(self, monkeypatch) -> None:
         # errors="default" hands back the ORIGINAL CHARACTER for an unreadable
         # hanzi; emitting that verbatim would put a raw glyph in the reading.
+        # pypinyin fills its gaps release by release (0.56 reads this one), so
+        # the test makes its own: 𪢌, the simplified 㘓.
         pytest.importorskip("opencc")
+        from pypinyin.constants import PINYIN_DICT
+
+        monkeypatch.delitem(PINYIN_DICT, ord("𪢌"), raising=False)
         assert word_pinyin("㘓哰") == "láo"
 
 
