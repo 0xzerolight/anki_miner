@@ -32,6 +32,13 @@ suffix table. That is correct for every suffix kiwi emits here (하 -> 공부하
 the LEMMA carries the regular stem while the SOURCE SLICE carries the contracted
 or irregular spelling (자유 + 롭 -> 자유롭다, surface 자유로운).
 
+A verb or adjective written onto the noun or adverb before it is the same pair:
+kiwi cuts 신나게 into 신/NNG + 나/VV, 잘생겼어 into 잘/MAG + 생기/VV and 뚱뚱해
+into 뚱뚱/MAG + 하/XSA, and which words it cuts changes from one model release to
+the next. The two rules put 신나다, 잘생기다 and 뚱뚱하다 on the card. 안 is the
+one adverb left out: 안돼 is a spacing slip for 안 돼 ("no, don't"), not 안되다
+("go badly").
+
 The same pass, under the same two rules, joins nouns kiwi cuts into a stem and a
 noun-forming suffix (손 + 님/XSN, 대학 + 생/XSN) or into two nouns (창 + 문): a run
 of a noun and the nouns or XSN suffixes attached to it becomes ONE noun token
@@ -59,17 +66,22 @@ from anki_miner.services.morphology import iter_token_spans
 #: Batch exact-headword existence probe (``DefinitionService.offline_terms_exist``).
 AttestLookup = Callable[[list[str]], set[str]]
 
-#: Predicate-forming suffix tags -> the Sejong class the merged token takes.
+#: Tag of a pair's second half -> the Sejong class the merged token takes: the
+#: predicate-forming suffixes, and a verb or adjective written onto its head.
 #: XSN (noun-forming: -님, -들) is absent on purpose: 선생님 is not a predicate.
 #: Both targets are in KO_ALLOWED_POS and in PREDICATE_TAGS, so the merged token
 #: is mineable and mines as its lemma.
-_SUFFIX_TO_PREDICATE: dict[str, str] = {"XSV": "VV", "XSA": "VA"}
+_TAIL_TO_PREDICATE: dict[str, str] = {"XSV": "VV", "XSA": "VA", "VV": "VV", "VA": "VA"}
 
 #: The class a merged noun run takes; KoreanMinedForm mines an NN as its surface.
 _NOUN_POS1 = "NN"
 
 #: The noun-forming suffix a noun run may take besides another noun (-님, -생, -들).
 _NOUN_SUFFIX_POS2 = "XSN"
+
+#: The adverb tag that may also head a predicate pair, and the one adverb that may not.
+_ADVERB_POS2 = "MAG"
+_NEGATION = "안"
 
 #: Classes a predicate suffix may attach to: nouns and bound roots. XR is the
 #: important one - a bound root is not a word by itself, so merging is the only
@@ -174,8 +186,8 @@ class KoreanPredicateMerger:
         total = len(tokens)
         while index < total - 1:
             head, tail = tokens[index], tokens[index + 1]
-            pos1 = _SUFFIX_TO_PREDICATE.get(_feature(tail, "pos2"))
-            if pos1 is None or not self._is_head(head) or not _attached(spans, head, tail):
+            pos1 = _TAIL_TO_PREDICATE.get(_feature(tail, "pos2") or _feature(tail, "pos1"))
+            if pos1 is None or not self._is_predicate_head(head) or not _attached(spans, head, tail):
                 index += 1
                 continue
             stem = (_feature(head, "lemma") or head.surface) + (_feature(tail, "lemma") or tail.surface)
@@ -212,6 +224,12 @@ class KoreanPredicateMerger:
         if _feature(token, "pos1") not in _HEAD_POS1:
             return False
         return _feature(token, "pos2") not in _HEAD_EXCLUDED_POS2
+
+    @classmethod
+    def _is_predicate_head(cls, token: Any) -> bool:
+        if _feature(token, "pos2") == _ADVERB_POS2:
+            return bool(token.surface != _NEGATION)
+        return cls._is_head(token)
 
     @staticmethod
     def _is_noun_tail(token: Any) -> bool:

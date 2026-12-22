@@ -193,6 +193,27 @@ def test_non_nominal_head_never_merges():
     assert out == tokens
 
 
+@pytest.mark.parametrize(
+    ("text", "head", "tail", "word"),
+    [
+        ("신나게", tok("신", "NN", "NNG"), tok("나", "VV", lemma="나다"), "신나다"),
+        ("잘생겼", tok("잘", "MA", "MAG"), tok("생겼", "VV", lemma="생기다"), "잘생기다"),
+        ("뚱뚱해", tok("뚱뚱", "MA", "MAG"), tok("해", "XS", "XSA", lemma="하다"), "뚱뚱하다"),
+        ("오래됐", tok("오래", "MA", "MAG"), tok("됐", "VV", lemma="되다"), "오래되다"),
+    ],
+)
+def test_a_verb_written_onto_its_noun_or_adverb_merges(text, head, tail, word):
+    out = KoreanPredicateMerger().merge_line(text, [head, tail], attest_only(word))
+    assert [t.feature.lemma for t in out] == [word]
+    assert out[0].feature.pos1 in {"VV", "VA"}
+
+
+def test_the_negation_never_heads_a_predicate():
+    # 안돼 is a spacing slip for 안 돼, not 안되다 "go badly".
+    tokens = [tok("안", "MA", "MAG"), tok("돼", "VV", lemma="되다")]
+    assert KoreanPredicateMerger().merge_line("안돼", tokens, attest_all) == tokens
+
+
 def test_whitespace_between_head_and_tail_blocks_merge():
     # Defensive: a stitched-across-whitespace surface is DROPPED by
     # iter_token_spans, so the word would vanish rather than merge.
