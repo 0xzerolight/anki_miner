@@ -39,7 +39,7 @@ def test_the_japanese_ladder_would_mangle_the_file(tmp_path):
 
 @pytest.fixture(scope="module")
 def parser():
-    """One zeyrek build per module (4.3-5.6 s); the parser keeps its tagger past ``conftest``'s per-test clear."""
+    """One zeyrek build per module (about 4 s); the parser keeps its tagger past ``conftest``'s per-test clear."""
     return get_profile("tr").create_parser(switch_language(AnkiMinerConfig(), "tr"))
 
 

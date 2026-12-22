@@ -91,7 +91,7 @@ def test_a_known_word_front_meets_the_mined_lemma():
 
 @pytest.fixture(scope="module")
 def parser():
-    """One zeyrek build per module: ``conftest`` clears the tagger cache per test and a build costs 4.3-5.6 s.
+    """One zeyrek build per module: ``conftest`` clears the tagger cache per test and a build costs about 4 s.
 
     ``SubtitleParserService.__init__`` resolves ``get_tagger(language)`` eagerly and keeps it on ``self.tagger``,
     so the parser this fixture hands out survives the per-test clear.

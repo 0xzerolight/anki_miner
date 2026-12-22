@@ -1,8 +1,7 @@
-"""The Turkish engine pack (zeyrek and its closure from PyPI), the extra, the bundle exclusions and the smoke leg."""
+"""The Turkish engine pack (zeyrek from PyPI), the extra, the bundle exclusions and the smoke leg."""
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import subprocess
 import sys
@@ -17,15 +16,9 @@ ROOT = Path(__file__).resolve().parents[3]
 SEED_ANCHOR = 'fetch_language_pack_seeds.py "$RUNNER_TEMP/lang_pack_seeds"'
 #: What the engine actually imports when it analyses a word.
 ENGINE = ("zeyrek",)
-#: Shipped in the pack but never imported: zeyrek 0.2.0 imports nltk (and so regex and defusedxml) only to tokenize
-#: text, and cloudpickle/joblib only through ``nltk.util.parallelize`` (judge finding 3: the generator's
-#: ``NOT_IMPORTED_AT_RUNTIME`` is global and vi's underthesea does import them).
-SHIPPED_UNIMPORTED = ("cloudpickle", "defusedxml", "joblib", "nltk", "regex")
 #: May be reached from the probe and shipped by every bundle, each a requirements.lock pin: importing any
 #: ``anki_miner.languages`` module pulls the app's own PyQt6 and pysubs2.
 BUNDLE_RESIDENT = frozenset({"numpy", "PyQt6", "pysubs2"})
-#: A Windows-only click/tqdm dependency the generator renders universal; the Windows bundle ships it (the _spacy case).
-WINDOWS_BUNDLED = "colorama"
 
 
 def _pack():
@@ -34,23 +27,17 @@ def _pack():
     return pack
 
 
-def test_the_pack_is_the_engine_closure_from_pypi():
+def test_the_pack_is_one_pure_python_wheel():
+    """zeyrek-rs, the Rust analyzer zeyrek requires, stays out: the app never uses it (``pin_language_pack.py``)."""
     pack = _pack()
-    assert pack.requires == () and pack.approx_download_mb == 4
-    assert {comp.import_name for comp in pack.components} == {WINDOWS_BUNDLED, *ENGINE, *SHIPPED_UNIMPORTED}
-    assert all(comp.required for comp in pack.components)
-    by_name = {comp.import_name: comp for comp in pack.components}
-    assert by_name["regex"].per_platform is not None  # the one native wheel: cp312, per platform
-    zeyrek = by_name["zeyrek"].universal
-    assert zeyrek is not None and zeyrek.url.endswith("/zeyrek-0.2.0-py3-none-any.whl")
-    # zeyrek 0.2.0's __init__ reads importlib.metadata.version("zeyrek"); the versioned directory also makes an
-    # installed 0.1.3 pack incomplete, so it re-downloads.
-    assert zeyrek.root_members == ("zeyrek-0.2.0.dist-info/",)
-
-
-def test_the_manifest_leaves_out_what_the_bundle_already_ships():
-    """click and tqdm are `requirements.lock` pins every bundle carries, so the pack never re-downloads them."""
-    assert not {comp.import_name for comp in _pack().components} & {"click", "tqdm"}
+    assert pack.requires == () and pack.approx_download_mb == 23
+    (component,) = pack.components
+    assert component.import_name == "zeyrek" and component.required and component.abi is None
+    zeyrek = component.universal
+    assert zeyrek is not None and zeyrek.url.endswith("/zeyrek-1.1.0-py3-none-any.whl")
+    # zeyrek's __init__ reads importlib.metadata.version("zeyrek"); the versioned directory also makes an
+    # installed 0.2.0 pack incomplete, so it re-downloads.
+    assert zeyrek.root_members == ("zeyrek-1.1.0.dist-info/",)
 
 
 _CLOSURE_PROBE = """
@@ -58,6 +45,7 @@ import json, sys, sysconfig
 from pathlib import Path
 
 before = set(sys.modules)
+sys.modules["zeyrek_rs"] = None  # pip installs it with zeyrek; the pack leaves it out
 from anki_miner.languages.tr.analyzer import TurkishAnalyzer
 
 TurkishAnalyzer().analyse("kitapları")
@@ -81,16 +69,9 @@ def test_every_third_party_module_the_engine_imports_is_pack_or_bundle_content()
     assert all(any(line.startswith(f"{name}==") for line in lock) for name in BUNDLE_RESIDENT)
 
 
-def test_the_engine_import_names_resolve_here():
-    """The engine components only: colorama is Windows-only and absent from a Linux/macOS dev venv (decision 8)."""
-    pack = _pack()
-    engine = tuple(comp for comp in pack.components if comp.import_name != WINDOWS_BUNDLED)
-    assert all(importlib.util.find_spec(comp.import_name) is not None for comp in engine if comp.required)
-
-
 def test_the_extra_and_the_aggregate():
     extras = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["optional-dependencies"]
-    assert extras["tr"] == ["zeyrek>=0.2.0,<0.2.1"]  # the analyzer reads 0.2.0 internals (judge finding 4)
+    assert extras["tr"] == ["zeyrek>=1.1.0,<1.1.1"]  # the analyzer reads 1.1.0 internals (judge finding 4)
     assert "anki-miner[tr]" in extras["languages"]
 
 
@@ -105,11 +86,10 @@ def test_the_release_workflow_seeds_and_smokes_turkish():
     assert requested and all("tr" in group for group in requested)
 
 
-def test_the_spec_excludes_the_engine_but_not_colorama():
+def test_the_spec_excludes_the_engine():
     excludes = _list_body("excludes")
-    for name in (*ENGINE, "defusedxml", "nltk", "regex"):
+    for name in (*ENGINE, "zeyrek_rs"):
         assert f'"{name}",' in excludes, f"anki_miner.spec does not exclude {name}"
-    assert f'"{WINDOWS_BUNDLED}",' not in excludes
 
 
 def test_the_tr_leg_passes_in_process(capsys):

@@ -905,12 +905,10 @@ a = Analysis(  # noqa: F821 - injected into the spec namespace by PyInstaller
         "pymorphy3_dicts_ru",
         "pymorphy3_dicts_uk",
         # The Turkish engine (languages/tr/pack.py, generated) is a language pack, never
-        # bundle content: zeyrek and the nltk/regex/defusedxml its pack carries. NOT colorama
-        # (the spaCy block's reason) and not numpy, click or tqdm (bundle pins).
-        "defusedxml",
-        "nltk",
-        "regex",
+        # bundle content. zeyrek_rs, the optional Rust half pip installs with zeyrek, is not in
+        # the pack either: the app runs zeyrek's Python analyzer.
         "zeyrek",
+        "zeyrek_rs",
         # The Thai engine (languages/th/pack.py) is a language pack, never bundle
         # content: pythainlp, plus the tzdata its util.date needs on Windows. Nothing
         # in anki_miner imports zoneinfo, so tzdata is not collected today either --

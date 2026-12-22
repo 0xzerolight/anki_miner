@@ -95,7 +95,7 @@ def _pick(
     - A capital inside a sentence (not all caps): the proper-noun reading that is the whole word, when zeyrek has
       one (``Merhaba Selin`` is ``Selin``, not ``sel`` + genitive). The analyzer ranks proper nouns last because
       it sees the lowercased word; mid-sentence, Turkish capitalises only proper nouns. A sentence's first word
-      carries no evidence (``Selin nerede?`` stays ``sel``), nor does a name zeyrek lacks (``Deniz``).
+      carries no evidence (``Selin nerede?`` stays ``sel``), nor does a name zeyrek lacks (``Bulut``).
     - Before ``!``: the imperative (``Yardım et!`` is ``etmek``, not ``et`` "meat"), unless a determiner makes
       the word a noun phrase (``Ne güzel bir yaz!``) or it is the existential ``var``/``yok``.
     - Before a question particle: the aorist, the ``-Ar mI`` request (``Beni bekler misin?`` is ``beklemek``); an
@@ -129,7 +129,7 @@ def _pick(
 
 
 def build_tagger() -> LockedTagger:
-    """``tagger_provider``'s entry point: zeyrek's lexicon plus the family counts (4.3-5.6 s, once per process)."""
+    """``tagger_provider``'s entry point: zeyrek's lexicon plus the family counts (about 4 s, once per process)."""
     from anki_miner.languages.tr.analyzer import TurkishAnalyzer
 
     return LockedTagger(TurkishTagger(TurkishAnalyzer().analyse))

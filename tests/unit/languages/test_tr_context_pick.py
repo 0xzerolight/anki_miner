@@ -84,6 +84,7 @@ def test_nouns_and_existentials_keep_their_reading(tagger, line, surface, pick):
         ("Yarın Murat ile buluşacağız.", "Murat"),
         ("Bence Umut haklı.", "Umut"),
         ("Bunu Selim bilir.", "Selim"),
+        ("Bunu Deniz söyledi.", "Deniz"),  # not deniz "sea"
     ],
 )
 def test_a_capital_inside_a_sentence_takes_the_proper_noun_reading(tagger, line, surface):
@@ -100,7 +101,7 @@ def test_a_capital_inside_a_sentence_takes_the_proper_noun_reading(tagger, line,
         ("“Umut var,” dedi.", "Umut", ("umut", "NOUN")),  # or after an opening quote
         ("Annem dedi ki: Umut var.", "Umut", ("umut", "NOUN")),  # or after a colon
         ("BUNU EMRE SÖYLEDİ.", "EMRE", ("emir", "NOUN")),  # an all-caps line has no capitals to read
-        ("Bunu Deniz söyledi.", "Deniz", ("deniz", "NOUN")),  # zeyrek has no proper-noun Deniz
+        ("Bunu Bulut söyledi.", "Bulut", ("bulut", "NOUN")),  # zeyrek has no proper-noun Bulut
         ("Çok Uzun bir yol.", "Uzun", ("uzun", "ADJ")),  # Uz + suffix is not a bare name
     ],
 )
