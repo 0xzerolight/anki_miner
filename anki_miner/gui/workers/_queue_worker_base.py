@@ -455,7 +455,7 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
         # thread at emit time (same pattern as FileQueueWorker's counters): the
         # default auto-connection would defer both onto the GUI event loop,
         # which a run joined without spinning it never delivers.
-        self.item_finished.connect(self._log_item_finished, Qt.ConnectionType.DirectConnection)  # type: ignore[call-arg]
+        self.item_finished.connect(self._log_item_finished, Qt.ConnectionType.DirectConnection)
         # D29 boundary controls. The gate starts open; only a consumed pause
         # request closes it, and cancel() always reopens it.
         self._init_boundary_controls()

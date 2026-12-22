@@ -264,7 +264,8 @@ class MpvVideoWidget(QOpenGLWidget):
             glctx = QOpenGLContext.currentContext()
             if glctx is None:
                 return 0
-            return int(glctx.getProcAddress(QByteArray(name)))
+            address = glctx.getProcAddress(QByteArray(name))
+            return 0 if address is None else int(address)
 
         try:
             self._get_proc_cb = mpv_module.MpvGlGetProcAddressFn(get_proc_address)
