@@ -634,6 +634,7 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
                 self.error.emit(exception_text(exc))
                 self.queue_finished.emit()
                 return
+        self._processor.waits_for_anki_after_review = True
         if self.is_cancelled:
             self.queue_finished.emit()
             return

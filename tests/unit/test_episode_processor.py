@@ -950,6 +950,88 @@ class TestProcessEpisode:
         assert result.success is False
 
 
+class TestWaitForAnkiAfterReview:
+    """I1-017: a closed Anki after the word review is waited out, so the choices survive."""
+
+    @staticmethod
+    def _closed() -> AnkiConnectionError:
+        exc = AnkiConnectionError("Cannot connect to AnkiConnect. Is Anki running?")
+        exc.__cause__ = requests.exceptions.ConnectionError("refused")
+        return exc
+
+    @pytest.fixture
+    def processor(self, test_config, mock_services):
+        return build_processor(config=test_config, **mock_services, presenter=NullPresenter())
+
+    @pytest.fixture
+    def run(self, processor, mock_services, tmp_path, monkeypatch):
+        monkeypatch.setattr("anki_miner.orchestration.episode_processor._ANKI_WAIT_POLL_S", 0)
+        words = [_make_word("食べる")]
+        anki = mock_services["anki_service"]
+        mock_services["subtitle_parser"].parse_subtitle_file.return_value = words
+        mock_services["subtitle_parser"].parse_subtitle_file_with_index.return_value = (words, [])
+        mock_services["subtitle_parser"].count_fronts.return_value = {}
+        anki.get_existing_vocabulary.return_value = set()
+        mock_services["word_filter"].filter_unknown.return_value = words
+        mock_services["media_extractor"].extract_media_batch.return_value = [(words[0], _make_media("taberu"))]
+        mock_services["definition_service"].get_definitions_batch.return_value = ["1. to eat"]
+        processor.waits_for_anki_after_review = True
+
+        def _run(**kwargs):
+            return processor.process_episode(tmp_path / "ep01.mkv", tmp_path / "ep01.ass", **kwargs)
+
+        return _run
+
+    def test_waits_until_anki_answers_then_creates_the_cards(self, run, mock_services):
+        anki = mock_services["anki_service"]
+        anki.create_cards_batch.side_effect = [self._closed(), [1]]
+        anki.collection_answers.side_effect = [False, False, True]
+        reviews: list = []
+
+        result = run(curation_callback=lambda words: reviews.append(words) or words)
+
+        assert result.success is True
+        assert result.cards_created == 1
+        assert len(reviews) == 1
+        assert anki.collection_answers.call_count == 3
+
+    def test_cancel_ends_the_wait(self, run, mock_services):
+        anki = mock_services["anki_service"]
+        cancel = threading.Event()
+        anki.create_cards_batch.side_effect = self._closed()
+        anki.collection_answers.side_effect = lambda: cancel.set()
+
+        result = run(curation_callback=lambda words: words, cancel_event=cancel)
+
+        assert result.errors == [CANCELLED_ERROR]
+        assert anki.create_cards_batch.call_count == 1
+
+    def test_a_drop_while_cards_are_written_is_never_repeated(self, run, mock_services):
+        anki = mock_services["anki_service"]
+
+        def _drop(*_args):
+            anki.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
+            raise self._closed()
+
+        anki.create_cards_batch.side_effect = _drop
+
+        result = run(curation_callback=lambda words: words)
+
+        assert result.success is False
+        anki.collection_answers.assert_not_called()
+
+    @pytest.mark.parametrize("headless", [True, False])
+    def test_no_wait_without_a_review_or_on_the_command_line(self, run, processor, mock_services, headless):
+        anki = mock_services["anki_service"]
+        anki.create_cards_batch.side_effect = self._closed()
+        processor.waits_for_anki_after_review = not headless
+
+        result = run(curation_callback=(lambda words: words) if headless else None)
+
+        assert result.success is False
+        anki.collection_answers.assert_not_called()
+
+
 class TestOptionalServices:
     """Tests for EpisodeProcessor with optional pitch accent and frequency services."""
 

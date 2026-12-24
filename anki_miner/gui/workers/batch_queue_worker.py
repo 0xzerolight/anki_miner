@@ -343,13 +343,16 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
         """``process_episode`` for one pair, repeated while Anki is closed.
 
         Same bound and same safety rule as the other queues: only a failure that
-        wrote no note is repeated.
+        wrote no note is repeated. The mine pass holds the season's word choices,
+        so it waits for Anki instead of giving up.
 
         Raises:
             AnkiClosedError: Anki was closed on every attempt.
         """
-        failure = ""
-        for attempt in range(1, MAX_ATTEMPTS + 1):
+        reviewed = getattr(curation_callback, "fixed_subset", None) is not None
+        attempt = 0
+        while True:
+            attempt += 1
             try:
                 result = episode_processor.process_episode(
                     pair.video,
@@ -369,9 +372,12 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                     e, anki_write_state_of(episode_processor)
                 ):
                     raise
-            if attempt < MAX_ATTEMPTS and self._cancel_event.wait(self._retry_delay_s):
-                break
-        raise AnkiClosedError(failure)
+            if reviewed:
+                again = episode_processor.wait_for_anki(self.progress_callback)
+            else:
+                again = attempt < MAX_ATTEMPTS and not self._cancel_event.wait(self._retry_delay_s)
+            if not again:
+                raise AnkiClosedError(failure)
 
     def _mine_pair(
         self,
@@ -481,6 +487,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                         shared_lookup=shared_lookup,
                     )
                     self._current_processor.bypass_skips_dictionary_gates = self.bypass_skips_dictionary_gates
+                    self._current_processor.waits_for_anki_after_review = True
                 episode_processor = self._current_processor
 
                 # Use FilePairMatcher for cross-folder pairing
