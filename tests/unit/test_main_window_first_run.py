@@ -222,6 +222,24 @@ def test_tools_resource_download_offers_the_session_languages_catalog(main_windo
     assert list(captured["specs"]) == list(get_profile(language).catalog)
 
 
+@pytest.mark.parametrize(("variant", "frequency"), [("br", "opensubtitles-pt-br"), ("pt", "opensubtitles-pt")])
+def test_resource_downloads_fetch_the_configured_variety_only(main_window, monkeypatch, variant, frequency):
+    """The other variety's frequency list would outrank this one in the chain."""
+    from anki_miner.gui.widgets.dialogs import resource_download_dialog as dialog_mod
+
+    captured = {}
+    monkeypatch.setattr(dialog_mod, "start_resource_download", lambda *a, **kw: captured.update(kw) or MagicMock())
+    monkeypatch.setattr(main_window.background_tasks, "cancel_jmdict_migration", lambda: None)
+    main_window.config = replace(main_window.config, language="pt", script_variant=variant)
+
+    main_window._download_recommended_resources()
+    assert [spec.id for spec in captured["specs"] if spec.kind == "freq"] == [frequency]
+    assert any(spec.kind == "dict" for spec in captured["specs"])
+
+    main_window.download_resource_family("freq")
+    assert [spec.id for spec in captured["specs"]] == [frequency]
+
+
 def test_starting_the_download_takes_no_mutation_lease(main_window, monkeypatch, qtbot):
     """D15: the lease belongs to activation, not to the whole several-hundred-MB run."""
     from anki_miner.gui.widgets.dialogs import resource_download_dialog as dialog_mod
