@@ -560,6 +560,7 @@ All persistent user data under `~/.anki_miner/`:
 | `audio_cache/custom_*/` | Files | Per-source caches for the `custom` / `custom_json` URL-template audio kinds (`services/custom_audio_fetcher.py`) |
 | `audio_cache/sentence_tts/` | Files | Reading-path sentence TTS: `sentencetts_{provider}_{sha1(sentence)[:16]}.mp3` (content-hash keys, no `.miss` markers) |
 | `cache/transcripts/` | JSON | Saved Whisper transcripts (`services/asr/transcript_cache.py`), one `<key>.json` per media file, model and language; the key hashes the file's path, size, mtime and first MiB. Shared by Utilities → Generate and Audiobook Sync, trimmed to 2 GB oldest first at startup, safe to delete, and in no export, profile, backup or diagnostics bundle |
+| `cache/jieba/` | Files | jieba's prebuilt dictionary cache (Chinese mining); safe to delete, it is rebuilt |
 | `backups/<YYYY-MM-DD>/` | Files | Daily backup taken at startup (`services/db_backup.py`): numbered copies (`01-known_words.db`, …) of every known-words DB, `stats.db`, `gui_config.json` and the profiles, plus `manifest.json` mapping each copy to its source path. A day is written into a `.staging-*` folder and renamed into place; the 7 newest days are kept |
 | `backups/restore-pending.json` | JSON | The day Settings → General → Restore a backup… scheduled; `gui/app.py` applies it at the next launch before any database opens, then removes it |
 | `runtime_state/downloads/` | Files | Partial-download resume state: `<key>.part` bodies + `<key>.json` manifests (`services/download_resume.py`) |
