@@ -96,7 +96,8 @@ class SentenceEditDialog(QDialog):
         self.sentence_edit.setTabChangesFocus(True)
         self.sentence_edit.setPlainText(word.sentence)
         # Three lines: the longest subtitle cue, with the word list getting the rest.
-        self.sentence_edit.setFixedHeight(3 * QFontMetrics(font).lineSpacing() + 2 * SPACING.sm + 2 * SPACING.xxs)
+        line = QFontMetrics(content_cell_font(content_style)).lineSpacing()
+        self.sentence_edit.setFixedHeight(3 * line + 2 * SPACING.sm + 2 * SPACING.xxs)
         layout.addWidget(self.sentence_edit)
 
         layout.addWidget(QLabel(self.tr("Word to mine")))
