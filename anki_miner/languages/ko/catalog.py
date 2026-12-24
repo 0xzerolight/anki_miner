@@ -15,15 +15,18 @@ about the data, and share-alike leaves the converter no other option anyway).
 Attribution therefore runs to 국립국어원, the rights holder, not to the
 converter; the ``license_note`` credits both in that order.
 
-The **No.Examples** build is the one pinned, deliberately. 국립국어원 excludes
+The **no examples** build is the one pinned, deliberately. 국립국어원 excludes
 example sentences quoted from publications and newspapers from the open licence
 — those are fair-use only — and that variant carries none, so its whole payload
 sits inside CC BY-SA 2.0 KR. It is also a quarter of the size.
 
-The URL pins the 1.0.0 release tag on purpose, not ``latest``: upstream 2.0.0
-renamed the asset and changed the row shape (headword markup, the hanja row's
-hangul moved to the reading column, graded scores), and the ko render/rank code
-does not read that shape yet.
+The URL pins the 2.0.0 release tag on purpose, not ``latest``: asset names
+carry the build date, so every release renames them, and a release may change
+the row shape the ko render and rank code reads, as 2.0.0 did (headword markup,
+the hanja row's hangul moved to the reading column, the grade to the term
+tags). ``ko/script.py`` reads that shape and 1.0.0's: an installed 1.0.0 copy
+stays until the user downloads the dictionary again, because neither release's
+``index.json`` names an update URL.
 
 **Frequency — NIKL 현대 국어 사용 빈도 조사 2 (2005), 김한샘, 국립국어원.** KOGL
 Type 1 (출처표시), which permits derivatives and commercial use as long as
@@ -55,7 +58,7 @@ KO_CATALOG: tuple[ResourceSpec, ...] = (
         id="krdict-en",
         kind="dict",
         display_name="KRDICT (Korean-English)",
-        url="https://github.com/Lyroxide/yomitan-ko-dic/releases/download/1.0.0/KO-EN.KRDICT.No.Examples.zip",
+        url="https://github.com/Lyroxide/yomitan-ko-dic/releases/download/2.0.0/KO-EN.KRDICT.-.no.examples.261203.zip",
         license_note=(
             "KRDICT — 한국어기초사전 by 국립국어원, CC BY-SA 2.0 KR; "
             "Yomitan build by Lyroxide, downloaded from upstream source."
