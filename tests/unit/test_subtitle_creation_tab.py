@@ -847,12 +847,30 @@ def test_file_skipped_advances_progress(qtbot, tmp_path):
     assert tab.progress_widget.progress_bar.value() == 0
 
     for slot in skipped_slots:
-        slot(0, tmp_path / "ep01.srt", "Skipped, exists")
+        slot(0, tmp_path / "ep01.srt", "already exists")
     assert tab.progress_widget.progress_bar.value() == 50
 
     for slot in skipped_slots:
-        slot(1, tmp_path / "ep02.srt", "Skipped, exists")
+        slot(1, tmp_path / "ep02.srt", "already exists")
     assert tab.progress_widget.progress_bar.value() == 100
+
+
+@pytest.mark.parametrize(
+    ("name", "reason", "line"),
+    [
+        ("ep01.srt", "already exists", "No subtitles generated — ep01.srt: already exists."),
+        ("ep01.mp4", "no speech detected", "No subtitles generated — ep01.mp4: no speech detected."),
+    ],
+)
+def test_a_skipped_one_file_run_says_why(qtbot, tmp_path, name, reason, line):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab._total_files = 1
+    tab._begin_tool_run(1)
+
+    tab._on_file_skipped(0, tmp_path / name, reason)
+    tab._on_queue_finished()
+
+    assert tab.progress_widget.status_label.text() == line
 
 
 def test_file_finished_still_logs_done_for_success(qtbot, tmp_path):

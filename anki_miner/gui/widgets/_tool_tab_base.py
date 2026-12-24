@@ -128,6 +128,9 @@ class _ToolTabStrings:
     #: The full path when ``output_default`` is a folder (Download), shown as
     #: the value's tooltip; empty when the default is a sentence.
     output_default_path: str = ""
+    #: Completion line when a ONE-item run skipped its item, from the logged
+    #: file name and the reason. ``None`` keeps ``all_skipped_line``.
+    skipped_single_line: Callable[[str, str], str] | None = None
 
 
 class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
@@ -155,6 +158,8 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
     #: here rather than read back from the worker so the completion line never
     #: races the worker thread's teardown.
     _run_skipped: int = 0
+    #: File name and reason of the last skip, for a one-item run's completion line.
+    _last_skip: tuple[str, str] = ("", "")
     #: Files finished or skipped in the current run (reset when the run
     #: starts): the bar's count. Not the item index, because a tool that runs
     #: several files at once finishes them in any order.
@@ -669,6 +674,7 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         if total:
             self.progress_widget.set_percent(int(self._run_done / total * 100))
         self._run_skipped += 1
+        self._last_skip = (Path(str(out_path)).name if out_path else "", reason)
         # The reason rides the task detail (Activity / global surfaces), not
         # the old empty string — a skip must say why it skipped.
         self._publish_task_count(current=self._run_done, total=total or None, detail=reason)
@@ -716,7 +722,10 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             # An honest completion line: a skipped file was not "processed".
             # All-skipped runs (the same-folder Retime case) name the remedy
             # instead of claiming success.
-            if all_skipped:
+            single_line = self._strings.skipped_single_line
+            if all_skipped and total == 1 and single_line is not None:
+                line = single_line(*self._last_skip)
+            elif all_skipped:
                 line = self._strings.all_skipped_line(skipped)
             elif skipped:
                 line = self._strings.complete_skipped_line(total - skipped, skipped)

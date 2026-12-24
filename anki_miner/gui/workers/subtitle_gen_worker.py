@@ -114,7 +114,7 @@ class SubtitleGenWorker(FileQueueWorker):
         # Skip-if-exists logic.
         if out_srt.exists() and not self._overwrite:
             logger.debug("subtitle_gen_worker: skipped %s (exists)", out_srt)
-            msg = self.tr("Skipped, exists")
+            msg = self.tr("already exists")
             self.file_progress.emit(idx, 100, msg)
             self.file_skipped.emit(idx, out_srt, msg)
             return
@@ -180,6 +180,6 @@ class SubtitleGenWorker(FileQueueWorker):
             # A skip, not a failure: extraction, the WAV load and transcription
             # all succeeded — the track was silent or music-only. The base
             # prints the file name itself, so the reason must not repeat it.
-            self.file_skipped.emit(idx, video_path, self.tr("No speech detected"))
+            self.file_skipped.emit(idx, video_path, self.tr("no speech detected"))
         elif status is SubtitleGenStatus.EXTRACTION_FAILED:
             self.file_finished.emit(idx, None, tr_format(self.tr("Audio extraction failed for %1"), name))

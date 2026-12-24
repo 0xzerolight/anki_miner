@@ -310,7 +310,7 @@ class CondenseWorker(FileQueueWorker):
         # Skip-if-exists keyed on the audio file only (D11).
         if out_audio.exists() and not self._overwrite:
             logger.debug("condense_worker: skipped %s (exists)", out_audio)
-            msg = self.tr("Skipped, exists")
+            msg = self.tr("already exists")
             self._emit(self.file_progress, idx, 100, msg)
             self._emit(self.file_skipped, idx, out_audio, msg)
             return

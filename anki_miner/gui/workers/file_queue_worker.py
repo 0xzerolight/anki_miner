@@ -77,8 +77,8 @@ class FileQueueWorker(CancellableWorker):
     #: (idx, out_path|None, error_str|None) — outcome for each item.
     file_finished = pyqtSignal(int, object, object)
     #: (idx, out_path, reason) — emitted when the output already exists and
-    #: overwrite is False. ``reason`` is the user-facing skip explanation; the
-    #: tab logs it, so a skip is never silent.
+    #: overwrite is False. ``reason`` is the user-facing skip explanation,
+    #: written to follow the file's name; the tab logs it, so a skip is never silent.
     file_skipped = pyqtSignal(int, object, str)
     #: Emitted once after all items have been processed (or skipped / errored).
     queue_finished = pyqtSignal(object)

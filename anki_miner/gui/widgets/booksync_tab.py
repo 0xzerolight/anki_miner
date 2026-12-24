@@ -116,6 +116,7 @@ class BookSyncTab(_ToolTabBase):
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to the audio"),
             task_title=self.tr("Audiobook sync"),
+            skipped_single_line=lambda name, reason: tr_format(self.tr("No subtitles written — %1: %2."), name, reason),
         )
 
         self._setup_ui()

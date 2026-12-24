@@ -151,6 +151,7 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to each video"),
             task_title=self.tr("Video OCR"),
+            skipped_single_line=lambda name, reason: tr_format(self.tr("No subtitles saved — %1: %2."), name, reason),
         )
         # F-18: the single video's image subtitle tracks, listed off the GUI
         # thread once its path settles. The generation drops a stale listing.

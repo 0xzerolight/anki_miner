@@ -749,11 +749,11 @@ def test_file_skipped_advances_progress(qtbot, tmp_path):
     assert tab.progress_widget.progress_bar.value() == 0
 
     for slot in skipped_slots:
-        slot(0, video1.with_suffix(".srt"), "Skipped, exists")
+        slot(0, video1.with_suffix(".srt"), "already exists")
     assert tab.progress_widget.progress_bar.value() == 50
 
     for slot in skipped_slots:
-        slot(1, video2.with_suffix(".srt"), "Skipped, exists")
+        slot(1, video2.with_suffix(".srt"), "already exists")
     assert tab.progress_widget.progress_bar.value() == 100
 
 
@@ -789,8 +789,8 @@ def test_all_skipped_run_names_the_remedy(qtbot, tmp_path):
         qtbot.waitUntil(lambda: fake_worker._started, timeout=3000)
 
     for slot in skipped_slots:
-        slot(0, sub1, "Skipped, exists")
-        slot(1, sub2, "Skipped, exists")
+        slot(0, sub1, "already exists")
+        slot(1, sub2, "already exists")
     for slot in finished_slots:
         slot(TerminalOutcome.SUCCESS)
 
@@ -835,8 +835,8 @@ def test_all_skipped_run_publishes_failed_outcome(qtbot, tmp_path):
         qtbot.waitUntil(lambda: fake_worker._started, timeout=3000)
 
     for slot in skipped_slots:
-        slot(0, sub1, "Skipped, exists")
-        slot(1, sub2, "Skipped, exists")
+        slot(0, sub1, "already exists")
+        slot(1, sub2, "already exists")
     for slot in finished_slots:
         slot(TerminalOutcome.SUCCESS)
 
@@ -879,8 +879,8 @@ def test_cancelled_all_skipped_run_publishes_cancelled_outcome(qtbot, tmp_path):
         qtbot.waitUntil(lambda: fake_worker._started, timeout=3000)
 
     for slot in skipped_slots:
-        slot(0, sub1, "Skipped, exists")
-        slot(1, sub2, "Skipped, exists")
+        slot(0, sub1, "already exists")
+        slot(1, sub2, "already exists")
     tab._on_cancel()
     for slot in finished_slots:
         slot(TerminalOutcome.CANCELLED)
@@ -924,7 +924,7 @@ def test_partially_skipped_run_reports_both_counts(qtbot, tmp_path):
     for slot in done_slots:
         slot(0, sub1, None)
     for slot in skipped_slots:
-        slot(1, sub2, "Skipped, exists")
+        slot(1, sub2, "already exists")
     for slot in finished_slots:
         slot(TerminalOutcome.SUCCESS)
 

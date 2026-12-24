@@ -294,14 +294,14 @@ def test_skip_if_exists_no_overwrite(qapp, tmp_path):
     worker.run()
 
     # Skip must emit file_skipped (with the reason), NOT file_finished.
-    assert cap["skipped"] == [(0, out, "Skipped, exists")]
+    assert cap["skipped"] == [(0, out, "already exists")]
     assert cap["finished"] == []
     assert cap["queue_finished"] == [True]
     # Retimer must NOT have been called.
     assert retimer_calls == []
-    # "Skipped, exists" progress must still be emitted.
+    # "already exists" progress must still be emitted.
     skipped_progress = [p for p in cap["progress"] if p[0] == 0 and p[1] == 100]
-    assert any("Skipped" in p[2] for p in skipped_progress)
+    assert any("already exists" in p[2] for p in skipped_progress)
 
 
 def test_overwrite_calls_retimer_on_existing(qapp, tmp_path):
