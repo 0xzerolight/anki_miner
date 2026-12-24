@@ -528,7 +528,9 @@ class TestPreviewAndPersistence:
 
         tab = _make_tab(_config(tmp_path), qtbot)
         with patch(_COMPUTE_AVAILABLE, return_value=True) as compute:
-            tab.update_config(dataclasses.replace(tab.config, mokuro_use_gpu=False))
+            # MainWindow.update_config bumps config_version on every update, this tab's own included.
+            bumped = tab.config.config_version + 1
+            tab.update_config(dataclasses.replace(tab.config, mokuro_use_gpu=False, config_version=bumped))
             assert compute.call_count == 0
             tab.update_config(dataclasses.replace(tab.config, mokuro_location=tmp_path / "m"))
             assert tab._availability_worker.wait(3000)
