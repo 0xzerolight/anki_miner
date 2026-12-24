@@ -79,7 +79,7 @@ if TYPE_CHECKING:
 _SUBTITLE_EXTS = (".srt", ".ass", ".ssa", ".vtt", ".smi", ".lrc")
 _SUBTITLE_FILTER_GLOB = "*.srt *.ass *.ssa *.vtt *.smi *.lrc"
 _MANGA_EXTS = (".mokuro", ".cbz", ".zip")
-_NOVEL_EXTS = (".epub", ".txt")
+_NOVEL_EXTS = (".epub", ".txt", ".pdf")
 
 # Stable session key for the folder this tab's Add dialog reopens in (D7).
 _HISTORY_KEY = "reading.subtitles.inputs"
@@ -93,6 +93,10 @@ _VISIBLE_FILE_ROWS = 4
 # worker's identity-keyed skip channel (the worker iterates its own frozen
 # snapshot, not the live list).
 _ITEM_ROLE = Qt.ItemDataRole.UserRole
+
+# The worker is through with these rows, but it never releases a claim, so
+# ``try_skip_item`` refuses them like the running one: remove without asking.
+_FINISHED_STATUSES = (ReadyItemStatus.COMPLETED, ReadyItemStatus.ERROR)
 
 # Item-data role holding each row's full path (A18). The row itself shows only
 # the file name; the path lives here, in the tooltip, and in COPY_ROLE so a
@@ -432,7 +436,7 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
             if worker is not None and queue_item is not None:
                 if queue_item.status == self._status_processing:
                     continue  # leave the row currently being mined in place
-                if not worker.try_skip_item(queue_item):
+                if queue_item.status not in _FINISHED_STATUSES and not worker.try_skip_item(queue_item):
                     continue
             self.file_list.takeItem(self.file_list.row(item))
         self._recompute_buttons()
@@ -457,7 +461,11 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
             queue_item = list_item.data(_ITEM_ROLE)
             if queue_item is not None and queue_item.status == self._status_processing:
                 continue  # keep the row being mined
-            if queue_item is not None and not worker.try_skip_item(queue_item):
+            if (
+                queue_item is not None
+                and queue_item.status not in _FINISHED_STATUSES
+                and not worker.try_skip_item(queue_item)
+            ):
                 continue
             self.file_list.takeItem(row)
         self._recompute_buttons()
@@ -526,7 +534,8 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
         if not paths:
             self._report_refusal(self.tr("Add at least one subtitle file first."))
             return
-        missing = [p for p in paths if not p.is_file()]
+        # A completed row is not mined again, so its file may be gone.
+        missing = [p for row, p in enumerate(paths) if not p.is_file() and not self._row_completed(row)]
         if missing:
             self._report_refusal(self.tr("A listed file no longer exists."), details=str(missing[0]))
             return
@@ -563,6 +572,12 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
                 item.error_message = None
         if self._launch_run(items):
             self._begin_progress()
+
+    def _row_completed(self, row: int) -> bool:
+        """Whether *row* already holds a mined file."""
+        list_item = self.file_list.item(row)
+        queue_item = list_item.data(_ITEM_ROLE) if list_item is not None else None
+        return queue_item is not None and queue_item.status is ReadyItemStatus.COMPLETED
 
     def _begin_progress(self) -> None:
         """Reset the whole-run bar and swap to the running button state."""

@@ -204,6 +204,23 @@ class TestDeckAndFields:
         assert tab.deck_combo.count() == 2
         assert tab.issue_banner().current_issue() is None
 
+    @pytest.mark.parametrize("decks", [["Show::Ep01", "Other"], ["Just Imported", "Show::Ep01", "Other"]])
+    def test_a_deck_that_could_not_be_read_is_read_once_anki_is_back(self, tab, deck_service, monkeypatch, decks):
+        def unreachable(service, deck, **kw):
+            raise ConnectionError("Anki is not reachable")
+
+        monkeypatch.setattr(tab_module, "inspect_deck", unreachable)
+        _pick_first_deck(tab)
+        assert tab.fields_widget.isHidden()
+
+        monkeypatch.setattr(tab_module, "inspect_deck", lambda service, deck, **kw: _inspection())
+        deck_service.decks = decks
+        tab.ensure_decks()
+
+        assert tab.deck_combo.currentText() == "Show::Ep01"
+        assert tab.sentence_combo.currentText() == "Expression"
+        assert not tab.fields_widget.isHidden()
+
     def test_a_stale_inspection_is_ignored(self, tab, monkeypatch):
         pending: list[tuple] = []
         monkeypatch.setattr(

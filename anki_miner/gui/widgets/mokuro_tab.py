@@ -572,18 +572,6 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         if not folder.is_dir():
             self.show_screen_issue(ScreenIssue(summary=self.tr("That folder no longer exists."), details=folder_str))
             return
-        # mokuro writes the .mokuro sidecars beside the input.
-        if not os.access(folder, os.W_OK):
-            self.show_screen_issue(
-                ScreenIssue(
-                    summary=self.tr("Manga folder is not writable."),
-                    details=tr_format(
-                        self.tr("mokuro writes its .mokuro files beside the volumes; check permissions for %1."),
-                        folder_str,
-                    ),
-                )
-            )
-            return
 
         self._scan_pending_run = True
         self.run_button.setEnabled(False)
@@ -593,7 +581,7 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
             self._scan_pending_run = False
             volumes = cast("list[MokuroVolume]", result)
             if not volumes:
-                self.run_button.setEnabled(True)
+                self._apply_run_gate()
                 self._refresh_mokuro_setup_state()
                 self.show_screen_issue(
                     ScreenIssue(
@@ -605,11 +593,27 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
                     )
                 )
                 return
+            # The folder every .mokuro lands in: the picked one for a series, its
+            # parent when the picked folder is itself the volume.
+            output_dir = volumes[0].output.parent
+            if not os.access(output_dir, os.W_OK):
+                self._apply_run_gate()
+                self._refresh_mokuro_setup_state()
+                self.show_screen_issue(
+                    ScreenIssue(
+                        summary=self.tr("Manga folder is not writable."),
+                        details=tr_format(
+                            self.tr("mokuro writes its .mokuro files beside the volumes; check permissions for %1."),
+                            str(output_dir),
+                        ),
+                    )
+                )
+                return
             self._start_worker(volumes)
 
         def _on_error(msg: str) -> None:
             self._scan_pending_run = False
-            self.run_button.setEnabled(True)
+            self._apply_run_gate()
             self._refresh_mokuro_setup_state()
             self.show_screen_issue(ScreenIssue(summary=self.tr("That folder could not be scanned."), details=msg))
 
@@ -642,7 +646,7 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
             self.log_widget.append_info(str(self._run_volumes[idx].source))
 
     def _on_worker_finished(self) -> None:
-        """Release the QThread, then re-enable Install now the run is truly over.
+        """Release the QThread, then re-apply Run's and Install's gates now the run is truly over.
 
         ``queue_finished`` can land while ``QThread.isRunning()`` still
         reports True (it fires from the worker thread just before the thread
@@ -651,6 +655,8 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         the setup card's run-in-flight gate.
         """
         super()._on_worker_finished()
+        # The base slot enabled Run without asking whether mokuro is still usable.
+        self._apply_run_gate()
         self._refresh_mokuro_setup_state()
 
     # ------------------------------------------------------------------

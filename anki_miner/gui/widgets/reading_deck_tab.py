@@ -127,6 +127,8 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         self._deck_fetch_failed = False
         self._inspect_worker: SingleCallWorker | None = None
         self._inspect_generation = 0
+        # The picked deck could not be read; the next good deck list retries it.
+        self._inspect_failed = False
         # None until the picked deck has been read (an empty deck reads as 0).
         self._note_count: int | None = None
         self._deck_fetch_issue: ScreenIssue | None = None
@@ -357,6 +359,8 @@ class ReadingDeckTab(_ReadingMiningTabBase):
                 self.clear_screen_issue()
             self._deck_fetch_issue = None
         if names == listed:
+            if self._inspect_failed:
+                self._on_deck_changed(self.deck_combo.currentIndex())
             return
         picked = self._selected_deck()
         # Refill without firing _on_deck_changed, so a deck that is still
@@ -370,9 +374,10 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             self.deck_combo.setCurrentIndex(max(index, 0))
         finally:
             self.deck_combo.blockSignals(False)
-        if picked and index < 0:
-            # The picked deck is gone (renamed or deleted in Anki).
-            self._on_deck_changed(0)
+        if picked and (index < 0 or self._inspect_failed):
+            # The picked deck is gone (renamed or deleted in Anki), or Anki is
+            # back after a failed read of it.
+            self._on_deck_changed(max(index, 0))
 
     def _on_deck_fetch_error(self, message: str) -> None:
         logger.warning("Anki Deck deck fetch failed: error=%s", message)
@@ -393,6 +398,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             assert self._inspect_worker is not None
             self._inspect_worker.cancel()
         self._inspect_worker = None
+        self._inspect_failed = False
         self._note_count = None
         for combo in self._field_combos():
             while combo.count() > 1:
@@ -453,6 +459,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         if generation != self._inspect_generation:
             return
         logger.warning("Anki Deck inspect failed: error=%s", message)
+        self._inspect_failed = True
         self.status_label.setText(message)
 
     # ------------------------------------------------------------------

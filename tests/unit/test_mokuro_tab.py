@@ -462,11 +462,70 @@ class TestRun:
         cls.assert_not_called()
         assert "not writable" in issues[0].summary.lower()
 
+    def test_a_read_only_page_folder_runs_when_its_parent_is_writable(self, qtbot, tmp_path):
+        """One picked volume: mokuro writes into its parent, never into the page folder."""
+        volume = _series(tmp_path) / "vol1"
+        tab = _make_tab(_config(tmp_path), qtbot)
+        tab.folder_selector.set_path(str(volume))
+        fake = _FakeWorker()
+        with (
+            patch(_AVAILABLE, return_value=True),
+            patch(_OS_ACCESS, side_effect=lambda path, *_a, **_kw: Path(path) != volume),
+            patch(_WORKER_CLS, return_value=fake) as cls,
+        ):
+            tab._on_run()
+            qtbot.waitUntil(lambda: not tab._scan_pending_run, timeout=3000)
+        assert fake.started
+        assert [v.source for v in cls.call_args.args[1]] == [volume]
+
+    def test_a_volume_in_an_unwritable_parent_is_refused(self, qtbot, tmp_path):
+        volume = _series(tmp_path) / "vol1"
+        tab = _make_tab(_config(tmp_path), qtbot)
+        tab.folder_selector.set_path(str(volume))
+        issues: list = []
+        with (
+            patch(_AVAILABLE, return_value=True),
+            patch(_OS_ACCESS, side_effect=lambda path, *_a, **_kw: Path(path) != volume.parent),
+            patch.object(tab, "show_screen_issue", side_effect=issues.append),
+            patch(_WORKER_CLS) as cls,
+        ):
+            tab._on_run()
+            qtbot.waitUntil(lambda: not tab._scan_pending_run, timeout=3000)
+        cls.assert_not_called()
+        assert "not writable" in issues[0].summary.lower()
+        assert str(volume.parent) in issues[0].details
+        assert tab.run_button.isEnabled()
+
     def test_probe_landing_during_run_scan_keeps_run_disabled(self, qtbot, tmp_path):
         tab = _make_tab(_config(tmp_path), qtbot)
         tab._scan_pending_run = True
         tab._apply_probe_result(True)
         assert not tab.run_button.isEnabled()
+
+    def test_mokuro_lost_mid_run_leaves_run_disabled_afterwards(self, qtbot, tmp_path):
+        """A switch to a language without its OCR model lands its probe during the run."""
+        tab = _make_tab(_config(tmp_path), qtbot)
+        tab.folder_selector.set_path(str(_series(tmp_path)))
+        _run(tab, qtbot, _FakeWorker())
+        tab._apply_probe_result(MangaOcrState(available=False, mokuro=True))
+
+        tab._on_queue_finished()
+        tab._on_worker_finished()
+
+        assert not tab.run_button.isEnabled()
+
+    def test_mokuro_lost_mid_scan_leaves_run_disabled_afterwards(self, qtbot, tmp_path):
+        tab = _make_tab(_config(tmp_path), qtbot)
+        tab.folder_selector.set_path(str(_series(tmp_path)))
+        for continuation, answer in ((2, []), (3, "Permission denied")):
+            tab._apply_probe_result(True)
+            with patch(_RUN_OFF_THREAD) as dispatch:
+                tab._on_run()
+            tab._apply_probe_result(MangaOcrState(available=False, mokuro=True))
+
+            dispatch.call_args.args[continuation](answer)
+
+            assert not tab.run_button.isEnabled()
 
     def test_pending_run_scan_blocks_a_second_scan(self, qtbot, tmp_path):
         tab = _make_tab(_config(tmp_path), qtbot)
