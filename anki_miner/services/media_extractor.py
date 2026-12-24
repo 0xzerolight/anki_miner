@@ -1382,12 +1382,23 @@ class MediaExtractorService:
         if screenshot_time is None:
             screenshot_time = resolve_screenshot_time(None, start_time, duration, self.config.screenshot_offset)
 
-        cmd = self._still_command(video_file, screenshot_time, output_path, threads)
-        if not self._run_ffmpeg(
-            cmd, "Static screenshot extraction", timeout=30, context=output_path.name, proc_registry=proc_registry
-        ):
-            return False
-        return output_path.exists()
+        def grab(second: float) -> bool:
+            cmd = self._still_command(video_file, second, output_path, threads)
+            return (
+                self._run_ffmpeg(
+                    cmd,
+                    "Static screenshot extraction",
+                    timeout=30,
+                    context=output_path.name,
+                    proc_registry=proc_registry,
+                )
+                and output_path.exists()
+            )
+
+        # A line can claim to end after the video does (YouTube's last
+        # auto-caption cue usually does), which puts its offset past the last
+        # frame. The line's own start is still inside the video.
+        return grab(screenshot_time) or (screenshot_time > start_time and grab(start_time))
 
     def _still_command(
         self, video_file: Path, screenshot_time: float, output_path: Path, threads: int | None
