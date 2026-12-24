@@ -498,6 +498,19 @@ class TestQueueRecovery:
         assert tab.file_list.item(0).data(Qt.ItemDataRole.UserRole).status is ReadyItemStatus.COMPLETED
         assert tab.issue_banner().current_issue() is None
 
+    def test_a_mined_file_that_is_gone_does_not_block_new_ones(self, tab, tmp_path):
+        queue_cls = tab._queue_worker_cls
+        done_path = _sub_file(tmp_path, "done.srt")
+        _mine(tab, [done_path])
+        queue_cls.call_args.kwargs["items"][0].status = ReadyItemStatus.COMPLETED
+        tab._on_worker_finished()
+        done_path.unlink()
+
+        _mine(tab, [_sub_file(tmp_path, "new.srt")])
+
+        assert tab.issue_banner().current_issue() is None
+        assert [item.title for item in queue_cls.call_args.kwargs["items"]] == ["new"]
+
     def test_mine_reruns_a_row_that_failed_this_session(self, tab, tmp_path):
         queue_cls = tab._queue_worker_cls
         failed_path = _sub_file(tmp_path, "failed.srt")

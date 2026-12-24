@@ -534,7 +534,8 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
         if not paths:
             self._report_refusal(self.tr("Add at least one subtitle file first."))
             return
-        missing = [p for p in paths if not p.is_file()]
+        # A completed row is not mined again, so its file may be gone.
+        missing = [p for row, p in enumerate(paths) if not p.is_file() and not self._row_completed(row)]
         if missing:
             self._report_refusal(self.tr("A listed file no longer exists."), details=str(missing[0]))
             return
@@ -571,6 +572,12 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
                 item.error_message = None
         if self._launch_run(items):
             self._begin_progress()
+
+    def _row_completed(self, row: int) -> bool:
+        """Whether *row* already holds a mined file."""
+        list_item = self.file_list.item(row)
+        queue_item = list_item.data(_ITEM_ROLE) if list_item is not None else None
+        return queue_item is not None and queue_item.status is ReadyItemStatus.COMPLETED
 
     def _begin_progress(self) -> None:
         """Reset the whole-run bar and swap to the running button state."""
