@@ -1022,7 +1022,7 @@ QPushButton#secondary:disabled,
 QPushButton#danger:disabled {
     background-color: transparent;
     color: ${color-text-disabled};
-    border-color: ${color-disabled};
+    border-color: ${color-border};
 }
 
 QPushButton#ghost:disabled {
