@@ -162,6 +162,7 @@ class KeyboardSettingsPanel(FormPanel):
         self.restore_defaults_button = ModernButton(self.tr("Restore defaults"), variant="secondary")
         self.restore_defaults_button.clicked.connect(self.restore_defaults)
         self.add_widget(self.restore_defaults_button)
+        self._main_layout.setAlignment(self.restore_defaults_button, Qt.AlignmentFlag.AlignLeft)
         self.add_stretch()
 
     def _add_row(self, action_id: str) -> None:
