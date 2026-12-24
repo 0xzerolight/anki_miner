@@ -263,10 +263,10 @@ class ReadingNovelsTab(_ReadingMiningTabBase):
             elif suffix in _SUBTITLE_EXTS:
                 subtitle_seen = True
         if manga_seen:
-            self.log_widget.append_info(self.tr("Manga is mined in the Manga tab."))
+            self._report_refusal(self.tr("Manga is mined in the Manga tab."))
         if subtitle_seen:
             # A22: name a tab that exists.
-            self.log_widget.append_info(self.tr("Subtitle files are mined in Reading → Subtitle Files."))
+            self._report_refusal(self.tr("Subtitle files are mined in Reading → Subtitle Files."))
         event.acceptProposedAction()
 
     # ------------------------------------------------------------------

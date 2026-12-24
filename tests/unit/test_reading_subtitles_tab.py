@@ -253,7 +253,7 @@ class TestDragDrop:
         with patch(_URLS, return_value=[_url(str(vol))]):
             tab.dropEvent(event)
         assert tab.listed_paths() == []
-        assert "Manga tab" in tab.log_widget.text_edit.toPlainText()
+        assert tab.issue_banner().current_issue().summary == "Manga is mined in the Manga tab."
 
     def test_novel_drop_hints(self, tab, tmp_path):
         book = tmp_path / "book.epub"
@@ -261,7 +261,7 @@ class TestDragDrop:
         with patch(_URLS, return_value=[_url(str(book))]):
             tab.dropEvent(event)
         assert tab.listed_paths() == []
-        assert "Novels tab" in tab.log_widget.text_edit.toPlainText()
+        assert tab.issue_banner().current_issue().summary == "Novels are mined in the Novels tab."
 
     def test_drag_enter_accepts_subtitle(self, tab, tmp_path):
         event = MagicMock()
