@@ -236,6 +236,9 @@ _OFFLINE_DICTIONARY_REQUIRED_MESSAGE = (
 )
 
 _FFMPEG_REQUIRED_MESSAGE = "ffmpeg was not found. Install it, then mine again."
+#: ``gui/utils/run_failure.py`` recognises these two by their words.
+_NO_PICTURE_MESSAGE = "This file has no video picture."
+_VIDEO_UNREADABLE_MESSAGE = "This video file cannot be read."
 
 
 def wait_for_anki_sync(anki_service: AnkiService, presenter: PresenterProtocol, cancelled: Callable[[], bool]) -> None:
@@ -1856,6 +1859,19 @@ class EpisodeProcessor:
                 len(sample),
             )
         )
+
+    def _check_picture(self, video_file: Path) -> None:
+        """Fail before the word review when every card needs a picture the file cannot give.
+
+        Not on an API run, which checks its video itself (and a dry run cuts nothing).
+        """
+        if not self.preflight_ffmpeg or not self.config.anki_fields.get("picture"):
+            return
+        has_picture = self.media_extractor.has_picture(video_file)
+        if has_picture is None:
+            raise AnkiMinerException(_VIDEO_UNREADABLE_MESSAGE)
+        if has_picture is False:
+            raise AnkiMinerException(_NO_PICTURE_MESSAGE)
 
     def _warn_if_other_audio(self, video_file: Path, audio_track_override: int | None) -> None:
         """Warn when the clips will come from a track not in the mining language (I1-012)."""
@@ -3791,6 +3807,9 @@ class EpisodeProcessor:
                 # The merge's caps and dedup can drop words; a curator re-stamps
                 # this from its selection, a run without one reports it as is.
                 ctx.new_words_found = len(unknown_words)
+
+            if fixed_subset is None and not audio_only:  # the season's pre-pass already checked
+                self._check_picture(video_file)
 
             # F-04: the feature is on and no file was chosen, so the run picks a
             # translation itself (a sidecar named for the video or a text track

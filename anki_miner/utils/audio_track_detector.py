@@ -183,12 +183,16 @@ def _positive_int(value: object) -> int | None:
     return number if number > 0 else None
 
 
-def _run_ffprobe_json(video_path: Path, select_streams: str, ffprobe_cmd: str) -> dict | None:
+def _run_ffprobe_json(
+    video_path: Path, select_streams: str, ffprobe_cmd: str, *, refused: dict | None = None
+) -> dict | None:
     """Run ffprobe for ``select_streams`` and return the parsed JSON object.
 
     Returns ``None`` if ffprobe fails, times out, raises an OSError, returns a
     non-zero exit code, or returns output that does not parse as JSON. Callers
-    translate ``None`` into their documented empty/None fallback.
+    translate ``None`` into their documented empty/None fallback. ``refused``
+    replaces ``None`` for a non-zero exit, which means ffprobe ran and could not
+    read the file.
 
     ffprobe always emits UTF-8 JSON, so stdout is decoded with
     ``encoding="utf-8", errors="replace"`` — not the platform locale codec,
@@ -241,7 +245,7 @@ def _run_ffprobe_json(video_path: Path, select_streams: str, ffprobe_cmd: str) -
             elapsed_s=elapsed_s,
             level=logging.WARNING,
         )
-        return None
+        return refused
 
     try:
         data: dict = json.loads(proc.stdout)
@@ -582,6 +586,20 @@ def get_primary_video_codec(video_file: Path, ffprobe_cmd: str = "ffprobe") -> s
 
     codec = streams[0].get("codec_name")
     return codec.lower() if codec else None
+
+
+def has_video_stream(video_file: Path, ffprobe_cmd: str = "ffprobe") -> bool | None:
+    """Whether *video_file* has a picture; None when ffprobe cannot read the file.
+
+    True as well when the probe itself failed (no ffprobe, a timeout): that says
+    nothing about the file, so it must not stop a run.
+    """
+    data = _run_ffprobe_json(video_file, "v:0", ffprobe_cmd, refused={})
+    if data is None:
+        return True
+    if "streams" not in data:
+        return None
+    return bool(data["streams"])
 
 
 def get_video_size(video_file: Path, ffprobe_cmd: str = "ffprobe") -> tuple[int, int] | None:
