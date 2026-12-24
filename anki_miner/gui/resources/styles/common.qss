@@ -905,6 +905,13 @@ QScrollArea > QWidget {
     background-color: ${color-background};
 }
 
+/* The gutter a scroll bar sits in is such a child as well, and it must show the
+   surface the scroller is on, not a strip of window background. */
+QScrollArea > QWidget#qt_scrollarea_vcontainer,
+QScrollArea > QWidget#qt_scrollarea_hcontainer {
+    background-color: transparent;
+}
+
 /* System Health's row list, the Word Curator's side column and the track
    pickers' list. The two rules above paint any scroll area in `background`,
    which inside a dialog painted in `surface` reads as an unrounded inset slab
