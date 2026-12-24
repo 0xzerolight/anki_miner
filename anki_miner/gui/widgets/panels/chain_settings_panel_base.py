@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QShowEvent
 from PyQt6.QtWidgets import (
     QApplication,
@@ -52,6 +52,7 @@ from PyQt6.QtWidgets import (
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.config_commit import ConfigCommitResult
 from anki_miner.gui.utils.focus_ring import KEYBOARD_FOCUS_PROPERTY
+from anki_miner.gui.utils.qt_helpers import CELL_PADDING_Y
 from anki_miner.gui.utils.run_off_thread import run_off_thread
 from anki_miner.gui.widgets.base import FormPanel, ScreenIssue, ScreenIssueHost, page_filler
 from anki_miner.gui.widgets.enhanced.modern_button import ButtonVariant, ModernButton, make_menu_button
@@ -1183,7 +1184,10 @@ class ChainSettingsPanelBase(ScreenIssueHost, FormPanel):
                 row.move_down_requested.connect(self._on_row_move_down)
                 self._connect_row_repair(row)
                 item = QListWidgetItem()
-                item.setSizeHint(row.sizeHint())
+                # The stylesheet's item padding comes off the row's own height,
+                # so it is added here or the name loses its descenders.
+                hint = row.sizeHint()
+                item.setSizeHint(QSize(hint.width(), hint.height() + 2 * CELL_PADDING_Y))
                 self._list.addItem(item)
                 self._list.setItemWidget(item, row)
         finally:
