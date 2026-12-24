@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import logging
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
 
-from PyQt6.QtCore import QAbstractTableModel, QCoreApplication, QModelIndex, QObject, QSortFilterProxyModel, Qt
+from PyQt6.QtCore import QAbstractTableModel, QCoreApplication, QModelIndex, QObject, QSortFilterProxyModel, Qt, QTimer
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -295,7 +295,12 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
         }
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText(self.tr("Filter…"))
-        self.search_input.textChanged.connect(self._on_search_changed)
+        # Every row is checked in Python, so the search waits for a pause in the typing.
+        self._search_timer = QTimer(self)
+        self._search_timer.setSingleShot(True)
+        self._search_timer.setInterval(150)
+        self._search_timer.timeout.connect(self._apply_search)
+        self.search_input.textChanged.connect(lambda: self._search_timer.start())
         # WP-06: which source to show. It opens on every source (owner ruling,
         # 2026-11-24), so the table matches the count line under it. Export
         # follows this filter: pick "Added by you" to export only your words.
@@ -487,8 +492,8 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
 
         self._on_rebuild(done)
 
-    def _on_search_changed(self, text: str) -> None:
-        self._proxy.set_needle(text)
+    def _apply_search(self) -> None:
+        self._proxy.set_needle(self.search_input.text())
         self._sync_remove_button()
 
     def _source_label(self, source: str) -> str:
@@ -506,21 +511,19 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             for row in range(self._proxy.rowCount())
         ]
 
-    def _selected_rows(self) -> list[KnownWordRow]:
+    def _selected_rows(self) -> Iterator[KnownWordRow]:
         selection = self.word_table.selectionModel()
         if selection is None:
-            return []
-        return [
-            self._model.row_at(self._proxy.mapToSource(index).row())
-            for index in selection.selectedRows(KnownWordsTableModel.WORD)
-        ]
+            return
+        for index in selection.selectedRows(KnownWordsTableModel.WORD):
+            yield self._model.row_at(self._proxy.mapToSource(index).row())
 
     def _selected_user_words(self) -> set[str]:
         """Selected words you added: the only rows Remove may touch (R10)."""
         return {row.lemma for row in self._selected_rows() if row.source == "user"}
 
     def _sync_remove_button(self, *_args: object) -> None:
-        self.remove_button.setEnabled(self._db_ready() and bool(self._selected_user_words()))
+        self.remove_button.setEnabled(self._db_ready() and any(row.source == "user" for row in self._selected_rows()))
 
     def done(self, result: int) -> None:
         """Close the dialog and invalidate unfinished async UI callbacks."""

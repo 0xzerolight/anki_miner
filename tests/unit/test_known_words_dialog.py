@@ -139,6 +139,7 @@ class TestSearch:
         dlg = KnownWordsManagerDialog(db)
         qtbot.addWidget(dlg)
         dlg.search_input.setText("カレー")
+        qtbot.waitUntil(lambda: not dlg._search_timer.isActive(), timeout=5000)
         assert _shown(dlg) == ["カレー"]
 
 
