@@ -23,7 +23,13 @@ from __future__ import annotations
 
 from PyQt6.QtCore import QCoreApplication
 
-from anki_miner.models.processing import NotMinedReason, NotMinedReport, TerminalOutcome, WhitelistCoverage
+from anki_miner.models.processing import (
+    NotMinedReason,
+    NotMinedReport,
+    TerminalOutcome,
+    WhitelistCoverage,
+    ZeroCardsReason,
+)
 from anki_miner.utils.i18n import tr_format
 
 
@@ -67,6 +73,24 @@ def nothing_new_to_mine() -> str:
     return QCoreApplication.translate("ResultCopy", "No cards created. Every word is already known.")
 
 
+def zero_cards_line(reason: ZeroCardsReason) -> str:
+    """The receipt of a clean run that made no card: the outcome, then why."""
+    if reason is ZeroCardsReason.ALL_KNOWN:
+        return nothing_new_to_mine()
+    return {
+        ZeroCardsReason.NO_WORDS: QCoreApplication.translate("ResultCopy", "No cards created. No words were found."),
+        ZeroCardsReason.NO_DEFINITION: QCoreApplication.translate(
+            "ResultCopy", "No cards created. Your dictionaries have no entry for any new word."
+        ),
+        ZeroCardsReason.FILTERED: QCoreApplication.translate(
+            "ResultCopy", "No cards created. Your filters removed every new word."
+        ),
+        ZeroCardsReason.ANKI_REFUSED: QCoreApplication.translate(
+            "ResultCopy", "No cards created. Anki did not accept them."
+        ),
+    }[reason]
+
+
 def copied() -> str:
     """Clipboard confirmation. It happened; there is nothing to celebrate."""
     return QCoreApplication.translate("ResultCopy", "Copied")
@@ -81,6 +105,7 @@ def run_summary(
     notes_added: int,
     duration: str,
     suspended: bool = False,
+    zero_cards_reason: ZeroCardsReason | None = None,
 ) -> str:
     """Compose the line a finished run leaves behind (D20).
 
@@ -103,7 +128,10 @@ def run_summary(
             :func:`~anki_miner.gui.utils.progress_telemetry.format_duration_words`).
         suspended: Whether the machine slept mid-run, in which case the clock
             is active time and the line says so.
+        zero_cards_reason: Why a clean run made no card; it replaces the count.
     """
+    if outcome is TerminalOutcome.SUCCESS and notes_added == 0 and zero_cards_reason is not None:
+        return zero_cards_line(zero_cards_reason)
     multi = items_total > 1 and bool(item_noun)
     # D20 item 5: the receipt counts cards, the unit the status bar and the
     # results window already use. Two literals per shape, chosen by count,

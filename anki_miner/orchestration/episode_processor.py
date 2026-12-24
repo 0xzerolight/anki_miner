@@ -21,7 +21,14 @@ from typing import TYPE_CHECKING, Any
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from anki_miner.config import AnkiMinerConfig
-from anki_miner.exceptions import AnkiBusyError, AnkiMinerException, OperationCancelled, SetupError, SubtitleParseError
+from anki_miner.exceptions import (
+    AnkiBusyError,
+    AnkiConnectionError,
+    AnkiMinerException,
+    OperationCancelled,
+    SetupError,
+    SubtitleParseError,
+)
 from anki_miner.interfaces import PresenterProtocol, ProgressCallback
 from anki_miner.languages.registry import audio_track_language_name, config_language, get_profile
 from anki_miner.models import (
@@ -34,6 +41,7 @@ from anki_miner.models import (
     ProcessingResult,
     TokenizedWord,
     WhitelistCoverage,
+    ZeroCardsReason,
 )
 from anki_miner.models.reading import ReadingUnit
 from anki_miner.models.youtube import FetchedMedia, SubMode
@@ -46,7 +54,11 @@ from anki_miner.services import (
     WordFilterService,
 )
 from anki_miner.services.anki_note_builder import CARD_TAGS_KEY, has_tag_tokens, render_card_tags
-from anki_miner.services.anki_service import BUSY_WAIT_S, is_transient_anki_transport_error
+from anki_miner.services.anki_service import (
+    BUSY_WAIT_S,
+    is_anki_closed_error,
+    is_transient_anki_transport_error,
+)
 from anki_miner.services.cue_merge import auto_line_expansion, merge_budget_seconds
 from anki_miner.services.definition_service import preferred_dictionaries
 from anki_miner.services.dictionary.card_style_block import attach_card_style_block
@@ -420,6 +432,10 @@ _LANGUAGE_CHECK_SAMPLE = 200
 _LANGUAGE_CHECK_MIN_WORDS = 30
 _LANGUAGE_CHECK_FLOOR = 0.5
 
+#: Seconds between looks while a reviewed run waits for Anki; also how long
+#: Cancel can take to be noticed there.
+_ANKI_WAIT_POLL_S = 1.0
+
 
 def _build_pos_context(words: list[TokenizedWord]) -> dict[str, str]:
     """Map each word's ``mined_form`` to its token's part of speech for the
@@ -476,6 +492,8 @@ class _EpisodeContext:
     receipt: dict[str, Any] | None = None
 
     # Accumulator fields populated as phases progress.
+    #: The user chose this run's words, so they are worth waiting for Anki.
+    reviewed: bool = False
     errors: list[str] = field(default_factory=list)
     total_words_found: int = 0
     new_words_found: int = 0
@@ -513,6 +531,8 @@ class _EpisodeContext:
     #: Why each word this item saw made no card, filled in pipeline order (first
     #: reason wins); phases 3-5 are read at the run's exit by _stamp_not_mined.
     not_mined: dict[str, NotMinedReason] = field(default_factory=dict)
+    #: Set where the run turns out to have nothing to card.
+    zero_cards_reason: ZeroCardsReason | None = None
 
     def build_result(self, **overrides: Any) -> ProcessingResult:
         """Construct a ProcessingResult from accumulated state.
@@ -530,6 +550,7 @@ class _EpisodeContext:
             "comprehension_percentage": self.comprehension_percentage,
             "video_file": self.video_file_str,
             "subtitle_file": self.subtitle_file_str,
+            "zero_cards_reason": self.zero_cards_reason,
         }
         defaults.update(overrides)
         return ProcessingResult(**defaults)
@@ -720,6 +741,10 @@ class EpisodeProcessor:
         # run N+1. Dropping the reference in a ``finally`` makes the bridge
         # per-run by construction.
         self._external_cancel: Callable[[], bool] | None = None
+        #: The app's workers set this: a closed Anki after a word review is waited
+        #: out, so the choices survive. Off for the command line, where nobody
+        #: may be there to open Anki.
+        self.waits_for_anki_after_review = False
         # What _parse_sentence passes as subtitle_cleanup: each entry point sets
         # it to what its own phase-1 parse used, so the curator's sentence editor
         # and _materialize_sentence_edits tokenise the way the run did.
@@ -776,6 +801,37 @@ class EpisodeProcessor:
             return True
         external = self._external_cancel
         return external is not None and external()
+
+    def wait_for_anki(self, progress_callback: ProgressCallback | None = None) -> bool:
+        """Wait until Anki answers. False when the run was cancelled first."""
+        message = QCoreApplication.translate("EpisodeProcessor", "Anki is not running. Open Anki to continue.")
+        self.presenter.show_warning(message)
+        if progress_callback:
+            progress_callback.on_start(0, message)
+        while not self.cancelled:
+            time.sleep(_ANKI_WAIT_POLL_S)
+            if self.anki_service.collection_answers():
+                return True
+        return False
+
+    def _create_cards(
+        self, ctx: _EpisodeContext, card_data: list[CardPayload], progress_callback: ProgressCallback | None
+    ) -> list[int]:
+        """``create_cards_batch``, repeated once Anki is open again after a review.
+
+        Only while no note was submitted: repeating after that could add cards twice.
+        """
+        while True:
+            try:
+                return self.anki_service.create_cards_batch(card_data, progress_callback)
+            except AnkiConnectionError as e:
+                if (
+                    not (ctx.reviewed and self.waits_for_anki_after_review and is_anki_closed_error(e))
+                    or self.anki_service.anki_write_state is not AnkiWriteState.NO_NOTE_WRITE
+                ):
+                    raise
+                if not self.wait_for_anki(progress_callback):
+                    return []
 
     @property
     def _reading_tts_active(self) -> bool:
@@ -1062,6 +1118,11 @@ class EpisodeProcessor:
         so it does not enumerate a specific list.
         """
         if ctx.candidate_words_found > 0:
+            ctx.zero_cards_reason = (
+                ZeroCardsReason.NO_DEFINITION
+                if len(self.last_definition_rejects) == ctx.candidate_words_found
+                else ZeroCardsReason.FILTERED
+            )
             self.presenter.show_warning(
                 tr_format(
                     QCoreApplication.translate(
@@ -1078,6 +1139,7 @@ class EpisodeProcessor:
             # (D47-B). Orchestration must not import the GUI, so the sentence is
             # duplicated rather than shared; ``test_result_copy`` fails if the two
             # drift apart.
+            ctx.zero_cards_reason = ZeroCardsReason.ALL_KNOWN
             self.presenter.show_info(
                 QCoreApplication.translate("EpisodeProcessor", "No cards created. Every word is already known.")
             )
@@ -1101,6 +1163,7 @@ class EpisodeProcessor:
                 QCoreApplication.translate("EpisodeProcessor", "Mining %n selected word(s)", "", len(kept))
             )
         else:
+            ctx.zero_cards_reason = ZeroCardsReason.ALL_KNOWN
             self.presenter.show_info(
                 QCoreApplication.translate("EpisodeProcessor", "No cards created. Every word is already known.")
             )
@@ -2681,10 +2744,12 @@ class EpisodeProcessor:
 
         self.anki_service.set_cancelled_check(lambda: self.cancelled)
         try:
-            created_note_ids = self.anki_service.create_cards_batch(card_data, progress_callback)
+            created_note_ids = self._create_cards(ctx, card_data, progress_callback)
         finally:
             self.anki_service.set_cancelled_check(None)
         cards_created = len(created_note_ids)
+        if card_data and not created_note_ids:
+            ctx.zero_cards_reason = ZeroCardsReason.ANKI_REFUSED
         confirmed_mined_forms = list(self.anki_service.last_created_mined_forms)
         if self.cancelled and CANCELLED_ERROR not in ctx.errors:
             ctx.errors.append(CANCELLED_ERROR)
@@ -3158,6 +3223,7 @@ class EpisodeProcessor:
         if curated is None:
             # The user cancelled/rejected the curation dialog.
             return self._cancelled_result_from_ctx(ctx)
+        ctx.reviewed = True
         ctx.new_words_found = len(curated)
         if not curated:
             if not quiet:
@@ -3655,6 +3721,7 @@ class EpisodeProcessor:
             if not all_words:
                 entries = self.subtitle_parser.parse_raw_entries(subtitle_file, subtitle_offset)
                 self.presenter.show_warning(self._no_words_message(text for _start, _end, text in entries))
+                ctx.zero_cards_reason = ZeroCardsReason.NO_WORDS
                 if not makes_words:
                     return ctx.build_result()
                 unknown_words: list[TokenizedWord] = []
@@ -3677,6 +3744,7 @@ class EpisodeProcessor:
                 # The pre-pass already reported this file's parse and filter drops;
                 # this pass's own phase 2 picked nothing (the season curator did).
                 ctx.not_mined.clear()
+                ctx.reviewed = True
                 unknown_words = self._season_subset_still_unknown(ctx, fixed_subset)
                 if not unknown_words:
                     return ctx.build_result(new_words_found=0)
@@ -4344,6 +4412,7 @@ class EpisodeProcessor:
                 self.presenter.show_warning(
                     self._no_words_message((unit.text for unit in document.units), reading=True)
                 )
+                ctx.zero_cards_reason = ZeroCardsReason.NO_WORDS
                 if not makes_words:
                     return ctx.build_result()
                 unknown_words: list[TokenizedWord] = []

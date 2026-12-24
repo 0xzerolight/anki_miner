@@ -246,7 +246,7 @@ class TestBackfillScanWorker:
         worker.wait(5000)
         qtbot.waitUntil(lambda: tab.worker_thread is None, timeout=5000)
 
-        warning = "Pitch accent source 'primary' unavailable; skipped"
+        warning = "Pitch accent source 'primary' could not be loaded. Reimport it in Settings → Pitch Accent."
         assert tab._plan is not None
         planned = {change.field_key for note in tab._plan.notes for change in note.changes}
         assert planned == {"expression_furigana", "pitch_text"}

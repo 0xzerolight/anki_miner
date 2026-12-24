@@ -123,6 +123,7 @@ class EpisodeWorkerThread(ProcessorOwningWorker):
             if self.processor is None:
                 assert self._processor_factory is not None  # validated in __init__
                 self.processor = self._processor_factory()
+            self.processor.waits_for_anki_after_review = True
 
             result = self.processor.process_episode(
                 self.video_file,

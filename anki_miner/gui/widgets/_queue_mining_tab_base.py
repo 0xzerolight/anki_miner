@@ -52,7 +52,7 @@ import contextlib
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from PyQt6.QtCore import QCoreApplication, QSignalBlocker, Qt
 from PyQt6.QtGui import QKeySequence
@@ -70,8 +70,9 @@ from anki_miner.gui.widgets.enhanced import ModernButton
 from anki_miner.gui.widgets.log_widget import LogWidget
 from anki_miner.gui.widgets.progress_widget import ProgressWidget
 from anki_miner.gui.widgets.queue_controls_bar import QueueControlsBar
+from anki_miner.gui.workers._queue_worker_base import QueueRunPresenter
 from anki_miner.models import MiningOutcome, classify_result, result_error_text
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 if TYPE_CHECKING:
     from PyQt6.QtWidgets import QCheckBox, QLabel, QWidget
@@ -291,7 +292,7 @@ class _QueueMiningTabBase(MiningTabBase):
                 return False
 
             def processor_factory() -> EpisodeProcessor:
-                return self._create_processor(presenter)
+                return self._create_processor(cast("PresenterProtocol", QueueRunPresenter(presenter)))
 
         else:
             # The cached processor's AnkiService keeps the collection vocabulary
@@ -433,7 +434,7 @@ class _QueueMiningTabBase(MiningTabBase):
         logger.error("Run fatal: screen=%s message=%s", self._run_log_id(), message)
 
     def _on_item_warning(self, idx: int, item_description: str, error_message: str) -> None:
-        """Keep a recoverable per-word loss in Activity without failing the item."""
+        """Keep a run's warnings and per-word losses in Activity without failing the item."""
         del idx
         if item_description and error_message:
             message = f"{item_description}: {error_message}"
@@ -1071,7 +1072,7 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
         cards = int(getattr(result, "cards_created", 0) or 0)
         outcome = MiningOutcome.FAILED if error is not None else classify_result(result)
         label = self._item_finished_label(item)
-        self._record_receipt_result(result, error)
+        self._record_receipt_result(result, error, name=self._item_started_label(item))
         if outcome is MiningOutcome.SUCCESS:
             item.status = self._status_completed
             item.cards_created = cards
@@ -1103,7 +1104,9 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
             item.cards_created = cards
             item.error_message = message
             self._run_failed_count = getattr(self, "_run_failed_count", 0) + 1
-            self.log_widget.append_error(tr_format(self._queue_list_strings.failed_item, label, message, attempts))
+            self.log_widget.append_error(
+                tr_format(stop_once(self._queue_list_strings.failed_item, message), label, message, attempts)
+            )
 
         self._refresh_row(item)
         self._items_done = getattr(self, "_items_done", 0) + 1

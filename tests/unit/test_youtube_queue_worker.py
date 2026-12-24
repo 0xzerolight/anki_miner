@@ -169,7 +169,7 @@ def test_persistent_fetch_error_exhausts_three_attempts_and_queue_continues(make
 
     assert caps["finished"].calls == [
         (0, "R_A", None, 1),
-        (1, None, "YouTubeFetchError: persistent", 3),
+        (1, None, "persistent", 3),
         (2, "R_C", None, 1),
     ]
     assert len(caps["queue_finished"].calls) == 1
@@ -205,8 +205,7 @@ def test_no_japanese_subtitles_is_not_retried(make_worker, mock_processor):
         (
             0,
             None,
-            "NoJapaneseSubtitlesError: The video downloaded, but its Japanese subtitle "
-            "track was no longer available.",
+            "The video downloaded, but its Japanese subtitle " "track was no longer available.",
             1,
         ),
         (1, "R_B", None, 1),

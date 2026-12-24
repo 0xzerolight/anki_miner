@@ -65,7 +65,7 @@ from anki_miner.models.reading_queue import ReadingQueueItem
 from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.deck_filter import DeckInspection, inspect_deck
 from anki_miner.services.reading.anki_deck_source import suggest_field_map
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
@@ -600,7 +600,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             self.log_widget.append_info(self.tr("Cancelled."))
         else:
             message = str(error) if error is not None else result_error_text(result)
-            self.log_widget.append_error(tr_format(self.tr("Failed: %1."), message))
+            self.log_widget.append_error(tr_format(stop_once(self.tr("Failed: %1."), message), message))
 
         done = sum(1 for i in self._run_items if i.status in (ReadyItemStatus.COMPLETED, ReadyItemStatus.ERROR))
         self.overall_progress_widget.set_composed(done, len(self._run_items))

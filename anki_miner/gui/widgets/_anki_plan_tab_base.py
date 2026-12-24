@@ -39,8 +39,8 @@ from anki_miner.gui.utils.qt_helpers import (
     data_row_height,
     urls_from_event,
 )
+from anki_miner.gui.utils.run_failure import ANKI_UNREACHABLE_MARKER
 from anki_miner.gui.utils.run_off_thread import still_running
-from anki_miner.gui.widgets._mining_tab_base import ANKI_UNREACHABLE_MARKER
 from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost, TaskPublisherMixin, WorkflowActionBar
 from anki_miner.gui.widgets.enhanced import ModernButton
 

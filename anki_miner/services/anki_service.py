@@ -173,6 +173,11 @@ def _is_model_id_map(value: object) -> bool:
     return isinstance(value, dict) and all(isinstance(k, str) and _is_int(v) for k, v in value.items())
 
 
+def is_anki_closed_error(exc: BaseException) -> bool:
+    """Whether *exc* is a refused or dropped connection: Anki is closed, not merely slow."""
+    return isinstance(exc, AnkiConnectionError) and isinstance(exc.__cause__, requests.exceptions.ConnectionError)
+
+
 def is_transient_anki_transport_error(exc: BaseException) -> bool:
     """Whether *exc* is an AnkiConnect failure a later attempt could survive.
 
@@ -459,6 +464,14 @@ class AnkiService:
         decks = list(result or [])
         logger.debug("Anki get deck names done: decks=%d", len(decks))
         return decks
+
+    def collection_answers(self) -> bool:
+        """Whether Anki is open with a readable collection. Quiet: the wait loop polls it."""
+        try:
+            # A collection always holds a deck, so an empty answer is not ready yet.
+            return bool(post_action(self.config.ankiconnect_url, "deckNames", timeout=5))
+        except AnkiConnectionError:
+            return False
 
     def get_model_names(self) -> list[str]:
         """Get all note type (model) names from AnkiConnect.

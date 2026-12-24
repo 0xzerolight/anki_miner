@@ -495,7 +495,27 @@ class TestPitchServiceWiring:
         assert registry is not None
         assert [provider.source_id for provider in service.providers] == ["fallback", "later"]
         assert service.lookup_entry("橋", "はし").pattern == "1"
-        assert any("primary" in warning for warning in load_result.warnings)
+        assert load_result.warnings == [
+            "Pitch accent source 'primary' could not be loaded. Reimport it in Settings → Pitch Accent."
+        ]
+
+    def test_an_unloadable_source_is_named_as_in_settings(self, tmp_path: Path, monkeypatch):
+        from anki_miner.config import PitchSourceEntry
+        from anki_miner.services.pitch_accent.provider import IndexedPitchProvider
+        from anki_miner.services.pitch_accent.source_importer import import_pitch_source
+
+        csv = tmp_path / "nhk.csv"
+        csv.write_text("はし,橋,1\n", encoding="utf-8")
+        import_pitch_source(csv, tmp_path / "pitch", source_id="nhk", source_name="NHK Accent")
+        cfg = dataclasses.replace(self._config(tmp_path, with_source=False), pitch_chain=(PitchSourceEntry("nhk"),))
+        monkeypatch.setattr(IndexedPitchProvider, "load", lambda _self: False)
+        load_result = service_factory.ServiceLoadResult()
+
+        service_factory._build_pitch_service(cfg, load_result)
+
+        assert load_result.warnings == [
+            "Pitch accent source 'NHK Accent' could not be loaded. Reimport it in Settings → Pitch Accent."
+        ]
 
     def test_backfill_uses_remaining_pitch_source_and_carries_named_warning(self, tmp_path: Path):
         from anki_miner.config import PitchSourceEntry

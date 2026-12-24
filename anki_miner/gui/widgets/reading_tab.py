@@ -62,8 +62,9 @@ class ReadingTab(QWidget):
 
     One shared presenter is handed to every child — safe because the reading
     sub-tabs never wire presenter signals into their log widgets (presenter
-    output goes to the window status bar / dialogs only), so sharing it within
-    the container crosses no wires.
+    output goes to the window status bar / dialogs only; a run's warnings reach
+    its own log through the queue worker), so sharing it within the container
+    crosses no wires.
 
     Close contract (see the module docstring): this container exposes
     ``shutdown()`` and ``iter_close_workers()`` but deliberately provides no

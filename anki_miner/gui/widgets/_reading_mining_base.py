@@ -213,7 +213,7 @@ class _ReadingMiningTabBase(_QueueMiningTabBase):
             )
             return None
 
-    def _record_item_outcome(self, result: object, error: object) -> MiningOutcome:
+    def _record_item_outcome(self, result: object, error: object, name: str = "") -> MiningOutcome:
         """Classify and accumulate one worker item outcome.
 
         All five reading tabs forward their results from their own
@@ -221,7 +221,7 @@ class _ReadingMiningTabBase(_QueueMiningTabBase):
         of them routes the outcome through here, so this is where the run
         receipt is fed for reading (D20).
         """
-        self._record_receipt_result(result, error)
+        self._record_receipt_result(result, error, name=name)
         outcome = MiningOutcome.FAILED if error is not None else classify_result(result)
         if outcome is MiningOutcome.SUCCESS:
             self._run_cards_total += int(getattr(result, "cards_created", 0) or 0)

@@ -25,13 +25,16 @@ from dataclasses import dataclass
 
 from anki_miner.gui.utils.progress_telemetry import ActiveDuration, active_duration
 from anki_miner.models.processing import (
+    CANCELLED_ERROR,
     MiningOutcome,
     NotMinedReport,
     ProcessingResult,
     TerminalOutcome,
     WhitelistCoverage,
+    ZeroCardsReason,
     classify_result,
     classify_terminal_outcome,
+    shared_zero_cards_reason,
 )
 
 
@@ -64,11 +67,16 @@ class RunReceipt:
     #: Which words the run saw and made no card for, and why, folded over
     #: every item that reported one; None when nothing reported one.
     not_mined: NotMinedReport | None = None
+    #: ``(item name, error text)`` for every item that failed, the ones that
+    #: raised and so have no result included.
+    item_errors: tuple[tuple[str, str], ...] = ()
+    #: Why a run with 0 cards made none, when every item gives the same reason.
+    zero_cards_reason: ZeroCardsReason | None = None
 
     @property
     def has_details(self) -> bool:
         """Whether there is anything for **View details** to open."""
-        return bool(self.results)
+        return bool(self.results) or (self.items_total > 1 and bool(self.item_errors))
 
     def aggregate_result(self) -> ProcessingResult | None:
         """Fold every item into one result for the details/undo surface.
@@ -76,15 +84,19 @@ class RunReceipt:
         ``ResultsDialog`` shows one run, so a twelve-episode run is presented as
         one aggregate rather than twelve dialogs. Undo then owns the whole run's
         note ids, which is the granularity a user who just watched a queue
-        finish actually wants.
+        finish actually wants. Over a queue each error names its item; a
+        single-item run has only one it could belong to.
         """
-        if not self.results:
+        if not self.has_details:
             return None
         errors: list[str] = []
         mined_forms: list[str] = []
         note_ids: list[int] = []
+        if self.items_total > 1:
+            errors = [f"{name}: {error}" if name else error for name, error in self.item_errors]
         for result in self.results:
-            errors.extend(result.errors)
+            if self.items_total <= 1:
+                errors.extend(result.errors)
             mined_forms.extend(result.mined_forms)
             note_ids.extend(result.card_ids)
         # Each item's own share of words already known (phase 2's figure), not
@@ -135,24 +147,32 @@ class RunReceiptAccumulator:
         self._notes = 0
         self._note_ids: list[int] = []
         self._results: list[ProcessingResult] = []
+        self._item_errors: list[tuple[str, str]] = []
+        self._zero_reasons: set[ZeroCardsReason | None] = set()
         self._whitelist: WhitelistCoverage | None = None
         self._not_mined: NotMinedReport | None = None
         self._cancel_requested = False
         self._fatal = False
 
-    def record_result(self, result: object | None, error: object = None) -> None:
+    def record_result(self, result: object | None, error: object = None, *, name: str = "") -> None:
         """Record one item from the ``(result, error)`` pair a worker emits.
 
         Classification is
         :func:`~anki_miner.models.processing.classify_result`, so the receipt
         agrees with the queue row and the log about what happened: a non-None
         ``error`` is a worker exception, and a cancelled item carries the
-        cancellation marker inside an otherwise ordinary result.
+        cancellation marker inside an otherwise ordinary result. ``name`` is
+        the item's own title, kept with its errors.
         """
         self.record_whitelist(getattr(result, "whitelist_coverage", None))
         self.record_not_mined(getattr(result, "not_mined", None))
         outcome = MiningOutcome.FAILED if error is not None else classify_result(result)
         processing_result = result if isinstance(result, ProcessingResult) else None
+        if error is not None:
+            self._item_errors.append((name, str(error)))
+        elif processing_result is not None:
+            # The cancel marker belongs to the run, not to an item: unnamed.
+            self._item_errors.extend(("" if e == CANCELLED_ERROR else name, e) for e in processing_result.errors)
         if processing_result is not None:
             self._results.append(processing_result)
             self._notes += int(processing_result.cards_created or 0)
@@ -160,6 +180,7 @@ class RunReceiptAccumulator:
                 self._note_ids.extend(int(i) for i in processing_result.card_ids)
         if outcome is MiningOutcome.SUCCESS:
             self._completed += 1
+            self.record_zero_cards_reason(getattr(result, "zero_cards_reason", None))
             if processing_result is None:
                 self._notes += int(getattr(result, "cards_created", 0) or 0)
                 ids = getattr(result, "card_ids", None)
@@ -210,6 +231,10 @@ class RunReceiptAccumulator:
             return
         self._not_mined = report if self._not_mined is None else self._not_mined.merged(report)
 
+    def record_zero_cards_reason(self, reason: object) -> None:
+        """Note why one item, or a counts-only worker's whole run, made no card."""
+        self._zero_reasons.add(reason if isinstance(reason, ZeroCardsReason) else None)
+
     def mark_cancel_requested(self) -> None:
         """Note that the user asked to stop. Outranks every other outcome."""
         self._cancel_requested = True
@@ -246,4 +271,6 @@ class RunReceiptAccumulator:
             results=tuple(self._results),
             whitelist=self._whitelist,
             not_mined=self._not_mined,
+            item_errors=tuple(self._item_errors),
+            zero_cards_reason=None if self._notes else shared_zero_cards_reason(self._zero_reasons),
         )

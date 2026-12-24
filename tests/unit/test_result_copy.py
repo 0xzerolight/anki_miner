@@ -14,7 +14,13 @@ pytest.importorskip("PyQt6.QtCore")
 
 
 from anki_miner.gui.utils import result_copy
-from anki_miner.models.processing import NotMinedReason, NotMinedReport, TerminalOutcome, WhitelistCoverage
+from anki_miner.models.processing import (
+    NotMinedReason,
+    NotMinedReport,
+    TerminalOutcome,
+    WhitelistCoverage,
+    ZeroCardsReason,
+)
 
 
 class TestCreatedCards:
@@ -143,6 +149,21 @@ class TestRunSummary:
             )
             == "Mining complete — 7 cards added in 01m 03s"
         )
+
+    @pytest.mark.parametrize(
+        ("reason", "line"),
+        [
+            (ZeroCardsReason.ALL_KNOWN, "No cards created. Every word is already known."),
+            (ZeroCardsReason.NO_WORDS, "No cards created. No words were found."),
+            (ZeroCardsReason.NO_DEFINITION, "No cards created. Your dictionaries have no entry for any new word."),
+            (ZeroCardsReason.FILTERED, "No cards created. Your filters removed every new word."),
+            (ZeroCardsReason.ANKI_REFUSED, "No cards created. Anki did not accept them."),
+        ],
+    )
+    def test_a_clean_run_with_no_cards_says_why(self, reason, line):
+        args = {"items_completed": 1, "items_total": 1, "item_noun": "", "notes_added": 0, "duration": "12s"}
+        assert result_copy.run_summary(TerminalOutcome.SUCCESS, **args, zero_cards_reason=reason) == line
+        assert result_copy.run_summary(TerminalOutcome.CANCELLED, **args, zero_cards_reason=reason) != line
 
     def test_a_slept_run_says_the_time_is_active_time(self):
         line = result_copy.run_summary(

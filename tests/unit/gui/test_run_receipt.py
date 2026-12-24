@@ -22,6 +22,7 @@ from anki_miner.models.processing import (
     ProcessingResult,
     TerminalOutcome,
     WhitelistCoverage,
+    ZeroCardsReason,
 )
 
 
@@ -235,6 +236,33 @@ class TestDetails:
         assert aggregate.errors == ["deck missing"]
         assert aggregate.success is False
 
+    def test_a_queue_names_the_item_behind_each_error(self):
+        acc = _accumulator(3)
+        acc.record_result(_result(1, ids=[1]), name="Episode 1")
+        acc.record_result(_result(0, errors=["deck missing"]), name="Episode 2")
+        acc.record_result(None, "Cannot connect to AnkiConnect. Is Anki running?", name="Episode 3")
+
+        aggregate = _finish(acc).aggregate_result()
+
+        assert aggregate is not None
+        assert aggregate.errors == [
+            "Episode 2: deck missing",
+            "Episode 3: Cannot connect to AnkiConnect. Is Anki running?",
+        ]
+
+    def test_a_queue_where_every_item_raised_still_has_details(self):
+        acc = _accumulator(2)
+        acc.record_result(None, "boom", name="A")
+        acc.record_result(None, "bang", name="B")
+
+        receipt = _finish(acc)
+
+        assert receipt.has_details is True
+        aggregate = receipt.aggregate_result()
+        assert aggregate is not None
+        assert aggregate.errors == ["A: boom", "B: bang"]
+        assert aggregate.cards_created == 0
+
     def test_the_aggregate_result_carries_the_receipt_outcome(self):
         acc = _accumulator(2)
         acc.record_result(_result(1, ids=[1]))
@@ -358,3 +386,31 @@ class TestNotMined:
         acc.record_not_mined(None)
 
         assert _finish(acc).not_mined is None
+
+
+class TestZeroCards:
+    def _zero(self, reason: ZeroCardsReason | None) -> ProcessingResult:
+        return ProcessingResult(
+            total_words_found=3, new_words_found=0, cards_created=0, errors=[], zero_cards_reason=reason
+        )
+
+    def test_a_run_whose_items_agree_carries_the_reason(self):
+        acc = _accumulator(2)
+        acc.record_result(self._zero(ZeroCardsReason.ALL_KNOWN))
+        acc.record_result(self._zero(ZeroCardsReason.ALL_KNOWN))
+
+        assert _finish(acc).zero_cards_reason is ZeroCardsReason.ALL_KNOWN
+
+    def test_a_mixed_queue_carries_none(self):
+        acc = _accumulator(2)
+        acc.record_result(self._zero(ZeroCardsReason.ALL_KNOWN))
+        acc.record_result(self._zero(ZeroCardsReason.NO_WORDS))
+
+        assert _finish(acc).zero_cards_reason is None
+
+    def test_a_run_that_made_cards_carries_none(self):
+        acc = _accumulator(2)
+        acc.record_counts(notes_added=4, failed=False)
+        acc.record_zero_cards_reason(ZeroCardsReason.ALL_KNOWN)
+
+        assert _finish(acc).zero_cards_reason is None
