@@ -102,7 +102,7 @@ Grab the download for your platform from the [latest release](https://github.com
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (other) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Excludes AVIF screenshots and silence removal for generated subtitles.
+¹ Excludes AVIF screenshots, Video OCR, and silence removal for generated subtitles.
 
 <details>
 <summary><strong>First-run notes (unsigned builds)</strong></summary>
