@@ -474,7 +474,8 @@ class QueuePanel(QFrame):
         """Count the row's episode pairs off the GUI thread (A02).
 
         A large folder can take a while to scan, so the row shows no count until
-        the answer arrives. The answer is dropped if the row was removed first.
+        the answer arrives. The answer is dropped if the row was removed first, or
+        now holds other folders: scans finish in any order.
         """
         video, subtitle = widget.get_folders()
         if video is None or subtitle is None:
@@ -483,7 +484,9 @@ class QueuePanel(QFrame):
         def _on_counted(result: object) -> None:
             # bucket C: the panel can be gone by the time the scan answers.
             with contextlib.suppress(RuntimeError):
-                if widget in self.queue_item_widgets and isinstance(result, int):
+                if widget not in self.queue_item_widgets or widget.get_folders() != (video, subtitle):
+                    return
+                if isinstance(result, int):
                     widget.set_episode_count(result)
                     self._update_stats()
 
