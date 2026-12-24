@@ -179,6 +179,8 @@ class ChainSourceRow(QWidget):
             # repeating it, and elision rewrites the plain tooltip on every
             # re-render.
             self.metadata_label.set_tooltip_override(spec.metadata_tooltip)
+        # The title's own edge, or a Latin fact drifts mid-row in a right-to-left UI.
+        self.metadata_label.setAlignment(self.title_label.alignment())
         detail.addWidget(self.metadata_label)
 
         self.warning_label = ElidingLabel(spec.warning)
