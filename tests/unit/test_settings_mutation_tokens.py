@@ -227,6 +227,25 @@ def test_mutation_preflight_refuses_without_consuming_pending_root(tab, tmp_path
     tab.dictionary_panel.release(token)
 
 
+def test_remove_refused_by_another_panels_run_says_so(tab, monkeypatch):
+    """A resource download locks only the Dictionaries page, so ✕ elsewhere must answer (D24)."""
+    panel = tab.frequency_panel
+    panel.set_chain((FreqEntry("spare"),))
+    monkeypatch.setattr(panel, "_confirm_chain_only_remove", lambda _display: False)
+    token = tab.dictionary_panel.hold_mutation("resource-download")
+
+    panel.remove(0)
+
+    issue = panel.issue_banner().current_issue()
+    assert issue is not None
+    assert issue.summary == "Settings are busy with a download or import. Try again when it finishes."
+
+    tab.dictionary_panel.release(token)
+    panel.remove(0)
+
+    assert panel.issue_banner().current_issue() is None
+
+
 def test_mutation_preflight_refuses_when_config_commit_fails(test_config, qtbot, tmp_path):
     def fail_commit(_config):
         raise OSError("disk full")
