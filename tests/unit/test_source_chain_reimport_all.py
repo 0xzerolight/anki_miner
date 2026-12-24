@@ -296,6 +296,7 @@ class TestTriggerReimportAll:
         tab.trigger_reimport_all(frozenset({"x"}), kind=kind, on_complete=lambda: done.append(kind))
 
         assert opened == [subtab]
+        qtbot.waitUntil(lambda: bool(called))
         assert len(called) == 1 and called[0]["only_ids"] == frozenset({"x"})
         # The flow's done hands off to the prompt once the panel is idle.
         called[0]["on_complete"]()
