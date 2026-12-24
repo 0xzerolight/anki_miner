@@ -166,9 +166,8 @@ def test_cancel_mid_item(tmp_path: Path) -> None:
     worker.run()
 
     assert service.download.call_count == 1
-    finished = rec.of("finished")
-    assert len(finished) == 1
-    assert finished[0][1] is None
+    # A cancel is a run-level outcome, not a failed URL.
+    assert rec.of("finished") == []
     assert rec.outcome is TerminalOutcome.CANCELLED
 
 

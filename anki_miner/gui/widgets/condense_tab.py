@@ -65,11 +65,9 @@ from anki_miner.gui.widgets.enhanced import (
     make_menu_button,
 )
 from anki_miner.gui.workers.condense_worker import (
-    CONDENSE_OUTPUT_EXTENSIONS,
     CondenseItem,
     CondenseOutputCollisionError,
     CondenseWorker,
-    is_condensed_output,
     plan_condense_outputs,
 )
 from anki_miner.languages.registry import audio_title_language, config_language, get_profile, subtitle_language
@@ -78,7 +76,13 @@ from anki_miner.services.audio_tagger import TrackMetadata, prefill_track_metada
 from anki_miner.utils import list_audio_streams
 from anki_miner.utils.audio_track_detector import list_subtitle_streams, matches_language_tag, pick_audio_stream
 from anki_miner.utils.ffmpeg_resolver import binary_available, resolve_ffmpeg, resolve_ffprobe
-from anki_miner.utils.file_pairing import FilePairMatcher, resolve_output_path
+from anki_miner.utils.file_pairing import (
+    CONDENSE_OUTPUT_EXTENSIONS,
+    FilePairMatcher,
+    is_condensed_output,
+    output_path_identity,
+    resolve_output_path,
+)
 from anki_miner.utils.file_utils import bounded_output_name, is_junk_path, safe_filename
 from anki_miner.utils.i18n import tr_format
 
@@ -887,6 +891,15 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         if not single and self.merge_checkbox.isChecked():
             merge_into = self._plan_merged_output(items, out_dir, output_format)
             if merge_into is None:
+                self.condense_button.setEnabled(True)
+                return
+            # An earlier run's merged file sits beside its sources, and the scan
+            # cannot tell it from them by name. The file this run overwrites is
+            # never one of its inputs, or the old season is joined in again.
+            merged = output_path_identity(merge_into)
+            items = [item for item in items if output_path_identity(item.media) != merged]
+            if not items:
+                self.show_screen_issue(ScreenIssue(summary=self.tr("No media files were found in that folder.")))
                 self.condense_button.setEnabled(True)
                 return
             # The parts are staged by the worker in its own temp folder, so

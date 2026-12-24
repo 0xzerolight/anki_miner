@@ -34,6 +34,11 @@ DEFAULT_SUBTITLE_PRIORITY: tuple[str, ...] = (".ass", ".ssa", ".srt", ".vtt", ".
 #: the off-timed original would silently undo the retime.
 RETIMED_SUFFIX = "_retimed"
 
+#: Stem suffix Utilities → Condense appends to its per-file outputs.
+CONDENSED_SUFFIX = "_condensed"
+#: The audio formats Condense writes (the tab's Format choices).
+CONDENSE_OUTPUT_EXTENSIONS: frozenset[str] = frozenset({".mp3", ".opus", ".flac"})
+
 #: Folders beside a video that hold its subtitles in a release layout, compared
 #: casefolded: ``Subs/EP01.ja.srt``, or one folder per video, ``Subs/EP01/3_Japanese.srt``.
 _SUBTITLE_DIR_NAMES = frozenset({"subs", "sub", "subtitles", "subtitle"})
@@ -56,6 +61,16 @@ _CASE_INSENSITIVE_FS = sys.platform == "win32"
 def _nfc(name: str) -> str:
     """NFC-normalize a filename string for robust comparison across sources."""
     return unicodedata.normalize("NFC", name)
+
+
+def is_condensed_output(path: Path) -> bool:
+    """Whether *path* is a per-file output of an earlier Condense run (``<stem>_condensed.<fmt>``).
+
+    Every output format is also an accepted input, so a folder scan over a
+    folder an earlier run wrote into "Next to source" must skip these, or the
+    next run condenses its own outputs again.
+    """
+    return path.stem.endswith(CONDENSED_SUFFIX) and path.suffix.lower() in CONDENSE_OUTPUT_EXTENSIONS
 
 
 def _is_retimed(path: Path) -> bool:
@@ -339,9 +354,14 @@ def find_sibling_subtitle(
         unnamed.append([p for p in subtitles if p not in other])
 
     # Pass 2, rules 3-4: guesses from the episode number or the folder's shape.
+    # Condensed audio is made from a video here, so it is no rival for a
+    # subtitle; its own sidecar carries condensed times and fits only it.
     video_info = EpisodeNumberExtractor.extract_episode_info(video_path)
+    condensed_stems = {_nfc(m.stem).casefold() for m in other_media if is_condensed_output(m)}
+    rival_media = [m for m in other_media if not is_condensed_output(m)]
     for subtitles in unnamed:
-        for rule, candidates in _guess_rules(video_info, other_media, subtitles, language):
+        subtitles = [p for p in subtitles if _nfc(p.stem).casefold() not in condensed_stems]
+        for rule, candidates in _guess_rules(video_info, rival_media, subtitles, language):
             decided, pick = _decide(candidates, exts)
             if decided:
                 return _log_pick(video_path, pick, rule)
