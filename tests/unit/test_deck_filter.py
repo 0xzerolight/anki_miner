@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from anki_miner.languages.registry import get_profile
+from anki_miner.services import deck_filter
 from anki_miner.services.deck_filter import (
     DECKFILTER_TAG,
     DeckFilterOptions,
@@ -571,6 +572,24 @@ class TestApply:
             apply_deck_filter(anki, plan)
 
         assert anki.invalidated == 1
+
+    def test_a_failed_chunk_leaves_the_caller_the_copied_count(self, test_config, monkeypatch):
+        monkeypatch.setattr(deck_filter, "_ADD_CHUNK", 1)
+        anki = FakeAnkiService(
+            notes={
+                1: _note(1, "Core", {"Expression": "頷く"}),
+                2: _note(2, "Core", {"Expression": "走る"}),
+            }
+        )
+        plan = _plan_with(anki, test_config, anki.notes)
+        answers = iter([[101]])
+        anki.add_notes_raw = lambda notes: next(answers)
+        copied: list[int] = []
+
+        with pytest.raises(StopIteration):
+            apply_deck_filter(anki, plan, on_copied=copied.append)
+
+        assert copied == [1]
 
     def test_empty_plan_creates_deck_only(self, test_config):
         anki = FakeAnkiService()

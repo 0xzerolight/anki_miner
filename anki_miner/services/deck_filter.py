@@ -483,6 +483,7 @@ def apply_deck_filter(
     *,
     progress: Callable[[int, int], None] | None = None,
     is_cancelled: Callable[[], bool] | None = None,
+    on_copied: Callable[[int], None] | None = None,
 ) -> DeckFilterResult:
     """Create the target deck and copy the plan's kept notes into it.
 
@@ -493,7 +494,8 @@ def apply_deck_filter(
     is true). Cancellation is honored between chunks; committed chunks stay,
     and a cancelled or failed Apply drops the plan so a retry rescans. The
     vocab cache is invalidated in a ``finally`` — earlier chunks' notes exist
-    even if a later one raises.
+    even if a later one raises. ``on_copied`` gets the running count of copied
+    notes after each chunk, so a caller still has it when a later one raises.
     """
     log_summary(
         logger,
@@ -522,6 +524,8 @@ def apply_deck_filter(
             note_ids = anki_service.add_notes_raw(notes)
             created += sum(1 for nid in note_ids if nid is not None)
             not_created += sum(1 for nid in note_ids if nid is None)
+            if on_copied:
+                on_copied(created)
             done += len(chunk)
             if progress:
                 progress(done, len(plan.kept))

@@ -1495,7 +1495,9 @@ class TestApplyBackfill:
     def test_custom_tag_passed_through(self):
         anki = RecordingAnkiService({1: _note(1, Frequency="")})
         plan = _plan([_note_plan(1, [("frequency", "Frequency", "", "a")])])
-        apply_backfill(anki, plan, tag="custom::tag")
+        updated: list[int] = []
+        apply_backfill(anki, plan, tag="custom::tag", on_updated=updated.append)
+        assert updated == [1]
         assert anki.tag_calls == [([1], "custom::tag")]
 
     def test_tag_failure_logged_not_fatal(self):
