@@ -386,6 +386,12 @@ QTreeWidget {
     gridline-color: transparent;
 }
 
+/* The selected row's fill already marks the current item; Qt's own focus rect
+   draws a second, bevelled box inside it. */
+QListWidget {
+    outline: none;
+}
+
 /* Vertical padding is the smallest step and horizontal is one above it: a row
    only has to separate itself from the row above, while a column has to be
    readable as a column. It must stay in step with ``qt_helpers.CELL_PADDING_Y``,
