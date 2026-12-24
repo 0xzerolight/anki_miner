@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import ClassVar, cast
 
 from anki_miner.cli.events import EventPresenter, EventProgress, EventSink
+from anki_miner.cli.input_path import abs_path
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions import AnkiBusyError, AnkiConnectionError, OperationCancelled, SetupError
 from anki_miner.exceptions.youtube import YouTubeFetchError
@@ -157,14 +158,14 @@ class ItemReport:
 
 
 def _existing_file(path: Path) -> Path:
-    resolved = path.expanduser().resolve()
+    resolved = abs_path(str(path))
     if not resolved.is_file():
         raise InputError(f"File not found: {path}")
     return resolved
 
 
 def _existing_dir(path: Path) -> Path:
-    resolved = path.expanduser().resolve()
+    resolved = abs_path(str(path))
     if not resolved.is_dir():
         raise InputError(f"This is not a folder: {path}")
     return resolved
@@ -199,7 +200,7 @@ def reading_jobs(paths: Sequence[str | Path]) -> list[ReadingJob | ArticleJob]:
         if isinstance(raw, str) and is_web_url(raw):
             jobs.append(ArticleJob(url=raw.strip()))
             continue
-        path = Path(raw).expanduser().resolve()
+        path = abs_path(str(raw))
         if not path.exists():
             raise InputError(f"File not found: {raw}")
         try:

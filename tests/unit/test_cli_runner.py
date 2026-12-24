@@ -93,6 +93,22 @@ def test_pair_jobs_resolves_paths(tmp_path: Path) -> None:
     assert job.describe() == {"video": str(job.video), "subtitle": str(job.subtitle)}
 
 
+def test_a_leading_tilde_is_part_of_the_file_name(tmp_path: Path, monkeypatch) -> None:
+    # "~ep.srt" is an editor's temp file, not the home of a user called "ep.srt".
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "ep.mkv").touch()
+    (tmp_path / "~ep.srt").touch()
+    (tmp_path / "~v").mkdir()
+    (tmp_path / "~v" / "ep01.mkv").touch()
+    (tmp_path / "~v" / "ep01.srt").touch()
+    [pair] = runner.pair_jobs([(Path("ep.mkv"), Path("~ep.srt"))])
+    assert pair.subtitle == (tmp_path / "~ep.srt").resolve()
+    [batch] = runner.batch_jobs(Path("~v"), Path("~v"))
+    assert batch.video == (tmp_path / "~v" / "ep01.mkv").resolve()
+    [reading] = runner.reading_jobs(["~ep.srt"])
+    assert reading.path == (tmp_path / "~ep.srt").resolve()
+
+
 def test_batch_jobs_uses_episode_matcher(tmp_path: Path) -> None:
     (tmp_path / "v").mkdir()
     (tmp_path / "s").mkdir()
