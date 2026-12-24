@@ -16,6 +16,7 @@ from anki_miner.models import MediaData
 from anki_miner.services.media_extractor import (
     MIN_CLIP_SECONDS,
     MediaExtractorService,
+    _ffmpeg_reason,
     resolve_audio_window,
     resolve_screenshot_time,
 )
@@ -754,13 +755,11 @@ class TestAnimatedScreenshot:
             result = svc.extract_media_batch(video_file, words, recording_progress)
 
         # The word is skipped (no screenshot), nothing is spawned, nothing raises.
-        # OVH-043: a dropped word now emits on_error (non-fatal; run completes normally).
+        # OVH-043: a dropped word is counted in on_error's summary (non-fatal; run completes normally).
         assert result == []
         mock_popen.assert_not_called()
         mock_run.assert_not_called()
-        assert len(recording_progress.errors) == 1
-        assert recording_progress.errors[0][0] == "食べる"
-        assert "media extraction failed" in recording_progress.errors[0][1]
+        assert recording_progress.errors == [("", "Audio or picture failed for 1 word(s).")]
         assert recording_progress.completes == 1
 
 
@@ -1597,9 +1596,7 @@ class TestExtractMediaBatch:
         assert len(result) == 1
         assert result[0][0].lemma == "良い"
         # The error should be reported for the exception case only
-        assert len(recording_progress.errors) == 1
-        assert recording_progress.errors[0][0] == "悪い"
-        assert "ffmpeg exploded" in recording_progress.errors[0][1]
+        assert recording_progress.errors == [("", "Audio or picture failed for 1 word(s): ffmpeg exploded")]
 
 
 class TestExtractCoverArt:
@@ -2382,11 +2379,41 @@ class TestFfmpegResolverWiring:
         assert kwargs.get("ffprobe_cmd") == str(fake_ffprobe)
 
 
+@pytest.mark.parametrize(
+    ("stderr", "reason"),
+    [
+        (
+            "[out#0/mp3 @ 0x55d] Error writing trailer: No space left on device\n"
+            "[out#0/mp3 @ 0x55d] Task finished with error code: -28 (No space left on device)\n"
+            "[out#0/mp3 @ 0x55d] video:0KiB audio:1KiB\nsize=       1KiB time=00:00:01.00\nConversion failed!\n",
+            "No space left on device",
+        ),
+        ("/media/話 01.mkv: No such file or directory\n", "No such file or directory"),
+        ("Conversion failed!\n", ""),
+        ("", ""),
+    ],
+)
+def test_ffmpeg_reason_is_the_cause_without_tags_or_paths(stderr, reason):
+    assert _ffmpeg_reason(stderr) == reason
+
+
+def test_failed_cuts_are_reported_once_with_the_most_common_reason(
+    service, video_file, make_tokenized_word, recording_progress
+):
+    words = [make_tokenized_word(lemma=lemma, start_time=float(i)) for i, lemma in enumerate("一二三")]
+    proc = _popen_mock(returncode=1, stderr="/x/話.mkv: No space left on device\nConversion failed!\n")
+
+    with patch(f"{MODULE}.subprocess.Popen", return_value=proc), patch(f"{MODULE}.list_audio_streams", return_value=[]):
+        assert service.extract_media_batch(video_file, words, recording_progress) == []
+
+    assert recording_progress.errors == [("", "Audio or picture failed for 3 word(s): No space left on device")]
+
+
 class TestOVH043DroppedWordOnError:
     """OVH-043: words dropped by extract_media_batch surface via on_error (non-fatal)."""
 
     def test_dropped_word_triggers_on_error(self, service, video_file, make_tokenized_word, recording_progress):
-        """A word with no screenshot (keep=False) must call on_error with a failure message."""
+        """A word with no screenshot (keep=False) must be counted in the on_error summary."""
         words = [make_tokenized_word(surface="失敗", lemma="失敗", start_time=1.0)]
 
         def fake_extract(vf, word, temp_folder=None, **kwargs):
@@ -2399,10 +2426,7 @@ class TestOVH043DroppedWordOnError:
             result = service.extract_media_batch(video_file, words, recording_progress)
 
         assert result == []
-        assert len(recording_progress.errors) == 1
-        lemma, msg = recording_progress.errors[0]
-        assert lemma == "失敗"
-        assert "media extraction failed" in msg
+        assert recording_progress.errors == [("", "Audio or picture failed for 1 word(s).")]
 
     def test_successful_word_does_not_trigger_on_error(
         self, service, video_file, make_tokenized_word, recording_progress, tmp_path
@@ -2463,8 +2487,7 @@ class TestOVH043DroppedWordOnError:
         assert len(result) == 1
         assert result[0][0].lemma == "成功"
         # Dropped word emitted an error but run continued
-        assert len(recording_progress.errors) == 1
-        assert recording_progress.errors[0][0] == "失敗"
+        assert recording_progress.errors == [("", "Audio or picture failed for 1 word(s).")]
         assert recording_progress.completes == 1
 
     def test_audio_only_dropped_word_triggers_on_error(
@@ -2485,8 +2508,7 @@ class TestOVH043DroppedWordOnError:
             result = service.extract_media_batch(video_file, words, recording_progress, audio_only=True)
 
         assert result == []
-        assert len(recording_progress.errors) == 1
-        assert recording_progress.errors[0][0] == "失敗音声"
+        assert recording_progress.errors == [("", "Audio or picture failed for 1 word(s).")]
 
 
 class TestOVH044AudioFailedOnError:
@@ -2495,7 +2517,7 @@ class TestOVH044AudioFailedOnError:
     def test_screenshot_ok_audio_failed_emits_on_error(
         self, service, video_file, make_tokenized_word, recording_progress, tmp_path
     ):
-        """Default mode: screenshot succeeded, audio failed → on_error with 'audio extraction failed'."""
+        """Default mode: screenshot succeeded, audio failed → the card is named as without audio."""
         words = [make_tokenized_word(surface="音声なし", lemma="音声なし", start_time=1.0)]
 
         def fake_extract(vf, word, temp_folder=None, **kwargs):
@@ -2513,10 +2535,10 @@ class TestOVH044AudioFailedOnError:
         assert len(result) == 1
         assert result[0][0].lemma == "音声なし"
         # Error is surfaced to the GUI
-        assert len(recording_progress.errors) == 1
-        lemma, msg = recording_progress.errors[0]
-        assert lemma == "音声なし"
-        assert "audio extraction failed" in msg
+        assert recording_progress.errors == [
+            ("", "Audio or picture failed for 1 word(s)."),
+            ("", "Cards without audio: 音声なし"),
+        ]
 
     def test_screenshot_and_audio_ok_no_error(
         self, service, video_file, make_tokenized_word, recording_progress, tmp_path
@@ -3306,9 +3328,7 @@ class TestProgressLinesNameTheCardForm:
         assert any(word.mined_form in label for label in labels), labels
         assert not any(word.lemma in label for label in labels), labels
 
-    def test_skip_line_and_error_band_name_the_mined_form(
-        self, service, video_file, make_tokenized_word, recording_progress
-    ):
+    def test_skip_line_names_the_mined_form(self, service, video_file, make_tokenized_word, recording_progress):
         word = make_tokenized_word(surface="猫", lemma="ねこ", pos="名詞", start_time=1.0)
 
         def fake_extract(vf, w, temp_folder=None, **kwargs):
@@ -3322,7 +3342,6 @@ class TestProgressLinesNameTheCardForm:
         assert result == []
         labels = [label for _current, label in recording_progress.progresses]
         assert any(word.mined_form in label for label in labels), labels
-        assert [item for item, _msg in recording_progress.errors] == [word.mined_form]
 
 
 class TestExtractAudioWindow:

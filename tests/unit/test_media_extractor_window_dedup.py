@@ -185,7 +185,7 @@ def test_failing_representative_fails_each_word_of_its_line_once(test_config, ru
         result = _batch(service, words, run_folder, fake, progress_callback=recording_progress)
 
     assert [w.mined_form for w, _ in result] == ["一", "三", "四", "六"]
-    assert sorted(recording_progress.errors) == [("二", "ffmpeg exploded"), ("五", "ffmpeg exploded")]
+    assert recording_progress.errors == [("", "Audio or picture failed for 2 word(s): ffmpeg exploded")]
     summary = next(r.getMessage() for r in caplog.records if r.getMessage().startswith("Media extraction done:"))
     assert "attempted=6" in summary
     assert "exception_failures=2" in summary
@@ -213,7 +213,7 @@ def test_copy_failure_leaves_that_word_without_the_medium(test_config, run_folde
 
     # The picture copy failed: the second word is dropped like a failed screenshot encode.
     assert [w.mined_form for w, _ in result] == ["一"]
-    assert recording_progress.errors == [("二", "media extraction failed — see log")]
+    assert recording_progress.errors == [("", "Audio or picture failed for 1 word(s).")]
     summary = next(r.getMessage() for r in caplog.records if r.getMessage().startswith("Media extraction done:"))
     assert "screenshot_failures=1" in summary
     assert "audio_failures=0" in summary
