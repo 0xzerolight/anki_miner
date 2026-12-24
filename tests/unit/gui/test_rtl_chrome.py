@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QLineEdit
 
 from anki_miner.gui.resources.styles.theme import Theme, mirror_border_sides
 from anki_miner.gui.widgets.base.form_panel import FormPanel
+from anki_miner.gui.widgets.panels.chain_priority_list import ChainRowActions, ChainRowSpec, ChainSourceRow
 
 
 @pytest.fixture
@@ -50,3 +53,13 @@ def test_a_field_label_keeps_right_alignment_in_an_ltr_form(qtbot):
     panel.add_field("Anki", QLineEdit())
 
     assert panel._form_rows[0][0].alignment() & Qt.AlignmentFlag.AlignRight
+
+
+def test_a_chain_rows_second_line_starts_under_its_name_in_an_rtl_list(qtbot, rtl_app):
+    spec = ChainRowSpec(entry=SimpleNamespace(enabled=True), title="JMdict", metadata=("Yomitan",), warning="Old")
+    row = ChainSourceRow(spec, ChainRowActions(move_up="Up", move_down="Down"))
+    qtbot.addWidget(row)
+
+    for label in (row.title_label, row.metadata_label, row.warning_label):
+        assert label.alignment() & Qt.AlignmentFlag.AlignAbsolute
+        assert label.alignment() & Qt.AlignmentFlag.AlignRight
