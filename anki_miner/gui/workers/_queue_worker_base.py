@@ -55,7 +55,7 @@ import threading
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 from PyQt6.QtCore import Qt, pyqtSignal
 
@@ -78,6 +78,7 @@ from anki_miner.utils.logging_ext import capped, log_summary
 
 if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
+    from anki_miner.interfaces.presenter import PresenterProtocol
     from anki_miner.orchestration import EpisodeProcessor
 
 logger = logging.getLogger(__name__)
@@ -130,6 +131,29 @@ def _emit_active_queue_warning(idx: int, item_description: str, error_message: s
     worker = getattr(_active_queue_run, "worker", None)
     if worker is not None:
         worker.item_warning.emit(idx, item_description, error_message)
+
+
+class QueueRunPresenter:
+    """The tab's presenter, with a run's warnings also sent to the running queue's log.
+
+    A queue screen does not wire the presenter's signals into its Activity Log
+    (the Reading sub-tabs share one presenter), so a warning would only flash in
+    the status bar. Errors are not relayed: the item's own "Failed" line carries
+    them.
+    """
+
+    def __init__(self, presenter: PresenterProtocol) -> None:
+        self._presenter = presenter
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._presenter, name)
+
+    def show_warning(self, message: str) -> None:
+        """Show the warning as before, and log it on the queue this thread runs."""
+        self._presenter.show_warning(message)
+        worker = getattr(_active_queue_run, "worker", None)
+        if worker is not None:
+            worker.log_run_warning(message)
 
 
 #: Fetch failures that are *deterministic*: a second download costs another full
@@ -443,6 +467,8 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
         self._retry_delay_s = RETRY_DELAY_S
         # Live only for the duration of one item's attempt cycle.
         self._item_curation: _MemoizedCuration | None = None
+        # Pipeline warnings already logged for the current item.
+        self._item_warnings: set[str] = set()
         # Queue position the loop is on, so the run()-level catch-all can name
         # the item a crash died on instead of only the worker class.
         self._current_idx: int | None = None
@@ -684,6 +710,13 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
             return None
         return self._item_curation or self._curation_callback
 
+    def log_run_warning(self, message: str) -> None:
+        """Send one pipeline warning to the tab's log, once per item: a retry repeats it."""
+        if message in self._item_warnings:
+            return
+        self._item_warnings.add(message)
+        self.item_warning.emit(self._current_idx if self._current_idx is not None else -1, "", message)
+
     def _attempt_cycle(
         self,
         idx: int,
@@ -700,6 +733,7 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
         """
         memo = _MemoizedCuration(self._curation_callback) if self._curation_callback is not None else None
         self._item_curation = memo
+        self._item_warnings.clear()
         try:
             outcome = AttemptOutcome()
             attempt = 0

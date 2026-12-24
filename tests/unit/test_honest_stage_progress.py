@@ -12,13 +12,14 @@ whole-episode percentage, because no honest denominator for one exists.
 from __future__ import annotations
 
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 
 from anki_miner.gui.presenters import GUIPresenter, GUIProgressCallback
 from anki_miner.gui.widgets._queue_mining_tab_base import _QueueMiningTabBase
 from anki_miner.gui.workers._queue_progress import QueueMiningProgressAdapter
-from anki_miner.gui.workers._queue_worker_base import SequentialQueueWorker
+from anki_miner.gui.workers._queue_worker_base import AttemptOutcome, QueueRunPresenter, SequentialQueueWorker
 from anki_miner.interfaces.presenter import PresenterProtocol
 from anki_miner.presenters.null_presenter import NullPresenter, NullProgressCallback
 
@@ -197,3 +198,43 @@ def test_running_queue_worker_supplies_the_adapter_warning_channel(qapp):
 
     assert warnings == [(3, "word-02", "screenshot extraction failed")]
     assert finished == [(3, "completed-result", None, 1)]
+
+
+def test_a_queue_run_sends_the_pipelines_warnings_to_its_own_log(qapp):
+    """Once per item (a retry repeats them), and only while a queue runs on this thread."""
+    shown = MagicMock()
+    presenter = QueueRunPresenter(shown)
+
+    class WarningWorker(SequentialQueueWorker[object]):
+        def _run_queue(self) -> None:
+            presenter.show_warning("Dictionary 'X' could not be loaded.")
+            for idx in range(2):
+                self._current_idx = idx
+
+                def attempt() -> AttemptOutcome:
+                    presenter.show_warning("No words found in this document")
+                    return AttemptOutcome(error="boom", retryable=True)
+
+                self._attempt_cycle(idx, attempt)
+
+    worker = WarningWorker(
+        processor=object(),  # type: ignore[arg-type]
+        config=object(),  # type: ignore[arg-type]
+        items=[],
+        curation_callback=None,
+    )
+    worker._retry_delay_s = 0
+    logged: list[tuple[int, str, str]] = []
+    worker.item_warning.connect(lambda idx, item, error: logged.append((idx, item, error)))
+
+    worker.run()
+    presenter.show_warning("no queue is running")
+    presenter.show_info("info")
+
+    assert logged == [
+        (-1, "", "Dictionary 'X' could not be loaded."),
+        (0, "", "No words found in this document"),
+        (1, "", "No words found in this document"),
+    ]
+    assert shown.show_warning.call_count == 1 + 6 + 1
+    shown.show_info.assert_called_once_with("info")

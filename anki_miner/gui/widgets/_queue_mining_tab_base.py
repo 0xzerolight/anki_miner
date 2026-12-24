@@ -52,7 +52,7 @@ import contextlib
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from PyQt6.QtCore import QCoreApplication, Qt
 from PyQt6.QtGui import QKeySequence
@@ -70,6 +70,7 @@ from anki_miner.gui.widgets.enhanced import ModernButton
 from anki_miner.gui.widgets.log_widget import LogWidget
 from anki_miner.gui.widgets.progress_widget import ProgressWidget
 from anki_miner.gui.widgets.queue_controls_bar import QueueControlsBar
+from anki_miner.gui.workers._queue_worker_base import QueueRunPresenter
 from anki_miner.models import MiningOutcome, classify_result, result_error_text
 from anki_miner.utils.i18n import tr_format
 
@@ -291,7 +292,7 @@ class _QueueMiningTabBase(MiningTabBase):
                 return False
 
             def processor_factory() -> EpisodeProcessor:
-                return self._create_processor(presenter)
+                return self._create_processor(cast("PresenterProtocol", QueueRunPresenter(presenter)))
 
         else:
             # The cached processor's AnkiService keeps the collection vocabulary
@@ -432,7 +433,7 @@ class _QueueMiningTabBase(MiningTabBase):
         logger.error("Run fatal: screen=%s message=%s", self._run_log_id(), message)
 
     def _on_item_warning(self, idx: int, item_description: str, error_message: str) -> None:
-        """Keep a recoverable per-word loss in Activity without failing the item."""
+        """Keep a run's warnings and per-word losses in Activity without failing the item."""
         del idx
         if item_description and error_message:
             message = f"{item_description}: {error_message}"
