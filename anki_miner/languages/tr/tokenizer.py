@@ -35,6 +35,7 @@ _BARE_QUESTION = frozenset({"mi", "mı", "mu", "mü"})
 _OPENERS = frozenset("-‐‑‒–—―\"'“”„‟«»‘’‚‛‹›([{")
 #: Tokens that end a sentence. Turkish capitalises after a colon only when a new sentence follows it.
 _SENTENCE_ENDS = frozenset(".!?…:")
+_QUOTES = frozenset("\"'“”„‟«»‘’‚‛‹›")
 
 
 def _proper_head(surface: str) -> str:
@@ -58,13 +59,23 @@ class TurkishTagger:
         self._analyse = analyse
 
     def __call__(self, text: str, **_: Any) -> list[LanguageToken]:
-        surfaces = [match.group() for match in TOKEN_RE.finditer(text)]
+        matches = list(TOKEN_RE.finditer(text))
+        surfaces = [match.group() for match in matches]
         readings = [
             self._analyse(surface) if surface[0].isalpha() and not _proper_head(surface) else [] for surface in surfaces
         ]
         tokens: list[LanguageToken] = []
         for index, surface in enumerate(surfaces):
-            pick = _pick(readings, index, surfaces, tokens[-1] if tokens else None) if readings[index] else None
+            previous = tokens[-1] if tokens else None
+            # Speech after a comma (``Adam, "Yağmur yağıyor," dedi``) is a sentence of its own. The space before the
+            # quote tells an opening one from a closing one (``"Gel," Deniz dedi``).
+            opens_speech = (
+                index > 1
+                and surfaces[index - 2] == ","
+                and surfaces[index - 1] in _QUOTES
+                and text[matches[index - 1].start() - 1].isspace()
+            )
+            pick = _pick(readings, index, surfaces, previous, opens_speech) if readings[index] else None
             tokens.append(_token(surface, pick, readings[index]))
         return tokens
 
@@ -88,7 +99,11 @@ def _token(surface: str, pick: TrAnalysis | None, own: list[TrAnalysis]) -> Lang
 
 
 def _pick(
-    readings: list[list[TrAnalysis]], index: int, surfaces: list[str], previous: LanguageToken | None
+    readings: list[list[TrAnalysis]],
+    index: int,
+    surfaces: list[str],
+    previous: LanguageToken | None,
+    opens_speech: bool,
 ) -> TrAnalysis:
     """The analyzer's first reading, unless the clause names another one of the word's own readings.
 
@@ -106,7 +121,7 @@ def _pick(
     """
     own = readings[index]
     surface = surfaces[index]
-    if surface[0].isupper() and not surface.isupper() and not _starts_sentence(surfaces, index):
+    if surface[0].isupper() and not surface.isupper() and not (opens_speech or _starts_sentence(surfaces, index)):
         name = tr_casefold(surface)
         for reading in own:
             if reading.pos2 == "Prop" and tr_casefold(reading.lemma) == name:
