@@ -526,8 +526,13 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         self._save_status_timer.timeout.connect(lambda: self.save_status_label.setText(""))
         search_row = QHBoxLayout()
         search_row.setSpacing(SPACING.sm)
-        search_row.addWidget(self.search_box, 1)
-        search_row.addWidget(self.save_status_label, 0, Qt.AlignmentFlag.AlignTop)
+        # One readable measure and no wider, so the "Saved" note beside it comes
+        # and goes without resizing the field.
+        self.search_box.ensurePolished()
+        self.search_box.setFixedWidth(60 * self.search_box.fontMetrics().horizontalAdvance("0"))
+        search_row.addWidget(self.search_box)
+        search_row.addWidget(self.save_status_label, 0, Qt.AlignmentFlag.AlignVCenter)
+        search_row.addStretch(1)
         layout.addLayout(search_row)
 
         # Retained: _on_settings_subtab_changed and open_ui_subtab key off the
