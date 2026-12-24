@@ -542,6 +542,10 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>Επιλέξτε τύπο σημείωσης…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>Πεδίο λέξης μέτρησης</translation>
     </message>
@@ -742,10 +746,6 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>Τράπουλα προορισμού για νέες κάρτες.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>Επιλέξτε τύπο σημείωσης…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>Τύπος σημείωσης</translation>
     </message>
@@ -870,8 +870,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>Πεδίο ήχου έκφρασης</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>Ήχος προφοράς λέξης· κενό = απενεργοποίηση. Ρυθμίστε τις πηγές στις ρυθμίσεις Ήχου.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>Ήχος προφοράς της λέξης· κενό = απενεργοποίηση. Οι πηγές βρίσκονται στις Ρυθμίσεις → Ήχος λέξεων.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -982,8 +982,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>Πεδίο μετάφρασης</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>Αποθηκεύει τη γραμμή υποτίτλων της δευτερεύουσας γλώσσας για την πρόταση (Βίντεο -&gt; Μεμονωμένο, με ενεργοποιημένους δευτερεύοντες υπότιτλους στις Προτάσεις). Κενό = παράλειψη.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>Αποθηκεύει τη γραμμή μετάφρασης από τους δεύτερους υπότιτλους. Ενεργοποιήστε την στις Ρυθμίσεις → Προτάσεις. Κενό = παράλειψη.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1142,6 +1142,14 @@ Continue anyway?</source>
         <translation>Λήψη του Anki Miner v%1</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>Δεν ήταν δυνατή η λήψη της ενημέρωσης. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>Δεν ήταν δυνατή η εγκατάσταση της ενημέρωσης: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>Ολοκληρώστε ή ακυρώστε την τρέχουσα εργασία και, στη συνέχεια, κάντε επανεκκίνηση για ενημέρωση.</translation>
     </message>
@@ -1234,8 +1242,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 Υποστηριζόμενες μορφές: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (υποκατάλογοι ομιλητών), JPod παλαιού τύπου (ονόματα {reading} - {expression}).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>Αυτό το πακέτο ήχου είναι ήδη εγκατεστημένο.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>Πακέτο %1 από %2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>Δεν ήταν δυνατή η εισαγωγή του πακέτου ήχου.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Δεν εισήχθη τίποτα.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1250,10 +1270,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
         <translation>Ακυρώθηκε πριν από τα υπόλοιπα πακέτα.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>Δεν εισήχθη τίποτα.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>Προστέθηκαν πακέτα ήχου</translation>
     </message>
@@ -1264,10 +1280,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>Cancelling…</source>
         <translation>Ακύρωση…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>Δεν ήταν δυνατή η εισαγωγή του πακέτου ήχου.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1296,6 +1308,10 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Δεν ήταν δυνατή η προσθήκη της βάσης δεδομένων ήχου Android.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>Αυτή η βάση δεδομένων ήχου Android είναι ήδη εγκατεστημένη.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1968,6 +1984,10 @@ No index files are deleted.</source>
         <translation>Εξόρυξη σειράς %1 από %2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>Δεν ήταν δυνατή η εξόρυξη ορισμένων επεισοδίων.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>Ο φάκελος δεν βρέθηκε: %1</translation>
     </message>
@@ -2076,6 +2096,22 @@ No index files are deleted.</source>
         <translation>Συγχρονισμός ηχοβιβλίου</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>Δεν γράφτηκαν υπότιτλοι — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>Τίποτα σε αυτόν τον ήχο δεν ταίριαξε με το βιβλίο.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Δεν ήταν δυνατή η ανάγνωση του ήχου αυτού του αρχείου.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>Δεν ήταν δυνατό το άνοιγμα του βιβλίου.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>Ηχοβιβλίο</translation>
     </message>
@@ -2086,6 +2122,10 @@ No index files are deleted.</source>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>Μεταγράφει το ηχοβιβλίο και συγχρονίζει τις προτάσεις του ίδιου του βιβλίου με αυτό, γράφοντας ένα .srt δίπλα σε κάθε αρχείο ήχου. Ένας φάκελος διαβάζεται ως ένα βιβλίο με τη σειρά των ονομάτων αρχείων.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>Αρχείο EPUB ή κειμένου:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2106,10 +2146,6 @@ No index files are deleted.</source>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>Κάθε αρχείο ήχου του φακέλου, με σειρά ονόματος αρχείου, ένα .srt για το καθένα. Ένας φάκελος με φακέλους βιβλίων (καθένας με το EPUB και τον ήχο του) συγχρονίζει κάθε βιβλίο με τη σειρά.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>Αρχείο EPUB ή κειμένου:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2220,6 +2256,10 @@ No index files are deleted.</source>
         <translation>Δεν είναι δυνατή η εγγραφή στον φάκελο εξόδου.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Αυτός ο φάκελος εξόδου δεν υπάρχει πλέον.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Το μοντέλο μεταγραφής %1 δεν είναι έτοιμο.</translation>
     </message>
@@ -2234,6 +2274,10 @@ No index files are deleted.</source>
     <message>
         <source>Books: %1 — %2</source>
         <translation>Βιβλία: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Δεν ήταν δυνατή η χρήση της κάρτας γραφικών. Η μεταγραφή γίνεται στον επεξεργαστή, που είναι πιο αργός.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2254,12 +2298,12 @@ No index files are deleted.</source>
         <translation>Δεν ήταν δυνατή η φόρτωση του %1: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>Δεν ήταν δυνατή η φόρτωση του βιβλίου του</translation>
+        <source>its book could not be loaded</source>
+        <translation>δεν ήταν δυνατή η φόρτωση του βιβλίου του</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Παραλείφθηκε, υπάρχει ήδη</translation>
+        <source>already exists</source>
+        <translation>υπάρχει ήδη</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2286,8 +2330,8 @@ No index files are deleted.</source>
         <translation>Χρονίστηκαν %1 προτάσεις, %2 ενδιάμεσες δεν είχαν ήχο</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Δεν εντοπίστηκε ομιλία</translation>
+        <source>no speech detected</source>
+        <translation>δεν εντοπίστηκε ομιλία</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2884,12 +2928,12 @@ No index files are deleted.</source>
         <translation>Δημιουργία υποτίτλων από ήχο με τοπικό μοντέλο Whisper όταν δεν υπάρχουν.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>Μετακίνηση του φακέλου αποθήκευσης πόρων</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>Αλλαγή φακέλου αποθήκευσης λεξικών</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>Αλλάξτε τη θέση αποθήκευσης των λεξικών και άλλων ευρετηριασμένων πόρων, επαναφέρετέ τους από τον δίσκο ή κάντε επανεισαγωγή όλων.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>Επιλέξτε πού αποθηκεύονται τα λεξικά. Τα ήδη εγκατεστημένα λεξικά δεν μετακινούνται. Η Επαναφορά από τον δίσκο και η Επανεισαγωγή όλων βρίσκονται στην ίδια σελίδα.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2956,8 +3000,8 @@ No index files are deleted.</source>
         <translation>Λήψη ενός στατικού καρέ από τη σκηνή για την κάρτα. Η Περικοπή εικόνων manga στο συννεφάκι ομιλίας δείχνει το συννεφάκι και το σχέδιο γύρω του αντί για ολόκληρη τη σελίδα.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>Κινούμενα αποσπάσματα (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>Κινούμενα κλιπ (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2992,8 +3036,8 @@ No index files are deleted.</source>
         <translation>Μορφοποίηση καρτών / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>Εφαρμογή ενσωματωμένου στιλ κάρτας ή δικού σας CSS.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>Οι ορισμοί μορφοποιούνται αυτόματα, μαζί με το στυλ κάθε λεξικού. Για να ανανεώσετε τη μορφοποίηση σε παλαιότερες κάρτες, χρησιμοποιήστε τη Μορφοποίηση στα Βοηθήματα → Συμπλήρωση.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3044,6 +3088,14 @@ No index files are deleted.</source>
         <translation>Ορίστε τη διεύθυνση του AnkiConnect· η Ανανέωση ελέγχει ξανά τη σύνδεση με το Anki που εκτελείται. Αν το AnkiConnect έχει ρυθμιστεί με κλειδί API, προσθέστε το στη διεύθυνση: http://127.0.0.1:8765/?key=YOUR_KEY. Το Anki Miner το στέλνει με κάθε αίτημα και δεν το γράφει ποτέ στο αρχείο καταγραφής.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Άνοιγμα του Anki μαζί με το Anki Miner</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Εκκίνηση του Anki όταν ανοίγει το Anki Miner, αν δεν εκτελείται ήδη.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>Συγχρονισμός του Anki μετά την εξόρυξη</translation>
     </message>
@@ -3060,12 +3112,36 @@ No index files are deleted.</source>
         <translation>Η Αυτόματη συμπλήρωση διαβάζει τα πεδία του τύπου σημείωσης και συμπληρώνει κάθε αντιστοίχιση. Τα Lapis, Kiku και Senren (μόνο Ιαπωνικά) και Anki Miner Note αναγνωρίζονται και συμπληρώνονται πλήρως.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>Επιλογή τύπου κάρτας</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>Για τύπους σημειώσεων με πεδία-δείκτες, όπως το JP Mining Note, επιλέξτε ποια κάρτα γίνεται κάθε λέξη: λέξη και πρόταση, κλικ, πρόταση ή ήχος.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>Δημιουργία καρτών με τη σειρά εμφάνισης</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>Προσθήκη καρτών στο Anki με τη σειρά που εμφανίζονται οι λέξεις τους στο μέσο.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>Έντονη η λέξη της εξόρυξης στην πρόταση</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>Εμφάνιση της λέξης της εξόρυξης με έντονα γράμματα μέσα στα πεδία πρότασης των καρτών σας.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>Εξόρυξη ολόκληρων προτάσεων από πολλές γραμμές υποτίτλων</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>Ένωση γειτονικών γραμμών υποτίτλων, ώστε η κάρτα να έχει ολόκληρη την πρόταση αντί για ένα απόσπασμα.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3144,8 +3220,8 @@ No index files are deleted.</source>
         <translation>Συγχρονισμός ηχοβιβλίου με το EPUB του</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>Μεταγράψτε ένα ηχοβιβλίο και συγχρονίστε σε αυτό τις προτάσεις του ίδιου του βιβλίου, γράφοντας ένα .srt που μπορούν να χρησιμοποιήσουν η καρτέλα Ηχοβιβλία, η Ανάγνωση → Αρχεία υποτίτλων ή ένα πρόγραμμα ανάγνωσης. Μια δεύτερη εκτέλεση στον ίδιο ήχο επαναχρησιμοποιεί την αποθηκευμένη μεταγραφή αντί να μεταγράψει ξανά.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>Μεταγράψτε ένα ηχοβιβλίο και συγχρονίστε με αυτό τις προτάσεις του ίδιου του βιβλίου, γράφοντας ένα .srt που μπορούν να χρησιμοποιήσουν η καρτέλα Ηχοβιβλία, η Ανάγνωση → Αρχεία υποτίτλων ή ένα πρόγραμμα ανάγνωσης. Μια δεύτερη εκτέλεση στον ίδιο ήχο επαναχρησιμοποιεί την αποθηκευμένη μεταγραφή αντί να μεταγράψει ξανά.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3346,8 +3422,8 @@ No index files are deleted.</source>
         <translation>Οι ρυθμίσεις άλλαξαν μετά από αυτή τη σάρωση· σαρώστε ξανά πριν από την εφαρμογή.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Δεν ήταν δυνατή η λήψη των ονομάτων τραπουλών από το Anki — σάρωση όλων των τραπουλών.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Δεν ήταν δυνατή η λήψη των ονομάτων τραπουλών από το Anki — εκτελείται το Anki;</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3548,8 +3624,8 @@ No index files are deleted.</source>
         <translation>Αυτά τα πεδία δεν υπάρχουν στον τύπο σημείωσης: {fields}. Διορθώστε τα στις Ρυθμίσεις → Κάρτες &amp; Anki.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>Παραλείφθηκαν (ο πόρος δεν έχει φορτωθεί): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>Παραλείφθηκαν, δεν έχει οριστεί πηγή στις Ρυθμίσεις: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3605,8 +3681,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>Η προσθήκη ετικετών απέτυχε για ορισμένες σημειώσεις (δείτε το αρχείο καταγραφής).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>Η προσθήκη ετικετών απέτυχε σε ορισμένες σημειώσεις.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3620,6 +3696,13 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>
             <numerusform>Δεν ήταν δυνατή η προσθήκη %n αρχείου πολυμέσων στο Anki· σαρώστε ξανά για νέα δοκιμή.</numerusform>
             <numerusform>Δεν ήταν δυνατή η προσθήκη %n αρχείων πολυμέσων στο Anki· σαρώστε ξανά για νέα δοκιμή.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>Η Συμπλήρωση καρτών δεν μπόρεσε να ολοκληρωθεί. Ενημερώθηκε ήδη %n σημείωση.</numerusform>
+            <numerusform>Η Συμπλήρωση καρτών δεν μπόρεσε να ολοκληρωθεί. Ενημερώθηκαν ήδη %n σημειώσεις.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3756,6 +3839,30 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Αυτή η έκδοση του ffmpeg δεν μπορεί να γράψει την επιλεγμένη μορφή. Επιλέξτε άλλη μορφή ή εγκαταστήστε διαφορετική έκδοση του ffmpeg.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>Δεν βρέθηκαν υπότιτλοι για αυτό το αρχείο. Επιλέξτε ένα αρχείο υποτίτλων.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>Το επιλεγμένο κανάλι υποτίτλων δεν υπάρχει σε αυτό το αρχείο.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>Αυτό το αρχείο έχει μόνο υπότιτλους εικόνας, οι οποίοι δεν μπορούν να συμπυκνωθούν.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>Δεν ήταν δυνατή η ανάγνωση των υποτίτλων μέσα σε αυτό το αρχείο. Επιλέξτε ένα αρχείο υποτίτλων.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>Δεν βρέθηκε διάλογος στους υπότιτλους αυτού του αρχείου.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Αυτό το αρχείο δεν έχει κανάλι ήχου.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Είσοδος</translation>
     </message>
@@ -3766,22 +3873,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>Συμπύκνωση ενός αρχείου βίντεο ή ήχου ώστε να μείνει μόνο ο εκφωνούμενος διάλογος.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>Αρχείο πολυμέσων:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>Αρχείο υποτίτλων:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>Φάκελος πολυμέσων:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>Φάκελος υποτίτλων:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3804,6 +3895,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Συμπύκνωση κάθε αρχείου πολυμέσων σε έναν επιλεγμένο φάκελο.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>Αρχείο πολυμέσων:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Αυτό το πεδίο δέχεται αρχείο βίντεο ή ήχου.</translation>
     </message>
@@ -3824,6 +3919,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Επιλέξτε ποιο κανάλι ήχου ή ενσωματωμένων υποτίτλων θα συμπυκνωθεί.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>Αρχείο υποτίτλων:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>Προαιρετικό — εντοπίζεται αυτόματα</translation>
     </message>
@@ -3832,16 +3931,32 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Αυτό το πεδίο δέχεται αρχείο υποτίτλων.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>Φάκελος πολυμέσων:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>Φάκελος υποτίτλων:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>Προαιρετικό. Όταν οριστεί, τα πολυμέσα αντιστοιχίζονται με υπότιτλους κατά αριθμό επεισοδίου· διαφορετικά κάθε αρχείο εντοπίζεται αυτόματα.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>Επιλογές</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>Περιθώριο:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>Μετατόπιση υποτίτλων:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Μορφή:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Επιλογές</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3852,20 +3967,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Σιωπή που διατηρείται σε κάθε πλευρά κάθε γραμμής διαλόγου πριν από τη συγχώνευση.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>Μετατόπιση υποτίτλων:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> δευτερόλεπτα</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>Προσαρμογή χρονισμού υποτίτλων (θετικό = αργότερα, αρνητικό = νωρίτερα)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>Μορφή:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3968,12 +4075,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Αυτό το συγχωνευμένο αρχείο υπάρχει ήδη. Μετονομάστε το ή τσεκάρετε την Αντικατάσταση.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>Δεν βρέθηκαν αρχεία πολυμέσων σε αυτόν τον φάκελο.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>Πολλά αρχεία πολυμέσων θα έγραφαν στο ίδιο αρχείο εξόδου.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>Δεν είναι δυνατή η εγγραφή στον φάκελο εξόδου.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Αυτός ο φάκελος εξόδου δεν υπάρχει πλέον.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -3996,10 +4111,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Αυτός ο φάκελος υποτίτλων δεν υπάρχει πλέον.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>Δεν βρέθηκαν αρχεία πολυμέσων σε αυτόν τον φάκελο.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>Δεν ήταν δυνατή η σάρωση αυτού του φακέλου πολυμέσων.</translation>
     </message>
@@ -4008,8 +4119,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Αντιστοιχίστηκαν %1 από %2 αρχεία πολυμέσων.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>Αρχεία πολυμέσων χωρίς αντιστοίχιση: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Δεν βρέθηκαν υπότιτλοι για: %1 και άλλα %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Δεν βρέθηκαν υπότιτλοι για: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4038,8 +4153,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Συγχώνευση: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Παραλείφθηκε, υπάρχει ήδη</translation>
+        <source>already exists</source>
+        <translation>υπάρχει ήδη</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4080,6 +4195,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>Δεν βρέθηκαν γραμμές διαλόγου στο %1</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>Το %1 δεν έχει κανάλι ήχου.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4164,10 +4283,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Ακύρωση</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>Φάκελοι σεζόν</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>Φάκελος βίντεο:</translation>
     </message>
@@ -4188,6 +4303,18 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Μετατόπιση μετάφρασης:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>Όνομα τράπουλας:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>Επιλογή λέξεων:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>Φάκελοι σεζόν</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> δευτερόλεπτα</translation>
     </message>
@@ -4202,14 +4329,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Deck Settings</source>
         <translation>Ρυθμίσεις τράπουλας</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>Όνομα τράπουλας:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>Επιλογή λέξεων:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4379,12 +4498,16 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Τράπουλα προέλευσης:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>Επιλέξτε τράπουλα…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>Πεδίο λέξης:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>Νέα τράπουλα:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>Επιλέξτε τράπουλα…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4397,10 +4520,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>(none — generate)</source>
         <translation>(κανένα — δημιουργία)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>Νέα τράπουλα:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4601,10 +4720,17 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>Το Anki δεν δέχτηκε %n σημείωση (δείτε το αρχείο καταγραφής).</numerusform>
-            <numerusform>Το Anki δεν δέχτηκε %n σημειώσεις (δείτε το αρχείο καταγραφής).</numerusform>
+            <numerusform>Το Anki δεν δέχτηκε %n σημείωση.</numerusform>
+            <numerusform>Το Anki δεν δέχτηκε %n σημειώσεις.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>Το Φίλτρο τράπουλας δεν μπόρεσε να ολοκληρωθεί. Αντιγράφηκε ήδη %n σημείωση.</numerusform>
+            <numerusform>Το Φίλτρο τράπουλας δεν μπόρεσε να ολοκληρωθεί. Αντιγράφηκαν ήδη %n σημειώσεις.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4682,12 +4808,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Λεξικά (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>Αυτό το λεξικό είναι ήδη εγκατεστημένο.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>Λεξικό %1 από %2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>Δεν ήταν δυνατή η εισαγωγή του λεξικού.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Δεν εισήχθη τίποτα.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4708,10 +4842,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>Ακυρώθηκε πριν από τα υπόλοιπα λεξικά.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>Δεν εισήχθη τίποτα.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5082,6 +5212,14 @@ No files on disk are deleted.</source>
         <translation>Λήψη του yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>Δεν ήταν δυνατή η λήψη του yt-dlp.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Δοκιμάστε ξανά</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>Πρόοδος</translation>
     </message>
@@ -5199,6 +5337,14 @@ No files on disk are deleted.</source>
         <translation>Ποιότητα:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>Προσαρμοσμένη μορφή:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>Γλώσσα ήχου:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>Καλύτερη διαθέσιμη</translation>
     </message>
@@ -5231,10 +5377,6 @@ No files on disk are deleted.</source>
         <translation>Προσαρμοσμένη μορφή…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>Προσαρμοσμένη μορφή:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>Συμβολοσειρά μορφής yt-dlp, π.χ. bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5257,10 +5399,6 @@ No files on disk are deleted.</source>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>Επιλογή γλωσσών υποτίτλων κατά όνομα.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>Γλώσσα ήχου:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5388,10 +5526,6 @@ No files on disk are deleted.</source>
         <source>Already downloaded</source>
         <translation>Έχει ήδη ληφθεί</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>Ακυρώθηκε</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5433,6 +5567,10 @@ No files on disk are deleted.</source>
         <translation>Το TTS ήχου πρότασης επέστρεψε αποκρίσεις που δεν είναι ήχος (πιθανώς όριο αιτημάτων) — ο ήχος πρότασης παραλείφθηκε σε αυτή την εκτέλεση, νέα δοκιμή στην επόμενη</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>Δεν υπάρχει απόκριση από: %1. Παραλείπεται για το υπόλοιπο αυτής της εκτέλεσης· νέα δοκιμή στην επόμενη.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>Λήψη ήχου έκφρασης</translation>
     </message>
@@ -5471,6 +5609,14 @@ No files on disk are deleted.</source>
     <message>
         <source>hanja-containing</source>
         <translation>με hanja</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Αναμονή για την ολοκλήρωση του συγχρονισμού του Anki…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Το Anki δεν εκτελείται. Ανοίξτε το Anki για να συνεχίσετε.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5549,13 +5695,6 @@ No files on disk are deleted.</source>
         <translation>Κατανόηση: %1% των λέξεων είναι ήδη γνωστές</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>Η %n λέξη αυτής της εκτέλεσης είναι ήδη γνωστή — δεν δημιουργήθηκαν νέες κάρτες</numerusform>
-            <numerusform>Και οι %n λέξεις αυτής της εκτέλεσης είναι ήδη γνωστές — δεν δημιουργήθηκαν νέες κάρτες</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>Λευκή λίστα: αναγκαστική συμπερίληψη %n λέξης</numerusform>
@@ -5565,6 +5704,10 @@ No files on disk are deleted.</source>
     <message>
         <source>Including words already known</source>
         <translation>Συμπερίληψη λέξεων που είναι ήδη γνωστές</translation>
+    </message>
+    <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>Δεν ήταν δυνατή η ανάγνωση της λίστας γνωστών λέξεων. Λέξεις που έχετε σημειώσει ως γνωστές μπορεί να εμφανιστούν σε αυτή την εκτέλεση.</translation>
     </message>
     <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
@@ -5577,6 +5720,14 @@ No files on disk are deleted.</source>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>Μόνο το %1% των πρώτων %2 λέξεων έχει λήμμα στα λεξικά σας. Είναι αυτό το αρχείο στη γλώσσα από την οποία κάνετε εξόρυξη;</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>Δεν βρέθηκε κανάλι ήχου στη γλώσσα %1. Χρησιμοποιείται το κανάλι %2.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>Δεν βρέθηκε κανάλι ήχου στη γλώσσα %1. Χρησιμοποιείται το κανάλι %2 (%3).</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5672,10 +5823,10 @@ No files on disk are deleted.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>Παραλείφθηκε %n λέξη που το Anki επισήμανε ως διπλότυπη (ίδια Έκφραση)</numerusform>
-            <numerusform>Παραλείφθηκαν %n λέξεις που το Anki επισήμανε ως διπλότυπες (ίδια Έκφραση)</numerusform>
+            <numerusform>Παραλείφθηκε %n λέξη που υπάρχει ήδη στο Anki</numerusform>
+            <numerusform>Παραλείφθηκαν %n λέξεις που υπάρχουν ήδη στο Anki</numerusform>
         </translation>
     </message>
     <message>
@@ -5977,20 +6128,20 @@ No files on disk are deleted.</source>
         <translation>Οι λέξεις παραμένουν γνωστές αφού οι κάρτες τους στο Anki διαγραφούν, τεθούν σε αναστολή ή μετακινηθούν σε εξαιρεμένη τράπουλα. Η Αναδημιουργία (στη Διαχείριση γνωστών λέξεων) τις ξεχνά.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>Διαχείριση γνωστών λέξεων…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>Προβολή, αφαίρεση, εξαγωγή ή επαναφορά των λέξεων που προσθέσατε στην τοπική λίστα γνωστών λέξεων από τον Επιμελητή λέξεων.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>Οι γραφές σε kana γνωστών λέξεων θεωρούνται γνωστές</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>Όταν ένας υπότιτλος γράφει μια λέξη σε kana (π.χ. うなずく) και η λεξικογραφική μορφή σε kanji (頷く) υπάρχει ήδη στη συλλογή ή στη λίστα γνωστών σας, παραλείπεται αντί να δημιουργηθεί δεύτερη κάρτα. Οι γραφές σε kanji δεν συγχωνεύονται ποτέ με αυτόν τον τρόπο.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>Διαχείριση γνωστών λέξεων…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>Προβολή, αφαίρεση, εξαγωγή ή επαναφορά των λέξεων που προσθέσατε στην τοπική λίστα γνωστών λέξεων από τον Επιμελητή λέξεων.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6217,6 +6368,10 @@ No files on disk are deleted.</source>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>Δεν ήταν δυνατή η εισαγωγή της πηγής συχνότητας.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>Αυτή η πηγή συχνότητας είναι ήδη εγκατεστημένη.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6755,6 +6910,14 @@ No index files are deleted.</source>
         <translation>Διαχείριση γνωστών λέξεων</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>Φόρτωση…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>Δεν ήταν δυνατό το άνοιγμα της λίστας γνωστών λέξεων.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>Τοπικές γνωστές λέξεις</translation>
     </message>
@@ -6823,6 +6986,10 @@ No index files are deleted.</source>
         <translation>Προστέθηκε από εσάς: %1 · Εξόρυξη από το Anki Miner: %2 · Από το Anki: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>Δεν ήταν δυνατή η αλλαγή της λίστας γνωστών λέξεων.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>εξαγωγή επαναλήψεων jpdb</translation>
     </message>
@@ -6869,18 +7036,18 @@ No index files are deleted.</source>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
-        <translation>Εντοπίστηκε: %1 — εισάγεται κάθε εγγραφή.
+Words found: %2. Continue?</source>
+        <translation>Εντοπίστηκε: %1 — εισάγονται όλες οι εγγραφές.
 
-Λέξεις για προσθήκη: %2. Συνέχεια;</translation>
+Λέξεις που βρέθηκαν: %2. Συνέχεια;</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
+Words found: %3. Continue?</source>
         <translation>Εντοπίστηκε: %1 — %2 εγγραφές, %3 πληρούν τα κριτήρια γνωστής λέξης.
 
-Λέξεις για προσθήκη: %3. Συνέχεια;</translation>
+Λέξεις που βρέθηκαν: %3. Συνέχεια;</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7248,6 +7415,10 @@ Words to add: %3. Continue?</source>
         <translation>Ένταση ήχου</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>Οι ρυθμίσεις είναι απασχολημένες με μια λήψη ή εισαγωγή. Δοκιμάστε ξανά όταν ολοκληρωθεί.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Το Anki Miner ενημερώθηκε</translation>
     </message>
@@ -7356,10 +7527,6 @@ Words to add: %3. Continue?</source>
         <translation>Συμμετοχή στο Discord</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>Οι ρυθμίσεις είναι απασχολημένες με μια λήψη ή εισαγωγή. Δοκιμάστε ξανά όταν ολοκληρωθεί.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>Δεν ήταν δυνατή η δημιουργία της συντόμευσης επιφάνειας εργασίας.</translation>
     </message>
@@ -7416,8 +7583,20 @@ Words to add: %3. Continue?</source>
         <translation>Κανένα από τα λεξικά σας δεν δημοσιεύει ενημερώσεις.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>Τα λεξικά είναι ενημερωμένα (%1 δεν ήταν δυνατό να ελεγχθούν).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις λεξικών. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις λεξικών. Δοκιμάστε ξανά αργότερα.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>Δεν ήταν δυνατός ο έλεγχος του %1. Τα υπόλοιπα είναι ενημερωμένα.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>Δεν ήταν δυνατός ο έλεγχος %1 λεξικών. Τα υπόλοιπα είναι ενημερωμένα.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7508,6 +7687,10 @@ Words to add: %3. Continue?</source>
         <translation>Το JMdict είναι έτοιμο (%1 λήμματα)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>Δεν ήταν δυνατή η προετοιμασία του λεξικού JMdict.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>Η έκδοση %1 είναι διαθέσιμη.</translation>
     </message>
@@ -7596,10 +7779,6 @@ Words to add: %3. Continue?</source>
         <translation>Εξαγωγή πολυμέσων: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>η εξαγωγή ήχου απέτυχε</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>Χωρίς ήχο: %1</translation>
     </message>
@@ -7607,9 +7786,23 @@ Words to add: %3. Continue?</source>
         <source>No screenshot: %1</source>
         <translation>Χωρίς στιγμιότυπο οθόνης: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>Ο ήχος ή η εικόνα απέτυχε για %n λέξη: %1</numerusform>
+            <numerusform>Ο ήχος ή η εικόνα απέτυχε για %n λέξεις: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>Ο ήχος ή η εικόνα απέτυχε για %n λέξη.</numerusform>
+            <numerusform>Ο ήχος ή η εικόνα απέτυχε για %n λέξεις.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>η εξαγωγή πολυμέσων απέτυχε — δείτε το αρχείο καταγραφής</translation>
+        <source>Cards without audio: %1</source>
+        <translation>Κάρτες χωρίς ήχο: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7848,10 +8041,6 @@ Words to add: %3. Continue?</source>
         <translation>Γλώσσα εξόρυξης</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Γλώσσα</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>Η αλλαγή φέρνει τα λεξικά, τα φίλτρα, την τράπουλα και τα πεδία καρτών στις ρυθμίσεις της συγκεκριμένης γλώσσας. Η γλώσσα του περιβάλλοντος είναι ξεχωριστή (Ρυθμίσεις → Γενικά).</translation>
     </message>
@@ -7922,6 +8111,54 @@ Words to add: %3. Continue?</source>
         <translation>Δεν είναι δυνατή η σύνδεση με το AnkiConnect. Εκτελείται το Anki;</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Το Anki συγχρονίζεται. Περιμένετε να ολοκληρωθεί και δοκιμάστε ξανά.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Το Anki είναι απασχολημένο και δεν απάντησε. Περιμένετε να τελειώσει και δοκιμάστε ξανά.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>Η τράπουλα «%1» δεν υπάρχει στο Anki. Επιλέξτε μια υπάρχουσα τράπουλα στις Ρυθμίσεις → Κάρτες &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Δεν έχει επιλεγεί ακόμη τύπος σημείωσης. Επιλέξτε έναν στις Ρυθμίσεις → Κάρτες &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Ο τύπος σημείωσης «%1» δεν υπάρχει στο Anki. Επιλέξτε έναν στις Ρυθμίσεις → Κάρτες &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>Τα πεδία της κάρτας δεν ταιριάζουν με τον τύπο σημείωσης. Διορθώστε τα στις Ρυθμίσεις → Κάρτες &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>Αυτό το αρχείο δεν έχει εικόνα βίντεο.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>Δεν είναι δυνατή η ανάγνωση αυτού του αρχείου βίντεο.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Η εξόρυξη χρειάζεται λεξικό. Προσθέστε ένα στις Ρυθμίσεις → Λεξικά.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>Απαιτείται επανεισαγωγή μετά την ενημέρωση της εφαρμογής: %1. Στις Ρυθμίσεις, χρησιμοποιήστε Περισσότερα → Επανεισαγωγή όλων.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>Αποτυχία: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Άνοιγμα ρυθμίσεων</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>Η εξόρυξη απέτυχε.</translation>
     </message>
@@ -7944,10 +8181,6 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Waiting for your word review</source>
         <translation>Αναμονή για τον έλεγχο λέξεων</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>Αποτυχία: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8087,6 +8320,14 @@ Words to add: %3. Continue?</source>
         <translation>Το mokuro δεν είναι εγκατεστημένο. Εγκαταστήστε το στην ενότητα ρύθμισης του OCR manga.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>Η μνήμη της κάρτας γραφικών εξαντλήθηκε. Αποεπιλέξτε «Χρήση GPU όταν είναι διαθέσιμη» και εκτελέστε ξανά.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>Δεν ήταν δυνατή η λήψη των μοντέλων OCR. Ελέγξτε τη σύνδεσή σας.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>Manga</translation>
     </message>
@@ -8216,20 +8457,20 @@ Words to add: %3. Continue?</source>
         <translation>Αυτός ο φάκελος δεν υπάρχει πλέον.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>Δεν είναι δυνατή η εγγραφή στον φάκελο manga.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>Το mokuro γράφει τα αρχεία .mokuro δίπλα στους τόμους· ελέγξτε τα δικαιώματα για το %1.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>Δεν βρέθηκαν τόμοι manga σε εκείνον τον φάκελο.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>Τόμος είναι ένας φάκελος με εικόνες σελίδων (.jpg, .png, .webp, .avif) ή ένα αρχείο .cbz/.zip. Ένας φάκελος σειράς περιέχει ένα από αυτά για κάθε τόμο.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>Δεν είναι δυνατή η εγγραφή στον φάκελο manga.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>Το mokuro γράφει τα αρχεία .mokuro δίπλα στους τόμους· ελέγξτε τα δικαιώματα για το %1.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8392,6 +8633,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>Δεν ήταν δυνατή η εισαγωγή της πηγής μουσικού τονισμού.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>Αυτή η πηγή μουσικού τονισμού είναι ήδη εγκατεστημένη.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8714,6 +8959,14 @@ No index files are deleted.</source>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>Προστέθηκαν %1 βίντεο από τη λίστα αναπαραγωγής «%2».</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>Το %1 είναι ιδιωτικό ή έχει διαγραφεί.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>Τα %1 είναι ιδιωτικά ή έχουν διαγραφεί.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9551,6 +9804,10 @@ No index files are deleted.</source>
         <translation>Δεν έχει αντιστοιχιστεί πεδίο εικόνας στις Ρυθμίσεις → Κάρτες &amp; Anki, οπότε οι εικόνες της τράπουλας δεν θα αντιγραφούν.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>Άνοιγμα ρυθμίσεων</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>Έναρξη…</translation>
     </message>
@@ -10082,6 +10339,10 @@ No index files are deleted.</source>
         <translation>Δεν ήταν δυνατή η λήψη καμίας σελίδας.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>Δεν ήταν δυνατή η λήψη %1 από %2 σελίδες.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>Λήφθηκε: %1.</translation>
     </message>
@@ -10094,8 +10355,16 @@ No index files are deleted.</source>
         <translation>Η σελίδα δεν ήταν προσβάσιμη. Ελέγξτε τη διεύθυνση και τη σύνδεσή σας.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>Ο ιστότοπος δεν έστειλε τη σελίδα.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>Αυτή η σελίδα δεν υπάρχει. Ελέγξτε τη διεύθυνση.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>Ο ιστότοπος δεν ανταποκρίνεται αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>Ο ιστότοπος δεν έστειλε τη σελίδα. Αντιγράψτε το κείμενο από το πρόγραμμα περιήγησης και επικολλήστε το εδώ.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10110,8 +10379,8 @@ No index files are deleted.</source>
         <translation>Αυτή δεν είναι διεύθυνση web.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>Δεν βρέθηκε κείμενο άρθρου σε αυτή τη σελίδα. Οι σελίδες που σχεδιάζουν το κείμενό τους με JavaScript δεν μπορούν να διαβαστούν.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>Δεν βρέθηκε κείμενο άρθρου σε αυτή τη σελίδα. Αντιγράψτε το κείμενο από το πρόγραμμα περιήγησης και επικολλήστε το εδώ.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10519,6 +10788,10 @@ No index files are deleted.</source>
         <translation>Ακύρωση</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>Δοκιμάστε ξανά</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>Νέα δοκιμή ρύθμισης</translation>
     </message>
@@ -10537,6 +10810,10 @@ No index files are deleted.</source>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>Οι ρυθμίσεις πόρων είναι απασχολημένες ή δεν ήταν δυνατό να αποθηκευτούν. Περιμένετε να ολοκληρωθεί η ενεργή εργασία και δοκιμάστε ξανά.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>Η γλώσσα εξόρυξης ή ένας φάκελος πόρων άλλαξε. Ξεκινήστε ξανά τη λήψη.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10657,16 +10934,20 @@ No index files are deleted.</source>
         <translation>Εισήχθη, αλλά δεν ενεργοποιήθηκε. Πατήστε Λήψη για να δοκιμάσετε ξανά.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>%1 εγκαταστάθηκαν, %2 απέτυχαν.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>Δεν εγκαταστάθηκαν πόροι.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>Οι πόροι εγκαταστάθηκαν.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>Το λεξικό εγκαταστάθηκε. Δεν ήταν δυνατή η εγκατάσταση: %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>Το λεξικό δεν εγκαταστάθηκε. %1 Πατήστε Λήψη για να δοκιμάσετε ξανά.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>Δεν ήταν δυνατή η εγκατάσταση: %1. %2 Πατήστε Λήψη για να δοκιμάσετε ξανά.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10713,6 +10994,22 @@ No index files are deleted.</source>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>Δεν δημιουργήθηκαν κάρτες. Όλες οι λέξεις είναι ήδη γνωστές.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>Δεν δημιουργήθηκαν κάρτες. Δεν βρέθηκαν λέξεις.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>Δεν δημιουργήθηκαν κάρτες. Τα λεξικά σας δεν έχουν λήμμα για καμία νέα λέξη.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>Δεν δημιουργήθηκαν κάρτες. Τα φίλτρα σας αφαίρεσαν όλες τις νέες λέξεις.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>Δεν δημιουργήθηκαν κάρτες. Το Anki δεν τις δέχτηκε.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10870,6 +11167,10 @@ No index files are deleted.</source>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10919,6 +11220,10 @@ No index files are deleted.</source>
     <message>
         <source>Export words…</source>
         <translation>Εξαγωγή λέξεων…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>Η αναίρεση είναι διαθέσιμη όταν ολοκληρωθεί η εξόρυξη.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11263,40 +11568,40 @@ No index files are deleted.</source>
         <translation>Δεν ήταν δυνατή η σάρωση του φακέλου λεξικών: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>Δεν ήταν δυνατή η φόρτωση της αλυσίδας λεξικών: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>Δεν ήταν δυνατή η φόρτωση των λεξικών σας. Κάντε επανεισαγωγή τους στις Ρυθμίσεις → Λεξικά.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>Η αλυσίδα λεξικών φορτώθηκε: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>Παράλειψη μη διαθέσιμων παρόχων: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>Δεν ήταν δυνατή η φόρτωση του λεξικού «%1». Κάντε επανεισαγωγή του στις Ρυθμίσεις → Λεξικά.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>Οι κάρτες δεν θα έχουν ορισμούς μέχρι να προσθέσετε λεξικό στις Ρυθμίσεις → Λεξικά.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Η εξόρυξη χρειάζεται λεξικό. Προσθέστε ένα στις Ρυθμίσεις → Λεξικά.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>Η πηγή μουσικού τονισμού «%1» δεν είναι διαθέσιμη· παραλείφθηκε</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Δεν ήταν δυνατή η φόρτωση της πηγής μουσικού τονισμού «%1». Κάντε επανεισαγωγή της στις Ρυθμίσεις → Μουσικός τονισμός.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>Φορτώθηκαν δεδομένα μουσικού τονισμού: %1 πηγές, %2 εγγραφές</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>Δεν ήταν δυνατή η φόρτωση δεδομένων μουσικού τονισμού: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Δεν ήταν δυνατή η φόρτωση των δεδομένων μουσικού τονισμού. Κάντε επανεισαγωγή τους στις Ρυθμίσεις → Μουσικός τονισμός.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>Φορτώθηκαν δεδομένα συχνότητας: %1 πηγές, %2 εγγραφές</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>Δεν ήταν δυνατή η φόρτωση δεδομένων συχνότητας: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>Δεν ήταν δυνατή η φόρτωση των δεδομένων συχνότητας. Κάντε επανεισαγωγή τους στις Ρυθμίσεις → Συχνότητα.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11307,8 +11612,8 @@ No index files are deleted.</source>
         <translation>Παράλειψη εγγραφής πακέτου ήχου χωρίς αναγνωριστικό πακέτου</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>Το πακέτο ήχου «%1» δεν είναι διαθέσιμο· παραλείφθηκε</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>Δεν ήταν δυνατή η φόρτωση του πακέτου ήχου «%1». Κάντε επανεισαγωγή του στις Ρυθμίσεις → Ήχος λέξεων.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11491,8 +11796,28 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
         <translation>Λήψη…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>Δεν ήταν δυνατή η ενημέρωση του yt-dlp. Ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.</translation>
+        <source>No internet connection.</source>
+        <translation>Δεν υπάρχει σύνδεση στο διαδίκτυο.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>Το GitHub περιορίζει τα αιτήματα. Δοκιμάστε ξανά σε μία ώρα.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>Η νέα έκδοση δημοσιεύεται ακόμη. Δοκιμάστε ξανά αργότερα.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>Δεν υπάρχει έκδοση του yt-dlp για αυτό το σύστημα. Εγκαταστήστε το yt-dlp και προσθέστε το στο PATH.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>Το GitHub δεν έδωσε αξιοποιήσιμη απάντηση. Δοκιμάστε ξανά αργότερα.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>Δεν ήταν δυνατή η ενημέρωση του yt-dlp.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11597,6 +11922,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Επαναφορά όλων των ρυθμίσεων στις προεπιλογές;
 
 Οι εγκατεστημένοι πόροι και το θέμα σας διατηρούνται.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>Δεν ήταν δυνατή η επαναφορά των ρυθμίσεων.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -11986,6 +12315,18 @@ Your installed resources and your theme are kept.</source>
         <translation>Δημιουργία υποτίτλων</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>Δεν δημιουργήθηκαν υπότιτλοι — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Δεν ήταν δυνατή η ανάγνωση του ήχου αυτού του αρχείου.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Αυτό το αρχείο δεν έχει κανάλι ήχου.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Είσοδος</translation>
     </message>
@@ -11994,12 +12335,20 @@ Your installed resources and your theme are kept.</source>
         <translation>Γλώσσα:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>Η μεταγραφή δεν είναι έτοιμη. Ανοίξτε τις Ρυθμίσεις → Μεταγραφή &amp; ευθυγράμμιση για να ολοκληρώσετε τη ρύθμιση.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>Λειτουργία:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>Αρχείο βίντεο ή ήχου:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>Φάκελος βίντεο ή ήχου:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>Η μεταγραφή δεν είναι έτοιμη. Ανοίξτε τις Ρυθμίσεις → Μεταγραφή &amp; ευθυγράμμιση για να ολοκληρώσετε τη ρύθμιση.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -12018,16 +12367,8 @@ Your installed resources and your theme are kept.</source>
         <translation>Μεταγραφή κάθε αρχείου βίντεο ή ήχου σε έναν επιλεγμένο φάκελο.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>Αρχείο βίντεο ή ήχου:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Αυτό το πεδίο δέχεται αρχείο βίντεο ή ήχου.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>Φάκελος βίντεο ή ήχου:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12066,12 +12407,20 @@ Your installed resources and your theme are kept.</source>
         <translation>Δεν είναι δυνατή η εγγραφή στον φάκελο εξόδου.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Αυτός ο φάκελος εξόδου δεν υπάρχει πλέον.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Το μοντέλο μεταγραφής %1 δεν είναι έτοιμο.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>Άνοιγμα ρυθμίσεων μεταγραφής</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Δεν ήταν δυνατή η χρήση της κάρτας γραφικών. Η μεταγραφή γίνεται στον επεξεργαστή, που είναι πιο αργός.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12104,8 +12453,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Παραλείφθηκε, υπάρχει ήδη</translation>
+        <source>already exists</source>
+        <translation>υπάρχει ήδη</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12120,8 +12469,12 @@ Your installed resources and your theme are kept.</source>
         <translation>Ολοκληρώθηκε</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Δεν εντοπίστηκε ομιλία</translation>
+        <source>no speech detected</source>
+        <translation>δεν εντοπίστηκε ομιλία</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>Το %1 δεν έχει κανάλι ήχου.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12289,6 +12642,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Φάκελος υποτίτλων:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>Ευθυγράμμιση με βάση:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>Λειτουργία:</translation>
     </message>
@@ -12315,10 +12672,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>Αυτό το πεδίο δέχεται αρχείο υποτίτλων.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>Ευθυγράμμιση με βάση:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12405,6 +12758,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Δεν είναι δυνατή η εγγραφή στον φάκελο εξόδου.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Αυτός ο φάκελος εξόδου δεν υπάρχει πλέον.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>Επιλέξτε αρχείο βίντεο πριν από τον χρονισμό υποτίτλων.</translation>
     </message>
@@ -12433,12 +12790,20 @@ Your installed resources and your theme are kept.</source>
         <translation>Αυτός ο φάκελος υποτίτλων δεν υπάρχει πλέον.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>Δεν βρέθηκαν βίντεο σε εκείνον τον φάκελο.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>Αντιστοιχίστηκαν %1 από %2 αρχεία βίντεο.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>Αρχεία βίντεο χωρίς αντιστοιχία: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Δεν βρέθηκαν υπότιτλοι για: %1 και άλλα %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Δεν βρέθηκαν υπότιτλοι για: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12455,8 +12820,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Παραλείφθηκε, υπάρχει ήδη</translation>
+        <source>already exists</source>
+        <translation>υπάρχει ήδη</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12467,15 +12832,23 @@ Your installed resources and your theme are kept.</source>
         <translation>Χρονίστηκε με %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>δεν βρέθηκε αξιόπιστη ευθυγράμμιση</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>Ο χρονισμός απέτυχε για το %1: %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>Δεν ήταν δυνατή η αντιστοίχιση αυτών των υποτίτλων με το βίντεο. Ίσως είναι για άλλο επεισόδιο ή άλλο μοντάζ.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>Αυτό το βίντεο δεν έχει κανάλι ήχου.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>Το αρχείο υποτίτλων δεν έχει γραμμές.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>οι υπότιτλοι αναφοράς δεν έχουν γραμμές διαλόγου</translation>
@@ -12491,10 +12864,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>Το αποτέλεσμα του %1 απορρίφθηκε: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>δεν βρέθηκε αξιόπιστη ευθυγράμμιση</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12659,10 +13028,6 @@ Your installed resources and your theme are kept.</source>
         <translation>Μοντέλο Vulkan</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>Λήψη μοντέλου</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>Λήψη των βαρών του επιλεγμένου μοντέλου Whisper στον φάκελο μοντέλων ASR του Anki Miner. Απαιτείται πριν από τη δημιουργία υποτίτλων.</translation>
     </message>
@@ -12753,6 +13118,14 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>Ρύθμιση μετατροπής ομιλίας σε κείμενο (περίπου %1 MB)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>Λήψη μοντέλου</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>Λήψη μοντέλου (περίπου %1 MB)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -13055,6 +13428,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Εξαγωγή καναλιών</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>Δεν αποθηκεύτηκε τίποτα. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Βίντεο</translation>
     </message>
@@ -13250,6 +13627,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Δεν είναι δυνατή η εγγραφή στον φάκελο εξόδου.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Αυτός ο φάκελος εξόδου δεν υπάρχει πλέον.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>Αποθήκευση καναλιών από το βίντεο %1 από %2</translation>
     </message>
@@ -13328,16 +13709,16 @@ Your installed resources and your theme are kept.</source>
         <translation>Κάντε κλικ στην προεπισκόπηση ενός θέματος για να εφαρμοστεί αμέσως· η &lt;b&gt;Επιστροφή&lt;/b&gt; το αναιρεί. Σημειώστε θέματα με αστέρι για να προστεθούν στον επιλογέα πάνω δεξιά.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>Άνοιγμα φακέλου θεμάτων</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>Επιστροφή</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>Επαναφορά του θέματος που ήταν ενεργό όταν άνοιξε αυτή η καρτέλα.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>Άνοιγμα φακέλου θεμάτων</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13420,6 +13801,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Update now</source>
         <translation>Ενημέρωση τώρα</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Δοκιμάστε ξανά</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13553,6 +13938,10 @@ Your installed resources and your theme are kept.</source>
         <translation>OCR βίντεο</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>Δεν αποθηκεύτηκαν υπότιτλοι — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>Ανάγνωση υποτίτλων στο αρχείο %1 από %2</translation>
     </message>
@@ -13581,6 +13970,18 @@ Your installed resources and your theme are kept.</source>
         <translation>Λειτουργία:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>Αρχείο βίντεο:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>Ανάγνωση από:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>Φάκελος βίντεο:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>Ένα αρχείο</translation>
     </message>
@@ -13597,36 +13998,24 @@ Your installed resources and your theme are kept.</source>
         <translation>Ανάγνωση κάθε βίντεο ενός φακέλου με την ίδια περιοχή.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>Αρχείο βίντεο:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>Αυτό το πεδίο δέχεται ένα βίντεο ή ένα αρχείο υποτίτλων εικόνας (.sup, .idx, .sub).</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>Ανάγνωση από:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>Ανάγνωση του κειμένου που είναι σχεδιασμένο στην εικόνα ή ενός από τα κομμάτια υποτίτλων εικόνας του βίντεο.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>Φάκελος βίντεο:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>Περιοχή υποτίτλων</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>Ορισμός περιοχής…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>Σχεδιάστε ένα πλαίσιο γύρω από το σημείο όπου εμφανίζεται ο διάλογος. Μία περιοχή χρησιμοποιείται για κάθε βίντεο ενός φακέλου.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>Ορισμός περιοχής…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13733,6 +14122,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Δεν είναι δυνατή η εγγραφή στον φάκελο εξόδου.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Αυτός ο φάκελος εξόδου δεν υπάρχει πλέον.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>Επιλέξτε βίντεο πριν από την ανάγνωση υποτίτλων.</translation>
     </message>
@@ -13755,8 +14148,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Παραλείφθηκε, υπάρχει ήδη</translation>
+        <source>already exists</source>
+        <translation>υπάρχει ήδη</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13771,8 +14164,12 @@ Your installed resources and your theme are kept.</source>
         <translation>Ολοκληρώθηκε</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>Δεν βρέθηκαν υπότιτλοι στην περιοχή</translation>
+        <source>no subtitles found in this track</source>
+        <translation>δεν βρέθηκαν υπότιτλοι σε αυτό το κομμάτι</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>δεν βρέθηκαν υπότιτλοι στην περιοχή· ορίστε την ξανά σε ένα καρέ όπου φαίνεται υπότιτλος</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13797,8 +14194,8 @@ Your installed resources and your theme are kept.</source>
         <translation>Οι ρυθμίσεις άλλαξαν μετά από αυτή τη σάρωση· σαρώστε ξανά πριν από την εφαρμογή.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Δεν ήταν δυνατή η λήψη των ονομάτων τραπουλών από το Anki — σάρωση όλων των τραπουλών.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Δεν ήταν δυνατή η λήψη των ονομάτων τραπουλών από το Anki — εκτελείται το Anki;</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13912,21 +14309,25 @@ Your installed resources and your theme are kept.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>Παραλείφθηκε %n κλιπ — δεν ήταν δυνατή η ανάγνωσή του (δείτε το αρχείο καταγραφής).</numerusform>
-            <numerusform>Παραλείφθηκαν %n κλιπ — δεν ήταν δυνατή η ανάγνωσή τους (δείτε το αρχείο καταγραφής).</numerusform>
+            <numerusform>Παραλείφθηκε %n κλιπ — δεν ήταν δυνατή η ανάγνωσή του.</numerusform>
+            <numerusform>Παραλείφθηκαν %n κλιπ — δεν ήταν δυνατή η ανάγνωσή τους.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>Ένταση ήχου</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>Ολοκληρώθηκε με σφάλματα.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>Ολοκληρώθηκε με σφάλματα — δείτε το αρχείο καταγραφής. Δεν ήταν δυνατή η αντικατάσταση %n κλιπ· σαρώστε ξανά για νέα δοκιμή.</numerusform>
-            <numerusform>Ολοκληρώθηκε με σφάλματα — δείτε το αρχείο καταγραφής. Δεν ήταν δυνατή η αντικατάσταση %n κλιπ· σαρώστε ξανά για νέα δοκιμή.</numerusform>
+            <numerusform>Δεν ήταν δυνατή η αντικατάσταση %n κλιπ· σαρώστε ξανά για νέα δοκιμή.</numerusform>
+            <numerusform>Δεν ήταν δυνατή η αντικατάσταση %n κλιπ· σαρώστε ξανά για νέα δοκιμή.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14336,8 +14737,8 @@ Sort by it to work through a long recording in order — then highlight the rows
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>Αυτή η εκτέλεση χρειάζεται τοπική μεταγραφή, αλλά το μοντέλο %1 δεν είναι εγκατεστημένο. Εγκαταστήστε το στις Ρυθμίσεις -&gt; Μεταγραφή &amp; ευθυγράμμιση ή ορίστε τους Υπότιτλους σε «Μόνο λεζάντες».</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>Αυτή η εκτέλεση χρειάζεται τοπική μεταγραφή, αλλά το μοντέλο %1 δεν είναι εγκατεστημένο. Εγκαταστήστε το στις Ρυθμίσεις → Μεταγραφή &amp; ευθυγράμμιση ή ορίστε τους Υπότιτλους σε Μόνο λεζάντες.</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14564,16 +14965,16 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>Λήψη του yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>Δεν ήταν δυνατή η λήψη του yt-dlp.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Δοκιμάστε ξανά</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>Επικολλήστε συνδέσμους βίντεο ή λιστών αναπαραγωγής από YouTube, Bilibili ή άλλο ιστότοπο, έναν ανά γραμμή, και κάντε κλικ στην Εξόρυξη</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>Έλεγχος λέξεων πριν την εξόρυξη</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>Επιλέξτε ποιες λέξεις παίρνουν κάρτες, μία φορά ανά βίντεο.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14596,6 +14997,14 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>Το Αυτόματα χρησιμοποιεί τις λεζάντες του βίντεο όταν υπάρχουν και μεταγράφει το βίντεο όταν δεν υπάρχουν. Το Πάντα μεταγραφή αγνοεί τις λεζάντες. Το Μόνο λεζάντες παραλείπει ένα βίντεο που δεν έχει.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Έλεγχος λέξεων πριν την εξόρυξη</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>Επιλέξτε ποιες λέξεις παίρνουν κάρτες, μία φορά ανά βίντεο.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>Ορισμένες γραμμές δεν είναι έγκυρα URL.</translation>
     </message>
@@ -14606,6 +15015,10 @@ Sort by it to work through a long recording in order — then highlight the rows
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>Δεν μπορεί να γίνει εξόρυξη σε κανένα βίντεο. Το Αρχείο δραστηριότητας αναφέρει την αιτία.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>Βρίσκεται ήδη στην ουρά. Εκκαθαρίστε την ουρά για νέα εξόρυξη.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

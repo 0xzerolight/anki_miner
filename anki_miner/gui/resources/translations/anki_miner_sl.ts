@@ -546,6 +546,10 @@ Jih izbrišem iz Anki? Z njimi se izbriše tudi njihova zgodovina ponavljanja. T
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>Izberite vrsto zapiska …</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>Polje števne besede</translation>
     </message>
@@ -746,10 +750,6 @@ Jih izbrišem iz Anki? Z njimi se izbriše tudi njihova zgodovina ponavljanja. T
         <translation>Ciljni komplet za nove kartice.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>Izberite vrsto zapiska …</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>Vrsta zapiska</translation>
     </message>
@@ -874,8 +874,8 @@ Jih izbrišem iz Anki? Z njimi se izbriše tudi njihova zgodovina ponavljanja. T
         <translation>Polje zvoka izraza</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>Zvok izgovorjave besede; prazno onemogoči. Vire nastavite v nastavitvah zvoka.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>Zvok izgovorjave besede; prazno polje ga izklopi. Viri so v razdelku Nastavitve → Zvok besed.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -986,8 +986,8 @@ Jih izbrišem iz Anki? Z njimi se izbriše tudi njihova zgodovina ponavljanja. T
         <translation>Polje prevoda</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>Shrani vrstico podnapisov v drugem jeziku za stavek (Video -&gt; Posamezno, z omogočenimi drugimi podnapisi v razdelku Stavki). Prazno = preskoči.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>Shrani vrstico prevoda iz drugih podnapisov. Vklopite jo v razdelku Nastavitve → Stavki. Prazno = preskoči.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1146,6 +1146,14 @@ Continue anyway?</source>
         <translation>Prenašanje programa Anki Miner v%1</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>Posodobitve ni bilo mogoče prenesti. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>Posodobitve ni bilo mogoče namestiti: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>Dokončajte ali prekličite trenutno opravilo, nato znova zaženite za posodobitev.</translation>
     </message>
@@ -1238,8 +1246,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 Podprte oblike: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (podmape govorcev), starejši JPod (osnove imen {reading} - {expression}).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>Ta zvočni paket je že nameščen.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>Paket %1 od %2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>Zvočnega paketa ni bilo mogoče uvoziti.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Nič ni bilo uvoženo.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1254,10 +1274,6 @@ Podprte oblike: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo 
         <translation>Preklicano pred preostalimi paketi.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>Nič ni bilo uvoženo.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>Zvočni paketi so dodani</translation>
     </message>
@@ -1268,10 +1284,6 @@ Podprte oblike: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo 
     <message>
         <source>Cancelling…</source>
         <translation>Preklicovanje …</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>Zvočnega paketa ni bilo mogoče uvoziti.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1300,6 +1312,10 @@ Podprte oblike: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo 
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Zvočne zbirke podatkov za Android ni bilo mogoče dodati.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>Ta zvočna zbirka podatkov za Android je že nameščena.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1972,6 +1988,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Zbiranje serije %1 od %2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>Iz nekaterih epizod ni bilo mogoče zbrati besed.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>Mape ni mogoče najti: %1</translation>
     </message>
@@ -2088,6 +2108,22 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Sinhronizacija zvočne knjige</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>Ni zapisanih podnapisov — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>Nič v tem zvoku se ne ujema s knjigo.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Zvoka v tej datoteki ni bilo mogoče prebrati.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>Knjige ni bilo mogoče odpreti.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>Zvočna knjiga</translation>
     </message>
@@ -2098,6 +2134,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>Prepiše zvočno knjigo in nanjo časovno uskladi stavke iz knjige ter ob vsako zvočno datoteko zapiše datoteko .srt. Mapa se bere kot ena knjiga v vrstnem redu imen datotek.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>Datoteka EPUB ali besedilna datoteka:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2118,10 +2158,6 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>Vsaka zvočna datoteka v mapi, po vrstnem redu imen datotek, vsaka s svojim .srt. Mapa z mapami knjig (vsaka s svojim EPUB in zvokom) sinhronizira knjige eno za drugo.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>Datoteka EPUB ali besedilna datoteka:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2232,6 +2268,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>V izhodno mapo ni mogoče pisati.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Ta izhodna mapa ne obstaja več.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Model za prepis %1 ni pripravljen.</translation>
     </message>
@@ -2246,6 +2286,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     <message>
         <source>Books: %1 — %2</source>
         <translation>Knjige: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Grafične kartice ni bilo mogoče uporabiti. Prepis se izvaja na procesorju, kar je počasneje.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2266,12 +2310,12 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>%1 ni bilo mogoče naložiti: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>Njene knjige ni bilo mogoče naložiti</translation>
+        <source>its book could not be loaded</source>
+        <translation>njene knjige ni bilo mogoče naložiti</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Preskočeno, že obstaja</translation>
+        <source>already exists</source>
+        <translation>že obstaja</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2298,8 +2342,8 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Časovno usklajeni stavki: %1; vmes brez zvoka: %2</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Govor ni bil zaznan</translation>
+        <source>no speech detected</source>
+        <translation>govor ni zaznan</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2896,12 +2940,12 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Ustvarite podnapise iz zvoka z lokalnim modelom Whisper, kadar jih ni.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>Premik mape za shranjevanje virov</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>Sprememba mape za shranjevanje slovarjev</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>Spremenite mesto shranjevanja slovarjev in drugih indeksiranih virov, jih obnovite z diska ali vse znova uvozite.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>Izberite, kje so shranjeni slovarji. Že nameščeni slovarji se ne premaknejo. Obnovi z diska in Znova uvozi vse sta na isti strani.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2968,8 +3012,8 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Zajemite mirujočo sličico iz prizora za kartico. Obreži slike mang na oblaček govora pokaže oblaček in risbo okoli njega namesto cele strani.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>Animirani posnetki (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>Animirani posnetki (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -3004,8 +3048,8 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Slog kartic / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>Uporabite vgrajen slog kartic ali lasten CSS.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>Definicije se oblikujejo samodejno, vključno z lastnim slogom vsakega slovarja. Za osvežitev sloga na starejših karticah uporabite Slog v razdelku Pripomočki → Dopolnjevanje kartic.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3056,6 +3100,14 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Nastavite naslov AnkiConnect; Osveži znova preveri povezavo z zagnanim Anki. Če je AnkiConnect nastavljen s ključem API, ga dodajte naslovu: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner ga pošlje z vsako zahtevo in ga nikoli ne zapiše v dnevnik.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Odpiranje Anki skupaj s programom Anki Miner</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Zaženite Anki ob odprtju programa Anki Miner, če še ne teče.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>Po zbiranju sinhroniziraj Anki</translation>
     </message>
@@ -3072,12 +3124,36 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Izpolni samodejno prebere polja vaše vrste zapiska in izpolni vse preslikave. Lapis, Kiku in Senren (samo japonščina) ter Anki Miner Note so prepoznani in izpolnjeni v celoti.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>Izbira vrste kartice</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>Za vrste zapiskov z označevalnimi polji, kot je JP Mining Note, izberite, kakšna kartica nastane iz vsake besede: beseda in stavek, klik, stavek ali zvok.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>Ustvari kartice v vrstnem redu pojavljanja</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>Dodajte kartice v Anki v vrstnem redu, v katerem se njihove besede pojavijo v mediju.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>Krepka zbrana beseda v stavku</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>Zbrano besedo v poljih stavka na karticah označite krepko.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>Zbiraj cele stavke prek več vrstic podnapisov</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>Združite sosednje vrstice podnapisov, da je na kartici cel stavek namesto odlomka.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3156,8 +3232,8 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Sinhronizacija zvočne knjige z EPUB</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>Prepišite zvočno knjigo in nanjo časovno uskladite stavke same knjige ter zapišite .srt, ki ga lahko uporabijo zavihek Zvočne knjige, Branje → Podnapisi ali bralnik. Drugi zagon na istem zvoku znova uporabi shranjeni prepis namesto ponovnega prepisovanja.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>Prepišite zvočno knjigo in stavke same knjige časovno uskladite z njo; nastane .srt, ki ga lahko uporabi zavihek Zvočne knjige, Branje → Podnapisi ali bralnik. Drugi zagon z istim zvokom uporabi shranjeni prepis in ne prepisuje znova.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3358,8 +3434,8 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Nastavitve so se po tem pregledu spremenile; pred uveljavitvijo znova preglejte.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Imen kompletov ni bilo mogoče pridobiti iz Anki — pregledujejo se vsi kompleti.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Imen kompletov ni bilo mogoče pridobiti iz Anki — ali Anki teče?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3572,8 +3648,8 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Teh polj ni v vrsti zapiska: {fields}. Popravite jih v razdelku Nastavitve → Kartice in Anki.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>Preskočeno (vir ni naložen): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>Preskočeno, ker v nastavitvah ni nastavljenega vira: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3643,8 +3719,8 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>Dodajanje oznak nekaterim zapiskom ni uspelo (glejte dnevnik).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>Nekaterih zapiskov ni bilo mogoče označiti.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3662,6 +3738,15 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
             <numerusform>%n medijskih datotek ni bilo mogoče dodati v Anki; za ponovni poskus znova preglejte.</numerusform>
             <numerusform>%n medijskih datotek ni bilo mogoče dodati v Anki; za ponovni poskus znova preglejte.</numerusform>
             <numerusform>%n medijskih datotek ni bilo mogoče dodati v Anki; za ponovni poskus znova preglejte.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>Dopolnjevanja kartic ni bilo mogoče dokončati. Že posodobljen je %n zapisek.</numerusform>
+            <numerusform>Dopolnjevanja kartic ni bilo mogoče dokončati. Že posodobljena sta %n zapiska.</numerusform>
+            <numerusform>Dopolnjevanja kartic ni bilo mogoče dokončati. Že posodobljeni so %n zapiski.</numerusform>
+            <numerusform>Dopolnjevanja kartic ni bilo mogoče dokončati. Že posodobljenih je %n zapiskov.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3804,6 +3889,30 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Ta različica ffmpeg ne more zapisati izbrane oblike. Izberite drugo obliko ali namestite drugo različico ffmpeg.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>Za to datoteko ni bilo najdenih podnapisov. Izberite datoteko podnapisov.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>Izbrane sledi podnapisov ni v tej datoteki.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>Ta datoteka ima samo slikovne podnapise, ki jih ni mogoče zgostiti.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>Podnapisov v tej datoteki ni bilo mogoče prebrati. Izberite datoteko podnapisov.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>V podnapisih za to datoteko ni bilo najdenega dialoga.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Ta datoteka nima zvočne sledi.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Vhod</translation>
     </message>
@@ -3814,22 +3923,6 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>Zgostite video ali zvočno datoteko samo na izgovorjeni dialog.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>Medijska datoteka:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>Datoteka podnapisov:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>Mapa z mediji:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>Mapa s podnapisi:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3852,6 +3945,10 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Zgosti vse medijske datoteke v izbrani mapi.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>Medijska datoteka:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>V to polje vnesite video ali zvočno datoteko.</translation>
     </message>
@@ -3872,6 +3969,10 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Izberite, katero zvočno ali vdelano sled podnapisov želite zgostiti.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>Datoteka podnapisov:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>Izbirno — najdeno samodejno</translation>
     </message>
@@ -3880,16 +3981,32 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>V to polje vnesite datoteko podnapisov.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>Mapa z mediji:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>Mapa s podnapisi:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>Izbirno. Če je nastavljeno, se mediji s podnapisi povežejo po številki epizode; sicer se za vsako datoteko zazna samodejno.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>Možnosti</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>Dodaten čas:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>Zamik podnapisov:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Oblika:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Možnosti</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3900,20 +4017,12 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Tišina, ohranjena na vsaki strani vsake vrstice dialoga pred združevanjem.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>Zamik podnapisov:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> s</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>Prilagodi časovni zamik podnapisov (pozitivno = pozneje, negativno = prej)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>Oblika:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -4016,12 +4125,20 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Ta združena datoteka že obstaja. Preimenujte jo ali označite Prepiši.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>V tej mapi ni bilo najdenih medijskih datotek.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>Več medijskih datotek bi pisalo v isto izhodno datoteko.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>V izhodno mapo ni mogoče pisati.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Ta izhodna mapa ne obstaja več.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -4044,10 +4161,6 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Ta mapa s podnapisi ne obstaja več.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>V tej mapi ni bilo najdenih medijskih datotek.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>Te mape z mediji ni bilo mogoče pregledati.</translation>
     </message>
@@ -4056,8 +4169,12 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Povezanih medijskih datotek: %1 od %2.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>Nepovezane medijske datoteke: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Podnapisi niso najdeni za: %1 in še %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Podnapisi niso najdeni za: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4086,8 +4203,8 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Združevanje: %1 %</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Preskočeno, že obstaja</translation>
+        <source>already exists</source>
+        <translation>že obstaja</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4128,6 +4245,10 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>V %1 ni bilo najdenih vrstic dialoga</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 nima zvočne sledi.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4212,10 +4333,6 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Prekliči</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>Mape sezone</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>Mapa z videi:</translation>
     </message>
@@ -4236,6 +4353,18 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Zamik prevoda:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>Ime kompleta:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>Izbira besed:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>Mape sezone</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> s</translation>
     </message>
@@ -4250,14 +4379,6 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
     <message>
         <source>Deck Settings</source>
         <translation>Nastavitve kompleta</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>Ime kompleta:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>Izbira besed:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4429,12 +4550,16 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Izvorni komplet:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>Izberite komplet …</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>Polje besede:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>Nov komplet:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>Izberite komplet …</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4447,10 +4572,6 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
     <message>
         <source>(none — generate)</source>
         <translation>(brez — ustvari)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>Nov komplet:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4663,12 +4784,21 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>Anki ni sprejel %n zapiska (glejte dnevnik).</numerusform>
-            <numerusform>Anki ni sprejel %n zapiskov (glejte dnevnik).</numerusform>
-            <numerusform>Anki ni sprejel %n zapiskov (glejte dnevnik).</numerusform>
-            <numerusform>Anki ni sprejel %n zapiskov (glejte dnevnik).</numerusform>
+            <numerusform>Anki ni sprejel %n zapiska.</numerusform>
+            <numerusform>Anki ni sprejel %n zapiskov.</numerusform>
+            <numerusform>Anki ni sprejel %n zapiskov.</numerusform>
+            <numerusform>Anki ni sprejel %n zapiskov.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>Filtra kompleta ni bilo mogoče dokončati. Že kopiran je %n zapisek.</numerusform>
+            <numerusform>Filtra kompleta ni bilo mogoče dokončati. Že kopirana sta %n zapiska.</numerusform>
+            <numerusform>Filtra kompleta ni bilo mogoče dokončati. Že kopirani so %n zapiski.</numerusform>
+            <numerusform>Filtra kompleta ni bilo mogoče dokončati. Že kopiranih je %n zapiskov.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4746,12 +4876,20 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
         <translation>Slovarji (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>Ta slovar je že nameščen.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>Slovar %1 od %2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>Slovarja ni bilo mogoče uvoziti.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Nič ni bilo uvoženo.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4772,10 +4910,6 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>Preklicano pred preostalimi slovarji.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>Nič ni bilo uvoženo.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5146,6 +5280,14 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
         <translation>Prenašanje yt-dlp …</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp ni bilo mogoče prenesti.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Poskusi znova</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>Napredek</translation>
     </message>
@@ -5269,6 +5411,14 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
         <translation>Kakovost:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>Oblika po meri:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>Jezik zvoka:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>Najboljša razpoložljiva</translation>
     </message>
@@ -5301,10 +5451,6 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
         <translation>Oblika po meri …</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>Oblika po meri:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>Niz oblike yt-dlp, npr. bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5327,10 +5473,6 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>Izberite jezike podnapisov po imenu.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>Jezik zvoka:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5458,10 +5600,6 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
         <source>Already downloaded</source>
         <translation>Že preneseno</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>Preklicano</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5503,6 +5641,10 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
         <translation>TTS za zvok stavkov je vrnil odgovore, ki niso zvok (verjetno omejitev hitrosti) — zvok stavkov je v tem zagonu preskočen, ponovno bo poskušen v naslednjem</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 se ne odziva. Do konca tega zagona bo preskočeno; naslednji zagon bo poskusil znova.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>Pridobivanje zvoka izrazov</translation>
     </message>
@@ -5541,6 +5683,14 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
     <message>
         <source>hanja-containing</source>
         <translation>s hanja</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Čakanje, da Anki konča sinhronizacijo …</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki ne teče. Za nadaljevanje odprite Anki.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5627,15 +5777,6 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
         <translation>Razumevanje: %1 % besed je že znanih</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>%n beseda iz tega zagona je že znana — nove kartice niso bile ustvarjene</numerusform>
-            <numerusform>%n besedi iz tega zagona sta že znani — nove kartice niso bile ustvarjene</numerusform>
-            <numerusform>Vse %n besede iz tega zagona so že znane — nove kartice niso bile ustvarjene</numerusform>
-            <numerusform>Vseh %n besed iz tega zagona je že znanih — nove kartice niso bile ustvarjene</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>Beli seznam: vsiljeno vključena %n beseda</numerusform>
@@ -5649,6 +5790,10 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
         <translation>Vključevanje že znanih besed</translation>
     </message>
     <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>Vašega seznama znanih besed ni bilo mogoče prebrati. V tem zagonu se lahko pojavijo besede, ki ste jih označili kot znane.</translation>
+    </message>
+    <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
         <translation>Zbirka znanih besed sinhronizirana: novih besed %1 (skupaj %2)</translation>
     </message>
@@ -5659,6 +5804,14 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>Samo %1% od prvih %2 besed ima vnos v vaših slovarjih. Ali je ta datoteka v jeziku, iz katerega zbirate?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>Zvočna sled v jeziku %1 ni najdena. Uporablja se sled %2.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>Zvočna sled v jeziku %1 ni najdena. Uporablja se sled %2 (%3).</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5760,12 +5913,12 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>Preskočena %n beseda, ki jo je Anki označil kot dvojnik (enak izraz)</numerusform>
-            <numerusform>Preskočeni %n besedi, ki ju je Anki označil kot dvojnika (enak izraz)</numerusform>
-            <numerusform>Preskočene %n besede, ki jih je Anki označil kot dvojnike (enak izraz)</numerusform>
-            <numerusform>Preskočenih %n besed, ki jih je Anki označil kot dvojnike (enak izraz)</numerusform>
+            <numerusform>Preskočena je %n beseda, ki je že v Anki</numerusform>
+            <numerusform>Preskočeni sta %n besedi, ki sta že v Anki</numerusform>
+            <numerusform>Preskočene so %n besede, ki so že v Anki</numerusform>
+            <numerusform>Preskočenih je %n besed, ki so že v Anki</numerusform>
         </translation>
     </message>
     <message>
@@ -6071,20 +6224,20 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
         <translation>Besede ostanejo znane, ko so njihove kartice v Anki izbrisane, suspendirane ali premaknjene v izključen komplet. Znova zgradi zbirko znanih besed (v Upravljaj znane besede) jih pozabi.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>Upravljaj znane besede …</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>Oglejte si, odstranite, izvozite ali ponastavite besede, ki ste jih v Kuratorju besed dodali na lokalni seznam znanih besed.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>Zapise znanih besed v kani obravnavaj kot znane</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>Ko podnapisi besedo zapišejo v kani (npr. うなずく) in je slovarska oblika s kandžiji (頷く) že v vaši zbirki ali na seznamu znanih, jo preskoči, namesto da ustvari drugo kartico. Zapisi s kandžiji se na ta način nikoli ne združijo.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>Upravljaj znane besede …</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>Oglejte si, odstranite, izvozite ali ponastavite besede, ki ste jih v Kuratorju besed dodali na lokalni seznam znanih besed.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6311,6 +6464,10 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>Vira pogostosti ni bilo mogoče uvoziti.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>Ta vir pogostosti je že nameščen.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6849,6 +7006,14 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Upravljaj znane besede</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>Nalaganje …</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>Seznama znanih besed ni bilo mogoče odpreti.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>Lokalne znane besede</translation>
     </message>
@@ -6917,6 +7082,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Dodali ste vi: %1 · Zbral Anki Miner: %2 · Iz Anki: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>Seznama znanih besed ni bilo mogoče spremeniti.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>izvoz pregledov jpdb</translation>
     </message>
@@ -6963,18 +7132,18 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
-        <translation>Zaznano: %1 — uvožen bo vsak vnos.
+Words found: %2. Continue?</source>
+        <translation>Zaznano: %1 — uvozi se vsak vnos.
 
-Besede za dodajanje: %2. Želite nadaljevati?</translation>
+Najdenih besed: %2. Želite nadaljevati?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
-        <translation>Zaznano: %1 — vnosov: %2, kot znani veljajo: %3.
+Words found: %3. Continue?</source>
+        <translation>Zaznano: %1 — vnosov: %2, od tega znanih: %3.
 
-Besede za dodajanje: %3. Želite nadaljevati?</translation>
+Najdenih besed: %3. Želite nadaljevati?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7344,6 +7513,10 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <translation>Glasnost</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>Nastavitve so zasedene s prenosom ali uvozom. Poskusite znova, ko se konča.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner je posodobljen</translation>
     </message>
@@ -7452,10 +7625,6 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <translation>Pridruži se na Discordu</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>Nastavitve so zasedene s prenosom ali uvozom. Poskusite znova, ko se konča.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>Bližnjice na namizju ni bilo mogoče ustvariti.</translation>
     </message>
@@ -7512,8 +7681,20 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <translation>Noben od vaših slovarjev ne objavlja posodobitev.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>Slovarji so posodobljeni (%1 ni bilo mogoče preveriti).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>Posodobitev slovarjev ni bilo mogoče preveriti. Preverite internetno povezavo.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>Posodobitev slovarjev ni bilo mogoče preveriti. Poskusite znova pozneje.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>Ni bilo mogoče preveriti: %1. Drugi so posodobljeni.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>Število slovarjev, ki jih ni bilo mogoče preveriti: %1. Drugi so posodobljeni.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7604,6 +7785,10 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <translation>JMdict je pripravljen (vnosov: %1)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>Slovarja JMdict ni bilo mogoče pripraviti.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>Na voljo je različica %1.</translation>
     </message>
@@ -7692,10 +7877,6 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <translation>Izvlečenje medijev: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>izvlečenje zvoka ni uspelo</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>Brez zvoka: %1</translation>
     </message>
@@ -7703,9 +7884,27 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <source>No screenshot: %1</source>
         <translation>Brez posnetka zaslona: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>Zvoka ali slike ni bilo mogoče izločiti za %n besedo: %1</numerusform>
+            <numerusform>Zvoka ali slike ni bilo mogoče izločiti za %n besedi: %1</numerusform>
+            <numerusform>Zvoka ali slike ni bilo mogoče izločiti za %n besede: %1</numerusform>
+            <numerusform>Zvoka ali slike ni bilo mogoče izločiti za %n besed: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>Zvoka ali slike ni bilo mogoče izločiti za %n besedo.</numerusform>
+            <numerusform>Zvoka ali slike ni bilo mogoče izločiti za %n besedi.</numerusform>
+            <numerusform>Zvoka ali slike ni bilo mogoče izločiti za %n besede.</numerusform>
+            <numerusform>Zvoka ali slike ni bilo mogoče izločiti za %n besed.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>izvlečenje medijev ni uspelo — glejte dnevnik</translation>
+        <source>Cards without audio: %1</source>
+        <translation>Kartice brez zvoka: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7944,10 +8143,6 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <translation>Jezik zbiranja</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Jezik</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>Preklop zamenja slovarje, filtre, komplet in polja kartic z lastnimi nastavitvami tega jezika. Jezik vmesnika je ločen (Nastavitve → Splošno).</translation>
     </message>
@@ -8018,6 +8213,54 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <translation>Povezava z AnkiConnect ni mogoča. Ali se Anki izvaja?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Anki se sinhronizira. Počakajte, da konča, nato poskusite znova.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki je zaseden in se ni odzval. Počakajte, da konča, nato poskusite znova.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>Kompleta „%1“ ni v Anki. Izberite obstoječi komplet v razdelku Nastavitve → Kartice in Anki.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Vrsta zapiska še ni izbrana. Izberite jo v razdelku Nastavitve → Kartice in Anki.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Vrste zapiska „%1“ ni v Anki. Izberite drugo v razdelku Nastavitve → Kartice in Anki.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>Polja kartice se ne ujemajo z vašo vrsto zapiska. Popravite jih v razdelku Nastavitve → Kartice in Anki.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>Ta datoteka nima videoslike.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>Te video datoteke ni mogoče prebrati.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Za zbiranje je potreben slovar. Dodajte ga v razdelku Nastavitve → Slovarji.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>Po posodobitvi aplikacije je treba znova uvoziti: %1. V nastavitvah izberite Več → Znova uvozi vse.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>Ni uspelo: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Odpri nastavitve</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>Zbiranje ni uspelo.</translation>
     </message>
@@ -8040,10 +8283,6 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
     <message>
         <source>Waiting for your word review</source>
         <translation>Čakanje na vaš pregled besed</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>Ni uspelo: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8189,6 +8428,14 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <translation>mokuro ni nameščen. Namestite ga v razdelku Nastavitev Manga OCR.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>Grafični kartici je zmanjkalo pomnilnika. Počistite polje „Uporabi GPU, ko je na voljo“ in zaženite znova.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>Modelov OCR ni bilo mogoče prenesti. Preverite povezavo.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>Manga</translation>
     </message>
@@ -8318,20 +8565,20 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
         <translation>Ta mapa ne obstaja več.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>V mapo z mango ni mogoče pisati.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro zapiše datoteke .mokuro poleg zvezkov; preverite dovoljenja za %1.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>V izbrani mapi ni bilo najdenih zvezkov mange.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>Zvezek je mapa s slikami strani (.jpg, .png, .webp, .avif) ali arhiv .cbz/.zip. Mapa serije vsebuje po enega od teh za vsak zvezek.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>V mapo z mango ni mogoče pisati.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro zapiše datoteke .mokuro poleg zvezkov; preverite dovoljenja za %1.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8494,6 +8741,10 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>Vira tonskega naglasa ni bilo mogoče uvoziti.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>Ta vir tonskega naglasa je že nameščen.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8816,6 +9067,14 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>S seznama predvajanja „%2“ dodani videi: %1.</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1 je zaseben ali izbrisan.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>Zasebni ali izbrisani videi: %1.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9667,6 +9926,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>V razdelku Nastavitve → Kartice in Anki ni preslikanega polja Picture, zato slike kompleta ne bodo kopirane.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>Odpri nastavitve</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>Začenjanje …</translation>
     </message>
@@ -10198,6 +10461,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Nobene strani ni bilo mogoče pridobiti.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>Strani, ki jih ni bilo mogoče pridobiti: %1 od %2.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>Pridobljeno: %1.</translation>
     </message>
@@ -10210,8 +10477,16 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Strani ni bilo mogoče doseči. Preverite naslov in povezavo.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>Spletno mesto ni poslalo strani.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>Ta stran ne obstaja. Preverite naslov.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>Spletno mesto se trenutno ne odziva. Poskusite znova pozneje.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>Spletno mesto ni poslalo strani. Kopirajte besedilo iz brskalnika in ga prilepite sem.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10226,8 +10501,8 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>To ni spletni naslov.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>Na tej strani ni bilo najdenega besedila članka. Strani, ki besedilo izrišejo z JavaScriptom, ni mogoče prebrati.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>Na tej strani ni bilo najdenega besedila članka. Kopirajte besedilo iz brskalnika in ga prilepite sem.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10637,6 +10912,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Prekliči</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>Poskusi znova</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>Znova poskusi nastavitev</translation>
     </message>
@@ -10655,6 +10934,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>Nastavitve virov so zasedene ali jih ni bilo mogoče shraniti. Počakajte na dejavno opravilo in poskusite znova.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>Jezik zbiranja ali mapa z viri se je spremenila. Znova začnite prenos.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10775,16 +11058,20 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Uvoženo, vendar ni vklopljeno. Za ponovni poskus pritisnite Prenos.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>Nameščeno: %1, neuspešno: %2.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>Nameščen ni bil noben vir.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>Viri so nameščeni.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>Slovar je nameščen. Ni bilo mogoče namestiti: %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>Slovar ni bil nameščen. %1 Za ponovni poskus pritisnite Prenos.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>Ni bilo mogoče namestiti: %1. %2 Za ponovni poskus pritisnite Prenos.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10831,6 +11118,22 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>Ni ustvarjenih kartic. Vse besede so že znane.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>Ni ustvarjenih kartic. Ni bilo najdenih besed.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>Ni ustvarjenih kartic. Vaši slovarji nimajo vnosa za nobeno novo besedo.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>Ni ustvarjenih kartic. Vaši filtri so odstranili vse nove besede.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>Ni ustvarjenih kartic. Anki jih ni sprejel.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10988,6 +11291,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -11037,6 +11344,10 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     <message>
         <source>Export words…</source>
         <translation>Izvozi besede …</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>Razveljavitev je na voljo, ko se zbiranje konča.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11385,40 +11696,40 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Mape slovarjev ni bilo mogoče pregledati: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>Verige slovarjev ni bilo mogoče naložiti: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>Vaših slovarjev ni bilo mogoče naložiti. Znova jih uvozite v razdelku Nastavitve → Slovarji.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>Veriga slovarjev je naložena: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>Preskakovanje nedosegljivih ponudnikov: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>Slovarja „%1“ ni bilo mogoče naložiti. Znova ga uvozite v razdelku Nastavitve → Slovarji.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>Kartice ne bodo imele definicij, dokler ne dodate slovarja v razdelku Nastavitve → Slovarji.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Za zbiranje je potreben slovar. Dodajte ga v razdelku Nastavitve → Slovarji.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>Vir tonskega naglasa „%1“ ni na voljo; preskočen</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Vira tonskega naglasa „%1“ ni bilo mogoče naložiti. Znova ga uvozite v razdelku Nastavitve → Tonski naglas.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>Naloženi podatki tonskega naglasa — virov: %1, vnosov: %2</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>Podatkov tonskega naglasa ni bilo mogoče naložiti: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Podatkov o tonskem naglasu ni bilo mogoče naložiti. Znova jih uvozite v razdelku Nastavitve → Tonski naglas.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>Naloženi podatki pogostosti — virov: %1, vnosov: %2</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>Podatkov pogostosti ni bilo mogoče naložiti: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>Podatkov o pogostosti ni bilo mogoče naložiti. Znova jih uvozite v razdelku Nastavitve → Pogostost.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11429,8 +11740,8 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
         <translation>Preskakovanje vnosa zvočnega paketa brez ID paketa</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>Zvočni paket „%1“ ni na voljo; preskočen</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>Zvočnega paketa „%1“ ni bilo mogoče naložiti. Znova ga uvozite v razdelku Nastavitve → Zvok besed.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11613,8 +11924,28 @@ Vir, ki je po nadgradnji aplikacije prenehal delovati, popravite z gumbom Znova 
         <translation>Prenašanje …</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>yt-dlp ni bilo mogoče posodobiti. Preverite povezavo in poskusite znova.</translation>
+        <source>No internet connection.</source>
+        <translation>Ni internetne povezave.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub omejuje število zahtev. Poskusite znova čez eno uro.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>Nova različica se še objavlja. Poskusite znova pozneje.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>Za ta sistem ni različice yt-dlp. Namestite yt-dlp in ga dodajte v PATH.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub ni vrnil uporabnega odgovora. Poskusite znova pozneje.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>yt-dlp ni bilo mogoče posodobiti.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11719,6 +12050,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Želite ponastaviti vse nastavitve na privzete vrednosti?
 
 Nameščeni viri in tema se ohranijo.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>Nastavitev ni bilo mogoče ponastaviti.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -12118,6 +12453,18 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Ustvarjanje podnapisov</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>Ni ustvarjenih podnapisov — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Zvoka v tej datoteki ni bilo mogoče prebrati.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Ta datoteka nima zvočne sledi.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Vhod</translation>
     </message>
@@ -12126,12 +12473,20 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Jezik:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>Prepis ni pripravljen. Odprite Nastavitve → Prepis in poravnava, da dokončate nastavitev.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>Način:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>Video ali zvočna datoteka:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>Mapa z videi ali zvokom:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>Prepis ni pripravljen. Odprite Nastavitve → Prepis in poravnava, da dokončate nastavitev.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -12150,16 +12505,8 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Prepiše vse video in zvočne datoteke v izbrani mapi.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>Video ali zvočna datoteka:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>V to polje vnesite video ali zvočno datoteko.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>Mapa z videi ali zvokom:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12198,12 +12545,20 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>V izhodno mapo ni mogoče pisati.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Ta izhodna mapa ne obstaja več.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Model za prepis %1 ni pripravljen.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>Odpri nastavitve prepisa</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Grafične kartice ni bilo mogoče uporabiti. Prepis se izvaja na procesorju, kar je počasneje.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12236,8 +12591,8 @@ Nameščeni viri in tema se ohranijo.</translation>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Preskočeno, že obstaja</translation>
+        <source>already exists</source>
+        <translation>že obstaja</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12252,8 +12607,12 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Končano</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Govor ni bil zaznan</translation>
+        <source>no speech detected</source>
+        <translation>govor ni zaznan</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 nima zvočne sledi.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12427,6 +12786,10 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Mapa s podnapisi:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>Poravnaj z:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>Način:</translation>
     </message>
@@ -12453,10 +12816,6 @@ Nameščeni viri in tema se ohranijo.</translation>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>V to polje vnesite datoteko podnapisov.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>Poravnaj z:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12543,6 +12902,10 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>V izhodno mapo ni mogoče pisati.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Ta izhodna mapa ne obstaja več.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>Pred usklajevanjem podnapisov izberite video datoteko.</translation>
     </message>
@@ -12571,12 +12934,20 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Ta mapa s podnapisi ne obstaja več.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>V tej mapi ni bilo najdenih videov.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>Ujemajoče se video datoteke: %1 od %2.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>Video datoteke brez ujemanja: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Podnapisi niso najdeni za: %1 in še %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Podnapisi niso najdeni za: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12593,8 +12964,8 @@ Nameščeni viri in tema se ohranijo.</translation>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Preskočeno, že obstaja</translation>
+        <source>already exists</source>
+        <translation>že obstaja</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12605,15 +12976,23 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Usklajeno z %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>ni zanesljive poravnave</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>Usklajevanje ni uspelo za %1: %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>Teh podnapisov ni bilo mogoče uskladiti z videom. Morda so za drugo epizodo ali drugo različico videa.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>Ta video nima zvočne sledi.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>Datoteka podnapisov nima nobene vrstice.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>referenčni podnapisi nimajo vrstic dialoga</translation>
@@ -12629,10 +13008,6 @@ Nameščeni viri in tema se ohranijo.</translation>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>Rezultat %1 je zavrnjen: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>ni zanesljive poravnave</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12797,10 +13172,6 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Model Vulkan</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>Prenesi model</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>Prenese uteži izbranega modela Whisper v mapo modelov ASR programa Anki Miner. Potrebno, preden lahko ustvarjanje podnapisov steče.</translation>
     </message>
@@ -12891,6 +13262,14 @@ Nameščeni viri in tema se ohranijo.</translation>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>Nastavi pretvorbo govora v besedilo (približno %1 MB)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>Prenesi model</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>Prenesi model (približno %1 MB)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -13197,6 +13576,10 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Izvlečenje sledi</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>Nič ni shranjeno. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Video</translation>
     </message>
@@ -13394,6 +13777,10 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>V izhodno mapo ni mogoče pisati.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Ta izhodna mapa ne obstaja več.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>Shranjevanje sledi iz videa %1 od %2</translation>
     </message>
@@ -13472,16 +13859,16 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Kliknite predogled teme, da jo takoj uporabite; &lt;b&gt;Povrni&lt;/b&gt; to razveljavi. Teme označite z zvezdico, da jih dodate v izbirnik zgoraj desno.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>Odpri mapo s temami</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>Povrni</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>Obnovi temo, ki je bila dejavna, ko je bil ta zavihek odprt.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>Odpri mapo s temami</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13564,6 +13951,10 @@ Nameščeni viri in tema se ohranijo.</translation>
     <message>
         <source>Update now</source>
         <translation>Posodobi zdaj</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Poskusi znova</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13703,6 +14094,10 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Video OCR</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>Podnapisi niso shranjeni — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>Branje podnapisov v datoteki %1 od %2</translation>
     </message>
@@ -13731,6 +14126,18 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Način:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>Video datoteka:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>Beri iz:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>Mapa z videi:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>Ena datoteka</translation>
     </message>
@@ -13747,36 +14154,24 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Prebere vse videe v mapi z istim območjem.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>Video datoteka:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>To polje sprejme video ali datoteko slikovnih podnapisov (.sup, .idx, .sub).</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>Beri iz:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>Beri besedilo, vrisano v sliko, ali eno od sledi slikovnih podnapisov videa.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>Mapa z videi:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>Območje podnapisov</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>Nastavi območje …</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>Narišite okvir okoli mesta, kjer se pojavlja dialog. Za vse videe v mapi se uporabi isto območje.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>Nastavi območje …</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13883,6 +14278,10 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>V izhodno mapo ni mogoče pisati.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Ta izhodna mapa ne obstaja več.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>Pred branjem podnapisov izberite video.</translation>
     </message>
@@ -13905,8 +14304,8 @@ Nameščeni viri in tema se ohranijo.</translation>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Preskočeno, že obstaja</translation>
+        <source>already exists</source>
+        <translation>že obstaja</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13921,8 +14320,12 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Končano</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>V območju ni bilo najdenih podnapisov</translation>
+        <source>no subtitles found in this track</source>
+        <translation>v tej sledi ni bilo najdenih podnapisov</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>v območju ni bilo najdenih podnapisov; znova ga nastavite na sličici, na kateri je viden podnapis</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13947,8 +14350,8 @@ Nameščeni viri in tema se ohranijo.</translation>
         <translation>Nastavitve so se po tem pregledu spremenile; pred uveljavitvijo znova preglejte.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Imen kompletov ni bilo mogoče pridobiti iz Anki — pregledujejo se vsi kompleti.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Imen kompletov ni bilo mogoče pridobiti iz Anki — ali Anki teče?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -14072,25 +14475,29 @@ Nameščeni viri in tema se ohranijo.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>Preskočen je %n posnetek — ni ga bilo mogoče prebrati (glejte dnevnik).</numerusform>
-            <numerusform>Preskočena sta %n posnetka — ni ju bilo mogoče prebrati (glejte dnevnik).</numerusform>
-            <numerusform>Preskočeni so %n posnetki — ni jih bilo mogoče prebrati (glejte dnevnik).</numerusform>
-            <numerusform>Preskočenih je %n posnetkov — ni jih bilo mogoče prebrati (glejte dnevnik).</numerusform>
+            <numerusform>Preskočen je %n posnetek — ni ga bilo mogoče prebrati.</numerusform>
+            <numerusform>Preskočena sta %n posnetka — ni ju bilo mogoče prebrati.</numerusform>
+            <numerusform>Preskočeni so %n posnetki — ni jih bilo mogoče prebrati.</numerusform>
+            <numerusform>Preskočenih je %n posnetkov — ni jih bilo mogoče prebrati.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>Glasnost</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>Končano z napakami.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>Končano z napakami — glejte dnevnik. %n posnetka ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
-            <numerusform>Končano z napakami — glejte dnevnik. %n posnetkov ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
-            <numerusform>Končano z napakami — glejte dnevnik. %n posnetkov ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
-            <numerusform>Končano z napakami — glejte dnevnik. %n posnetkov ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
+            <numerusform>%n posnetka ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
+            <numerusform>%n posnetkov ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
+            <numerusform>%n posnetkov ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
+            <numerusform>%n posnetkov ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14504,8 +14911,8 @@ Razvrstite po tem stolpcu, da dolg posnetek obdelate po vrsti — nato označite
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>Ta zagon potrebuje lokalni prepis, vendar model %1 ni nameščen. Namestite ga v razdelku Nastavitve -&gt; Prepis in poravnava ali nastavite Podnapisi na Samo napisi.</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>Ta zagon potrebuje lokalni prepis, vendar model %1 ni nameščen. Namestite ga v razdelku Nastavitve → Prepis in poravnava ali možnost Podnapisi nastavite na „Samo napisi“.</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14732,16 +15139,16 @@ Razvrstite po tem stolpcu, da dolg posnetek obdelate po vrsti — nato označite
         <translation>Prenašanje yt-dlp …</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp ni bilo mogoče prenesti.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Poskusi znova</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>Prilepite povezave do videov ali seznamov predvajanja iz YouTube, Bilibili ali drugega spletnega mesta, eno na vrstico, nato kliknite Zberi</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>Preglej besede pred zbiranjem</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>Izberite, katere besede dobijo kartice, enkrat za vsak video.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14764,6 +15171,14 @@ Razvrstite po tem stolpcu, da dolg posnetek obdelate po vrsti — nato označite
         <translation>Samodejno uporabi lastne napise videa, če obstajajo, sicer video prepiše. Vedno prepiši prezre napise. Samo napisi preskoči video, ki jih nima.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Preglej besede pred zbiranjem</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>Izberite, katere besede dobijo kartice, enkrat za vsak video.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>Nekatere vrstice niso veljavni URL-ji.</translation>
     </message>
@@ -14774,6 +15189,10 @@ Razvrstite po tem stolpcu, da dolg posnetek obdelate po vrsti — nato označite
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>Iz nobenega videa ni mogoče zbirati. Razlog je naveden v Dnevniku dejavnosti.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>Je že v čakalni vrsti. Za ponovno zbiranje počistite čakalno vrsto.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>
