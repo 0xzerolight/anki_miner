@@ -622,6 +622,7 @@ For mining alone, add `--mine-only` when `version` lists `mine-readiness-v1`. It
 | `settings-export-no-keys` | `settings-export --no-keys` omits the AnkiConnect URL |
 | `media-plan-v1` | `media` accepts `plan_only` (Optional cut plans) |
 | `prepared-media-v1` | `mine` and `render` accept `prepared_media` (Optional prepared video pairs) |
+| `line-skip` | `line_skip` on a word in `mine` and `render`, and on a line in `media` |
 
 `profiles` puts `{"profiles": [{"id": "anime", "name": "Anime", "active": true}, …]}` in `result`. Before the user has created any profile, the list holds one, `default`.
 
