@@ -2,6 +2,7 @@
 
 import logging
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -260,7 +261,9 @@ class EpisodeMatcher:
     """Match video/subtitle files by episode number."""
 
     @staticmethod
-    def match_by_episode_number(video_files: list[Path], subtitle_files: list[Path]) -> list[tuple[Path, Path]]:
+    def match_by_episode_number(
+        video_files: list[Path], subtitle_files: list[Path], subtitle_rank: Mapping[Path, int] | None = None
+    ) -> list[tuple[Path, Path]]:
         """Match video and subtitle files by episode number.
 
         Matches:
@@ -270,6 +273,9 @@ class EpisodeMatcher:
         Args:
             video_files: List of video file paths
             subtitle_files: List of subtitle file paths
+            subtitle_rank: What each subtitle's name says about its language,
+                lowest best. It outranks the season preference: a name that
+                states the season is no reason to mine another language.
 
         Returns:
             List of (video, subtitle) tuples sorted by episode number
@@ -305,14 +311,17 @@ class EpisodeMatcher:
         # Match by episode number. A subtitle is consumed once and never reused:
         # without this, multiple videos sharing an episode number (multiple shows
         # in one folder) all collapse onto the first matching subtitle (Issue #39).
-        # Prefer an explicit same-season match before a seasonless fallback.
+        # Prefer an explicit same-season match before a seasonless fallback,
+        # among subtitles of equal language rank.
+        rank = subtitle_rank or {}
         pairs = []
         used_subtitles: set[Path] = set()
         for video_info in video_episodes:
             subtitle_candidates = sorted(
                 subtitle_episodes,
                 key=lambda candidate: (
-                    not (video_info.season_number is not None and candidate.season_number == video_info.season_number)
+                    rank.get(candidate.file_path, 0),
+                    not (video_info.season_number is not None and candidate.season_number == video_info.season_number),
                 ),
             )
             for subtitle_info in subtitle_candidates:

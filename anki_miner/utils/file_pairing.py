@@ -607,6 +607,18 @@ def _sort_subtitles(subtitles: list[Path], prefer_retimed: bool, language: Subti
     )
 
 
+def _language_rank(path: Path, language: SubtitleLanguage | None, prefer_retimed: bool) -> int:
+    """The language half of :func:`_rank_key` as one number, for the matcher; lowest best.
+
+    A retime ranks with the mining-language tag, so the season decides between
+    those two and neither loses to a file that says nothing.
+    """
+    tag = subtitle_language_tag(path, language)
+    if tag is SubtitleTag.UNTAGGED and prefer_retimed and _is_retimed(path):
+        return int(SubtitleTag.MINING)
+    return int(tag)
+
+
 def is_same_folder(a: Path, b: Path) -> bool:
     """Whether two folder paths name one directory, literally or once resolved."""
     return a == b or a.resolve() == b.resolve()
@@ -777,7 +789,8 @@ class FilePairMatcher:
         _sort_subtitles(subtitles, prefer_retimed, language)
 
         # Match by episode number
-        matched_pairs = EpisodeMatcher.match_by_episode_number(videos, subtitles)
+        subtitle_rank = {subtitle: _language_rank(subtitle, language, prefer_retimed) for subtitle in subtitles}
+        matched_pairs = EpisodeMatcher.match_by_episode_number(videos, subtitles, subtitle_rank)
 
         # Convert to FilePair objects
         pairs = [FilePair(video, subtitle) for video, subtitle in matched_pairs]
