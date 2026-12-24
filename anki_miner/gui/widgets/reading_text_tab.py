@@ -654,13 +654,14 @@ class ReadingTextTab(_ReadingMiningTabBase):
         READ-ONLY: the worker has already recorded ``status``/``cards_created``/
         ``error_message`` on the item before emitting this signal.
         """
-        if self._item_at(idx) is None:
+        item = self._item_at(idx)
+        if item is None:
             return
         # A worker exception arrives as a non-None error string; a non-raising
         # return (success, failure, or a cancel mid-mine) arrives as error=None
         # with the verdict inside the result. Classify both so a cancelled run
         # isn't logged as a green "Mined 0 cards." success.
-        outcome = self._record_item_outcome(result, error)
+        outcome = self._record_item_outcome(result, error, item.title)
         if outcome is MiningOutcome.SUCCESS:
             cards = int(getattr(result, "cards_created", 0) or 0)
             self.log_widget.append_success(tr_format(self.tr("Mined %1 cards."), cards))
