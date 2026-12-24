@@ -915,7 +915,7 @@ class AnkiService:
             )
         logger.debug("Anki add tags done: notes=%d", len(note_ids))
 
-    def get_existing_vocabulary(self, *, allow_degraded: bool = True) -> set[str]:
+    def get_existing_vocabulary(self) -> set[str]:
         """Get all Japanese vocabulary words already in Anki.
 
         Queries the collection (minus any ``config.excluded_decks``; see
@@ -926,41 +926,19 @@ class AnkiService:
         Returns:
             Set of Expression (first-field) values already in the
             collection, dedup-normalized (HTML/media-stripped, NFC) — i.e.
-            ``mined_form`` strings, not lemmas. Returns an
-            empty set as a graceful-degradation fallback when
-            ``allow_degraded`` is true and AnkiConnect
-            responds but the call fails for a recoverable, non-connection
-            transport reason (e.g. a ``Timeout`` or a JSON decode
-            ``ValueError``) — a warning is logged and filtering is
-            effectively disabled for the run.
+            ``mined_form`` strings, not lemmas.
 
         Raises:
-            AnkiConnectionError: If a connection to AnkiConnect cannot be
-                established, or if AnkiConnect itself returns an error
-                payload for ``findNotes`` / ``notesInfo``.
+            AnkiConnectionError: on any failure, a slow Anki's timeout included.
+                Never an empty set: every known word would then be offered for
+                mining (I1-007).
         """
         if self._existing_vocab_cache is not None:
             logger.debug("get_existing_vocabulary: returning %d words from cache", len(self._existing_vocab_cache))
             return self._existing_vocab_cache
 
-        try:
-            self._existing_vocab_cache = self._collect_first_field_forms(self._build_vocab_query())
-            return self._existing_vocab_cache
-
-        except AnkiConnectionError as e:
-            # `post_action` translates `ConnectionError` (Anki down) and
-            # AnkiConnect-side error payloads to `AnkiConnectionError` —
-            # both must propagate so the GUI can surface a hard failure.
-            # Other transport failures (`Timeout`, JSON parse) are wrapped
-            # with `__cause__` set to a `RequestException`/`ValueError`;
-            # those degrade to an empty set + warning.
-            cause = e.__cause__
-            if cause is None or isinstance(cause, requests.exceptions.ConnectionError):
-                raise
-            if not allow_degraded:
-                raise
-            logger.warning("Failed to fetch existing vocabulary (filtering disabled): %s", e)
-            return set()
+        self._existing_vocab_cache = self._collect_first_field_forms(self._build_vocab_query())
+        return self._existing_vocab_cache
 
     def _is_target_script(self, text: str) -> bool:
         """Whether *text* is written in the mining language's script."""
@@ -1761,9 +1739,8 @@ class AnkiService:
         # Anki's collection-wide duplicate rule. Keep a local seen set so
         # one run still submits a given first field at most once.
         # This answer authorizes bypassing Anki's collection-wide duplicate
-        # rule. An uncertain answer must fail closed, unlike Phase 2's
-        # best-effort filtering preview.
-        existing = self.get_existing_vocabulary(allow_degraded=False)
+        # rule, so a failed scan raises rather than reading as an empty one.
+        existing = self.get_existing_vocabulary()
         seen: set[str] = set()
         candidate_payloads: list[CardPayload] = []
         refused: list[str] = []
