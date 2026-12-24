@@ -173,8 +173,8 @@ class TestDisabledStylingSurvives:
 
     def test_disabled_button_keeps_its_outline(self, qapp, qtbot):
         """Asserted by rendering, not by matching the rule's text: a disabled quiet
-        button is an outline in the theme's disabled colour (D17), and that border
-        is what still makes it read as unavailable now that ``opacity`` is gone."""
+        button is an outline in the plain border colour, no stronger than the
+        enabled buttons beside it, now that ``opacity`` is gone."""
         button = QPushButton("Cancel")
         button.setEnabled(False)
         qtbot.addWidget(button)
@@ -185,7 +185,7 @@ class TestDisabledStylingSurvives:
 
             painted = QColor.fromRgba(button.grab().toImage().pixel(0, 16))
 
-            assert painted == QColor(Theme.get_colors("dark")["disabled"])
+            assert painted == QColor(Theme.get_colors("dark")["border"])
         finally:
             qapp.setStyleSheet("")
 
