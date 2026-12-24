@@ -1001,6 +1001,7 @@ def create_services(
         # token_post_pass or its create_parser (uk's S24 stress), so any other
         # language is unaffected by its presence.
         form_lookup = definition_service.offline_term_rows if has_indexed_dict else None
+        tag_lookup = definition_service.offline_tagged_term_rows if has_indexed_dict else None
         name_lookup = wordset_service.excluded_terms if wordset_service is not None else None
         # R1: the run's whitelist rescues tokens the parse gates would drop,
         # under the same gate as the phase-2 partition (off under bypass).
@@ -1014,6 +1015,7 @@ def create_services(
             term_common_lookup=term_common_lookup,
             term_rules_lookup=term_rules_lookup,
             form_lookup=form_lookup,
+            tag_lookup=tag_lookup,
             force_include=whitelist.is_whitelisted if whitelist is not None else None,
         )
     # Share the parser's tagger with the word filter so i+1 swap can
