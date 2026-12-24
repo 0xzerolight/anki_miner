@@ -106,7 +106,8 @@ class FormPanel(SettingAnchorHost, QFrame):
         # Rows inside one card are more closely related to each other than the
         # cards are, so their gap is the smaller of the two (D40).
         layout.setSpacing(SPACING.xxs)
-        layout.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        layout.setHorizontalSpacing(SPACING.md)
+        layout.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
         layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
         # Qt's default form alignment is platform-dependent, and the capped rows
         # below are narrower than the card, so an unset alignment would let some
@@ -207,15 +208,15 @@ class FormPanel(SettingAnchorHost, QFrame):
             return None
         label = QLabel(f"{text}:")
         label.setObjectName("field-label")
+        label.setIndent(0)
         make_label_fit_text(label)
-        # Aligned toward the field inside the shared column width
-        # _apply_field_cap gives every label (C02); QFormLayout's own label
-        # alignment only positions the label box, not the text inside a box
-        # wider than the text. Absolute, because QLabel mirrors alignment by its
-        # TEXT's direction: a Latin-only label ("Anki:") in a right-to-left UI
-        # would otherwise sit at the far edge of the column, away from its field.
-        toward_field = Qt.AlignmentFlag.AlignLeft if label.isRightToLeft() else Qt.AlignmentFlag.AlignRight
-        label.setAlignment(toward_field | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter)
+        # On the page's leading edge, the one its headings, checkboxes and helper
+        # lines start at; `column` drops the label's own inset so the text really
+        # starts there. Absolute, because QLabel mirrors alignment by its TEXT's
+        # direction, and a label can be Latin-only ("Anki:") in a right-to-left UI.
+        label.setProperty("column", True)
+        leading = Qt.AlignmentFlag.AlignRight if label.isRightToLeft() else Qt.AlignmentFlag.AlignLeft
+        label.setAlignment(leading | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter)
         return label
 
     def add_field(

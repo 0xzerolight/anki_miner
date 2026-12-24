@@ -93,6 +93,11 @@ QLabel#field-label {
     border-radius: ${border-radius-small}px;
 }
 
+/* A FormPanel row label starts on the same edge as the panel's headings. */
+QLabel#field-label[column="true"] {
+    padding: ${spacing-xxs}px 0;
+}
+
 /* ---- Japanese content (D45-B) -------------------------------------------
    Japanese is content, not chrome: an explicitly Japanese face so kanji take
    Japanese rather than Chinese glyph forms, at a reading size above the
