@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+### Changed
+
+### Fixed
+
+### Removed
+
+## [3.15.0] - 2026-12-24
+
+The sentence audio of cards already in Anki can be brought to one loudness (Utilities → Volume), and the Sentence Rule goes up to i+2 and i+3. Korean and Turkish run on newer engines that keep more words whole, and both language packs have to be downloaded again before mining. Fewer Japanese names end up as cards, the Korean dictionary download works again with KRDICT 2.0.0, Wikipedia articles fetch and come out whole, and styled cards take about 70% less space. A new install opens on the Dark theme.
+
+### Added
+
 - **`--api session` runs several calls in one process.** A caller writes one JSON argument list per line on stdin and reads one verdict line back; closing stdin ends it. Feature `card-session`.
 - **`--api check --mine-only` reports only what mining needs.** It skips the yt-dlp, speech-model and OCR probes and gives the same `ready` answer.
 - **`--api render` can return just the example fields** with `sentence_only`, to update an existing note's sentence, picture and audio without touching its word or card type.
