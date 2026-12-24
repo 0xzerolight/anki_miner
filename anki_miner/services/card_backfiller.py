@@ -951,7 +951,10 @@ def _resolve_context(
     lemma_failed = False
     try:
         tokens = list(tagger(mined_form))
-        if len(tokens) == 1:
+        # A bare front the tagger reads as a symbol (せい alone is セイ, 記号; in
+        # its sentence it is 所為) was not recognised as a word, so that lemma
+        # names no entry and would scope the lookup to a stranger (セイ "say").
+        if len(tokens) == 1 and getattr(getattr(tokens[0], "feature", None), "pos1", None) != "記号":
             lemma = extract_lemma(tokens[0]) or mined_form
     except Exception as exc:  # noqa: BLE001 - bucket A: counted, reported once at scan end
         lemma_failed = True

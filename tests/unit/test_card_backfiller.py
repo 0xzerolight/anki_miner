@@ -1107,6 +1107,38 @@ class TestScanDefinitionGlossary:
             assert "place" in changes[key]
             assert "bed" not in changes[key]
 
+    def test_a_front_read_alone_as_a_symbol_passes_no_lemma(self, backfill_config, monkeypatch, tmp_path):
+        # Alone, せい is tagged セイ, a symbol; in its sentence it was 所為. That
+        # lemma would scope the overwrite to the unrelated entry spelt セイ.
+        monkeypatch.setattr("anki_miner.services.card_backfiller.get_shared_tagger", get_shared_tagger)
+        db = tmp_path / "sei.sqlite"
+        create_index(db)
+        bulk_insert(
+            db,
+            [
+                DictRow(
+                    term="所為", reading="せい", content='<li class="gloss-item">fault</li>', score=200, sequence=1
+                ),
+                DictRow(
+                    term="セイ", reading="セイ", content='<li class="gloss-item">saying</li>', score=100, sequence=2
+                ),
+            ],
+        )
+        write_meta(db, {"schema_version": str(SCHEMA_VERSION), "source_name": "D"})
+        provider = IndexedDictProvider("d-id", db, display_name="D")
+        service = DefinitionService(backfill_config, [provider])
+        anki = FakeAnkiService({1: _note(1, word="せい", ExpressionReading="せい", definition="old", Glossary="old")})
+
+        plan = scan_backfill(
+            anki, backfill_config, _services(defs=service), _options({"definition", "glossary"}, overwrite=True)
+        )
+        provider.close()
+
+        changes = _changes_by_key(plan, 1)
+        for key in ("definition", "glossary"):
+            assert "fault" in changes[key]
+            assert "saying" not in changes[key]
+
     def test_yue_definition_stacks_every_dictionary_like_phase_4(self, backfill_config, monkeypatch):
         # A yue card mining stacked (蚊: CEDICT 'mosquito' + CC-Canto 'dollar')
         # must not be overwritten with the first hit's Mandarin-only sense. The
