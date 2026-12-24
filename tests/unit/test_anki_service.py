@@ -4892,6 +4892,9 @@ class TestAddTags:
             service.add_tags([1], "t")
 
 
+_BUSY = "Collection lifecycle operation is active."
+
+
 class TestAnkiWriteState:
     """Note-write provenance recorded around the ``addNotes`` request (D30).
 
@@ -4960,9 +4963,37 @@ class TestAnkiWriteState:
             patch("anki_miner.services._ankiconnect.requests.post", return_value=_mock_response(error="refused")),
             pytest.raises(AnkiConnectionError, match="refused"),
         ):
-            service.add_notes_raw([{"deckName": "D", "modelName": "M", "fields": {"Word": "w"}}])
+            service._submit_add_notes([{"deckName": "D", "modelName": "M", "fields": {"Word": "w"}}])
 
         assert service.anki_write_state is AnkiWriteState.NO_NOTE_WRITE
+
+    def test_a_busy_refusal_of_addnotes_proves_nothing_was_written(self, test_config, make_tokenized_word):
+        """AnkiConnect refuses during a sync before it runs the action: no word is uncertain."""
+        service = AnkiService(test_config)
+
+        with (
+            patch("anki_miner.services._ankiconnect.requests.post", return_value=_mock_response(error=_BUSY)),
+            pytest.raises(AnkiBusyError),
+        ):
+            service.create_cards_batch(self._items(make_tokenized_word, n=2))
+
+        assert service.anki_write_state is AnkiWriteState.NO_NOTE_WRITE
+        assert service.last_not_created == {}
+
+    def test_a_busy_refusal_of_a_note_added_alone_is_not_uncertain(self, test_config, make_tokenized_word):
+        """The sync starts while a refused batch goes one at a time: the card made stays confirmed."""
+        service = AnkiService(test_config)
+        answers = [_mock_response(error="refused"), _mock_response(result=7), _mock_response(error=_BUSY)]
+
+        with (
+            patch("anki_miner.services._ankiconnect.requests.post", side_effect=answers),
+            pytest.raises(AnkiBusyError),
+        ):
+            service.create_cards_batch(self._items(make_tokenized_word, n=3))
+
+        assert service.anki_write_state is AnkiWriteState.NOTE_WRITE_CONFIRMED
+        assert service.last_created_note_ids == [7]
+        assert service.last_not_created == {}
 
     def test_created_note_confirms_the_write(self, test_config, make_tokenized_word):
         service = AnkiService(test_config)
@@ -5170,6 +5201,33 @@ class TestAddNotesRaw:
         assert len(mock_pa.call_args_list) == 2
         assert len(mock_pa.call_args_list[0].kwargs["params"]["notes"]) == 100
         assert len(mock_pa.call_args_list[1].kwargs["params"]["notes"]) == 50
+
+    def test_a_refused_note_costs_only_itself(self, test_config, caplog):
+        """An error answer rolls the whole chunk back: its notes go one at a time."""
+        service = AnkiService(test_config)
+        empty = "cannot create note because it is empty"
+
+        def post(*args, **kwargs):
+            body = kwargs["json"]
+            if body["action"] == "addNotes":
+                fronts = [note["fields"]["Front"] for note in body["params"]["notes"]]
+                return _mock_response(error=str([empty])) if "" in fronts else _mock_response(result=[1] * len(fronts))
+            assert body["action"] == "addNote"
+            front = body["params"]["note"]["fields"]["Front"]
+            return _mock_response(result=2) if front else _mock_response(error=empty)
+
+        notes = [self._note(str(i)) for i in range(150)]
+        notes[3] = self._note("")
+        with (
+            caplog.at_level(logging.INFO, logger="anki_miner.services.anki_service"),
+            patch("anki_miner.services._ankiconnect.requests.post", side_effect=post),
+        ):
+            result = service.add_notes_raw(notes)
+
+        assert result == [2] * 3 + [None] + [2] * 96 + [1] * 50
+        assert service.anki_write_state is AnkiWriteState.NOTE_WRITE_CONFIRMED
+        # The Deck Filter's "not accepted by Anki (see log)" points here.
+        assert f"1x{empty}" in caplog.text
 
     def test_all_null_restores_prior_state(self, test_config):
         """An all-duplicate chunk must not erase NO_NOTE_WRITE."""

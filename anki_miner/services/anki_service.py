@@ -1455,9 +1455,8 @@ class AnkiService:
         media_store_failures = 0
         in_flight: list[str] = []
         cancelled_between_batches = False
-        # Whether card media travels inside addNotes this call; None until the
-        # first batch with card media asks Anki.
-        note_media: bool | None = None
+        # Whether Anki reads the files of each card media folder seen this call by path.
+        readable: dict[Path, bool] = {}
 
         def settle(
             payloads: list[CardPayload], built: list[dict], note_ids: list[int | None], reason: str | None = None
@@ -1543,19 +1542,22 @@ class AnkiService:
                 if not batch:
                     continue
 
-                # Once per call, before the first batch with card media: does
-                # Anki read our files by path? Then card media rides inside
-                # addNotes (_attach_card_media); else every batch uploads as before.
-                if note_media is None and (first := self._media_store.first_card_media(batch)) is not None:
-                    note_media = bool(self._media_store.store_by_path_only(dict([first])))
-                    logger.debug("Anki card media inside addNotes: %s", note_media)
+                # Once per folder: does Anki read its files by path? Then that
+                # media rides inside addNotes (_attach_card_media); the rest is
+                # uploaded. Per folder, because a sandboxed Anki may read one (its
+                # own media folder, a deck source's clips) and not another (/tmp),
+                # and addNotes writes an unreadable file's error into the field.
+                if samples := self._media_store.sample_card_media(batch, readable):
+                    confirmed = self._media_store.store_by_path_only(samples)
+                    readable.update((path.parent, name in confirmed) for name, path in samples.items())
+                    logger.debug("Anki card media folders readable by path: %s", readable)
 
                 # Upload only this confirmed-to-be-addable batch. A Stop after
                 # it commits prevents every later batch's media and notes.
                 entries: list[dict[str, list[dict]] | None]
-                if note_media:
+                if any(readable.values()):
                     self._upload_dict_media_batch(batch)
-                    entries, stored_files, failures = self._attach_card_media(batch)
+                    entries, stored_files, failures = self._attach_card_media(batch, readable)
                     media_store_failures += failures
                 else:
                     stored_files = self._store_media_files_batch(batch)
@@ -1624,6 +1626,10 @@ class AnkiService:
                             len(word_data_list),
                         ),
                     )
+        except AnkiBusyError:
+            # Refused before the action ran: the words in flight were never submitted.
+            in_flight = []
+            raise
         finally:
             # Record whatever batches completed (all of them on success, the
             # earlier ones on a mid-run failure). Runs before the exception
@@ -1782,7 +1788,8 @@ class AnkiService:
         # later all-duplicate batch cannot erase an earlier batch's
         # confirmed write. So does an error ANSWER (AnkiActionError):
         # AnkiConnect rolls the whole request back before it answers
-        # with one, so Anki holds none of its notes.
+        # with one, so Anki holds none of its notes. And so does a busy
+        # refusal (AnkiBusyError), sent before the action runs.
         state_before_request = self.anki_write_state
         self.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
         logger.debug("Anki write state: %s", self.anki_write_state.value)
@@ -1793,7 +1800,7 @@ class AnkiService:
                 params={"notes": notes},
                 timeout=_add_notes_timeout(notes),
             )
-        except AnkiActionError:
+        except (AnkiActionError, AnkiBusyError):
             self.anki_write_state = state_before_request
             raise
         note_ids = _expect_list(reply, "addNotes", len(notes), (int, type(None)))
@@ -1813,7 +1820,7 @@ class AnkiService:
         own message on every AnkiConnect build (``addNotes`` wraps it in a
         list, or older builds answer a bare null). Same write-state guard as
         :meth:`_submit_add_notes`; a dropped connection or an unreadable reply
-        raises with the state left uncertain.
+        raises with the state left uncertain, a busy Anki with it restored.
         """
         state_before_request = self.anki_write_state
         self.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
@@ -1824,6 +1831,9 @@ class AnkiService:
         except AnkiActionError as e:
             self.anki_write_state = state_before_request
             return None, e.anki_error
+        except AnkiBusyError:
+            self.anki_write_state = state_before_request
+            raise
         if note_id is None:
             self.anki_write_state = state_before_request
             return None, None
@@ -1842,21 +1852,33 @@ class AnkiService:
         same-collection copy's ``<img>``/``[sound:]`` refs already resolve.
 
         Returns ids positionally aligned with ``notes`` (``None`` = not
-        created). Write provenance mirrors ``create_cards_batch``: the state
+        created). A chunk Anki answers with an error was rolled back whole, so
+        its notes go one at a time and a refused one costs only itself; the
+        reasons are logged. Write provenance mirrors ``create_cards_batch``: the state
         is ``NOTE_WRITE_UNCERTAIN`` while a chunk is in flight (and stays so
         if the request escapes), ``NOTE_WRITE_CONFIRMED`` once any id comes
         back non-null, else restored to what held before the chunk.
         """
         log_summary(logger, "Anki add raw notes", notes=len(notes))
         results: list[int | None] = []
+        refusals: Counter[str] = Counter()
         batch_size = 100
         for i in range(0, len(notes), batch_size):
-            results.extend(self._submit_add_notes(notes[i : i + batch_size]))
+            chunk = notes[i : i + batch_size]
+            try:
+                results.extend(self._submit_add_notes(chunk))
+            except AnkiActionError:
+                for note in chunk:
+                    note_id, reason = self._add_note_alone(note)
+                    results.append(note_id)
+                    if reason is not None:
+                        refusals[reason[:_NULL_REASON_CHARS]] += 1
         log_summary(
             logger,
             "Anki add raw notes done",
             notes=len(notes),
             created=sum(1 for nid in results if nid is not None),
+            refused=capped((f"{count}x{reason}" for reason, count in refusals.most_common()), _FAILED_WORDS_LOGGED),
         )
         return results
 
@@ -2233,7 +2255,9 @@ class AnkiService:
         """Read media files back from Anki in one request; a missing file is absent from the answer."""
         return self._media_store.retrieve_files(filenames)
 
-    def _attach_card_media(self, batch: list[CardPayload]) -> tuple[list[dict[str, list[dict]] | None], set[str], int]:
+    def _attach_card_media(
+        self, batch: list[CardPayload], readable: Mapping[Path, bool]
+    ) -> tuple[list[dict[str, list[dict]] | None], set[str], int]:
         """Card media of one batch as note-level ``addNotes`` entries, where that changes no field.
 
         The current AnkiConnect lists the whole media folder once per
@@ -2241,6 +2265,7 @@ class AnkiService:
         notes carry: on a 76k-file collection 0.33 s a file against ~1 s for a
         whole batch. A payload takes that route only when it provably ends up
         with the field text :meth:`_build_note` writes after an upload: every
+        file sits in a folder Anki reads by path (``readable``), every
         file name needs no HTML escaping (the current AnkiConnect escapes
         refs, 24.7.25.0 does not, ours escapes only the picture), and its
         entries, replayed in AnkiConnect's order onto the note built without
@@ -2266,12 +2291,14 @@ class AnkiService:
         for item in batch:
             entries: dict[str, list[dict]] = {}
             final: dict[str, Any] = {}
+            by_path = True
             for field_key, fn_attr, _path_attr in _MEDIA_FIELD_ATTRS:
                 field = self.config.anki_fields.get(field_key)
                 orig = getattr(item.media, fn_attr)
                 if not field or orig not in names:
                     continue
                 final[fn_attr] = names[orig]
+                by_path = by_path and readable.get(paths_by_filename[orig].parent, False)
                 entry = {"path": str(paths_by_filename[orig].absolute()), "filename": names[orig], "fields": [field]}
                 entries.setdefault("picture" if field_key == "picture" else "audio", []).append(entry)
             uploaded = replace(item, media=replace(item.media, **final))
@@ -2283,8 +2310,10 @@ class AnkiService:
                 if self.config.anki_fields.get(field_key) and getattr(item.media, fn_attr) in refs
             ]
             item_files.append(files)
-            if all(html.escape(name) == name for name in final.values()) and (
-                replay_note_media(bare, entries) == expected
+            if (
+                by_path
+                and all(html.escape(name) == name for name in final.values())
+                and replay_note_media(bare, entries) == expected
             ):
                 plans.append(entries)
                 attached.update(orig for _attr, orig in files if orig in names)
