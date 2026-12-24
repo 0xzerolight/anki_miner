@@ -288,9 +288,11 @@ class Theme:
                 f"No valid theme files found in {shipped_dir}. At least one valid JSON theme file is required."
             )
 
-        # Validate active mode exists; fall back to first available.
+        # Validate active mode exists; fall back to first available. Set on the
+        # class, where every reader looks. The listener is not told, so the
+        # saved key survives a theme file that is only temporarily missing.
         if self._current_mode not in self._themes:
-            self._current_mode = next(iter(self._themes))
+            self.__class__._current_mode = next(iter(self._themes))
 
     @classmethod
     def initialize(
