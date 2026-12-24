@@ -657,6 +657,16 @@ class TestImportYomitanZip:
         assert result.entry_count == 1
         assert result.skipped_malformed == 3
 
+    def test_a_frequency_or_pitch_zip_points_to_the_right_page(self, tmp_path: Path):
+        import zipfile
+
+        zip_path = tmp_path / "freq.zip"
+        with zipfile.ZipFile(zip_path, "w") as zf:
+            zf.writestr("index.json", '{"title": "Freq", "format": 3, "revision": "1"}')
+            zf.writestr("term_meta_bank_1.json", '[["猫", "freq", 1]]')
+        with pytest.raises(SetupError, match="Add it on the Frequency or Pitch Accent page in Settings"):
+            import_yomitan_zip(zip_path, tmp_path / "dicts")
+
     def test_non_array_term_bank_raises_naming_file(self, tmp_path: Path):
         """4.8: a term bank whose top-level JSON is not an array is wholly
         unreadable and raises, naming the offending file."""

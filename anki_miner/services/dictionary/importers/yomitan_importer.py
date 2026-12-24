@@ -567,6 +567,11 @@ def import_yomitan_zip(
         # Enumerate term bank files for progress totals
         term_files = sorted(tmp_path.glob("term_bank_*.json"))
         if not term_files:
+            if any(tmp_path.glob("term_meta_bank_*.json")):
+                raise SetupError(
+                    "This is a frequency or pitch list, not a dictionary. "
+                    "Add it on the Frequency or Pitch Accent page in Settings."
+                )
             raise SetupError("Zip contains no term_bank_*.json files")
         workers = _bank_workers(workers, term_files)
 
