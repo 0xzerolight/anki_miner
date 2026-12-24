@@ -887,7 +887,7 @@ class AnkiMinerConfig:
     # Theme settings (UI state — persisted via gui_config.json).
     # `theme_favorites` is the curated list that drives the top-right combo;
     # the active `theme` does not need to be in favorites.
-    theme: str = "light"
+    theme: str = "dark"
     theme_favorites: tuple[str, ...] = ("light", "dark")
     themes_root: Path = field(default_factory=lambda: ANKI_MINER_HOME / "themes")
     # Whole-UI zoom factor — the only interface-size control (a removed
