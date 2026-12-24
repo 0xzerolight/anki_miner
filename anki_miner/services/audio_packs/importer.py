@@ -23,7 +23,7 @@ from anki_miner.services._sqlite_index import (
 )
 from anki_miner.services._staging import claim_managed_slot, promote_staged_dir, repair_managed_slot
 from anki_miner.services.audio_packs.fetcher import purge_pack_cache
-from anki_miner.services.audio_packs.formats import PARSERS, detect_pack_format, parse_ozk5
+from anki_miner.services.audio_packs.formats import CANONICAL_IDS, PARSERS, detect_pack_format, parse_ozk5
 from anki_miner.services.audio_packs.storage import (
     SCHEMA_VERSION,
     bulk_insert,
@@ -35,16 +35,6 @@ from anki_miner.utils.robust_fs import robust_rmtree
 from anki_miner.utils.slug import slugify
 
 logger = logging.getLogger(__name__)
-
-# Canonical folder name → canonical pack_id mapping for known local-audio-yomichan packs.
-_CANONICAL_IDS: dict[str, str] = {
-    "nhk16_files": "nhk16",
-    "ozk5_files": "ozk5",
-    "shinmeikai8_files": "shinmeikai8",
-    "forvo_files": "forvo",
-    "jpod_files": "jpod",
-    "jpod_alternate_files": "jpod_alternate",
-}
 
 
 def _slugify(text: str) -> str:
@@ -59,11 +49,11 @@ def _slugify(text: str) -> str:
 def derive_pack_id(folder_name: str) -> str:
     """Return canonical pack_id for *folder_name*.
 
-    Canonical names in :data:`_CANONICAL_IDS` map directly; all others are
+    Canonical names in :data:`CANONICAL_IDS` map directly; all others are
     slugified with :func:`_slugify`.
     """
-    if folder_name in _CANONICAL_IDS:
-        return _CANONICAL_IDS[folder_name]
+    if folder_name in CANONICAL_IDS:
+        return CANONICAL_IDS[folder_name]
     return _slugify(folder_name)
 
 

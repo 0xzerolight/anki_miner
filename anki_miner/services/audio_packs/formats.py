@@ -28,6 +28,16 @@ logger = logging.getLogger(__name__)
 AUDIO_EXTENSIONS: set[str] = {".mp3", ".m4a", ".aac", ".ogg", ".oga", ".opus", ".flac", ".wav"}
 CancelCheck = Callable[[], bool]
 
+# Canonical folder name → canonical pack_id mapping for known local-audio-yomichan packs.
+CANONICAL_IDS: dict[str, str] = {
+    "nhk16_files": "nhk16",
+    "ozk5_files": "ozk5",
+    "shinmeikai8_files": "shinmeikai8",
+    "forvo_files": "forvo",
+    "jpod_files": "jpod",
+    "jpod_alternate_files": "jpod_alternate",
+}
+
 
 def _never_cancelled() -> bool:
     return False
@@ -759,6 +769,18 @@ PARSERS: dict[str, ParserFn] = {
 # ---------------------------------------------------------------------------
 
 
+def _holds_packs(directory: Path) -> bool:
+    """True if a direct subfolder of *directory* is recognisably a pack of its own.
+
+    Only sure signs count (a canonical pack name or an index file), so a Forvo
+    pack's speaker folders never match.
+    """
+    return any(
+        child.is_dir() and (child.name in CANONICAL_IDS or _detect_index_driven_format(child) is not None)
+        for child in directory.iterdir()
+    )
+
+
 def scan_importable_packs(
     directory: Path,
     *,
@@ -775,7 +797,9 @@ def scan_importable_packs(
     only checked against the index-driven formats (ajt/nhk16): the heuristic
     formats (forvo/jpod_legacy) match on audio files anywhere below the
     directory, so a canonical ``user_files/`` parent holding jpod/forvo/nhk16
-    children would otherwise also be misreported as a junk parent pack.
+    children would otherwise also be misreported as a junk parent pack. The same
+    holds one level down: a child that matched a heuristic format but holds packs
+    of its own (``user_files/`` when the folder above it was chosen) is left out.
     A directory that is itself a pack with no pack children gets the full
     detection as before.
 
@@ -787,6 +811,7 @@ def scan_importable_packs(
     is_cancelled = cancel_check or _never_cancelled
     seen: set[Path] = set()
     child_results: list[tuple[Path, str]] = []
+    nested_packs = False
 
     if directory.is_dir():
         children: list[Path] = []
@@ -808,7 +833,9 @@ def scan_importable_packs(
             fmt = detect_pack_format(child, cancel_check=is_cancelled)
             if is_cancelled():
                 return []
-            if fmt is not None:
+            if fmt in ("forvo", "jpod_legacy") and _holds_packs(child):
+                nested_packs = True
+            elif fmt is not None:
                 child_results.append((child, fmt))
 
     results: list[tuple[Path, str]] = []
@@ -817,7 +844,7 @@ def scan_importable_packs(
     if directory.resolve() not in seen:
         if progress is not None:
             progress(directory.name)
-        if child_results:
+        if child_results or nested_packs:
             dir_fmt = _detect_index_driven_format(directory) if directory.is_dir() else None
         else:
             dir_fmt = detect_pack_format(directory, cancel_check=is_cancelled)
