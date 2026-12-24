@@ -638,6 +638,10 @@ QFrame#screen-issue-banner {
     border-radius: ${border-radius-default}px;
 }
 
+QFrame#screen-issue-banner[pageInset="true"] {
+    margin: ${spacing-md}px ${spacing-md}px 0 ${spacing-md}px;
+}
+
 QFrame#screen-issue-banner QLabel#screen-issue-summary {
     color: ${color-badge-warning-text};
     font-size: ${font-size-body-sm}px;
