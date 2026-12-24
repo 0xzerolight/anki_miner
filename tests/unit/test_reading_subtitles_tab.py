@@ -597,6 +597,13 @@ class TestItemSlots:
         tab._on_item_finished(0, None, "boom", 1)
         assert "boom" in tab.log_widget.text_edit.toPlainText()
 
+    def test_view_details_names_the_file_behind_each_error(self, tab, tmp_path):
+        _mine(tab, [_sub_file(tmp_path, "Ep01.srt"), _sub_file(tmp_path, "Ep02.srt")])
+        tab._on_item_finished(0, None, "boom", 1)
+        tab._on_item_finished(1, None, "bang", 1)
+        tab._on_worker_finished()
+        assert tab._receipt_widget.receipt.aggregate_result().errors == ["Ep01: boom", "Ep02: bang"]
+
     def test_item_finished_cancel_logs_info_not_success(self, tab, tmp_path):
         from anki_miner.models import CANCELLED_ERROR
 
