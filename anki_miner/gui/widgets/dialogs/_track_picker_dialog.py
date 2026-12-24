@@ -173,7 +173,8 @@ class _TrackPickerDialog(QDialog):
 
         # One radio per stream; unselectable rows are disabled
         for stream in streams:
-            radio = QRadioButton(self._format_track_label(stream))
+            # A track title is data: a lone & would be read as a keyboard mnemonic.
+            radio = QRadioButton(self._format_track_label(stream).replace("&", "&&"))
             if not self._is_selectable(stream):
                 radio.setEnabled(False)
             idx = self._index_of(stream)
