@@ -928,7 +928,8 @@ class GUIConfigManager:
             TypeError: Values the config constructor rejects.
             OSError: If the file cannot be read.
         """
-        with path.open("r", encoding="utf-8") as f:
+        # utf-8-sig: Windows PowerShell and Notepad may save a byte order mark.
+        with path.open("r", encoding="utf-8-sig") as f:
             raw = json.load(f)
 
         data, source_schema, conservative_283_mapping = cls._import_provenance(raw)

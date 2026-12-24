@@ -130,6 +130,13 @@ class TestImportOverlay:
         assert result.dicts_root == Path("/local/dicts")
         assert result.dictionary_chain == current.dictionary_chain
 
+    def test_file_starting_with_a_bom_is_imported(self, tmp_path):
+        """Windows PowerShell and Notepad save UTF-8 with a byte order mark."""
+        path = tmp_path / "import_me.json"
+        path.write_text(json.dumps({"anki_deck_name": "FromFile"}), encoding="utf-8-sig")
+        result = GUIConfigManager.import_config(path, AnkiMinerConfig()).config
+        assert result.anki_deck_name == "FromFile"
+
     def test_partial_import_keeps_missing_fields_current(self, tmp_path):
         path = _write_import_file(tmp_path, {"anki_deck_name": "FromFile"})
         current = AnkiMinerConfig(anki_deck_name="Old", max_frequency_rank=5000)
