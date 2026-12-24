@@ -961,6 +961,20 @@ class DefinitionService:
         first member is a dictionary for another language would answer every term and silently
         starve the rest of the chain.
         """
+        return self._walk_term_rows(terms, bool)
+
+    def offline_tagged_term_rows(self, terms: list[str]) -> dict[str, list[tuple[str, str]]]:
+        """:meth:`offline_term_rows` for a caller that reads the entry TAGS (int, vs, n).
+
+        The first provider whose rows for a term carry a tag answers it. A monolingual dictionary
+        ships no tags, so its rows say nothing here, and above JMdict they would hide JMdict's tags.
+        """
+        return self._walk_term_rows(terms, lambda rows: any(tags.strip() for _content, tags in rows))
+
+    def _walk_term_rows(
+        self, terms: list[str], answers: Callable[[list[tuple[str, str]]], bool]
+    ) -> dict[str, list[tuple[str, str]]]:
+        """Each term's rows from the first available offline provider whose rows ``answers`` accepts."""
         self.ensure_loaded()
 
         remaining = list(dict.fromkeys(terms))
@@ -975,7 +989,7 @@ class DefinitionService:
             if not callable(term_rows_fn):
                 continue
             try:
-                hits = {term: rows for term, rows in term_rows_fn(remaining).items() if rows}
+                hits = {term: rows for term, rows in term_rows_fn(remaining).items() if answers(rows)}
             except Exception as e:
                 _log_provider_failure(provider, "term_rows", e)
                 continue

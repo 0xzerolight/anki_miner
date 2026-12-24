@@ -209,6 +209,13 @@ class TestImportOverlay:
         assert result.config.config_version == 17
 
 
+class TestImportEncoding:
+    def test_a_file_that_starts_with_a_bom_is_read(self, tmp_path):
+        path = tmp_path / "bom.json"
+        path.write_text(json.dumps({"anki_deck_name": "Mined"}), encoding="utf-8-sig")
+        assert GUIConfigManager.import_config(path, AnkiMinerConfig()).config.anki_deck_name == "Mined"
+
+
 class TestImportProvenance:
     _OLDER_YTDLP_NOTICE = "Auto-update of yt-dlp was disabled (settings imported from an older version)."
 

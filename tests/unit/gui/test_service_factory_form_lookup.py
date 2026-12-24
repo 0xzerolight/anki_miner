@@ -83,3 +83,27 @@ def test_a_full_parse_never_reaches_the_lookup_for_a_shipped_language(code, inde
     line = get_profile(code).smoke_sentence or "テスト"
     services.subtitle_parser._build_line_state(line, 0.0, 1.0)
     assert calls == []
+
+
+class _Rows:
+    """An offline dictionary that answers with these ``(content, tags)`` rows."""
+
+    def __init__(self, name: str, rows: dict[str, list[tuple[str, str]]]) -> None:
+        self.name = name
+        self._rows = rows
+
+    def is_available(self) -> bool:
+        return True
+
+    def term_rows(self, terms):
+        return {term: self._rows[term] for term in terms if term in self._rows}
+
+
+def test_the_parser_reads_entry_tags_past_a_dictionary_without_them(indexed, monkeypatch):
+    """A monolingual dictionary above JMdict carries no tags: JMdict's still reach the parser."""
+    services = service_factory.create_services(indexed)
+    monolingual = _Rows("monolingual", {"えっと": [("言いよどむ声", "")], "友達": [("親しい人", "")]})
+    jmdict = _Rows("jmdict", {"えっと": [("er", "int")], "友達": [("friend", "n")]})
+    monkeypatch.setattr(services.definition_service, "ensure_loaded", lambda: None)
+    monkeypatch.setattr(services.definition_service, "_providers", [monolingual, jmdict])
+    assert services.subtitle_parser._entry_tags(["えっと", "友達"]) == {"えっと": {"int"}, "友達": {"n"}}
