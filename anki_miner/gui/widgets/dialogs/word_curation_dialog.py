@@ -1594,6 +1594,15 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         range_finished = getattr(self.player_widget, "range_finished", None)
         if range_finished is not None:
             range_finished.connect(lambda: self.clip_editor.set_playing(False))
+        # Without libmpv there is nothing to play and no playhead to read; the
+        # slider still trims. getattr for the same bare-QWidget test stubs.
+        if not getattr(self.player_widget, "backend_available", True):
+            for button in (
+                self.clip_editor.play_button,
+                self.clip_editor.start_here_button,
+                self.clip_editor.end_here_button,
+            ):
+                button.setEnabled(False)
         # Nothing focused yet; the first row-focus seeds it.
         self.clip_editor.clear_word()
 
@@ -1746,6 +1755,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """
         word, idx = self._pending_word, self._pending_index
         if word is None or idx is None or not hasattr(self, "clip_editor") or not hasattr(self, "player_widget"):
+            return
+        if not self.clip_editor.start_here_button.isEnabled():
+            # The keys are gated as the clicks are: no playhead without libmpv.
             return
         if idx != self._clip_index:
             # Inside the row-focus debounce: the strip (whose clip_changed
