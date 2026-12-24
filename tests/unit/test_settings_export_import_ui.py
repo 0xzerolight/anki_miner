@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import QMessageBox, QWidget
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.utils import file_dialogs
+from anki_miner.gui.utils.config_commit import ConfigCommitError, ConfigCommitResult
 from anki_miner.gui.utils.config_manager import GUIConfigManager
 from anki_miner.gui.widgets.settings_tab import SettingsTab
 
@@ -199,6 +200,53 @@ class TestEditsHeldBackByADownload:
         assert wired.config.screenshot_offset == 2.5
         assert wired.config.anki_deck_name == "EditedDuringDownload"
         assert wired.anki_panel.get_deck_name() == "EditedDuringDownload"
+
+
+class TestAFailedSave:
+    """A whole-profile action whose save fails says so and changes nothing on screen."""
+
+    @pytest.fixture
+    def failing(self, test_config, qtbot, messageboxes):
+        def _refuse(_config):
+            raise ConfigCommitError(ConfigCommitResult.pre_save_failure(OSError(28, "No space left on device")))
+
+        widget = SettingsTab(replace(test_config, screenshot_offset=3.5), commit_config=_refuse)
+        qtbot.addWidget(widget)
+        widget._debounce_timer.setInterval(60_000)
+        yield widget
+        widget.shutdown()
+        for w in widget.iter_close_workers():
+            if w is not None:
+                w.wait(3000)
+        qtbot.wait(10)
+
+    def test_reset(self, failing):
+        before = failing.config
+        failing.anki_panel.set_deck_name("Pending")
+
+        failing.reset_settings()
+
+        issue = failing.issue_banner().current_issue()
+        assert issue is not None and issue.summary == "Settings could not be reset."
+        assert "No space left" in issue.details
+        assert failing.config is before
+        assert failing.media_panel.contribute(before).screenshot_offset == 3.5
+        assert failing.save_status_label.text() == ""
+        assert failing._settings_dirty and failing._debounce_timer.isActive()
+
+    def test_import(self, failing, tmp_path, monkeypatch):
+        before = failing.config
+        path = tmp_path / "incoming.json"
+        GUIConfigManager.export_config(replace(before, anki_deck_name="ImportedDeck"), path)
+        monkeypatch.setattr(file_dialogs, "pick_open_file", lambda *a, on_done, **k: on_done(str(path)))
+
+        failing.import_settings()
+
+        issue = failing.issue_banner().current_issue()
+        assert issue is not None and issue.summary == "Settings could not be imported."
+        assert "No space left" in issue.details
+        assert failing.config is before
+        assert failing.save_status_label.text() == ""
 
 
 class TestConfirmationsFromTheProfileManager:
