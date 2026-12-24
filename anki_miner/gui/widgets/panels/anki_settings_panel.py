@@ -696,8 +696,8 @@ class AnkiSettingsPanel(FormPanel):
             self.tr("Translation Field"),
             self.sentence_translation_field_input,
             helper=self.tr(
-                "Stores the secondary-language subtitle line for the sentence "
-                "(Video -> Single, with secondary subtitles enabled under Sentences). Blank = skip."
+                "Stores the translation line from the second subtitle. "
+                "Turn it on in Settings → Sentences. Blank = skip."
             ),
         )
 
