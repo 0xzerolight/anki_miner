@@ -879,6 +879,12 @@ class TestParseMediaFilename:
         parsed = parse_media_filename(Path("Show - 01v2 [1080p].mkv"))
         assert parsed == ParsedMediaName(series="Show", season=None, episode=1, episode_title=None)
 
+    def test_resolution_is_not_season_and_episode(self):
+        parsed = parse_media_filename(Path("[Coalgirls]_Show_01_(1280x720_Blu-ray_FLAC).mkv"))
+        assert parsed == ParsedMediaName(series=None, season=None, episode=1, episode_title=None)
+        parsed = parse_media_filename(Path("Show EP05 (1920x1080 x264).mkv"))
+        assert parsed == ParsedMediaName(series="Show", season=None, episode=5, episode_title=None)
+
     def test_underscore_name_no_number(self):
         parsed = parse_media_filename(Path("lecture_audio.mp3"))
         assert parsed == ParsedMediaName(series=None, season=None, episode=None, episode_title=None)

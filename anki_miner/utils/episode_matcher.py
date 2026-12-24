@@ -8,6 +8,8 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
+_RESOLUTION = re.compile(r"\d{3,4}[xX]\d{3,4}")
+
 
 @dataclass
 class EpisodeInfo:
@@ -32,7 +34,7 @@ def _strip_technical_tokens(name: str) -> str:
     Resolution tokens like "1280x720" otherwise get parsed as
     season=1280, episode=720 by the NxN pattern (Issue #36).
     """
-    name = re.sub(r"\d{3,4}[xX]\d{3,4}", "", name)
+    name = _RESOLUTION.sub("", name)
     # Utilities -> Tracks names several ticked tracks of one kind
     # "<stem>.s2.jpn" / "<stem>.a1"; that track number would otherwise win
     # the trailing-number fallback and pair episode 1's file with episode 2.
@@ -415,6 +417,8 @@ def parse_media_filename(path: Path) -> ParsedMediaName:
     if " " not in stem and re.search(r"[._]", stem):
         stem = re.sub(r"[._]+", " ", stem)
     cleaned = _BRACKET_GROUP.sub(" ", stem)
+    # Else the season x episode pattern reads "(1280x720" as season 1280.
+    cleaned = _RESOLUTION.sub("", cleaned)
     cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
 
     for pattern, extractor in EpisodeNumberExtractor.PATTERNS:
