@@ -26,8 +26,8 @@ class _StubTagger:
 
 
 def test_lemmatizer_maps_single_token_terms_and_keeps_the_rest(monkeypatch):
-    monkeypatch.setitem(tagger_provider._TAGGERS, "zz", _StubTagger())
-    lemmatize = build_frequency_lemmatizer("zz")
+    monkeypatch.setitem(tagger_provider._TAGGERS, "de", _StubTagger())
+    lemmatize = build_frequency_lemmatizer("de")
     assert lemmatize(["geht", "häuser", "don't"]) == ["gehen", "haus", "don't"]
 
 

@@ -17,11 +17,14 @@ from __future__ import annotations
 
 import pytest
 
+from anki_miner.languages import tagger_provider
 from anki_miner.languages.fa import script as fa_script
 from anki_miner.languages.fa import tokenizer as fa_tokenizer
 from anki_miner.languages.fa._hazm import data, lexicon
 from anki_miner.languages.fa.availability import FA_DATA_COMPONENT
 from anki_miner.languages.fa.script import ZWNJ
+from anki_miner.services.frequency.lemmatize import build_frequency_lemmatizer
+from anki_miner.services.tagger import LockedTagger
 from tests._pack_seeds import seeded_component
 
 #: (surface as fa_50k spells it, infinitive): colloquial -e/-an/-in presents
@@ -175,3 +178,13 @@ def test_a_reading_compound_merges_over_mikhanad(noun, armed):
 )
 def test_a_live_colloquial_present_keeps_its_verb(surface, infinitive, armed):
     assert _one(surface, armed).feature.lemma == infinitive
+
+
+def test_a_frequency_list_files_a_mi_form_under_its_infinitive(armed, monkeypatch):
+    """fa_50k writes no ZWNJ and mostly the Arabic yeh; the parser normalises both before it tags."""
+    monkeypatch.setitem(tagger_provider._TAGGERS, "fa", LockedTagger(fa_tokenizer.PersianTagger(armed)))
+
+    lemmatize = build_frequency_lemmatizer("fa")
+
+    words = ["ميشناسم", "ميشناسي", "میکنم", "نميفهمم", "ميترسم", "شناختم"]
+    assert lemmatize(words) == ["شناختن", "شناختن", "کردن", "فهمیدن", "ترسیدن", "شناختن"]
