@@ -25,6 +25,19 @@ def test_ankiconnect_url_getter_strips_surrounding_whitespace(qtbot, test_config
     assert panel.contribute(test_config).ankiconnect_url == "http://127.0.0.1:9999"
 
 
+def test_a_cleared_ankiconnect_url_means_the_default_it_shows(qtbot, test_config):
+    panel = AnkiSettingsPanel()
+    qtbot.addWidget(panel)
+    panel.set_ankiconnect_url("http://127.0.0.1:9999")
+
+    panel.ankiconnect_url_input.clear()
+
+    shown = panel.ankiconnect_url_input.placeholderText()
+    assert shown == "http://127.0.0.1:8765"
+    assert panel.get_ankiconnect_url() == shown
+    assert panel.contribute(test_config).ankiconnect_url == shown
+
+
 def test_deck_and_notetype_are_strict_combos(qtbot):
     panel = AnkiSettingsPanel()
     qtbot.addWidget(panel)

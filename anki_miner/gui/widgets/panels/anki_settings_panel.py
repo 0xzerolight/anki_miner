@@ -1207,8 +1207,8 @@ class AnkiSettingsPanel(FormPanel):
             combo.blockSignals(False)
 
     def get_ankiconnect_url(self) -> str:
-        """Return the AnkiConnect URL."""
-        return self.ankiconnect_url_input.text().strip()
+        """Return the AnkiConnect URL; an empty box means the default address it shows in grey."""
+        return self.ankiconnect_url_input.text().strip() or self.ankiconnect_url_input.placeholderText()
 
     def set_ankiconnect_url(self, value: str) -> None:
         """Set the AnkiConnect URL field."""
