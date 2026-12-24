@@ -110,7 +110,7 @@ class DictKeyFolding(Protocol):
     ``homograph_keep_mask`` mirrors ``services/dictionary/storage.py:247``
     verbatim in arity and return.
 
-    Three OPTIONAL methods an implementation may add, each probed by ``getattr``
+    Four OPTIONAL methods an implementation may add, each probed by ``getattr``
     at its one reader so the other profiles need none: ``term_variants(term)
     -> list[str]`` (read by ``IndexedFreqProvider``, on ``ZhDictKeyFolding``)
     and ``sense_rank(content, tags, pos) -> int``, the lookup sort's row rank
@@ -122,7 +122,10 @@ class DictKeyFolding(Protocol):
     ``splice_row_fits(tags, pos) -> bool`` decides whether the form-row splice
     reads a target lemma row with these ``tags`` for a token of that part of
     speech (read by ``storage._splice_row_fits``, only with a token part of
-    speech in hand; on ``SlovenianDictKeys``).
+    speech in hand; on ``SlovenianDictKeys``). ``front_in_reading(word, content)
+    -> bool`` is True for a row whose reading the render hooks need to name the
+    card front: ``IndexedDictProvider`` then writes the reading of the row a
+    definition opens on as :data:`ROW_READING_ATTR` (``KoreanDictKeys``).
 
     One OPTIONAL flag, probed the same way: ``term_rows_match_reading = True``
     makes the form lookup (``storage.term_rows``) match the reading column as
@@ -139,6 +142,12 @@ class DictKeyFolding(Protocol):
 #: front for this note only (ko: the hangul headword of a word mined in Hanja).
 #: ``build_note`` writes it to the word field in place of ``mined_form``.
 CARD_FRONT_KEY = "card_front"
+
+#: The definition envelope's attribute for the reading of the row it opens on,
+#: written only where the profile's ``DictKeyFolding.front_in_reading`` asks. In
+#: the HTML, so every caller that hands a definition to a render hook hands the
+#: reading of that same row with it.
+ROW_READING_ATTR = "data-am-reading"
 
 
 class CardRenderHook(Protocol):
