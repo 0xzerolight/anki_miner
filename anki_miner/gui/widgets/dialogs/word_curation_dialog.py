@@ -686,6 +686,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             self._main_splitter.setStretchFactor(0, _MAIN_SPLIT_STRETCH[0])
             self._main_splitter.setStretchFactor(1, _MAIN_SPLIT_STRETCH[1])
             self._main_splitter.setChildrenCollapsible(False)
+            self._main_splitter.setHandleWidth(SPACING.md)
             layout.addWidget(self._main_splitter, 1)
         else:
             layout.addWidget(left_pane, 1)
@@ -1204,6 +1205,8 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         if splitter is getattr(self, "_main_splitter", None):
             splitter.setStretchFactor(0, _MAIN_SPLIT_STRETCH[0])
             splitter.setStretchFactor(1, _MAIN_SPLIT_STRETCH[1])
+            # restoreState carries the handle width too, from before the gutter.
+            splitter.setHandleWidth(SPACING.md)
         elif splitter is getattr(self, "_side_splitter", None):
             for index, stretch in enumerate(self._side_stretch):
                 splitter.setStretchFactor(index, stretch)
