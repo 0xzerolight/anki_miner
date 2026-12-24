@@ -564,6 +564,27 @@ QComboBox::down-arrow:disabled {
     image: url("${glyph-chevron-disabled}");
 }
 
+/* A button that opens a menu carries the combo box's chevron, not Qt's small
+   native triangle, which also vanished in right-to-left languages. The margin is
+   the same on both sides because Qt does not mirror it. On the accent fill the
+   chevron takes the colour that sits there. */
+QPushButton::menu-indicator {
+    width: ${spacing-sm}px;
+    height: ${spacing-sm}px;
+    margin: 0 ${spacing-xxs}px;
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    image: url("${glyph-chevron}");
+}
+
+QPushButton#primary::menu-indicator {
+    image: url("${glyph-chevron-on-primary}");
+}
+
+QPushButton::menu-indicator:disabled {
+    image: url("${glyph-chevron-disabled}");
+}
+
 /* The popup window already draws a frame; a second one here showed inside it. */
 QComboBox QAbstractItemView {
     border: none;

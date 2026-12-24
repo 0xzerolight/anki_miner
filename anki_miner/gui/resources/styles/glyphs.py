@@ -69,6 +69,7 @@ def glyph_variables(colors: Mapping[str, str]) -> dict[str, str]:
     return {
         "glyph-chevron": _write("chevron", _CHEVRON_SVG, text),
         "glyph-chevron-disabled": _write("chevron", _CHEVRON_SVG, colors.get("text-disabled", text)),
+        "glyph-chevron-on-primary": _write("chevron", _CHEVRON_SVG, colors.get("text-on-primary", "#ffffff")),
         "glyph-chevron-up": _write("chevron-up", _CHEVRON_UP_SVG, text),
         "glyph-chevron-up-disabled": _write("chevron-up", _CHEVRON_UP_SVG, colors.get("text-disabled", text)),
         "glyph-check": _write("check", _CHECK_SVG, colors.get("text-on-primary", "#ffffff")),
