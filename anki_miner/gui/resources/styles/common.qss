@@ -300,8 +300,15 @@ AnimatedTabBar#subtab-bar::tab {
     font-size: ${font-size-body-sm}px;
 }
 
+/* The selected tab's bottom padding gives back what its underline border takes,
+   so its label sits on the same line as its neighbours'. */
 QTabBar::tab:selected {
     font-weight: 600;
+    padding-bottom: 3px;
+}
+
+AnimatedTabBar#subtab-bar::tab:selected {
+    padding-bottom: 4px;
 }
 
 /* ============== TEXT EDIT / LOG STYLES ============== */
