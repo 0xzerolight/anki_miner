@@ -505,6 +505,41 @@ def test_a_players_fallback_line_is_dropped(tag: str) -> None:
     assert _post_text(f"<html><body><article>{player}{_POST_HTML}</article></body></html>") == _POST
 
 
+_THAI = [
+    "มีการสร้างประภาคารแห่งแรกบนเกาะเพื่อช่วยเรือที่แล่นผ่านในเวลากลางคืน",
+    "ท่าเรือสร้างเสร็จและมีเรือโดยสารแล่นไปยังแผ่นดินใหญ่ทุกวัน",
+    "โรงเรียนแห่งแรกของเกาะเปิดสอนเด็กจากทุกหมู่บ้าน",
+]
+
+
+def _thai_page(section: str) -> list[str]:
+    body = "".join(f"<p>{text} {text} {text}</p>" for text in _THAI)
+    page = (
+        f"<html><body><div><section><p>{_THAI[0]}</p></section><section><h2>เกาะ</h2>{body}</section>"
+        f"<section><h2>ประวัติ</h2>{section}</section></div></body></html>"
+    )
+    article = extract_article(page, "https://th.example.org/wiki/x", rules=get_profile("th").sentence_rules)
+    return article.text.split("\n\n")
+
+
+def test_thai_prose_cells_and_lists_are_kept_without_a_full_stop() -> None:
+    """Thai ends a sentence on a space, so its prose is told by length."""
+    rows = "".join(f"<tr><td>พ.ศ. {2400 + n}</td><td>{text}</td></tr>" for n, text in enumerate(_THAI))
+    table = f"<table><tr><th>ปี</th><th>เหตุการณ์</th></tr>{rows}</table>"
+    items = "".join(f"<li>{text}</li>" for text in _THAI)
+
+    assert _thai_page(f"<p>{_THAI[0]}</p>{table}")[-4:] == [_THAI[0], *_THAI]
+    assert _thai_page(f"<ul>{items}</ul>")[-4:] == ["ประวัติ", *_THAI]
+
+
+def test_thai_figures_and_link_lists_are_still_dropped() -> None:
+    table = "<table><tr><th>เดือน</th><th>ฝน</th></tr><tr><td>มกราคม</td><td>12</td></tr></table>"
+    links = "".join(f'<li><a href="/{n}">{text}</a></li>' for n, text in enumerate(_THAI))
+
+    assert "มกราคม" not in _thai_page(f"<p>{_THAI[0]}</p>{table}")
+    assert "ประวัติ" not in _thai_page(f"<ul>{links}</ul>")
+
+
 def test_source_label_with_only_a_site() -> None:
     assert WebArticle(url="u", title="", site="example.com", text="x").source_label == "example.com"
 

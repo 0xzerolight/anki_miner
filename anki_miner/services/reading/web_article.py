@@ -223,7 +223,18 @@ def _drop_junk(body, *, by_marker: bool) -> None:
             el.drop_tree()
 
 
-def _drop_data_cells(body) -> None:
+def _holds_sentence(text: str, rules: SentenceRules | None) -> bool:
+    """True when ``text`` holds a sentence: a sentence end, however short the text.
+
+    A language that ends a sentence on a space (Thai) writes no mark to look
+    for, so there a text as long as a scoring block counts too.
+    """
+    if _SENTENCE_END.search(text):
+        return True
+    return rules is not None and rules.split_on_whitespace and len(text) >= _MIN_BLOCK_CHARS
+
+
+def _drop_data_cells(body, rules: SentenceRules | None) -> None:
     """Drop the cells of each data table under ``body``, but for those that hold prose.
 
     Old sites lay the article out in a table, so a table is told by its shape,
@@ -232,8 +243,8 @@ def _drop_data_cells(body) -> None:
     quotation between its marks), or when it has neither a header cell nor a
     caption and prose cells hold at least half. Any other is a data table: its
     figures and labels go, and a cell of prose (the "what happened" column of
-    a chronology) stays. Prose is a cell that holds a sentence end, however
-    short: 猫が好きです。 is a whole sentence. Nested tables are settled first.
+    a chronology) stays. Prose is a cell that holds a sentence, however short
+    (:func:`_holds_sentence`): 猫が好きです。 is one. Nested tables are settled first.
     """
     for table in reversed(list(body.iter("table"))):
         texts = {
@@ -245,7 +256,7 @@ def _drop_data_cells(body) -> None:
         longest = max(map(len, texts.values()), default=0)
         if longest >= _MIN_BLOCK_CHARS and longest * 2 >= total:
             continue
-        prose = {cell for cell, text in texts.items() if _SENTENCE_END.search(text)}
+        prose = {cell for cell, text in texts.items() if _holds_sentence(text, rules)}
         captions = table.findall("caption")
         if not prose:
             table.drop_tree()
@@ -329,7 +340,7 @@ def _best_container(body):
     return max(scores, key=lambda el: scores[el] * (1.0 - _link_density(el)))
 
 
-def _join_sections(container):
+def _join_sections(container, rules: SentenceRules | None):
     """The article around a ``<section>`` container: its run of sibling sections.
 
     A page that wraps each heading's part in a ``<section>`` (MediaWiki nests
@@ -365,7 +376,7 @@ def _join_sections(container):
     for child in list(article):
         if child is top or not isinstance(child.tag, str):
             continue
-        if _link_weight(child) < 1.0 and not _is_prose_list(child):
+        if _link_weight(child) < 1.0 and not _is_prose_list(child, rules):
             child.drop_tree()
     return article
 
@@ -375,7 +386,7 @@ def _link_weight(el) -> float:
     return sum(score * (1.0 - _link_density(block)) for block, score in _scored_blocks(el))
 
 
-def _is_prose_list(el) -> bool:
+def _is_prose_list(el, rules: SentenceRules | None) -> bool:
     """True when at least two thirds of ``el``'s list items are prose.
 
     A temple's buildings or a writer's life in dates is written as a list of
@@ -391,7 +402,7 @@ def _is_prose_list(el) -> bool:
     prose = 0
     for item in items:
         text = _clean(item.text_content())
-        if _SENTENCE_END.search(text) and not _ENDS_ON_NUMBER.search(text) and _link_density(item) < 0.5:
+        if _holds_sentence(text, rules) and not _ENDS_ON_NUMBER.search(text) and _link_density(item) < 0.5:
             prose += 1
     return prose > 0 and prose * 3 >= len(items) * 2
 
@@ -399,10 +410,11 @@ def _is_prose_list(el) -> bool:
 def extract_article(page: str, url: str, *, rules: SentenceRules | None = None) -> WebArticle:
     """Keep the main article text of one decoded HTML page.
 
-    ``rules`` is the mining language's sentence policy; it decides only how a
+    ``rules`` is the mining language's sentence policy; it decides how a
     source line wrap inside a paragraph is joined (a space, or nothing for
-    CJK). The title is ``og:title``, then ``twitter:title``, then ``<title>``,
-    then the first ``<h1>``; the site is the host without ``www.``. Raises
+    CJK) and what counts as a sentence in a table cell or list item. The title
+    is ``og:title``, then ``twitter:title``, then ``<title>``, then the first
+    ``<h1>``; the site is the host without ``www.``. Raises
     :class:`ArticleFetchError` (``no_text``) when the page holds fewer than
     :data:`MIN_ARTICLE_CHARS` characters of article text.
     """
@@ -437,11 +449,11 @@ def _article_text(doc, rules: SentenceRules | None, *, by_marker: bool) -> str:
         body = doc
     _drop_junk(body, by_marker=by_marker)
     if by_marker:
-        _drop_data_cells(body)
+        _drop_data_cells(body, rules)
     container = _best_container(body)
     if container is None:
         return ""
-    walked, _images = _walk_body(_join_sections(container), line_join=_line_join(rules))
+    walked, _images = _walk_body(_join_sections(container, rules), line_join=_line_join(rules))
     return "\n\n".join(cleaned for cleaned in (_clean(p) for p in walked) if cleaned)
 
 
