@@ -6,12 +6,11 @@ from pathlib import Path
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
 from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont
 from PyQt6.QtWidgets import (
-    QHBoxLayout,
+    QGridLayout,
     QLabel,
     QLineEdit,
     QPushButton,
     QSizePolicy,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -145,13 +144,12 @@ class FileSelector(QWidget):
 
     def _setup_ui(self) -> None:
         """Set up the user interface."""
-        layout = QVBoxLayout()
+        # A grid, so the status line below starts at the input's own edge
+        # however wide the label column ends up.
+        layout = QGridLayout()
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(SPACING.xs)
-
-        # Main row: Label + Input + Browse button
-        main_layout = QHBoxLayout()
-        main_layout.setSpacing(SPACING.xs)
+        layout.setColumnStretch(1, 1)
 
         # Label - only add if label text is not empty
         self.label: QLabel | None = None
@@ -170,7 +168,7 @@ class FileSelector(QWidget):
             else:
                 self.label.setMinimumWidth(100)
             make_label_fit_text(self.label)
-            main_layout.addWidget(self.label)
+            layout.addWidget(self.label, 0, 0)
 
         # Input field
         self.input = QLineEdit()
@@ -190,20 +188,18 @@ class FileSelector(QWidget):
 
         self.input.setPlaceholderText(placeholder)
         self.input.textChanged.connect(self._on_text_changed)
-        main_layout.addWidget(self.input)
+        layout.addWidget(self.input, 0, 1)
 
         # Browse button. A file-or-folder field names both halves (D7-B).
         self.browse_button = QPushButton(self.tr("File…") if self._allow_folder else self.tr("Browse..."))
         self.browse_button.clicked.connect(self._on_browse_clicked)
-        main_layout.addWidget(self.browse_button)
+        layout.addWidget(self.browse_button, 0, 2)
 
         self.folder_button: QPushButton | None = None
         if self._allow_folder:
             self.folder_button = QPushButton(self.tr("Folder…"))
             self.folder_button.clicked.connect(self._on_folder_clicked)
-            main_layout.addWidget(self.folder_button)
-
-        layout.addLayout(main_layout)
+            layout.addWidget(self.folder_button, 0, 3)
 
         # Status label (shows current file/folder name or validation message).
         # ElideMiddle keeps the file extension visible when a long name is truncated.
@@ -212,7 +208,7 @@ class FileSelector(QWidget):
         status_font = QFont()
         status_font.setPixelSize(FONT_SIZES.caption)
         self.status_label.setFont(status_font)
-        layout.addWidget(self.status_label)
+        layout.addWidget(self.status_label, 1, 1)
 
         self.setLayout(layout)
 
