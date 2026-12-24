@@ -1401,11 +1401,11 @@ CAPABILITIES: tuple[Capability, ...] = (
     ),
     Capability(
         id="animated-clips",
-        title=QT_TRANSLATE_NOOP("Capabilities", "Animated clips (GIF/WebP)"),
+        title=QT_TRANSLATE_NOOP("Capabilities", "Animated clips (AVIF/WebP)"),
         description=QT_TRANSLATE_NOOP("Capabilities", "Use a short animated clip instead of a still screenshot."),
         category=_CAT_MEDIA,
         target=CapabilityTarget("settings", "media"),
-        keywords=("animated", "gif", "webp", "clip", "motion", "video card"),
+        keywords=("animated", "avif", "gif", "webp", "clip", "motion", "video card"),
     ),
     Capability(
         id="media-timing",
