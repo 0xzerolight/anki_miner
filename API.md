@@ -25,10 +25,10 @@ Other commands get a source ready for `mine`: `inspect` says what a source is an
 
 ```
 AnkiMiner --api mine RUN_FILE
-AnkiMiner --api check --language CODE [--profile ID]
+AnkiMiner --api check --language CODE [--profile ID] [--mine-only]
 AnkiMiner --api version
 AnkiMiner --api profiles
-AnkiMiner --api settings-export --language CODE --out FILE [--profile ID]
+AnkiMiner --api settings-export --language CODE --out FILE [--profile ID] [--no-keys]
 AnkiMiner --api settings-import FILE --language CODE (--name NAME | --profile ID)
 AnkiMiner --api render RUN_FILE
 AnkiMiner --api media MEDIA_FILE
@@ -42,6 +42,7 @@ AnkiMiner --api retime RETIME_FILE
 AnkiMiner --api sync SYNC_FILE
 AnkiMiner --api ocr OCR_FILE
 AnkiMiner --api assess ASSESS_FILE
+AnkiMiner --api session
 ```
 
 Each call writes one JSON line to stdout: its verdict. Exit code 0 means the verdict was written; any other exit code is a crash.
