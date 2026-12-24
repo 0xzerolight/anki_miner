@@ -61,7 +61,7 @@ from anki_miner.utils.i18n import tr_format
 #: Typing a path fires path_changed per keystroke; list the tracks once it settles.
 _PROBE_DEBOUNCE_MS = 300
 #: Rows the table shows before it scrolls (a floor in rows, not pixels).
-_MIN_VISIBLE_ROWS = 6
+_MAX_VISIBLE_ROWS = 6
 _NO_VALUE = "—"
 #: Codec names a learner recognises; anything else shows ffprobe's name upper-cased.
 _CODEC_LABELS = {
@@ -266,11 +266,6 @@ class TracksTab(_ToolTabBase):
         self.tracks_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         configure_data_view(self.tracks_table)
         install_copy_rows(self.tracks_table)
-        header = self.tracks_table.horizontalHeader()
-        header_h = header.sizeHint().height() if header is not None else 0
-        self.tracks_table.setMinimumHeight(
-            header_h + 2 * self.tracks_table.frameWidth() + _MIN_VISIBLE_ROWS * data_row_height(self.tracks_table)
-        )
         self.tracks_table.hide()
         layout.addWidget(self.tracks_table)
         group.setLayout(layout)
@@ -416,7 +411,16 @@ class TracksTab(_ToolTabBase):
             self._add_subtitle_row(sub, ticked)
         for audio in probe.tracks.audio:
             self._add_audio_row(audio, ticked)
+        self._fit_table_height()
         table.show()
+
+    def _fit_table_height(self) -> None:
+        """As tall as its tracks, so Output stays on screen; past the cap the table scrolls."""
+        table = self.tracks_table
+        header = table.horizontalHeader()
+        header_h = header.sizeHint().height() if header is not None else 0
+        rows = min(table.rowCount(), _MAX_VISIBLE_ROWS)
+        table.setFixedHeight(header_h + 2 * table.frameWidth() + rows * data_row_height(table))
 
     def _add_subtitle_row(self, stream: SubtitleStream, ticked: set[TrackRef]) -> None:
         ref = TrackRef("subtitle", stream.sub_index)

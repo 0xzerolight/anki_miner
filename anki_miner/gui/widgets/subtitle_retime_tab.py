@@ -334,7 +334,6 @@ class SubtitleRetimeTab(_ToolTabBase):
         self.pair_preview.setObjectName("pair-preview")
         self.pair_preview.setSelectionMode(QListWidget.SelectionMode.NoSelection)
         self.pair_preview.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.pair_preview.setMaximumHeight(180)
         self.pair_preview.hide()
         layout.addWidget(self.pair_preview)
         self.video_folder_selector.path_changed.connect(lambda _p: self._refresh_pair_preview())
@@ -406,6 +405,10 @@ class SubtitleRetimeTab(_ToolTabBase):
             self.pair_preview_label.setText(tr_format(self.tr("Matched pairs (%1):"), str(len(pairs))))
             self.pair_preview_label.show()
             self.pair_preview.show()
+            # As tall as its rows; past seven it scrolls.
+            rows = min(self.pair_preview.count(), 7)
+            row_height = max(self.pair_preview.sizeHintForRow(0), 0)
+            self.pair_preview.setFixedHeight(rows * row_height + 2 * self.pair_preview.frameWidth())
 
         def _on_error(_msg: str) -> None:
             # Stale guard, same as _apply. A failed scan must not leave a
