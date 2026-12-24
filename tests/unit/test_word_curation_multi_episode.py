@@ -139,6 +139,18 @@ class TestLazyEpisodeSwitch:
         player.seek_seconds.assert_called_with(8.0)
         assert dlg._displayed_media_video == ep2
 
+    def test_moving_to_an_unloaded_episode_stops_the_old_one(self, qtbot, ep1, ep2, deferred_off_thread):
+        resolver = MagicMock(side_effect=lambda v: _ctx_for(v))
+        words = [_word("猫", video=ep1), _word("犬", start_time=7.0, video=ep2)]
+        dlg, player = _build_dialog(qtbot, words, _ctx_for(ep1, resolver))
+        _focus_row(dlg, 0)
+        player.reset_mock()
+
+        _focus_row(dlg, 1)  # ep2 is still being built off-thread
+
+        player.pause.assert_called_once_with()
+        player.seek_seconds.assert_not_called()  # not ep2's time in ep1's video
+
     def test_second_visit_uses_cache(self, qtbot, ep1, ep2, sync_off_thread):
         resolver = MagicMock(return_value=_ctx_for(ep2))
         words = [_word("猫", video=ep1), _word("犬", start_time=7.0, video=ep2)]
