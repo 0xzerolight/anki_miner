@@ -3186,6 +3186,14 @@ Nijedna datoteka indeksa neće biti izbrisana.</translation>
         <translation>Odaberite .mkv ili drugi videozapis, ili mapu s njima, označite zapise titlova ili zvuka i spremite svaki kao zasebnu datoteku, kopiranu bez ponovnog kodiranja. Pojedinačni titlovi dobivaju naziv prema videozapisu kako bi ih prikupljanje u kartici Video pronašlo. Videozapis se nikad ne mijenja.</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
         <source>System health check</source>
         <translation>Provjera stanja sustava</translation>
     </message>
@@ -7280,6 +7288,10 @@ Riječi za dodavanje: %3. Nastaviti?</translation>
     <message>
         <source>Video OCR</source>
         <translation>Video OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -13838,6 +13850,162 @@ Instalirani resursi i tema zadržavaju se.</translation>
     <message>
         <source>Could not read the video %1</source>
         <translation>Nije moguće pročitati videozapis %1</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation type="unfinished">Primjena…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation type="unfinished">Otkazivanje…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation type="unfinished">Otkazano.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation type="unfinished">Postavke su se promijenile od ovog skeniranja; ponovno skenirajte prije primjene.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation type="unfinished">Nije moguće dohvatiti nazive špilova iz Ankija — skeniraju se svi špilovi.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation type="unfinished">Špil</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation type="unfinished">Svi špilovi</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation type="unfinished">Skeniraj Anki (samo čitanje)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Odustani</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished">Pregled</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation type="unfinished">Skeniranje…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation type="unfinished" />
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation type="unfinished">
+            <numerusform />
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>
