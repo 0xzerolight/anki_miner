@@ -130,6 +130,29 @@ class TestMining:
     def test_leaves_a_fraction(self, test_config):
         assert not any(front.startswith("3分") for front in _mine(test_config, True, "3分の1"))
 
+    @pytest.mark.parametrize(("line", "front"), [("5分間の休憩", "5分"), ("10分間の猶予", "10分")])
+    def test_minutes_before_kan_no_are_no_fraction(self, test_config, line, front):
+        fronts = _mine(test_config, True, line)
+        assert fronts[front] == {"5分": "ごふん", "10分": "じゅっぷん"}[front]
+        assert "分間" not in fronts
+
+    @pytest.mark.parametrize("line", ["2,3日で戻る", "５，６人いた", "1,8秒間だけ", "二，三日で戻る", "12,34人"])
+    def test_a_comma_that_groups_no_thousands_joins_nothing(self, test_config, line):
+        # 2,3日 is 'two or three days', not 23.
+        assert not any(w.surface[0] in "125５二" for w in _words(test_config, True, line))
+
+    @pytest.mark.parametrize(
+        ("line", "reading"),
+        [
+            ("1,200円", "せんにひゃくえん"),
+            ("１，２００円", "せんにひゃくえん"),
+            ("一，二〇〇円", "せんにひゃくえん"),
+            ("1,234,567円", "ひゃくにじゅうさんまんよんせんごひゃくろくじゅうななえん"),
+        ],
+    )
+    def test_a_comma_between_thousands_stays_in_the_number(self, test_config, line, reading):
+        assert _mine(test_config, True, line)[line] == reading
+
     def test_never_merges_across_a_space(self, test_config):
         assert "一人" not in _mine(test_config, True, "一 人")
 

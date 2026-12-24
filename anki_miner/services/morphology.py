@@ -2193,6 +2193,60 @@ def _contracted_adjective(surface: str) -> tuple[str, str, str] | None:
     return None
 
 
+def _takes_past_or_te(token) -> bool:
+    """Whether the token is a conjugated stem that takes た or て attached: 育っ, 飛ん, 長かっ, 見, 話し, まし.
+
+    Not a godan stem like 育ち, nor an adjective's adverbial く (すごく).
+    """
+    feature = getattr(token, "feature", None)
+    c_type, c_form = getattr(feature, "cType", None), getattr(feature, "cForm", None)
+    if not isinstance(c_type, str) or not isinstance(c_form, str):
+        return False
+    if c_form == "連用形-一般":
+        return c_type == "五段-サ行" or not c_type.startswith(("五段", "形容詞"))
+    return c_form.startswith("連用形") and c_form.endswith("音便")
+
+
+def _ends_past_or_te_form(tokens: list, i: int) -> bool:
+    """Whether ``tokens[i]`` is the た or で (or てく's でけ) attached to a conjugated word: 育っ|た, 飛ん|で."""
+    if i == 0 or getattr(tokens[i], "white_space", ""):
+        return False
+    feature = getattr(tokens[i], "feature", None)
+    ending = (getattr(feature, "pos1", None), getattr(feature, "lemma", None))
+    return ending in (("助動詞", "た"), ("助詞", "て"), ("助動詞", "てく")) and _takes_past_or_te(tokens[i - 1])
+
+
+_READING_FIELDS = ("lForm", "pron", "pronBase", "kana", "kanaBase", "form", "formBase")
+#: The past た and the dialect particle けえ ('because') in 育ったけえ, which the
+#: tagger reads as 育っ + たけえ (高い).
+_PAST_TA: dict[str, str] = {
+    "pos1": "助動詞",
+    "pos2": "*",
+    "cType": "助動詞-タ",
+    "cForm": "終止形-一般",
+    **dict.fromkeys(("lemma", "orth", "orthBase"), "た"),
+    **dict.fromkeys(_READING_FIELDS, "タ"),
+    **dict.fromkeys(("iType", "iForm"), "*"),
+}
+_PARTICLE_KEE: dict[str, str] = {
+    "pos1": "助詞",
+    "pos2": "接続助詞",
+    **dict.fromkeys(("cType", "cForm", "iType", "iForm"), "*"),
+    **dict.fromkeys(("lemma", "orth", "orthBase"), "けえ"),
+    **dict.fromkeys(_READING_FIELDS, "ケエ"),
+}
+
+
+def _past_and_kee(tokens: list, i: int) -> list[RetaggedToken] | None:
+    """た and けえ of a たけえ the tagger read as 高い right after a conjugated stem (育っ|たけえ), else ``None``."""
+    token = tokens[i]
+    if i == 0 or token.surface != "たけえ" or getattr(token, "white_space", ""):
+        return None
+    if getattr(token.feature, "lemma", None) != "高い" or not _takes_past_or_te(tokens[i - 1]):
+        return None
+    return [RetaggedToken(token, _PAST_TA, "た"), RetaggedToken(token, _PARTICLE_KEE, "けえ")]
+
+
 def rejoin_contracted_adjectives(tokens: list) -> list:
     """Join the pieces the tagger cuts a contracted -ee adjective into (``_CONTRACTED_ADJECTIVES``).
 
@@ -2203,13 +2257,21 @@ def rejoin_contracted_adjectives(tokens: list) -> list:
     orthBase, the listed lemma and reading. The longest such run from a token
     wins (やべーー). A stem inside a longer token never matches (行こう|ぜー has
     no う token), and a run the tagger already reads as one token is not a run.
+    The た or で that ends a conjugated word opens no run: 長かった|けぇ is the
+    dialect particle けえ, 飛んで|けー is 飛んでいけ. The たけえ the tagger itself
+    reads as 高い there (育っ|たけえ) is cut into た and けえ.
     """
     out: list = []
     i = 0
     while i < len(tokens):
+        if (cut := _past_and_kee(tokens, i)) is not None:
+            out.extend(cut)
+            i += 1
+            continue
         joined = tokens[i].surface if isinstance(tokens[i].surface, str) else ""
         match: tuple[int, str, tuple[str, str, str]] | None = None
-        for j in range(i + 1, min(i + _CONTRACTED_MAX_TOKENS, len(tokens))):
+        last = i if _ends_past_or_te_form(tokens, i) else i + _CONTRACTED_MAX_TOKENS
+        for j in range(i + 1, min(last, len(tokens))):
             surface = tokens[j].surface
             white_space = getattr(tokens[j], "white_space", "")
             if not isinstance(surface, str) or (isinstance(white_space, str) and white_space):

@@ -305,3 +305,16 @@ class TestRealTagger:
         assert tokens is not None
         # Expect at least one token for a verb
         assert len(list(tokens)) >= 1
+
+    def test_features_stay_the_lines_own_after_another_threads_call(self):
+        """Another tab's call reuses the tagger's memory: the nodes returned before it keep their features."""
+        line = "鮒鮨を食べた川"
+        tagger = get_shared_tagger()
+        expected = [(node.surface, node.feature.pos1, node.feature.lemma) for node in tagger(line)]
+
+        nodes = tagger(line)
+        other = threading.Thread(target=tagger, args=("昨日は美しい花がとても静かに咲いていましたので散歩しました",))
+        other.start()
+        other.join(timeout=10)
+
+        assert [(node.surface, node.feature.pos1, node.feature.lemma) for node in nodes] == expected
