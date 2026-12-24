@@ -77,7 +77,8 @@ _UNREADABLE = object()
 # A key names a file, so it may only contain characters that cannot escape the
 # directory or collide across platforms. Callers supply stable literals; this is
 # what stops a future caller's f-string from becoming a path traversal.
-_SAFE_KEY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+MAX_KEY_LENGTH = 128
+_SAFE_KEY = re.compile(rf"^[A-Za-z0-9][A-Za-z0-9._-]{{0,{MAX_KEY_LENGTH - 1}}}$")
 
 
 def safe_key(key: str) -> str:
