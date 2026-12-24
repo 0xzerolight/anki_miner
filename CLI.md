@@ -57,6 +57,8 @@ Events:
 | `item_done` | an item report |
 | `result` | `schema`, `status`, `error`, `cards_created`, `items` (item reports); `version` adds `app_version` |
 
+A run refused before it starts has only `result`. Skipped items have no events of their own; they are in `result`.
+
 An item report:
 
 ```json
