@@ -134,6 +134,8 @@ def _pipeline_outcome(result: ProcessingResult) -> str:
 
 
 if TYPE_CHECKING:
+    from PIL import Image
+
     from anki_miner.interfaces.expression_audio import ExpressionAudioFetcher
     from anki_miner.interfaces.sentence_audio import SentenceAudioFetcher
     from anki_miner.languages.profile import LanguageProfile
@@ -3961,6 +3963,9 @@ class EpisodeProcessor:
         # refs share a handful of archives across hundreds of pages) instead of
         # re-parsing the central directory on every prepare_card_image call.
         archive_handles: dict[Path, zipfile.ZipFile] = {}
+        # The page decoded last: words come in reading order, so the next crop is
+        # usually cut from the same page.
+        page_cache: dict[ImageRef, Image.Image] = {}
 
         media_results: list[tuple[TokenizedWord, MediaData]] = []
 
@@ -3993,7 +3998,9 @@ class EpisodeProcessor:
                             if crop_box is None:
                                 image_path = prepare_card_image(ref, images_dir, archive_handles)
                             else:
-                                image_path = prepare_card_image(ref, images_dir, archive_handles, block_box=crop_box)
+                                image_path = prepare_card_image(
+                                    ref, images_dir, archive_handles, block_box=crop_box, page_cache=page_cache
+                                )
                         except SetupError as exc:
                             # Appending to document.warnings here would be lost (the
                             # up-front drain already ran) — surface directly, once
@@ -4084,6 +4091,7 @@ class EpisodeProcessor:
                         tr_format(image_item_template, word.mined_form),
                     )
         finally:
+            page_cache.clear()  # tens of MB, not needed through the audio stages
             for zf in archive_handles.values():
                 # Isolate each close(): one archive's OSError must not skip
                 # closing the rest of the still-open handles.

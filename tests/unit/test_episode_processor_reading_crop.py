@@ -24,7 +24,7 @@ def _boxed(index: int, box: tuple[int, int, int, int] | None) -> ReadingUnit:
     return ReadingUnit(text=f"unit{index}", index=index, location_label="p.1", image_ref=PAGE, block_box=box)
 
 
-def _fake_prepare(ref, dest_dir, archive_handles, *, block_box=None) -> Path:
+def _fake_prepare(ref, dest_dir, archive_handles, *, block_box=None, page_cache=None) -> Path:
     return Path(f"/tmp/{ref.source.stem}-{block_box}.jpg")
 
 
