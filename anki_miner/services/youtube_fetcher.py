@@ -757,7 +757,7 @@ class YouTubeFetcherService:
         # languages not already present, so passing both flags needs no second
         # invocation. That preference is per language code, though: with several
         # codes in --sub-lang a video can leave a manual file under one and an auto
-        # file under another, and nothing on disk tells the two apart, so
+        # file under another, and their names do not tell the two apart, so
         # _resolve_outputs ranks them by the profile's code order either way.
         #
         # The auto flag is gated on fallback_allowed rather than passed
@@ -772,6 +772,9 @@ class YouTubeFetcherService:
             cmd.append("--write-sub")
             if fallback_allowed:
                 cmd.append("--write-auto-sub")
+                # The one record of which of the two a written file is: see
+                # _is_auto_track, which reads it and deletes it.
+                cmd.append("--write-info-json")
         elif sub_mode in ("auto_only", "auto_dub"):
             cmd.append("--write-auto-sub")
         elif sub_mode == "transcribe":
@@ -1018,7 +1021,9 @@ class YouTubeFetcherService:
         # both scripts legitimately leaves one file per code. The codes order is
         # the preference list, so take the earliest code that was written and
         # judge ambiguity within it alone.
-        subtitle_candidates = next((by_code[code] for code in captions.codes if code in by_code), [])
+        picked_code = next((code for code in captions.codes if code in by_code), None)
+        subtitle_candidates = by_code[picked_code] if picked_code is not None else []
+        picked_auto = sub_mode != "manual_only" or self._is_auto_track(workspace, video_id, picked_code)
 
         # Prefer srt when both survive — one fetch writes a single subtitle per
         # code, so a second one is a leftover from an earlier run in a reused
@@ -1064,12 +1069,29 @@ class YouTubeFetcherService:
         self._assert_nonempty(video_file, "video")
         self._assert_nonempty(subtitle_file, "subtitle")
 
-        sub_source: Literal["manual", "auto"] = "manual" if sub_mode == "manual_only" else "auto"
+        sub_source: Literal["manual", "auto"] = "auto" if picked_auto else "manual"
         return FetchedMedia(
             video_file=video_file,
             subtitle_file=subtitle_file,
             sub_source=sub_source,
         )
+
+    @staticmethod
+    def _is_auto_track(workspace: Path, video_id: str, code: str | None) -> bool:
+        """Whether a ``manual_only`` fetch filled *code* from the auto-captions.
+
+        yt-dlp takes the auto track for a code with no manual one, so a video
+        whose manual track is only ``en-GB`` also leaves an auto ``en`` file,
+        which ranks first. The record is deleted once read: it can hold the
+        site's cookies, and the workspace may be the caller's.
+        """
+        record = workspace / f"{video_id}.info.json"
+        try:
+            manual = json.loads(record.read_text(encoding="utf-8")).get("subtitles") or {}
+            record.unlink()
+        except OSError:  # none is written unless auto-captions were allowed too
+            return False
+        return code not in manual
 
     @staticmethod
     def _assert_nonempty(path: Path, label: str) -> None:

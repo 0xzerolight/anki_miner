@@ -3363,3 +3363,33 @@ class TestSubtitleFormatsOfOtherSites:
         _touch(tmp_path / f"abc123.ja.{ext}", b"[Script Info]\n")
         result = service._resolve_outputs(tmp_path, "abc123", "manual_only")
         assert result.subtitle_file == tmp_path / f"abc123.ja.{ext}"
+
+
+class TestAutoTrackPickedInManualMode:
+    """A manual track under en-GB only: the auto track under ``en`` ranks first and is the one mined."""
+
+    @pytest.mark.parametrize(("manual", "source"), [("en-GB", "auto"), ("en", "manual")])
+    def test_sub_source_names_the_picked_track(
+        self, yt_config: AnkiMinerConfig, tmp_path: Path, manual: str, source: str
+    ) -> None:
+        service = YouTubeFetcherService(replace(yt_config, language="en"))
+        _touch(tmp_path / "abc123.mp4", b"v")
+        _touch(tmp_path / "abc123.en.srt", b"1\n")
+        _touch(tmp_path / "abc123.en-GB.srt", b"1\n")
+        record = tmp_path / "abc123.info.json"
+        record.write_text(json.dumps({"subtitles": {manual: [{}]}, "automatic_captions": {"en": [{}]}}), "utf-8")
+
+        result = service._resolve_outputs(tmp_path, "abc123", "manual_only")
+
+        assert result.subtitle_file == tmp_path / "abc123.en.srt"
+        assert result.sub_source == source
+        assert not record.exists()  # it can hold the site's cookies
+
+    def test_the_record_is_asked_for_only_when_both_kinds_are(
+        self, service: YouTubeFetcherService, tmp_path: Path
+    ) -> None:
+        url = "https://youtu.be/abc123"
+        both = service._build_fetch_cmd(url, tmp_path, "manual_only", fallback_allowed=True)
+        assert "--write-info-json" in both
+        assert "--write-info-json" not in service._build_fetch_cmd(url, tmp_path, "manual_only")
+        assert "--write-info-json" not in service._build_fetch_cmd(url, tmp_path, "auto_only", fallback_allowed=True)

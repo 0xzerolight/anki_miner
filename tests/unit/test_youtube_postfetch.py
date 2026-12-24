@@ -87,7 +87,7 @@ def test_alignment(test_config, video, tmp_path, monkeypatch, ok, cancelled, exp
     steps: list = []
     result = youtube_postfetch.align_fetched(
         test_config,
-        FetchedMedia(video, captions, "auto"),
+        FetchedMedia(video, captions, "manual" if sub_mode == "manual_only" else "auto"),
         tmp_path,
         threading.Event(),
         lambda step, fraction: steps.append(step),
@@ -124,3 +124,19 @@ def test_native_auto_captions_are_not_aligned(test_config, video, tmp_path, monk
     assert result == fetched
     assert called == []
     assert steps == []
+
+
+def test_an_auto_track_picked_in_manual_mode_is_not_aligned(test_config, video, tmp_path, monkeypatch) -> None:
+    """The manual track sat under en-GB and the auto one under en was picked: #137 holds for it too."""
+    from anki_miner.services import subtitle_retimer
+
+    captions = tmp_path / "abc.en.srt"
+    captions.write_text("x", encoding="utf-8")
+    called: list[int] = []
+    monkeypatch.setattr(subtitle_retimer, "retime_subtitle", lambda *a, **k: called.append(1))
+    fetched = FetchedMedia(video, captions, "auto")
+
+    result = youtube_postfetch.align_fetched(test_config, fetched, tmp_path, threading.Event(), sub_mode="manual_only")
+
+    assert result == fetched
+    assert called == []
