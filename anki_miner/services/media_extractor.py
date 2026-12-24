@@ -619,6 +619,7 @@ class MediaExtractorService:
         include_screenshot: bool = True,
         include_audio: bool = True,
         animated_format: Any = _RESOLVE,
+        dropped_media: dict[str, MediaData] | None = None,
     ) -> list[tuple[TokenizedWord, MediaData]]:
         """Extract media for multiple words in parallel.
 
@@ -645,6 +646,8 @@ class MediaExtractorService:
                 pool so every worker shares one value; the orchestrator passes
                 the format it already resolved (for the Activity Log) so the
                 warning and the encode are always the same value.
+            dropped_media: Filled with what a dropped word's cuts did produce,
+                by ``mined_form``, so the caller can name the cut that failed.
 
         Returns:
             List of (word, media_data) tuples — only words whose screenshot
@@ -888,6 +891,8 @@ class MediaExtractorService:
                                         QCoreApplication.translate("MediaExtractorService", "audio extraction failed"),
                                     )
                             else:
+                                if dropped_media is not None:
+                                    dropped_media[word.mined_form] = media
                                 # Full translated templates — never compose from a
                                 # bare skip_reason variable (untranslatable).
                                 skip_template = (

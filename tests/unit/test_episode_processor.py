@@ -7535,6 +7535,33 @@ def test_phase3_records_cut_failures_per_word(test_config, mock_services, tmp_pa
     assert processor.last_media_missing == {a.mined_form: ["picture"], b.mined_form: ["picture", "audio"]}
 
 
+def test_a_dropped_word_names_only_the_cut_that_failed(test_config, mock_services, tmp_path):
+    """A word dropped for its picture is not told its audio clip failed too."""
+    import time
+
+    from anki_miner.orchestration.episode_processor import _EpisodeContext
+    from anki_miner.services.media_extractor import MediaExtractorService
+
+    word = make_word("猫")
+    extractor = MediaExtractorService(test_config)
+    processor = build_processor(test_config, **{**mock_services, "media_extractor": extractor})
+    ctx = _EpisodeContext(
+        start_time=time.time(),
+        video_file_str=str(tmp_path / "v.mkv"),
+        subtitle_file_str=str(tmp_path / "s.ass"),
+        episode_name="ep01",
+        series_name="TestSeries",
+        source_label="TestSeries — ep01",
+    )
+    clip = tmp_path / "a.opus"
+    clip.write_bytes(b"audio")
+    cut = MediaData(audio_path=clip, audio_filename=clip.name)
+    with patch.object(extractor, "extract_media", return_value=cut):
+        assert processor._phase3_extract(ctx, tmp_path / "v.mkv", [word], None, tmp_path) == []
+    assert processor.last_word_drops == {word.mined_form: "media_failed"}
+    assert processor.last_media_missing == {word.mined_form: ["picture"]}
+
+
 def test_phase3_records_dropped_words_unless_cancelled(test_config, mock_services, tmp_path):
     """A word extract_media_batch dropped is media_failed; after a Stop it is only unattempted."""
     import time
