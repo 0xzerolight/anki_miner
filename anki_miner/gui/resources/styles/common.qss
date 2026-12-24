@@ -1797,7 +1797,7 @@ QListWidget#settings-nav::item:hover {
    the structural rule already reserved, so selecting a row recolours a box
    rather than adding one and nothing shifts. */
 QListWidget#settings-nav::item:selected {
-    color: ${color-primary};
+    color: ${color-text};
     background-color: ${color-surface-hover};
     border-left-color: ${color-border-focus};
 }
