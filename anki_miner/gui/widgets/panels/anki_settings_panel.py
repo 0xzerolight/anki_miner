@@ -545,7 +545,7 @@ class AnkiSettingsPanel(FormPanel):
         self.add_field(
             self.tr("Expression Audio Field"),
             self.expression_audio_field_input,
-            helper=self.tr("Word pronunciation audio; blank disables. Configure sources under Audio settings."),
+            helper=self.tr("Word pronunciation audio; blank disables. Sources are in Settings → Word Audio."),
         )
 
         # Expression Furigana field
