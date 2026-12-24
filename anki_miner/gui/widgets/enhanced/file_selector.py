@@ -282,6 +282,7 @@ class FileSelector(QWidget):
         Args:
             text: New text value
         """
+        self.input.setToolTip(text)
         self._validate_path(text)
         self.path_changed.emit(text)
 
@@ -492,7 +493,6 @@ class FileSelector(QWidget):
             self._validate_path(path)
         self.input.setText(path)
         self.input.setCursorPosition(0)
-        self.input.setToolTip(path)
 
     def is_valid(self) -> bool:
         """Check if current path is valid.
