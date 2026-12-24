@@ -433,3 +433,20 @@ def test_a_late_episode_count_for_a_removed_row_is_dropped(panel, monkeypatch, t
 
     assert gone.get_episode_count() == 0
     assert panel.queue_controls.counter_label.text() == counter_before
+
+
+def test_a_late_episode_count_for_the_folders_a_row_no_longer_holds_is_dropped(panel, monkeypatch, tmp_path):
+    """A slow scan of the old folders answers after the edited row's own count."""
+    import anki_miner.gui.widgets.panels.queue_panel as module
+
+    answers: list = []
+    monkeypatch.setattr(module, "run_off_thread", lambda _parent, _fn, on_done, _on_error: answers.append(on_done))
+    row = _add_widget(panel, "Show", "id-1", video=tmp_path / "slow", subtitle=tmp_path / "slow")
+    panel._count_episodes(row)
+    row.set_folders(tmp_path / "fast", tmp_path / "fast", None)
+    panel._count_episodes(row)
+
+    answers[1](3)
+    answers[0](12)
+
+    assert row.get_episode_count() == 3

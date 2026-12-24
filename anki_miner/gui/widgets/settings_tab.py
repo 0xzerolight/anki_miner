@@ -6,6 +6,7 @@ import logging
 import os
 from collections.abc import Callable, Mapping
 from dataclasses import fields, replace
+from functools import partial
 from pathlib import Path
 from typing import Any, Protocol, cast, runtime_checkable
 
@@ -103,6 +104,10 @@ logger = logging.getLogger(__name__)
 # commit this many ms after the last change. Long enough to not commit per
 # keystroke, short enough that settings apply near-immediately.
 _AUTOSAVE_DEBOUNCE_MS = 1000
+
+# The action id of the issue a panel posts when another panel's run refuses its
+# click; the panel's next attempt clears that issue and nothing else.
+_PANEL_BUSY_ACTION = "chain.busy"
 
 # Width ceiling for the settings navigator, in multiples of its own rendered
 # line height. Read through font metrics rather than written as a pixel constant
@@ -330,7 +335,7 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         self._known_words_rebuild_in_flight = False
         self._setup_ui()
         for panel in (self.dictionary_panel, self.audio_panel, self.frequency_panel, self.pitch_panel):
-            panel.set_mutation_preflight(self.commit_pending_settings_for_mutation)
+            panel.set_mutation_preflight(partial(self._commit_for_panel_mutation, panel))
         self.dictionary_panel.set_remove_chain_commit(self._commit_dictionary_removal)
         self.audio_panel.set_remove_chain_commit(self._commit_audio_removal)
         self.frequency_panel.set_remove_chain_commit(self._commit_frequency_removal)
@@ -1804,6 +1809,34 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
             self._debounce_timer.start()
             return False
         return committed and not self._settings_dirty
+
+    def _commit_for_panel_mutation(self, panel: ChainSettingsPanelBase) -> bool:
+        """The preflight behind one panel's own controls, which says why it refused.
+
+        A run locks the controls of the panel it holds, not the other three, so
+        a click there reached the refusal and looked dead (D24).
+        """
+        banner = panel.issue_banner()
+        current = banner.current_issue() if banner is not None else None
+        if current is not None and current.action_id == _PANEL_BUSY_ACTION:
+            panel.clear_screen_issue()
+        if self.commit_pending_settings_for_mutation():
+            return True
+        if any(
+            other.has_active_mutation()
+            for other in (self.dictionary_panel, self.audio_panel, self.frequency_panel, self.pitch_panel)
+        ):
+            panel.show_screen_issue(
+                ScreenIssue(
+                    # MainWindow's sentence for the same refusal, already translated.
+                    summary=QCoreApplication.translate(
+                        "MainWindow",
+                        "Settings are busy with a download or import. Try again when it finishes.",
+                    ),
+                    action_id=_PANEL_BUSY_ACTION,
+                )
+            )
+        return False
 
     def _commit_settings(self, *, closing: bool = False) -> bool:
         """Debounced auto-save commit with per-field validation.
