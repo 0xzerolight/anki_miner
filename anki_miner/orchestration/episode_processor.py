@@ -2841,6 +2841,7 @@ class EpisodeProcessor:
         self.anki_service.last_created_mined_forms = []
         self.anki_service.last_created_lemmas = []
         self.anki_service.last_not_created = {}
+        self.anki_service.last_refusal_reasons = {}
 
     def _run_pipeline(
         self,
@@ -3833,8 +3834,11 @@ class EpisodeProcessor:
                 if state in _NOT_CREATED_REASONS:
                     drops[front] = _NOT_CREATED_REASONS[state]
         forms = getattr(self.anki_service, "last_created_mined_forms", None)
+        refusals = getattr(self.anki_service, "last_refusal_reasons", None)
         result.not_mined = NotMinedReport.from_drops(
-            drops, mined=frozenset(forms) if isinstance(forms, list) else frozenset()
+            drops,
+            mined=frozenset(forms) if isinstance(forms, list) else frozenset(),
+            refusals=refusals if isinstance(refusals, dict) else None,
         )
         return result
 
