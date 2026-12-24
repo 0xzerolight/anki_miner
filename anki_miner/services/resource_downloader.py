@@ -37,6 +37,7 @@ from anki_miner.services.download_resume import (
     parse_content_range,
     strong_validator,
 )
+from anki_miner.utils.failure_text import NO_INTERNET, is_offline
 from anki_miner.utils.logging_ext import log_summary
 
 logger = logging.getLogger(__name__)
@@ -124,6 +125,26 @@ def _keeps_partial(exc: Exception) -> bool:
         and exc.response is not None
         and exc.response.status_code in _TEMPORARY_CLIENT_STATUSES
     )
+
+
+def _failure_message(exc: requests.RequestException | OSError) -> str:
+    """One plain sentence for the failure that ended a download; the log has the raw text."""
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        status = exc.response.status_code
+        if status in (404, 410):
+            return f"The file is no longer there ({status})."
+        if status >= 500:
+            return f"The server had an error ({status})."
+        return f"The server refused the download ({status})."
+    if isinstance(exc, requests.exceptions.SSLError):
+        return "The server could not be reached securely."
+    if isinstance(exc, requests.exceptions.ChunkedEncodingError):
+        return "The connection dropped during the download."
+    if isinstance(exc, (requests.ConnectionError, requests.Timeout)):
+        return NO_INTERNET if is_offline(str(exc)) else "The server did not answer."
+    if isinstance(exc, requests.RequestException):
+        return "The download failed."
+    return f"The file could not be saved: {exc.strerror or exc}."
 
 
 def _new_session() -> requests.Session:
@@ -240,7 +261,6 @@ def download_to_temp(
     if resume_key is not None:
         state = ResumeState(default_resume_root() if resume_root is None else resume_root, resume_key)
 
-    last_exc: Exception | None = None
     started_at = time.monotonic()
     for attempt in range(1, _MAX_ATTEMPTS + 1):
         if cancelled_check is not None and cancelled_check():
@@ -281,7 +301,6 @@ def download_to_temp(
             raise
         except (requests.RequestException, OSError) as exc:
             if attempt < _MAX_ATTEMPTS and _is_retryable(exc):
-                last_exc = exc
                 logger.debug(
                     "resource download attempt %d/%d failed for %s: %s: %s",
                     attempt,
@@ -319,10 +338,10 @@ def download_to_temp(
             # differently from bytes that arrived wrong (the size-cap and
             # truncation raises above stay plain SetupError for that reason).
             # It IS a SetupError, so no existing handler changes.
-            raise DownloadFailed(f"Failed to download {url}: {exc}") from exc
+            raise DownloadFailed(_failure_message(exc)) from exc
 
     # Unreachable: the final attempt either returned or raised above.
-    raise DownloadFailed(f"Failed to download {url}: {last_exc}")
+    raise DownloadFailed("The download failed.")
 
 
 def _part_size(part: Path) -> int:
