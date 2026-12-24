@@ -1632,16 +1632,15 @@ class SubtitleParserService:
         except FileNotFoundError as e:
             raise SubtitleParseError(f"Subtitle file not found: {subtitle_file}") from e
         except Exception as e:
-            # The wrapped message used to carry only str(e), which for a
-            # UnicodeDecodeError names a codec and an offset but not the file —
-            # useless in a batch, where the whole question is which subtitle
-            # failed. The traceback goes with it: this is the terminal boundary
+            # The user's message names the file, because in a batch the whole
+            # question is which subtitle failed; the exception itself is for the
+            # log. The traceback goes with it: this is the terminal boundary
             # for an unexpected parse failure, and the ladder's own receipt
             # (utils/subtitle_encoding.py) has already recorded the decode.
             logger.warning(
                 "Subtitle parse failed: file=%s exc=%s: %s", subtitle_file, type(e).__name__, e, exc_info=True
             )
-            raise SubtitleParseError(f"Failed to parse subtitle file {subtitle_file}: {type(e).__name__}: {e}") from e
+            raise SubtitleParseError(f"{subtitle_file.name} could not be read. Check the file format.") from e
 
     def set_skip_ranges(self, subtitle_file: Path, ranges: Sequence[tuple[float, float]], *, offset: float) -> None:
         """Leave out *subtitle_file*'s cues whose midpoint falls in *ranges* (F-08 chapters).

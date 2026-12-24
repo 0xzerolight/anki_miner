@@ -3415,8 +3415,12 @@ class EpisodeProcessor:
                 secondary_subtitle_file, 0.0, encodings=(), translation=True
             )
         except SubtitleParseError as exc:
-            # Two subtitle files are in play; the decoder's message names neither.
-            raise SubtitleParseError(f"Secondary subtitle file {secondary_subtitle_file.name}: {exc}") from exc
+            if isinstance(exc.__cause__, FileNotFoundError):
+                raise  # "not found" already names the file, and its format is not the problem
+            # Two subtitle files are in play: say which one.
+            raise SubtitleParseError(
+                f"The translation file {secondary_subtitle_file.name} could not be read. Check the file format."
+            ) from exc
         logger.info("secondary subtitle: %d cue(s) from %s", len(entries), secondary_subtitle_file.name)
         return entries
 

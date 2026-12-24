@@ -251,7 +251,7 @@ def test_unreadable_subtitle_fails_that_run_without_a_file(services, tmp_path, v
 def test_an_unreadable_secondary_subtitle_fails_that_run_without_a_file(services, tmp_path, video) -> None:
     (tmp_path / "en.srt").write_bytes(b"\x00\xff")
     services.processor._load_secondary_entries.side_effect = SubtitleParseError(
-        "Secondary subtitle file en.srt: No suitable formats"
+        "The translation file en.srt could not be read. Check the file format."
     )
     job = _run_file(tmp_path, video, secondary_subtitle_file=str(tmp_path / "en.srt"))
     [verdict] = runs.mine_runs(job, threading.Event())

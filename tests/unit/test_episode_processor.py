@@ -7388,8 +7388,7 @@ class TestSecondarySubtitles:
         """The user picked the file deliberately: fail like a primary would, before any card."""
         result, _parser, _second = self._run(test_config, mock_services, tmp_path, second_raises=True)
         assert result.success is False
-        assert any("bad translation track" in e for e in result.errors)
-        assert any("ep01.en.srt" in e for e in result.errors)
+        assert result.errors == ["The translation file ep01.en.srt could not be read. Check the file format."]
         mock_services["anki_service"].create_cards_batch.assert_not_called()
 
 
