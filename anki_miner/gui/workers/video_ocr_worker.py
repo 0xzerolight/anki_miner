@@ -102,5 +102,6 @@ class VideoOcrWorker(FileQueueWorker):
             self.file_skipped.emit(idx, video, self.tr("No subtitles found in the region"))
         elif status is VideoOcrStatus.DECODE_FAILED:
             logger.warning("video_ocr_worker: %s: %s", video, result.detail)
-            self.file_finished.emit(idx, None, tr_format(self.tr("Could not read the video %1"), video.name))
+            message = tr_format(self.tr("Could not read the video %1"), video.name)
+            self.file_finished.emit(idx, None, f"{message}\n{result.detail}" if result.detail else message)
         # CANCELLED: a run-level outcome; a per-item error would raise the problem banner.
