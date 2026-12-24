@@ -92,6 +92,7 @@ class VideoOcrWorker(FileQueueWorker):
         self._emit_result(idx, video, result)
 
     def _emit_result(self, idx: int, video: Path, result: VideoOcrResult) -> None:
+        from anki_miner.services.video_ocr.bitmap_source import is_bitmap_file
         from anki_miner.services.video_ocr.scanner import VideoOcrStatus
 
         status = result.status
@@ -99,7 +100,12 @@ class VideoOcrWorker(FileQueueWorker):
             self.file_progress.emit(idx, 100, self.tr("Done"))
             self.file_finished.emit(idx, result.out_srt, None)
         elif status is VideoOcrStatus.NO_TEXT:
-            self.file_skipped.emit(idx, video, self.tr("No subtitles found in the region"))
+            # An image track is read over the whole frame, so no region is to blame.
+            if self._bitmap_track is not None or is_bitmap_file(video):
+                reason = self.tr("No subtitles found in this track")
+            else:
+                reason = self.tr("No subtitles found in the region. Set it again on a frame that shows a subtitle.")
+            self.file_skipped.emit(idx, video, reason)
         elif status is VideoOcrStatus.DECODE_FAILED:
             logger.warning("video_ocr_worker: %s: %s", video, result.detail)
             message = tr_format(self.tr("Could not read the video %1"), video.name)
