@@ -19,7 +19,7 @@ from anki_miner.languages._spaced.keys import CasefoldDictKeys, spaced_dedup_fol
 from anki_miner.languages._spaced.morphology import LatinLookupStrategy, SpacedMinedForm
 from anki_miner.languages._spaced.pos import UPOS_LABELS
 from anki_miner.languages._spaced.render import PosHook
-from anki_miner.languages._spaced.script import LatinScript, nfc_normalize
+from anki_miner.languages._spaced.script import LatinScript, nbsp_shy_normalize
 from anki_miner.languages._spaced.sentence import sentence_rules
 from anki_miner.languages._spaced.style import SPACED_CONTENT_STYLE
 from anki_miner.languages.de.catalog import DE_CATALOG
@@ -87,7 +87,7 @@ def build_profile() -> LanguageProfile:
         sentence_rules=dataclasses.replace(
             sentence_rules(DE_ABBREVIATIONS), openers=DE_OPENERS, closers=DE_CLOSERS, ordinal_leads=DE_ORDINAL_LEADS
         ),
-        normalize=nfc_normalize,
+        normalize=nbsp_shy_normalize,
         dict_keys=DE_KEYS,
         audio=DE_AUDIO,
         asr_language="de",

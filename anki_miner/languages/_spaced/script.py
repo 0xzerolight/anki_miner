@@ -31,7 +31,7 @@ _NBSP_SHY_MAP = str.maketrans({"\N{NO-BREAK SPACE}": " ", "\N{SOFT HYPHEN}": Non
 
 
 def nbsp_shy_normalize(text: str) -> str:
-    """The sv-shape ``LanguageProfile.normalize`` (es ca pt): NBSP -> space, soft hyphens dropped, then NFC.
+    """The sv-shape ``LanguageProfile.normalize`` (es ca pt de en it): NBSP -> space, soft hyphens dropped, then NFC.
 
     An e-book's hyphenation point (U+00AD) stays inside its token (``compu\\u00adtador``), where no
     dictionary row can meet it. Dropped before NFC, so a mark it separated from its letter composes.
