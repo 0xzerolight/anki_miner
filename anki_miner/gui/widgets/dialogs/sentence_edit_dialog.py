@@ -31,7 +31,7 @@ from PyQt6.QtWidgets import (
 )
 
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils.content_text import content_cell_font
+from anki_miner.gui.utils.content_text import apply_content_font, content_cell_font
 from anki_miner.gui.utils.keyboard_shortcuts import disown_default_buttons, primary_action_shortcut
 from anki_miner.gui.utils.run_off_thread import run_off_thread
 from anki_miner.languages.profile import ContentTextStyle
@@ -79,26 +79,27 @@ class SentenceEditDialog(QDialog):
 
         self.setWindowTitle(self.tr("Edit word and sentence"))
         self.setWindowModality(Qt.WindowModality.WindowModal)
-        font = content_cell_font(content_style)
+        self._content_style = content_style
 
         layout = QVBoxLayout(self)
         layout.setSpacing(SPACING.sm)
         layout.addWidget(QLabel(self.tr("Sentence")))
         self.sentence_edit = QPlainTextEdit()
-        self.sentence_edit.setFont(font)
+        # apply_content_font, not setFont: on a widget the app sheet's QWidget
+        # font rule beats setFont, which only item fonts escape.
+        apply_content_font(self.sentence_edit, content_style)
         self.sentence_edit.setTabChangesFocus(True)
         self.sentence_edit.setPlainText(word.sentence)
         layout.addWidget(self.sentence_edit, 1)
 
         layout.addWidget(QLabel(self.tr("Word to mine")))
         self.word_list = QListWidget()
-        self.word_list.setFont(font)
         layout.addWidget(self.word_list, 1)
 
         self.preview_label = QLabel()
         self.preview_label.setTextFormat(Qt.TextFormat.RichText)
         self.preview_label.setWordWrap(True)
-        self.preview_label.setFont(font)
+        apply_content_font(self.preview_label, content_style)
         layout.addWidget(self.preview_label)
 
         self.status_label = QLabel()
@@ -213,13 +214,16 @@ class SentenceEditDialog(QDialog):
     # ------------------------------------------------------------------
 
     def _fill_word_list(self) -> None:
+        font = content_cell_font(self._content_style)
         self.word_list.blockSignals(True)
         try:
             self.word_list.clear()
             for token in self._tokens:
                 reading = token.expression_reading or token.reading
                 label = f"{token.mined_form}  {reading}" if reading else token.mined_form
-                self.word_list.addItem(QListWidgetItem(label))
+                item = QListWidgetItem(label)
+                item.setFont(font)
+                self.word_list.addItem(item)
             self.word_list.setCurrentRow(self._preselect_row())
         finally:
             self.word_list.blockSignals(False)
