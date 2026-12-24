@@ -454,7 +454,15 @@ class TestDeckFirst:
 
     def test_the_note_count_sits_right_under_the_deck(self, tab):
         layout = tab.status_label.parentWidget().layout()
-        assert layout.indexOf(tab.fields_widget) == layout.indexOf(tab.status_label) + 1
+        status_row = layout.itemAt(layout.indexOf(tab.fields_widget) - 1).layout()
+        assert status_row.indexOf(tab.status_label) >= 0
+
+        assert tab.status_label.isHidden()  # nothing to say before a deck is picked
+        _pick_first_deck(tab)
+        tab.resize(1000, 700)
+        tab.layout().activate()
+        assert not tab.status_label.isHidden()
+        assert tab.status_label.x() == tab.deck_combo.x()
 
     def test_no_heading_repeats_the_tab(self, tab):
         from PyQt6.QtWidgets import QLabel

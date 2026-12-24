@@ -28,7 +28,6 @@ from anki_miner.gui.widgets.enhanced import FileSelector
 from anki_miner.gui.widgets.enhanced.modern_button import ModernButton
 from anki_miner.gui.widgets.panels.audio_pack_settings_panel import AudioPackSettingsPanel
 from anki_miner.gui.widgets.panels.chain_priority_list import ChainPriorityList, ChainSourceRow
-from anki_miner.gui.widgets.panels.chain_settings_panel_base import ChainSettingsPanelBase
 from anki_miner.gui.widgets.panels.dictionary_settings_panel import DictionarySettingsPanel
 from anki_miner.gui.widgets.panels.frequency_settings_panel import FrequencySettingsPanel
 from anki_miner.gui.widgets.panels.pitch_settings_panel import PitchSettingsPanel
@@ -393,25 +392,21 @@ class TestLoadingWritesNothing:
 
 
 def _glyph_controls(panel):
-    """Every glyph-only control the panel shows: the move pairs and the trash.
-
-    The move arrows sit on the rows rather than in the toolbar, so "the glyph
-    controls" is per-row plus the one panel-level remove.
-    """
-    controls = [panel._remove_btn]
+    """Every glyph-only control the panel shows: the move pair on each row."""
+    controls = []
     for row in panel._rows():
         controls.extend((row.up_button, row.down_button))
     return controls
 
 
-class TestOneClearAddAndOneRedTrash:
+class TestOneClearAddAndOneRedRemove:
     def test_each_panel_offers_exactly_one_add_control(self, panel):
         """Accent is scarce (D41): one task action, so one accent button."""
         primaries = [b for b in panel.findChildren(ModernButton) if b.objectName() == "primary"]
 
         assert primaries == [panel._add_btn]
 
-    def test_the_trash_is_the_only_destructive_control(self, panel):
+    def test_remove_is_the_only_destructive_control(self, panel):
         red = [b for b in panel.findChildren(QPushButton) if b.objectName() in {"danger", "critical"}]
         assert red == [panel._remove_btn]
 
@@ -419,25 +414,10 @@ class TestOneClearAddAndOneRedTrash:
         """D41: solid red is reserved for the irreversible actions."""
         assert panel._remove_btn.objectName() == "danger"
 
-    def test_the_remove_glyph_is_flat_ui_text_not_an_emoji(self):
-        """U+1F5D1 WASTEBASKET rendered as Noto's colour bin, not as UI text.
-
-        The glyph carried U+FE0E to ask for text presentation, and Linux font
-        matching ignores it: fontconfig hands the astral code point to the
-        colour emoji font regardless, so the flat monochrome UI grew one 3D
-        teal bin. There is no monochrome wastebasket to switch to -- any trash
-        code point pulls the same font somewhere -- so the control says what it
-        does with the same multiplication X the update banner already dismisses
-        with, in the same family as the two arrows beside it.
-
-        Pinned as an exact value on purpose. "Not astral" would not hold the
-        line: U+2705 and U+2764 are inside the BMP and still default to emoji.
-        """
-        glyph = ChainSettingsPanelBase._REMOVE_GLYPH
-
-        assert glyph == "✕"
-        # One character, so no presentation selector is being relied on either.
-        assert [ord(ch) for ch in glyph] == [0x2715]
+    def test_the_remove_control_says_what_it_does(self, panel):
+        """A lone glyph in the corner left "remove what?" open; a word does not."""
+        assert any(ch.isalpha() for ch in panel._remove_btn.text())
+        assert panel._remove_btn.toolTip()
 
     def test_the_glyph_controls_are_square(self, panel):
         for button in _glyph_controls(panel):

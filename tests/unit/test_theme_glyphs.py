@@ -57,6 +57,9 @@ def test_the_variables_name_real_svg_files_in_the_themes_colours():
     assert set(variables) == {
         "glyph-chevron",
         "glyph-chevron-disabled",
+        "glyph-chevron-on-primary",
+        "glyph-chevron-up",
+        "glyph-chevron-up-disabled",
         "glyph-check",
         "glyph-check-disabled",
         "glyph-partial",

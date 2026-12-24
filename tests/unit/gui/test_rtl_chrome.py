@@ -37,22 +37,22 @@ def test_an_rtl_app_gets_the_mirrored_stylesheet(rtl_app):
     assert rtl_sheet != ltr_sheet
 
 
-def test_a_latin_field_label_sits_beside_its_field_in_an_rtl_form(qtbot, rtl_app):
+def test_a_latin_field_label_starts_at_the_right_edge_of_an_rtl_form(qtbot, rtl_app):
     panel = FormPanel("Panel")
     qtbot.addWidget(panel)
     panel.add_field("Anki", QLineEdit())
     label = panel._form_rows[0][0]
 
     assert label.alignment() & Qt.AlignmentFlag.AlignAbsolute
-    assert label.alignment() & Qt.AlignmentFlag.AlignLeft  # the field is on the label's left
+    assert label.alignment() & Qt.AlignmentFlag.AlignRight  # where its heading and checkboxes start
 
 
-def test_a_field_label_keeps_right_alignment_in_an_ltr_form(qtbot):
+def test_a_field_label_starts_at_the_left_edge_of_an_ltr_form(qtbot):
     panel = FormPanel("Panel")
     qtbot.addWidget(panel)
     panel.add_field("Anki", QLineEdit())
 
-    assert panel._form_rows[0][0].alignment() & Qt.AlignmentFlag.AlignRight
+    assert panel._form_rows[0][0].alignment() & Qt.AlignmentFlag.AlignLeft
 
 
 def test_a_chain_rows_second_line_starts_under_its_name_in_an_rtl_list(qtbot, rtl_app):

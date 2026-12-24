@@ -431,8 +431,14 @@ class TestTheOrderedSurfacesAreDataToo:
 
         panel = self._filtering_panel(qtbot)
         view = panel.excluded_decks_list
+        frame = 2 * view.frameWidth()
 
-        assert view.maximumHeight() == _EXCLUDED_DECK_ROWS * data_row_height(view)
+        assert view.maximumHeight() == data_row_height(view) + frame  # one deck, one row
+
+        for index in range(_EXCLUDED_DECK_ROWS):
+            view.addItem(f"Deck {index}")
+
+        assert view.maximumHeight() == _EXCLUDED_DECK_ROWS * data_row_height(view) + frame
 
 
 class TestTheQueueRowsCopyWhatTheyShow:
