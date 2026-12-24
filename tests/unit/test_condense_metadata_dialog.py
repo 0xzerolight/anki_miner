@@ -81,3 +81,18 @@ def test_missing_artwork_file_is_none(qtbot, tmp_path):
 
 def test_no_artwork_is_none(qtbot):
     assert all(m.artwork_path is None for m in _dialog(qtbot).metadata())
+
+
+@pytest.mark.parametrize("field", ["artist_edit", "genre_edit"])
+def test_return_in_a_text_field_does_not_start_the_run(qtbot, field):
+    """Return commits kana in an input method; it never presses OK (D49)."""
+    dialog = _dialog(qtbot)
+    accepted = []
+    dialog.accepted.connect(lambda: accepted.append(1))
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    edit = getattr(dialog, field)
+    edit.setText("New Artist")
+    qtbot.keyClick(edit, Qt.Key.Key_Return)
+    assert accepted == []
+    assert dialog.isVisible()
