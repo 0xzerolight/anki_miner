@@ -123,7 +123,8 @@ class HeaderWidget(QWidget):
         # Tight on every side: this sits inside the main tab row now (D16), and
         # the row's height is the tab height, not the header's.
         layout.setContentsMargins(SPACING.xs, 0, SPACING.xs, 0)
-        layout.setSpacing(SPACING.sm)
+        # Wider than the caption-to-combo gap, so each caption reads with its own combo.
+        layout.setSpacing(SPACING.md)
 
         # Right side: settings-profile selector, then theme selector. Creation
         # order IS tab order, so building the blocks in this order gives
@@ -134,7 +135,7 @@ class HeaderWidget(QWidget):
         # "Settings profile:", not "Profile:": in an app whose whole job is
         # talking to Anki, a bare "Profile" reads as an Anki user profile.
         self.profile_label = QLabel(self.tr("Settings profile:"))
-        self.profile_label.setObjectName("caption")
+        self.profile_label.setObjectName("row-meta")
         profile_layout.addWidget(self.profile_label)
 
         self.profile_combo = QComboBox()
@@ -169,7 +170,7 @@ class HeaderWidget(QWidget):
         theme_layout.setSpacing(SPACING.xs)
 
         self.theme_label = QLabel(self.tr("Theme:"))
-        self.theme_label.setObjectName("caption")
+        self.theme_label.setObjectName("row-meta")
         theme_layout.addWidget(self.theme_label)
 
         self.theme_combo = QComboBox()
