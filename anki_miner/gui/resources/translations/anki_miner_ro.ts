@@ -1445,7 +1445,7 @@ Formate acceptate: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Reîncearcă la următoarea rulare cuvintele pentru care o sursă online nu a avut audio</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2707,35 +2707,35 @@ Nu se șterge niciun fișier index.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Extrage structuri gramaticale</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Creează carduri pentru structuri gramaticale din propoziții, precum んだ, でしょう și ください. Dezactivați pentru a extrage doar cuvinte.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Extrage interjecții</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Creează carduri pentru interjecțiile din dicționar, precum えっと, ねえ, あっ și ははは. Dezactivat implicit.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Extrage nume de persoane</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Creează carduri pentru nume de persoane, precum 佐藤, 美咲 și 山田太郎. Dezactivat implicit: un nume nu devine card nici când se extrag substantive proprii.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Extrage cuvinte după o formă て</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Creează carduri pentru やる, いただく, くださる și いい după o formă て, precum 見ていただく și 渡ってもいい. Activat implicit.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3187,11 +3187,11 @@ Nu se șterge niciun fișier index.</translation>
     </message>
     <message>
         <source>Even out the volume of existing cards</source>
-        <translation type="unfinished" />
+        <translation>Egalizează volumul audio al cardurilor existente</translation>
     </message>
     <message>
         <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Măsurați audioul propozițiilor de pe cardurile aflate deja în Anki, apoi aduceți la același volum clipurile prea încete sau prea puternice. Se modifică doar fișierele audio, niciodată notele. Acțiunea nu poate fi anulată.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -3637,8 +3637,10 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n fișier media nu a putut fi adăugat în Anki; scanați din nou pentru a reîncerca.</numerusform>
+            <numerusform>%n fișiere media nu au putut fi adăugate în Anki; scanați din nou pentru a reîncerca.</numerusform>
+            <numerusform>%n de fișiere media nu au putut fi adăugate în Anki; scanați din nou pentru a reîncerca.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4531,7 +4533,7 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Pachetul nou nu poate fi în interiorul pachetului sursă.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6155,39 +6157,39 @@ Nu se șterge niciun fișier de pe disc.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Gramatică</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Extrage structuri gramaticale</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Structurile gramaticale din propoziții, precum んだ, でしょう și ください, devin carduri.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Extrage interjecții</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Interjecțiile din dicționar devin carduri: えっと, ねえ, あっ, ははは. Bâlbâielile și sunetele fără intrare de dicționar nu devin niciodată.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Extrage nume de persoane</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Numele de persoane devin carduri: 佐藤, 美咲, 山田太郎. Când opțiunea este dezactivată, un nume nu devine niciodată card, nici când se extrag substantive proprii. Numele din lista albă sunt extrase în ambele cazuri.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Extrage cuvinte după o formă て</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく și くださる după て, precum și いい după て sau ても, devin carduri: 見ていただく, 渡ってもいい. ている și てしまう nu devin niciodată.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6897,7 +6899,7 @@ Nu se șterge niciun fișier index.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Export de cuvinte cunoscute din Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7291,7 +7293,7 @@ Cuvinte de adăugat: %3. Continuați?</translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Volum audio</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10679,11 +10681,11 @@ Nu se șterge niciun fișier index.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Se așteaptă finalizarea descărcării pachetului de limbă…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Descărcarea pachetului de limbă a eșuat, deci nu s-a descărcat nimic.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11555,7 +11557,7 @@ O sursă care nu mai funcționează după o actualizare a aplicației se repară
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Setările nu au putut fi salvate. Anki Miner continuă să reîncerce; dacă îl închideți acum, pierdeți ultimele modificări.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13855,156 +13857,174 @@ Resursele instalate și tema se păstrează.</translation>
     <name>VolumeTab</name>
     <message>
         <source>Applying…</source>
-        <translation type="unfinished">Se aplică…</translation>
+        <translation>Se aplică…</translation>
     </message>
     <message>
         <source>Cancelling…</source>
-        <translation type="unfinished">Se anulează…</translation>
+        <translation>Se anulează…</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">Anulat.</translation>
+        <translation>Anulat.</translation>
     </message>
     <message>
         <source>Settings changed since this scan; re-scan before applying.</source>
-        <translation type="unfinished">Setările s-au schimbat de la această scanare; scanați din nou înainte de a aplica.</translation>
+        <translation>Setările s-au schimbat de la această scanare; scanați din nou înainte de a aplica.</translation>
     </message>
     <message>
         <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation type="unfinished">Numele pachetelor nu au putut fi preluate din Anki — se scanează toate pachetele.</translation>
+        <translation>Numele pachetelor nu au putut fi preluate din Anki — se scanează toate pachetele.</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
-        <translation type="unfinished" />
+        <translation>Volum audio nu s-a putut finaliza.</translation>
     </message>
     <message>
         <source>Deck</source>
-        <translation type="unfinished">Pachet</translation>
+        <translation>Pachet</translation>
     </message>
     <message>
         <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Egalizați volumul audioului propozițiilor de pe cardurile aflate deja în Anki. Fiecare clip este înlocuit sub același nume de fișier, iar acțiunea nu poate fi anulată.</translation>
     </message>
     <message>
         <source>All decks</source>
-        <translation type="unfinished">Toate pachetele</translation>
+        <translation>Toate pachetele</translation>
     </message>
     <message>
         <source>Scan Anki (read-only)</source>
-        <translation type="unfinished">Scanează Anki (doar citire)</translation>
+        <translation>Scanează Anki (doar citire)</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Anulează</translation>
+        <translation>Anulează</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">Previzualizare</translation>
+        <translation>Previzualizare</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished" />
+        <translation>Clip</translation>
     </message>
     <message>
         <source>Loudness (LUFS)</source>
-        <translation type="unfinished" />
+        <translation>Volum (LUFS)</translation>
     </message>
     <message>
         <source>Change (dB)</source>
-        <translation type="unfinished" />
+        <translation>Modificare (dB)</translation>
     </message>
     <message>
         <source>Replace Clips in Anki</source>
-        <translation type="unfinished" />
+        <translation>Înlocuiește clipurile în Anki</translation>
     </message>
     <message>
         <source>Volume works on the selected Anki deck.</source>
-        <translation type="unfinished" />
+        <translation>Volum audio funcționează pe pachetul Anki selectat.</translation>
     </message>
     <message>
         <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
-        <translation type="unfinished" />
+        <translation>Mapați mai întâi Câmp audio în Setări → Carduri și Anki.</translation>
     </message>
     <message>
         <source>Volume scan</source>
-        <translation type="unfinished" />
+        <translation>Scanare pentru volum audio</translation>
     </message>
     <message>
         <source>Scanning…</source>
-        <translation type="unfinished">Se scanează…</translation>
+        <translation>Se scanează…</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Nicio notă găsită — tipul de notă „%1” în pachetul „%2”. Verificați Setări → Carduri și Anki.</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Nicio notă găsită — tipul de notă „%1”. Verificați Setări → Carduri și Anki.</translation>
     </message>
     <message>
         <source>These notes have no sentence audio.</source>
-        <translation type="unfinished" />
+        <translation>Aceste note nu au audio pentru propoziție.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) will change, out of %1 checked.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Se va modifica %n clip din %1 verificate.</numerusform>
+            <numerusform>Se vor modifica %n clipuri din %1 verificate.</numerusform>
+            <numerusform>Se vor modifica %n de clipuri din %1 verificate.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Showing first %n row(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Se afișează primul rând (%n).</numerusform>
+            <numerusform>Se afișează primele %n rânduri.</numerusform>
+            <numerusform>Se afișează primele %n de rânduri.</numerusform>
         </translation>
     </message>
     <message>
         <source>No clip needs a change.</source>
-        <translation type="unfinished" />
+        <translation>Niciun clip nu necesită modificări.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — too short or silent.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n clip omis — prea scurt sau fără sunet.</numerusform>
+            <numerusform>%n clipuri omise — prea scurte sau fără sunet.</numerusform>
+            <numerusform>%n de clipuri omise — prea scurte sau fără sunet.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not MP3 or Opus.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n clip omis — nu este MP3 sau Opus.</numerusform>
+            <numerusform>%n clipuri omise — nu sunt MP3 sau Opus.</numerusform>
+            <numerusform>%n de clipuri omise — nu sunt MP3 sau Opus.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not in Anki's media.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n clip omis — nu se află în fișierele media Anki.</numerusform>
+            <numerusform>%n clipuri omise — nu se află în fișierele media Anki.</numerusform>
+            <numerusform>%n de clipuri omise — nu se află în fișierele media Anki.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — could not be read (see log).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n clip omis — nu a putut fi citit (vedeți jurnalul).</numerusform>
+            <numerusform>%n clipuri omise — nu au putut fi citite (vedeți jurnalul).</numerusform>
+            <numerusform>%n de clipuri omise — nu au putut fi citite (vedeți jurnalul).</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Volum audio</translation>
     </message>
     <message numerus="yes">
         <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Finalizat cu erori — vedeți jurnalul. %n clip nu a putut fi înlocuit; scanați din nou pentru a reîncerca.</numerusform>
+            <numerusform>Finalizat cu erori — vedeți jurnalul. %n clipuri nu au putut fi înlocuite; scanați din nou pentru a reîncerca.</numerusform>
+            <numerusform>Finalizat cu erori — vedeți jurnalul. %n de clipuri nu au putut fi înlocuite; scanați din nou pentru a reîncerca.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Evened out %n clip(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>S-a egalizat volumul pentru %n clip.</numerusform>
+            <numerusform>S-a egalizat volumul pentru %n clipuri.</numerusform>
+            <numerusform>S-a egalizat volumul pentru %n de clipuri.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n skipped — changed or deleted since the scan.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n element omis — modificat sau șters după scanare.</numerusform>
+            <numerusform>%n elemente omise — modificate sau șterse după scanare.</numerusform>
+            <numerusform>%n de elemente omise — modificate sau șterse după scanare.</numerusform>
         </translation>
     </message>
 </context><context>

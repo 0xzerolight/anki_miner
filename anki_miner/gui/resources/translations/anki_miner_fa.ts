@@ -1441,7 +1441,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>امتحان دوباره واژه‌هایی که منبع آنلاین برایشان صوتی نداشت در اجرای بعدی</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2695,35 +2695,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>استخراج نکته‌های دستوری</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>ساخت کارت برای ساختارهای دستوری جمله مانند んだ، でしょう و ください. برای استخراج فقط واژه‌ها، آن را خاموش کنید.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>استخراج شبه‌جمله‌ها</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>ساخت کارت برای شبه‌جمله‌های موجود در واژه‌نامه، مانند えっと، ねえ، あっ و ははは. به‌طور پیش‌فرض خاموش.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>استخراج نام اشخاص</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>ساخت کارت برای نام اشخاص، مانند 佐藤، 美咲 و 山田太郎. به‌طور پیش‌فرض خاموش: نام حتی هنگام استخراج اسم‌های خاص هم کارت نمی‌شود.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>استخراج واژه‌های پس از صورت て</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>ساخت کارت برای やる، いただく، くださる و いい پس از صورت て، مانند 見ていただく و 渡ってもいい. به‌طور پیش‌فرض روشن.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3175,11 +3175,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Even out the volume of existing cards</source>
-        <translation type="unfinished" />
+        <translation>یکسان‌سازی بلندی صدای کارت‌های موجود</translation>
     </message>
     <message>
         <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
-        <translation type="unfinished" />
+        <translation>بلندی صوت جمله را در کارت‌هایی که از قبل در Anki هستند اندازه بگیرید، سپس کلیپ‌های بیش از حد آرام یا بلند را به یک بلندی برسانید. فقط فایل‌های صوتی تغییر می‌کنند، نه یادداشت‌ها. این کار برگشت‌پذیر نیست.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -3597,8 +3597,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>افزودن %n فایل رسانه به Anki ممکن نشد؛ برای تلاش دوباره، دوباره پویش کنید.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4481,7 +4481,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>دسته جدید نمی‌تواند درون دسته منبع باشد.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6063,39 +6063,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>دستور زبان</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>استخراج نکته‌های دستوری</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>ساختارهای دستوری جمله مانند んだ، でしょう و ください کارت می‌شوند.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>استخراج شبه‌جمله‌ها</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>شبه‌جمله‌های موجود در واژه‌نامه کارت می‌شوند: えっと، ねえ، あっ، ははは. لکنت‌ها و صداهای بدون مدخل واژه‌نامه هرگز کارت نمی‌شوند.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>استخراج نام اشخاص</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>نام اشخاص کارت می‌شود: 佐藤، 美咲، 山田太郎. در حالت خاموش، نام هرگز کارت نمی‌شود، حتی هنگام استخراج اسم‌های خاص. نام‌های فهرست سفید در هر دو حالت استخراج می‌شوند.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>استخراج واژه‌های پس از صورت て</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>واژه‌های やる، いただく و くださる پس از て، و いい پس از て یا ても، کارت می‌شوند: 見ていただく، 渡ってもいい. ている و てしまう هرگز کارت نمی‌شوند.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6805,7 +6805,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>صدور واژه‌های شناخته‌شده Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7197,7 +7197,7 @@ Words to add: %3. Continue?</source>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>بلندی صدا</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10563,11 +10563,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>در انتظار پایان دانلود بسته زبان…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>دانلود بسته زبان ناموفق بود، بنابراین چیزی دانلود نشد.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11435,7 +11435,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>تنظیمات ذخیره نشد. Anki Miner همچنان دوباره تلاش می‌کند؛ اگر اکنون آن را ببندید، آخرین تغییراتتان از دست می‌رود.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13707,156 +13707,156 @@ Your installed resources and your theme are kept.</source>
     <name>VolumeTab</name>
     <message>
         <source>Applying…</source>
-        <translation type="unfinished">در حال اعمال…</translation>
+        <translation>در حال اعمال…</translation>
     </message>
     <message>
         <source>Cancelling…</source>
-        <translation type="unfinished">در حال لغو…</translation>
+        <translation>در حال لغو…</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">لغو شد.</translation>
+        <translation>لغو شد.</translation>
     </message>
     <message>
         <source>Settings changed since this scan; re-scan before applying.</source>
-        <translation type="unfinished">تنظیمات پس از این پویش تغییر کرده است؛ پیش از اعمال دوباره پویش کنید.</translation>
+        <translation>تنظیمات پس از این پویش تغییر کرده است؛ پیش از اعمال دوباره پویش کنید.</translation>
     </message>
     <message>
         <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation type="unfinished">نام دسته‌ها از Anki واکشی نشد — همه دسته‌ها پویش می‌شوند.</translation>
+        <translation>نام دسته‌ها از Anki واکشی نشد — همه دسته‌ها پویش می‌شوند.</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
-        <translation type="unfinished" />
+        <translation>بلندی صدا به پایان نرسید.</translation>
     </message>
     <message>
         <source>Deck</source>
-        <translation type="unfinished">دسته</translation>
+        <translation>دسته</translation>
     </message>
     <message>
         <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
-        <translation type="unfinished" />
+        <translation>بلندی صوت جمله را در کارت‌هایی که از قبل در Anki هستند یکسان کنید. هر کلیپ با همان نام فایل جایگزین می‌شود و این کار برگشت‌پذیر نیست.</translation>
     </message>
     <message>
         <source>All decks</source>
-        <translation type="unfinished">همه دسته‌ها</translation>
+        <translation>همه دسته‌ها</translation>
     </message>
     <message>
         <source>Scan Anki (read-only)</source>
-        <translation type="unfinished">پویش Anki (فقط خواندنی)</translation>
+        <translation>پویش Anki (فقط خواندنی)</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">لغو</translation>
+        <translation>لغو</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">پیش‌نمایش</translation>
+        <translation>پیش‌نمایش</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished" />
+        <translation>کلیپ</translation>
     </message>
     <message>
         <source>Loudness (LUFS)</source>
-        <translation type="unfinished" />
+        <translation>بلندی (LUFS)</translation>
     </message>
     <message>
         <source>Change (dB)</source>
-        <translation type="unfinished" />
+        <translation>تغییر (dB)</translation>
     </message>
     <message>
         <source>Replace Clips in Anki</source>
-        <translation type="unfinished" />
+        <translation>جایگزینی کلیپ‌ها در Anki</translation>
     </message>
     <message>
         <source>Volume works on the selected Anki deck.</source>
-        <translation type="unfinished" />
+        <translation>بلندی صدا روی دسته Anki انتخاب‌شده کار می‌کند.</translation>
     </message>
     <message>
         <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
-        <translation type="unfinished" />
+        <translation>ابتدا فیلد صوت را در تنظیمات ← کارت‌ها و Anki نگاشت کنید.</translation>
     </message>
     <message>
         <source>Volume scan</source>
-        <translation type="unfinished" />
+        <translation>پویش بلندی صدا</translation>
     </message>
     <message>
         <source>Scanning…</source>
-        <translation type="unfinished">در حال پویش…</translation>
+        <translation>در حال پویش…</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>هیچ یادداشتی منطبق نبود — نوع یادداشت «⁨%1⁩» در دسته «⁨%2⁩». تنظیمات ← کارت‌ها و Anki را بررسی کنید.</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>هیچ یادداشتی منطبق نبود — نوع یادداشت «⁨%1⁩». تنظیمات ← کارت‌ها و Anki را بررسی کنید.</translation>
     </message>
     <message>
         <source>These notes have no sentence audio.</source>
-        <translation type="unfinished" />
+        <translation>این یادداشت‌ها صوت جمله ندارند.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) will change, out of %1 checked.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>‏%n کلیپ از %1 کلیپ بررسی‌شده تغییر خواهد کرد.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Showing first %n row(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>نمایش %n ردیف نخست.</numerusform>
         </translation>
     </message>
     <message>
         <source>No clip needs a change.</source>
-        <translation type="unfinished" />
+        <translation>هیچ کلیپی نیاز به تغییر ندارد.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — too short or silent.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>‏%n کلیپ رد شد — بیش از حد کوتاه یا بی‌صدا است.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not MP3 or Opus.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>‏%n کلیپ رد شد — MP3 یا Opus نیست.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not in Anki's media.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>‏%n کلیپ رد شد — در رسانه‌های Anki نیست.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — could not be read (see log).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>‏%n کلیپ رد شد — خوانده نشد (گزارش را ببینید).</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>بلندی صدا</translation>
     </message>
     <message numerus="yes">
         <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>با خطا پایان یافت — گزارش را ببینید. %n کلیپ جایگزین نشد؛ برای تلاش دوباره، دوباره پویش کنید.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Evened out %n clip(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>بلندی %n کلیپ یکسان شد.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n skipped — changed or deleted since the scan.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>‏%n مورد رد شد — پس از پویش تغییر کرده یا حذف شده است.</numerusform>
         </translation>
     </message>
 </context><context>

@@ -1441,7 +1441,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>ลองคำที่แหล่งออนไลน์ไม่มีเสียงอีกครั้งในรอบถัดไป</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2695,35 +2695,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>ขุดไวยากรณ์</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>สร้างการ์ดสำหรับไวยากรณ์ในประโยค เช่น んだ, でしょう และ ください ปิดเพื่อขุดเฉพาะคำ</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>ขุดคำอุทาน</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>สร้างการ์ดสำหรับคำอุทานที่มีในพจนานุกรม เช่น えっと, ねえ, あっ และ ははは ปิดเป็นค่าเริ่มต้น</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>ขุดชื่อบุคคล</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>สร้างการ์ดสำหรับชื่อบุคคล เช่น 佐藤, 美咲 และ 山田太郎 ปิดเป็นค่าเริ่มต้น: ชื่อบุคคลจะไม่เป็นการ์ดแม้จะขุดคำนามเฉพาะ</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>ขุดคำที่ตามหลังรูป て</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>สร้างการ์ดสำหรับ やる, いただく, くださる และ いい ที่ตามหลังรูป て เช่น 見ていただく และ 渡ってもいい เปิดเป็นค่าเริ่มต้น</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3175,11 +3175,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Even out the volume of existing cards</source>
-        <translation type="unfinished" />
+        <translation>ปรับระดับเสียงของการ์ดที่มีอยู่ให้เท่ากัน</translation>
     </message>
     <message>
         <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
-        <translation type="unfinished" />
+        <translation>วัดเสียงประโยคในการ์ดที่มีอยู่ใน Anki แล้วปรับคลิปที่เบาหรือดังเกินไปให้มีความดังเท่ากัน เปลี่ยนเฉพาะไฟล์เสียง ไม่เปลี่ยนโน้ต การดำเนินการนี้ไม่สามารถเลิกทำได้</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -3597,8 +3597,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>เพิ่มไฟล์สื่อ %n ไฟล์ลงใน Anki ไม่ได้ โปรดสแกนอีกครั้งเพื่อลองใหม่</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4481,7 +4481,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>สำรับใหม่อยู่ภายในสำรับต้นทางไม่ได้</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6063,39 +6063,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>ไวยากรณ์</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>ขุดไวยากรณ์</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>สร้างการ์ดสำหรับไวยากรณ์ในประโยค เช่น んだ, でしょう และ ください</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>ขุดคำอุทาน</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>สร้างการ์ดสำหรับคำอุทานที่มีในพจนานุกรม: えっと, ねえ, あっ, ははは เสียงพูดติดอ่างและเสียงที่ไม่มีรายการในพจนานุกรมจะไม่เป็นการ์ด</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>ขุดชื่อบุคคล</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>สร้างการ์ดสำหรับชื่อบุคคล: 佐藤, 美咲, 山田太郎 เมื่อปิด ชื่อบุคคลจะไม่เป็นการ์ดแม้จะขุดคำนามเฉพาะ ชื่อในรายการอนุญาตจะถูกขุดไม่ว่าจะเปิดหรือปิด</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>ขุดคำที่ตามหลังรูป て</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>สร้างการ์ดสำหรับ やる, いただく และ くださる ที่ตามหลัง て และ いい ที่ตามหลัง て หรือ ても: 見ていただく, 渡ってもいい ส่วน ている และ てしまう จะไม่เป็นการ์ด</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6805,7 +6805,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>รายการคำที่รู้แล้วที่ส่งออกจาก Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7197,7 +7197,7 @@ Words to add: %3. Continue?</source>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>ระดับเสียง</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10563,11 +10563,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>กำลังรอให้ชุดภาษาดาวน์โหลดเสร็จ…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>ดาวน์โหลดชุดภาษาล้มเหลว จึงไม่มีอะไรถูกดาวน์โหลด</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11435,7 +11435,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>บันทึกการตั้งค่าไม่ได้ Anki Miner จะลองใหม่ต่อไป หากปิดตอนนี้ การเปลี่ยนแปลงล่าสุดของคุณจะหายไป</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13707,156 +13707,156 @@ Your installed resources and your theme are kept.</source>
     <name>VolumeTab</name>
     <message>
         <source>Applying…</source>
-        <translation type="unfinished">กำลังนำไปใช้…</translation>
+        <translation>กำลังนำไปใช้…</translation>
     </message>
     <message>
         <source>Cancelling…</source>
-        <translation type="unfinished">กำลังยกเลิก…</translation>
+        <translation>กำลังยกเลิก…</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">ยกเลิกแล้ว</translation>
+        <translation>ยกเลิกแล้ว</translation>
     </message>
     <message>
         <source>Settings changed since this scan; re-scan before applying.</source>
-        <translation type="unfinished">การตั้งค่าเปลี่ยนไปตั้งแต่การสแกนครั้งนี้ โปรดสแกนใหม่ก่อนนำไปใช้</translation>
+        <translation>การตั้งค่าเปลี่ยนไปตั้งแต่การสแกนครั้งนี้ โปรดสแกนใหม่ก่อนนำไปใช้</translation>
     </message>
     <message>
         <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation type="unfinished">ดึงชื่อสำรับจาก Anki ไม่ได้ — จะสแกนทุกสำรับ</translation>
+        <translation>ดึงชื่อสำรับจาก Anki ไม่ได้ — จะสแกนทุกสำรับ</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
-        <translation type="unfinished" />
+        <translation>"ระดับเสียง" ทำงานไม่เสร็จ</translation>
     </message>
     <message>
         <source>Deck</source>
-        <translation type="unfinished">สำรับ</translation>
+        <translation>สำรับ</translation>
     </message>
     <message>
         <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
-        <translation type="unfinished" />
+        <translation>ปรับระดับเสียงของเสียงประโยคในการ์ดที่มีอยู่ใน Anki ให้เท่ากัน แต่ละคลิปจะถูกแทนที่โดยใช้ชื่อไฟล์เดิม และเลิกทำไม่ได้</translation>
     </message>
     <message>
         <source>All decks</source>
-        <translation type="unfinished">ทุกสำรับ</translation>
+        <translation>ทุกสำรับ</translation>
     </message>
     <message>
         <source>Scan Anki (read-only)</source>
-        <translation type="unfinished">สแกน Anki (อ่านอย่างเดียว)</translation>
+        <translation>สแกน Anki (อ่านอย่างเดียว)</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">ยกเลิก</translation>
+        <translation>ยกเลิก</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">ตัวอย่าง</translation>
+        <translation>ตัวอย่าง</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished" />
+        <translation>คลิป</translation>
     </message>
     <message>
         <source>Loudness (LUFS)</source>
-        <translation type="unfinished" />
+        <translation>ความดัง (LUFS)</translation>
     </message>
     <message>
         <source>Change (dB)</source>
-        <translation type="unfinished" />
+        <translation>การเปลี่ยนแปลง (dB)</translation>
     </message>
     <message>
         <source>Replace Clips in Anki</source>
-        <translation type="unfinished" />
+        <translation>แทนที่คลิปใน Anki</translation>
     </message>
     <message>
         <source>Volume works on the selected Anki deck.</source>
-        <translation type="unfinished" />
+        <translation>"ระดับเสียง" ทำงานกับสำรับ Anki ที่เลือก</translation>
     </message>
     <message>
         <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
-        <translation type="unfinished" />
+        <translation>จับคู่ฟิลด์เสียงใน การตั้งค่า → การ์ดและ Anki ก่อน</translation>
     </message>
     <message>
         <source>Volume scan</source>
-        <translation type="unfinished" />
+        <translation>สแกนระดับเสียง</translation>
     </message>
     <message>
         <source>Scanning…</source>
-        <translation type="unfinished">กำลังสแกน…</translation>
+        <translation>กำลังสแกน…</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>ไม่มีโน้ตที่ตรงกัน — ประเภทโน้ต "%1" ในสำรับ "%2" ตรวจสอบ การตั้งค่า → การ์ดและ Anki</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>ไม่มีโน้ตที่ตรงกัน — ประเภทโน้ต "%1" ตรวจสอบ การตั้งค่า → การ์ดและ Anki</translation>
     </message>
     <message>
         <source>These notes have no sentence audio.</source>
-        <translation type="unfinished" />
+        <translation>โน้ตเหล่านี้ไม่มีเสียงประโยค</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) will change, out of %1 checked.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>จะเปลี่ยน %n คลิป จากที่ตรวจสอบ %1 คลิป</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Showing first %n row(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>แสดง %n แถวแรก</numerusform>
         </translation>
     </message>
     <message>
         <source>No clip needs a change.</source>
-        <translation type="unfinished" />
+        <translation>ไม่มีคลิปที่ต้องเปลี่ยน</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — too short or silent.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>ข้าม %n คลิป — สั้นเกินไปหรือไม่มีเสียง</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not MP3 or Opus.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>ข้าม %n คลิป — ไม่ใช่ MP3 หรือ Opus</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not in Anki's media.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>ข้าม %n คลิป — ไม่อยู่ในสื่อของ Anki</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — could not be read (see log).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>ข้าม %n คลิป — อ่านไม่ได้ (ดูบันทึก)</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>ระดับเสียง</translation>
     </message>
     <message numerus="yes">
         <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>เสร็จสิ้นแต่มีข้อผิดพลาด — ดูบันทึก แทนที่ %n คลิปไม่ได้ โปรดสแกนอีกครั้งเพื่อลองใหม่</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Evened out %n clip(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>ปรับระดับเสียง %n คลิปให้เท่ากันแล้ว</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n skipped — changed or deleted since the scan.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>ข้าม %n รายการ — ถูกเปลี่ยนหรือลบไปตั้งแต่การสแกน</numerusform>
         </translation>
     </message>
 </context><context>

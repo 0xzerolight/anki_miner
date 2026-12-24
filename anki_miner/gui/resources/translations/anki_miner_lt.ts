@@ -1445,7 +1445,7 @@ Palaikomi formatai: AJT (index.json + media/), NHK16 (entries.json + audio/), Fo
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Kito vykdymo metu dar kartą bandyti žodžius, kuriems internetinis šaltinis neturėjo garso</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2707,35 +2707,35 @@ Indekso failai neištrinami.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Rinkti gramatines konstrukcijas</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Sukuria korteles sakinio gramatikai, pvz., んだ, でしょう ir ください. Išjunkite, kad būtų renkami tik žodžiai.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Rinkti jaustukus</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Sukuria korteles žodyne esantiems jaustukams, pvz., えっと, ねえ, あっ ir ははは. Pagal numatytuosius išjungta.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Rinkti asmenvardžius</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Sukuria korteles asmenvardžiams, pvz., 佐藤, 美咲 ir 山田太郎. Pagal numatytuosius išjungta: asmenvardis netampa kortele, net kai renkami tikriniai daiktavardžiai.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Rinkti žodžius po て formos</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Sukuria korteles žodžiams やる, いただく, くださる ir いい po て formos, pvz., 見ていただく ir 渡ってもいい. Pagal numatytuosius įjungta.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3187,11 +3187,11 @@ Indekso failai neištrinami.</translation>
     </message>
     <message>
         <source>Even out the volume of existing cards</source>
-        <translation type="unfinished" />
+        <translation>Suvienodinti esamų kortelių garsumą</translation>
     </message>
     <message>
         <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Išmatuoja jau Anki esančių kortelių sakinių garso garsumą ir suvienodina per tylių ir per garsių įrašų garsumą. Keičiami tik garso failai, o užrašai – niekada. To negalima atšaukti.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -3637,8 +3637,10 @@ Bus pakeista %n užrašų (%1) ir pažymėta žyma %2. Tęsti?</numerusform>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Nepavyko į Anki pridėti %n medijos failo; nuskaitykite dar kartą, kad bandytumėte vėl.</numerusform>
+            <numerusform>Nepavyko į Anki pridėti %n medijos failų; nuskaitykite dar kartą, kad bandytumėte vėl.</numerusform>
+            <numerusform>Nepavyko į Anki pridėti %n medijos failų; nuskaitykite dar kartą, kad bandytumėte vėl.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4531,7 +4533,7 @@ Bus pakeista %n užrašų (%1) ir pažymėta žyma %2. Tęsti?</numerusform>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Nauja kaladė negali būti šaltinio kaladės viduje.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6155,39 +6157,39 @@ Failai diske neištrinami.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Gramatika</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Rinkti gramatines konstrukcijas</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Sakinio gramatika, pvz., んだ, でしょう ir ください, tampa kortelėmis.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Rinkti jaustukus</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Žodyne esantys jaustukai tampa kortelėmis: えっと, ねえ, あっ, ははは. Užsikirtimai ir garsai be žodyno įrašo – niekada.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Rinkti asmenvardžius</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Asmenvardžiai tampa kortelėmis: 佐藤, 美咲, 山田太郎. Kai išjungta, asmenvardis niekada netampa kortele, net kai renkami tikriniai daiktavardžiai. Baltojo sąrašo vardai renkami bet kuriuo atveju.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Rinkti žodžius po て formos</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく ir くださる po て, taip pat いい po て arba ても tampa kortelėmis: 見ていただく, 渡ってもいい. ている ir てしまう – niekada.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6897,7 +6899,7 @@ Indekso failai neištrinami.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Anki Miner žinomų žodžių eksportas</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7291,7 +7293,7 @@ Pridedamų žodžių: %3. Tęsti?</translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Garsumas</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10679,11 +10681,11 @@ Indekso failai neištrinami.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Laukiama, kol bus atsisiųstas kalbos paketas…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Nepavyko atsisiųsti kalbos paketo, todėl niekas neatsisiųsta.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11555,7 +11557,7 @@ Po programos atnaujinimo nebeveikiantis šaltinis taisomas mygtuku „Importuoti
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Nepavyko įrašyti nustatymų. Anki Miner vis dar bando; jei dabar jį užversite, prarasite naujausius pakeitimus.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13855,156 +13857,174 @@ Your installed resources and your theme are kept.</source>
     <name>VolumeTab</name>
     <message>
         <source>Applying…</source>
-        <translation type="unfinished">Taikoma…</translation>
+        <translation>Taikoma…</translation>
     </message>
     <message>
         <source>Cancelling…</source>
-        <translation type="unfinished">Atšaukiama…</translation>
+        <translation>Atšaukiama…</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">Atšaukta.</translation>
+        <translation>Atšaukta.</translation>
     </message>
     <message>
         <source>Settings changed since this scan; re-scan before applying.</source>
-        <translation type="unfinished">Po šio nuskaitymo nustatymai pasikeitė; prieš taikydami nuskaitykite iš naujo.</translation>
+        <translation>Po šio nuskaitymo nustatymai pasikeitė; prieš taikydami nuskaitykite iš naujo.</translation>
     </message>
     <message>
         <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation type="unfinished">Nepavyko gauti kaladžių pavadinimų iš Anki — nuskaitomos visos kaladės.</translation>
+        <translation>Nepavyko gauti kaladžių pavadinimų iš Anki — nuskaitomos visos kaladės.</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
-        <translation type="unfinished" />
+        <translation>Įrankiui „Garsumas“ nepavyko užbaigti darbo.</translation>
     </message>
     <message>
         <source>Deck</source>
-        <translation type="unfinished">Kaladė</translation>
+        <translation>Kaladė</translation>
     </message>
     <message>
         <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Suvienodina jau Anki esančių kortelių sakinių garso garsumą. Kiekvienas įrašas pakeičiamas tuo pačiu failo pavadinimu, ir to negalima atšaukti.</translation>
     </message>
     <message>
         <source>All decks</source>
-        <translation type="unfinished">Visos kaladės</translation>
+        <translation>Visos kaladės</translation>
     </message>
     <message>
         <source>Scan Anki (read-only)</source>
-        <translation type="unfinished">Nuskaityti Anki (tik skaityti)</translation>
+        <translation>Nuskaityti Anki (tik skaityti)</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Atšaukti</translation>
+        <translation>Atšaukti</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">Peržiūra</translation>
+        <translation>Peržiūra</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished" />
+        <translation>Įrašas</translation>
     </message>
     <message>
         <source>Loudness (LUFS)</source>
-        <translation type="unfinished" />
+        <translation>Garsumas (LUFS)</translation>
     </message>
     <message>
         <source>Change (dB)</source>
-        <translation type="unfinished" />
+        <translation>Pokytis (dB)</translation>
     </message>
     <message>
         <source>Replace Clips in Anki</source>
-        <translation type="unfinished" />
+        <translation>Pakeisti įrašus Anki</translation>
     </message>
     <message>
         <source>Volume works on the selected Anki deck.</source>
-        <translation type="unfinished" />
+        <translation>Įrankis „Garsumas“ veikia pasirinktoje Anki kaladėje.</translation>
     </message>
     <message>
         <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
-        <translation type="unfinished" />
+        <translation>Pirmiausia susiekite „Garso laukas“ skiltyje Nustatymai → Kortelės ir Anki.</translation>
     </message>
     <message>
         <source>Volume scan</source>
-        <translation type="unfinished" />
+        <translation>Garsumo nuskaitymas</translation>
     </message>
     <message>
         <source>Scanning…</source>
-        <translation type="unfinished">Nuskaitoma…</translation>
+        <translation>Nuskaitoma…</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Nėra atitinkančių užrašų — užrašo tipas „%1“ kaladėje „%2“. Patikrinkite skiltį Nustatymai → Kortelės ir Anki.</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Nėra atitinkančių užrašų — užrašo tipas „%1“. Patikrinkite skiltį Nustatymai → Kortelės ir Anki.</translation>
     </message>
     <message>
         <source>These notes have no sentence audio.</source>
-        <translation type="unfinished" />
+        <translation>Šie užrašai neturi sakinių garso.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) will change, out of %1 checked.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Bus pakeistas %n įrašas; iš viso patikrinta: %1.</numerusform>
+            <numerusform>Bus pakeisti %n įrašai; iš viso patikrinta: %1.</numerusform>
+            <numerusform>Bus pakeista %n įrašų; iš viso patikrinta: %1.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Showing first %n row(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Rodoma pirmoji %n eilutė.</numerusform>
+            <numerusform>Rodomos pirmosios %n eilutės.</numerusform>
+            <numerusform>Rodoma pirmųjų %n eilučių.</numerusform>
         </translation>
     </message>
     <message>
         <source>No clip needs a change.</source>
-        <translation type="unfinished" />
+        <translation>Nė vieno įrašo keisti nereikia.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — too short or silent.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Praleistas %n įrašas — per trumpas arba be garso.</numerusform>
+            <numerusform>Praleisti %n įrašai — per trumpi arba be garso.</numerusform>
+            <numerusform>Praleista %n įrašų — per trumpi arba be garso.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not MP3 or Opus.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Praleistas %n įrašas — ne MP3 ir ne Opus.</numerusform>
+            <numerusform>Praleisti %n įrašai — ne MP3 ir ne Opus.</numerusform>
+            <numerusform>Praleista %n įrašų — ne MP3 ir ne Opus.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not in Anki's media.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Praleistas %n įrašas — nėra Anki medijoje.</numerusform>
+            <numerusform>Praleisti %n įrašai — nėra Anki medijoje.</numerusform>
+            <numerusform>Praleista %n įrašų — nėra Anki medijoje.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — could not be read (see log).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Praleistas %n įrašas — nepavyko perskaityti (žr. žurnalą).</numerusform>
+            <numerusform>Praleisti %n įrašai — nepavyko perskaityti (žr. žurnalą).</numerusform>
+            <numerusform>Praleista %n įrašų — nepavyko perskaityti (žr. žurnalą).</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Garsumas</translation>
     </message>
     <message numerus="yes">
         <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Baigta su klaidomis — žr. žurnalą. Nepavyko pakeisti %n įrašo; nuskaitykite dar kartą, kad bandytumėte vėl.</numerusform>
+            <numerusform>Baigta su klaidomis — žr. žurnalą. Nepavyko pakeisti %n įrašų; nuskaitykite dar kartą, kad bandytumėte vėl.</numerusform>
+            <numerusform>Baigta su klaidomis — žr. žurnalą. Nepavyko pakeisti %n įrašų; nuskaitykite dar kartą, kad bandytumėte vėl.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Evened out %n clip(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Suvienodintas %n įrašo garsumas.</numerusform>
+            <numerusform>Suvienodintas %n įrašų garsumas.</numerusform>
+            <numerusform>Suvienodintas %n įrašų garsumas.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n skipped — changed or deleted since the scan.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Praleistas %n — pakeistas arba ištrintas po nuskaitymo.</numerusform>
+            <numerusform>Praleisti %n — pakeisti arba ištrinti po nuskaitymo.</numerusform>
+            <numerusform>Praleista %n — pakeista arba ištrinta po nuskaitymo.</numerusform>
         </translation>
     </message>
 </context><context>

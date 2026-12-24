@@ -1443,7 +1443,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Νέα δοκιμή στην επόμενη εκτέλεση για λέξεις χωρίς ήχο σε διαδικτυακή πηγή</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2701,35 +2701,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη γραμματικών δομών</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Δημιουργία καρτών για γραμματικές δομές προτάσεων όπως んだ, でしょう και ください. Απενεργοποιήστε το για εξόρυξη μόνο λέξεων.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη επιφωνημάτων</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Δημιουργία καρτών για τα επιφωνήματα που περιέχει το λεξικό, όπως えっと, ねえ, あっ και ははは. Ανενεργό από προεπιλογή.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη ονομάτων προσώπων</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Δημιουργία καρτών για ονόματα προσώπων, όπως 佐藤, 美咲 και 山田太郎. Ανενεργό από προεπιλογή: ένα όνομα δεν γίνεται κάρτα ακόμη και όταν εξορύσσονται κύρια ονόματα.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη λέξεων μετά από τύπο て</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Δημιουργία καρτών για τα やる, いただく, くださる και いい μετά από τύπο て, όπως 見ていただく και 渡ってもいい. Ενεργό από προεπιλογή.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3181,11 +3181,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Even out the volume of existing cards</source>
-        <translation type="unfinished" />
+        <translation>Εξισορρόπηση έντασης ήχου σε υπάρχουσες κάρτες</translation>
     </message>
     <message>
         <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Μετρήστε τον ήχο πρότασης στις κάρτες που υπάρχουν ήδη στο Anki και φέρτε τα υπερβολικά ήσυχα ή δυνατά κλιπ σε ενιαία ένταση. Αλλάζουν μόνο τα αρχεία ήχου, ποτέ οι σημειώσεις. Αυτή η ενέργεια δεν αναιρείται.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -3617,8 +3617,9 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Δεν ήταν δυνατή η προσθήκη %n αρχείου πολυμέσων στο Anki· σαρώστε ξανά για νέα δοκιμή.</numerusform>
+            <numerusform>Δεν ήταν δυνατή η προσθήκη %n αρχείων πολυμέσων στο Anki· σαρώστε ξανά για νέα δοκιμή.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4506,7 +4507,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Η νέα τράπουλα δεν μπορεί να βρίσκεται μέσα στην τράπουλα προέλευσης.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6109,39 +6110,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Γραμματική</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη γραμματικών δομών</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Γραμματικές δομές προτάσεων όπως んだ, でしょう και ください γίνονται κάρτες.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη επιφωνημάτων</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Τα επιφωνήματα που περιέχει το λεξικό γίνονται κάρτες: えっと, ねえ, あっ, ははは. Τα τραυλίσματα και οι ήχοι χωρίς λήμμα στο λεξικό δεν γίνονται ποτέ.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη ονομάτων προσώπων</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Τα ονόματα προσώπων γίνονται κάρτες: 佐藤, 美咲, 山田太郎. Όταν είναι ανενεργό, ένα όνομα δεν γίνεται ποτέ κάρτα, ακόμη και όταν εξορύσσονται κύρια ονόματα. Τα ονόματα της λευκής λίστας εξορύσσονται σε κάθε περίπτωση.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Εξόρυξη λέξεων μετά από τύπο て</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>Τα やる, いただく και くださる μετά από て, και το いい μετά από て ή ても, γίνονται κάρτες: 見ていただく, 渡ってもいい. Τα ている και てしまう δεν γίνονται ποτέ.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6851,7 +6852,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Εξαγωγή γνωστών λέξεων του Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7244,7 +7245,7 @@ Words to add: %3. Continue?</source>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Ένταση ήχου</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10621,11 +10622,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Αναμονή για την ολοκλήρωση της λήψης του πακέτου γλώσσας…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Η λήψη του πακέτου γλώσσας απέτυχε, οπότε δεν έγινε καμία λήψη.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11495,7 +11496,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Δεν ήταν δυνατή η αποθήκευση των ρυθμίσεων. Το Anki Miner συνεχίζει τις προσπάθειες· αν το κλείσετε τώρα, θα χαθούν οι τελευταίες αλλαγές σας.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13781,156 +13782,165 @@ Your installed resources and your theme are kept.</source>
     <name>VolumeTab</name>
     <message>
         <source>Applying…</source>
-        <translation type="unfinished">Εφαρμογή…</translation>
+        <translation>Εφαρμογή…</translation>
     </message>
     <message>
         <source>Cancelling…</source>
-        <translation type="unfinished">Ακύρωση…</translation>
+        <translation>Ακύρωση…</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">Ακυρώθηκε.</translation>
+        <translation>Ακυρώθηκε.</translation>
     </message>
     <message>
         <source>Settings changed since this scan; re-scan before applying.</source>
-        <translation type="unfinished">Οι ρυθμίσεις άλλαξαν μετά από αυτή τη σάρωση· σαρώστε ξανά πριν από την εφαρμογή.</translation>
+        <translation>Οι ρυθμίσεις άλλαξαν μετά από αυτή τη σάρωση· σαρώστε ξανά πριν από την εφαρμογή.</translation>
     </message>
     <message>
         <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation type="unfinished">Δεν ήταν δυνατή η λήψη των ονομάτων τραπουλών από το Anki — σάρωση όλων των τραπουλών.</translation>
+        <translation>Δεν ήταν δυνατή η λήψη των ονομάτων τραπουλών από το Anki — σάρωση όλων των τραπουλών.</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
-        <translation type="unfinished" />
+        <translation>Η Ένταση ήχου δεν μπόρεσε να ολοκληρωθεί.</translation>
     </message>
     <message>
         <source>Deck</source>
-        <translation type="unfinished">Τράπουλα</translation>
+        <translation>Τράπουλα</translation>
     </message>
     <message>
         <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Εξισορροπήστε την ένταση του ήχου πρότασης στις κάρτες που υπάρχουν ήδη στο Anki. Κάθε κλιπ αντικαθίσταται με το ίδιο όνομα αρχείου και η ενέργεια δεν αναιρείται.</translation>
     </message>
     <message>
         <source>All decks</source>
-        <translation type="unfinished">Όλες οι τράπουλες</translation>
+        <translation>Όλες οι τράπουλες</translation>
     </message>
     <message>
         <source>Scan Anki (read-only)</source>
-        <translation type="unfinished">Σάρωση Anki (μόνο ανάγνωση)</translation>
+        <translation>Σάρωση Anki (μόνο ανάγνωση)</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Ακύρωση</translation>
+        <translation>Ακύρωση</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">Προεπισκόπηση</translation>
+        <translation>Προεπισκόπηση</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished" />
+        <translation>Κλιπ</translation>
     </message>
     <message>
         <source>Loudness (LUFS)</source>
-        <translation type="unfinished" />
+        <translation>Ένταση (LUFS)</translation>
     </message>
     <message>
         <source>Change (dB)</source>
-        <translation type="unfinished" />
+        <translation>Μεταβολή (dB)</translation>
     </message>
     <message>
         <source>Replace Clips in Anki</source>
-        <translation type="unfinished" />
+        <translation>Αντικατάσταση κλιπ στο Anki</translation>
     </message>
     <message>
         <source>Volume works on the selected Anki deck.</source>
-        <translation type="unfinished" />
+        <translation>Η Ένταση ήχου λειτουργεί στην επιλεγμένη τράπουλα Anki.</translation>
     </message>
     <message>
         <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
-        <translation type="unfinished" />
+        <translation>Αντιστοιχίστε πρώτα το Πεδίο ήχου στις Ρυθμίσεις → Κάρτες &amp; Anki.</translation>
     </message>
     <message>
         <source>Volume scan</source>
-        <translation type="unfinished" />
+        <translation>Σάρωση έντασης ήχου</translation>
     </message>
     <message>
         <source>Scanning…</source>
-        <translation type="unfinished">Σάρωση…</translation>
+        <translation>Σάρωση…</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Δεν βρέθηκαν σημειώσεις — τύπος σημείωσης «%1» στην τράπουλα «%2». Ελέγξτε τις Ρυθμίσεις → Κάρτες &amp; Anki.</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Δεν βρέθηκαν σημειώσεις — τύπος σημείωσης «%1». Ελέγξτε τις Ρυθμίσεις → Κάρτες &amp; Anki.</translation>
     </message>
     <message>
         <source>These notes have no sentence audio.</source>
-        <translation type="unfinished" />
+        <translation>Αυτές οι σημειώσεις δεν έχουν ήχο πρότασης.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) will change, out of %1 checked.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Θα αλλάξει %n κλιπ από τα %1 που ελέγχθηκαν.</numerusform>
+            <numerusform>Θα αλλάξουν %n κλιπ από τα %1 που ελέγχθηκαν.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Showing first %n row(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Εμφανίζεται η πρώτη %n γραμμή.</numerusform>
+            <numerusform>Εμφανίζονται οι πρώτες %n γραμμές.</numerusform>
         </translation>
     </message>
     <message>
         <source>No clip needs a change.</source>
-        <translation type="unfinished" />
+        <translation>Κανένα κλιπ δεν χρειάζεται αλλαγή.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — too short or silent.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Παραλείφθηκε %n κλιπ — πολύ σύντομο ή χωρίς ήχο.</numerusform>
+            <numerusform>Παραλείφθηκαν %n κλιπ — πολύ σύντομα ή χωρίς ήχο.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not MP3 or Opus.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Παραλείφθηκε %n κλιπ — δεν είναι MP3 ή Opus.</numerusform>
+            <numerusform>Παραλείφθηκαν %n κλιπ — δεν είναι MP3 ή Opus.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not in Anki's media.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Παραλείφθηκε %n κλιπ — δεν υπάρχει στα πολυμέσα του Anki.</numerusform>
+            <numerusform>Παραλείφθηκαν %n κλιπ — δεν υπάρχουν στα πολυμέσα του Anki.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — could not be read (see log).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Παραλείφθηκε %n κλιπ — δεν ήταν δυνατή η ανάγνωσή του (δείτε το αρχείο καταγραφής).</numerusform>
+            <numerusform>Παραλείφθηκαν %n κλιπ — δεν ήταν δυνατή η ανάγνωσή τους (δείτε το αρχείο καταγραφής).</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Ένταση ήχου</translation>
     </message>
     <message numerus="yes">
         <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Ολοκληρώθηκε με σφάλματα — δείτε το αρχείο καταγραφής. Δεν ήταν δυνατή η αντικατάσταση %n κλιπ· σαρώστε ξανά για νέα δοκιμή.</numerusform>
+            <numerusform>Ολοκληρώθηκε με σφάλματα — δείτε το αρχείο καταγραφής. Δεν ήταν δυνατή η αντικατάσταση %n κλιπ· σαρώστε ξανά για νέα δοκιμή.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Evened out %n clip(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Εξισορροπήθηκε η ένταση %n κλιπ.</numerusform>
+            <numerusform>Εξισορροπήθηκε η ένταση %n κλιπ.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n skipped — changed or deleted since the scan.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Παραλείφθηκε %n — άλλαξε ή διαγράφηκε μετά τη σάρωση.</numerusform>
+            <numerusform>Παραλείφθηκαν %n — άλλαξαν ή διαγράφηκαν μετά τη σάρωση.</numerusform>
         </translation>
     </message>
 </context><context>

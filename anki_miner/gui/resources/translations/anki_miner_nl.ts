@@ -1443,7 +1443,7 @@ Ondersteunde formaten: AJT (index.json + media/), NHK16 (entries.json + audio/),
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Woorden waarvoor een onlinebron geen audio had, bij de volgende run opnieuw proberen</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2701,35 +2701,35 @@ Er worden geen indexbestanden gewist.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Grammaticapunten minen</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Zinsgrammatica zoals んだ, でしょう en ください op kaarten zetten. Zet dit uit om alleen woorden te minen.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Tussenwerpsels minen</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Tussenwerpsels die in het woordenboek staan op kaarten zetten, zoals えっと, ねえ, あっ en ははは. Standaard uit.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Persoonsnamen minen</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Persoonsnamen zoals 佐藤, 美咲 en 山田太郎 op kaarten zetten. Standaard uit: een naam wordt geen kaart, ook niet als eigennamen worden gemined.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Woorden na een て-vorm minen</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく, くださる en いい na een て-vorm op kaarten zetten, zoals 見ていただく en 渡ってもいい. Standaard aan.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3181,11 +3181,11 @@ Er worden geen indexbestanden gewist.</translation>
     </message>
     <message>
         <source>Even out the volume of existing cards</source>
-        <translation type="unfinished" />
+        <translation>Volume van bestaande kaarten gelijktrekken</translation>
     </message>
     <message>
         <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
-        <translation type="unfinished" />
+        <translation>De zinsaudio meten op kaarten die al in Anki staan en te zachte of te harde fragmenten op één volume brengen. Alleen de audiobestanden veranderen, nooit de notities. Dit kan niet ongedaan worden gemaakt.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -3617,8 +3617,9 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n mediabestand kon niet aan Anki worden toegevoegd; scan opnieuw om het nog eens te proberen.</numerusform>
+            <numerusform>%n mediabestanden konden niet aan Anki worden toegevoegd; scan opnieuw om het nog eens te proberen.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4506,7 +4507,7 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>De nieuwe stapel kan niet in de bronstapel staan.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6109,39 +6110,39 @@ Er worden geen bestanden van de schijf gewist.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Grammatica</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Grammaticapunten minen</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Zinsgrammatica zoals んだ, でしょう en ください wordt op kaarten gezet.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Tussenwerpsels minen</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Tussenwerpsels die in het woordenboek staan, worden kaarten: えっと, ねえ, あっ, ははは. Gestotter en klanken zonder woordenboekvermelding nooit.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Persoonsnamen minen</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Persoonsnamen worden kaarten: 佐藤, 美咲, 山田太郎. Als dit uit staat, wordt een naam nooit een kaart, ook niet als eigennamen worden gemined. Namen op de whitelist worden altijd gemined.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Woorden na een て-vorm minen</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく en くださる na て, en いい na て of ても, worden kaarten: 見ていただく, 渡ってもいい. ている en てしまう nooit.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6851,7 +6852,7 @@ Er worden geen indexbestanden verwijderd.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Export van bekende woorden uit Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7244,7 +7245,7 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Volume</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10621,11 +10622,11 @@ Er worden geen indexbestanden verwijderd.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Wachten tot het taalpakket is gedownload…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Het downloaden van het taalpakket is mislukt, dus er is niets gedownload.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11495,7 +11496,7 @@ Een bron die na een app-upgrade niet meer werkt, herstel je met Alles opnieuw im
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>De instellingen konden niet worden opgeslagen. Anki Miner blijft het proberen; als je het nu sluit, gaan je laatste wijzigingen verloren.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13781,156 +13782,165 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
     <name>VolumeTab</name>
     <message>
         <source>Applying…</source>
-        <translation type="unfinished">Toepassen…</translation>
+        <translation>Toepassen…</translation>
     </message>
     <message>
         <source>Cancelling…</source>
-        <translation type="unfinished">Annuleren…</translation>
+        <translation>Annuleren…</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">Geannuleerd.</translation>
+        <translation>Geannuleerd.</translation>
     </message>
     <message>
         <source>Settings changed since this scan; re-scan before applying.</source>
-        <translation type="unfinished">De instellingen zijn sinds deze scan gewijzigd; scan opnieuw voordat je toepast.</translation>
+        <translation>De instellingen zijn sinds deze scan gewijzigd; scan opnieuw voordat je toepast.</translation>
     </message>
     <message>
         <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation type="unfinished">Kan de stapelnamen niet uit Anki ophalen — alle stapels worden gescand.</translation>
+        <translation>Kan de stapelnamen niet uit Anki ophalen — alle stapels worden gescand.</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
-        <translation type="unfinished" />
+        <translation>Volume kon niet worden voltooid.</translation>
     </message>
     <message>
         <source>Deck</source>
-        <translation type="unfinished">Stapel</translation>
+        <translation>Stapel</translation>
     </message>
     <message>
         <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Het volume gelijktrekken van de zinsaudio op kaarten die al in Anki staan. Elk fragment wordt onder dezelfde bestandsnaam vervangen en dit kan niet ongedaan worden gemaakt.</translation>
     </message>
     <message>
         <source>All decks</source>
-        <translation type="unfinished">Alle stapels</translation>
+        <translation>Alle stapels</translation>
     </message>
     <message>
         <source>Scan Anki (read-only)</source>
-        <translation type="unfinished">Anki scannen (alleen lezen)</translation>
+        <translation>Anki scannen (alleen lezen)</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Annuleren</translation>
+        <translation>Annuleren</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">Voorbeeld</translation>
+        <translation>Voorbeeld</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished" />
+        <translation>Fragment</translation>
     </message>
     <message>
         <source>Loudness (LUFS)</source>
-        <translation type="unfinished" />
+        <translation>Luidheid (LUFS)</translation>
     </message>
     <message>
         <source>Change (dB)</source>
-        <translation type="unfinished" />
+        <translation>Wijziging (dB)</translation>
     </message>
     <message>
         <source>Replace Clips in Anki</source>
-        <translation type="unfinished" />
+        <translation>Fragmenten vervangen in Anki</translation>
     </message>
     <message>
         <source>Volume works on the selected Anki deck.</source>
-        <translation type="unfinished" />
+        <translation>Volume werkt op de geselecteerde Anki-stapel.</translation>
     </message>
     <message>
         <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
-        <translation type="unfinished" />
+        <translation>Wijs eerst Veld voor audio toe in Instellingen → Kaarten &amp; Anki.</translation>
     </message>
     <message>
         <source>Volume scan</source>
-        <translation type="unfinished" />
+        <translation>Volumescan</translation>
     </message>
     <message>
         <source>Scanning…</source>
-        <translation type="unfinished">Scannen…</translation>
+        <translation>Scannen…</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Geen overeenkomende notities — notitietype "%1" in stapel "%2". Controleer Instellingen → Kaarten &amp; Anki.</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Geen overeenkomende notities — notitietype "%1". Controleer Instellingen → Kaarten &amp; Anki.</translation>
     </message>
     <message>
         <source>These notes have no sentence audio.</source>
-        <translation type="unfinished" />
+        <translation>Deze notities hebben geen zinsaudio.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) will change, out of %1 checked.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n fragment wordt gewijzigd, van de %1 gecontroleerde.</numerusform>
+            <numerusform>%n fragmenten worden gewijzigd, van de %1 gecontroleerde.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Showing first %n row(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Eerste %n rij wordt getoond.</numerusform>
+            <numerusform>Eerste %n rijen worden getoond.</numerusform>
         </translation>
     </message>
     <message>
         <source>No clip needs a change.</source>
-        <translation type="unfinished" />
+        <translation>Geen enkel fragment hoeft te worden gewijzigd.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — too short or silent.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n fragment overgeslagen — te kort of stil.</numerusform>
+            <numerusform>%n fragmenten overgeslagen — te kort of stil.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not MP3 or Opus.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n fragment overgeslagen — geen MP3 of Opus.</numerusform>
+            <numerusform>%n fragmenten overgeslagen — geen MP3 of Opus.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not in Anki's media.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n fragment overgeslagen — niet in de media van Anki.</numerusform>
+            <numerusform>%n fragmenten overgeslagen — niet in de media van Anki.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — could not be read (see log).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n fragment overgeslagen — kon niet worden gelezen (zie logboek).</numerusform>
+            <numerusform>%n fragmenten overgeslagen — konden niet worden gelezen (zie logboek).</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Volume</translation>
     </message>
     <message numerus="yes">
         <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Klaar met fouten — zie logboek. %n fragment kon niet worden vervangen; scan opnieuw om het nog eens te proberen.</numerusform>
+            <numerusform>Klaar met fouten — zie logboek. %n fragmenten konden niet worden vervangen; scan opnieuw om het nog eens te proberen.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Evened out %n clip(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n fragment gelijkgetrokken.</numerusform>
+            <numerusform>%n fragmenten gelijkgetrokken.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n skipped — changed or deleted since the scan.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n overgeslagen — gewijzigd of verwijderd sinds de scan.</numerusform>
+            <numerusform>%n overgeslagen — gewijzigd of verwijderd sinds de scan.</numerusform>
         </translation>
     </message>
 </context><context>

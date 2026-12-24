@@ -1447,7 +1447,7 @@ Podprte oblike: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo 
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Ob naslednjem zagonu znova poskusi besede, za katere spletni vir ni imel zvoka</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2713,35 +2713,35 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Zbiraj slovnične strukture</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Ustvari kartice za stavčno slovnico, npr. んだ, でしょう in ください. Izklopite, če želite zbirati samo besede.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Zbiraj medmete</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Ustvari kartice za medmete, ki so v slovarju, npr. えっと, ねえ, あっ in ははは. Privzeto izklopljeno.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Zbiraj imena oseb</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Ustvari kartice za imena oseb, npr. 佐藤, 美咲 in 山田太郎. Privzeto izklopljeno: ime ne postane kartica niti takrat, ko se zbirajo lastna imena.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Zbiraj besede po obliki て</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Ustvari kartice za やる, いただく, くださる in いい po obliki て, npr. 見ていただく in 渡ってもいい. Privzeto vklopljeno.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3193,11 +3193,11 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     </message>
     <message>
         <source>Even out the volume of existing cards</source>
-        <translation type="unfinished" />
+        <translation>Izenačevanje glasnosti obstoječih kartic</translation>
     </message>
     <message>
         <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Izmeri glasnost zvoka stavkov na karticah, ki so že v Anki, nato pretihe in preglasne posnetke privede na enako glasnost. Spremenijo se samo zvočne datoteke, nikoli zapiski. Tega ni mogoče razveljaviti.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -4559,7 +4559,7 @@ To bo spremenilo %n zapiskov (%1) in jim dodalo oznako %2. Želite nadaljevati?<
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Nov komplet ne more biti znotraj izvornega kompleta.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6204,39 +6204,39 @@ Nobena datoteka na disku ne bo izbrisana.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Slovnica</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Zbiraj slovnične strukture</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Stavčna slovnica, npr. んだ, でしょう in ください, postane kartica.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Zbiraj medmete</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Medmeti, ki so v slovarju, postanejo kartice: えっと, ねえ, あっ, ははは. Jecljanje in glasovi brez slovarskega vnosa nikoli.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Zbiraj imena oseb</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Imena oseb postanejo kartice: 佐藤, 美咲, 山田太郎. Ko je izklopljeno, ime nikoli ne postane kartica, niti takrat, ko se zbirajo lastna imena. Imena z belega seznama se zbirajo v vsakem primeru.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Zbiraj besede po obliki て</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく in くださる po て ter いい po て ali ても postanejo kartice: 見ていただく, 渡ってもいい. ている in てしまう nikoli.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6946,7 +6946,7 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Izvoz znanih besed Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7341,7 +7341,7 @@ Besede za dodajanje: %3. Želite nadaljevati?</translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Glasnost</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10740,11 +10740,11 @@ Nobena datoteka indeksa ne bo izbrisana.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Čakanje na dokončanje prenosa jezikovnega paketa …</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Prenos jezikovnega paketa ni uspel, zato ni bilo preneseno nič.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11618,7 +11618,7 @@ Vir, ki je po nadgradnji aplikacije prenehal delovati, popravite z gumbom Znova 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Nastavitev ni bilo mogoče shraniti. Anki Miner še naprej poskuša; če ga zdaj zaprete, izgubite zadnje spremembe.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13932,156 +13932,183 @@ Nameščeni viri in tema se ohranijo.</translation>
     <name>VolumeTab</name>
     <message>
         <source>Applying…</source>
-        <translation type="unfinished">Uveljavljanje …</translation>
+        <translation>Uveljavljanje …</translation>
     </message>
     <message>
         <source>Cancelling…</source>
-        <translation type="unfinished">Preklicovanje …</translation>
+        <translation>Preklicovanje …</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">Preklicano.</translation>
+        <translation>Preklicano.</translation>
     </message>
     <message>
         <source>Settings changed since this scan; re-scan before applying.</source>
-        <translation type="unfinished">Nastavitve so se po tem pregledu spremenile; pred uveljavitvijo znova preglejte.</translation>
+        <translation>Nastavitve so se po tem pregledu spremenile; pred uveljavitvijo znova preglejte.</translation>
     </message>
     <message>
         <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation type="unfinished">Imen kompletov ni bilo mogoče pridobiti iz Anki — pregledujejo se vsi kompleti.</translation>
+        <translation>Imen kompletov ni bilo mogoče pridobiti iz Anki — pregledujejo se vsi kompleti.</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
-        <translation type="unfinished" />
+        <translation>Orodje Glasnost ni moglo dokončati dela.</translation>
     </message>
     <message>
         <source>Deck</source>
-        <translation type="unfinished">Komplet</translation>
+        <translation>Komplet</translation>
     </message>
     <message>
         <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Izenači glasnost zvoka stavkov na karticah, ki so že v Anki. Vsak posnetek se zamenja pod istim imenom datoteke in tega ni mogoče razveljaviti.</translation>
     </message>
     <message>
         <source>All decks</source>
-        <translation type="unfinished">Vsi kompleti</translation>
+        <translation>Vsi kompleti</translation>
     </message>
     <message>
         <source>Scan Anki (read-only)</source>
-        <translation type="unfinished">Preglej Anki (samo branje)</translation>
+        <translation>Preglej Anki (samo branje)</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Prekliči</translation>
+        <translation>Prekliči</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">Predogled</translation>
+        <translation>Predogled</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished" />
+        <translation>Posnetek</translation>
     </message>
     <message>
         <source>Loudness (LUFS)</source>
-        <translation type="unfinished" />
+        <translation>Glasnost (LUFS)</translation>
     </message>
     <message>
         <source>Change (dB)</source>
-        <translation type="unfinished" />
+        <translation>Sprememba (dB)</translation>
     </message>
     <message>
         <source>Replace Clips in Anki</source>
-        <translation type="unfinished" />
+        <translation>Zamenjaj posnetke v Anki</translation>
     </message>
     <message>
         <source>Volume works on the selected Anki deck.</source>
-        <translation type="unfinished" />
+        <translation>Orodje Glasnost deluje na izbranem kompletu Anki.</translation>
     </message>
     <message>
         <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
-        <translation type="unfinished" />
+        <translation>Najprej preslikajte Polje zvoka v razdelku Nastavitve → Kartice in Anki.</translation>
     </message>
     <message>
         <source>Volume scan</source>
-        <translation type="unfinished" />
+        <translation>Pregled glasnosti</translation>
     </message>
     <message>
         <source>Scanning…</source>
-        <translation type="unfinished">Pregledovanje …</translation>
+        <translation>Pregledovanje …</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Noben zapisek se ne ujema — vrsta zapiska „%1“ v kompletu „%2“. Preverite Nastavitve → Kartice in Anki.</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Noben zapisek se ne ujema — vrsta zapiska „%1“. Preverite Nastavitve → Kartice in Anki.</translation>
     </message>
     <message>
         <source>These notes have no sentence audio.</source>
-        <translation type="unfinished" />
+        <translation>Ti zapiski nimajo zvoka stavkov.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) will change, out of %1 checked.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Spremenil se bo %n posnetek; skupaj pregledano: %1.</numerusform>
+            <numerusform>Spremenila se bosta %n posnetka; skupaj pregledano: %1.</numerusform>
+            <numerusform>Spremenili se bodo %n posnetki; skupaj pregledano: %1.</numerusform>
+            <numerusform>Spremenilo se bo %n posnetkov; skupaj pregledano: %1.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Showing first %n row(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Prikazana je prva %n vrstica.</numerusform>
+            <numerusform>Prikazani sta prvi %n vrstici.</numerusform>
+            <numerusform>Prikazane so prve %n vrstice.</numerusform>
+            <numerusform>Prikazanih je prvih %n vrstic.</numerusform>
         </translation>
     </message>
     <message>
         <source>No clip needs a change.</source>
-        <translation type="unfinished" />
+        <translation>Nobenega posnetka ni treba spremeniti.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — too short or silent.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Preskočen je %n posnetek — prekratek ali brez zvoka.</numerusform>
+            <numerusform>Preskočena sta %n posnetka — prekratka ali brez zvoka.</numerusform>
+            <numerusform>Preskočeni so %n posnetki — prekratki ali brez zvoka.</numerusform>
+            <numerusform>Preskočenih je %n posnetkov — prekratki ali brez zvoka.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not MP3 or Opus.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Preskočen je %n posnetek — ni MP3 ali Opus.</numerusform>
+            <numerusform>Preskočena sta %n posnetka — nista MP3 ali Opus.</numerusform>
+            <numerusform>Preskočeni so %n posnetki — niso MP3 ali Opus.</numerusform>
+            <numerusform>Preskočenih je %n posnetkov — niso MP3 ali Opus.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not in Anki's media.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Preskočen je %n posnetek — ni ga med mediji Anki.</numerusform>
+            <numerusform>Preskočena sta %n posnetka — ni ju med mediji Anki.</numerusform>
+            <numerusform>Preskočeni so %n posnetki — ni jih med mediji Anki.</numerusform>
+            <numerusform>Preskočenih je %n posnetkov — ni jih med mediji Anki.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — could not be read (see log).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Preskočen je %n posnetek — ni ga bilo mogoče prebrati (glejte dnevnik).</numerusform>
+            <numerusform>Preskočena sta %n posnetka — ni ju bilo mogoče prebrati (glejte dnevnik).</numerusform>
+            <numerusform>Preskočeni so %n posnetki — ni jih bilo mogoče prebrati (glejte dnevnik).</numerusform>
+            <numerusform>Preskočenih je %n posnetkov — ni jih bilo mogoče prebrati (glejte dnevnik).</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Glasnost</translation>
     </message>
     <message numerus="yes">
         <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Končano z napakami — glejte dnevnik. %n posnetka ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
+            <numerusform>Končano z napakami — glejte dnevnik. %n posnetkov ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
+            <numerusform>Končano z napakami — glejte dnevnik. %n posnetkov ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
+            <numerusform>Končano z napakami — glejte dnevnik. %n posnetkov ni bilo mogoče zamenjati; za ponovni poskus znova preglejte.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Evened out %n clip(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Izenačena je glasnost %n posnetka.</numerusform>
+            <numerusform>Izenačena je glasnost %n posnetkov.</numerusform>
+            <numerusform>Izenačena je glasnost %n posnetkov.</numerusform>
+            <numerusform>Izenačena je glasnost %n posnetkov.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n skipped — changed or deleted since the scan.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Preskočen %n posnetek — po pregledu spremenjen ali izbrisan.</numerusform>
+            <numerusform>Preskočena %n posnetka — po pregledu spremenjena ali izbrisana.</numerusform>
+            <numerusform>Preskočeni %n posnetki — po pregledu spremenjeni ali izbrisani.</numerusform>
+            <numerusform>Preskočenih %n posnetkov — po pregledu spremenjeni ali izbrisani.</numerusform>
         </translation>
     </message>
 </context><context>

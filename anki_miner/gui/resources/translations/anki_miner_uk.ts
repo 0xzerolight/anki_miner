@@ -1445,7 +1445,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Повторювати під час наступного запуску пошук слів, для яких в онлайн-джерелі не знайшлося аудіо</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2707,35 +2707,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Видобувати граматичні конструкції</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Створює картки для граматики речення, як-от んだ, でしょう і ください. Вимкніть, щоб видобувати лише слова.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Видобувати вигуки</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Створює картки для вигуків, які є у словнику, як-от えっと, ねえ, あっ і ははは. Типово вимкнено.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Видобувати імена людей</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Створює картки для імен людей, як-от 佐藤, 美咲 і 山田太郎. Типово вимкнено: ім’я не стає карткою, навіть якщо видобуваються власні назви.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Видобувати слова після て-форми</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Створює картки для やる, いただく, くださる і いい після て-форми, як-от 見ていただく і 渡ってもいい. Типово ввімкнено.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3187,11 +3187,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Even out the volume of existing cards</source>
-        <translation type="unfinished" />
+        <translation>Вирівнювання гучності наявних карток</translation>
     </message>
     <message>
         <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Вимірює гучність аудіо речень на картках, які вже є в Anki, і зводить надто тихі й надто гучні кліпи до однієї гучності. Змінюються лише аудіофайли, але не нотатки. Цю дію не можна скасувати.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -3637,8 +3637,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Не вдалося додати до Anki %n медіафайл; проскануйте знову, щоб повторити.</numerusform>
+            <numerusform>Не вдалося додати до Anki %n медіафайли; проскануйте знову, щоб повторити.</numerusform>
+            <numerusform>Не вдалося додати до Anki %n медіафайлів; проскануйте знову, щоб повторити.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4531,7 +4533,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Нова колода не може бути всередині вихідної колоди.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6155,39 +6157,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Граматика</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Видобувати граматичні конструкції</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Граматика речення, як-от んだ, でしょう і ください, стає картками.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Видобувати вигуки</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Вигуки, які є у словнику, стають картками: えっと, ねえ, あっ, ははは. Затинання та звуки без словникової статті — ніколи.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Видобувати імена людей</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Імена людей стають картками: 佐藤, 美咲, 山田太郎. Якщо вимкнено, ім’я ніколи не стає карткою, навіть якщо видобуваються власні назви. Імена з білого списку видобуваються в будь-якому разі.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Видобувати слова після て-форми</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく і くださる після て, а також いい після て або ても стають картками: 見ていただく, 渡ってもいい. ている і てしまう — ніколи.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6897,7 +6899,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Експорт відомих слів Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7291,7 +7293,7 @@ Words to add: %3. Continue?</source>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Гучність</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10679,11 +10681,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Очікування завершення завантаження мовного пакета…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Не вдалося завантажити мовний пакет, тому нічого не завантажено.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11555,7 +11557,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Не вдалося зберегти налаштування. Anki Miner продовжує спроби; якщо закрити його зараз, останні зміни буде втрачено.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13855,156 +13857,174 @@ Your installed resources and your theme are kept.</source>
     <name>VolumeTab</name>
     <message>
         <source>Applying…</source>
-        <translation type="unfinished">Застосування…</translation>
+        <translation>Застосування…</translation>
     </message>
     <message>
         <source>Cancelling…</source>
-        <translation type="unfinished">Скасування…</translation>
+        <translation>Скасування…</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">Скасовано.</translation>
+        <translation>Скасовано.</translation>
     </message>
     <message>
         <source>Settings changed since this scan; re-scan before applying.</source>
-        <translation type="unfinished">Налаштування змінилися після цього сканування; проскануйте знову перед застосуванням.</translation>
+        <translation>Налаштування змінилися після цього сканування; проскануйте знову перед застосуванням.</translation>
     </message>
     <message>
         <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation type="unfinished">Не вдалося отримати назви колод з Anki — сканування всіх колод.</translation>
+        <translation>Не вдалося отримати назви колод з Anki — сканування всіх колод.</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
-        <translation type="unfinished" />
+        <translation>Інструменту «Гучність» не вдалося завершити роботу.</translation>
     </message>
     <message>
         <source>Deck</source>
-        <translation type="unfinished">Колода</translation>
+        <translation>Колода</translation>
     </message>
     <message>
         <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Вирівнює гучність аудіо речень на картках, які вже є в Anki. Кожен кліп замінюється під тим самим іменем файлу; цю дію не можна скасувати.</translation>
     </message>
     <message>
         <source>All decks</source>
-        <translation type="unfinished">Усі колоди</translation>
+        <translation>Усі колоди</translation>
     </message>
     <message>
         <source>Scan Anki (read-only)</source>
-        <translation type="unfinished">Сканувати Anki (лише читання)</translation>
+        <translation>Сканувати Anki (лише читання)</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Скасувати</translation>
+        <translation>Скасувати</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">Попередній перегляд</translation>
+        <translation>Попередній перегляд</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished" />
+        <translation>Кліп</translation>
     </message>
     <message>
         <source>Loudness (LUFS)</source>
-        <translation type="unfinished" />
+        <translation>Гучність (LUFS)</translation>
     </message>
     <message>
         <source>Change (dB)</source>
-        <translation type="unfinished" />
+        <translation>Зміна (dB)</translation>
     </message>
     <message>
         <source>Replace Clips in Anki</source>
-        <translation type="unfinished" />
+        <translation>Замінити кліпи в Anki</translation>
     </message>
     <message>
         <source>Volume works on the selected Anki deck.</source>
-        <translation type="unfinished" />
+        <translation>Інструмент «Гучність» працює з вибраною колодою Anki.</translation>
     </message>
     <message>
         <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
-        <translation type="unfinished" />
+        <translation>Спочатку зіставте «Поле аудіо» в розділі Налаштування → Картки й Anki.</translation>
     </message>
     <message>
         <source>Volume scan</source>
-        <translation type="unfinished" />
+        <translation>Сканування гучності</translation>
     </message>
     <message>
         <source>Scanning…</source>
-        <translation type="unfinished">Сканування…</translation>
+        <translation>Сканування…</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Жодна нотатка не відповідає — тип нотатки "%1" у колоді "%2". Перевірте Налаштування → Картки й Anki.</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Жодна нотатка не відповідає — тип нотатки "%1". Перевірте Налаштування → Картки й Anki.</translation>
     </message>
     <message>
         <source>These notes have no sentence audio.</source>
-        <translation type="unfinished" />
+        <translation>Ці нотатки не мають аудіо речень.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) will change, out of %1 checked.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Буде змінено %n кліп; усього перевірено: %1.</numerusform>
+            <numerusform>Буде змінено %n кліпи; усього перевірено: %1.</numerusform>
+            <numerusform>Буде змінено %n кліпів; усього перевірено: %1.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Showing first %n row(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Показано перший %n рядок.</numerusform>
+            <numerusform>Показано перші %n рядки.</numerusform>
+            <numerusform>Показано перші %n рядків.</numerusform>
         </translation>
     </message>
     <message>
         <source>No clip needs a change.</source>
-        <translation type="unfinished" />
+        <translation>Жоден кліп не потребує змін.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — too short or silent.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n кліп пропущено — надто короткий або без звуку.</numerusform>
+            <numerusform>%n кліпи пропущено — надто короткі або без звуку.</numerusform>
+            <numerusform>%n кліпів пропущено — надто короткі або без звуку.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not MP3 or Opus.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n кліп пропущено — не MP3 і не Opus.</numerusform>
+            <numerusform>%n кліпи пропущено — не MP3 і не Opus.</numerusform>
+            <numerusform>%n кліпів пропущено — не MP3 і не Opus.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not in Anki's media.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n кліп пропущено — немає в медіафайлах Anki.</numerusform>
+            <numerusform>%n кліпи пропущено — немає в медіафайлах Anki.</numerusform>
+            <numerusform>%n кліпів пропущено — немає в медіафайлах Anki.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — could not be read (see log).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n кліп пропущено — не вдалося прочитати (див. журнал).</numerusform>
+            <numerusform>%n кліпи пропущено — не вдалося прочитати (див. журнал).</numerusform>
+            <numerusform>%n кліпів пропущено — не вдалося прочитати (див. журнал).</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Гучність</translation>
     </message>
     <message numerus="yes">
         <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Завершено з помилками — див. журнал. Не вдалося замінити %n кліп; проскануйте знову, щоб повторити.</numerusform>
+            <numerusform>Завершено з помилками — див. журнал. Не вдалося замінити %n кліпи; проскануйте знову, щоб повторити.</numerusform>
+            <numerusform>Завершено з помилками — див. журнал. Не вдалося замінити %n кліпів; проскануйте знову, щоб повторити.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Evened out %n clip(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Вирівняно гучність %n кліпу.</numerusform>
+            <numerusform>Вирівняно гучність %n кліпів.</numerusform>
+            <numerusform>Вирівняно гучність %n кліпів.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n skipped — changed or deleted since the scan.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Пропущено: %n — змінено або видалено після сканування.</numerusform>
+            <numerusform>Пропущено: %n — змінено або видалено після сканування.</numerusform>
+            <numerusform>Пропущено: %n — змінено або видалено після сканування.</numerusform>
         </translation>
     </message>
 </context><context>

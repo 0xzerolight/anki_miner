@@ -1441,7 +1441,7 @@ Támogatott formátumok: AJT (index.json + media/), NHK16 (entries.json + audio/
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Azon szavak újrapróbálása a következő futtatáskor, amelyekhez egy online forrásnak nem volt hangja</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2695,35 +2695,35 @@ Indexfájl nem törlődik.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Nyelvtani szerkezetek gyűjtése</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Kártya készítése a mondatnyelvtani elemekből, például: んだ, でしょう és ください. Kapcsolja ki, ha csak szavakat szeretne gyűjteni.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Indulatszavak gyűjtése</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Kártya készítése a szótárban szereplő indulatszavakból, például: えっと, ねえ, あっ és ははは. Alapértelmezés szerint ki.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Személynevek gyűjtése</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Kártya készítése a személynevekből, például: 佐藤, 美咲 és 山田太郎. Alapértelmezés szerint ki: a névből akkor sem lesz kártya, ha a tulajdonnevek gyűjtése be van kapcsolva.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>A て-alak utáni szavak gyűjtése</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Kártya készítése a て-alak utáni やる, いただく, くださる és いい szavakból, például: 見ていただく és 渡ってもいい. Alapértelmezés szerint be.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3175,11 +3175,11 @@ Indexfájl nem törlődik.</translation>
     </message>
     <message>
         <source>Even out the volume of existing cards</source>
-        <translation type="unfinished" />
+        <translation>Meglévő kártyák hangerejének kiegyenlítése</translation>
     </message>
     <message>
         <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Megméri az Ankiban már meglévő kártyák mondathangjának hangerejét, majd a túl halk vagy túl hangos klipeket egységes hangerőre hozza. Csak a hangfájlok változnak, a jegyzetek soha. Ez nem vonható vissza.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -3597,8 +3597,8 @@ Ez %n jegyzetet módosít (%1), és ezzel a címkével látja el őket: %2. Foly
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n médiafájlt nem sikerült hozzáadni az Ankihoz; az újrapróbáláshoz vizsgálja át újra.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4481,7 +4481,7 @@ Ez %n jegyzetet módosít (%1), és ezzel a címkével látja el őket: %2. Foly
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Az új pakli nem lehet a forráspaklin belül.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6063,39 +6063,39 @@ A lemezről nem törlődik fájl.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Nyelvtan</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Nyelvtani szerkezetek gyűjtése</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>A mondatnyelvtani elemekből (például: んだ, でしょう és ください) kártya lesz.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Indulatszavak gyűjtése</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>A szótárban szereplő indulatszavakból kártya lesz: えっと, ねえ, あっ, ははは. A dadogásból és a szótári szócikk nélküli hangokból soha.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Személynevek gyűjtése</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>A személynevekből kártya lesz: 佐藤, 美咲, 山田太郎. Kikapcsolva a névből soha nem lesz kártya, akkor sem, ha a tulajdonnevek gyűjtése be van kapcsolva. A fehérlistás nevek mindenképp gyűjtésre kerülnek.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>A て-alak utáni szavak gyűjtése</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>A て utáni やる, いただく és くださる, valamint a て vagy ても utáni いい szóból kártya lesz: 見ていただく, 渡ってもいい. A ている és a てしまう alakból soha.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6805,7 +6805,7 @@ Indexfájl nem törlődik.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Anki Miner – ismert szavak exportja</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7197,7 +7197,7 @@ Hozzáadandó szavak: %3. Folytatja?</translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Hangerő</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10563,11 +10563,11 @@ Indexfájl nem törlődik.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Várakozás a nyelvi csomag letöltésének befejezésére…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>A nyelvi csomag letöltése nem sikerült, ezért semmi sem lett letöltve.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11435,7 +11435,7 @@ Az alkalmazásfrissítés után nem működő forrást az Összes újraimportál
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>A beállításokat nem sikerült menteni. Az Anki Miner tovább próbálkozik; ha most bezárja, a legutóbbi módosítások elvesznek.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13707,156 +13707,156 @@ A telepített erőforrások és a téma megmarad.</translation>
     <name>VolumeTab</name>
     <message>
         <source>Applying…</source>
-        <translation type="unfinished">Alkalmazás…</translation>
+        <translation>Alkalmazás…</translation>
     </message>
     <message>
         <source>Cancelling…</source>
-        <translation type="unfinished">Megszakítás…</translation>
+        <translation>Megszakítás…</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished">Megszakítva.</translation>
+        <translation>Megszakítva.</translation>
     </message>
     <message>
         <source>Settings changed since this scan; re-scan before applying.</source>
-        <translation type="unfinished">A beállítások megváltoztak a vizsgálat óta; alkalmazás előtt vizsgálja át újra.</translation>
+        <translation>A beállítások megváltoztak a vizsgálat óta; alkalmazás előtt vizsgálja át újra.</translation>
     </message>
     <message>
         <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation type="unfinished">Nem sikerült lekérni a paklineveket az Ankiból — az összes pakli átvizsgálása.</translation>
+        <translation>Nem sikerült lekérni a paklineveket az Ankiból — az összes pakli átvizsgálása.</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
-        <translation type="unfinished" />
+        <translation>A Hangerő eszköz nem tudta befejezni a műveletet.</translation>
     </message>
     <message>
         <source>Deck</source>
-        <translation type="unfinished">Pakli</translation>
+        <translation>Pakli</translation>
     </message>
     <message>
         <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
-        <translation type="unfinished" />
+        <translation>Kiegyenlíti az Ankiban már meglévő kártyák mondathangjának hangerejét. Minden klip azonos fájlnéven cserélődik le, és ez nem vonható vissza.</translation>
     </message>
     <message>
         <source>All decks</source>
-        <translation type="unfinished">Minden pakli</translation>
+        <translation>Minden pakli</translation>
     </message>
     <message>
         <source>Scan Anki (read-only)</source>
-        <translation type="unfinished">Anki átvizsgálása (csak olvasás)</translation>
+        <translation>Anki átvizsgálása (csak olvasás)</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Mégse</translation>
+        <translation>Mégse</translation>
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished">Előnézet</translation>
+        <translation>Előnézet</translation>
     </message>
     <message>
         <source>Clip</source>
-        <translation type="unfinished" />
+        <translation>Klip</translation>
     </message>
     <message>
         <source>Loudness (LUFS)</source>
-        <translation type="unfinished" />
+        <translation>Hangerő (LUFS)</translation>
     </message>
     <message>
         <source>Change (dB)</source>
-        <translation type="unfinished" />
+        <translation>Változás (dB)</translation>
     </message>
     <message>
         <source>Replace Clips in Anki</source>
-        <translation type="unfinished" />
+        <translation>Klipek cseréje az Ankiban</translation>
     </message>
     <message>
         <source>Volume works on the selected Anki deck.</source>
-        <translation type="unfinished" />
+        <translation>A Hangerő eszköz a kiválasztott Anki-paklin dolgozik.</translation>
     </message>
     <message>
         <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
-        <translation type="unfinished" />
+        <translation>Előbb rendelje hozzá a Hang mezőt itt: Beállítások → Kártyák és Anki.</translation>
     </message>
     <message>
         <source>Volume scan</source>
-        <translation type="unfinished" />
+        <translation>Hangerő-vizsgálat</translation>
     </message>
     <message>
         <source>Scanning…</source>
-        <translation type="unfinished">Átvizsgálás…</translation>
+        <translation>Átvizsgálás…</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Nincs egyező jegyzet — jegyzettípus: „%1”, pakli: „%2”. Ellenőrizze: Beállítások → Kártyák és Anki.</translation>
     </message>
     <message>
         <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
-        <translation type="unfinished" />
+        <translation>Nincs egyező jegyzet — jegyzettípus: „%1”. Ellenőrizze: Beállítások → Kártyák és Anki.</translation>
     </message>
     <message>
         <source>These notes have no sentence audio.</source>
-        <translation type="unfinished" />
+        <translation>Ezekben a jegyzetekben nincs mondathang.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) will change, out of %1 checked.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n klip fog változni; összesen ellenőrizve: %1.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Showing first %n row(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Az első %n sor látható.</numerusform>
         </translation>
     </message>
     <message>
         <source>No clip needs a change.</source>
-        <translation type="unfinished" />
+        <translation>Egyik klipet sem kell módosítani.</translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — too short or silent.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n klip kihagyva — túl rövid vagy néma.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not MP3 or Opus.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n klip kihagyva — nem MP3 vagy Opus.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — not in Anki's media.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n klip kihagyva — nincs az Anki médiafájljai között.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n clip(s) skipped — could not be read (see log).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n klip kihagyva — nem sikerült beolvasni (lásd a naplót).</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
-        <translation type="unfinished" />
+        <translation>Hangerő</translation>
     </message>
     <message numerus="yes">
         <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Hibákkal fejeződött be — lásd a naplót. %n klipet nem sikerült lecserélni; az újrapróbáláshoz vizsgálja át újra.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Evened out %n clip(s).</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n klip hangereje kiegyenlítve.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n skipped — changed or deleted since the scan.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n kihagyva — a vizsgálat óta megváltozott vagy törölték.</numerusform>
         </translation>
     </message>
 </context><context>
