@@ -1369,11 +1369,37 @@ class TestPlaylistAdd:
     def test_resolve_error_logged_and_recovers(self, tab):
         tab._add_flow.add_urls([PLAYLIST_URL])
 
-        tab._add_flow._on_playlist_resolve_error("yt-dlp exploded")
+        resolver = tab._add_flow._playlist_resolve_worker
+        resolver.playlist_error.connect.call_args.args[0]("yt-dlp exploded")
         tab._add_flow._on_playlist_resolve_finished()
 
         assert "yt-dlp exploded" in tab.log_widget.text_edit.toPlainText()
         assert tab._add_flow._playlist_resolve_worker is None
+        assert tab._queue.all_items() == []
+
+    def test_mixed_url_queues_its_video_when_the_playlist_cannot_be_read(self, tab):
+        """A Watch Later or private list still leaves the one video the link names."""
+        tab.url_edit.setPlainText(MIXED_URL)
+        tab._on_mine_clicked()
+        resolver = tab._add_flow._playlist_resolve_worker
+
+        resolver.playlist_error.connect.call_args.args[0]("That URL is not a playlist")
+        tab._add_flow._on_playlist_resolve_finished()
+
+        assert [item.url for item in tab._queue.all_items()] == [MIXED_URL]
+        # Probed as one video, as "Just this video" is.
+        assert tab._probe_worker_cls.call_args.kwargs["single_video"] is True
+        assert "That URL is not a playlist" in tab.log_widget.text_edit.toPlainText()
+        assert tab._mine_pending is True
+
+    def test_a_failed_resolve_after_clear_queues_nothing(self, tab):
+        tab._add_flow.add_urls([MIXED_URL])
+        resolver = tab._add_flow._playlist_resolve_worker
+        tab._add_flow.invalidate_pending()
+
+        resolver.playlist_error.connect.call_args.args[0]("timed out")
+
+        assert tab._queue.all_items() == []
 
     def test_resolve_finished_calls_delete_later(self, tab):
         """Y7: the finished resolve QThread is released via deleteLater() (as

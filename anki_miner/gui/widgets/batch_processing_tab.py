@@ -141,6 +141,7 @@ class BatchProcessingTab(FolderSeriesScreenBase):
         self.queue_panel = QueuePanel(queue=self.batch_queue)
         self.queue_panel.secondary_subtitle_enabled = self.config.secondary_subtitle_enabled
         self.queue_panel.process_requested.connect(self._process_queue)
+        self.queue_panel.retry_requested.connect(self._retry_rows)
         self.queue_panel.queue_controls.pause_requested.connect(self._on_pause_requested)
         self.queue_panel.queue_controls.resume_requested.connect(self._on_resume_requested)
         self.queue_panel.empty_changed.connect(self._on_queue_empty_changed)
@@ -617,7 +618,18 @@ class BatchProcessingTab(FolderSeriesScreenBase):
         # QueueItem when its folders validated. The queue is NOT rebuilt here --
         # doing so would mint new identities and lose the episode receipts that
         # stop a retry re-mining pairs already in Anki (D28, D30).
-        self._run_selection = self.queue_panel.runnable_items(include=folded)
+        self._mine_items(self.queue_panel.runnable_items(include=folded))
+
+    def _retry_rows(self, rows: list) -> None:
+        """Mine the failed rows Retry selected just reset, and nothing else."""
+        if self._is_processing:
+            return
+        self.clear_screen_issue()
+        self._mine_items(self.queue_panel.runnable_items(rows=rows))
+
+    def _mine_items(self, items: list[QueueItem]) -> None:
+        """Lock the queue and start a run over *items*, or say there is nothing to mine."""
+        self._run_selection = items
 
         if not self._run_selection:
             self.show_screen_issue(ScreenIssue(summary=self._empty_run_summary()))

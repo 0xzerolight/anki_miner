@@ -710,6 +710,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
             worker.item_pairs_progress.connect(self._on_item_pairs_progress)
             worker.item_completed.connect(self._on_item_completed)
             worker.item_failed.connect(self._on_item_failed)
+            worker.item_interrupted.connect(self._on_item_interrupted)
             # Run-level fatals (stale-dict gate, deck creation, preflight)
             # emit error THEN queue_finished; the flag keeps the terminal line
             # from reading "Complete".
@@ -833,6 +834,12 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         # Cards Anki already confirmed stay, so the closing line still counts them.
         self.presenter.show_info(self._closing_line(cards_created))
         self.show_screen_issue(ScreenIssue(summary=self.tr("Some episodes could not be mined."), details=error_message))
+
+    def _on_item_interrupted(self, _item_id: str, cards_created: int) -> None:
+        """A build cancelled between episodes: its finished episodes' cards still count."""
+        if self._from_superseded_worker():
+            return
+        self._record_receipt_counts(notes_added=cards_created, failed=False, interrupted=True)
 
     def _on_worker_error(self, message: str) -> None:
         """Run-level fatal from the worker: flag it and surface it."""

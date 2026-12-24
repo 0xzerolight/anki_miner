@@ -700,14 +700,20 @@ class PlaylistAddController:
                 u, ui, pl, g, c
             )
         )
-        worker.playlist_error.connect(self._on_playlist_resolve_error)
+        worker.playlist_error.connect(
+            lambda msg, u=url, ui=url_info, g=self._playlist_generation: self._on_playlist_resolve_error(u, ui, msg, g)
+        )
         worker.finished.connect(self._on_playlist_resolve_finished)
         self._playlist_resolve_worker = worker
         worker.start()
         self._callbacks.recompute_buttons()
 
-    def _on_playlist_resolve_error(self, message: str) -> None:
-        """Resolve failed — log it; the finished slot handles state cleanup."""
+    def _on_playlist_resolve_error(self, url: str, url_info: YouTubeUrlInfo, message: str, generation: int) -> None:
+        """Resolve failed — log it; the finished slot handles state cleanup.
+
+        A link that also names one video still queues that video: Watch Later
+        and private lists cannot be read, but the video can be mined.
+        """
         if self._shutdown_started:
             return  # late signal after shutdown: see _on_probe_done
         self._callbacks.log_error(
@@ -716,6 +722,8 @@ class PlaylistAddController:
                 message,
             )
         )
+        if url_info.kind == "video_in_playlist" and generation == self._playlist_generation:
+            self._add_videos([url], one_video=True)
 
     def _on_playlist_resolve_finished(self) -> None:
         """Drop the resolve handle once its QThread emits finished.

@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import QMessageBox
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.utils import file_dialogs
 from anki_miner.gui.widgets.settings_tab import SettingsTab
+from anki_miner.utils.youtube_url import YouTubeUrlInfo
 from tests.unit._import_flow_harness import make_stub_worker, run_scan_sync
 
 # ---------------------------------------------------------------------------
@@ -636,7 +637,9 @@ _LATE_SIGNALS = {
     "probe_error": lambda ctrl, item: ctrl._on_probe_error(item, "boom"),
     "playlist_entry_probed": lambda ctrl, item: ctrl._on_playlist_entry_probed(0, _probed_video_info()),
     "playlist_entry_failed": lambda ctrl, item: ctrl._on_playlist_entry_failed(0, "boom"),
-    "playlist_resolve_error": lambda ctrl, item: ctrl._on_playlist_resolve_error("boom"),
+    "playlist_resolve_error": lambda ctrl, item: ctrl._on_playlist_resolve_error(
+        item.url, YouTubeUrlInfo(kind="video_in_playlist", video_id=None, playlist_id=None), "boom", 0
+    ),
     "playlist_resolve_finished": lambda ctrl, item: ctrl._on_playlist_resolve_finished(),
     "playlist_probe_finished": lambda ctrl, item: ctrl._on_playlist_probe_finished(),
 }
