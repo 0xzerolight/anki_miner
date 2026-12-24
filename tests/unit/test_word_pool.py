@@ -244,6 +244,25 @@ class TestMergePoolsBestSentence:
         merged = merge_pools([[first], [_placed(_CLEAR, 1, EP2)]], best_sentence=_KEY)
         assert merged[0] is first
 
+    def test_the_pick_keeps_the_cue_merge_of_the_line_it_lands_on(self):
+        """The later episode's own word was stamped; its unstamped variant of that line must not win bare."""
+        first = _placed(_CROWDED, 4, EP1)
+        later = _placed(_CLEAR, 1, EP2, start=30.0)
+        later.line_expansion = (0, 1)
+        later.sentence_candidates = [
+            _placed(_CROWDED, 4, EP2, start=5.0),
+            _placed(_CLEAR, 1, EP2, start=30.0),
+            _placed(_CLEAR, 1, EP2, start=60.0),  # the same text on another cue has its own neighbours
+        ]
+        captured = list(later.sentence_candidates)
+        merged = merge_pools([[first], [later]], best_sentence=_KEY)
+        primary = merged[0]
+        assert (primary.sentence, primary.start_time, primary.video_file) == (_CLEAR, 30.0, EP2)
+        assert primary.line_expansion == (0, 1)
+        assert [c.line_expansion for c in primary.sentence_candidates] == [(0, 0), (0, 0), (0, 1), (0, 0)]
+        # The episode's own variants are never written to.
+        assert all(c.line_expansion == (0, 0) for c in captured)
+
     def test_other_words_keep_their_order(self):
         dog = _word("犬", video=EP1)
         cat = _placed(_CROWDED, 4, EP1)
