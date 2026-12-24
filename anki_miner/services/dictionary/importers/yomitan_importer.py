@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, TypeVar
 
 from anki_miner.exceptions import SetupError, raise_if_cancelled
+from anki_miner.languages._spaced.form_of import NON_LEMMA_TAG
 from anki_miner.services._sqlite_index import (
     language_identity,
     read_slot_language,
@@ -313,6 +314,12 @@ def _render_bank(term_file: Path, *, sequenced: bool, dict_id: str, content_dict
         definition_tags = _definition_tags(entry)
         extra_term_tags = [t for t in str(entry[7]).split(" ") if t] if len(entry) > 7 and entry[7] else []
         all_tags = definition_tags + extra_term_tags
+        # A row of nothing but deinflection pairs names another headword and
+        # defines nothing. wty tags such rows ``non-lemma`` itself; KRDICT 2.0.0
+        # leaves them untagged (케찹 -> 케첩), and the lookup would then print the
+        # bare target as the definition instead of the target's own entry.
+        if NON_LEMMA_TAG not in all_tags and all(isinstance(member, list) for member in glossary):
+            all_tags.append(NON_LEMMA_TAG)
         # Column 4 (entry[3]) is `ruleIdentifiers`: the space-separated
         # deinflection condition flags. Stored raw on DictRow.rules for
         # the schema-v3 deinflector-fallback consumer (plan item 5.2).

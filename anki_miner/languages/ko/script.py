@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from anki_miner.languages.profile import ScriptFilterOption, SentenceRules
+from anki_miner.languages.profile import ROW_READING_ATTR, ScriptFilterOption, SentenceRules
 from anki_miner.utils.ja_normalize import is_cjk_ideograph
 
 #: Hangul syllables plus every jamo block: conjoining (U+1100-11FF),
@@ -108,27 +108,47 @@ class KoreanScript:
         return any(is_hangul(c) or is_hanja(c) for c in text)
 
 
-#: A KRDICT row that only redirects (카톨릭 → 가톨릭, 팔-(팔고, 팔아…)→ 팔다) carries
-#: the arrow and no English gloss.
+#: Both row shapes of the yomitan-ko-dic builds are read below. An installed
+#: 1.0.0 copy never updates itself (its index.json names no update URL), so its
+#: shape stays supported beside 2.0.0's.
+#:
+#: A KRDICT row that only redirects (카톨릭 → 가톨릭, 1.0.0's 팔-(팔고, 팔아…)→ 팔다)
+#: carries the arrow and no English gloss.
 _POINTER = "→"
 _ENGLISH_GLOSS = 'lang="en"'
-#: The row's headword as rendered: its first bold Korean span.
-_HEADWORD = re.compile(r'lang="ko" style="font-weight: bold">([^<]*)<')
-#: KRDICT's beginner grade (초급), one tag token.
-_BASIC_GRADE = "⭐⭐⭐"
+#: The row's headword as rendered: its first bold Korean span in 1.0.0, its
+#: ``hw`` span in 2.0.0, which prints one only for a homograph or an affix.
+_HEADWORD = re.compile(r'(?:lang="ko" style="font-weight: bold"|data-sc-class="hw")>([^<]*)<')
+#: The hangul of a hanja-keyed row in 2.0.0, which prints only the hanja: the
+#: reading of the row the definition opens on, as the provider writes it out.
+_ROW_READING = re.compile(rf'{ROW_READING_ATTR}="([^"]*)"')
+#: KRDICT's beginner grade (초급), one tag token: 1.0.0's emoji, 2.0.0's star.
+_BASIC_GRADES = frozenset({"⭐⭐⭐", "★★★"})
+
+
+def _row_headword(content: str) -> str:
+    """The headword *content* prints first, or "" when it prints none."""
+    match = _HEADWORD.search(content)
+    return match.group(1) if match else ""
+
+
+def _is_affix(headword: str) -> bool:
+    """True for an affix or ending headword, hyphenated on the side it attaches (-하다, 맨-)."""
+    return headword.startswith("-") or headword.endswith("-")
 
 
 def krdict_headword(definition_html: str) -> str:
-    """The rendered row's bold headword when it is all hangul syllables, else "".
+    """The hangul headword of the row the definition opens on when it is all syllables, else "".
 
-    KRDICT keys a Sino-Korean word's hanja row on the hanja (學校) and bolds
-    the hangul headword in its content (학교 〔學校〕). Syllables only
-    (U+AC00-U+D7A3): an affix headword (-물) or a spaced phrase is no card
-    front. Only the markup is checked, not the dictionary: any row whose first
-    bold ``lang="ko"`` span is all syllables yields that span.
+    KRDICT keys a Sino-Korean word's hanja row on the hanja (學校). 1.0.0 bolds
+    the hangul headword in its content (학교 〔學校〕); 2.0.0 keeps it in the
+    reading column, which reaches the HTML as ``ROW_READING_ATTR``. Syllables
+    only (U+AC00-U+D7A3): an affix headword (-물) or a spaced phrase is no card
+    front. Only the markup is checked, not the dictionary: any row with that
+    attribute, or whose first printed headword is all syllables, yields it.
     """
-    match = _HEADWORD.search(definition_html)
-    headword = match.group(1) if match else ""
+    reading = _ROW_READING.search(definition_html)
+    headword = reading.group(1) if reading else _row_headword(definition_html)
     if headword and all("\uac00" <= ch <= "\ud7a3" for ch in headword):
         return headword
     return ""
@@ -160,26 +180,34 @@ class KoreanDictKeys:
         exact_contents = {content for (_, content), ex in zip(rows, term_exact, strict=True) if ex}
         return [ex or content in exact_contents for (_, content), ex in zip(rows, term_exact, strict=True)]
 
+    def front_in_reading(self, word: str, content: str) -> bool:
+        """True when *content* is a row whose hangul headword only its reading column may hold.
+
+        An all-hanja *word*, the one kind ``KoHanjaHook`` moves off the front,
+        and no affix row: 2.0.0 files -물 under 物 with the reading 물, which is
+        no card front.
+        """
+        return bool(word) and all(is_hanja(ch) for ch in word) and not _is_affix(_row_headword(content))
+
     def sense_rank(self, content: str, tags: str, pos: str | None) -> int:
         """Where a KRDICT row sorts among the rows sharing its term/reading priority.
 
-        KRDICT gives every row score 0 and sequence 1, so without this the
-        homograph number orders them: 먹다 1 "be deaf" opened the card before
+        KRDICT 1.0.0 gives every row score 0 and sequence 1, so without this
+        the homograph number orders them: 먹다 1 "be deaf" opened the card before
         먹다 2 "eat", the -하다 suffix before the verb 하다, and 팔's stem pointer
         (팔- → 팔다) before "arm" - 22 of 197 and 19 of 151 cards on two
-        dialogue corpora. ``3`` for a pointer row (an arrow and no English
-        gloss); ``2`` for an affix or ending row, whose bold headword starts or
-        ends with a hyphen (-하다, 맨-); ``0`` for a row graded ⭐⭐⭐, KRDICT's
-        beginner vocabulary, a tag of its own beside the part of speech; ``1``
-        for every other row. Nothing is dropped, and storage keeps the index
-        order inside each rank. ``pos`` is part of the one cross-language
-        signature and unused: KRDICT's part-of-speech tags are English words
-        (Verb, Noun), not the tokenizer's Sejong tags.
+        dialogue corpora. 2.0.0 scores its rows by grade, then homograph number,
+        which still puts -하다 first. ``3`` for a pointer row (an arrow and no
+        English gloss); ``2`` for an affix or ending row, whose headword starts
+        or ends with a hyphen (-하다, 맨-); ``0`` for a row of the beginner grade
+        (⭐⭐⭐, or ★★★ in 2.0.0), a tag of its own beside the part of speech;
+        ``1`` for every other row. Nothing is dropped, and storage keeps the
+        score and index order inside each rank. ``pos`` is part of the one
+        cross-language signature and unused: KRDICT's part-of-speech tags are
+        English words (Verb, Noun), not the tokenizer's Sejong tags.
         """
         if _POINTER in content and _ENGLISH_GLOSS not in content:
             return 3
-        match = _HEADWORD.search(content)
-        headword = match.group(1) if match else ""
-        if headword.startswith("-") or headword.endswith("-"):
+        if _is_affix(_row_headword(content)):
             return 2
-        return 0 if _BASIC_GRADE in tags.split(" ") else 1
+        return 1 if _BASIC_GRADES.isdisjoint(tags.split(" ")) else 0

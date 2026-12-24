@@ -1,5 +1,6 @@
 """Tests for the Yomitan zip importer."""
 
+import contextlib
 import json
 import logging
 import sqlite3
@@ -1828,3 +1829,18 @@ def test_imported_glossaries_are_stored_deflated(tmp_path: Path) -> None:
         assert "sense 3-7" in content_row(conn, "SELECT content FROM entries WHERE term = '語3-7'")[0]
     finally:
         conn.close()
+
+
+def test_a_row_of_only_deinflection_pairs_is_tagged_non_lemma(tmp_path: Path) -> None:
+    """KRDICT 2.0.0 ships such rows untagged; the tag is what makes a lookup follow them."""
+    rows = [
+        ["케찹", "", "", "n", 0, [["케첩", ["이형태"]]], 0, ""],
+        ["kabo", "", "non-lemma", "", 0, [["kaba", ["plural"]]], 0, ""],
+        ["mixed", "", "n", "", 0, ["a gloss", ["other", ["plural"]]], 1, ""],
+    ]
+    result = import_yomitan_zip(
+        build_yomitan_zip(tmp_path / "pairs.zip", term_banks=[rows]), tmp_path / "dicts", language="ko"
+    )
+    with contextlib.closing(sqlite3.connect(tmp_path / "dicts" / result.dict_id / "index.sqlite")) as conn:
+        tags = dict(conn.execute("SELECT term, tags FROM entries"))
+    assert tags == {"케찹": "non-lemma", "kabo": "non-lemma", "mixed": "n"}

@@ -2418,6 +2418,22 @@ class TestKnownByRenderedCardFront:
         processor, _ = self._processor(test_config, "ko", {"학교"})
         assert self._unknown(processor, [self._word("學校")]) == []
 
+    @pytest.mark.parametrize("release", ["1.0.0", "2.0.0"])
+    def test_the_front_comes_out_of_either_krdict_build(self, test_config, tmp_path, release):
+        """The real lookup path: 2.0.0 keeps 학교 in the reading column, not in the row's text."""
+        from anki_miner.services.definition_service import DefinitionService
+        from tests.fixtures.dictionary.krdict_rows import krdict_provider
+
+        processor, _ = self._processor(test_config, "ko", {"학교"})
+        service = DefinitionService(processor.config, [krdict_provider(release, tmp_path)])
+        processor.definition_service = service
+        try:
+            words = [self._word("學校"), self._word("强"), self._word("物")]
+            kept = processor._drop_known_card_fronts(words, {"학교", "물"})
+            assert [word.mined_form for word in kept] == ["强", "物"]
+        finally:
+            service.close()
+
     def test_hanja_word_whose_rendered_front_is_not_in_anki_stays_unknown(self, test_config):
         processor, _ = self._processor(test_config, "ko", set())
         assert self._unknown(processor, [self._word("學校")]) == ["學校"]

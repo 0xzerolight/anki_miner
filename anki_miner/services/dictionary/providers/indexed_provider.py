@@ -10,6 +10,7 @@ import threading
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from anki_miner.languages.profile import ROW_READING_ATTR
 from anki_miner.services.dictionary.dict_css_scope import scope_dict_css
 from anki_miner.services.dictionary.grammar_tags import GRAMMAR_ATTR, encode_grammar_tags
 from anki_miner.services.dictionary.sense_presentation import present_sense
@@ -37,6 +38,9 @@ from anki_miner.services.dictionary.storage import (
 )
 from anki_miner.services.dictionary.storage import (
     lookup_with_rules as storage_lookup_with_rules,
+)
+from anki_miner.services.dictionary.storage import (
+    row_reading as storage_row_reading,
 )
 from anki_miner.services.dictionary.storage import (
     term_rows as storage_term_rows,
@@ -195,7 +199,7 @@ class IndexedDictProvider:
         if self._conn is None:
             return None
         try:
-            return self._render(storage_lookup(self._conn, word, keys=self._keys))
+            return self._render(storage_lookup(self._conn, word, keys=self._keys), word)
         except sqlite3.DatabaseError as e:
             logger.warning(
                 "Dictionary '%s' (%s) raised DatabaseError during lookup; treating as miss: %s",
@@ -241,7 +245,7 @@ class IndexedDictProvider:
             return {w: None for w, _ in pairs}
         # storage_lookup_many keys by unique requested words; re-expand to every
         # requested word (preserving duplicates) for caller convenience.
-        return {w: self._render(rows_by_word.get(w, [])) for w, _ in pairs}
+        return {w: self._render(rows_by_word.get(w, []), w) for w, _ in pairs}
 
     def lookup_fallback(self, word: str, conditions: int, pos: str | None = None) -> str | None:
         """Rules-validated lookup for a deinflection/variant fallback candidate.
@@ -282,7 +286,7 @@ class IndexedDictProvider:
             for content, tags, sequence, rules in rows
             if not rules or conditions_match(conditions, condition_flags_from_rules(rules))
         ]
-        return self._render(kept)
+        return self._render(kept, word)
 
     def has_terms(self, terms: list[str]) -> set[str]:
         """Batch exact-term existence probe (compound matching).
@@ -456,8 +460,30 @@ class IndexedDictProvider:
                 self._tag_cache = {}
             return self._tag_cache
 
-    def _render(self, rows: list[tuple[str, str, int | None]]) -> str | None:
-        """Assemble the card's definition HTML from (content, tags, sequence) rows.
+    def _reading_attr(self, word: str, content: str) -> str:
+        """The envelope's ``data-am-reading`` for the row *word*'s definition opens on, or ``""``.
+
+        Written only where the profile's optional ``front_in_reading`` asks for
+        that row's reading (ko: 學校, whose hangul KRDICT 2.0.0 keeps in the
+        reading column). Never raises: a corrupt index costs the attribute.
+        """
+        wanted = getattr(self._keys, "front_in_reading", None)
+        if self._conn is None or wanted is None or not wanted(word, content):
+            return ""
+        try:
+            reading = storage_row_reading(self._conn, word, content, keys=self._keys)
+        except sqlite3.DatabaseError as e:
+            logger.warning(
+                "Dictionary '%s' (%s) raised DatabaseError reading a row's reading; leaving it out: %s",
+                self.dict_id,
+                self._db_path,
+                e,
+            )
+            return ""
+        return f' {ROW_READING_ATTR}="{html.escape(reading, quote=True)}"' if reading else ""
+
+    def _render(self, rows: list[tuple[str, str, int | None]], word: str) -> str | None:
+        """Assemble the card's definition HTML from *word*'s (content, tags, sequence) rows.
         Returns None when no sense survives. Shared by lookup and lookup_many to
         guarantee byte-identical output.
 
@@ -470,7 +496,8 @@ class IndexedDictProvider:
         ``present_sense``; a dictionary that ships its own styles.css keeps its
         row markup. Gender and aspect tags of the kept senses reach the grammar
         hook as the envelope's ``data-am-grammar`` attribute, present only when
-        one is set.
+        one is set. A profile that reads the card front off a row's reading gets
+        the first sense's as ``data-am-reading`` (:meth:`_reading_attr`).
 
         Sequence grouping. Ported from Yomitan ``Translator._getRelatedDictionary
         Entries`` + ``_createGroupedDictionaryEntry`` (ext/js/language/translator.js,
@@ -548,13 +575,14 @@ class IndexedDictProvider:
         kept_tags = {tag for content in kept for tag in sense_tags[content]}
         grammar = encode_grammar_tags(tag_meta[t] for t in kept_tags if t in tag_meta)
         grammar_attr = f' {GRAMMAR_ATTR}="{grammar}"' if grammar else ""
+        reading_attr = self._reading_attr(word, kept[0])
 
         escaped_attr = html.escape(self._display_name, quote=True)
         escaped_id = html.escape(self.dict_id, quote=True)
         return (
             '<div class="yomitan-glossary">'
             '<ol data-count="1">'
-            f'<li data-dictionary="{escaped_attr}" data-dictionary-id="{escaped_id}"{grammar_attr}>'
+            f'<li data-dictionary="{escaped_attr}" data-dictionary-id="{escaped_id}"{grammar_attr}{reading_attr}>'
             f"{inner}"
             "</li>"
             "</ol>"
