@@ -205,7 +205,6 @@ class TracksTab(_ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("ffmpeg and ffprobe were not found. Install ffmpeg and add it to PATH to use this tool.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)

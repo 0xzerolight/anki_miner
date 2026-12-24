@@ -188,7 +188,6 @@ class BookSyncTab(_ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("Transcription is not ready. Open Settings → Transcription & Alignment to finish setup.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)

@@ -371,7 +371,6 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("ffmpeg not found; install it and put it on PATH to enable condensing.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)
