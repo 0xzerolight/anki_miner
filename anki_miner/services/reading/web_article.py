@@ -332,8 +332,9 @@ def _join_sections(container):
     them: an h2 section holds its h3 sections) splits the article, so the
     densest (sub)section wins on its own and the lead and every other part are
     lost. From a container that is a section or sits directly in one, climb
-    through the enclosing sections to the first ancestor that is not one. When
-    that ancestor holds a run of sections (two or more), keep each section
+    through the enclosing sections to the first ancestor that is not one, and
+    take the highest of them that holds a run of sections (two or more): that
+    ancestor, or the one section Sphinx puts around a whole page. Keep each section
     whose blocks, each discounted by its link density, add up to one block's
     base score or whose list items are prose (:func:`_is_prose_list`), and judge
     its other children the same way: prose sections and lead paragraphs before
@@ -349,10 +350,13 @@ def _join_sections(container):
     top = container if container.tag == "section" else container.getparent()
     if top is None or top.tag != "section":
         return container
-    while (parent := top.getparent()) is not None and parent.tag == "section":
-        top = parent
-    article = top.getparent()
-    if article is None or sum(child.tag == "section" for child in article) < 2:
+    article = None
+    el = top
+    while el.tag == "section" and (parent := el.getparent()) is not None:
+        if sum(child.tag == "section" for child in parent) >= 2:
+            article, top = parent, el
+        el = parent
+    if article is None:
         return container
     for child in list(article):
         if child is top or not isinstance(child.tag, str):

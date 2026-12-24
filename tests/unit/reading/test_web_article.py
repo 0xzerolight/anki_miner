@@ -475,6 +475,18 @@ def test_lead_paragraphs_before_a_run_of_sections_are_kept() -> None:
     assert _post_text(page) == [*_LEAD, "Days", *_POST, "Part", _PARTS[0], "Part", _PARTS[1]]
 
 
+def test_a_title_section_around_the_sections_is_the_article() -> None:
+    """Sphinx and Read the Docs nest every heading's section in one section for the page title."""
+    page = (
+        f'<html><body><div itemprop="articleBody"><section id="trail"><h1>The trail</h1>{_LEAD_HTML}'
+        f"<section><h2>Days</h2>{_POST_HTML}</section>{_PARTS_HTML}</section></div></body></html>"
+    )
+
+    paragraphs = _post_text(page)
+
+    assert [text for text in paragraphs if text in (*_LEAD, *_POST, *_PARTS)] == [*_LEAD, *_POST, *_PARTS]
+
+
 def test_source_label_with_only_a_site() -> None:
     assert WebArticle(url="u", title="", site="example.com", text="x").source_label == "example.com"
 
