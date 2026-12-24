@@ -1,6 +1,6 @@
 """Data models for processing results and validation."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -243,6 +243,22 @@ class NotMinedReport:
         )
 
 
+class ZeroCardsReason(Enum):
+    """Why a run that succeeded still made no card (the receipt's line)."""
+
+    NO_WORDS = "no_words"
+    ALL_KNOWN = "all_known"
+    NO_DEFINITION = "no_definition"
+    FILTERED = "filtered"
+    ANKI_REFUSED = "anki_refused"
+
+
+def shared_zero_cards_reason(reasons: Iterable[ZeroCardsReason | None]) -> ZeroCardsReason | None:
+    """The one reason every item gives; None when they differ or any has none."""
+    unique = set(reasons)
+    return unique.pop() if len(unique) == 1 else None
+
+
 @dataclass
 class ProcessingResult:
     """Result of processing an episode or folder."""
@@ -279,6 +295,9 @@ class ProcessingResult:
     #: it returns and folded over a run by ``RunReceiptAccumulator``; None from
     #: anything that never ran the pipeline.
     not_mined: NotMinedReport | None = None
+    #: Why this item made no card, when the pipeline knows. Read only for a
+    #: success with 0 cards; None when the user picked no words.
+    zero_cards_reason: ZeroCardsReason | None = None
 
     @property
     def success(self) -> bool:

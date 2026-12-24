@@ -10,7 +10,13 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions import SetupError
 from anki_miner.gui.workers.batch_queue_worker import BatchQueueWorkerThread
 from anki_miner.models.batch_queue import BatchQueue, QueueItem, QueueItemStatus
-from anki_miner.models.processing import NotMinedReason, NotMinedReport, ProcessingResult, WhitelistCoverage
+from anki_miner.models.processing import (
+    NotMinedReason,
+    NotMinedReport,
+    ProcessingResult,
+    WhitelistCoverage,
+    ZeroCardsReason,
+)
 from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.definition_service import DefinitionService
 
@@ -1891,3 +1897,30 @@ def test_cancel_after_a_finished_pair_reports_its_cards_as_interrupted(tmp_path)
     assert results["completed"] == []
     assert results["failed"] == []
     assert interrupted == [(item.id, 2)]
+
+
+def test_queue_finished_carries_the_reason_every_pair_made_no_card(tmp_path):
+    pairs = [
+        SimpleNamespace(video=Path(f"/tmp/ep{n}.mkv"), subtitle=Path(f"/tmp/ep{n}.ass"), secondary=None) for n in (1, 2)
+    ]
+
+    def run(*reasons):
+        queue = BatchQueue()
+        queue.add_item(tmp_path / "video", tmp_path / "subs", "Show")
+        results = [_ok_result(cards=0) for _ in reasons]
+        for result, reason in zip(results, reasons, strict=True):
+            result.zero_cards_reason = reason
+        proc = MagicMock()
+        proc.process_episode.side_effect = results
+        worker = _make_worker_with_queue(queue)
+        finished: list = []
+        worker.queue_finished.connect(lambda _total, _coverage, _report, reason: finished.append(reason))
+        with (
+            patch("anki_miner.gui.workers.batch_queue_worker.create_episode_processor", return_value=proc),
+            patch("anki_miner.utils.file_pairing.FilePairMatcher.find_pairs_by_episode_number", return_value=pairs),
+        ):
+            worker.run()
+        return finished
+
+    assert run(ZeroCardsReason.ALL_KNOWN, ZeroCardsReason.ALL_KNOWN) == [ZeroCardsReason.ALL_KNOWN]
+    assert run(ZeroCardsReason.ALL_KNOWN, ZeroCardsReason.NO_WORDS) == [None]

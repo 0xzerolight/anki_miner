@@ -34,6 +34,7 @@ from anki_miner.models import (
     ProcessingResult,
     TokenizedWord,
     WhitelistCoverage,
+    ZeroCardsReason,
 )
 from anki_miner.models.reading import ReadingUnit
 from anki_miner.models.youtube import FetchedMedia, SubMode
@@ -479,6 +480,8 @@ class _EpisodeContext:
     #: Why each word this item saw made no card, filled in pipeline order (first
     #: reason wins); phases 3-5 are read at the run's exit by _stamp_not_mined.
     not_mined: dict[str, NotMinedReason] = field(default_factory=dict)
+    #: Set where the run turns out to have nothing to card.
+    zero_cards_reason: ZeroCardsReason | None = None
 
     def build_result(self, **overrides: Any) -> ProcessingResult:
         """Construct a ProcessingResult from accumulated state.
@@ -496,6 +499,7 @@ class _EpisodeContext:
             "comprehension_percentage": self.comprehension_percentage,
             "video_file": self.video_file_str,
             "subtitle_file": self.subtitle_file_str,
+            "zero_cards_reason": self.zero_cards_reason,
         }
         defaults.update(overrides)
         return ProcessingResult(**defaults)
@@ -1025,6 +1029,11 @@ class EpisodeProcessor:
         so it does not enumerate a specific list.
         """
         if ctx.candidate_words_found > 0:
+            ctx.zero_cards_reason = (
+                ZeroCardsReason.NO_DEFINITION
+                if len(self.last_definition_rejects) == ctx.candidate_words_found
+                else ZeroCardsReason.FILTERED
+            )
             self.presenter.show_warning(
                 tr_format(
                     QCoreApplication.translate(
@@ -1039,6 +1048,7 @@ class EpisodeProcessor:
             # (D47-B). Orchestration must not import the GUI, so the sentence is
             # duplicated rather than shared; ``test_result_copy`` fails if the two
             # drift apart.
+            ctx.zero_cards_reason = ZeroCardsReason.ALL_KNOWN
             self.presenter.show_info(
                 QCoreApplication.translate("EpisodeProcessor", "No cards created. Every word is already known.")
             )
@@ -1062,6 +1072,7 @@ class EpisodeProcessor:
                 QCoreApplication.translate("EpisodeProcessor", "Mining %n selected word(s)", "", len(kept))
             )
         else:
+            ctx.zero_cards_reason = ZeroCardsReason.ALL_KNOWN
             self.presenter.show_info(
                 QCoreApplication.translate("EpisodeProcessor", "No cards created. Every word is already known.")
             )
@@ -2628,6 +2639,8 @@ class EpisodeProcessor:
         finally:
             self.anki_service.set_cancelled_check(None)
         cards_created = len(created_note_ids)
+        if card_data and not created_note_ids:
+            ctx.zero_cards_reason = ZeroCardsReason.ANKI_REFUSED
         confirmed_mined_forms = list(self.anki_service.last_created_mined_forms)
         if self.cancelled and CANCELLED_ERROR not in ctx.errors:
             ctx.errors.append(CANCELLED_ERROR)
@@ -3615,6 +3628,7 @@ class EpisodeProcessor:
             if not all_words:
                 entries = self.subtitle_parser.parse_raw_entries(subtitle_file, subtitle_offset)
                 self.presenter.show_warning(self._no_words_message(text for _start, _end, text in entries))
+                ctx.zero_cards_reason = ZeroCardsReason.NO_WORDS
                 if not makes_words:
                     return ctx.build_result()
                 unknown_words: list[TokenizedWord] = []
@@ -4262,6 +4276,7 @@ class EpisodeProcessor:
                 self.presenter.show_warning(
                     self._no_words_message((unit.text for unit in document.units), reading=True)
                 )
+                ctx.zero_cards_reason = ZeroCardsReason.NO_WORDS
                 if not makes_words:
                     return ctx.build_result()
                 unknown_words: list[TokenizedWord] = []

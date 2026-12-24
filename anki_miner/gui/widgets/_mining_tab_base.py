@@ -415,6 +415,11 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         if self._receipt_accumulator is not None:
             self._receipt_accumulator.record_not_mined(report)
 
+    def _record_receipt_zero_cards_reason(self, reason: object) -> None:
+        """Note why a counts-only worker's run made no card."""
+        if self._receipt_accumulator is not None:
+            self._receipt_accumulator.record_zero_cards_reason(reason)
+
     def _mark_receipt_failed(self) -> None:
         """Note a run-level fatal (a preflight refusal, a worker exception)."""
         if self._receipt_accumulator is not None:

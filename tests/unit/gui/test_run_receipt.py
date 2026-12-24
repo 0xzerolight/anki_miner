@@ -22,6 +22,7 @@ from anki_miner.models.processing import (
     ProcessingResult,
     TerminalOutcome,
     WhitelistCoverage,
+    ZeroCardsReason,
 )
 
 
@@ -385,3 +386,31 @@ class TestNotMined:
         acc.record_not_mined(None)
 
         assert _finish(acc).not_mined is None
+
+
+class TestZeroCards:
+    def _zero(self, reason: ZeroCardsReason | None) -> ProcessingResult:
+        return ProcessingResult(
+            total_words_found=3, new_words_found=0, cards_created=0, errors=[], zero_cards_reason=reason
+        )
+
+    def test_a_run_whose_items_agree_carries_the_reason(self):
+        acc = _accumulator(2)
+        acc.record_result(self._zero(ZeroCardsReason.ALL_KNOWN))
+        acc.record_result(self._zero(ZeroCardsReason.ALL_KNOWN))
+
+        assert _finish(acc).zero_cards_reason is ZeroCardsReason.ALL_KNOWN
+
+    def test_a_mixed_queue_carries_none(self):
+        acc = _accumulator(2)
+        acc.record_result(self._zero(ZeroCardsReason.ALL_KNOWN))
+        acc.record_result(self._zero(ZeroCardsReason.NO_WORDS))
+
+        assert _finish(acc).zero_cards_reason is None
+
+    def test_a_run_that_made_cards_carries_none(self):
+        acc = _accumulator(2)
+        acc.record_counts(notes_added=4, failed=False)
+        acc.record_zero_cards_reason(ZeroCardsReason.ALL_KNOWN)
+
+        assert _finish(acc).zero_cards_reason is None

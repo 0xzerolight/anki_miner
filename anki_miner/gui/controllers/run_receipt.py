@@ -31,8 +31,10 @@ from anki_miner.models.processing import (
     ProcessingResult,
     TerminalOutcome,
     WhitelistCoverage,
+    ZeroCardsReason,
     classify_result,
     classify_terminal_outcome,
+    shared_zero_cards_reason,
 )
 
 
@@ -68,6 +70,8 @@ class RunReceipt:
     #: ``(item name, error text)`` for every item that failed, the ones that
     #: raised and so have no result included.
     item_errors: tuple[tuple[str, str], ...] = ()
+    #: Why a run with 0 cards made none, when every item gives the same reason.
+    zero_cards_reason: ZeroCardsReason | None = None
 
     @property
     def has_details(self) -> bool:
@@ -144,6 +148,7 @@ class RunReceiptAccumulator:
         self._note_ids: list[int] = []
         self._results: list[ProcessingResult] = []
         self._item_errors: list[tuple[str, str]] = []
+        self._zero_reasons: set[ZeroCardsReason | None] = set()
         self._whitelist: WhitelistCoverage | None = None
         self._not_mined: NotMinedReport | None = None
         self._cancel_requested = False
@@ -175,6 +180,7 @@ class RunReceiptAccumulator:
                 self._note_ids.extend(int(i) for i in processing_result.card_ids)
         if outcome is MiningOutcome.SUCCESS:
             self._completed += 1
+            self.record_zero_cards_reason(getattr(result, "zero_cards_reason", None))
             if processing_result is None:
                 self._notes += int(getattr(result, "cards_created", 0) or 0)
                 ids = getattr(result, "card_ids", None)
@@ -225,6 +231,10 @@ class RunReceiptAccumulator:
             return
         self._not_mined = report if self._not_mined is None else self._not_mined.merged(report)
 
+    def record_zero_cards_reason(self, reason: object) -> None:
+        """Note why one item, or a counts-only worker's whole run, made no card."""
+        self._zero_reasons.add(reason if isinstance(reason, ZeroCardsReason) else None)
+
     def mark_cancel_requested(self) -> None:
         """Note that the user asked to stop. Outranks every other outcome."""
         self._cancel_requested = True
@@ -262,4 +272,5 @@ class RunReceiptAccumulator:
             whitelist=self._whitelist,
             not_mined=self._not_mined,
             item_errors=tuple(self._item_errors),
+            zero_cards_reason=None if self._notes else shared_zero_cards_reason(self._zero_reasons),
         )

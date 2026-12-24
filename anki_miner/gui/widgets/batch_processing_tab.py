@@ -890,7 +890,9 @@ class BatchProcessingTab(FolderSeriesScreenBase):
         self.overall_progress_widget.set_composed(self._items_done, self._items_total)
         self._publish_task_count(current=self._items_done, total=self._items_total or None, detail="")
 
-    def _on_queue_finished(self, total_cards: int, whitelist: object = None, not_mined: object = None) -> None:
+    def _on_queue_finished(
+        self, total_cards: int, whitelist: object = None, not_mined: object = None, zero_cards_reason: object = None
+    ) -> None:
         """Called when entire queue finishes.
 
         The run's summary is no longer a modal box raised from here. It is the
@@ -906,9 +908,11 @@ class BatchProcessingTab(FolderSeriesScreenBase):
                 run's coverage arrives here instead of per item.
             not_mined: The worker's ``NotMinedReport`` folded the same way,
                 or None when no pair reported one.
+            zero_cards_reason: Why no pair made a card, when they all agree.
         """
         self._record_receipt_whitelist(whitelist)
         self._record_receipt_not_mined(not_mined)
+        self._record_receipt_zero_cards_reason(zero_cards_reason)
         self._restore_buttons()
 
         self._show_terminal_progress(self.overall_progress_widget, total_cards)

@@ -20,7 +20,13 @@ from anki_miner.interfaces.presenter import PresenterProtocol
 from anki_miner.interfaces.progress import ProgressCallback
 from anki_miner.languages.registry import config_language, get_profile, subtitle_language
 from anki_miner.models.batch_queue import BatchQueue, QueueItem, QueueItemStatus
-from anki_miner.models.processing import NotMinedReport, ProcessingResult, WhitelistCoverage
+from anki_miner.models.processing import (
+    NotMinedReport,
+    ProcessingResult,
+    WhitelistCoverage,
+    ZeroCardsReason,
+    shared_zero_cards_reason,
+)
 from anki_miner.models.word import TokenizedWord
 from anki_miner.orchestration.episode_processor import EpisodeProcessor, require_usable_offline_provider
 from anki_miner.services.anki_service import AnkiService
@@ -64,11 +70,12 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
     # signal, but the episodes it finished created real notes (BA-015).
     item_interrupted = pyqtSignal(str, int)  # item_id, run_cards_created
     # run_cards_created, the whitelist coverage folded over every pair this run
-    # processed (None when no whitelist was in effect), and the run's
-    # NotMinedReport folded the same way (None when no pair reported one).
+    # processed (None when no whitelist was in effect), the run's
+    # NotMinedReport folded the same way (None when no pair reported one), and
+    # the one ZeroCardsReason every pair gives (None when they differ).
     # This worker reports counts rather than results, so the run's one
-    # coverage and report travel here instead of per item.
-    queue_finished = pyqtSignal(int, object, object)
+    # coverage, report and reason travel here instead of per item.
+    queue_finished = pyqtSignal(int, object, object, object)
     # The run stopped at a series boundary, and later left it again (D29-A).
     run_paused = pyqtSignal()
     run_resumed = pyqtSignal()
@@ -129,6 +136,8 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
         # per-word datum this counts-only worker hands to the receipt.
         self.whitelist_coverage: WhitelistCoverage | None = None
         self.not_mined: NotMinedReport | None = None
+        # Keyed by video: a season pair's mine pass replaces its pre-pass.
+        self._zero_reasons: dict[Path, ZeroCardsReason | None] = {}
         self._init_boundary_controls()
 
     @property
@@ -200,7 +209,12 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                 cards=total_cards,
                 cancelled=self.is_cancelled,
             )
-            self.queue_finished.emit(total_cards, self.whitelist_coverage, self.not_mined)
+            self.queue_finished.emit(
+                total_cards,
+                self.whitelist_coverage,
+                self.not_mined,
+                shared_zero_cards_reason(self._zero_reasons.values()),
+            )
 
     def _snapshot_items(self) -> list[QueueItem]:
         """The exact series this run will process, in order.
@@ -232,6 +246,11 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
         if not isinstance(report, NotMinedReport):
             return
         self.not_mined = report if self.not_mined is None else self.not_mined.merged(report)
+
+    def _note_zero_reason(self, video: Path, result: ProcessingResult) -> None:
+        """Keep why this pair made no card, for the run's one receipt line."""
+        reason = getattr(result, "zero_cards_reason", None)
+        self._zero_reasons[video] = reason if isinstance(reason, ZeroCardsReason) else None
 
     def _before_queue(self) -> None:
         """Run-level setup a subclass needs once the stale-index gate has passed.
@@ -343,6 +362,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
             return 0, False
         self._fold_whitelist(result)
         self._fold_not_mined(result)
+        self._note_zero_reason(pair.video, result)
         cards = result.cards_created
         if result.success:
             committed_pair_keys.add(pair_key)
@@ -616,6 +636,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
             # from; the mine pass below folds the mined ones on top.
             self._fold_whitelist(result)
             self._fold_not_mined(result)
+            self._note_zero_reason(pair.video, result)
             if self.check_cancelled():
                 return cards_for_item, failed_pairs, True
             if not result.success:

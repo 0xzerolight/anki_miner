@@ -20,7 +20,7 @@ import requests
 from PIL import Image, UnidentifiedImageError
 
 from anki_miner.exceptions import AnkiConnectionError, AnkiMinerException, SetupError
-from anki_miner.models import AnkiWriteState, LineLemmas, NotMinedReason, SentenceEdit, TokenizedWord
+from anki_miner.models import AnkiWriteState, LineLemmas, NotMinedReason, SentenceEdit, TokenizedWord, ZeroCardsReason
 from anki_miner.models.reading import ImageRef, ReadingDocument, ReadingUnit
 from anki_miner.orchestration.episode_processor import EpisodeProcessor, _EpisodeContext, _format_timestamp
 from anki_miner.presenters import NullPresenter
@@ -504,8 +504,9 @@ def test_no_mineable_words_message_names_filters_on_reading_path(test_config):
     presenter = MagicMock(spec=NullPresenter())
     proc = _make_processor(cfg, subtitle_parser=sp, presenter=presenter)
 
-    proc.process_reading(_document([_unit(0), _unit(1)]))
+    result = proc.process_reading(_document([_unit(0), _unit(1)]))
 
+    assert result.zero_cards_reason is ZeroCardsReason.FILTERED
     assert any(
         "removed by active filters" in str(c.args[0]).lower() for c in presenter.show_warning.call_args_list
     ), presenter.show_warning.call_args_list

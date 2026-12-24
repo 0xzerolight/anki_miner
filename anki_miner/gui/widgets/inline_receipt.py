@@ -129,6 +129,7 @@ class InlineReceipt(QWidget):
             notes_added=receipt.notes_added,
             duration=format_duration_words(receipt.duration.active_s),
             suspended=receipt.duration.suspended,
+            zero_cards_reason=receipt.zero_cards_reason,
         )
         if receipt.whitelist is not None:
             # A whitelist run is the reason the run happened, so its tally
