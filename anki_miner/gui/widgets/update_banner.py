@@ -22,10 +22,11 @@ class UpdateBanner(QFrame):
 
     Where the install can update itself (services/app_updater.py, AppImage and
     the Windows installer), the primary button reads *Update now*, then
-    *Cancel* while the download runs, then *Restart now*. Everywhere else, and
-    after a failed in-place update, it is the deep-linked browser download
-    (e.g. "Download .deb", "Download installer"). "Skip this version" and the
-    "X" dismiss control sit beside it.
+    *Cancel* while the download runs, then *Restart now*. After a failed
+    in-place update it reads *Try again*, with the browser download beside it.
+    Everywhere else it is the deep-linked browser download (e.g.
+    "Download .deb", "Download installer"). "Skip this version" and the "X"
+    dismiss control sit beside it.
 
     Held as a singleton on :class:`MainWindow`; on subsequent update checks the
     same instance is reused via :meth:`update_info` rather than reconstructed,
@@ -34,7 +35,8 @@ class UpdateBanner(QFrame):
     Signals:
         skip_requested: Emitted with the version string when the user clicks
             "Skip this version". MainWindow handles persisting it to config.
-        install_requested: Emitted with the :class:`UpdateInfo` on *Update now*.
+        install_requested: Emitted with the :class:`UpdateInfo` on *Update now*
+            and *Try again*.
         cancel_requested: Emitted on *Cancel* while the download runs.
         restart_requested: Emitted on *Restart now*.
     """
@@ -54,6 +56,7 @@ class UpdateBanner(QFrame):
         super().__init__(parent)
         self._info = info
         self._state = _OFFER
+        self._failure = ""
 
         self.setObjectName("update-banner")
 
@@ -62,8 +65,9 @@ class UpdateBanner(QFrame):
         layout.setSpacing(SPACING.xs)
 
         self._label = QLabel()
-        layout.addWidget(self._label)
-        layout.addStretch()
+        # A failure's reason can be longer than the window is wide.
+        self._label.setWordWrap(True)
+        layout.addWidget(self._label, 1)
 
         # E05: the calm banner shape. The download (or View release) is the one
         # accent; Skip and the dismiss glyph are quiet, as on the screen banner.
@@ -71,6 +75,12 @@ class UpdateBanner(QFrame):
         self._download_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self._download_btn.clicked.connect(self._on_download)
         layout.addWidget(self._download_btn)
+
+        # Beside Try again: some failures repeat, such as a read-only folder.
+        self._browser_btn = ModernButton("", variant="secondary")
+        self._browser_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._browser_btn.clicked.connect(self._open_download)
+        layout.addWidget(self._browser_btn)
 
         self._skip_btn = ModernButton(self.tr("Skip this version"), variant="ghost")
         self._skip_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -95,7 +105,9 @@ class UpdateBanner(QFrame):
         if self._state == _READY:
             return tr_format(self.tr("Anki Miner v%1 is downloaded. Restart to finish updating."), info.version)
         if self._state == _FAILED:
-            return tr_format(self.tr("Anki Miner v%1 could not be installed automatically."), info.version)
+            return self._failure or tr_format(
+                self.tr("Anki Miner v%1 could not be installed automatically."), info.version
+            )
         return tr_format(self.tr("Anki Miner v%1 is available"), info.version)
 
     def _download_label(self, info: UpdateInfo) -> str:
@@ -106,6 +118,12 @@ class UpdateBanner(QFrame):
             return self.tr("Restart now")
         if self._state == _OFFER and in_place_supported(info):
             return self.tr("Update now")
+        if self._state == _FAILED and in_place_supported(info):
+            return self.tr("Try again")
+        return self._browser_label(info)
+
+    def _browser_label(self, info: UpdateInfo) -> str:
+        """What the browser download of this asset is called."""
         url = info.asset_url
         if url is None:
             return self.tr("View release")
@@ -123,6 +141,8 @@ class UpdateBanner(QFrame):
     def _refresh(self) -> None:
         self._label.setText(self._format_label(self._info))
         self._download_btn.setText(self._download_label(self._info))
+        self._browser_btn.setText(self._browser_label(self._info))
+        self._browser_btn.setVisible(self._state == _FAILED and in_place_supported(self._info))
         # Skipping the version the user is installing would contradict the click.
         self._skip_btn.setVisible(self._state in (_OFFER, _FAILED))
 
@@ -160,8 +180,9 @@ class UpdateBanner(QFrame):
         """The update is staged; the primary button restarts into it."""
         self._set_state(_READY)
 
-    def show_failed(self) -> None:
-        """The in-place update failed; fall back to the browser download."""
+    def show_failed(self, message: str = "") -> None:
+        """The in-place update failed: say why, offer another try and the browser download."""
+        self._failure = message
         self._set_state(_FAILED)
 
     # ------------------------------------------------------------------ slots
@@ -174,10 +195,13 @@ class UpdateBanner(QFrame):
         if self._state == _READY:
             self.restart_requested.emit()
             return
-        if self._state == _OFFER and in_place_supported(self._info):
+        if self._state in (_OFFER, _FAILED) and in_place_supported(self._info):
             self.install_requested.emit(self._info)
             return
+        self._open_download()
 
+    def _open_download(self) -> None:
+        """Open the asset, or the release page, in the browser."""
         from PyQt6.QtCore import QUrl
         from PyQt6.QtGui import QDesktopServices
 
