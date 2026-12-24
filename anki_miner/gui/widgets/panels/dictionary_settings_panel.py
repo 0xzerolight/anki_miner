@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
 
 from anki_miner.config import ChainEntry
 from anki_miner.config.paths import ANKI_MINER_HOME
+from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.widgets.base import ScreenIssue
 from anki_miner.gui.widgets.enhanced import FileSelector, ModernButton
 from anki_miner.gui.widgets.panels.chain_priority_list import ChainRowSpec, ChainSourceRow
@@ -236,8 +237,9 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
         updates_layout = QHBoxLayout(updates_row)
         updates_layout.setContentsMargins(0, 0, 0, 0)
         updates_layout.addWidget(self.auto_update_checkbox)
-        updates_layout.addStretch(1)
+        updates_layout.addSpacing(SPACING.xs)
         updates_layout.addWidget(self.update_now_button)
+        updates_layout.addStretch(1)
         self.add_field(
             "",
             updates_row,
