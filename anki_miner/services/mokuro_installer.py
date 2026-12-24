@@ -347,25 +347,31 @@ def install_mokuro(
     _check_cancel(cancel_event)
     if status is not None:
         status(STATUS_INSTALLING_MOKURO)
-    _run_uv(
-        [
-            str(uv),
-            "pip",
-            "install",
-            "--python",
-            str(managed_python_path(uv_root)),
-            "--torch-backend",
-            "auto",
-            MOKURO_REQUIREMENT,
-        ],
-        timeout_s=_PIP_TIMEOUT_S,
-        env=env,
-        cwd=uv_root,
-        status=status,
-        cancel_event=cancel_event,
-        op="uv pip install",
-    )
     shim = managed_mokuro_path(uv_root)
+    try:
+        _run_uv(
+            [
+                str(uv),
+                "pip",
+                "install",
+                "--python",
+                str(managed_python_path(uv_root)),
+                "--torch-backend",
+                "auto",
+                MOKURO_REQUIREMENT,
+            ],
+            timeout_s=_PIP_TIMEOUT_S,
+            env=env,
+            cwd=uv_root,
+            status=status,
+            cancel_event=cancel_event,
+            op="uv pip install",
+        )
+    except BaseException:
+        # uv places wheels in parallel, so the script can exist before torch does,
+        # and the script alone is what every readiness check reads as installed.
+        shim.unlink(missing_ok=True)
+        raise
     if not is_installed(uv_root):
         raise SetupError(f"uv reported success but {shim} is missing.")
     log_summary(logger, "mokuro install done", shim=shim, requirement=MOKURO_REQUIREMENT)

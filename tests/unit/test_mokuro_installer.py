@@ -240,6 +240,28 @@ def test_supervised_cancel_raises_operation_cancelled(linux, tmp_path, monkeypat
         mi.install_mokuro(bin_root, tmp_path / "uv")
 
 
+@pytest.mark.parametrize(
+    ("state", "error"),
+    [(SupervisedState.CANCELLED, OperationCancelled), (SupervisedState.FAILED, SetupError)],
+)
+def test_an_install_stopped_after_the_script_landed_is_not_installed(linux, tmp_path, monkeypatch, state, error):
+    """uv places wheels in parallel, so mokuro's script can precede torch."""
+    uv_root = tmp_path / "uv"
+    _ready_uv(tmp_path / "bin")
+
+    def fake(cmd, **kwargs):
+        if "pip" not in [str(c) for c in cmd]:
+            return SupervisedResult(SupervisedState.COMPLETED, 0, "", "")
+        _managed_mokuro(uv_root)
+        return SupervisedResult(state, 1, "", "")
+
+    monkeypatch.setattr(mi, "run_supervised", fake)
+    with pytest.raises(error):
+        mi.install_mokuro(tmp_path / "bin", uv_root)
+
+    assert mi.is_installed(uv_root) is False
+
+
 def test_is_installed(linux, tmp_path):
     assert mi.is_installed(tmp_path / "uv") is False
     shim = tmp_path / "uv" / "mokuro" / "bin" / "mokuro"
