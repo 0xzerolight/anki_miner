@@ -505,8 +505,12 @@ Loaded in-process through the `python-mpv` binding — see [Video Preview (embed
 AnkiMinerException (base)
 ├── SetupError
 │   ├── OperationCancelled
-│   └── DownloadFailed
+│   ├── DownloadFailed
+│   ├── EngineLoadError           (declared in services/video_ocr/errors.py)
+│   └── FrameSourceError          (declared in services/video_ocr/errors.py)
 ├── AnkiConnectionError
+│   ├── AnkiBusyError
+│   └── AnkiActionError
 ├── SubtitleParseError
 ├── SubtitleRetimeError
 │   └── AlassNotFoundError
@@ -526,7 +530,7 @@ AnkiMinerException (base)
     └── TranscriptionProducedNothingError
 ```
 
-Defined across `exceptions/` (`base.py`, `validation.py`, `anki.py`, `media.py`, `subtitle.py`, `youtube.py`, `cancel.py`, `mokuro.py`). `FfmpegNotFoundError` is a direct subclass of `AnkiMinerException`, not of `YouTubeFetchError`, even though only the YouTube fetch path raises it today. `OperationCancelled` is a `SetupError` so a user cancel unwinds through the same pre-flight path a setup failure does, without being reported as one. `NoSourceSubtitlesError` is a language-neutral alias of `NoJapaneseSubtitlesError` (in `youtube.py`), not a separate class — the original name predates multi-language mining and is kept for callers. One exception lives outside the package: `MediaDownloadError(AnkiMinerException)` is declared in `services/media_downloader.py`.
+Defined across `exceptions/` (`base.py`, `validation.py`, `anki.py`, `media.py`, `subtitle.py`, `youtube.py`, `cancel.py`, `mokuro.py`). `FfmpegNotFoundError` is a direct subclass of `AnkiMinerException`, not of `YouTubeFetchError`, even though only the YouTube fetch path raises it today. `OperationCancelled` is a `SetupError` so a user cancel unwinds through the same pre-flight path a setup failure does, without being reported as one. `NoSourceSubtitlesError` is a language-neutral alias of `NoJapaneseSubtitlesError` (in `youtube.py`), not a separate class — the original name predates multi-language mining and is kept for callers. Three of them live outside the package: `MediaDownloadError` in `services/media_downloader.py`, and `EngineLoadError` and `FrameSourceError` in `services/video_ocr/errors.py`.
 
 ## Data Storage
 
