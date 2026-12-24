@@ -411,6 +411,33 @@ class TestResultMapping:
         assert result.status is DownloadStatus.ALREADY_DOWNLOADED
         assert result.filepath == Path("My Video [abc].mp4")
 
+    @pytest.mark.parametrize(
+        "after",
+        [
+            ["[download] Destination: V [a].f140.m4a", '[Merger] Merging formats into "V [a].mp4"'],
+            ["[download] V [a].f140.m4a has already been downloaded", '[Merger] Merging formats into "V [a].mp4"'],
+        ],
+    )
+    def test_a_resumed_download_is_done_not_already_downloaded(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path, after: list[str]
+    ) -> None:
+        """The marker is printed per stream: a video stream left by a stopped run is not a finished file."""
+        lines = ["[download] V [a].f137.mp4 has already been downloaded", *after]
+        _, result = _run_download(monkeypatch, service, tmp_path, _opts(), lines=lines)
+        assert result.status is DownloadStatus.DONE
+        assert result.filepath == Path("V [a].mp4")
+
+    def test_a_new_subtitle_beside_a_finished_video_is_still_already_downloaded(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        lines = [
+            "[info] Writing video subtitles to: V [a].ja.srt",
+            "[download] Destination: V [a].ja.srt",
+            "[download] V [a].mp4 has already been downloaded",
+        ]
+        _, result = _run_download(monkeypatch, service, tmp_path, _opts(write_subtitles=True), lines=lines)
+        assert result.status is DownloadStatus.ALREADY_DOWNLOADED
+
     def test_cancelled_state_returns_cancelled_result(
         self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
     ) -> None:

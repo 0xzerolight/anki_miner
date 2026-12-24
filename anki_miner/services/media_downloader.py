@@ -316,6 +316,10 @@ class MediaDownloaderService:
                     captured["filepath"] = Path(name_m.group(1))
                     if filename_re is _SUBTITLE_WRITTEN_RE:
                         subtitle_state["written"] = True
+                    else:
+                        # The marker is printed per stream, so one a stopped
+                        # run finished sets it; work after it is a download.
+                        already["seen"] = False
                     break
             if not postprocessing_seen and any(marker in line for marker in ytdlp_invocation.POSTPROCESS_MARKERS):
                 postprocessing_seen = True
