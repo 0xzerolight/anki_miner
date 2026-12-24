@@ -26,7 +26,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from anki_miner.services.reading.sentence_splitter import _policy, _run_is_terminating
+from anki_miner.services.reading.sentence_splitter import _period_continues, _policy, _run_is_terminating
 
 if TYPE_CHECKING:
     from anki_miner.languages.profile import SentenceRules
@@ -64,11 +64,13 @@ def ends_sentence(text: str, rules: SentenceRules) -> bool:
     Trailing whitespace and closing brackets/quotes are stripped first, so
     ``「なるほど。」`` reads as terminated; the remaining run of sentence
     punctuation is judged by the splitter's own ``_run_is_terminating`` (a lone
-    ``．`` terminates, a run of 2+ and the ellipsis marks do not). The
-    character classes come from the splitter's ``_policy``, so the two agree on
-    what a sentence end looks like by construction.
+    ``．`` terminates, a run of 2+ and the ellipsis marks do not), then by its
+    ``_period_continues`` where the language declares abbreviations (``Dr.``
+    and ``...`` run on). The character classes come from the splitter's
+    ``_policy``, so the two agree on what a sentence end looks like by
+    construction.
     """
-    terminators, _openers, closers, punct, _space_aware, _abbreviations = _policy(rules)
+    terminators, openers, closers, punct, _space_aware, abbreviations = _policy(rules)
     stripped = text.rstrip()
     while stripped and stripped[-1] in closers:
         stripped = stripped[:-1].rstrip()
@@ -76,7 +78,9 @@ def ends_sentence(text: str, rules: SentenceRules) -> bool:
     while cut > 0 and stripped[cut - 1] in punct:
         cut -= 1
     run = stripped[cut:]
-    return bool(run) and _run_is_terminating(run, terminators)
+    if not run or not _run_is_terminating(run, terminators):
+        return False
+    return not (abbreviations and _period_continues(run, [stripped], abbreviations, openers, rules.ordinal_leads))
 
 
 def _span(entries: Sequence[tuple[float, float, str]], lo: int, hi: int) -> float:

@@ -16,6 +16,8 @@ from anki_miner.services.cue_merge import (
 JA_RULES = get_profile("ja").sentence_rules
 KO_RULES = get_profile("ko").sentence_rules
 ZH_RULES = get_profile("zh").sentence_rules
+EN_RULES = get_profile("en").sentence_rules
+DE_RULES = get_profile("de").sentence_rules
 
 
 def _cues(*texts: str, start: float = 0.0, length: float = 2.0, gap: float = 0.5):
@@ -47,6 +49,21 @@ class TestEndsSentence:
         ],
     )
     def test_terminal_punctuation(self, text, rules, expected):
+        assert ends_sentence(text, rules) is expected
+
+    @pytest.mark.parametrize(
+        ("text", "rules", "expected"),
+        [
+            ("But more importantly, was a good friend and client of...", EN_RULES, False),
+            ("But more importantly, was a good friend and client of\u2026", EN_RULES, False),
+            ("I have to call Dr.", EN_RULES, False),
+            ("Wir kommen am 3.", DE_RULES, False),  # an ordinal dot
+            ("You did what...?", EN_RULES, True),
+            ("I have to call him.", EN_RULES, True),
+            ("그리고...", KO_RULES, True),  # no abbreviations: the period model stays off
+        ],
+    )
+    def test_the_period_model_applies_where_the_language_declares_it(self, text, rules, expected):
         assert ends_sentence(text, rules) is expected
 
 
@@ -123,6 +140,11 @@ class TestAutoLineExpansion:
     def test_chinese_line_merges_forward(self):
         entries = _cues("你好。", "我们一起", "走吧。")
         assert auto_line_expansion(entries, 1, ZH_RULES) == (0, 1)
+
+    def test_an_ascii_ellipsis_runs_into_the_next_cue(self):
+        entries = _cues("He was a client of...", "Martin Blower.", "Respected solicitor.")
+        assert auto_line_expansion(entries, 0, EN_RULES) == (0, 1)
+        assert auto_line_expansion(entries, 1, EN_RULES) == (1, 0)
 
 
 class TestMergeBudget:
