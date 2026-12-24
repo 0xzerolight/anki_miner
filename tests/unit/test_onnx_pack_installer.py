@@ -206,7 +206,7 @@ class TestInstall:
     def test_sha_mismatch_raises_and_promotes_nothing(self, tmp_path, monkeypatch):
         spec = _force_supported_linux(monkeypatch, sha_real=False)  # keep pinned sha
         _patch_download(monkeypatch, spec)
-        with pytest.raises(SetupError, match="checksum"):
+        with pytest.raises(SetupError, match="was damaged and was not installed"):
             onnx_pack_installer.install_onnx_pack(tmp_path)
         assert not (tmp_path / "onnxruntime").exists()
         assert list(tmp_path.glob("*.part")) == []

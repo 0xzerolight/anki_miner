@@ -670,7 +670,7 @@ class TestRefusals:
         )
         root = installer.language_pack_root("xx")
 
-        with pytest.raises(SetupError, match="checksum mismatch"):
+        with pytest.raises(SetupError, match="was damaged and was not installed"):
             installer.install_language_pack("xx", root)
 
         assert not (root / "xxpkg").exists()

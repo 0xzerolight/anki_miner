@@ -14,11 +14,14 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import logging
 import platform
 import shutil
 from pathlib import Path
 
 from anki_miner.exceptions import SetupError
+
+logger = logging.getLogger(__name__)
 
 __all__ = ["CHUNK_SIZE", "verify_sha256", "cleanup_part", "sweep_stale", "macos_floor_met"]
 
@@ -30,8 +33,7 @@ def verify_sha256(path: Path, expected: str, what: str) -> None:
     """Stream *path* in chunks and raise ``SetupError`` on a sha256 mismatch.
 
     *what* is the user-facing subject of the error message (e.g. ``"alass
-    download"``, ``"CUDA library download"``) so each caller keeps its own
-    prefix.
+    download"``, ``"CUDA library download"``). The two digests go to the log.
     """
     digest = hashlib.sha256()
     with path.open("rb") as fh:
@@ -39,7 +41,8 @@ def verify_sha256(path: Path, expected: str, what: str) -> None:
             digest.update(chunk)
     actual = digest.hexdigest()
     if actual != expected:
-        raise SetupError(f"{what} checksum mismatch: expected {expected}, got {actual}")
+        logger.warning("%s checksum mismatch: expected %s, got %s", what, expected, actual)
+        raise SetupError(f"The {what} was damaged and was not installed. Try again.")
 
 
 def cleanup_part(path: Path | None) -> None:
