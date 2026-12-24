@@ -172,7 +172,10 @@ class SubtitleRetimeTab(_ToolTabBase):
         so a path change in Settings is reflected in the availability guard.
         A run already in flight keeps the config it captured at construction.
         """
-        self.config = config
+        old_config, self.config = self.config, config
+        # The pairing prefers the mining language's subtitles.
+        if config_language(old_config) != config_language(config):
+            self._refresh_pair_preview()
         # A config change is exactly when alass can appear/disappear (in-app
         # download flips alass_location/bin_root, or the user edits the path),
         # so recompute the cache BEFORE _refresh_engine_state reads it.
@@ -324,7 +327,7 @@ class SubtitleRetimeTab(_ToolTabBase):
 
         The scan (FilePairMatcher + a directory listing) runs off the GUI
         thread — it can stall on a network share — and its result is dropped
-        if the folder selection changed while it was in flight.
+        if the folder selection or the mining language changed while it was in flight.
         """
         if self.video_folder_selector.isHidden():
             self.pair_preview.hide()
@@ -363,10 +366,12 @@ class SubtitleRetimeTab(_ToolTabBase):
             return pairs, unmatched
 
         def _apply(result: object) -> None:
-            # Stale guard: the folder selection may have changed mid-scan.
+            # Stale guard: the folder selection or the language may have changed mid-scan.
             if self.video_folder_selector.path_or_none() != video_folder_str:
                 return
             if self.subtitle_folder_selector.path_or_none() != sub_folder_str:
+                return
+            if subtitle_language(config_language(self.config)) != language:
                 return
             pairs, unmatched = cast("tuple[list, list[str]]", result)
             self.pair_preview.clear()
@@ -387,6 +392,8 @@ class SubtitleRetimeTab(_ToolTabBase):
             if self.video_folder_selector.path_or_none() != video_folder_str:
                 return
             if self.subtitle_folder_selector.path_or_none() != sub_folder_str:
+                return
+            if subtitle_language(config_language(self.config)) != language:
                 return
             self.pair_preview.clear()
             self.pair_preview.hide()
