@@ -2033,6 +2033,8 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         def _on_picked(target: str) -> None:
             if not target:
                 return
+            # Auto-save holds an edit back while a download or import runs.
+            self.flush_pending_settings()
             try:
                 GUIConfigManager.export_config(self.config, Path(target))
             except OSError as e:
@@ -2113,6 +2115,9 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         )
         if reply != QMessageBox.StandardButton.Yes:
             return
+        # An edit auto-save holds back during a download or import would be lost
+        # to the reload below; it is kept like any other current value.
+        self.flush_pending_settings()
         try:
             import_result = GUIConfigManager.import_config(Path(source), self.config)
         except (json.JSONDecodeError, TypeError, ValueError, OSError) as e:

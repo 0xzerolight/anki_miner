@@ -166,6 +166,41 @@ class TestImportButton:
         assert received == []
 
 
+class TestEditsHeldBackByADownload:
+    """Auto-save waits while a download owns the resource lists, so an edit can still be only on screen."""
+
+    @pytest.fixture
+    def wired(self, tab):
+        # The echo stands in for MainWindow.update_config's config_refreshed round trip.
+        tab.config_changed.connect(tab.update_config)
+        token = tab.dictionary_panel.hold_mutation("resource-download")
+        tab.anki_panel.set_deck_name("EditedDuringDownload")
+        yield tab
+        tab.dictionary_panel.release(token)
+
+    def test_export_writes_what_the_screen_shows(self, wired, tmp_path, monkeypatch, messageboxes):
+        target = tmp_path / "my_settings.json"
+        monkeypatch.setattr(file_dialogs, "pick_save_file", lambda *a, on_done, **k: on_done(str(target)))
+
+        wired.export_settings()
+
+        settings = json.loads(target.read_text(encoding="utf-8"))["settings"]
+        assert settings["anki_deck_name"] == "EditedDuringDownload"
+
+    def test_import_keeps_an_edit_the_file_does_not_hold(self, wired, tmp_path, monkeypatch, messageboxes):
+        path = tmp_path / "partial.json"
+        path.write_text(
+            json.dumps({"anki_miner_settings": 1, "settings": {"screenshot_offset": 2.5}}), encoding="utf-8"
+        )
+        monkeypatch.setattr(file_dialogs, "pick_open_file", lambda *a, on_done, **k: on_done(str(path)))
+
+        wired.import_settings()
+
+        assert wired.config.screenshot_offset == 2.5
+        assert wired.config.anki_deck_name == "EditedDuringDownload"
+        assert wired.anki_panel.get_deck_name() == "EditedDuringDownload"
+
+
 class TestConfirmationsFromTheProfileManager:
     """P-B3.7a: the tab's flash row sits behind the modal manager, so a clean finish there went unseen."""
 
