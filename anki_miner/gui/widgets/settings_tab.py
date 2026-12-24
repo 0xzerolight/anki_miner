@@ -1663,6 +1663,8 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         MainWindow.update_config, which writes gui_config.json and updates
         MainWindow.config, so both close paths persist the edit.
         """
+        # May mark the tab dirty: a rank still being typed has not reported yet.
+        self.filtering_panel.commit_typed_ranks()
         if self._settings_dirty:
             self._debounce_timer.stop()
             self._commit_settings_and_log(closing=True)

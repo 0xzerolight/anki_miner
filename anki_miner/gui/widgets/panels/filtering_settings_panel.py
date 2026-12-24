@@ -795,6 +795,16 @@ class FilteringSettingsPanel(FormPanel):
         self._frequency_active = active
         self._sync_frequency_range_state()
 
+    def commit_typed_ranks(self) -> None:
+        """Take a rank typed but not finished with Enter or focus-out.
+
+        For the close flush only: keyboard tracking is off, so ``value()`` is the
+        old number until then. A debounced save must not call this, or a typed
+        prefix would trip the order-keeping clamp.
+        """
+        self.min_frequency_spinbox.interpretText()
+        self.max_frequency_spinbox.interpretText()
+
     # --- Known words DB ---
 
     def get_use_known_words_db(self) -> bool:

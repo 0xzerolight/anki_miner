@@ -236,6 +236,8 @@ class _FakeSettingsTab(SettingsTab):
         # Real SettingsTab shape: flush_pending_settings consults the explicit
         # dirty flag (wave-2 review fix) before touching the timer.
         self._settings_dirty = False
+        # Real SettingsTab shape: flush_pending_settings first takes a typed rank.
+        self.filtering_panel = MagicMock()
 
 
 def _trigger_close(window) -> MagicMock:
