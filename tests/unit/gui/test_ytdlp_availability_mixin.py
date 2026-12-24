@@ -33,6 +33,8 @@ class _Host(YtdlpAvailabilityMixin, QWidget):
             missing="yt-dlp is not installed.",
             download_action="Download yt-dlp",
             downloading="Downloading yt-dlp…",
+            failed="yt-dlp could not be downloaded.",
+            retry_action="Try again",
         )
 
     def _refresh_ytdlp_state(self) -> None:
@@ -145,7 +147,14 @@ def test_a_failed_download_says_so_and_offers_the_action_again(host: _Host) -> N
     issue = host.issue_banner().current_issue()
     assert issue is not None
     assert issue.action_id == YTDLP_DOWNLOAD_ACTION
+    assert issue.summary == "yt-dlp could not be downloaded."
+    assert issue.action_text == "Try again"
     assert "no route to host" in issue.details
+
+    host.issue_banner().action_button.click()
+
+    assert host.download_requests == 2
+    assert host.issue_banner().current_issue().summary == "Downloading yt-dlp…"
 
 
 def test_a_result_for_a_download_this_screen_did_not_ask_for_adds_no_details(host: _Host) -> None:
@@ -157,3 +166,4 @@ def test_a_result_for_a_download_this_screen_did_not_ask_for_adds_no_details(hos
     host._apply_probe_result(False)
 
     assert host.issue_banner().current_issue().details == ""
+    assert host.issue_banner().current_issue().summary == "yt-dlp is not installed."

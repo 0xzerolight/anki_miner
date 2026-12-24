@@ -44,6 +44,8 @@ class YtdlpStrings:
     missing: str
     download_action: str
     downloading: str
+    failed: str
+    retry_action: str
 
 
 class YtdlpAvailabilityMixin(ScreenIssueHost):
@@ -55,8 +57,9 @@ class YtdlpAvailabilityMixin(ScreenIssueHost):
     #: must not refuse a run on the strength of an unset default.
     _ytdlp_probed: bool = False
     _ytdlp_download_pending: bool = False
-    #: The updater's message from a download THIS screen asked for and did not
-    #: get. Shown behind the banner's Details, cleared by the next attempt.
+    #: A download THIS screen asked for did not arrive. Cleared by the next attempt.
+    _ytdlp_download_failed: bool = False
+    #: The updater's message from that download. Shown behind the banner's Details, cleared by the next attempt.
     _ytdlp_failure_details: str = ""
 
     # ------------------------------------------------------------------
@@ -119,12 +122,14 @@ class YtdlpAvailabilityMixin(ScreenIssueHost):
         asked = self._ytdlp_download_pending
         self._ytdlp_download_pending = False
         if asked and getattr(result, "action", "") in ("failed", "unavailable", "deferred"):
+            self._ytdlp_download_failed = True
             self._ytdlp_failure_details = str(getattr(result, "message", "") or "")
         self._refresh_ytdlp_state()
 
     def _on_ytdlp_download_clicked(self) -> None:
         """Start the download and show it running instead of offering it again."""
         self._ytdlp_download_pending = True
+        self._ytdlp_download_failed = False
         self._ytdlp_failure_details = ""
         self._render_ytdlp_issue()
         self._emit_ytdlp_download_requested()
@@ -149,6 +154,7 @@ class YtdlpAvailabilityMixin(ScreenIssueHost):
             # Only ever clear our own: a run failure's issue is not ours to drop.
             if self._showing_ytdlp_issue():
                 self.clear_screen_issue()
+            self._ytdlp_download_failed = False
             self._ytdlp_failure_details = ""
             return
         if self._ytdlp_download_pending:
@@ -160,10 +166,10 @@ class YtdlpAvailabilityMixin(ScreenIssueHost):
             return
         self.show_screen_issue(
             ScreenIssue(
-                summary=strings.missing,
+                summary=strings.failed if self._ytdlp_download_failed else strings.missing,
                 details=self._ytdlp_failure_details,
                 action_id=YTDLP_DOWNLOAD_ACTION,
-                action_text=strings.download_action,
+                action_text=strings.retry_action if self._ytdlp_download_failed else strings.download_action,
             ),
             action=self._on_ytdlp_download_clicked,
         )
