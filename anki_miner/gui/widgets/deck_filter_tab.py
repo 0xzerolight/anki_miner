@@ -639,8 +639,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         logger.warning("Deck Filter worker failed: error=%s", message)
         summary: str | None = None
         if isinstance(self.worker_thread, DeckFilterApplyWorker):
-            copied = self.worker_thread.notes_copied
-            if isinstance(copied, int) and copied:
+            if copied := self.worker_thread.notes_copied:
                 summary = self.tr("Deck Filter could not finish. %n note(s) were already copied.", "", copied)
             # Chunks committed before the failure are in the target deck, and
             # Apply sends allowDuplicate=True, so re-applying this plan would

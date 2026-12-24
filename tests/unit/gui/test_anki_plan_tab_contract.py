@@ -223,7 +223,8 @@ class TestApplyStart:
 
         confirmed_apply()
         # The failing worker is a real Apply worker; the screen tells Apply and Scan apart by type.
-        tab.worker_thread = MagicMock(spec=apply_worker_cls)
+        # It failed before writing a note, so the banner is the screen's plain sentence.
+        tab.worker_thread = MagicMock(spec=apply_worker_cls, notes_updated=0, notes_copied=0)
         tab._on_worker_error("Apply failed: boom")
         assert _issue(tab).summary == screen.worker_failed
         if screen.failed_apply_keeps_plan:
