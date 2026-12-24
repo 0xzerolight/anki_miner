@@ -1534,6 +1534,17 @@ CAPABILITIES: tuple[Capability, ...] = (
         ),
     ),
     Capability(
+        id="open-anki-on-start",
+        title=QT_TRANSLATE_NOOP("Capabilities", "Open Anki with Anki Miner"),
+        description=QT_TRANSLATE_NOOP(
+            "Capabilities",
+            "Start Anki when Anki Miner opens, if it isn't already running.",
+        ),
+        category=_CAT_CARDS,
+        target=CapabilityTarget("settings", "anki"),
+        keywords=("open anki", "start anki", "launch anki", "auto open", "startup"),
+    ),
+    Capability(
         id="sync-after-run",
         title=QT_TRANSLATE_NOOP("Capabilities", "Sync Anki after mining"),
         description=QT_TRANSLATE_NOOP(
@@ -1568,6 +1579,28 @@ CAPABILITIES: tuple[Capability, ...] = (
         ),
     ),
     Capability(
+        id="card-type",
+        title=QT_TRANSLATE_NOOP("Capabilities", "Choose the card type"),
+        description=QT_TRANSLATE_NOOP(
+            "Capabilities",
+            "For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.",
+        ),
+        category=_CAT_CARDS,
+        target=CapabilityTarget("settings", "anki"),
+        keywords=("card type", "sentence card", "audio card", "click card", "word card", "marker field", "jpmn"),
+    ),
+    Capability(
+        id="card-order",
+        title=QT_TRANSLATE_NOOP("Capabilities", "Create cards in order of appearance"),
+        description=QT_TRANSLATE_NOOP(
+            "Capabilities",
+            "Add cards to Anki in the order their words appear in the media.",
+        ),
+        category=_CAT_CARDS,
+        target=CapabilityTarget("settings", "anki"),
+        keywords=("order of appearance", "card order", "chronological", "sort", "new card order"),
+    ),
+    Capability(
         id="bold-target-word",
         title=QT_TRANSLATE_NOOP("Capabilities", "Bold the mined word in the sentence"),
         description=QT_TRANSLATE_NOOP(
@@ -1577,6 +1610,17 @@ CAPABILITIES: tuple[Capability, ...] = (
         category=_CAT_CARDS,
         target=CapabilityTarget("settings", "sentences"),
         keywords=("bold", "highlight", "emphasize", "target word", "sentence formatting"),
+    ),
+    Capability(
+        id="full-sentences",
+        title=QT_TRANSLATE_NOOP("Capabilities", "Mine full sentences across subtitle lines"),
+        description=QT_TRANSLATE_NOOP(
+            "Capabilities",
+            "Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.",
+        ),
+        category=_CAT_CARDS,
+        target=CapabilityTarget("settings", "sentences"),
+        keywords=("full sentence", "across subtitle lines", "merge lines", "join lines", "split sentence", "fragment"),
     ),
     # --- Appearance & language ---------------------------------------------
     Capability(
