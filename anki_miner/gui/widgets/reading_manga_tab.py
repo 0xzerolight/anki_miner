@@ -167,11 +167,9 @@ class ReadingMangaTab(_ReadingMiningTabBase):
 
         self._setup_ui()
         self._setup_drag_drop()
-        # Route ALL drops through this tab's handler: the FileSelector sets any
-        # dropped path unconditionally and its inner QLineEdit accepts URL drops
-        # by default, so disable both so the drag manager delivers to the tab.
+        # Route ALL drops through this tab's handler: the FileSelector would take
+        # them itself, so switch its drops off and Qt delivers to the tab.
         self.volume_file_selector.setAcceptDrops(False)
-        self.volume_file_selector.input.setAcceptDrops(False)
         self._recompute_buttons()
 
     # ------------------------------------------------------------------

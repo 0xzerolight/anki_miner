@@ -28,5 +28,14 @@ def test_set_path_sets_tooltip(widget: FileSelector):
     assert widget.input.toolTip() == LONG_PATH
 
 
+def test_tooltip_follows_the_text_not_the_last_pick(widget: FileSelector):
+    widget.set_path(LONG_PATH)
+    widget.input.setText("/media/other.mkv")
+    assert widget.input.toolTip() == "/media/other.mkv"
+
+    widget.clear()
+    assert widget.input.toolTip() == ""
+
+
 def test_status_label_does_not_wrap(widget: FileSelector):
     assert widget.status_label.wordWrap() is False

@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
+from PyQt6.QtWidgets import QApplication
 
 from anki_miner.gui.utils import session_state
 from anki_miner.gui.widgets.enhanced.file_selector import FileSelector, accepts_suffixes
@@ -220,6 +221,41 @@ class TestARefusalIsSpokenNotSwallowed:
         _drop(widget, _mime(QUrl.fromLocalFile(str(subtitle)).toString()))
 
         assert session_state.remembered_directory("reading.novels.inputs") is None
+
+
+class TestADropOnTheTextBoxReachesTheField:
+    """The box is most of the row, and a QLineEdit takes any drag carrying text."""
+
+    def test_a_drag_with_text_beside_the_url_lands_as_a_path(self, video_selector, tmp_path):
+        old, new = tmp_path / "ep01.mkv", tmp_path / "ep02.mkv"
+        old.touch()
+        new.touch()
+        video_selector.set_path(str(old))
+        data = _mime(QUrl.fromLocalFile(str(new)).toString(), text=str(new))
+
+        # Qt delivers a drag to the innermost widget that accepts drops.
+        target = video_selector.input
+        while not target.acceptDrops():
+            target = target.parentWidget()
+        for event in (
+            QDragEnterEvent(
+                QPointF(1.0, 1.0).toPoint(),
+                Qt.DropAction.CopyAction,
+                data,
+                Qt.MouseButton.LeftButton,
+                Qt.KeyboardModifier.NoModifier,
+            ),
+            QDropEvent(
+                QPointF(1.0, 1.0),
+                Qt.DropAction.CopyAction,
+                data,
+                Qt.MouseButton.LeftButton,
+                Qt.KeyboardModifier.NoModifier,
+            ),
+        ):
+            QApplication.sendEvent(target, event)
+
+        assert video_selector.get_path() == str(new)
 
 
 class TestTheValidatorIsTheConsumersOwn:

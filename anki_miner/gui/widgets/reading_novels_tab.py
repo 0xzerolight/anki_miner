@@ -13,10 +13,9 @@ The worker OWNS the item lifecycle (it sets ``status``/``cards_created``/
 signals), so this tab's signal slots are READ-ONLY on item state: they update
 the progress bar and log the outcome, never write status/cards/error.
 
-Drag-drop routes through the tab, not the file selector. The FileSelector's own
-``dropEvent`` sets any dropped path unconditionally and its inner ``QLineEdit``
-accepts URL drops by default, so the selector has ``setAcceptDrops(False)``
-applied and every drop is delivered to this tab: the first ``.epub``/``.txt``/``.pdf``
+Drag-drop routes through the tab, not the file selector: the selector has
+``setAcceptDrops(False)`` applied, so its own ``dropEvent`` never runs and every
+drop is delivered to this tab: the first ``.epub``/``.txt``/``.pdf``
 or directory fills the field (no disk I/O at drop time — a bookless folder
 errors at Mine time); a manga- or subtitle-file drop earns the cross-tab hint
 immediately.
@@ -124,11 +123,9 @@ class ReadingNovelsTab(_ReadingMiningTabBase):
 
         self._setup_ui()
         self._setup_drag_drop()
-        # Route ALL drops through this tab's handler: the FileSelector sets any
-        # dropped path unconditionally and its inner QLineEdit accepts URL drops
-        # by default, so disable both so the drag manager delivers to the tab.
+        # Route ALL drops through this tab's handler: the FileSelector would take
+        # them itself, so switch its drops off and Qt delivers to the tab.
         self.book_selector.setAcceptDrops(False)
-        self.book_selector.input.setAcceptDrops(False)
         self._recompute_buttons()
 
     # ------------------------------------------------------------------

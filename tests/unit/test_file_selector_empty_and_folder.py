@@ -34,6 +34,33 @@ class TestEmptiedFieldIsRestyled:
         style.polish.assert_called_with(selector.input)
 
 
+class TestAFileThatAppearsLater:
+    """A drive mounted after the path was entered: the disk decides, not the old verdict."""
+
+    def test_choosing_the_same_path_again_checks_it_again(self, qtbot, tmp_path):
+        video = tmp_path / "ep01.mkv"
+        selector = _selector(qtbot)
+        selector.set_path(str(video))
+        assert selector.input.property("error") is True
+
+        video.touch()
+        selector.set_path(str(video))
+
+        assert selector.input.property("error") is False
+        assert selector.input.property("success") is True
+
+    def test_is_valid_answers_for_the_disk_as_it_is_now(self, qtbot, tmp_path):
+        video = tmp_path / "ep01.mkv"
+        selector = _selector(qtbot)
+        selector.set_path(str(video))
+        assert selector.is_valid() is False
+
+        video.touch()
+
+        assert selector.is_valid() is True
+        assert selector.input.property("success") is True
+
+
 class TestFileOrFolder:
     def test_default_selector_has_one_browse_button(self, qtbot):
         selector = _selector(qtbot)
