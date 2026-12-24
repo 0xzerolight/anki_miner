@@ -206,6 +206,13 @@ QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {
    Placeholder text is coloured there too, via `placeholder-text-color`; Qt has
    no `::placeholder` pseudo-element and no way to italicise placeholders. */
 
+/* Qt adds its own 3px inside a spin box, so the same padding drew it taller
+   than every field and combo beside it and set its text a pixel low. */
+QSpinBox, QDoubleSpinBox {
+    padding-top: 2px;
+    padding-bottom: 3px;
+}
+
 /* Spin box buttons */
 QSpinBox::up-button, QDoubleSpinBox::up-button,
 QSpinBox::down-button, QDoubleSpinBox::down-button {
