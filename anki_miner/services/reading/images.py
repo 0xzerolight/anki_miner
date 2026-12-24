@@ -21,7 +21,7 @@ import zlib
 from collections import OrderedDict
 from pathlib import Path
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 from anki_miner.models.reading import ImageRef
 from anki_miner.services.dictionary.zip_safety import validate_zip_safe
@@ -264,9 +264,13 @@ def _validate_archive_once(zf: zipfile.ZipFile, source: Path, dest_dir: Path) ->
 
 
 def _encode_jpeg(img: Image.Image, out_path: Path, block_box: tuple[int, int, int, int] | None = None) -> None:
-    """Convert to RGB, crop to ``block_box``'s padded box if any, cap the long edge at ``_MAX_EDGE``, save JPEG 85."""
+    """Convert to RGB, crop to ``block_box``'s padded box if any, cap the long edge at ``_MAX_EDGE``, save JPEG 85.
+
+    Without a box the picture is turned upright by its EXIF tag, which the JPEG
+    does not keep. A boxed page is not: the box is in the stored pixels.
+    """
     validate_image_pixel_budget(img)
-    rgb = img.convert("RGB")
+    rgb = (img if block_box is not None else ImageOps.exif_transpose(img)).convert("RGB")
     crop = manga_crop_box(block_box, rgb.size) if block_box is not None else None
     if crop is not None:
         rgb = rgb.crop(crop)

@@ -56,6 +56,8 @@ _BREAK_RE = re.compile(r"<br\s*/?>|</?(?:div|p)\b[^>]*>", re.IGNORECASE)
 # Ruby readings are not part of the line: <ruby>漢字<rt>かんじ</rt></ruby> -> 漢字.
 _RUBY_TEXT_RE = re.compile(r"<(rt|rp)\b[^>]*>.*?</\1\s*>", re.IGNORECASE | re.DOTALL)
 _TAG_RE = re.compile(r"<[^>]+>")
+# An innermost cloze: {{c1::answer}} or {{c1::answer::hint}}, neither part holding "{{" or "}}".
+_CLOZE_RE = re.compile(r"\{\{c\d+::((?:(?!\{\{|\}\}|::).)*)(?:::(?:(?!\{\{|\}\}).)*)?\}\}", re.IGNORECASE | re.DOTALL)
 
 
 def sound_filename(value: str) -> str | None:
@@ -77,8 +79,10 @@ def image_filename(value: str) -> str | None:
 
 
 def field_text(value: str) -> str:
-    """Return a field's text: breaks kept as newlines, markup and sound refs dropped."""
+    """Return a field's text: breaks kept as newlines, markup and sound refs dropped, clozes answered."""
     text = _SOUND_RE.sub("", value)
+    while (answered := _CLOZE_RE.sub(r"\1", text)) != text:  # clozes nest: innermost first
+        text = answered
     text = _RUBY_TEXT_RE.sub("", text)
     text = _BREAK_RE.sub("\n", text)
     text = html.unescape(_TAG_RE.sub("", text)).replace("\xa0", " ")

@@ -86,8 +86,9 @@ _FONT_MEDIA_TYPES = frozenset(f"font/{ext[1:]}" for ext in _FONT_EXTS) | frozens
     }
 )
 
-# Subtrees whose text is never body prose (ruby readings live in rt/rp).
-_SKIP_TAGS = frozenset({"script", "style", "head", "rt", "rp"})
+# Subtrees whose text is never body prose (ruby readings live in rt/rp, a
+# formula's TeX source in MathML's annotation, which no reader shows).
+_SKIP_TAGS = frozenset({"script", "style", "head", "rt", "rp", "annotation", "annotation-xml"})
 # Opening or closing one of these — or a <br> — ends a paragraph.
 _BLOCK_TAGS = frozenset(
     {

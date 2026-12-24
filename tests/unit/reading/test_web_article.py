@@ -439,6 +439,107 @@ def test_a_section_that_is_a_list_of_links_or_books_is_dropped(items: list[str])
     assert _wiki_paragraphs(section) == _WIKI_PROSE
 
 
+def _post_text(page: str) -> list[str]:
+    article = extract_article(page, "https://news.example.com/hike", rules=get_profile("en").sentence_rules)
+    return article.text.split("\n\n")
+
+
+def test_paragraphs_in_wrapper_boxes_of_their_own_are_all_kept() -> None:
+    """BBC News puts each paragraph in three divs of its own; the article is what holds the boxes."""
+    blocks = "".join(
+        f'<div data-component="text-block"><div class="grid"><div class="grid-item"><p>{text}</p></div></div></div>'
+        for text in _POST
+    )
+
+    assert _post_text(f"<html><body><main><article>{blocks}</article></main></body></html>") == _POST
+
+
+_LEAD = [
+    "The trail runs along the coast, and most walkers need a week to finish it.",
+    "It opened long ago, when the last bridge was built, and it is busy in summer.",
+]
+_PARTS = [
+    "The north end is quiet, with one village and a small harbour for fishing boats.",
+    "The south end is steep, and the path turns inland there to avoid the cliffs.",
+]
+_PARTS_HTML = "".join(f"<section><h2>Part</h2><p>{text}</p></section>" for text in _PARTS)
+_LEAD_HTML = "".join(f"<p>{text}</p>" for text in _LEAD)
+
+
+def test_lead_paragraphs_before_a_run_of_sections_are_kept() -> None:
+    page = (
+        f'<html><body><article><h1>The trail</h1><div class="byline">By A. Walker</div>{_LEAD_HTML}'
+        f"<section><h2>Days</h2>{_POST_HTML}</section>{_PARTS_HTML}</article></body></html>"
+    )
+
+    assert _post_text(page) == [*_LEAD, "Days", *_POST, "Part", _PARTS[0], "Part", _PARTS[1]]
+
+
+def test_a_title_section_around_the_sections_is_the_article() -> None:
+    """Sphinx and Read the Docs nest every heading's section in one section for the page title."""
+    page = (
+        f'<html><body><div itemprop="articleBody"><section id="trail"><h1>The trail</h1>{_LEAD_HTML}'
+        f"<section><h2>Days</h2>{_POST_HTML}</section>{_PARTS_HTML}</section></div></body></html>"
+    )
+
+    paragraphs = _post_text(page)
+
+    assert [text for text in paragraphs if text in (*_LEAD, *_POST, *_PARTS)] == [*_LEAD, *_POST, *_PARTS]
+
+
+def test_a_formulas_hidden_tex_source_is_dropped() -> None:
+    formula = (
+        '<span class="mwe-math-element"><span class="mwe-math-mathml-a11y" style="display: none;">'
+        "<math><semantics><mrow><mi>E</mi><mo>=</mo><mi>m</mi></mrow>"
+        '<annotation encoding="application/x-tex">{\\displaystyle E=m}</annotation></semantics></math></span></span>'
+    )
+    page = f"<html><body><article>{_POST_HTML}<p>The walker's law is {formula}, as everyone knows.</p></article></body></html>"
+
+    assert _post_text(page) == [*_POST, "The walker's law is E=m, as everyone knows."]
+
+
+@pytest.mark.parametrize("tag", ["video", "audio"])
+def test_a_players_fallback_line_is_dropped(tag: str) -> None:
+    player = f'<{tag} controls><source src="a.mp4">Your browser does not support the {tag} tag.</{tag}>'
+
+    assert _post_text(f"<html><body><article>{player}{_POST_HTML}</article></body></html>") == _POST
+
+
+_THAI = [
+    "มีการสร้างประภาคารแห่งแรกบนเกาะเพื่อช่วยเรือที่แล่นผ่านในเวลากลางคืน",
+    "ท่าเรือสร้างเสร็จและมีเรือโดยสารแล่นไปยังแผ่นดินใหญ่ทุกวัน",
+    "โรงเรียนแห่งแรกของเกาะเปิดสอนเด็กจากทุกหมู่บ้าน",
+]
+
+
+def _thai_page(section: str) -> list[str]:
+    body = "".join(f"<p>{text} {text} {text}</p>" for text in _THAI)
+    page = (
+        f"<html><body><div><section><p>{_THAI[0]}</p></section><section><h2>เกาะ</h2>{body}</section>"
+        f"<section><h2>ประวัติ</h2>{section}</section></div></body></html>"
+    )
+    article = extract_article(page, "https://th.example.org/wiki/x", rules=get_profile("th").sentence_rules)
+    return article.text.split("\n\n")
+
+
+def test_thai_prose_cells_and_lists_are_kept_without_a_full_stop() -> None:
+    """Thai ends a sentence on a space, so its prose is told by length."""
+    rows = "".join(f"<tr><td>พ.ศ. {2400 + n}</td><td>{text}</td></tr>" for n, text in enumerate(_THAI))
+    table = f"<table><tr><th>ปี</th><th>เหตุการณ์</th></tr>{rows}</table>"
+    items = "".join(f"<li>{text}</li>" for text in _THAI)
+
+    assert _thai_page(f"<p>{_THAI[0]}</p>{table}")[-4:] == [_THAI[0], *_THAI]
+    assert _thai_page(f"<ul>{items}</ul>")[-4:] == ["ประวัติ", *_THAI]
+
+
+def test_thai_figures_and_link_lists_are_still_dropped() -> None:
+    table = "<table><tr><th>เดือน</th><th>ฝน</th></tr><tr><td>มกราคม</td><td>12</td></tr></table>"
+    links = "".join(f'<li><a href="/{n}">{text}</a></li>' for n, text in enumerate(_THAI))
+
+    assert "มกราคม" not in _thai_page(f"<p>{_THAI[0]}</p>{table}")
+    assert "ประวัติ" not in _thai_page(f"<ul>{links}</ul>")
+
+
 def test_source_label_with_only_a_site() -> None:
     assert WebArticle(url="u", title="", site="example.com", text="x").source_label == "example.com"
 
@@ -549,6 +650,17 @@ def test_a_declared_latin1_page_decodes_as_windows_1252_like_a_browser(label: st
         text = f'<meta charset="{label}"><p>{text}</p>'
 
     assert decode_page(raw, content_type) == text
+
+
+def test_a_utf8_page_with_one_broken_character_stays_utf8() -> None:
+    """A CMS that cuts the description by bytes leaves half a character; a browser replaces only that."""
+    body = "<p>" + "Le chemin est long, mais la vue est belle dès l’aube. " * 20 + "</p>"
+    raw = b'<html><head><meta charset="utf-8"><meta name="description" content="Au caf\xc3"></head>' + body.encode()
+
+    page = decode_page(raw, "text/html; charset=utf-8")
+
+    assert body in page
+    assert page.count("\ufffd") == 1
 
 
 def test_fetch_prefers_the_header_charset_and_names_the_site_after_redirects() -> None:
@@ -662,3 +774,15 @@ def test_fetch_articles_keeps_going_after_a_failure() -> None:
 
     assert [type(r).__name__ for r in results] == ["WebArticle", "ArticleFetchError", "WebArticle"]
     assert isinstance(results[1], ArticleFetchError) and results[1].url == "https://b.example/2"
+
+
+@pytest.mark.parametrize("host", ["www..example.com", "a" * 64 + ".example.com"])
+def test_a_host_no_name_lookup_accepts_costs_only_its_own_address(host: str) -> None:
+    """urllib3 rejects the host with an error of its own, before any lookup; requests lets it through."""
+    session = requests.Session()
+    session.trust_env = False  # a proxy would take the bad host's request
+
+    results = fetch_articles([f"https://{host}/a"], session=session)
+
+    assert isinstance(results[0], ArticleFetchError)
+    assert (results[0].reason, results[0].transient) == ("invalid_url", False)
