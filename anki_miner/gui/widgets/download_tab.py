@@ -322,9 +322,17 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         return self.custom_format_edit.text().strip() if self._custom_selected() else ""
 
     def _effective_preset(self) -> str:
-        """The preset key config stores: the chosen one, or the stored one under Custom."""
+        """The preset key config stores: the chosen one, or the stored one under Custom.
+
+        A typed custom format is never stored beside "Subtitles only": the load
+        rule in ``_apply_config_defaults`` reads that pair as an old leftover
+        and drops the format.
+        """
         data = str(self.preset_combo.currentData())
-        return self.config.downloader_format_preset if data == CUSTOM_FORMAT_ITEM else data
+        if data != CUSTOM_FORMAT_ITEM:
+            return data
+        stored = self.config.downloader_format_preset
+        return "best" if stored == SUBTITLES_ONLY_PRESET and self._effective_custom_format() else stored
 
     def _on_option_changed(self, *_: object) -> None:
         """Persist an edited run option to config so it survives restart.

@@ -907,6 +907,19 @@ class TestCustomFormatItem:
         assert options.subtitles_only is True
         assert options.format_selector == ""
 
+    def test_a_custom_format_chosen_over_subtitles_only_survives_a_restart(self, qtbot, tmp_path: Path) -> None:
+        tab = _make_tab(_make_config(tmp_path, downloader_format_preset="subtitles"), qtbot)
+        tab.preset_combo.setCurrentIndex(tab.preset_combo.findData(CUSTOM_FORMAT_ITEM))
+        tab.custom_format_edit.setText("bv*[height<=480]+ba")
+        tab.custom_format_edit.editingFinished.emit()
+
+        reopened = _make_tab(tab.config, qtbot)
+
+        assert reopened.preset_combo.currentData() == CUSTOM_FORMAT_ITEM
+        options = reopened._build_options()
+        assert options.subtitles_only is False
+        assert options.format_selector == "bv*[height<=480]+ba"
+
     def test_custom_with_nothing_typed_falls_back_to_a_stored_subtitles_only(self, qtbot, tmp_path: Path) -> None:
         tab = _make_tab(_make_config(tmp_path, downloader_format_preset="subtitles"), qtbot)
         tab.preset_combo.setCurrentIndex(tab.preset_combo.findData(CUSTOM_FORMAT_ITEM))
