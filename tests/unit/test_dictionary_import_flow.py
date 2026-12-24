@@ -90,6 +90,28 @@ def test_single_failed_zip_reports_an_issue_instead_of_an_added_box(tmp_path: Pa
     assert issues and issues[0][1] == "boom"
 
 
+def test_batch_where_every_zip_failed_reports_an_issue(tmp_path: Path, monkeypatch):
+    flow = _make_flow(tmp_path / "dicts")
+    flow._report_import_issue = MagicMock()
+    boxes: list[str] = []
+    monkeypatch.setattr(f"{MOD}.QMessageBox.information", lambda *a, **kw: boxes.append("shown"))
+    flow._run_chained_imports = MagicMock()
+    with patch(
+        f"{MOD}.file_dialogs.pick_open_files",
+        side_effect=lambda *a, on_done, **k: on_done([str(tmp_path / "one.zip"), str(tmp_path / "two.zip")]),
+    ):
+        flow.add_dict()
+
+    flow._run_chained_imports.call_args.kwargs["on_finished"](
+        _ChainedImportResult(
+            successes=(), failures=((Path("one.zip"), "boom"), (Path("two.zip"), "bang")), cancelled=False
+        )
+    )
+
+    assert boxes == []
+    flow._report_import_issue.assert_called_once_with("Nothing was imported.", "one.zip: boom\ntwo.zip: bang")
+
+
 def test_corrupt_saved_jmdict_zip_falls_back_to_configured_xml(tmp_path: Path):
     dicts_root = tmp_path / "dicts"
     slot = dicts_root / "jmdict-english"
@@ -514,14 +536,17 @@ def test_adding_several_dictionaries_keeps_each_ones_import_notes(tmp_path: Path
 
     flow._run_chained_imports.call_args.kwargs["on_finished"](
         _ChainedImportResult(
-            successes=((picked[0], "clean", {"entry_count": 3}), (picked[1], "noisy", _NOISY_META)),
+            successes=(
+                (picked[0], "clean", {"entry_count": 3, "source_name": "Clean Dictionary"}),
+                (picked[1], "noisy", _NOISY_META),
+            ),
             failures=(),
             cancelled=False,
         )
     )
 
     lines = bodies[0].splitlines()
-    assert lines[:3] == ["Imported 2 dictionaries:", "  • clean", "  • noisy"]
+    assert lines[:3] == ["Imported 2 dictionaries:", "  • Clean Dictionary", "  • noisy"]
     notes = [line.strip() for line in lines[3:]]
     assert notes == flow._import_notes(_NOISY_META).split("\n")[2:]
     assert len(notes) == 3

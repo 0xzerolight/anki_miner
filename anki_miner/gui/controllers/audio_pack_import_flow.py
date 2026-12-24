@@ -256,6 +256,23 @@ class AudioPackImportFlow(PanelImportFlowBase):
                 new_chain = self._chain_with_new_packs_inserted(imported)
                 self._adopt_new_chain(trace_id, new_chain)
 
+            # A cancelled import that added nothing is the user changing their mind: say nothing.
+            if result.cancelled and not result.successes and not result.failures:
+                return
+
+            if result.failures and not result.successes:
+                if len(packs) == 1:
+                    self._report_import_issue(
+                        QCoreApplication.translate("AudioPackImportFlow", "The audio pack could not be imported."),
+                        result.failures[0][1],
+                    )
+                else:
+                    self._report_import_issue(
+                        QCoreApplication.translate("AudioPackImportFlow", "Nothing was imported."),
+                        "\n".join(f"{name}: {message}" for name, message in errors),
+                    )
+                return
+
             if len(result.successes) == 1 and not result.failures and not result.cancelled:
                 # Single pack — no summary needed; the registry refresh is feedback enough.
                 return
@@ -268,7 +285,7 @@ class AudioPackImportFlow(PanelImportFlowBase):
                             QCoreApplication.translate("AudioPackImportFlow", "Imported %1 audio pack(s):"),
                             len(imported),
                         ),
-                        [f"  • {pid}" for pid in imported],
+                        [f"  • {meta.get('source_name') or pid}" for _job, pid, meta in result.successes],
                     ),
                     (
                         QCoreApplication.translate("AudioPackImportFlow", "Failed:"),
@@ -357,7 +374,7 @@ class AudioPackImportFlow(PanelImportFlowBase):
                 QCoreApplication.translate("AudioPackImportFlow", "Android Audio Database Added"),
                 tr_format(
                     QCoreApplication.translate("AudioPackImportFlow", "Registered %1 (%2 entries)."),
-                    pack_id,
+                    meta.get("source_name") or pack_id,
                     f"{meta.get('entry_count', 0):,}",
                 ),
             )
@@ -482,12 +499,15 @@ class AudioPackImportFlow(PanelImportFlowBase):
         the rebuilt slot live.
         """
 
-        def on_success(imported_id: str, _meta: dict) -> None:
+        def on_success(imported_id: str, meta: dict) -> None:
             self._adopt_rebuilt_index(trace_id)
             QMessageBox.information(
                 self._parent,
                 reimported_title,
-                tr_format(QCoreApplication.translate("AudioPackImportFlow", "Re-imported %1."), imported_id),
+                tr_format(
+                    QCoreApplication.translate("AudioPackImportFlow", "Re-imported %1."),
+                    meta.get("source_name") or imported_id,
+                ),
             )
 
         def on_success_error(exc: Exception) -> None:
