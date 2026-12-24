@@ -337,6 +337,18 @@ class AnkiSettingsPanel(FormPanel):
         # pairs, so this is the only place it is bound.
         self._language_gate_pairs: list[tuple[QWidget, str]] = []
 
+        # The one status line (C03): the most important problem, or nothing.
+        # "3 deck(s) loaded" and "Loading…" are gone -- a line that only ever
+        # confirms things trains the eye to skip the line that matters.
+        # Above the two names it reports on: it says "pick one below".
+        self._status_parts: dict[str, str] = {"connection": "", "deck": "", "notetype": ""}
+        self.anki_status = QLabel()
+        self.anki_status.setObjectName("validation-status")
+        self.anki_status.setProperty("status", "error")
+        self.anki_status.setWordWrap(True)
+        self.anki_status.setVisible(False)
+        self.add_widget(self.anki_status)
+
         # Deck and note type first: they are what a user comes here to set
         # (C03). Strict combos: these two names must match Anki exactly, and the
         # list is authoritative -- see select_or_insert.
@@ -431,17 +443,6 @@ class AnkiSettingsPanel(FormPanel):
                 "If the sync fails, the Activity Log says so and the cards stay added."
             ),
         )
-
-        # The one status line (C03): the most important problem, or nothing.
-        # "3 deck(s) loaded" and "Loading…" are gone -- a line that only ever
-        # confirms things trains the eye to skip the line that matters.
-        self._status_parts: dict[str, str] = {"connection": "", "deck": "", "notetype": ""}
-        self.anki_status = QLabel()
-        self.anki_status.setObjectName("validation-status")
-        self.anki_status.setProperty("status", "error")
-        self.anki_status.setWordWrap(True)
-        self.anki_status.setVisible(False)
-        self.add_widget(self.anki_status)
 
         # AnkiConnect URL last: almost nobody changes it.
         self.ankiconnect_url_input = QLineEdit()
