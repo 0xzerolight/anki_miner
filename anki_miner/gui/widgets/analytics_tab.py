@@ -8,8 +8,8 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt
-from PyQt6.QtGui import QFont, QHelpEvent, QPainter, QPalette
+from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, pyqtProperty
+from PyQt6.QtGui import QColor, QFont, QHelpEvent, QPainter, QPalette
 from PyQt6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -249,9 +249,10 @@ class _BarChart(QWidget):
     """Cards per period as plain bars (ST-02).
 
     AM ships no chart library and one bar series does not need one: a QPainter
-    fill per bar in the palette's highlight colour (a theme routes the whole
-    palette), the largest value at the top left, the first and last period
-    under the bars, and each bar's period and count in its tooltip.
+    fill per bar in the colour common.qss hands over as ``barColour`` (the
+    palette's highlight is a selection tint, near-invisible on a light page),
+    the largest value at the top left, the first and last period under the
+    bars, and each bar's period and count in its tooltip.
     """
 
     _HEIGHT = 150
@@ -259,9 +260,20 @@ class _BarChart(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._bars: list[tuple[str, int]] = []
+        self._bar_colour = QColor()
+        self.setObjectName("history-chart")
         self.setMinimumHeight(self._HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setAccessibleName(self.tr("Cards per period"))
+
+    def _get_bar_colour(self) -> QColor:
+        return self._bar_colour
+
+    def _set_bar_colour(self, colour: QColor) -> None:
+        self._bar_colour = colour
+        self.update()
+
+    barColour = pyqtProperty(QColor, fget=_get_bar_colour, fset=_set_bar_colour)  # noqa: N815 - Qt property
 
     def sizeHint(self) -> QSize:
         return QSize(400, self._HEIGHT)
@@ -310,7 +322,7 @@ class _BarChart(QWidget):
         try:
             palette = self.palette()
             for rect in self.bar_rects():
-                painter.fillRect(rect, palette.color(QPalette.ColorRole.Highlight))
+                painter.fillRect(rect, self._bar_colour)
             if not self._bars:
                 return
             metrics = self.fontMetrics()

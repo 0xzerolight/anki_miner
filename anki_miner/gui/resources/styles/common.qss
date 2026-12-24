@@ -1471,6 +1471,11 @@ QFrame#stat-card {
     border-color: ${color-border};
 }
 
+/* The Mining History bars: data, so the secondary text colour, not the accent. */
+QWidget#history-chart {
+    qproperty-barColour: ${color-text-muted};
+}
+
 /* A statistic is information, not an action: it reads as text. */
 QLabel#stat-value {
     color: ${color-text};
