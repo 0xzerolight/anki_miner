@@ -32,9 +32,9 @@ from anki_miner.utils.atomic_io import atomic_write_path
 logger = logging.getLogger(__name__)
 
 #: Bumped whenever what a transcription produces changes shape (MS-21's
-#: re-break is part of version 1), so older entries miss instead of serving
-#: stale segments.
-CACHE_FORMAT = 1
+#: re-break is part of version 1, its ordinal and speech-tag rules of version
+#: 2), so older entries miss instead of serving stale segments.
+CACHE_FORMAT = 2
 #: Bytes of the media hashed into the key, besides its path, size and mtime.
 HEAD_BYTES = 1024 * 1024
 #: The folder is pruned to this size, oldest entries first (R16: 2 GB).
