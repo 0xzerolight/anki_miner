@@ -712,6 +712,9 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.run_action_note.setWordWrap(True)
         self.run_action_note.hide()
         actions.addWidget(self.run_action_note, 1)
+        # The note is hidden until a run is acted on; without this the two
+        # buttons would share out its place and stretch across the page.
+        actions.addStretch()
         self.run_actions_row.hide()
         layout.addWidget(self.run_actions_row)
         self.sessions_table.itemSelectionChanged.connect(self._sync_run_actions)
