@@ -11,7 +11,6 @@ sync by hand across two files.
 
 from __future__ import annotations
 
-import functools
 import logging
 import re
 import shutil
@@ -78,35 +77,49 @@ def tail_lines(lines: Sequence[str], n: int = 20) -> str:
     return "\n".join(list(lines)[-n:])
 
 
-# Keyed on the resolved yt-dlp path (unbounded cache), NOT a 1-entry cache: the
-# resolved path changes after a self-update download, and a 1-entry cache keyed
-# on nothing would then report the OLD binary's capabilities for the NEW one.
-@functools.cache
-def ytdlp_supports_js_runtimes(ytdlp_path: str) -> bool:
-    """True if the yt-dlp at *ytdlp_path* recognizes ``--js-runtimes``.
+class _FlagProbe:
+    """Whether the yt-dlp at a path recognizes one flag, asked once per path.
 
-    Cached per resolved path. Guards against older yt-dlp that lacks the flag —
-    passing an unknown option would break all YouTube mining. Any failure (yt-dlp
-    missing, timeout) returns False -> behave as before, with a WARNING naming
-    the flag that was therefore never passed.
+    Keyed on the resolved yt-dlp path, NOT a 1-entry cache: the resolved path
+    changes after a self-update download, and a 1-entry cache keyed on nothing
+    would then report the OLD binary's capabilities for the NEW one.
+
+    A probe that could not run (yt-dlp missing, timeout) answers False for that
+    call only -> behave as before, with a WARNING naming the flag that was
+    therefore never passed. It is not kept: one slow ``--help`` would otherwise
+    drop the flag for the rest of the session.
     """
-    return _probe_flag(ytdlp_path, "--js-runtimes")
+
+    def __init__(self, flag: str) -> None:
+        self._flag = flag
+        self._answers: dict[str, bool] = {}
+
+    def __call__(self, ytdlp_path: str) -> bool:
+        known = self._answers.get(ytdlp_path)
+        if known is not None:
+            return known
+        answer = _probe_flag(ytdlp_path, self._flag)
+        if answer is None:
+            return False
+        self._answers[ytdlp_path] = answer
+        return answer
+
+    def cache_clear(self) -> None:
+        """Forget every answer: the binary at a known path was replaced."""
+        self._answers.clear()
 
 
-@functools.cache
-def ytdlp_supports_remote_components(ytdlp_path: str) -> bool:
-    """True if the yt-dlp at *ytdlp_path* recognizes ``--remote-components``.
+#: Guards against an older yt-dlp that lacks the flag: passing an unknown option
+#: would break all YouTube mining.
+ytdlp_supports_js_runtimes = _FlagProbe("--js-runtimes")
 
-    Cached per resolved path (see ``ytdlp_supports_js_runtimes`` for why the
-    path is the cache key). Probed separately from ``--js-runtimes`` so an older
-    yt-dlp that knows one flag but not the other still degrades safely. Any
-    failure (yt-dlp missing, timeout) returns False -> behave as before. Issue #64.
-    """
-    return _probe_flag(ytdlp_path, "--remote-components")
+#: Probed separately from ``--js-runtimes`` so an older yt-dlp that knows one
+#: flag but not the other still degrades safely. Issue #64.
+ytdlp_supports_remote_components = _FlagProbe("--remote-components")
 
 
-def _probe_flag(ytdlp_path: str, flag: str) -> bool:
-    """Run ``yt-dlp --help`` once and report whether it lists *flag*.
+def _probe_flag(ytdlp_path: str, flag: str) -> bool | None:
+    """Run ``yt-dlp --help`` once and report whether it lists *flag*; None when it could not run.
 
     Not cached itself: the two public probes carry the caches (their
     ``cache_clear`` is a pinned test seam), and each keeps its own so an older
@@ -138,7 +151,7 @@ def _probe_flag(ytdlp_path: str, flag: str) -> bool:
             path=ytdlp_path,
             exc=f"{type(exc).__name__}: {exc}",
         )
-        return False
+        return None
     help_text = proc.stdout or ""
     log_summary(
         logger,
