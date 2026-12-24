@@ -14,7 +14,7 @@ import threading
 from collections.abc import Iterator
 from pathlib import Path
 
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import DownloadFailed, SetupError
 from anki_miner.interfaces.progress import DownloadProgressFn
 from anki_miner.services._install_common import sweep_stale
 from anki_miner.services.asr import _engine
@@ -203,6 +203,10 @@ def download(name: str, models_root: Path, cancel_event=None, progress: Download
             which point nothing is promoted.
         progress: Optional callback, given the approximate bytes so far and the
             model's approximate size about once a second.
+
+    Raises:
+        DownloadFailed: the connection failed. Any other error of the library
+            is raised unchanged.
     """
     logger.info(
         "ASR model install: host=%s expected_bytes=%s model=%s",
@@ -233,9 +237,13 @@ def download(name: str, models_root: Path, cancel_event=None, progress: Download
         try:
             with _measured(name, staging, progress):
                 _engine.get_download_fn()(name, cache_dir=str(staging))
-        except _engine.download_connection_errors():
+        except _engine.download_connection_errors() as exc:
             _keep_partial(staging, partial)
-            raise
+            # The library's text speaks of hubs, snapshots and revisions: log only.
+            logger.warning("ASR model download failed: model=%s error=%s: %s", name, type(exc).__name__, exc)
+            raise DownloadFailed(
+                "The model could not be downloaded. Check your internet connection and try again."
+            ) from exc
 
         if cancel_event is not None and cancel_event.is_set():
             # Cancelled after the transfer completed; discard the staged copy.

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import DownloadFailed, SetupError
 from anki_miner.services.asr import model_manager
 from anki_miner.services.asr.model_manager import (
     DEFAULT_MODEL,
@@ -432,7 +432,7 @@ def dropped(monkeypatch, tmp_path):
     """A models root whose first download of ``small`` lost its connection."""
     monkeypatch.setattr(model_manager._engine, "download_connection_errors", lambda: (_Dropped,))
     monkeypatch.setattr(model_manager._engine, "get_download_fn", lambda: _drop_mid_transfer)
-    with pytest.raises(Exception):  # noqa: B017 — the type is the message test's business
+    with pytest.raises(DownloadFailed, match="^The model could not be downloaded. Check your internet connection"):
         download("small", tmp_path)
     return tmp_path
 
