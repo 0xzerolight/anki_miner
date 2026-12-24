@@ -77,6 +77,31 @@ def _make_fetcher(
 
 
 # ---------------------------------------------------------------------------
+# Zero-byte files
+# ---------------------------------------------------------------------------
+
+
+class TestEmptyFile:
+    def test_empty_file_is_skipped_for_the_next_row(self, tmp_path: Path):
+        db, pack_dir = _build_pack(tmp_path, [("食べる", "たべる", "cut.mp3"), ("食べる", "たべる", "whole.mp3")])
+        (pack_dir / "cut.mp3").write_bytes(b"")
+        fetcher = _make_fetcher(db, pack_dir, tmp_path / "cache")
+
+        result = fetcher.fetch("食べる", "たべる")
+
+        assert result is not None
+        assert result.read_bytes() == b"AUDIO:whole.mp3"
+
+    def test_only_an_empty_file_is_a_miss(self, tmp_path: Path):
+        db, pack_dir = _build_pack(tmp_path, [("食べる", "たべる", "cut.mp3")])
+        (pack_dir / "cut.mp3").write_bytes(b"")
+        fetcher = _make_fetcher(db, pack_dir, tmp_path / "cache")
+
+        assert fetcher.has_cached("食べる", "たべる") is False
+        assert fetcher.fetch("食べる", "たべる") is None
+
+
+# ---------------------------------------------------------------------------
 # Happy path: cache miss → hit → copy
 # ---------------------------------------------------------------------------
 
