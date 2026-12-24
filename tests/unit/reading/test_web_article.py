@@ -262,6 +262,8 @@ _POST = [
     for day in ("one", "two", "three", "four", "five", "six")
 ]
 _POST_HTML = "".join(f"<p>{text}</p>" for text in _POST)
+_POST_BR = "<br><br>".join(_POST)
+_POST_ROWS = "".join(f"<tr><td>{text}</td></tr>" for text in _POST)
 
 
 @pytest.mark.parametrize(
@@ -283,6 +285,157 @@ def test_one_section_post_keeps_only_its_own_paragraphs(page: str) -> None:
     article = extract_article(page, "https://blog.example.com/hike", rules=get_profile("en").sentence_rules)
 
     assert article.text.split("\n\n") == _POST
+
+
+def _wiki_section(n: int, title: str, body: str) -> str:
+    return f'<section data-mw-section-id="{n}">{_wiki_heading(2, title)}{body}</section>'
+
+
+def _wiki_paragraphs(*sections: str, lead: str = "") -> list[str]:
+    """The paragraphs of a page with a lead, 歴史 and ``sections`` (``lead`` goes before the lead's text)."""
+    page = (
+        '<html><body><div class="mw-parser-output">'
+        f'<section data-mw-section-id="0">{lead}<p>{_WIKI_LEAD}</p></section>'
+        f'{_wiki_section(1, "歴史", "".join(f"<p>{text}</p>" for text in (_WIKI_HISTORY, *_WIKI_CLIMATE)))}'
+        f'{"".join(sections)}</div></body></html>'
+    )
+    article = extract_article(page, "https://ja.example.org/wiki/x", rules=get_profile("ja").sentence_rules)
+    return article.text.split("\n\n")
+
+
+_WIKI_PROSE = [_WIKI_LEAD, "歴史", _WIKI_HISTORY, *_WIKI_CLIMATE]
+
+
+def test_a_data_table_is_dropped() -> None:
+    rows = "".join(
+        f"<tr><th>{label}</th>" + "".join(f"<td>{value + n}.5<br>({n})</td>" for n in range(6)) + "</tr>"
+        for label, value in (("平均最高気温 °C", 14), ("平均最低気温 °C", 8), ("降水量 mm", 290))
+    )
+    table = (
+        '<table><caption>架空島の気候</caption><tr><th colspan="7">架空島気象観測所（架空郡架空町、標高37m）の気候</th></tr>'
+        f'{rows}<tr><td colspan="7">出典：架空気象台（平均値：1991年 - 2020年、極値：1937年 - 現在）</td></tr></table>'
+    )
+
+    paragraphs = _wiki_paragraphs(_wiki_section(2, "気候", f"<p>{_WIKI_GEO}</p>{table}"))
+
+    assert paragraphs == [*_WIKI_PROSE, "気候", _WIKI_GEO]
+
+
+def test_a_data_table_keeps_its_cells_of_prose() -> None:
+    """A chronology's "what happened" column is article text; its years and links are not."""
+    events = [
+        "島に初めての灯台が建てられ、夜の海を行く船の目じるしになった。",
+        "港の工事が終わり、本土とのあいだに毎日の定期船が通うようになった。",
+    ]
+    table = "<table><tr><th>和暦</th><th>西暦</th><th>内容</th></tr>" + "".join(
+        f"<tr><td>明治{n}年</td><td>{1867 + n}年</td><td>{text}</td></tr>" for n, text in enumerate(events, 20)
+    )
+
+    paragraphs = _wiki_paragraphs(_wiki_section(2, "年表", f"<p>{_WIKI_GEO}</p>{table}</table>"))
+
+    assert paragraphs == [*_WIKI_PROSE, "年表", _WIKI_GEO, *events]
+
+
+@pytest.mark.parametrize(
+    "page",
+    [
+        # One cell holds the article, beside a menu cell.
+        '<html><body><table><tr><td><a href="/">Home</a></td>'
+        f"<td><h1>The trail</h1>{_POST_BR}</td></tr></table></body></html>",
+        # One row per paragraph, under a short row with the title.
+        "<html><body><table><tr><td>The trail</td></tr>" f"{_POST_ROWS}</table></body></html>",
+    ],
+    ids=["article-cell", "paragraph-rows"],
+)
+def test_a_layout_table_that_holds_the_article_stays_whole(page: str) -> None:
+    article = extract_article(page, "https://old.example.com/trail", rules=get_profile("en").sentence_rules)
+
+    paragraphs = article.text.split("\n\n")
+    assert "The trail" in paragraphs
+    assert [text for text in paragraphs if text in _POST] == _POST
+
+
+def test_a_quotation_laid_out_in_a_table_is_kept() -> None:
+    quote = "左衛門督 あなかしここのわたりに若紫やさぶらふ とうかがひたまふ"
+    table = f"<table><tr><td>「</td><td>{quote}</td><td>」</td></tr><tr><td></td><td>架空の日記</td></tr></table>"
+
+    assert quote in _wiki_paragraphs(_wiki_section(2, "引用", f"<p>{_WIKI_GEO}</p>{table}"))
+
+
+def test_gallery_and_picture_captions_are_dropped() -> None:
+    caption = "太鼓岩から望む島の山々。晴れた日には、遠くの海まで見わたせる。"
+    figure = (
+        f'<figure typeof="mw:File/Thumb"><a href="/f"><img src="a.jpg"></a><figcaption>{caption}</figcaption></figure>'
+    )
+    gallery = (
+        '<ul class="gallery mw-gallery-traditional"><li class="gallerycaption">島の景色</li>'
+        '<li class="gallerybox"><div class="thumb"><img src="b.jpg"></div>'
+        f'<div class="gallerytext">{caption}</div></li></ul>'
+    )
+    old_thumb = (
+        '<div class="thumb tright"><div class="thumbinner"><img src="m.png"><div>永田岳</div>'
+        f'<div class="thumbcaption">{caption}</div></div></div>'
+    )
+
+    paragraphs = _wiki_paragraphs(
+        _wiki_section(2, "地理", f"{old_thumb}<p>{_WIKI_GEO}</p>{gallery}"),
+        _wiki_section(3, "画像", gallery),
+        lead=figure,
+    )
+
+    assert paragraphs == [*_WIKI_PROSE, "地理", _WIKI_GEO]
+
+
+def test_a_metadata_notice_is_dropped_but_a_metadata_title_is_not() -> None:
+    notice = "この節には、一部のコンピュータや閲覧ソフトで表示できない文字が含まれています。"
+    box = f'<div class="side-box metadata side-box-right"><div class="side-box-text">{notice}</div></div>'
+    assert _wiki_paragraphs(lead=box) == _WIKI_PROSE
+
+    body = "".join(f"<p>{text}</p>" for text in _WIKI_CLIMATE)
+    page = f'<html><body><div class="metadata"><h1>島の雨</h1><h2>架空太郎</h2></div>{body}</body></html>'
+    text = extract_article(page, "https://library.example.jp/1", rules=get_profile("ja").sentence_rules).text
+    assert text.split("\n\n") == ["島の雨", "架空太郎", *_WIKI_CLIMATE]
+
+
+def test_a_section_that_is_only_a_list_of_prose_is_kept() -> None:
+    grounds = [
+        "方丈 - 本堂にあたる。延宝六年に再建された。",
+        "鐘楼 - 鎌倉時代に作られた鐘をつるす。",
+        "庭園 - 池を中心にした回遊式の庭で、春には桜が水面に映る。",
+        "総門",
+    ]
+    items = "".join(f"<li>{text}</li>" for text in grounds)
+
+    assert _wiki_paragraphs(_wiki_section(2, "境内", f"<ul>{items}</ul>")) == [*_WIKI_PROSE, "境内", *grounds]
+
+
+@pytest.mark.parametrize(
+    "items",
+    [
+        # Links, one with a remark longer than all the others together.
+        [
+            '<a href="/a">架空県</a>',
+            '<a href="/b">架空の海に浮かぶほかの島々の一覧</a>',
+            '<a href="/c">幻島</a> - 島の北にある小さな島。漁師のほかに訪れる人はなく、古い灯台だけが残っている。',
+        ],
+        # Whole sentences that are link text.
+        [
+            '<a href="/d">架空島の観光案内をここで読むことができます。</a>',
+            '<a href="/e">架空島の天気を調べられます。</a>',
+        ],
+        # Bibliography entries, which end on a year, a page or an ISBN.
+        [
+            "架空太郎『架空島の記録』架空出版、2001年。",
+            "架空花子「島の雨」『架空大学紀要』第3号、架空大学、2010年、32-38頁。",
+            "架空次郎『島の森』架空書房、1995年。ISBN 4-00-000000-0。",
+        ],
+    ],
+    ids=["links-and-a-remark", "linked-sentences", "bibliography"],
+)
+def test_a_section_that_is_a_list_of_links_or_books_is_dropped(items: list[str]) -> None:
+    section = _wiki_section(2, "一覧", "<ul>" + "".join(f"<li>{item}</li>" for item in items) + "</ul>")
+
+    assert _wiki_paragraphs(section) == _WIKI_PROSE
 
 
 def test_source_label_with_only_a_site() -> None:
