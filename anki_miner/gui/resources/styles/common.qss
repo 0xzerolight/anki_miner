@@ -1503,7 +1503,7 @@ QCheckBox:disabled, QRadioButton:disabled {
 
 QCheckBox::indicator:disabled, QRadioButton::indicator:disabled, QGroupBox::indicator:disabled {
     background-color: ${color-input-disabled-bg};
-    border-color: ${color-disabled};
+    border-color: ${color-border};
 }
 
 QCheckBox::indicator:checked:disabled, QRadioButton::indicator:checked:disabled,
