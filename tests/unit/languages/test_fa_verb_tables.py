@@ -132,3 +132,46 @@ def test_a_formal_present_is_standard_persian_not_colloquial(surface, infinitive
 )
 def test_the_present_stem_field_shows_the_live_stem(infinitive, stem, real_lexicon):
     assert real_lexicon.present_stem(infinitive) == stem
+
+
+#: A formal form that is spelt like another verb's informal stem plus -ad, -id or
+#: -and, an ending speech replaces (mi-xan, not mi-xand, for "they want").
+FORMAL_OVER_INFORMAL = (
+    ("خواند", "خواندن"),
+    ("نخواند", "خواندن"),
+    ("بخواند", "خواندن"),
+    (f"می{ZWNJ}خواند", "خواندن"),
+    ("ميخواند", "خواندن"),
+    (f"نمی{ZWNJ}خواند", "خواندن"),
+    ("نديد", "دیدن"),
+    ("بروند", "رفتن"),
+    ("نشوند", "شدن"),
+    (f"می{ZWNJ}دوند", "دویدن"),
+    ("بارد", "باریدن"),
+    ("ميرد", "مردن"),
+)
+
+
+@pytest.mark.parametrize(("surface", "infinitive"), FORMAL_OVER_INFORMAL)
+def test_a_formal_form_is_not_another_verbs_informal_present(surface, infinitive, armed):
+    token = _one(surface, armed)
+    assert token.feature.pos1 == "V"
+    assert token.feature.lemma == infinitive
+    assert token.feature.surface_formal == ""
+
+
+@pytest.mark.parametrize("noun", ["درس", "آواز"])
+def test_a_reading_compound_merges_over_mikhanad(noun, armed):
+    line = f"{noun} می{ZWNJ}خواند"
+    (token,) = fa_tokenizer.to_duck_tokens(line, armed)
+    assert token.surface == line
+    assert token.feature.lemma == f"{noun} خواندن"
+
+
+@pytest.mark.parametrize(
+    ("surface", "infinitive"),
+    # The -id presents people do write: "you go", "you give", "put it", and "they go".
+    [("ميريد", "رفتن"), ("ميديد", "دادن"), ("بزاريد", "گزاردن"), ("ميرند", "رفتن"), ("ميرم", "رفتن")],
+)
+def test_a_live_colloquial_present_keeps_its_verb(surface, infinitive, armed):
+    assert _one(surface, armed).feature.lemma == infinitive
