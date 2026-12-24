@@ -2,10 +2,13 @@
 
 import logging
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
+
+_RESOLUTION = re.compile(r"\d{3,4}[xX]\d{3,4}")
 
 
 @dataclass
@@ -31,7 +34,7 @@ def _strip_technical_tokens(name: str) -> str:
     Resolution tokens like "1280x720" otherwise get parsed as
     season=1280, episode=720 by the NxN pattern (Issue #36).
     """
-    name = re.sub(r"\d{3,4}[xX]\d{3,4}", "", name)
+    name = _RESOLUTION.sub("", name)
     # Utilities -> Tracks names several ticked tracks of one kind
     # "<stem>.s2.jpn" / "<stem>.a1"; that track number would otherwise win
     # the trailing-number fallback and pair episode 1's file with episode 2.
@@ -48,7 +51,13 @@ def _strip_technical_tokens(name: str) -> str:
     # silently skipped but the lookahead form would mine as episode 720.
     # The optional 2-3 digits are a frame rate glued to the resolution
     # ("1080p60"); left in, the bare-number fallback mined it as episode 60.
-    name = re.sub(r"(?<![0-9A-Za-z])\d{3,4}[pi](?:\d{2,3})?(?![0-9A-Za-z])", "", name, flags=re.IGNORECASE)
+    # The source can be glued to the front ("BD1080p"), and "4K" is one too.
+    name = re.sub(
+        r"(?<![0-9A-Za-z])(?:(?:bd|dvd|web|tv)?\d{3,4}[pi](?:\d{2,3})?|[248]k)(?![0-9A-Za-z])",
+        "",
+        name,
+        flags=re.IGNORECASE,
+    )
     # Strip release-encoding tags whose embedded digits otherwise win the
     # trailing-number fallback (Issue #80): video codec (x264/x265/h264/
     # h265/av1/vp9), color bit-depth (10-bit/8bit), and the 8-hex CRC32
@@ -59,7 +68,7 @@ def _strip_technical_tokens(name: str) -> str:
     # mispairing them. All three strips are required: any one left in leaves
     # a different trailing junk number that re-triggers the collision.
     name = re.sub(r"(?<![0-9A-Za-z])(?:[xh]\.?26[45]|av1|vp9)(?![0-9A-Za-z])", "", name, flags=re.IGNORECASE)
-    name = re.sub(r"(?<![0-9A-Za-z])\d{1,2}[\s._-]?bit(?![0-9A-Za-z])", "", name, flags=re.IGNORECASE)
+    name = re.sub(r"(?<![0-9A-Za-z])\d{1,2}[\s._-]?bits?(?![0-9A-Za-z])", "", name, flags=re.IGNORECASE)
     name = re.sub(r"[\[(][0-9A-Fa-f]{8}[\])]", "", name)
     # Digit-bearing audio and profile tags win the same trailing-number
     # fallback: a channel layout after an audio codec ("AAC2.0", "DDP5.1",
@@ -158,6 +167,12 @@ class EpisodeNumberExtractor:
     # Each is tried with re.search (FIRST match) before falling back to
     # BARE_NUMBER. The bare-number fallback is intentionally excluded here.
     PATTERNS = [
+        # A decimal special after a marker: "S01E12.5". Not in a dot-separated
+        # name ("Show.S01E12.5.Title"), where the dot is a word separator.
+        (
+            r"(?<!\.)[Ss](\d+)[\s._-]*[Ee](\d+)\.(\d)(?![0-9A-Za-z])",
+            lambda m: (int(m.group(1)), int(m.group(2)), int(m.group(3))),
+        ),
         # S01E01, s1e1, S01 E01, S01.E01, S01-E01 (season + episode). The
         # separator class lets "Show.S02 E05" be read as season 2 / episode 5
         # instead of falling through to BARE_NUMBER and mining the season.
@@ -170,11 +185,28 @@ class EpisodeNumberExtractor:
             r"\s+-\s+(\d{1,4})(?:\.(\d))?(?:[vV]\d+)?(?=\s*(?:-|[\[(]|$))",
             lambda m: (None, int(m.group(1)), int(m.group(2)) if m.group(2) else None),
         ),
+        # 第05話 / 第05集 (Japanese, Chinese). As explicit as "Ep 05", so a
+        # number in the episode's title does not win the bare-number fallback.
+        (
+            r"第\s*(\d{1,4})(?:\.(\d))?\s*[話话集]",
+            lambda m: (None, int(m.group(1)), int(m.group(2)) if m.group(2) else None),
+        ),
         # 1x01, 1X01 (season x episode)
         (r"(\d+)[xX](\d+)", lambda m: (int(m.group(1)), int(m.group(2)), None)),
+        # Ep12.5, Episode 12.5 (the decimal special again)
+        (
+            r"(?<![0-9A-Za-z.])[Ee][Pp](?:isode)?[\s._-]*(\d+)\.(\d)(?![0-9A-Za-z])",
+            lambda m: (None, int(m.group(1)), int(m.group(2))),
+        ),
         # Episode 01, Ep01, ep.01, episode_01 (no season)
         (
             r"(?<![0-9A-Za-z])[Ee][Pp](?:isode)?[\s._-]*(\d+)(?![0-9A-Za-z])",
+            lambda m: (None, int(m.group(1)), None),
+        ),
+        # 第05回, last: titles use the same word for a round or a time
+        # (第1回戦, 100回目), so any other marker wins over it.
+        (
+            r"第\s*(\d{1,4})\s*回(?![戦战目])",
             lambda m: (None, int(m.group(1)), None),
         ),
     ]
@@ -260,7 +292,9 @@ class EpisodeMatcher:
     """Match video/subtitle files by episode number."""
 
     @staticmethod
-    def match_by_episode_number(video_files: list[Path], subtitle_files: list[Path]) -> list[tuple[Path, Path]]:
+    def match_by_episode_number(
+        video_files: list[Path], subtitle_files: list[Path], subtitle_rank: Mapping[Path, int] | None = None
+    ) -> list[tuple[Path, Path]]:
         """Match video and subtitle files by episode number.
 
         Matches:
@@ -270,6 +304,9 @@ class EpisodeMatcher:
         Args:
             video_files: List of video file paths
             subtitle_files: List of subtitle file paths
+            subtitle_rank: What each subtitle's name says about its language,
+                lowest best. It outranks the season preference: a name that
+                states the season is no reason to mine another language.
 
         Returns:
             List of (video, subtitle) tuples sorted by episode number
@@ -305,14 +342,17 @@ class EpisodeMatcher:
         # Match by episode number. A subtitle is consumed once and never reused:
         # without this, multiple videos sharing an episode number (multiple shows
         # in one folder) all collapse onto the first matching subtitle (Issue #39).
-        # Prefer an explicit same-season match before a seasonless fallback.
+        # Prefer an explicit same-season match before a seasonless fallback,
+        # among subtitles of equal language rank.
+        rank = subtitle_rank or {}
         pairs = []
         used_subtitles: set[Path] = set()
         for video_info in video_episodes:
             subtitle_candidates = sorted(
                 subtitle_episodes,
                 key=lambda candidate: (
-                    not (video_info.season_number is not None and candidate.season_number == video_info.season_number)
+                    rank.get(candidate.file_path, 0),
+                    not (video_info.season_number is not None and candidate.season_number == video_info.season_number),
                 ),
             )
             for subtitle_info in subtitle_candidates:
@@ -377,6 +417,8 @@ def parse_media_filename(path: Path) -> ParsedMediaName:
     if " " not in stem and re.search(r"[._]", stem):
         stem = re.sub(r"[._]+", " ", stem)
     cleaned = _BRACKET_GROUP.sub(" ", stem)
+    # Else the season x episode pattern reads "(1280x720" as season 1280.
+    cleaned = _RESOLUTION.sub("", cleaned)
     cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
 
     for pattern, extractor in EpisodeNumberExtractor.PATTERNS:

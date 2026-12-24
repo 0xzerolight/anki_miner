@@ -214,6 +214,20 @@ class TestCapabilityProbeLogging:
         assert "flag=--remote-components" in caplog.text
         assert "TimeoutExpired" in caplog.text
 
+    def test_a_probe_that_timed_out_is_asked_again(self) -> None:
+        """One slow --help must not switch the flag off for the rest of the session."""
+        help_text = MagicMock(returncode=0, stdout="--js-runtimes RUNTIMES\n", stderr="")
+        ytdlp_supports_js_runtimes.cache_clear()
+        try:
+            slow = subprocess.TimeoutExpired(cmd="yt-dlp", timeout=30)
+            with patch("subprocess.run", side_effect=[slow, help_text]) as run:
+                assert ytdlp_supports_js_runtimes("/slow/yt-dlp") is False
+                assert ytdlp_supports_js_runtimes("/slow/yt-dlp") is True
+                assert ytdlp_supports_js_runtimes("/slow/yt-dlp") is True  # an answer is kept
+            assert run.call_count == 2
+        finally:
+            ytdlp_supports_js_runtimes.cache_clear()
+
     def test_success_records_both_capabilities(self, caplog: pytest.LogCaptureFixture) -> None:
         help_text = MagicMock(returncode=0, stdout="--js-runtimes RUNTIMES\n--paths TYPES\n", stderr="")
         ytdlp_supports_js_runtimes.cache_clear()

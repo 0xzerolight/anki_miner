@@ -92,6 +92,10 @@ _FLAG_TOKENS = frozenset({"forced", "sdh", "cc", "hi", "default"})
 #: language: ``EP01_track4_[eng]``, ``Show - 01 [jpn]``.
 _TRAILING_GROUP = re.compile(r"[\[(]([^\[\]()]+)[\])]\s*$")
 
+#: A language joined to the episode number: ``EP01_ja``, ``Show 01-en``. Not to
+#: a codec's (``x264-ITA``), where the release group sits.
+_JOINED_TAG = re.compile(r"(?<=\d)(?<!26[45])[_-]([A-Za-z]+(?:-[A-Za-z0-9]+)*)$")
+
 
 @dataclass(frozen=True)
 class SubtitleLanguage:
@@ -151,7 +155,8 @@ def subtitle_language_tag(path: Path, language: SubtitleLanguage | None) -> Subt
     parts of the stem are read, each up to a bracket (``ja[cc]``) and skipping
     flags such as ``sdh`` and ``forced``: a code counts in either, a
     spelled-out name only in the last (``Movie.2019.English``, not
-    ``My.Big.Fat.Greek.Wedding``). Then a bracketed group closing the name
+    ``My.Big.Fat.Greek.Wedding``). Then a tag joined to the episode number that
+    ends the last part (``EP01_ja``), and a bracketed group closing the name
     (``EP01_track4_[eng]``). Release names capitalise their words, so
     ``All.In`` is not taken for Indonesian. A Retime ``_retimed`` suffix is
     dropped first.
@@ -167,9 +172,12 @@ def subtitle_language_tag(path: Path, language: SubtitleLanguage | None) -> Subt
         for token in tokens
     ):
         return _tag_of(tokens, language)
-    parts = [re.split(r"[\[(]", part, maxsplit=1)[0].strip() for part in stem.split(".")[1:]]
+    head, *parts = [re.split(r"[\[(]", part, maxsplit=1)[0].strip() for part in stem.split(".")]
     parts = [part for part in parts if part.casefold() not in _FLAG_TOKENS][-2:]
     readable = [part for i, part in enumerate(parts) if _counts_as_tag(part, names_too=i == len(parts) - 1)]
+    joined = _JOINED_TAG.search(parts[-1] if parts else head)
+    if joined and joined[1].casefold() not in _FLAG_TOKENS and _counts_as_tag(joined[1], names_too=True):
+        readable.append(joined[1])
     group = _TRAILING_GROUP.search(stem)
     if group is not None and _counts_as_tag(group.group(1).strip(), names_too=True):
         readable.append(group.group(1).strip())
@@ -607,6 +615,18 @@ def _sort_subtitles(subtitles: list[Path], prefer_retimed: bool, language: Subti
     )
 
 
+def _language_rank(path: Path, language: SubtitleLanguage | None, prefer_retimed: bool) -> int:
+    """The language half of :func:`_rank_key` as one number, for the matcher; lowest best.
+
+    A retime ranks with the mining-language tag, so the season decides between
+    those two and neither loses to a file that says nothing.
+    """
+    tag = subtitle_language_tag(path, language)
+    if tag is SubtitleTag.UNTAGGED and prefer_retimed and _is_retimed(path):
+        return int(SubtitleTag.MINING)
+    return int(tag)
+
+
 def is_same_folder(a: Path, b: Path) -> bool:
     """Whether two folder paths name one directory, literally or once resolved."""
     return a == b or a.resolve() == b.resolve()
@@ -777,7 +797,8 @@ class FilePairMatcher:
         _sort_subtitles(subtitles, prefer_retimed, language)
 
         # Match by episode number
-        matched_pairs = EpisodeMatcher.match_by_episode_number(videos, subtitles)
+        subtitle_rank = {subtitle: _language_rank(subtitle, language, prefer_retimed) for subtitle in subtitles}
+        matched_pairs = EpisodeMatcher.match_by_episode_number(videos, subtitles, subtitle_rank)
 
         # Convert to FilePair objects
         pairs = [FilePair(video, subtitle) for video, subtitle in matched_pairs]

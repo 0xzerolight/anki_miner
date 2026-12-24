@@ -1072,8 +1072,8 @@ class TestFetchVideoCommand:
         assert "--write-auto-sub" not in cmd
         assert "--sub-lang" in cmd and cmd[cmd.index("--sub-lang") + 1] == "ja"
         # srt first: YouTube serves it directly, so no ffmpeg postprocessor is
-        # needed to reach SubRip. vtt stays as the fall-through tier.
-        assert cmd[cmd.index("--sub-format") + 1] == "srt/vtt/best"
+        # needed to reach SubRip. The rest are fall-through tiers for other sites.
+        assert cmd[cmd.index("--sub-format") + 1] == "srt/vtt/ass/ssa/best"
         assert "--convert-subs" not in cmd
 
     def test_manual_only_with_fallback_allowed_adds_both_flags(
@@ -2387,8 +2387,8 @@ class TestJsRuntimeArgs:
         ffmpeg.write_text("#!/bin/sh\n")
         svc = YouTubeFetcherService(replace(yt_config, youtube_ffmpeg_location=ffmpeg))
         _make_happy_outputs(tmp_path)
-        # Only quickjs available (no node, no bun).
-        monkeypatch.setattr("anki_miner.services.youtube_fetcher.shutil.which", _which_factory({"quickjs"}))
+        # Only quickjs available (no node, no bun); its program is called qjs.
+        monkeypatch.setattr("anki_miner.services.youtube_fetcher.shutil.which", _which_factory({"qjs"}))
         captured: dict[str, Any] = {}
 
         def fake_popen(cmd: list[str], **kwargs: Any) -> _FakePopen:
@@ -3338,3 +3338,66 @@ def test_timeouts_are_typed(service: YouTubeFetcherService, tmp_path: Path) -> N
             pytest.raises(YouTubeTimeoutError, match="timed out"),
         ):
             service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
+
+
+class TestSubtitleFormatsOfOtherSites:
+    """bilibili.tv serves .ass, ndr.de only .ttml: the probe and the fetch must agree on what can be mined."""
+
+    def _info(self, service: YouTubeFetcherService, exts: list[str]) -> VideoInfo:
+        payload = _make_metadata(extractor_key="BiliIntl", subtitles={"ja": [{"ext": ext} for ext in exts]})
+        with patch(
+            "anki_miner.services.youtube_fetcher.run_supervised", return_value=_fake_run(0, json.dumps(payload))
+        ):
+            return service.probe_metadata("https://www.bilibili.tv/en/video/1")
+
+    @pytest.mark.parametrize("ext", ["srt", "vtt", "ass", "ssa"])
+    def test_a_readable_track_counts(self, service: YouTubeFetcherService, ext: str) -> None:
+        assert self._info(service, ["ttml", ext]).has_manual_ja_subs is True
+
+    def test_an_unreadable_track_does_not_count(self, service: YouTubeFetcherService) -> None:
+        assert self._info(service, ["ttml"]).has_manual_ja_subs is False
+
+    @pytest.mark.parametrize("ext", ["ass", "ssa"])
+    def test_a_downloaded_ass_track_is_used(self, service: YouTubeFetcherService, tmp_path: Path, ext: str) -> None:
+        _touch(tmp_path / "abc123.mp4", b"v")
+        _touch(tmp_path / f"abc123.ja.{ext}", b"[Script Info]\n")
+        result = service._resolve_outputs(tmp_path, "abc123", "manual_only")
+        assert result.subtitle_file == tmp_path / f"abc123.ja.{ext}"
+
+
+class TestAutoTrackPickedInManualMode:
+    """A manual track under en-GB only: the auto track under ``en`` ranks first and is the one mined."""
+
+    @pytest.mark.parametrize(("manual", "source"), [("en-GB", "auto"), ("en", "manual")])
+    def test_sub_source_names_the_picked_track(
+        self, yt_config: AnkiMinerConfig, tmp_path: Path, manual: str, source: str
+    ) -> None:
+        service = YouTubeFetcherService(replace(yt_config, language="en"))
+        _touch(tmp_path / "abc123.mp4", b"v")
+        _touch(tmp_path / "abc123.en.srt", b"1\n")
+        _touch(tmp_path / "abc123.en-GB.srt", b"1\n")
+        record = tmp_path / "abc123.info.json"
+        record.write_text(json.dumps({"subtitles": {manual: [{}]}, "automatic_captions": {"en": [{}]}}), "utf-8")
+
+        result = service._resolve_outputs(tmp_path, "abc123", "manual_only")
+
+        assert result.subtitle_file == tmp_path / "abc123.en.srt"
+        assert result.sub_source == source
+        assert not record.exists()  # it can hold the site's cookies
+
+    def test_the_record_is_asked_for_only_when_both_kinds_are(
+        self, service: YouTubeFetcherService, tmp_path: Path
+    ) -> None:
+        url = "https://youtu.be/abc123"
+        both = service._build_fetch_cmd(url, tmp_path, "manual_only", fallback_allowed=True)
+        assert "--write-info-json" in both
+        assert "--write-info-json" not in service._build_fetch_cmd(url, tmp_path, "manual_only")
+        assert "--write-info-json" not in service._build_fetch_cmd(url, tmp_path, "auto_only", fallback_allowed=True)
+
+
+@pytest.mark.parametrize("ext", ["mov", "m4v", "avi", "flv", "ts"])
+def test_a_direct_link_keeps_its_container(service: YouTubeFetcherService, tmp_path: Path, ext: str) -> None:
+    """yt-dlp keeps a direct link's extension; the app mines these files locally."""
+    _touch(tmp_path / f"lecture.{ext}", b"v")
+    result = service._resolve_outputs(tmp_path, "lecture", "transcribe")
+    assert result.video_file == tmp_path / f"lecture.{ext}"

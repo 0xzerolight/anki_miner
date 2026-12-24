@@ -105,6 +105,9 @@ _ALREADY_RE = re.compile(r"^\[download\] (.+) has already been downloaded")
 # already/DONE marker decides the status, never this one.
 _SUBTITLE_ALREADY_RE = re.compile(r"^\[info\] Video subtitle (.+) is already present$")
 
+#: Keys yt-dlp files viewer comments under, beside the real subtitle languages.
+_COMMENT_TRACKS = frozenset({"live_chat", "danmaku"})
+
 #: A language code safe to interpolate into a yt-dlp format filter. Anything
 #: else is dropped rather than escaped — the picker only ever produces codes, so
 #: a non-matching value is a bug or an injection attempt, not a preference.
@@ -137,6 +140,19 @@ def apply_audio_language(selector: str, lang: str) -> str:
         return selector
     filtered = preferred.replace("bestaudio", f"bestaudio[language~='^{code}(-|$)']")
     return f"{filtered}/{selector}"
+
+
+def _has_tabs(raw_entries: object) -> bool:
+    """Whether a flat probe's entries hold playlists of their own (a channel's tabs)."""
+    return isinstance(raw_entries, list) and any(
+        isinstance(raw, dict) and isinstance(raw.get("entries"), list) for raw in raw_entries
+    )
+
+
+def _tab_entries(raw: Any) -> list[Any]:
+    """The entries of a nested playlist; anything else is its own single entry."""
+    nested = raw.get("entries") if isinstance(raw, dict) else None
+    return nested if isinstance(nested, list) else [raw]
 
 
 class MediaDownloadError(AnkiMinerException):
@@ -300,6 +316,10 @@ class MediaDownloaderService:
                     captured["filepath"] = Path(name_m.group(1))
                     if filename_re is _SUBTITLE_WRITTEN_RE:
                         subtitle_state["written"] = True
+                    else:
+                        # The marker is printed per stream, so one a stopped
+                        # run finished sets it; work after it is a download.
+                        already["seen"] = False
                     break
             if not postprocessing_seen and any(marker in line for marker in ytdlp_invocation.POSTPROCESS_MARKERS):
                 postprocessing_seen = True
@@ -391,12 +411,16 @@ class MediaDownloaderService:
             "--skip-download",
             "--dump-single-json",
             "--no-playlist",
+            # Most extractors fill the subtitle maps only when asked to write
+            # them; --dump-single-json implies --simulate, so nothing is written.
+            "--write-subs",
+            "--write-auto-subs",
         ]
         data = self._probe_json(cmd, url, timeout_s, op="yt-dlp track probe", cancel_event=cancel_event)
 
         subtitles = data.get("subtitles") or {}
         automatic = data.get("automatic_captions") or {}
-        manual = sorted(k for k in subtitles if isinstance(k, str) and k != "live_chat")
+        manual = sorted(k for k in subtitles if isinstance(k, str) and k not in _COMMENT_TRACKS)
 
         # YouTube publishes its one real auto track as "<lang>-orig" and then
         # machine-translates it into ~200 more, all of which land in
@@ -441,7 +465,8 @@ class MediaDownloaderService:
         Asks yt-dlp for ``limit + 1`` entries so a longer playlist is detected
         even when the extractor omits ``playlist_count`` (many do); the extra
         entry is dropped and ``truncated`` set. Entries are numbered from
-        *start*, so the second page reads 501, 502, … in the picker.
+        *start*, so the second page reads 501, 502, … in the picker. A channel
+        link lists the videos of every tab, *limit* from each.
 
         Raises:
             YtdlpNotFoundError: the yt-dlp executable cannot be located/run.
@@ -449,16 +474,28 @@ class MediaDownloaderService:
             MediaDownloadError: *url* is not a playlist, is empty, holds no
                 usable entry, or the probe itself failed.
         """
-        cmd: list[str] = [
-            self._ytdlp(),
-            "--ignore-config",
-            "--skip-download",
-            "--flat-playlist",
-            "--dump-single-json",
-            "--playlist-items",
-            f"{start}:{start + limit}",
-        ]
-        data = self._probe_json(cmd, url, timeout_s, op="yt-dlp playlist probe", cancel_event=cancel_event)
+
+        def probe(first: int) -> dict[str, Any]:
+            cmd: list[str] = [
+                self._ytdlp(),
+                "--ignore-config",
+                "--skip-download",
+                "--flat-playlist",
+                "--dump-single-json",
+                "--playlist-items",
+                f"{first}:{start + limit}",
+            ]
+            return self._probe_json(cmd, url, timeout_s, op="yt-dlp playlist probe", cancel_event=cancel_event)
+
+        data = probe(start)
+        seen = 0  # leading positions of each tab that earlier pages already listed
+        if start > 1 and data.get("entries") == []:
+            # yt-dlp applies the window to a channel's tabs as well as to the
+            # videos inside them, and there is no 501st tab. Ask from the top.
+            from_the_top = probe(1)
+            if _has_tabs(from_the_top.get("entries")):
+                data = from_the_top
+                seen = start - 1
 
         raw_entries = data.get("entries")
         if not isinstance(raw_entries, list):
@@ -470,8 +507,14 @@ class MediaDownloaderService:
         # Truncation is decided on the RAW window, before unusable entries are
         # dropped: one private video inside a full window must not hide the
         # rest of the playlist. The tab advances by ``limit`` raw positions.
-        over_cap = len(raw_entries) > limit
-        raw_entries = raw_entries[:limit]
+        # A channel answers with one nested playlist per tab (Videos, Shorts,
+        # Live), each cut to the window on its own, so each is paged on its own.
+        tabbed = _has_tabs(raw_entries)
+        windows = [_tab_entries(raw)[seen:] for raw in raw_entries] if tabbed else [raw_entries]
+        over_cap = any(len(window) > limit for window in windows)
+        raw_entries = [raw for window in windows for raw in window[:limit]]
+        if not raw_entries:
+            raise MediaDownloadError("The playlist is empty.")
 
         entries: list[DownloadPlaylistEntry] = []
         for raw in raw_entries:
@@ -496,7 +539,8 @@ class MediaDownloaderService:
                 "The playlist has no usable entries — every one is private, deleted, or unreachable."
             )
 
-        raw_count = data.get("playlist_count")
+        # A channel's own count is its number of tabs, not of videos.
+        raw_count = None if tabbed else data.get("playlist_count")
         total_count = int(raw_count) if isinstance(raw_count, (int, float)) else None
         truncated = over_cap or (total_count is not None and total_count > start - 1 + len(raw_entries))
         logger.info(

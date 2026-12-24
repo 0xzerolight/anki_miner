@@ -879,6 +879,12 @@ class TestParseMediaFilename:
         parsed = parse_media_filename(Path("Show - 01v2 [1080p].mkv"))
         assert parsed == ParsedMediaName(series="Show", season=None, episode=1, episode_title=None)
 
+    def test_resolution_is_not_season_and_episode(self):
+        parsed = parse_media_filename(Path("[Coalgirls]_Show_01_(1280x720_Blu-ray_FLAC).mkv"))
+        assert parsed == ParsedMediaName(series=None, season=None, episode=1, episode_title=None)
+        parsed = parse_media_filename(Path("Show EP05 (1920x1080 x264).mkv"))
+        assert parsed == ParsedMediaName(series="Show", season=None, episode=5, episode_title=None)
+
     def test_underscore_name_no_number(self):
         parsed = parse_media_filename(Path("lecture_audio.mp3"))
         assert parsed == ParsedMediaName(series=None, season=None, episode=None, episode_title=None)
@@ -1078,3 +1084,70 @@ def test_gmkvextractgui_subtitles_pair_with_their_own_videos(tmp_path):
     videos = [f"[Group] Show [{n:02d}][1080p].mkv" for n in range(1, 6)]
     subs = [f"[Group] Show [{n:02d}][1080p]_track3_[jpn].ass" for n in range(1, 6)]
     assert _pair_names(tmp_path, videos, subs) == list(zip(videos, subs, strict=True))
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "[Group] Title [05][4K][HEVC-10bit].mkv",
+        "Title 05 [2160p 4K UHD].mkv",
+        "Title 05 [1080p x265 10bits].mkv",
+        "Title 05 [BD1080p].mkv",
+        "Title_05_WEB1080p.mkv",
+        "Title 05 [DVD480p].mkv",
+    ],
+)
+def test_4k_10bits_and_source_glued_resolution_do_not_win_the_bare_number(filename):
+    info = EpisodeNumberExtractor.extract_episode_info(Path(filename))
+    assert info is not None
+    assert info.episode_number == 5
+
+
+@pytest.mark.parametrize(
+    ("filename", "season", "episode", "part"),
+    [
+        ("番組 第05話「100回目のキス」.mkv", None, 5, None),
+        ("番組 第05話「3人の夜」.mkv", None, 5, None),
+        ("番組 第2期 第05話「3人の夜」.mkv", None, 5, None),
+        ("番組 第12.5話 総集編2.mkv", None, 12, 5),
+        ("节目 第05集 100天.mkv", None, 5, None),
+        ("3x3 EYES 第05話.mkv", None, 5, None),
+        # A 第N回 inside an episode title never beats the release's own marker.
+        ("Show - 07 - 第1回戦.mkv", None, 7, None),
+        ("Show.S01E07.第1回.mkv", 1, 7, None),
+        ("Show EP07 第1回.mkv", None, 7, None),
+        ("番組 第07回 100人.mkv", None, 7, None),
+        ("番組 第100回目のキス 07.mkv", None, 7, None),
+    ],
+)
+def test_japanese_episode_marker_beats_numbers_in_the_title(filename, season, episode, part):
+    info = EpisodeNumberExtractor.extract_episode_info(Path(filename))
+    assert info is not None
+    assert (info.season_number, info.episode_number, info.part) == (season, episode, part)
+
+
+@pytest.mark.parametrize(
+    ("filename", "season", "episode", "part"),
+    [
+        ("Show Ep12.5.mkv", None, 12, 5),
+        ("Show Ep12.5.ja.srt", None, 12, 5),
+        ("Show Episode 12.5 [1080p].mkv", None, 12, 5),
+        ("Show S01E12.5.mkv", 1, 12, 5),
+        ("Show S01E12.5 (1080p).mkv", 1, 12, 5),
+        # Dots separate words here, as in "Title.12.5" above.
+        ("Show.S01E12.5.Centimeters.mkv", 1, 12, None),
+        ("Show.Ep12.5.Centimeters.mkv", None, 12, None),
+        ("Show Ep12.1080p.mkv", None, 12, None),
+    ],
+)
+def test_decimal_special_after_an_episode_marker(filename, season, episode, part):
+    info = EpisodeNumberExtractor.extract_episode_info(Path(filename))
+    assert info is not None
+    assert (info.season_number, info.episode_number, info.part) == (season, episode, part)
+
+
+def test_marked_decimal_special_does_not_take_the_whole_episodes_subtitle():
+    videos = [Path("Show Ep12.5.mkv"), Path("Show Ep12.mkv")]
+    subs = [Path("Show 12.5.srt"), Path("Show 12.srt")]
+    pairs = EpisodeMatcher.match_by_episode_number(videos, subs)
+    assert {v.name: s.name for v, s in pairs} == {"Show Ep12.5.mkv": "Show 12.5.srt", "Show Ep12.mkv": "Show 12.srt"}

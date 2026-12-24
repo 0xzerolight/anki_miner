@@ -29,6 +29,7 @@ from anki_miner.exceptions.youtube import (
 )
 from anki_miner.models.youtube import FetchedMedia, PlaylistEntry, PlaylistInfo, SubMode, SubtitleSource, VideoInfo
 from anki_miner.services import ytdlp_invocation
+from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.logging_ext import capped, log_summary
 from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
 from anki_miner.utils.subprocess_log import STDERR_TAIL_LINES, log_command
@@ -45,7 +46,11 @@ logger = logging.getLogger(__name__)
 # Constants / helpers
 # ---------------------------------------------------------------------------
 
-_VIDEO_EXTS = {".mp4", ".webm", ".mkv"}
+# Beyond the local files the app mines: YouTube's webm, and what a direct media
+# link can point at (yt-dlp keeps the link's own extension).
+_VIDEO_EXTS = FilePairMatcher.VIDEO_EXTENSIONS | {".webm", ".flv", ".ts"}
+# Subtitle formats the parser reads that a yt-dlp site serves, best first.
+_SUBTITLE_EXTS = ("srt", "vtt", "ass", "ssa")
 _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 # Any id another site hands back, held to what is safe as a file-name stem and
 # a glob pattern (_resolve_outputs globs f"{video_id}*"). Bilibili's is
@@ -265,7 +270,12 @@ class YouTubeFetcherService:
         captions = self._captions()
         subs = data.get("subtitles") or {}
         auto_captions = data.get("automatic_captions") or {}
-        has_manual_ja = any(subs.get(code) for code in captions.accepted_codes)
+        manual_tracks = [subs.get(code) or [] for code in captions.accepted_codes]
+        if not youtube:
+            # YouTube converts every track to srt; another site may serve only a
+            # format the parser cannot read (ndr.de: ttml), which is no subtitle.
+            manual_tracks = [[fmt for fmt in track if fmt.get("ext") in _SUBTITLE_EXTS] for track in manual_tracks]
+        has_manual_ja = any(manual_tracks)
         has_auto_ja = self._has_native_auto_ja(data, captions=captions)
         # Auto-dub relaxation: machine-translated ja captions are normally
         # rejected because they do not match the audio — but when YouTube also
@@ -750,7 +760,7 @@ class YouTubeFetcherService:
         # languages not already present, so passing both flags needs no second
         # invocation. That preference is per language code, though: with several
         # codes in --sub-lang a video can leave a manual file under one and an auto
-        # file under another, and nothing on disk tells the two apart, so
+        # file under another, and their names do not tell the two apart, so
         # _resolve_outputs ranks them by the profile's code order either way.
         #
         # The auto flag is gated on fallback_allowed rather than passed
@@ -765,6 +775,9 @@ class YouTubeFetcherService:
             cmd.append("--write-sub")
             if fallback_allowed:
                 cmd.append("--write-auto-sub")
+                # The one record of which of the two a written file is: see
+                # _is_auto_track, which reads it and deletes it.
+                cmd.append("--write-info-json")
         elif sub_mode in ("auto_only", "auto_dub"):
             cmd.append("--write-auto-sub")
         elif sub_mode == "transcribe":
@@ -791,8 +804,9 @@ class YouTubeFetcherService:
                     # predates that and paid an ffmpeg postprocessor to reach the
                     # same bytes. vtt stays as a middle tier because pysubs2 parses
                     # it natively, so a fall-through still yields a usable subtitle.
+                    # ass/ssa are what bilibili.tv and others serve instead.
                     "--sub-format",
-                    "srt/vtt/best",
+                    "/".join((*_SUBTITLE_EXTS, "best")),
                 ]
             )
 
@@ -986,13 +1000,13 @@ class YouTubeFetcherService:
             # "<id>.ja.vtt" too: the tier list falls through to vtt on a source that
             # serves no srt — and pysubs2 parses vtt natively, so refusing it threw
             # away a perfectly usable subtitle and reported "expected output files
-            # are missing" instead.
+            # are missing" instead. The same goes for ass and ssa.
             #
             # No "ja-orig" handling here on purpose: yt-dlp matches --sub-lang with a
             # regex fullmatch, so "ja" can never select the "ja-orig" track and such a
             # file can never be written.
             code = next(
-                (code for code in captions.codes if c.name.endswith(f".{code}.srt") or c.name.endswith(f".{code}.vtt")),
+                (code for code in captions.codes if c.name.endswith(tuple(f".{code}.{ext}" for ext in _SUBTITLE_EXTS))),
                 None,
             )
             if code is not None:
@@ -1010,7 +1024,9 @@ class YouTubeFetcherService:
         # both scripts legitimately leaves one file per code. The codes order is
         # the preference list, so take the earliest code that was written and
         # judge ambiguity within it alone.
-        subtitle_candidates = next((by_code[code] for code in captions.codes if code in by_code), [])
+        picked_code = next((code for code in captions.codes if code in by_code), None)
+        subtitle_candidates = by_code[picked_code] if picked_code is not None else []
+        picked_auto = sub_mode != "manual_only" or self._is_auto_track(workspace, video_id, picked_code)
 
         # Prefer srt when both survive — one fetch writes a single subtitle per
         # code, so a second one is a leftover from an earlier run in a reused
@@ -1056,12 +1072,29 @@ class YouTubeFetcherService:
         self._assert_nonempty(video_file, "video")
         self._assert_nonempty(subtitle_file, "subtitle")
 
-        sub_source: Literal["manual", "auto"] = "manual" if sub_mode == "manual_only" else "auto"
+        sub_source: Literal["manual", "auto"] = "auto" if picked_auto else "manual"
         return FetchedMedia(
             video_file=video_file,
             subtitle_file=subtitle_file,
             sub_source=sub_source,
         )
+
+    @staticmethod
+    def _is_auto_track(workspace: Path, video_id: str, code: str | None) -> bool:
+        """Whether a ``manual_only`` fetch filled *code* from the auto-captions.
+
+        yt-dlp takes the auto track for a code with no manual one, so a video
+        whose manual track is only ``en-GB`` also leaves an auto ``en`` file,
+        which ranks first. The record is deleted once read: it can hold the
+        site's cookies, and the workspace may be the caller's.
+        """
+        record = workspace / f"{video_id}.info.json"
+        try:
+            manual = json.loads(record.read_text(encoding="utf-8")).get("subtitles") or {}
+            record.unlink()
+        except OSError:  # none is written unless auto-captions were allowed too
+            return False
+        return code not in manual
 
     @staticmethod
     def _assert_nonempty(path: Path, label: str) -> None:
