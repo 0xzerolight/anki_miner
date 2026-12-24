@@ -1352,6 +1352,41 @@ QGroupBox::indicator:checked:disabled, QCheckBox::indicator:indeterminate:disabl
     border-color: ${color-disabled};
 }
 
+/* The check box a list or table row carries is drawn by the view, not by a
+   QCheckBox, so it needs the same look said again; without it the platform drew
+   a box in the row's own colour and an unticked row looked like it had none.
+   14px over all, the platform's own size: the view measures a row for that and
+   cuts the text short beside a bigger box. */
+QAbstractItemView::indicator {
+    width: 12px;
+    height: 12px;
+    border: 1px solid ${color-border-subtle};
+    border-radius: ${border-radius-small}px;
+    background-color: ${color-input-bg};
+}
+
+QAbstractItemView::indicator:checked {
+    background-color: ${color-primary};
+    border-color: ${color-primary};
+    image: url("${glyph-check}");
+}
+
+QAbstractItemView::indicator:indeterminate {
+    background-color: ${color-primary};
+    border-color: ${color-primary};
+    image: url("${glyph-partial}");
+}
+
+QAbstractItemView::indicator:disabled {
+    background-color: ${color-input-disabled-bg};
+    border-color: ${color-border};
+}
+
+QAbstractItemView::indicator:checked:disabled {
+    background-color: ${color-disabled};
+    border-color: ${color-disabled};
+}
+
 /* --- Dialogs --- */
 
 QDialog {
