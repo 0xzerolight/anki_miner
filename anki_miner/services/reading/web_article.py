@@ -133,13 +133,17 @@ class ArticleFetchError(Exception):
     ``reason`` says which (the GUI words it in the interface language; the
     message is the English text the command line reports). ``transient`` is
     true for a failure a later retry can fix: a network error, HTTP 429 or 5xx.
+    ``status`` is the HTTP status of an ``http_status`` failure.
     """
 
-    def __init__(self, url: str, reason: ArticleFailure, message: str, *, transient: bool = False) -> None:
+    def __init__(
+        self, url: str, reason: ArticleFailure, message: str, *, transient: bool = False, status: int | None = None
+    ) -> None:
         super().__init__(message)
         self.url = url
         self.reason: ArticleFailure = reason
         self.transient = transient
+        self.status = status
 
 
 def is_web_url(text: str) -> bool:
@@ -543,7 +547,11 @@ def fetch_article(
             if status >= 400:
                 log_summary(logger, "Web article fetch failed", level=logging.WARNING, host=host, status=status)
                 raise ArticleFetchError(
-                    url, "http_status", f"{url} answered HTTP {status}.", transient=status == 429 or status >= 500
+                    url,
+                    "http_status",
+                    f"{url} answered HTTP {status}.",
+                    transient=status == 429 or status >= 500,
+                    status=status,
                 )
             content_type = str(response.headers.get("Content-Type") or "")
             if content_type and not any(kind in content_type.lower() for kind in ("html", "xml")):

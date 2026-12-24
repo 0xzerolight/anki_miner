@@ -19,7 +19,7 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.widgets import reading_text_tab
 from anki_miner.gui.widgets.reading_text_tab import ReadingTextTab
 from anki_miner.languages.registry import get_profile
-from anki_miner.services.reading.web_article import ArticleFetchError, WebArticle
+from anki_miner.services.reading.web_article import ArticleFetchError, WebArticle, fetch_article
 
 _WORKER_TARGET = "anki_miner.gui.widgets._reading_mining_base.ReadingQueueWorker"
 
@@ -109,7 +109,7 @@ def test_a_failed_page_is_reported_and_the_others_still_land(tab, monkeypatch):
     assert tab.text_edit.toPlainText() == _NEKO.text
     assert (
         "Could not fetch https://bad.example/x: No article text found on this page. "
-        "Pages that draw their text with JavaScript cannot be read."
+        "Copy the text from your browser and paste it here."
     ) in _log(tab)
     issue = tab.issue_banner().current_issue()
     assert issue.summary == "1 of 2 pages could not be fetched."
@@ -127,6 +127,26 @@ def test_when_every_page_fails_the_banner_says_why_and_the_editor_is_kept(tab, m
     assert issue.details == "Could not reach https://example.com/a: boom"
     assert tab.text_edit.toPlainText() == "元の文。"
     assert tab.fetch_button.isEnabled()
+
+
+@pytest.mark.parametrize(
+    ("status", "summary"),
+    [
+        (404, "This page does not exist. Check the address."),
+        (503, "The site is not answering right now. Try again later."),
+        (403, "The site did not send the page. Copy the text from your browser and paste it here."),
+    ],
+)
+def test_a_refused_page_says_what_to_do(tab, monkeypatch, status, summary):
+    """The real fetch classifies the answer, so the status reaches the sentence."""
+    session = MagicMock()
+    session.get.return_value = MagicMock(status_code=status)
+    with pytest.raises(ArticleFetchError) as caught:
+        fetch_article("https://example.com/a", session=session)
+
+    _fetch(tab, monkeypatch, "https://example.com/a", [caught.value])
+
+    assert tab.issue_banner().current_issue().summary == summary
 
 
 def test_several_failed_pages_share_one_banner(tab, monkeypatch):

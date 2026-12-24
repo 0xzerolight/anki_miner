@@ -493,14 +493,18 @@ class ReadingTextTab(_ReadingMiningTabBase):
         if error.reason == "network":
             return self.tr("The page could not be reached. Check the address and your connection.")
         if error.reason == "http_status":
-            return self.tr("The site did not send the page.")
+            if error.status in (404, 410):
+                return self.tr("This page does not exist. Check the address.")
+            if error.transient:
+                return self.tr("The site is not answering right now. Try again later.")
+            return self.tr("The site did not send the page. Copy the text from your browser and paste it here.")
         if error.reason == "not_html":
             return self.tr("This address is not a web page.")
         if error.reason == "too_large":
             return self.tr("This page is too large to read.")
         if error.reason == "invalid_url":
             return self.tr("This is not a web address.")
-        return self.tr("No article text found on this page. Pages that draw their text with JavaScript cannot be read.")
+        return self.tr("No article text found on this page. Copy the text from your browser and paste it here.")
 
     def _forget_fetch_if_replaced(self, position: int, removed: int, _added: int) -> None:
         """An emptied or wholly replaced box ends the fetched text's claim to its pages' Source.
