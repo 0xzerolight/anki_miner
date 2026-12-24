@@ -129,6 +129,19 @@ class SetupWizard(QWizard):
         # Resizable like the app's other dialogs; Windows then shows min/max too.
         add_min_max_buttons(self)
 
+        # Qt otherwise re-asserts Next as the default button on every completeChanged,
+        # which hands Return back (D49) and filled Next on some pages only. The
+        # accent comes from the role instead, the same on every page.
+        self.setOption(QWizard.WizardOption.NoDefaultButton, True)
+        for button_id in (QWizard.WizardButton.NextButton, QWizard.WizardButton.FinishButton):
+            button = self.button(button_id)
+            if button is not None:
+                button.setObjectName("primary")
+                # Already polished under Qt's own name, so the role needs a re-polish.
+                if style := button.style():
+                    style.unpolish(button)
+                    style.polish(button)
+
         # Global "Skip Setup" escape hatch on every page.
         self.setOption(QWizard.WizardOption.HaveCustomButton1, True)
         self.setButtonText(QWizard.WizardButton.CustomButton1, self.tr("Skip Setup"))
