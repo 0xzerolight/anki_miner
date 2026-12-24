@@ -146,6 +146,12 @@ class TestAudioExtensionForMediaType:
         assert audio_extension_for_media_type("audio/flac") == ".flac"
         assert audio_extension_for_media_type("audio/aac") == ".aac"
 
+    def test_common_aac_and_m4a_aliases(self):
+        # audio/x-m4a is nginx's stock type for .m4a, audio/x-aac Apache's for .aac.
+        assert audio_extension_for_media_type("audio/x-m4a") == ".m4a"
+        assert audio_extension_for_media_type("audio/m4a") == ".m4a"
+        assert audio_extension_for_media_type("audio/x-aac") == ".aac"
+
     def test_charset_suffix_and_case_normalized(self):
         assert audio_extension_for_media_type("audio/MPEG; charset=binary") == ".mp3"
 

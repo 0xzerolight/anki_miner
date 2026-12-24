@@ -23,7 +23,7 @@ from anki_miner.services._sqlite_index import (
 )
 from anki_miner.services._staging import claim_managed_slot, promote_staged_dir, repair_managed_slot
 from anki_miner.services.audio_packs.fetcher import purge_pack_cache
-from anki_miner.services.audio_packs.formats import PARSERS, detect_pack_format, parse_ozk5
+from anki_miner.services.audio_packs.formats import CANONICAL_IDS, PARSERS, detect_pack_format, parse_ozk5
 from anki_miner.services.audio_packs.storage import (
     SCHEMA_VERSION,
     bulk_insert,
@@ -35,16 +35,6 @@ from anki_miner.utils.robust_fs import robust_rmtree
 from anki_miner.utils.slug import slugify
 
 logger = logging.getLogger(__name__)
-
-# Canonical folder name → canonical pack_id mapping for known local-audio-yomichan packs.
-_CANONICAL_IDS: dict[str, str] = {
-    "nhk16_files": "nhk16",
-    "ozk5_files": "ozk5",
-    "shinmeikai8_files": "shinmeikai8",
-    "forvo_files": "forvo",
-    "jpod_files": "jpod",
-    "jpod_alternate_files": "jpod_alternate",
-}
 
 
 def _slugify(text: str) -> str:
@@ -59,11 +49,11 @@ def _slugify(text: str) -> str:
 def derive_pack_id(folder_name: str) -> str:
     """Return canonical pack_id for *folder_name*.
 
-    Canonical names in :data:`_CANONICAL_IDS` map directly; all others are
+    Canonical names in :data:`CANONICAL_IDS` map directly; all others are
     slugified with :func:`_slugify`.
     """
-    if folder_name in _CANONICAL_IDS:
-        return _CANONICAL_IDS[folder_name]
+    if folder_name in CANONICAL_IDS:
+        return CANONICAL_IDS[folder_name]
     return _slugify(folder_name)
 
 
@@ -239,7 +229,10 @@ def import_audio_pack(
     # --- format detection ---
     if progress:
         progress(f"Detecting format of {pack_dir.name} …")
-    fmt = detect_pack_format(pack_dir)
+    is_cancelled = cancel_check or (lambda: False)
+    fmt = detect_pack_format(pack_dir, cancel_check=is_cancelled)
+    if is_cancelled():
+        raise OperationCancelled("Import cancelled")
     if fmt is None:
         raise SetupError(f"Not a recognised audio pack: {pack_dir}")
 
@@ -282,23 +275,20 @@ def import_audio_pack(
             storage_skipped = count
 
         rows = (
-            parse_ozk5(pack_dir, source_name, on_malformed=_record_parser_malformed)
+            parse_ozk5(pack_dir, source_name, cancel_check=is_cancelled, on_malformed=_record_parser_malformed)
             if fmt == "ozk5"
-            else parser(pack_dir, source_name)
+            else parser(pack_dir, source_name, cancel_check=is_cancelled)
         )
 
         total_entries = bulk_insert(
             db_path,
-            _rows_with_cancel(
-                _rows_with_progress(rows, progress, f"Parsing {fmt} pack —"),
-                cancel_check,
-            ),
+            _rows_with_progress(rows, progress, f"Parsing {fmt} pack —"),
             on_malformed=_record_storage_malformed,
         )
 
-        if cancel_check and cancel_check():
-            # bulk_insert finished after the last cancel_check inside the
-            # generator; honour a check here too (mirrors yomitan behaviour).
+        if is_cancelled():
+            # A cancelled parser just stops yielding, so its short index must
+            # never be promoted.
             raise OperationCancelled("Import cancelled")
 
         if total_entries == 0:
@@ -320,7 +310,7 @@ def import_audio_pack(
             },
         )
 
-        if cancel_check and cancel_check():
+        if is_cancelled():
             raise OperationCancelled("Import cancelled")
 
         # --- promote staging → final atomically ---
@@ -406,8 +396,6 @@ def repair_audio_pack(
     return result
 
 
-_CANCEL_BATCH_SIZE = 5000
-
 # An 80k-file pack parses for the better part of an hour on a cold Windows
 # disk; a running count is the user's only sign the import is alive.
 _PROGRESS_EVERY_ROWS = 500
@@ -423,20 +411,3 @@ def _rows_with_progress(rows, progress: Callable[[str], None] | None, label: str
         yield row
         if count % _PROGRESS_EVERY_ROWS == 0:
             progress(f"{label} {count:,} entries …")
-
-
-def _rows_with_cancel(rows, cancel_check: Callable[[], bool] | None):
-    """Wrap a row iterator to check for cancellation between batches.
-
-    The cancel check runs after every :data:`_CANCEL_BATCH_SIZE` rows so that
-    large packs don't feel unresponsive but we don't pay the Python overhead of
-    a cancel check on every single row.
-    """
-    if cancel_check is None:
-        yield from rows
-        return
-
-    for count, row in enumerate(rows, 1):
-        yield row
-        if count % _CANCEL_BATCH_SIZE == 0 and cancel_check():
-            raise OperationCancelled("Import cancelled")

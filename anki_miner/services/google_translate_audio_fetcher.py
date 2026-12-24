@@ -49,7 +49,7 @@ from anki_miner.services.audio_fetch_common import (
 from anki_miner.services.audio_fetch_common import (
     new_failure_counts as _new_failure_counts,
 )
-from anki_miner.utils.file_utils import safe_filename
+from anki_miner.utils.file_utils import safe_stem
 from anki_miner.utils.text_utils import is_kana_only
 
 logger = logging.getLogger(__name__)
@@ -279,7 +279,7 @@ class GoogleTranslateAudioFetcher:
         return _synthesize_gtts_to_cache(
             self._cache_dir,
             text=text,
-            stem=safe_filename(f"{self._cache_stem_prefix}_{mined_form}_{reading}"),
+            stem=safe_stem(f"{self._cache_stem_prefix}_{mined_form}_{reading}"),
             delay=self._delay,
             failure_counts=self._failure_counts,
             cancelled_check=cancelled_check,
@@ -312,7 +312,7 @@ class GoogleTranslateAudioFetcher:
         """
         if self._speakable_text(mined_form, reading) is None:
             return False
-        stem = safe_filename(f"{self._cache_stem_prefix}_{mined_form}_{reading}")
+        stem = safe_stem(f"{self._cache_stem_prefix}_{mined_form}_{reading}")
         try:
             mp3_path = self._cache_dir / f"{stem}.mp3"
             if mp3_path.exists() and mp3_path.stat().st_size > 0:

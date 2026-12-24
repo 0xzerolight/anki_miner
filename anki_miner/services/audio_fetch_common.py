@@ -156,11 +156,15 @@ def is_mp3(body: bytes) -> bool:
 # Ported from Yomitan ext/js/media/media-util.js
 # (getFileExtensionFromAudioMediaType), upstream commit
 # e2ed450c2f11a591922822e77f008e70a87daf0c. Maps a response Content-Type to the
-# file extension used for the cached Anki media filename. The two entries marked
-# below are additions beyond upstream: local-audio-yomichan serves opus/flac and
-# some servers label FLAC as audio/x-flac, neither of which upstream lists.
+# file extension used for the cached Anki media filename. The entries marked
+# below are additions beyond upstream: local-audio-yomichan serves opus/flac,
+# some servers label FLAC as audio/x-flac, and nginx and Apache label .m4a and
+# .aac as audio/x-m4a and audio/x-aac, none of which upstream lists.
 AUDIO_MEDIA_TYPE_EXTENSIONS: dict[str, str] = {
     "audio/aac": ".aac",
+    "audio/x-aac": ".aac",  # addition (Apache's .aac type); not in upstream
+    "audio/m4a": ".m4a",  # addition (common M4A alias); not in upstream
+    "audio/x-m4a": ".m4a",  # addition (nginx's .m4a type); not in upstream
     "audio/mpeg": ".mp3",
     "audio/mp3": ".mp3",
     "audio/mp4": ".mp4",

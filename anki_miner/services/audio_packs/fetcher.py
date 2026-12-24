@@ -26,7 +26,7 @@ from anki_miner.services.audio_fetch_common import (
     record_cached_path as _record_cached_path,
 )
 from anki_miner.services.audio_packs import storage
-from anki_miner.utils.file_utils import safe_filename
+from anki_miner.utils.file_utils import safe_stem
 from anki_miner.utils.logging_ext import suppressed
 from anki_miner.utils.robust_fs import robust_rmtree
 from anki_miner.utils.text_utils import hiragana_to_katakana, is_kana_only, katakana_to_hiragana
@@ -181,7 +181,7 @@ class LocalAudioPackFetcher:
 
         # 1. Cache hit: shared index matches any extension and skips leftover
         #    .part staging files (e.g. stem.mp3.part from a crashed prior copy).
-        stem = safe_filename(f"{self._pack_id}_{mined_form}_{reading}")
+        stem = safe_stem(f"{self._pack_id}_{mined_form}_{reading}")
         existing = _find_cached_by_stem(self._cache_dir, stem)
         if existing is not None:
             return existing
@@ -258,7 +258,7 @@ class LocalAudioPackFetcher:
         if not mined_form.strip():
             return False
         reading = reading.strip()
-        stem = safe_filename(f"{self._pack_id}_{mined_form}_{reading}")
+        stem = safe_stem(f"{self._pack_id}_{mined_form}_{reading}")
         if _find_cached_by_stem(self._cache_dir, stem) is not None:
             return True
         try:
@@ -422,8 +422,8 @@ class LocalAudioPackFetcher:
         resolved path must start with pack_dir (after resolve()) to prevent
         path-traversal attacks (e.g. ``../../evil.mp3`` in a malicious pack).
 
-        Returns None when the file is outside pack_dir, missing, or the path
-        cannot be resolved.
+        Returns None when the file is outside pack_dir, missing, empty (a copy
+        cut short), or the path cannot be resolved.
         """
         try:
             resolved = (self._pack_dir / rel_file).resolve()
@@ -445,7 +445,7 @@ class LocalAudioPackFetcher:
         # unreadable dir on the resolved path) would propagate out of fetch and
         # abort the never-raises mining loop.
         try:
-            if not resolved.is_file():
+            if not resolved.is_file() or resolved.stat().st_size == 0:
                 return None
         except OSError:
             return None

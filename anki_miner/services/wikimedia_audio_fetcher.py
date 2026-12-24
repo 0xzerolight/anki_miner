@@ -30,7 +30,7 @@ from anki_miner.services.audio_fetch_common import (
     scrub_url_secrets,
 )
 from anki_miner.services.expression_audio_fetcher import _miss_marker_expired
-from anki_miner.utils.file_utils import safe_filename
+from anki_miner.utils.file_utils import safe_stem
 
 logger = logging.getLogger(__name__)
 
@@ -189,7 +189,7 @@ class WikimediaAudioFetcher:
         self._disabled = False
 
     def _stem(self, term: str) -> str:
-        return safe_filename(f"wikimedia_{self._language}_{term}")
+        return safe_stem(f"wikimedia_{self._language}_{term}")
 
     def _wait_turn(self) -> None:
         """Sleep until the next request is allowed, then claim the slot."""

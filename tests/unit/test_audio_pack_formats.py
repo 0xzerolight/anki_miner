@@ -962,6 +962,20 @@ class TestScanImportablePacks:
         )
         assert not any(p == user_files for p, _ in results), "parent must never be reported as a pack"
 
+    @pytest.mark.parametrize("sibling", ["nhk16_files", "forvo_files"])
+    def test_folder_above_user_files_reports_no_junk_pack(self, tmp_path, sibling):
+        """user_files one level down is a folder of packs, not a Forvo pack."""
+        user_files = tmp_path / "user_files"
+        _make_audio(user_files / "jpod_files", "よむ - 読む.mp3")
+        if sibling == "nhk16_files":
+            nhk = user_files / sibling
+            _make_audio(nhk / "audio", "1.mp3")
+            _write_json(nhk / "entries.json", [])
+        else:
+            _make_audio(user_files / sibling / "alice", "走る.mp3")
+
+        assert scan_importable_packs(tmp_path) == []
+
 
 class TestScanProgress:
     def test_scan_reports_each_child_before_detection(self, tmp_path):
