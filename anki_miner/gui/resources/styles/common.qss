@@ -491,7 +491,7 @@ QMenu::separator {
 
 QComboBox::drop-down {
     border: none;
-    width: ${spacing-md}px;
+    width: ${spacing-xl}px;
 }
 
 /* D17: a chevron, so a combo no longer reads as a text box. The file is drawn
