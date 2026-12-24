@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import glob
 import json
 import logging
 import re
@@ -56,14 +57,19 @@ _VIDEO_EXTS = FilePairMatcher.VIDEO_EXTENSIONS | {".webm", ".flv", ".ts"}
 # Subtitle formats the parser reads that a yt-dlp site serves, best first.
 _SUBTITLE_EXTS = ("srt", "vtt", "ass", "ssa")
 _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
-# Any id another site hands back, held to what is safe as a file-name stem and
-# a glob pattern (_resolve_outputs globs f"{video_id}*"). Bilibili's is
-# "BV12N4y1M7rh", or "BV12N4y1M7rh_p2" for part 2 of a multi-part video.
-_SITE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+# Any id another site hands back. It names the downloaded files (_resolve_outputs
+# globs for it), so the characters yt-dlp's sanitize_filename replaces are out,
+# path separators among them. Bilibili's is "BV12N4y1M7rh", or "BV12N4y1M7rh_p2"
+# for part 2 of a multi-part video; a direct media link's is its file name.
+_SITE_VIDEO_ID_RE = re.compile(r'[^"*:<>?|/\\\x00-\x1f\x7f]{1,64}')
 _PLAYLIST_UNAVAILABLE_TITLES = {"[Private video]", "[Deleted video]"}
 
 _FETCH_TIMEOUT_HOURS = 3
 _YTDLP_FETCH_TIMEOUT_S = _FETCH_TIMEOUT_HOURS * 60 * 60
+
+# yt-dlp's own lines naming the subtitle it is about to fetch, and each file it opens.
+_SUBTITLE_LINE = "[info] Writing video subtitles to: "
+_DESTINATION_LINE = "[download] Destination: "
 
 # Max video height (px) fetched from YouTube; the format selector caps both the
 # video and best-fallback streams. Was the hidden `config.youtube_max_height`
@@ -261,7 +267,7 @@ class YouTubeFetcherService:
             # the fetch would leave several video files. YouTube is untouched.
             raise YouTubeFetchError("This link is not a single video, so it cannot be mined.")
         id_re = _VIDEO_ID_RE if youtube else _SITE_VIDEO_ID_RE
-        if not isinstance(video_id, str) or not id_re.match(video_id):
+        if not isinstance(video_id, str) or not id_re.fullmatch(video_id):
             raise YouTubeFetchError(f"Unexpected video id format: {video_id!r}")
 
         # Live streams report ``duration: null``, and yt-dlp drops the key when
@@ -648,18 +654,26 @@ class YouTubeFetcherService:
 
         tail: collections.deque[str] = collections.deque(maxlen=50)
         postprocessing_seen = False
+        subtitle_path: str | None = None
+        in_subtitle = False
 
         def handle_line(line: str) -> None:
-            nonlocal postprocessing_seen
+            nonlocal postprocessing_seen, subtitle_path, in_subtitle
             # A pure progress line is not a diagnostic; keeping it would evict
             # the yt-dlp error this tail exists to carry. See is_progress_only.
             if not ytdlp_invocation.is_progress_only(line):
                 tail.append(line)
+            # yt-dlp counts every file from 0 to 100% and fetches the subtitle
+            # first; its share says nothing about the video, so it shows none.
+            if line.startswith(_SUBTITLE_LINE):
+                subtitle_path = line.removeprefix(_SUBTITLE_LINE).strip()
+            elif line.startswith(_DESTINATION_LINE):
+                in_subtitle = line.removeprefix(_DESTINATION_LINE).strip() == subtitle_path
             m = ytdlp_invocation.PROGRESS_RE.search(line)
             if m is not None:
                 if progress_cb is not None:
                     downloaded_s, total_s = m.group(1), m.group(2)
-                    if total_s == "NA":
+                    if total_s == "NA" or in_subtitle:
                         progress_cb(QCoreApplication.translate("YouTubeFetcher", "Downloading video"), None)
                     else:
                         try:
@@ -1020,7 +1034,7 @@ class YouTubeFetcherService:
         from anki_miner.languages.registry import config_language, get_profile
 
         captions = self._captions()
-        candidates = list(workspace.glob(f"{video_id}*"))
+        candidates = list(workspace.glob(f"{glob.escape(video_id)}*"))
         video_candidates: list[Path] = []
         by_code: dict[str, list[Path]] = {}
         for c in candidates:

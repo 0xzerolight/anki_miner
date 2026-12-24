@@ -413,7 +413,8 @@ class TestExtractScreenshot:
             patch(f"{MODULE}.subprocess.Popen", return_value=mock_proc),
             patch(f"{MODULE}.subprocess.run") as mock_run,
         ):
-            result = service._extract_screenshot(video_file, 1.0, 2.0, output_path)
+            # Zero length: the picture is at the line's start, so there is one attempt.
+            result = service._extract_screenshot(video_file, 1.0, 0.0, output_path)
 
         assert result is False
         mock_proc.kill.assert_called_once()
@@ -3602,3 +3603,16 @@ class TestZeroLengthWindowIsBounded:
 
         assert media.audio_path is not None
         assert float(_probe_stream(media.audio_path, "format=duration")["duration"]) < 1.0
+
+
+@_needs_real_ffmpeg
+def test_a_line_running_past_the_end_of_the_video_still_gets_a_picture(service, tmp_path, make_tokenized_word) -> None:
+    """The last auto-caption cue ends after the video, so its start plus the offset can too."""
+    clip = _make_real_clip(tmp_path / "clip.mkv", seconds=4)
+    word = make_tokenized_word(start_time=3.5, duration=3.0)
+    assert resolve_screenshot_time(word, 3.5, 3.0, service.config.screenshot_offset) > 4.0
+
+    kept = service.extract_media_batch(clip, [word], temp_folder=tmp_path, include_audio=False)
+
+    assert [w for w, _media in kept] == [word]
+    assert kept[0][1].screenshot_path.stat().st_size > 0

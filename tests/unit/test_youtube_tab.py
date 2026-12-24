@@ -2507,6 +2507,61 @@ class TestLinkBoxMine:
         assert tab.clear_button.isEnabled()
         assert tab.stop_button.isHidden()
 
+    def test_a_cancelled_playlist_question_raises_no_issue(self, tab):
+        tab.url_edit.setPlainText(MIXED_URL)
+        tab._on_mine_clicked()
+
+        with patch.object(tab._add_flow, "_ask_playlist_choice", return_value="cancel"):
+            _resolve_playlist(tab, MIXED_URL, _make_playlist_info(n=2))
+            tab._add_flow._on_playlist_resolve_finished()
+
+        assert not tab._mine_pending
+        assert tab.issue_banner().current_issue() is None
+
+    def test_a_playlist_that_does_not_resolve_raises_an_issue(self, tab):
+        tab.url_edit.setPlainText(PLAYLIST_URL)
+        tab._on_mine_clicked()
+
+        tab._add_flow._on_playlist_resolve_error("gone")
+        tab._add_flow._on_playlist_resolve_finished()
+
+        assert "None of the videos can be mined" in tab.issue_banner().current_issue().summary
+
+    def _mine_a_video_without_captions(self, tab):
+        tab.subtitle_source_combo.setCurrentIndex(tab.subtitle_source_combo.findData("captions"))
+        tab.url_edit.setPlainText("https://youtu.be/aaaaaaaaaaa")
+        tab._on_mine_clicked()
+        item = tab._queue.all_items()[0]
+        info = _make_video_info(video_id="aaaaaaaaaaa", has_manual_ja_subs=False)
+        tab._add_flow._on_probe_done(item, info)
+        assert "None of the videos can be mined" in tab.issue_banner().current_issue().summary
+        return item
+
+    def test_the_issue_goes_once_the_row_becomes_ready(self, tab):
+        item = self._mine_a_video_without_captions(tab)
+
+        tab.subtitle_source_combo.setCurrentIndex(tab.subtitle_source_combo.findData("auto"))
+
+        assert item.status is YouTubeItemStatus.READY
+        assert tab.issue_banner().current_issue() is None
+
+    def test_the_issue_goes_with_the_cleared_queue(self, tab):
+        self._mine_a_video_without_captions(tab)
+
+        tab.clear_button.click()
+
+        assert tab._queue.all_items() == []
+        assert tab.issue_banner().current_issue() is None
+
+    def test_clear_leaves_another_issue_standing(self, tab):
+        self._mine_a_video_without_captions(tab)
+        tab._ytdlp_is_available = False
+        tab._render_ytdlp_issue()
+
+        tab.clear_button.click()
+
+        assert tab._showing_ytdlp_issue()
+
     def test_one_invalid_line_refuses_the_whole_mine(self, tab):
         text = "https://youtu.be/aaaaaaaaaaa\n--config-location=/tmp/evil.conf"
         tab.url_edit.setPlainText(text)
