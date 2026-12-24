@@ -52,6 +52,13 @@ _YTDLP_STALE_AFTER_DAYS = 120
 #: 3h transfer this refuses to park behind.
 _YTDLP_LOCK_WAIT_SECONDS = 10.0
 
+#: The check could not look at yt-dlp, which says nothing about whether it is
+#: installed. MainWindow leaves the Settings -> YouTube button alone on this text.
+YTDLP_BUSY_MESSAGE = (
+    "yt-dlp is busy — a yt-dlp task is running, so its version could not be checked. "
+    "Re-run this check once that task finishes."
+)
+
 #: Manga OCR's absence for manga-ocr's language. System Health reads all three
 #: texts below as "Not installed" by their prefixes.
 MOKURO_NOT_FOUND_MESSAGE = "mokuro not found — Utilities → Manga OCR is unavailable; install it on that tab"
@@ -653,8 +660,7 @@ class ValidationService:
                 return _record(
                     "yt-dlp",
                     False,
-                    "yt-dlp is busy — a yt-dlp task is running, so its version could not be checked. "
-                    "Re-run this check once that task finishes.",
+                    YTDLP_BUSY_MESSAGE,
                     reason="lock-busy",
                     waited_s=_YTDLP_LOCK_WAIT_SECONDS,
                 )

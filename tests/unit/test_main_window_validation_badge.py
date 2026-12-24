@@ -234,3 +234,37 @@ class TestPassingValidationClearsOnlyItsOwnIssue:
         window._on_validation_result(_result(ankiconnect_ok=True))
 
         assert window.issue_banner().current_issue() is None
+
+
+class TestYtdlpButtonFollowsPresence:
+    """The button offers a download only when the check found no usable yt-dlp."""
+
+    @staticmethod
+    def _button_after(window, settings_tab, message: str, version: str) -> str:
+        result = _result(
+            ankiconnect_ok=True,
+            issues=[ValidationIssue(component="yt-dlp", severity="WARNING", message=message)],
+        )
+        result.tool_versions["yt-dlp"] = version
+        window._on_validation_result(result)
+        assert settings_tab.youtube_panel.ytdlp_status_label.text() == message
+        return settings_tab.youtube_panel.update_ytdlp_button.text()
+
+    def test_an_old_ytdlp_is_updated_not_downloaded(self, window_with_settings):
+        window, settings_tab = window_with_settings
+        message = "yt-dlp is 200 days old (2026.06.07). Click Update yt-dlp now."
+        assert self._button_after(window, settings_tab, message, "2026.06.07 [app-managed]") == "Update yt-dlp now"
+
+    @pytest.mark.parametrize("present", [True, False])
+    def test_a_busy_ytdlp_leaves_the_button_alone(self, window_with_settings, present):
+        from anki_miner.services.validation_service import YTDLP_BUSY_MESSAGE
+
+        window, settings_tab = window_with_settings
+        settings_tab.set_ytdlp_present(present)
+        before = settings_tab.youtube_panel.update_ytdlp_button.text()
+
+        assert self._button_after(window, settings_tab, YTDLP_BUSY_MESSAGE, "") == before
+
+    def test_a_missing_ytdlp_is_downloaded(self, window_with_settings):
+        window, settings_tab = window_with_settings
+        assert self._button_after(window, settings_tab, "yt-dlp not found", "") == "Download yt-dlp (~40 MB)"

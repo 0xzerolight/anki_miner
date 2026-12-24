@@ -84,6 +84,7 @@ from anki_miner.models import ProcessingResult, ValidationResult
 from anki_miner.services import ShortcutResult, ShortcutService, ValidationService
 from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.resource_catalog import ResourceSpec
+from anki_miner.services.validation_service import YTDLP_BUSY_MESSAGE
 from anki_miner.utils.bundled_binary import frozen_state
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import log_summary
@@ -2298,15 +2299,11 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         present = getattr(tab, "set_ytdlp_present", None)
         issues = getattr(result, "issues", None) or []
         problems = [issue.message for issue in issues if getattr(issue, "component", "") == "yt-dlp"]
-        if problems:
-            setter(problems[0])
-            if present is not None:
-                present(False)
-            return
         versions = getattr(result, "tool_versions", None) or {}
         version = versions.get("yt-dlp", "")
-        setter(version)
-        if present is not None:
+        setter(problems[0] if problems else version)
+        # An old yt-dlp is an issue with a version: it is there, to be updated.
+        if present is not None and YTDLP_BUSY_MESSAGE not in problems:
             present(bool(version))
 
     def reload_settings_panels(self) -> None:
