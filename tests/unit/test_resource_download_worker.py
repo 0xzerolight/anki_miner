@@ -8,7 +8,7 @@ import os
 import sqlite3
 import tempfile
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pytest
@@ -25,6 +25,7 @@ from anki_miner.services.dictionary.importers import yomitan_importer
 from anki_miner.services.frequency import source_importer as frequency_source_importer
 from anki_miner.services.pitch_accent import source_importer as pitch_source_importer
 from anki_miner.services.resource_catalog import ResourceSpec
+from anki_miner.utils.slug import slugify
 from tests.unit._resume_key_assert import assert_stable_resume_key as _assert_stable_resume_key
 
 
@@ -101,6 +102,19 @@ def test_summary_pins_the_roots_captured_by_the_worker(tmp_path):
     assert summary.dicts_root == tmp_path / "dicts"
     assert summary.freqs_root == tmp_path / "freqs"
     assert summary.pitch_root == tmp_path / "pitch"
+
+
+def test_resume_keys_of_long_slot_ids_are_file_safe_and_distinct():
+    """An imported dictionary's slot id has no length limit; an update downloads under it."""
+    stem = slugify("故事・ことわざ・慣用句オンライン [2025-06-14]", fallback="dict")
+    keys = {
+        resource_download_worker._resume_key(replace(DICT_SPEC, id=f"{stem}-{revision}"))
+        for revision in ("2025-06-14", "2025-07-01")
+    }
+
+    assert len(keys) == 2
+    for key in keys:
+        _assert_stable_resume_key(key)
 
 
 def test_happy_path_all_three_kinds(tmp_path, monkeypatch):

@@ -50,6 +50,7 @@ from anki_miner.services.dictionary.importers.yomitan_importer import (
     import_yomitan_zip,
 )
 from anki_miner.services.dictionary.superseded import sweep_superseded_dicts
+from anki_miner.services.download_resume import MAX_KEY_LENGTH
 from anki_miner.services.frequency import mode_probe
 from anki_miner.services.frequency.lemmatize import LemmatizeKwarg, build_frequency_lemmatizer
 from anki_miner.services.frequency.source_importer import import_frequency_source
@@ -122,9 +123,11 @@ def _resume_key(spec: ResourceSpec) -> str:
     Slugged rather than used verbatim: the key names a file, and a catalogue id
     is free-form text. Two resources with different ids can never slug to the
     same key within a kind because the ids themselves are the pinned on-disk
-    slot names, which already have to be distinct.
+    slot names, which already have to be distinct. An imported slot's id has no
+    length limit, so a long one is cut to fit and keeps a hash of the whole.
     """
-    return f"resource-{slugify(spec.kind, fallback='res')}-{slugify(spec.id, fallback='item')}"
+    prefix = f"resource-{slugify(spec.kind, fallback='res')}-"
+    return prefix + slugify(spec.id, fallback="item", max_bytes=MAX_KEY_LENGTH - len(prefix))
 
 
 def _retype_for_suffix(temp: Path, url: str) -> Path:

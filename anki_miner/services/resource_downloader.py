@@ -81,6 +81,10 @@ _IDENTITY_HEADERS = {"Accept-Encoding": "identity"}
 # by discarding 580 MB is precisely the bug D16-C exists to fix.
 _RESTART_CLEAN_STATUSES = frozenset({200, 206, 412, 416})
 
+# Request timeout and rate limit: 4xx answers that are temporary and say nothing
+# about the artifact. Not worth an immediate retry, but the partial stays.
+_TEMPORARY_CLIENT_STATUSES = frozenset({408, 429})
+
 # Transient-failure retry policy (Issue #100: the reporter's JMdict download
 # failed once on a flaky network and the wizard left them with no dictionary).
 _MAX_ATTEMPTS = 3
@@ -108,6 +112,17 @@ def _is_retryable(exc: Exception) -> bool:
             # ConnectionError subclass despite the name.
             requests.exceptions.ChunkedEncodingError,
         ),
+    )
+
+
+def _keeps_partial(exc: Exception) -> bool:
+    """Whether the bytes already on disk are still good after *exc* ended the download."""
+    if _is_retryable(exc):
+        return True
+    return (
+        isinstance(exc, requests.HTTPError)
+        and exc.response is not None
+        and exc.response.status_code in _TEMPORARY_CLIENT_STATUSES
     )
 
 
@@ -297,7 +312,7 @@ def download_to_temp(
             # A transport failure we have run out of attempts for still leaves
             # trustworthy bytes behind: the next launch offers to resume them.
             # A permanent HTTP failure does not.
-            if state is not None and not _is_retryable(exc):
+            if state is not None and not _keeps_partial(exc):
                 state.discard()
             # DownloadFailed, not a bare SetupError: this is the "the bytes
             # never arrived" arm, and a caller may legitimately treat an outage
