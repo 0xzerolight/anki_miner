@@ -292,13 +292,21 @@ def write_condensed_lrc(events: list[Event], path: str | Path) -> None:
     """Write condensed *events* to *path* as LRC.
 
     Standard condensed-audio LRC shape: one ``[mm:ss.xx]text`` line per cue
-    followed by a bare ``[mm:ss.xx]`` end-tag line. Timestamps are
-    centisecond-resolution; minutes may exceed 59 (there is no hours field).
+    followed by a bare ``[mm:ss.xx]`` end-tag line. An end tag blanks whatever
+    line is showing, so lines that overlap share one, where the last of them
+    ends. Timestamps are centisecond-resolution; minutes may exceed 59 (there
+    is no hours field).
     """
     lines: list[str] = []
-    for start, end, text in events:
+    showing_until: int | None = None
+    for start, end, text in sorted(events, key=lambda event: event[0]):
+        if showing_until is not None and start >= showing_until:
+            lines.append(f"[{_format_lrc_timestamp(showing_until)}]")
+            showing_until = None
         lines.append(f"[{_format_lrc_timestamp(start)}]{text}")
-        lines.append(f"[{_format_lrc_timestamp(end)}]")
+        showing_until = end if showing_until is None else max(showing_until, end)
+    if showing_until is not None:
+        lines.append(f"[{_format_lrc_timestamp(showing_until)}]")
     with atomic_write_path(Path(path)) as staged:
         staged.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
