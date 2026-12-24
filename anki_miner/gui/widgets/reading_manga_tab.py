@@ -78,7 +78,7 @@ if TYPE_CHECKING:
 # cross-tab hint. The subtitle set is the Subtitles tab's
 # own, imported so the hint covers every format it mines.
 _MANGA_EXTS = (".mokuro", ".cbz", ".zip")
-_NOVEL_EXTS = (".epub", ".txt")
+_NOVEL_EXTS = (".epub", ".txt", ".pdf")
 
 # File-selector filter glob for the volume-or-folder field. The human label
 # ("Manga") is tr()'d at call time; only the literal extension glob lives here.

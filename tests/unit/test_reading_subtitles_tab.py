@@ -260,8 +260,9 @@ class TestDragDrop:
         assert tab.listed_paths() == []
         assert "Manga tab" in tab.log_widget.text_edit.toPlainText()
 
-    def test_novel_drop_hints(self, tab, tmp_path):
-        book = tmp_path / "book.epub"
+    @pytest.mark.parametrize("name", ["book.epub", "book.pdf"])
+    def test_novel_drop_hints(self, tab, tmp_path, name):
+        book = tmp_path / name
         event = MagicMock()
         with patch(_URLS, return_value=[_url(str(book))]):
             tab.dropEvent(event)
@@ -274,9 +275,10 @@ class TestDragDrop:
             tab.dragEnterEvent(event)
         event.acceptProposedAction.assert_called_once()
 
-    def test_drag_enter_accepts_foreign_kinds_for_hinting(self, tab, tmp_path):
+    @pytest.mark.parametrize("name", ["book.epub", "book.pdf"])
+    def test_drag_enter_accepts_foreign_kinds_for_hinting(self, tab, tmp_path, name):
         event = MagicMock()
-        with patch(_URLS, return_value=[_url(str(tmp_path / "book.epub"))]):
+        with patch(_URLS, return_value=[_url(str(tmp_path / name))]):
             tab.dragEnterEvent(event)
         event.acceptProposedAction.assert_called_once()
 

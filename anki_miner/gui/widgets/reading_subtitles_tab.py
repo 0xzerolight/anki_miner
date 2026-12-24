@@ -79,7 +79,7 @@ if TYPE_CHECKING:
 _SUBTITLE_EXTS = (".srt", ".ass", ".ssa", ".vtt", ".smi", ".lrc")
 _SUBTITLE_FILTER_GLOB = "*.srt *.ass *.ssa *.vtt *.smi *.lrc"
 _MANGA_EXTS = (".mokuro", ".cbz", ".zip")
-_NOVEL_EXTS = (".epub", ".txt")
+_NOVEL_EXTS = (".epub", ".txt", ".pdf")
 
 # Stable session key for the folder this tab's Add dialog reopens in (D7).
 _HISTORY_KEY = "reading.subtitles.inputs"

@@ -780,9 +780,10 @@ class TestDragDrop:
             tab.dropEvent(event)
         assert tab.volume_file_selector.get_path() == str(d1)
 
-    def test_drop_novel_hints_no_path(self, tab):
+    @pytest.mark.parametrize("name", ["/src/book.epub", "/src/book.pdf"])
+    def test_drop_novel_hints_no_path(self, tab, name):
         event = MagicMock()
-        with patch(_URLS, return_value=[_url("/src/book.epub")]):
+        with patch(_URLS, return_value=[_url(name)]):
             tab.dropEvent(event)
         assert tab.volume_file_selector.get_path() == ""
         assert "novels" in tab.log_widget.text_edit.toPlainText().lower()
@@ -804,7 +805,8 @@ class TestDragDrop:
     def test_drag_enter_accepts_folder_manga_novel_and_subtitle(self, tmp_path, tab):
         folder = tmp_path / "d"
         folder.mkdir()
-        for name in (str(folder), "/src/a.mokuro", "/src/a.cbz", "/src/a.epub", "/src/a.srt", "/src/a.smi"):
+        names = ("/src/a.mokuro", "/src/a.cbz", "/src/a.epub", "/src/a.pdf", "/src/a.srt", "/src/a.smi")
+        for name in (str(folder), *names):
             event = MagicMock()
             with patch(_URLS, return_value=[_url(name)]):
                 tab.dragEnterEvent(event)
