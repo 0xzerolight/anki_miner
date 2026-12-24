@@ -18,6 +18,16 @@ from anki_miner.services.asr import _engine, model_manager, transcriber
 pytestmark = pytest.mark.asr
 
 
+#: The real one, for its own tests: the fixture below replaces it.
+_real_speech_mask = transcriber._speech_mask
+
+
+@pytest.fixture(autouse=True)
+def _no_speech_mask(monkeypatch):
+    """These tests decode silence, which the real mask would report as a file without speech."""
+    monkeypatch.setattr(transcriber, "_speech_mask", lambda _audio, _root: None)
+
+
 @pytest.fixture(autouse=True)
 def _standard_model_on_disk(monkeypatch):
     """The faster-whisper model counts as downloaded (tmp_path holds none), so CUDA routes are tried."""
@@ -1812,7 +1822,7 @@ def test_speech_mask_converts_samples_to_seconds(monkeypatch):
     # 16000 samples = 1.0 s, 32000 = 2.0 s at the fixed 16 kHz rate.
     monkeypatch.setattr(fw_vad, "get_speech_timestamps", lambda audio, **kw: [{"start": 16000, "end": 32000}])
 
-    mask = transcriber._speech_mask(object(), None)
+    mask = _real_speech_mask(object(), None)
     assert mask == [(1.0, 2.0)]
     # A segment at 1.0-2.0 s must therefore read as fully in-speech.
     assert transcriber._speech_overlap(1.0, 2.0, mask) == pytest.approx(1.0)
@@ -1820,7 +1830,7 @@ def test_speech_mask_converts_samples_to_seconds(monkeypatch):
 
 def test_speech_mask_none_when_vad_unavailable(monkeypatch):
     monkeypatch.setattr(transcriber, "vad_available", lambda onnx_pack_root=None: False)
-    assert transcriber._speech_mask(object(), None) is None
+    assert _real_speech_mask(object(), None) is None
 
 
 def test_speech_mask_none_on_vad_error(monkeypatch):
@@ -1832,7 +1842,7 @@ def test_speech_mask_none_on_vad_error(monkeypatch):
         raise RuntimeError("vad exploded")
 
     monkeypatch.setattr(fw_vad, "get_speech_timestamps", _boom)
-    assert transcriber._speech_mask(object(), None) is None  # degrades, never raises
+    assert _real_speech_mask(object(), None) is None  # degrades, never raises
 
 
 _IN = [(10.0, 40.0)]  # a speech region for the drop tests
@@ -1951,6 +1961,28 @@ def test_transcribe_drops_nonspeech_end_to_end(monkeypatch, tmp_path):
         device="cpu",
     )
     assert result == [(11.0, 13.0, "本物")]
+
+
+@pytest.mark.parametrize("engine", ["ct2", "cpp"])
+def test_a_whole_file_without_speech_transcribes_to_nothing(monkeypatch, tmp_path, engine):
+    """A silent video used to give its one short outro hallucination, and cards for it."""
+    outro = "ご視聴ありがとうございました"
+    if engine == "ct2":
+        segments = [make_segment(0.1, 1.0, outro)]
+        monkeypatch.setattr(_engine, "get_whisper_model_cls", lambda: fake_model_cls_factory(segments))
+        device = "cpu"
+    else:
+        _wire_cpp(monkeypatch, vulkan=1, cpp_segments=[make_cpp_segment(10, 100, outro, 0.9)])
+        device = "vulkan"
+    monkeypatch.setattr(transcriber, "_speech_mask", lambda _audio, _root: [])
+
+    assert _run_cpp_transcribe(monkeypatch, tmp_path, device=device) == []
+    # One window of a longer track: the rest can hold speech, so the short line stays.
+    assert [row[2] for row in _run_cpp_transcribe(monkeypatch, tmp_path, device=device, whole_file=False)] == [outro]
+
+    # Speech anywhere in the file keeps the short line the VAD missed.
+    monkeypatch.setattr(transcriber, "_speech_mask", lambda _audio, _root: [(20.0, 21.0)])
+    assert [row[2] for row in _run_cpp_transcribe(monkeypatch, tmp_path, device=device)] == [outro]
 
 
 def test_transcribe_keeps_high_no_speech_prob_window_end_to_end(monkeypatch, tmp_path):

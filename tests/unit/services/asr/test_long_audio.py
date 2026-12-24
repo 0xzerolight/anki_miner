@@ -215,6 +215,23 @@ def test_long_track_is_windowed_cut_at_silence_and_offset(tmp_path, monkeypatch)
     assert len(result.segments) == 6
 
 
+@pytest.mark.parametrize(("total", "expected"), [(20.0, {True}), (2.5 * W, {False})])
+def test_only_an_unwindowed_track_counts_as_a_whole_file(tmp_path, monkeypatch, total, expected):
+    """A window without speech must not lose its lines: another window can hold speech."""
+    import anki_miner.services.asr.transcriber as t
+
+    seen: set[bool] = set()
+
+    def fake(audio, *, whole_file=True, **kwargs):
+        seen.add(whole_file)
+        return []
+
+    monkeypatch.setattr(t, "transcribe", fake)
+    extractor = _FakeExtractor(total_s=total)
+    transcribe_media(_make_config(tmp_path), extractor, tmp_path / "x.m4b", probe_duration=lambda p: total)
+    assert seen == expected
+
+
 def test_windows_share_one_model_session_and_report_progress(tmp_path, monkeypatch):
     record: list = []
     _patch_transcribe(monkeypatch, record=record)

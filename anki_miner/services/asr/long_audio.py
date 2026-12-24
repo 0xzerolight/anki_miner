@@ -165,6 +165,9 @@ def transcribe_media(
     if sentence_rules is not None:  # MS-21; omitted when absent, same reason
         transcribe_kwargs["sentence_rules"] = sentence_rules
 
+    if windowed:
+        transcribe_kwargs["whole_file"] = False
+
     reported = 0.0  # last fraction handed to progress_cb
 
     def _decode(
