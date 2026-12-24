@@ -174,6 +174,9 @@ class FileSelector(QWidget):
 
         # Input field
         self.input = QLineEdit()
+        # A QLineEdit takes any drag that carries text and inserts it at the
+        # cursor; off, every drop reaches this widget's own handlers.
+        self.input.setAcceptDrops(False)
 
         # Set placeholder text
         if self._placeholder:
