@@ -512,7 +512,7 @@ class TracksTab(_ToolTabBase):
         if still_running(self.worker_thread):
             return
         # A fresh attempt supersedes the complaint about the last one (D24).
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         path_str = self.input_selector.path_or_none()
         if path_str is None:

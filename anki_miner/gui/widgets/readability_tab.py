@@ -366,7 +366,7 @@ class ReadabilityTab(_ToolTabBase):
             return
 
         # A fresh attempt supersedes the complaint about the last one (D24).
-        self.clear_screen_issue()
+        self._clear_last_attempt()
         # And the last report: a refusal must not leave it under its banner.
         # A cancelled run keeps what it measured until the next attempt.
         self._clear_report()

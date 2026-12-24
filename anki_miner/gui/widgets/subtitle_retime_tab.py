@@ -674,7 +674,7 @@ class SubtitleRetimeTab(_ToolTabBase):
         # refusal ("Choose a video file first") and a problem the previous run
         # logged through `_ToolTabBase._on_log_problem`, which nothing else ever
         # cleared. After the reentrancy guard, before anything that re-raises.
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         # Clear the log before collecting: pair collection logs the pairing
         # summary ("Matched N of M") we must not wipe afterwards.

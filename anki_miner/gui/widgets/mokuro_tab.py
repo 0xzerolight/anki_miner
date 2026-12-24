@@ -575,7 +575,7 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         # cleared by both scan continuations.
         if self._scan_pending_run:
             return
-        self.clear_screen_issue()
+        self._clear_last_attempt()
         self.log_widget.clear_log()
         self.progress_widget.reset()
 

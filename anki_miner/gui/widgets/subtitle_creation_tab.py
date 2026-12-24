@@ -335,7 +335,7 @@ class SubtitleCreationTab(_ToolTabBase):
         # the previous run logged through `_ToolTabBase._on_log_problem`, which
         # nothing else ever cleared. After the reentrancy guard, before anything
         # that re-raises.
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         if not self.file_selector.isHidden():
             # Single-file mode: no directory scan, stays synchronous.

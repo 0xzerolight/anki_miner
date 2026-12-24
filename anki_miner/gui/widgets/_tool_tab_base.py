@@ -527,6 +527,12 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
     # Run lifecycle
     # ------------------------------------------------------------------
 
+    def _clear_last_attempt(self) -> None:
+        """Drop the last attempt's banner and result line: the new attempt answers for itself, refused or not."""
+        self.clear_screen_issue()
+        if self.action_bar is not None:
+            self.action_bar.set_last_result("")
+
     def _begin_tool_run(self, total: int) -> None:
         """Open a run: clear the cancel flag and publish it to the registry.
 
