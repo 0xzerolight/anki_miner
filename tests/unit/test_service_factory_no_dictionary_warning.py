@@ -58,7 +58,7 @@ def test_built_but_unavailable_provider_warns_no_dictionary(test_config):
     config = _chain_config(test_config, ChainEntry(kind="indexed", dict_id="broken", enabled=True))
     broken = _FakeProvider("broken", available=False)
     load_result = _build(config, [broken])
-    # PRESENCE assertion: "Skipping unavailable provider(s)" co-emits here.
+    # PRESENCE assertion: the per-dictionary warning co-emits here.
     assert any(NO_DICT_SNIPPET in w for w in load_result.warnings)
 
 

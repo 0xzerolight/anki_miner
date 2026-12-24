@@ -267,7 +267,9 @@ def build_definition_service(
                 raise
             logger.warning("Could not load dictionary chain: %s", e)
             load_result.warnings.append(
-                tr_format(QCoreApplication.translate("ServiceFactory", "Couldn't load dictionary chain: %1"), e)
+                QCoreApplication.translate(
+                    "ServiceFactory", "Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries."
+                )
             )
         else:
             if load_result is not None:
@@ -280,11 +282,14 @@ def build_definition_service(
                             ", ".join(available),
                         )
                     )
-                if failed:
+                for name in failed:
                     load_result.warnings.append(
                         tr_format(
-                            QCoreApplication.translate("ServiceFactory", "Skipping unavailable provider(s): %1"),
-                            ", ".join(failed),
+                            QCoreApplication.translate(
+                                "ServiceFactory",
+                                "Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.",
+                            ),
+                            name,
                         )
                     )
                 # Nothing in the chain can answer (Issue #100), so say so.
@@ -308,6 +313,15 @@ def mining_warnings(load_result: ServiceLoadResult) -> list[str]:
     """
     no_dictionary = _no_dictionary_warning()
     return [message for message in load_result.warnings if message != no_dictionary]
+
+
+def _already_named(resource_language: str, config: AnkiMinerConfig) -> bool:
+    """Whether the registry already warned about a source indexed for another language.
+
+    It does so wherever :func:`_load_result_kwarg` hands it the sink.
+    """
+    language = config_language(config)
+    return language not in ("ja", resource_language)
 
 
 def _build_pitch_service(
@@ -342,10 +356,16 @@ def _build_pitch_service(
                 continue
             available = providers_by_id.get(entry.source_id, [])
             if not available:
+                meta = registry.get(entry.source_id)
+                if meta is not None and _already_named(meta.language, config):
+                    continue
                 load_result.warnings.append(
                     tr_format(
-                        QCoreApplication.translate("ServiceFactory", "Pitch accent source '%1' unavailable; skipped"),
-                        entry.source_id,
+                        QCoreApplication.translate(
+                            "ServiceFactory",
+                            "Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.",
+                        ),
+                        meta.source_name if meta is not None else entry.source_id,
                     )
                 )
             else:
@@ -371,7 +391,9 @@ def _build_pitch_service(
     except Exception as e:
         logger.warning("Could not load pitch accent data: %s", e)
         load_result.warnings.append(
-            tr_format(QCoreApplication.translate("ServiceFactory", "Couldn't load pitch accent data: %1"), e)
+            QCoreApplication.translate(
+                "ServiceFactory", "Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent."
+            )
         )
         return None, None
 
@@ -417,7 +439,9 @@ def _build_frequency_service(
     except Exception as e:
         logger.warning("Could not load frequency data: %s", e)
         load_result.warnings.append(
-            tr_format(QCoreApplication.translate("ServiceFactory", "Couldn't load frequency data: %1"), e)
+            QCoreApplication.translate(
+                "ServiceFactory", "Frequency data could not be loaded. Reimport it in Settings → Frequency."
+            )
         )
         return None, None
 
@@ -685,11 +709,15 @@ def _build_expression_audio_fetcher(
             if resolved_pack is None:
                 # Registry skipped it (unknown/missing); warning already logged
                 # there — add to load_result for UI surfacing.
-                if load_result is not None:
+                meta = registry.get(entry.pack_id) if registry is not None else None
+                if load_result is not None and not (meta is not None and _already_named(meta.language, config)):
                     load_result.warnings.append(
                         tr_format(
-                            QCoreApplication.translate("ServiceFactory", "Audio pack '%1' unavailable; skipped"),
-                            entry.pack_id,
+                            QCoreApplication.translate(
+                                "ServiceFactory",
+                                "Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.",
+                            ),
+                            (meta.source if meta is not None else "") or entry.pack_id,
                         )
                     )
                 continue
