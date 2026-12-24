@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - **`--api settings-export --no-keys` leaves out the AnkiConnect address.**
 - **`--api media` can return cut plans** with `plan_only`: the exact times, audio stream and encoder settings, without cutting anything.
 - **`--api mine` and `render` accept prepared media.** A run file's `prepared_media` can carry a picture and clip for a cut plan. Anki Miner checks each pair and cuts any that is missing or does not match.
+- **Utilities → Volume evens out the sentence audio of cards already in Anki.** Scan measures every clip in a deck and lists the ones that are too quiet or too loud; Replace Clips in Anki brings them to the same loudness as newly mined clips. Each MP3 or Opus clip keeps its file name, format and bitrate, and no note is edited. There is no undo.
 
 ### Changed
 
@@ -24,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - **API lookups start faster.** `version`, `profiles` and `settings-export` no longer load the mining services.
 - **Japanese subtitle normalization is faster.** A line with no halfwidth kana, squared characters or radicals skips those four conversions.
 - **Experimental: fewer FFmpeg launches for video cards on Windows.** With `ANKI_MINER_VIDEO_BATCH` set to `pair`, `shared` or `dxva2`, eligible H.264 MKV files on a local drive cut the picture and sound in one FFmpeg run, share one seek across nearby cards, or decode on the GPU. It is off by default, and any failure falls back to the usual cuts. See [VIDEO_BATCHES.md](VIDEO_BATCHES.md).
+- **A new install opens on the Dark theme.** It used to follow the system's light or dark look. An existing install keeps its theme; Settings → General picks another.
 
 ### Fixed
 
@@ -33,7 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - **Turkish: `olmadıklarını` mines `olmak`, not the adjective `olmadık`.** A verb's inflected participle now outranks the lexicalised adjective spelled the same; a bare `beklenmedik` stays an adjective.
 - **Japanese: よりによって is mined as one word, not より + によって.** The kana word list had no row for it, so the によって row joined its tail and より was carded alone.
 - **Japanese: names are no longer carded as words.** A name the tagger reads as an adjective stem (ハク様, 広ちゃん, きよさん) no longer becomes a card for that adjective (ハクい), and a katakana name the file calls with さん or 様, or puts on a speaker label, stays out wherever it appears. A one-kanji word glued to the front of a kanji name (the 桶 of 桶次郎) is no longer carded; before a katakana name (王ルドルフ) it keeps its card, because there it is mostly a real title or kin word. Over 3,600 subtitle files this drops about 830 name occurrences, and the monosashi scores do not move.
-- **The Korean dictionary downloads again.** KRDICT's link followed the newest upstream release. Upstream renamed the file in that release, so "Download recommended resources" failed for Korean. The link now pins the 1.0.0 release, which the Korean support was built against. Upstream's 2.0.0 changes the row shape (headword markup, the hangul of a Hanja word, graded scores), and Korean cards do not read it yet.
+- **The Korean dictionary downloads again, and it is KRDICT 2.0.0.** The old link broke when upstream renamed the file; it now pins the 2.0.0 release. Korean cards read both builds: 學校 is carded as 학교, 하다 opens on "do" rather than the suffix, and a variant spelling such as 케찹 shows the entry it stands for. An installed 1.0.0 copy keeps working and does not update itself: download the recommended resources again to replace it.
 - **Settings → Mining Language offers the download when the current language needs its pack again.** The language was already selected, so the button only appeared after switching away and back.
 - **Korean: a stutter line such as 눈… 눈이 와… mines 오다 again on pip installs.** kiwipiepy 0.26 reads that 와 as the interjection "wow", and `[ko]` let pip take 0.26. Right after a particle it is now the verb.
 - **Korean: words after a contraction such as 공짜야 are no longer lost.** Every word up to the next 이 in the line was skipped.
@@ -50,6 +52,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - **Output folders under your home folder read as `~/…`** on Linux and macOS, with the full path on hover. This covers Download's default and any folder picked in a Utilities tool.
 - **Video OCR says when its engine is installed.** The setup card disappeared once the engine was in place. It now stays and says "Installed".
 - **Deck lists refresh when opened.** Deck Filter, Card Backfill and Reading → Anki Deck fetch the deck list again each time the deck dropdown opens, so a deck made in Anki in the meantime shows up.
+- **Web articles come through cleaner and more complete.** Reading → Text and `mine reading` now leave out the figures and labels of data tables, picture and gallery captions, and a wiki's maintenance notices. A section written as a list of sentences, such as a temple's buildings or a writer's life in dates, is no longer dropped.
+- **Japanese: a kana name before さん, ちゃん or くん is no longer carded as a verb.** The tagger reads many of them as a verb form, so ゆめみちゃん gave ゆめみる and あきちゃん gave あく. Verbs written with a kanji, and stems after お, keep their cards (お連れ様, 裏切りくん).
 
 ### Removed
 
