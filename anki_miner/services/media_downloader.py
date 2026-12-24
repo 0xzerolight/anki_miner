@@ -754,6 +754,9 @@ class MediaDownloaderService:
         if classification == "disk_full" and dest_dir is not None:
             raise MediaDownloadError(disk_full_message(dest_dir))
 
+        if classification in ytdlp_invocation.UNAVAILABLE_MESSAGES:
+            raise MediaDownloadError(ytdlp_invocation.UNAVAILABLE_MESSAGES[classification])
+
         if classification == "format_missing" and not subtitles_only:
             # A generic downloader with a raw-format field cannot blame extractor
             # staleness alone — name both remedies. Skipped in subtitles-only

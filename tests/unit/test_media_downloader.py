@@ -595,6 +595,13 @@ class TestErrors:
             _run_download(monkeypatch, service, tmp_path, _opts(), lines=[line], returncode=1)
         assert str(exc.value) == f"The disk that holds {tmp_path} is full. Free some space, then try again."
 
+    def test_a_removed_video_answers_in_one_line(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        line = "ERROR: [youtube] abc123: Video unavailable. This video has been removed by the uploader"
+        with pytest.raises(MediaDownloadError, match="^This video was removed.$"):
+            _run_download(monkeypatch, service, tmp_path, _opts(), lines=[line], returncode=1)
+
     def test_failure_without_an_error_line_keeps_the_output(
         self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
     ) -> None:

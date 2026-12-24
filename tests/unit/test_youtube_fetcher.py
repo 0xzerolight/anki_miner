@@ -769,6 +769,17 @@ class TestProbeClassifiesLikeFetch:
         ):
             self._service_with_chrome_cookies(yt_config).probe_metadata("https://youtu.be/abc123")
 
+    def test_a_private_video_answers_in_one_line(self, service: YouTubeFetcherService) -> None:
+        stderr = "ERROR: [youtube] abc123: Private video. Sign in if you've been granted access to this video."
+        with (
+            patch(
+                "anki_miner.services.youtube_fetcher.run_supervised",
+                return_value=_fake_run(1, "", stderr=stderr),
+            ),
+            pytest.raises(YouTubeFetchError, match="^This video is private.$"),
+        ):
+            service.probe_metadata("https://youtu.be/abc123")
+
     def test_metadata_probe_maps_stale_extractor(self, service: YouTubeFetcherService) -> None:
         """An images-only listing at probe time means the same stale yt-dlp it
         means at fetch time, and wants the same "update yt-dlp" remedy."""

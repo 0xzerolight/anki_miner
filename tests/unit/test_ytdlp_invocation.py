@@ -26,6 +26,7 @@ import pytest
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.services.ytdlp_invocation import (
     COOKIE_TAGS,
+    UNAVAILABLE_MESSAGES,
     classify_error_tail,
     cookie_args,
     cookie_failure_message,
@@ -107,18 +108,52 @@ class TestNonCookieClassification:
         "stderr",
         [
             "ERROR: Video unavailable",
-            "ERROR: [youtube] abc123: Private video. Sign in if you've been granted access",
+            "ERROR: unable to download video data: HTTP Error 403: Forbidden",
+            # A lookup yt-dlp repeated is not why it failed in the end.
+            "WARNING: [youtube] Failed to resolve 'www.youtube.com'. Retrying (1/3)...\n"
             "ERROR: unable to download video data: HTTP Error 403: Forbidden",
             "",
         ],
     )
     def test_unrecognized_returns_none(self, stderr: str) -> None:
-        """Unknown failures must stay unclassified so callers show the raw tail.
-
-        Note the private-video case: it contains "sign in" but not "confirm", so
-        it must not be mistaken for the bot wall and sent to the cookies remedy.
-        """
+        """Unknown failures must stay unclassified so callers show the raw tail."""
         assert classify_error_tail(stderr.lower()) is None
+
+    @pytest.mark.parametrize(
+        ("stderr", "expected"),
+        [
+            # Contains "sign in" but not "confirm": not the bot wall.
+            (
+                "ERROR: [youtube] abc123: Private video. Sign in if you've been granted access to this video. "
+                "Use --cookies-from-browser or --cookies for the authentication.",
+                "private",
+            ),
+            (
+                "ERROR: [youtube] abc123: Join this channel to get access to members-only content like this video, "
+                "and other exclusive perks.",
+                "members_only",
+            ),
+            ("ERROR: [youtube] abc123: Video unavailable. This video has been removed by the uploader", "removed"),
+            (
+                "ERROR: [youtube] abc123: Video unavailable. This video is no longer available because the YouTube "
+                "account associated with this video has been terminated.",
+                "removed",
+            ),
+            (
+                "ERROR: [youtube] abc123: The uploader has not made this video available in your country\n"
+                "You might want to use a VPN or a proxy server (with --proxy) to workaround.",
+                "geo_blocked",
+            ),
+            (
+                "ERROR: [youtube] abc123: Unable to download API page: HTTPSConnection(host='www.youtube.com', "
+                "port=443): Failed to resolve 'www.youtube.com' ([Errno -3] Temporary failure in name resolution)",
+                "offline",
+            ),
+        ],
+    )
+    def test_everyday_reasons_classify(self, stderr: str, expected: str) -> None:
+        assert classify_error_tail(stderr.lower()) == expected
+        assert expected in UNAVAILABLE_MESSAGES
 
 
 class TestLoginWithCookiesMessage:

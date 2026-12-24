@@ -930,6 +930,9 @@ class YouTubeFetcherService:
         if classification == "disk_full" and workspace is not None:
             return DiskFullError(disk_full_message(workspace.parent))
 
+        if classification in ytdlp_invocation.UNAVAILABLE_MESSAGES:
+            return YouTubeFetchError(ytdlp_invocation.UNAVAILABLE_MESSAGES[classification])
+
         # Extractor-freshness failures. YouTube keeps rolling out DRM and SABR-only
         # streaming experiments per client, and an older yt-dlp then finds no usable
         # format at all. The raw stderr for this is "Requested format is not
