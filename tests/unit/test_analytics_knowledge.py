@@ -248,17 +248,30 @@ def test_a_language_switch_scans_again(qtbot, knowledge):
     assert knowledge["calls"] == ["ja", "ja"]
 
 
+def test_a_language_switch_re_reads_the_page_on_screen(qtbot, knowledge):
+    """The history is per language, so the outgoing language's rows must not stay up."""
+    tab = knowledge["make"]()
+    _show(qtbot, tab)
+    assert tab.sessions_table.item(0, 1).text() == "S"
+    tab.stats_service.get_recent_sessions.return_value = [MiningSession(id=2, series_name="Serie", cards_created=1)]
+
+    tab.set_content_style(get_profile("es").content_style)
+
+    assert tab.sessions_table.item(0, 1).text() == "Serie"
+
+
 def test_a_scan_of_the_previous_language_is_dropped(qtbot, knowledge, test_config):
     """Review Focus 5: a scan that started before a language switch never shows."""
     tab = knowledge["make"]()
     _show(qtbot, tab)
     es_config = replace(test_config, language="es")
     tab._config_provider = lambda: es_config
+    # A ja scan is in flight during the switch.
+    tab._knowledge_in_flight = True
     tab.set_content_style(get_profile("es").content_style)
     knowledge["bundle"] = _bundle(language="es", known_count=7, history=[])
 
-    # The ja scan that was in flight during the switch lands now.
-    tab._knowledge_in_flight = True
+    # It lands now.
     tab._on_knowledge_done(_bundle(language="ja", known_count=999))
 
     assert knowledge["calls"][-1] == "es"

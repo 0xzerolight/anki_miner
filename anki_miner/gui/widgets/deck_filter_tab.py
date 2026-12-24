@@ -44,7 +44,7 @@ from anki_miner.gui.utils.qt_helpers import (
     install_no_scroll_on_inputs,
     make_table_item,
 )
-from anki_miner.gui.utils.run_off_thread import run_off_thread
+from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets._anki_plan_tab_base import _AnkiPlanTabBase, _PlanTabStrings
 from anki_miner.gui.widgets.base import (
     PageWidth,
@@ -112,6 +112,8 @@ class DeckFilterTab(_AnkiPlanTabBase):
         #: Monotonic guard: an inspect result for a deck the user has since
         #: navigated away from must not repopulate the field pickers.
         self._inspect_generation = 0
+        #: The banner issue of the picked deck's failed read; set until a read lands.
+        self._inspect_issue: ScreenIssue | None = None
         self._last_auto_deck_name = ""
         self._run_failed = False
         self._build_ui()
@@ -336,6 +338,14 @@ class DeckFilterTab(_AnkiPlanTabBase):
         logger.warning("Deck Filter deck fetch failed: error=%s", message)
         self._on_decks_fetched([])
 
+    def _on_decks_fetched(self, decks: list) -> None:
+        super()._on_decks_fetched(decks)
+        # Anki answers again: read the picked deck whose read failed. Nothing
+        # else would, because re-picking the same deck fires no signal.
+        deck = self._selected_source_deck()
+        if decks and deck and self._inspect_issue is not None and not still_running(self._inspect_worker):
+            self._start_inspect(deck)
+
     def _selected_source_deck(self) -> str | None:
         return self.source_combo.currentText() if self.source_combo.currentIndex() > 0 else None
 
@@ -348,6 +358,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         # Every change supersedes an inspection still in flight, the move back
         # to "Select a deck…" included, or its answer lands under no deck.
         self._inspect_generation += 1
+        self._inspect_issue = None
         deck = self._selected_source_deck()
         self._reset_field_combos()
         if deck is None:
@@ -390,10 +401,17 @@ class DeckFilterTab(_AnkiPlanTabBase):
     def _on_inspected(self, generation: int, inspection: object) -> None:
         if generation != self._inspect_generation or not isinstance(inspection, DeckInspection):
             return
+        if self._inspect_issue is not None:
+            # Only the failed read's own banner: anything shown since stays.
+            banner = self.issue_banner()
+            if banner is not None and banner.current_issue() == self._inspect_issue:
+                self.clear_screen_issue()
+            self._inspect_issue = None
         for name in inspection.field_names:
             self.expression_combo.addItem(name)
             self.reading_combo.addItem(name)
-        self._set_field_combos_enabled(bool(inspection.field_names))
+        # Locked while a run is active, like every other option; its end unlocks them.
+        self._set_field_combos_enabled(bool(inspection.field_names) and self.worker_thread is None)
         self.field_row.setVisible(bool(inspection.field_names))
         if inspection.note_count == 0:
             self.deck_info_label.setText(self.tr("The selected deck has no notes."))
@@ -405,7 +423,8 @@ class DeckFilterTab(_AnkiPlanTabBase):
         if generation != self._inspect_generation:
             return
         logger.warning("Deck Filter inspect failed: error=%s", message)
-        self.show_screen_issue(ScreenIssue(summary=self.tr("The deck could not be read."), details=message))
+        self._inspect_issue = ScreenIssue(summary=self.tr("The deck could not be read."), details=message)
+        self.show_screen_issue(self._inspect_issue)
 
     # ------------------------------------------------------------------
     # Scan

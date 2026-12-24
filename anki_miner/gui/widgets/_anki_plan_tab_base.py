@@ -251,6 +251,9 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
     # Drag and drop (D50): these screens take no payload, and say so
     # ------------------------------------------------------------------
 
+    #: The run line a drop refusal covered, put back when the drag leaves.
+    _line_before_drag: str = ""
+
     def _may_answer_a_drop(self) -> bool:
         """Whether the status line is free to carry a drop refusal.
 
@@ -259,6 +262,13 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         The drag is simply not accepted then, and the cursor already says no.
         """
         return self.worker_thread is None
+
+    def _show_drop_refusal(self) -> None:
+        """Put the refusal on the run line, keeping what it said (a run's receipt)."""
+        refusal = self._drop_refusal()
+        if self.status_label.text() != refusal:
+            self._line_before_drag = self.status_label.text()
+        self._set_run_line(refusal)
 
     def dragEnterEvent(self, event: QDragEnterEvent | None) -> None:  # noqa: N802 - Qt override
         """Accept the drag so the refusal can be delivered, and state it now.
@@ -272,12 +282,12 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         if not urls_from_event(event):
             return
         event.acceptProposedAction()
-        self._set_run_line(self._drop_refusal())
+        self._show_drop_refusal()
 
     def dragLeaveEvent(self, event: QDragLeaveEvent | None) -> None:  # noqa: N802 - Qt override
-        """Take the refusal back down when the drag moves off the screen."""
+        """Put the run line back when the drag moves off the screen."""
         if self.status_label.text() == self._drop_refusal():
-            self._set_run_line("")
+            self._set_run_line(self._line_before_drag)
         if event is not None:
             event.accept()
 
@@ -286,7 +296,7 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         if event is None:
             return
         if self._may_answer_a_drop():
-            self._set_run_line(self._drop_refusal())
+            self._show_drop_refusal()
             self._deck_combo().setFocus(Qt.FocusReason.OtherFocusReason)
         event.ignore()
 
