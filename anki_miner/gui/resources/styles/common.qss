@@ -328,6 +328,7 @@ QProgressBar::chunk {
  * back to the platform's selection colour and looked nothing like the table
  * beside them. */
 
+QTableView,
 QTableWidget,
 QListWidget,
 QTreeWidget {
@@ -341,6 +342,7 @@ QTreeWidget {
    readable as a column. It must stay in step with ``qt_helpers.CELL_PADDING_Y``,
    which is what sizes the row — when the two disagree the taller one wins and
    the shorter one clips. */
+QTableView::item,
 QTableWidget::item,
 QListWidget::item,
 QTreeWidget::item {
@@ -348,6 +350,7 @@ QTreeWidget::item {
     border: none;
 }
 
+QTableView::item:selected,
 QTableWidget::item:selected,
 QListWidget::item:selected,
 QTreeWidget::item:selected {
@@ -1210,6 +1213,7 @@ QProgressBar::chunk {
 /* --- Data views: tables, lists and trees --- */
 /* One selection and one hover, whichever kind of view the pointer is over. */
 
+QTableView,
 QTableWidget,
 QListWidget,
 QTreeWidget {
@@ -1218,12 +1222,14 @@ QTreeWidget {
     border-color: ${color-border};
 }
 
+QTableView::item:hover,
 QTableWidget::item:hover,
 QListWidget::item:hover,
 QTreeWidget::item:hover {
     background-color: ${color-surface-hover};
 }
 
+QTableView::item:selected,
 QTableWidget::item:selected,
 QListWidget::item:selected,
 QTreeWidget::item:selected {
@@ -1231,6 +1237,7 @@ QTreeWidget::item:selected {
     color: ${color-table-selected-text};
 }
 
+QTableView::item:alternate,
 QTableWidget::item:alternate,
 QListWidget::item:alternate,
 QTreeWidget::item:alternate {
@@ -1238,12 +1245,14 @@ QTreeWidget::item:alternate {
     color: ${color-text};
 }
 
+QTableView::item:alternate:hover,
 QTableWidget::item:alternate:hover,
 QListWidget::item:alternate:hover,
 QTreeWidget::item:alternate:hover {
     background-color: ${color-surface-hover};
 }
 
+QTableView::item:alternate:selected,
 QTableWidget::item:alternate:selected,
 QListWidget::item:alternate:selected,
 QTreeWidget::item:alternate:selected {
@@ -1863,6 +1872,7 @@ QGroupBox::indicator:focus {
    every log and preview. */
 QTextEdit:focus[keyboardFocus="true"],
 QPlainTextEdit:focus[keyboardFocus="true"],
+QTableView:focus[keyboardFocus="true"],
 QTableWidget:focus[keyboardFocus="true"],
 QListWidget:focus[keyboardFocus="true"],
 QTreeWidget:focus[keyboardFocus="true"] {

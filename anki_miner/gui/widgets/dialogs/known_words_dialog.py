@@ -258,6 +258,7 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
     def _build_content(self) -> None:
         # No explicit minimum width: the action row sets it (Z.5).
         self.setMinimumHeight(520)
+        self.resize(720, 680)
         self.set_header(
             "",
             self.tr("Local Known Words"),
