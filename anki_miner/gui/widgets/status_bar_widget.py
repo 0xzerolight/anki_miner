@@ -126,6 +126,7 @@ class StatusBarWidget(QStatusBar):
         # message pushed the health badges off the right edge (Z.5).
         self.operation_label = ElidingLabel(self.tr("Ready"))
         self.operation_label.setObjectName("status-operation")
+        self.operation_label.setProperty("level", "idle")
         operation_font = QFont()
         operation_font.setWeight(QFont.Weight.Medium)
         self.operation_label.setFont(operation_font)
@@ -217,9 +218,11 @@ class StatusBarWidget(QStatusBar):
             self.task_button.hide()
             self.task_button.setText("")
             self.task_button.setToolTip(self._task_hint)
+            self._refresh_idle_message()
             return
 
         self._displayed_run = (displayed.task_id, displayed.run_token)
+        self._refresh_idle_message()
         self._task_line_text = " · ".join(
             (
                 self.tr("%n running", "", len(running)),
@@ -331,7 +334,13 @@ class StatusBarWidget(QStatusBar):
         self._operation_timer.stop()
         # Literal, not a constant: Qt extracts translatable strings
         # statically, so tr(SOME_CONST) yields no catalog entry.
-        self._render_operation(self.tr("Ready"), "info")
+        # "Ready" beside a running job would contradict it, so the strip speaks alone.
+        self._render_operation("" if self._displayed_run is not None else self.tr("Ready"), "idle")
+
+    def _refresh_idle_message(self) -> None:
+        """Re-render the idle line when a run starts or ends; leave a real message alone."""
+        if self.operation_label.property("level") == "idle":
+            self.clear_operation()
 
     def _render_operation(self, message: str, level: str) -> None:
         """Paint the operation text and restyle it for its level."""

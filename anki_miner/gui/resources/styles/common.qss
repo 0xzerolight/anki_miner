@@ -1752,6 +1752,31 @@ QWidget#status-bar {
     border-top: 1px solid ${color-border};
 }
 
+/* Nothing to report: the idle word is as quiet as the card count. */
+QLabel#status-operation[level="idle"] {
+    color: ${color-text-muted};
+}
+
+/* The running-task menu's chevron, the one the combo boxes use. Qt's own menu
+   arrow sat on the baseline after the clock and read as a comma. */
+QToolButton#status-tasks {
+    border: none;
+    padding: 2px ${spacing-lg}px 2px 0;
+}
+
+QToolButton#status-tasks:hover {
+    background-color: ${color-surface-hover};
+}
+
+QToolButton#status-tasks::menu-indicator {
+    width: ${spacing-sm}px;
+    height: ${spacing-sm}px;
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    right: ${spacing-xxs}px;
+    image: url("${glyph-chevron}");
+}
+
 QLabel#status-operation[level="info"] {
     color: ${color-info};
 }
