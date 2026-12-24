@@ -499,7 +499,13 @@ def _import_csv(
 
             import csv as _csv
 
-            reader = _csv.reader(f, delimiter=delimiter)
+            reader: Iterable[list[str]]
+            if delimiter == ",":
+                reader = _csv.reader(f, delimiter=delimiter)
+            else:
+                # Line by line: corpus word lists carry a bare " as a word, which
+                # would otherwise open a quoted cell over all the lines after it.
+                reader = (row for line in f for row in _csv.reader([line], delimiter=delimiter))
             first_row = True
             word_first = False
             header_mode = ""

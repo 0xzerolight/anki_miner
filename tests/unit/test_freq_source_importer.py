@@ -617,6 +617,27 @@ class TestCsvImport:
             ("犬", None, 2),
         ]
 
+    @pytest.mark.parametrize("delimiter", ["\t", " "])
+    def test_a_bare_quote_word_does_not_swallow_the_rows_after_it(self, tmp_path: Path, delimiter: str) -> None:
+        txt_path = tmp_path / "corpus.txt"
+        rows = [("の", 1), ('"', 2), ("猫", 3), ("犬", 4)]
+        txt_path.write_text("".join(f"{word}{delimiter}{rank}\n" for word, rank in rows), encoding="utf-8")
+        dest = tmp_path / "sources"
+
+        result = import_frequency_source(txt_path, dest)
+
+        entries = _read_entries(dest, result.source_id)
+        assert [entry for entry in entries if entry[0] != '"'] == [("の", None, 1), ("猫", None, 3), ("犬", None, 4)]
+
+    def test_quoted_cells_in_a_tab_file_are_unquoted(self, tmp_path: Path) -> None:
+        tsv_path = tmp_path / "quoted.tsv"
+        tsv_path.write_text('"word"\t"rank"\n"猫"\t"5"\n"犬"\t"3"\n', encoding="utf-8")
+        dest = tmp_path / "sources"
+
+        result = import_frequency_source(tsv_path, dest)
+
+        assert _read_entries(dest, result.source_id) == [("犬", None, 3), ("猫", None, 5)]
+
     def test_three_col_with_reading(self, tmp_path: Path) -> None:
         csv_path = tmp_path / "withreading.csv"
         csv_path.write_text("term,reading,rank\n行く,いく,12\n猫,ねこ,5\n", encoding="utf-8")
