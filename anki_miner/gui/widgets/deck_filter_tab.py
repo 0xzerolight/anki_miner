@@ -627,4 +627,4 @@ class DeckFilterTab(_AnkiPlanTabBase):
         self._run_failed = True
         self._set_running(False)
         self._set_run_line("")
-        self.show_screen_issue(ScreenIssue(summary=self._strings.worker_failed, details=message))
+        self._show_worker_failure(message)

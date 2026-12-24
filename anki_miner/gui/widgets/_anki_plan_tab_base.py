@@ -20,7 +20,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import QEvent, Qt
+from PyQt6.QtCore import QCoreApplication, QEvent, Qt
 from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PyQt6.QtWidgets import (
     QAbstractButton,
@@ -40,6 +40,7 @@ from anki_miner.gui.utils.qt_helpers import (
     urls_from_event,
 )
 from anki_miner.gui.utils.run_off_thread import still_running
+from anki_miner.gui.widgets._mining_tab_base import ANKI_UNREACHABLE_MARKER
 from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost, TaskPublisherMixin, WorkflowActionBar
 from anki_miner.gui.widgets.enhanced import ModernButton
 
@@ -400,6 +401,14 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             self.worker_thread.cancel()
             self.cancel_button.setEnabled(False)
             self._set_run_line(self._strings.cancelling)
+
+    def _show_worker_failure(self, message: str) -> None:
+        """Say a failed scan or apply in the banner; a closed Anki gets the mining screens' sentence."""
+        if ANKI_UNREACHABLE_MARKER in message:
+            summary = QCoreApplication.translate("MiningTabBase", "Cannot connect to AnkiConnect. Is Anki running?")
+        else:
+            summary = self._strings.worker_failed
+        self.show_screen_issue(ScreenIssue(summary=summary, details=message))
 
     def _on_progress(self, done: int, total: int) -> None:
         if total:

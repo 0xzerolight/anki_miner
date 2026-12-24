@@ -68,7 +68,7 @@ class VolumeTab(_AnkiPlanTabBase):
             cancelling=self.tr("Cancelling…"),
             cancelled=self.tr("Cancelled."),
             settings_changed=self.tr("Settings changed since this scan; re-scan before applying."),
-            couldnt_fetch_decks=self.tr("Couldn't fetch deck names from Anki — scanning all decks."),
+            couldnt_fetch_decks=self.tr("Couldn't fetch deck names from Anki — is Anki running?"),
             worker_failed=self.tr("Volume could not finish."),
         )
         self.worker_thread: VolumeScanWorker | VolumeApplyWorker | None = None
@@ -353,4 +353,4 @@ class VolumeTab(_AnkiPlanTabBase):
         self._run_failed = True
         self._set_running(False)
         self._set_run_line("")
-        self.show_screen_issue(ScreenIssue(summary=self._strings.worker_failed, details=message))
+        self._show_worker_failure(message)
