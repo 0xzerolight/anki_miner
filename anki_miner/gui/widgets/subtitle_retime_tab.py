@@ -153,13 +153,18 @@ class SubtitleRetimeTab(_ToolTabBase):
         return self._total_pairs
 
     def _run_problem_issue(self, message: str) -> tuple[ScreenIssue, Callable[[], None] | None]:
-        """One file that no engine could fit is named as that; what each engine said stays the Details."""
-        from anki_miner.services.subtitle_retimer import no_fit_reason  # the worker's lazy import
+        """The retimer's own reason for a one-file run is the summary; what each engine said stays the Details."""
+        from anki_miner.services.subtitle_retimer import (  # the worker's lazy import
+            no_audio_reason,
+            no_fit_reason,
+            no_lines_reason,
+        )
 
         issue, action = super()._run_problem_issue(message)
-        reason = no_fit_reason()
-        if self._item_total() == 1 and reason in message:
-            issue = dataclasses.replace(issue, summary=reason)
+        if self._item_total() == 1:
+            for reason in (no_fit_reason(), no_audio_reason(), no_lines_reason()):
+                if reason in message:
+                    issue = dataclasses.replace(issue, summary=reason)
         return issue, action
 
     def _problem_repair(self) -> tuple[str, str, Callable[[], None]] | None:

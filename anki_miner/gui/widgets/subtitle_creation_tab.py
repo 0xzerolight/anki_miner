@@ -133,6 +133,8 @@ class SubtitleCreationTab(_ToolTabBase):
     def _item_status_summary(self, status: object) -> str | None:
         if status is SubtitleGenStatus.EXTRACTION_FAILED:
             return self.tr("The audio in this file could not be read.")
+        if status is SubtitleGenStatus.NO_AUDIO:
+            return self.tr("This file has no audio track.")
         return None
 
     # ------------------------------------------------------------------

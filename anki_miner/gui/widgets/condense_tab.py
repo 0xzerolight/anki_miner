@@ -245,6 +245,8 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             return self.tr("The subtitles inside this file could not be read. Choose a subtitle file.")
         if status is CondenseStatus.NO_DIALOGUE:
             return self.tr("No dialogue found in the subtitles for this file.")
+        if status is CondenseStatus.NO_AUDIO:
+            return self.tr("This file has no audio track.")
         return None
 
     def _offset_ms(self) -> int:

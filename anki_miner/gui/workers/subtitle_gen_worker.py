@@ -186,5 +186,7 @@ class SubtitleGenWorker(FileQueueWorker):
             # all succeeded — the track was silent or music-only. The base
             # prints the file name itself, so the reason must not repeat it.
             self.file_skipped.emit(idx, video_path, self.tr("no speech detected"))
+        elif status is SubtitleGenStatus.NO_AUDIO:
+            self.file_finished.emit(idx, None, tr_format(self.tr("%1 has no audio track."), name))
         elif status is SubtitleGenStatus.EXTRACTION_FAILED:
             self.file_finished.emit(idx, None, tr_format(self.tr("Audio extraction failed for %1"), name))

@@ -27,7 +27,7 @@ from anki_miner.gui.controllers.task_registry import TaskOutcome, TaskRegistry
 from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
 from anki_miner.models import TerminalOutcome
 from anki_miner.services.retime_reference import ReferenceOverride
-from anki_miner.services.subtitle_retimer import no_fit_reason
+from anki_miner.services.subtitle_retimer import no_audio_reason, no_fit_reason, no_lines_reason
 from anki_miner.utils.file_pairing import FilePair
 from tests.unit._tool_tab_harness import FakeToolWorker as _FakeWorker
 from tests.unit._tool_tab_harness import capture_slots as _capture_signal_slots
@@ -553,6 +553,16 @@ def test_a_misfit_is_explained_in_the_banner(qtbot, tmp_path, total, summary):
 
     issue = tab.issue_banner().current_issue()
     assert (issue.summary, issue.details) == (summary, message)
+
+
+@pytest.mark.parametrize("reason", [no_audio_reason(), no_lines_reason()])
+def test_a_pair_with_nothing_to_align_is_named_in_the_banner(qtbot, tmp_path, reason):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab._total_pairs = 1
+
+    tab.log_widget.append_error(f"Retiming failed for Silent.mkv: {reason}")
+
+    assert tab.issue_banner().current_issue().summary == reason
 
 
 def test_pair_preview_clears_on_scan_error(qtbot, tmp_path):

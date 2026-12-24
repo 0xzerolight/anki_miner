@@ -53,6 +53,7 @@ from anki_miner.services.subtitle_cleaner import midpoint_in_ranges, mining_even
 from anki_miner.utils.atomic_io import atomic_write_path
 from anki_miner.utils.audio_track_detector import (
     get_media_duration_seconds,
+    has_no_audio,
     list_subtitle_streams,
     primary_subtitle_key,
 )
@@ -1002,6 +1003,8 @@ class CondenseStatus(Enum):
     EXTRACT_FAILED = auto()
     #: The subtitle parsed to zero keep-periods (empty / all-comment / all filtered).
     NO_DIALOGUE = auto()
+    #: The file has no audio stream.
+    NO_AUDIO = auto()
     #: The ffmpeg condense pass returned False for a non-cancel reason.
     CONDENSE_FAILED = auto()
     #: A cancel landed during embedded extraction or the condense pass.
@@ -1132,6 +1135,8 @@ def condense_one(
         if not ok:
             if _is_cancelled(cancel_event):
                 return CondenseResult(CondenseStatus.CANCELLED)
+            if has_no_audio(media, resolve_ffprobe(config)):
+                return CondenseResult(CondenseStatus.NO_AUDIO)
             return CondenseResult(
                 CondenseStatus.CONDENSE_FAILED,
                 failure_reason=step_failure.summary() if step_failure is not None else None,

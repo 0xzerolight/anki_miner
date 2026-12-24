@@ -151,6 +151,22 @@ def _load(
         )
 
 
+def has_no_lines(
+    path: Path,
+    *,
+    encodings: tuple[str, ...] | None = None,
+    script_check: Callable[[str], bool] | None = None,
+) -> bool:
+    """Whether *path* holds no cue but comments (an empty file included); one that cannot be decoded is False."""
+    try:
+        subs = _load(path, encodings=encodings, script_check=script_check)
+    except pysubs2.exceptions.FormatAutodetectionError:
+        return True
+    except Exception:  # noqa: BLE001 — an unparsable input still goes to the engines as-is
+        return False
+    return all(event.is_comment for event in subs.events)
+
+
 @dataclass(frozen=True)
 class ReferenceCleanResult:
     """What survived cleaning a reference track: cue count and covered span."""

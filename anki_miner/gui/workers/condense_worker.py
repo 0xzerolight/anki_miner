@@ -436,6 +436,8 @@ class CondenseWorker(FileQueueWorker):
             )
         elif status is CondenseStatus.NO_DIALOGUE:
             self._emit(self.file_finished, idx, None, tr_format(self.tr("No dialogue lines found in %1"), name))
+        elif status is CondenseStatus.NO_AUDIO:
+            self._emit(self.file_finished, idx, None, tr_format(self.tr("%1 has no audio track."), name))
         elif status is CondenseStatus.CONDENSE_FAILED:
             # CONDENSE_FAILED covers a launch failure, a nonzero exit and a
             # timeout alike, so the bare name is not actionable — carry ffmpeg's
