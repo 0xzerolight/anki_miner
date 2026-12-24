@@ -116,3 +116,18 @@ def test_success_resets_audio_track_override(tab):
     )
     tab._on_processing_finished(result=success_result)
     assert tab._audio_track_override is None
+
+
+def test_a_run_that_found_no_words_keeps_the_files_and_the_audio_track(tab):
+    """The wrong file was picked: only that one should need changing."""
+    tab.video_selector.set_path("/tmp/video.mkv")
+    tab.subtitle_selector.set_path("/tmp/subs.ass")
+    tab._curation_video_raw = "/tmp/video.mkv"
+    tab._curation_subtitle_raw = "/tmp/subs.ass"
+    tab._audio_track_override = 2
+
+    tab._on_processing_finished(result=ProcessingResult(total_words_found=0, new_words_found=0, cards_created=0))
+
+    assert tab.video_selector.get_path() == "/tmp/video.mkv"
+    assert tab.subtitle_selector.get_path() == "/tmp/subs.ass"
+    assert tab._audio_track_override == 2
