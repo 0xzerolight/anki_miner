@@ -1531,14 +1531,10 @@ QLabel#progress-stats {
 
 /* --- Special States --- */
 
+/* Colour only, never a thicker border: the field would grow and push the rows
+   under it down (the same rule as the focus ring). */
 QLineEdit[error="true"] {
     border-color: ${color-error};
-    border-width: 2px;
-}
-
-QLineEdit[success="true"] {
-    border-color: ${color-success};
-    border-width: 2px;
 }
 
 QLineEdit[warning="true"] {
