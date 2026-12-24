@@ -23,8 +23,10 @@ Three tiers, in the order a user reaches for them:
 from __future__ import annotations
 
 from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QColor, QFont
 from PyQt6.QtWidgets import QLabel, QLineEdit, QListWidget, QListWidgetItem, QWidget
 
+from anki_miner.gui.resources.styles import FONT_SIZES, Theme
 from anki_miner.gui.utils.language_names import (
     COMMON_SUBTITLE_LANGS,
     format_lang_list,
@@ -143,8 +145,16 @@ class LanguagePickerDialog(EnhancedDialog):
                 self._add_code(code, checked, automatic=False)
 
     def _add_header(self, text: str) -> None:
-        """Append a non-selectable section header row."""
+        """Append a non-selectable section header row, in the Usage Guide's category look."""
         item = QListWidgetItem(text)
+        self.lang_list.ensurePolished()
+        font = QFont(self.lang_list.font())
+        font.setPixelSize(max(1, round(self.lang_list.fontInfo().pixelSize() * FONT_SIZES.caption / FONT_SIZES.body)))
+        font.setWeight(QFont.Weight.DemiBold)
+        font.setCapitalization(QFont.Capitalization.AllUppercase)
+        font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 0.5)
+        item.setFont(font)
+        item.setForeground(QColor(Theme.get_colors()["text-muted"]))
         item.setData(Qt.ItemDataRole.UserRole, None)
         item.setFlags(Qt.ItemFlag.NoItemFlags)
         self.lang_list.addItem(item)
