@@ -546,6 +546,22 @@ class TestProbeOtherSites:
         with pytest.raises(YouTubeFetchError, match="Unexpected video id format"):
             self._probe(service, _make_metadata(id="../x", extractor_key="Generic"))
 
+    @pytest.mark.parametrize("name", ["clip two", "クリップ", "clip[1]", "Show.S01E01"])
+    def test_a_direct_link_file_name_is_mined_under_its_own_name(
+        self, service: YouTubeFetcherService, tmp_path: Path, name: str
+    ) -> None:
+        # yt-dlp's id for a direct media link is the file name in the URL.
+        info, _ = self._probe(service, _make_metadata(id=name, extractor_key="Generic"))
+        assert info.video_id == name
+        (tmp_path / f"{name}.mkv").write_bytes(b"video")
+        media = service._resolve_outputs(tmp_path, info.video_id, "transcribe")
+        assert media.video_file == tmp_path / f"{name}.mkv"
+
+    @pytest.mark.parametrize("name", ["a:b", "what?", "a*b", 'say "hi"', "a|b", "a\\b", "a\nb"])
+    def test_an_id_ytdlp_would_rename_on_disk_is_refused(self, service: YouTubeFetcherService, name: str) -> None:
+        with pytest.raises(YouTubeFetchError, match="Unexpected video id format"):
+            self._probe(service, _make_metadata(id=name, extractor_key="Generic"))
+
     def test_login_warning_sets_the_flag(self, service: YouTubeFetcherService) -> None:
         info, _ = self._probe(
             service,

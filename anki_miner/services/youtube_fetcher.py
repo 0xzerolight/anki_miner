@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import glob
 import json
 import logging
 import re
@@ -47,10 +48,11 @@ logger = logging.getLogger(__name__)
 
 _VIDEO_EXTS = {".mp4", ".webm", ".mkv"}
 _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
-# Any id another site hands back, held to what is safe as a file-name stem and
-# a glob pattern (_resolve_outputs globs f"{video_id}*"). Bilibili's is
-# "BV12N4y1M7rh", or "BV12N4y1M7rh_p2" for part 2 of a multi-part video.
-_SITE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+# Any id another site hands back. It names the downloaded files (_resolve_outputs
+# globs for it), so the characters yt-dlp's sanitize_filename replaces are out,
+# path separators among them. Bilibili's is "BV12N4y1M7rh", or "BV12N4y1M7rh_p2"
+# for part 2 of a multi-part video; a direct media link's is its file name.
+_SITE_VIDEO_ID_RE = re.compile(r'[^"*:<>?|/\\\x00-\x1f\x7f]{1,64}')
 _PLAYLIST_UNAVAILABLE_TITLES = {"[Private video]", "[Deleted video]"}
 
 _YTDLP_FETCH_TIMEOUT_S = 3 * 60 * 60
@@ -245,7 +247,7 @@ class YouTubeFetcherService:
             # the fetch would leave several video files. YouTube is untouched.
             raise YouTubeFetchError("This link is not a single video, so it cannot be mined.")
         id_re = _VIDEO_ID_RE if youtube else _SITE_VIDEO_ID_RE
-        if not isinstance(video_id, str) or not id_re.match(video_id):
+        if not isinstance(video_id, str) or not id_re.fullmatch(video_id):
             raise YouTubeFetchError(f"Unexpected video id format: {video_id!r}")
 
         # Live streams report ``duration: null``, and yt-dlp drops the key when
@@ -978,7 +980,7 @@ class YouTubeFetcherService:
         from anki_miner.languages.registry import config_language, get_profile
 
         captions = self._captions()
-        candidates = list(workspace.glob(f"{video_id}*"))
+        candidates = list(workspace.glob(f"{glob.escape(video_id)}*"))
         video_candidates: list[Path] = []
         by_code: dict[str, list[Path]] = {}
         for c in candidates:
