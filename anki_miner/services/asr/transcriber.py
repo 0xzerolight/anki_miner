@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
 
-from anki_miner.services.asr import _engine, ggml_model_installer, onnx_pack_installer, resegment
+from anki_miner.services.asr import _engine, ggml_model_installer, model_manager, onnx_pack_installer, resegment
 from anki_miner.utils.logging_ext import log_summary
 from anki_miner.utils.timing import timed_phase
 
@@ -609,6 +609,13 @@ def _resolve_model(
             logger.warning("ASR: device='cuda' requested but no CUDA GPU is available; falling back to CPU.")
         else:
             logger.info("ASR: no CUDA GPU available; using CPU.")
+        return _build_cpu(), "cpu"
+
+    if not model_manager.is_downloaded(model_name, models_root):
+        # Fails in the model lookup, before any CUDA code: not a CUDA verdict,
+        # so it must not switch CUDA off for a model downloaded later.
+        if raise_on_cuda_failure:
+            raise _Ct2CudaUnavailable(f"model {model_name} is not downloaded")
         return _build_cpu(), "cpu"
 
     _preload_cuda_libs(cuda_libs_root)
