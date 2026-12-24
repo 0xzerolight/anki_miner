@@ -674,6 +674,12 @@ QFrame#stat-card {
     padding: ${spacing-md}px;
 }
 
+/* Inside a card the card is the box; a second frame per number only repeats it. */
+QFrame#card QFrame#stat-card {
+    border: none;
+    padding: ${spacing-xs}px;
+}
+
 QLabel#stat-value {
     font-size: ${font-size-stat-value}px;
     font-weight: 700;
