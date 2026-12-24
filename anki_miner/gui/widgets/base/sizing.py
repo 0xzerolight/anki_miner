@@ -26,11 +26,12 @@ from PyQt6.QtWidgets import (
 
 from anki_miner.gui.resources.styles import SPACING
 
-#: Vertical breathing room above and below a button's text, per edge. It is the
-#: same step ``common.qss`` pads a button with, so this floor sits just under the
-#: height the stylesheet already produces: a floor is insurance against a control
-#: that clears no padding at all, not a second opinion about how tall a button is.
-_BUTTON_PADDING_Y = SPACING.xxs
+#: What ``common.qss`` puts above and below a button's text, per edge: 5px of
+#: padding and the 1px border. An explicit minimum replaces the layout's own, so
+#: a smaller one lets a full page squeeze the button until it cuts its text.
+_BUTTON_INSET_Y = 5 + 1
+#: The same for a glyph-only button, whose box is pinned to its height.
+_SQUARE_BUTTON_INSET_Y = SPACING.xxs
 #: Default breathing room above and below an item-view row's text, per edge.
 _ROW_PADDING_Y = SPACING.xxs
 
@@ -165,7 +166,7 @@ def apply_button_size(button: QPushButton, *, square: bool = False) -> None:
             controls such as the chain-editor reorder arrows.
     """
     button.ensurePolished()
-    height = button.fontMetrics().height() + 2 * _BUTTON_PADDING_Y
+    height = button.fontMetrics().height() + 2 * (_SQUARE_BUTTON_INSET_Y if square else _BUTTON_INSET_Y)
     button.setMinimumHeight(height)
 
     if square:
