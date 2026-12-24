@@ -1620,6 +1620,10 @@ class AnkiService:
                             len(word_data_list),
                         ),
                     )
+        except AnkiBusyError:
+            # Refused before the action ran: the words in flight were never submitted.
+            in_flight = []
+            raise
         finally:
             # Record whatever batches completed (all of them on success, the
             # earlier ones on a mid-run failure). Runs before the exception
@@ -1778,7 +1782,8 @@ class AnkiService:
         # later all-duplicate batch cannot erase an earlier batch's
         # confirmed write. So does an error ANSWER (AnkiActionError):
         # AnkiConnect rolls the whole request back before it answers
-        # with one, so Anki holds none of its notes.
+        # with one, so Anki holds none of its notes. And so does a busy
+        # refusal (AnkiBusyError), sent before the action runs.
         state_before_request = self.anki_write_state
         self.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
         logger.debug("Anki write state: %s", self.anki_write_state.value)
@@ -1789,7 +1794,7 @@ class AnkiService:
                 params={"notes": notes},
                 timeout=_add_notes_timeout(notes),
             )
-        except AnkiActionError:
+        except (AnkiActionError, AnkiBusyError):
             self.anki_write_state = state_before_request
             raise
         note_ids = _expect_list(reply, "addNotes", len(notes), (int, type(None)))
@@ -1809,7 +1814,7 @@ class AnkiService:
         own message on every AnkiConnect build (``addNotes`` wraps it in a
         list, or older builds answer a bare null). Same write-state guard as
         :meth:`_submit_add_notes`; a dropped connection or an unreadable reply
-        raises with the state left uncertain.
+        raises with the state left uncertain, a busy Anki with it restored.
         """
         state_before_request = self.anki_write_state
         self.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
@@ -1820,6 +1825,9 @@ class AnkiService:
         except AnkiActionError as e:
             self.anki_write_state = state_before_request
             return None, e.anki_error
+        except AnkiBusyError:
+            self.anki_write_state = state_before_request
+            raise
         if note_id is None:
             self.anki_write_state = state_before_request
             return None, None

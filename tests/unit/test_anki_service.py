@@ -4892,6 +4892,9 @@ class TestAddTags:
             service.add_tags([1], "t")
 
 
+_BUSY = "Collection lifecycle operation is active."
+
+
 class TestAnkiWriteState:
     """Note-write provenance recorded around the ``addNotes`` request (D30).
 
@@ -4963,6 +4966,34 @@ class TestAnkiWriteState:
             service.add_notes_raw([{"deckName": "D", "modelName": "M", "fields": {"Word": "w"}}])
 
         assert service.anki_write_state is AnkiWriteState.NO_NOTE_WRITE
+
+    def test_a_busy_refusal_of_addnotes_proves_nothing_was_written(self, test_config, make_tokenized_word):
+        """AnkiConnect refuses during a sync before it runs the action: no word is uncertain."""
+        service = AnkiService(test_config)
+
+        with (
+            patch("anki_miner.services._ankiconnect.requests.post", return_value=_mock_response(error=_BUSY)),
+            pytest.raises(AnkiBusyError),
+        ):
+            service.create_cards_batch(self._items(make_tokenized_word, n=2))
+
+        assert service.anki_write_state is AnkiWriteState.NO_NOTE_WRITE
+        assert service.last_not_created == {}
+
+    def test_a_busy_refusal_of_a_note_added_alone_is_not_uncertain(self, test_config, make_tokenized_word):
+        """The sync starts while a refused batch goes one at a time: the card made stays confirmed."""
+        service = AnkiService(test_config)
+        answers = [_mock_response(error="refused"), _mock_response(result=7), _mock_response(error=_BUSY)]
+
+        with (
+            patch("anki_miner.services._ankiconnect.requests.post", side_effect=answers),
+            pytest.raises(AnkiBusyError),
+        ):
+            service.create_cards_batch(self._items(make_tokenized_word, n=3))
+
+        assert service.anki_write_state is AnkiWriteState.NOTE_WRITE_CONFIRMED
+        assert service.last_created_note_ids == [7]
+        assert service.last_not_created == {}
 
     def test_created_note_confirms_the_write(self, test_config, make_tokenized_word):
         service = AnkiService(test_config)
