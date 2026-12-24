@@ -2387,8 +2387,8 @@ class TestJsRuntimeArgs:
         ffmpeg.write_text("#!/bin/sh\n")
         svc = YouTubeFetcherService(replace(yt_config, youtube_ffmpeg_location=ffmpeg))
         _make_happy_outputs(tmp_path)
-        # Only quickjs available (no node, no bun).
-        monkeypatch.setattr("anki_miner.services.youtube_fetcher.shutil.which", _which_factory({"quickjs"}))
+        # Only quickjs available (no node, no bun); its program is called qjs.
+        monkeypatch.setattr("anki_miner.services.youtube_fetcher.shutil.which", _which_factory({"qjs"}))
         captured: dict[str, Any] = {}
 
         def fake_popen(cmd: list[str], **kwargs: Any) -> _FakePopen:

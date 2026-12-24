@@ -69,7 +69,8 @@ POSTPROCESS_MARKERS = (
 # JS runtimes yt-dlp can solve YouTube's n-challenge with. "deno" is omitted: it is
 # yt-dlp's built-in default, so when the user has deno nothing needs doing. Ordered
 # by preference for the failing case (node is the common Windows setup). Issue #64.
-JS_RUNTIMES = ("node", "bun", "quickjs")
+# Each maps yt-dlp's name for the runtime to the program it starts.
+JS_RUNTIMES = {"node": "node", "bun": "bun", "quickjs": "qjs"}
 
 
 def tail_lines(lines: Sequence[str], n: int = 20) -> str:
@@ -190,8 +191,8 @@ def js_runtime_args(config: AnkiMinerConfig, executable: str) -> list[str]:
     """
     if not ytdlp_supports_js_runtimes(executable):
         return []
-    for runtime in JS_RUNTIMES:
-        if shutil.which(runtime):
+    for runtime, program in JS_RUNTIMES.items():
+        if shutil.which(program):
             return ["--js-runtimes", runtime]
     return []
 
