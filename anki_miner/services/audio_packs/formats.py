@@ -9,6 +9,8 @@ Five physical formats for local-audio-yomichan packs:
 
 Parsers yield :class:`~anki_miner.services.audio_packs.storage.AudioPackRow`
 entries; ``file`` fields use posix-style separators relative to ``pack_dir``.
+Each parser asks ``cancel_check`` before every entry or file, skipped ones
+included, and stops yielding once it returns True.
 """
 
 from __future__ import annotations
@@ -182,7 +184,7 @@ def _rel_posix(pack_dir: Path, absolute: Path) -> str:
 # ---------------------------------------------------------------------------
 
 
-def parse_ajt(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
+def parse_ajt(pack_dir: Path, source: str, *, cancel_check: CancelCheck = _never_cancelled) -> Iterator[AudioPackRow]:
     """Parse an AJT-format audio pack.
 
     Reads ``index.json``; yields one :class:`AudioPackRow` per (headword, file)
@@ -217,6 +219,8 @@ def parse_ajt(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
         listed_files = set()
 
     for expression, file_list in headwords.items():
+        if cancel_check():
+            return
         if not isinstance(file_list, list):
             logger.debug("ajt: skipping headword %r — file list is not an array", expression)
             continue
@@ -418,7 +422,7 @@ def _nhk16_numbers(number: object) -> list[str]:
     return forms
 
 
-def parse_nhk16(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
+def parse_nhk16(pack_dir: Path, source: str, *, cancel_check: CancelCheck = _never_cancelled) -> Iterator[AudioPackRow]:
     """Parse an NHK16-format audio pack.
 
     Reads ``entries.json`` (JSON array). Yields one row per (headword,
@@ -455,6 +459,8 @@ def parse_nhk16(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
         return f"audio/{sound_file}"
 
     for entry in data:
+        if cancel_check():
+            return
         if not isinstance(entry, dict):
             continue
         kana: str = entry.get("kana", "") or ""
@@ -566,13 +572,13 @@ def parse_nhk16(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
 # ---------------------------------------------------------------------------
 
 
-def parse_forvo(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
+def parse_forvo(pack_dir: Path, source: str, *, cancel_check: CancelCheck = _never_cancelled) -> Iterator[AudioPackRow]:
     """Parse a Forvo-format audio pack.
 
     Speaker = immediate parent directory name of each audio file.
     Expression = file stem. Recursive scan.
     """
-    for audio_file in _iter_audio_files(pack_dir):
+    for audio_file in _iter_audio_files(pack_dir, cancel_check=cancel_check):
         speaker = audio_file.parent.name
         expression = audio_file.stem
         rel = _rel_posix(pack_dir, audio_file)
@@ -591,14 +597,16 @@ def parse_forvo(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
 # ---------------------------------------------------------------------------
 
 
-def parse_jpod_legacy(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
+def parse_jpod_legacy(
+    pack_dir: Path, source: str, *, cancel_check: CancelCheck = _never_cancelled
+) -> Iterator[AudioPackRow]:
     """Parse a JPod-legacy-format audio pack.
 
     File stem must be ``"{reading} - {expression}"``.  Stems that don't match
     are skipped.  If reading == expression: kana → (expression=reading,
     reading=reading); otherwise → (expression=reading, reading=None).
     """
-    for audio_file in _iter_audio_files(pack_dir):
+    for audio_file in _iter_audio_files(pack_dir, cancel_check=cancel_check):
         stem = audio_file.stem
         parts = stem.split(" - ")
         if len(parts) != 2:
@@ -636,7 +644,11 @@ def parse_jpod_legacy(pack_dir: Path, source: str) -> Iterator[AudioPackRow]:
 
 
 def parse_ozk5(
-    pack_dir: Path, source: str, *, on_malformed: Callable[[int], None] | None = None
+    pack_dir: Path,
+    source: str,
+    *,
+    cancel_check: CancelCheck = _never_cancelled,
+    on_malformed: Callable[[int], None] | None = None,
 ) -> Iterator[AudioPackRow]:
     """Parse an OZK5-format audio pack.
 
@@ -677,6 +689,8 @@ def parse_ozk5(
         skipped_malformed += 1
 
     for entry in entries:
+        if cancel_check():
+            return
         if not isinstance(entry, dict):
             skipped_malformed += 1
             continue
@@ -729,7 +743,7 @@ def parse_ozk5(
 # Parser dispatch table
 # ---------------------------------------------------------------------------
 
-ParserFn = Callable[[Path, str], Iterator[AudioPackRow]]
+ParserFn = Callable[..., Iterator[AudioPackRow]]
 
 PARSERS: dict[str, ParserFn] = {
     "ajt": parse_ajt,
