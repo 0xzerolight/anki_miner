@@ -1623,6 +1623,54 @@ class TestHomographScoping:
         finally:
             conn.close()
 
+    @pytest.mark.parametrize("term", ["ＯＵＴ", "OUT"])
+    def test_rule_b_katakana_query_keeps_a_latin_headword(self, tmp_path: Path, term: str):
+        """JMdict lists アウト only under ＯＵＴ (and ワイシャツ under Ｙシャツ): a
+        spelling of the word itself, not a kana homograph."""
+        db_path = tmp_path / "out.sqlite"
+        create_index(db_path)
+        bulk_insert(db_path, [DictRow(term=term, reading="あうと", content="<div>out</div>", sequence=1)])
+        conn = open_dictionary(db_path)
+        try:
+            expected = [("<div>out</div>", "", 1)]
+            assert lookup(conn, "アウト", "アウト", lemma="アウト") == expected
+            assert lookup_many(conn, [("アウト", "アウト")], lemmas={"アウト": "アウト"})["アウト"] == expected
+        finally:
+            conn.close()
+
+    def _seed_on(self, db_path: Path) -> None:
+        create_index(db_path)
+        bulk_insert(
+            db_path,
+            [
+                DictRow(term="恩", reading="おん", content="<div>favour</div>", score=1999800, sequence=1),
+                DictRow(term="ＯＮ", reading="おん", content="<div>switched on</div>", score=-200, sequence=2),
+                DictRow(term="おん", reading="おん", content="<div>grunt</div>", score=-200, sequence=3),
+            ],
+        )
+
+    def test_rule_b_a_loanword_takes_its_latin_headword_over_kanji_homographs(self, tmp_path: Path):
+        """オン the tagger reads as the loanword (lemma オン) is ＯＮ, not 恩."""
+        db_path = tmp_path / "on.sqlite"
+        self._seed_on(db_path)
+        conn = open_dictionary(db_path)
+        try:
+            scoped = lookup(conn, "オン", "オン", lemma="オン")
+            assert scoped == [("<div>switched on</div>", "", 2)]
+            assert lookup_many(conn, [("オン", "オン")], lemmas={"オン": "オン"})["オン"] == scoped
+        finally:
+            conn.close()
+
+    def test_rule_b_without_a_loanword_lemma_keeps_kanji_and_latin_headwords(self, tmp_path: Path):
+        db_path = tmp_path / "on.sqlite"
+        self._seed_on(db_path)
+        conn = open_dictionary(db_path)
+        try:
+            assert lookup(conn, "オン") == [("<div>favour</div>", "", 1), ("<div>switched on</div>", "", 2)]
+            assert lookup(conn, "オン", lemma="恩") == [("<div>favour</div>", "", 1)]
+        finally:
+            conn.close()
+
 
 class TestLemmaScoping:
     """Rule A': lemma-exact scoping for kana fronts.

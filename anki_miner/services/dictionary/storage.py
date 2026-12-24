@@ -28,7 +28,13 @@ from anki_miner.exceptions import OperationCancelled
 from anki_miner.languages._spaced.form_of import form_targets, is_lemma_row
 from anki_miner.services._sqlite_index import open_readonly as open_readonly
 from anki_miner.services._sqlite_index import read_meta as read_meta
-from anki_miner.utils.text_utils import _is_kana_only, _is_kanji, is_hiragana_only, katakana_to_hiragana
+from anki_miner.utils.text_utils import (
+    _is_kana_only,
+    _is_kanji,
+    is_hiragana_only,
+    is_katakana_only,
+    katakana_to_hiragana,
+)
 
 if TYPE_CHECKING:
     from anki_miner.languages.profile import DictKeyFolding
@@ -388,6 +394,11 @@ def _homograph_keep_mask(word: str, rows: list[tuple[str, str]], lemma: str | No
       kana front (accepted). Same-script kanji-vs-kanji ordering (汁 vs 知る)
       is out of scope.
 
+      A katakana query also keeps a term in Latin letters: JMdict lists some
+      loanwords only that way (アウト under ＯＵＴ, ワイシャツ under Ｙシャツ).
+      When the tagger's lemma is katakana too, the word is that loanword and
+      the kanji rows are its homographs (オン is ＯＮ, not 恩), so they go.
+
     Rules A and A′ always keep the rows they matched on, so neither can empty a
     word. Any other case (kanji query with no term-exact row — reading matches
     against a kanji query are impossible) leaves the set intact.
@@ -399,7 +410,13 @@ def _homograph_keep_mask(word: str, rows: list[tuple[str, str]], lemma: str | No
     if any(term_exact):
         return _with_same_content(rows, term_exact)
     if _is_kana_only(word):
-        return [any(_is_kanji(c) for c in term) for term, _ in rows]
+        kanji = [any(_is_kanji(c) for c in term) for term, _ in rows]
+        if not is_katakana_only(word):
+            return kanji
+        latin = [not has_kanji and not _is_kana_only(term) for (term, _), has_kanji in zip(rows, kanji, strict=True)]
+        if any(latin) and lemma and is_katakana_only(lemma):
+            return latin
+        return [a or b for a, b in zip(kanji, latin, strict=True)]
     return [True] * len(rows)
 
 
