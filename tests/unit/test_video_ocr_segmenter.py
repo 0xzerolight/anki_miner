@@ -91,6 +91,34 @@ def test_a_held_ellipsis_line_with_a_flickering_stray_dot_is_one_cue():
     assert approx(segment(stream(values), read)) == [(0.0, 2.4, "そうか……")]
 
 
+@pytest.mark.parametrize(
+    ("held", "misread"),
+    [
+        ("ジジ今夜に決めたわ出発よ！", "ジジ今夜に決めたわ、出発よ！"),  # a character added
+        ("13歳になったら旅に出るの", "1歳になったら旅に出るの"),  # dropped
+        ("わたし決めたの今夜にするわね", "わたし決めたの今夜にすろわね"),  # swapped
+    ],
+)
+@pytest.mark.parametrize("misread_first", [False, True])
+def test_a_one_character_misread_of_a_held_line_joins_its_cue(held, misread, misread_first):
+    # Reads about every 0.5 s over a moving picture: the reading seen longest names the cue.
+    values = [40] * 6 + [100] * 6 + [200] * 12 if misread_first else [100] * 6 + [40] * 6 + [200] * 12
+    texts = {100: held, 200: held, 40: misread}
+    assert approx(segment(stream(values), reader(texts))) == [(0.0, 2.4, held)]
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        ("そうだな", "そうかな"),  # one apart, but a short line is its own word
+        ("今夜に決めたわ出発よ", "今夜は決めたの出発よ"),  # two apart
+    ],
+)
+def test_two_lines_that_are_not_one_misread_stay_two_cues(first, second):
+    cues = segment(stream([100] * 20 + [200] * 20), reader({100: first, 200: second}))
+    assert approx(cues) == [(0.0, 2.0, first), (2.0, 4.0, second)]
+
+
 def test_equal_text_across_a_gap_stays_two_cues():
     values = [200] * 10 + [0] * 10 + [200] * 10
     assert len(segment(stream(values), reader({200: "はい"}))) == 2

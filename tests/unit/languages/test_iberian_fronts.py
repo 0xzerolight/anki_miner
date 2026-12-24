@@ -1,8 +1,8 @@
-"""Iberian card fronts and input: ca feminine nouns, pt form-of fronts, the es/ca/pt soft-hyphen normalize.
+"""Iberian card fronts and input: ca feminine nouns, pt and es form-of fronts, the es/ca/pt soft-hyphen normalize.
 
 The engine-free half drives the parser post-passes with duck tokens and a stand-in for R36's
 ``form_lookup`` holding rows in the rendered shape the Yomitan importer stores. Every row set below is
-one the wty dictionary of that language holds (wty-ca-en, wty-pt-en, revision 2026.09.20), cut to the
+one the wty dictionary of that language holds (wty-ca-en, wty-es-en, wty-pt-en), cut to the
 rows the rules read. The real-engine half runs the injected pass over the real tagger's tokens; the tagger is
 module-scoped because the autouse conftest fixture clears the tagger cache around every test.
 """
@@ -232,6 +232,90 @@ def test_portuguese_reads_the_lemma_before_the_surface(monkeypatch):
     rows = {"surface": [lemma("n masc")], "lemma": [form("target")], "target": [lemma("v")]}
     assert isinstance(injected, FormOfLemmaPass)
     assert fronts(injected, Forms(rows), tok("surface", "VERB", "lemma")) == [("target", "VERB")]
+
+
+# --------------------------------------------------------------------------
+# Spanish fronts es_core_news_sm invents or leaves inflected
+# --------------------------------------------------------------------------
+
+ES_ROWS = {
+    "tía": [lemma("n fem"), labelled("tío", "feminine")],
+    "tenés": [labelled("tener", "second-person singular present indicative voseo")],
+    "tener": [lemma("v")],
+    "pibes": [labelled("pibe", "plural"), labelled("piba", "plural masculine")],
+    "pibe": [lemma("n masc"), labelled("piba", "masculine")],
+    "piba": [lemma("n fem")],
+    "reconoces": [labelled("reconocer", "informal second-person singular present indicative")],
+    "reconocer": [lemma("v")],
+    "sabías": [labelled("saber", "second-person singular imperfect indicative")],
+    "sabía": [labelled("saber", "first/third-person singular imperfect indicative/indicative")],
+    "saber": [lemma("v"), lemma("n masc")],
+    "vos": [lemma("pron"), labelled("os", "alt-of", "obsolete")],
+    "vo": [labelled("bo", "alternative"), labelled("vos", "alt-of", "alternative Chile pronunciation-spelling")],
+    "feria": [lemma("n fem")],
+    "ferio": [labelled("feriar", "first-person singular present indicative")],
+    "feriar": [lemma("v")],
+    "órdenes": [labelled("orden", "plural"), labelled("órden", "plural")],
+    "órden": [labelled("orden", "alt-of", "obsolete")],
+    "orden": [lemma("n masc"), lemma("n fem")],
+    "vídeo": [labelled("video", "alt-of", "alternative", "masculine")],
+    "vídeos": [labelled("vídeo", "plural")],
+    "video": [lemma("n masc")],
+    "tambien": [labelled("también", "alt-of", "alternative", "misspelling", "obsolete")],
+    "también": [lemma("adv")],
+    "autito": [labelled("auto", "diminutive")],
+    "auto": [lemma("n masc")],
+    "enfermera": [labelled("enfermero", "female equivalent", "feminine")],
+    "enfermeras": [labelled("enfermera", "plural"), labelled("enfermero", "plural feminine")],
+    "enfermero": [lemma("n masc")],
+    "tonta": [labelled("tonto", "singular feminine"), labelled("tonto", "female equivalent", "feminine")],
+    "tonto": [lemma("adj"), lemma("n masc")],
+    "crees": [labelled("crear", "second-person singular present subjunctive"), labelled("creer", "voseo")],
+    "crear": [lemma("v")],
+    "creer": [lemma("v")],
+}
+
+
+@pytest.mark.parametrize(
+    ("token", "front"),
+    [
+        (tok("tía", "VERB", "tir"), ("tía", "NOUN")),  # the audit's cards: an invented verb
+        (tok("tenés", "NOUN", "tenés"), ("tener", "VERB")),
+        (tok("pibes", "NOUN", "pibes"), ("pibe", "NOUN")),  # not piba, whose masculine it is
+        (tok("reconoces", "NOUN", "reconoz"), ("reconocer", "VERB")),
+        (tok("sabías", "ADJ", "sabía"), ("saber", "VERB")),
+        (tok("vos", "ADJ", "vo"), ("vos", "PRON")),  # a pronoun, which no card fronts
+        (tok("feria", "ADJ", "ferio"), ("feria", "NOUN")),  # the word in the text, not the invented lemma's verb
+        (tok("órdenes", "NOUN", "órden"), ("orden", "NOUN")),  # two targets: the lemma's own row decides
+        (tok("tambien", "ADV", "tambien"), ("también", "ADV")),
+        (tok("tonta", "ADJ", "tonta"), ("tonto", "ADJ")),
+    ],
+)
+def test_spanish_fronts_come_from_the_form_rows(monkeypatch, token, front):
+    assert fronts(_injected(monkeypatch, "es"), Forms(ES_ROWS), token) == [front]
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        tok("tener", "VERB", "tener"),
+        tok("vídeo", "NOUN", "vídeo"),  # Spain's spelling
+        tok("vídeos", "NOUN", "vídeo"),
+        tok("autito", "NOUN", "autito"),
+        tok("enfermera", "NOUN", "enfermera"),  # filed only under the masculine noun, but a word
+        tok("enfermeras", "NOUN", "enfermera"),
+        tok("tonta", "NOUN", "tonta"),
+        tok("crees", "VERB", "crees"),  # crear or creer: the rows cannot say
+        tok("Tía", "PROPN", "Tía"),  # not a content class
+    ],
+)
+def test_a_spanish_front_that_is_a_word_stays(monkeypatch, token):
+    before = (token.feature.lemma, token.feature.pos1)
+    assert fronts(_injected(monkeypatch, "es"), Forms(ES_ROWS), token) == [before]
+
+
+def test_spanish_without_a_dictionary_keeps_the_model_front(monkeypatch):
+    assert fronts(_injected(monkeypatch, "es"), None, tok("tía", "VERB", "tir")) == [("tir", "VERB")]
 
 
 # --------------------------------------------------------------------------
