@@ -228,7 +228,8 @@ def _drop_data_cells(body) -> None:
     quotation between its marks), or when it has neither a header cell nor a
     caption and prose cells hold at least half. Any other is a data table: its
     figures and labels go, and a cell of prose (the "what happened" column of
-    a chronology) stays. Nested tables are settled first.
+    a chronology) stays. Prose is a cell that holds a sentence end, however
+    short: 猫が好きです。 is a whole sentence. Nested tables are settled first.
     """
     for table in reversed(list(body.iter("table"))):
         texts = {
@@ -240,7 +241,7 @@ def _drop_data_cells(body) -> None:
         longest = max(map(len, texts.values()), default=0)
         if longest >= _MIN_BLOCK_CHARS and longest * 2 >= total:
             continue
-        prose = {cell for cell, text in texts.items() if _is_prose(text)}
+        prose = {cell for cell, text in texts.items() if _SENTENCE_END.search(text)}
         captions = table.findall("caption")
         if not prose:
             table.drop_tree()
@@ -250,11 +251,6 @@ def _drop_data_cells(body) -> None:
             continue
         for el in [*captions, *(cell for cell in texts if cell not in prose)]:
             el.drop_tree()
-
-
-def _is_prose(text: str) -> bool:
-    """True for a text long enough to score that holds a sentence end."""
-    return len(text) >= _MIN_BLOCK_CHARS and _SENTENCE_END.search(text) is not None
 
 
 def _link_density(el) -> float:

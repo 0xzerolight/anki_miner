@@ -326,6 +326,7 @@ def test_a_data_table_keeps_its_cells_of_prose() -> None:
     events = [
         "島に初めての灯台が建てられ、夜の海を行く船の目じるしになった。",
         "港の工事が終わり、本土とのあいだに毎日の定期船が通うようになった。",
+        "学校が開かれた。",
     ]
     table = "<table><tr><th>和暦</th><th>西暦</th><th>内容</th></tr>" + "".join(
         f"<tr><td>明治{n}年</td><td>{1867 + n}年</td><td>{text}</td></tr>" for n, text in enumerate(events, 20)
