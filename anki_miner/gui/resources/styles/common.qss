@@ -676,7 +676,7 @@ QLabel#queue-row-result {
 QLabel#section-header {
     font-size: ${font-size-h3}px;
     font-weight: 600;
-    padding: ${spacing-xs}px 0;
+    padding: 0;
     qproperty-indent: 0;
 }
 
