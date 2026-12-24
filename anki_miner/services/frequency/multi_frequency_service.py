@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import math
+import sqlite3
 from fractions import Fraction
 
 from anki_miner.services.frequency.providers.indexed_freq_provider import (
@@ -161,9 +162,17 @@ class MultiFrequencyService:
 
 
 def _provider_entry_count(provider: IndexedFreqProvider) -> int:
-    """Return the number of rows held by one already-loaded provider."""
+    """Return the number of rows held by one already-loaded provider.
+
+    Only a log field, so a damaged index counts as 0 here, as it misses in every
+    lookup, instead of costing the healthy sources of the chain.
+    """
     conn = getattr(provider, "_conn", None)
     if conn is None:
         return 0
-    row = conn.execute("SELECT COUNT(*) FROM entries").fetchone()
+    try:
+        row = conn.execute("SELECT COUNT(*) FROM entries").fetchone()
+    except sqlite3.DatabaseError as e:
+        logger.warning("Frequency index damaged (%s): %s", provider.name, e)
+        return 0
     return int(row[0]) if row is not None else 0

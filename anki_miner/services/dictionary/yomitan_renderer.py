@@ -186,6 +186,10 @@ _MAX_STYLE_VALUE_LEN = 256
 
 # data-* attribute names must match this; otherwise the key is dropped.
 _DATA_KEY_RE = re.compile(r"^[a-z][a-z0-9_-]*$")
+# The same for a key holding non-ASCII letters (Japanese dictionaries name their
+# markup in Japanese). Quotes, whitespace, ``=``, ``<``, ``>`` and ``/`` are not \w.
+_NON_ASCII_DATA_KEY_RE = re.compile(r"^\w[\w-]*$")
+_ASCII_CAPITAL_RE = re.compile(r"[A-Z]")
 
 # Per-spec language tags are short ASCII. Reject anything that smells like
 # injection (semicolons, quotes, brackets).
@@ -400,6 +404,22 @@ def dict_media_safe_basename(rel_path: str) -> str | None:
 @functools.lru_cache(maxsize=4096)
 def _camel_to_kebab(name: str) -> str:
     return _CAMEL_RE.sub(r"\1-\2", name).lower()
+
+
+def _data_attr_name(key: str) -> str | None:
+    """Attribute name of a structured-content ``data`` key, or None to drop it.
+
+    A non-ASCII key follows Yomitan's ``element.dataset["sc" + Key]`` to the
+    letter: only an ASCII capital gets a hyphen, so ``使い分け`` is
+    ``data-sc使い分け``, the name the dictionaries' own CSS selects.
+    """
+    if key.isascii():
+        safe_key = _camel_to_kebab(key)
+        return f"data-sc-{safe_key}" if _DATA_KEY_RE.match(safe_key) else None
+    if not _NON_ASCII_DATA_KEY_RE.match(key):
+        return None
+    dataset_key = f"sc{key[0].upper()}{key[1:]}"
+    return "data-" + _ASCII_CAPITAL_RE.sub(lambda m: f"-{m.group().lower()}", dataset_key)
 
 
 def _text_to_html(text: str) -> str:
@@ -792,10 +812,10 @@ def _render_attrs_uncached(node: dict[str, YomitanNode], tag: str) -> str:
         for key, value in data.items():
             if not isinstance(key, str) or not isinstance(value, str):
                 continue
-            safe_key = _camel_to_kebab(key)
-            if not _DATA_KEY_RE.match(safe_key):
+            attr_name = _data_attr_name(key)
+            if attr_name is None:
                 continue
-            parts.append(f'data-sc-{safe_key}="{_escape_attr(value)}"')
+            parts.append(f'{attr_name}="{_escape_attr(value)}"')
 
     lang = node.get("lang")
     if isinstance(lang, str):
