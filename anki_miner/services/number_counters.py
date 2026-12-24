@@ -15,6 +15,7 @@ the dictionary lookup ladder, as no dictionary lists 4人 itself.
 
 from __future__ import annotations
 
+import re
 from typing import NamedTuple
 
 from anki_miner.services.morphology import SyntheticToken, iter_token_spans
@@ -205,6 +206,9 @@ _COUNTER_TAILS = {"目": "め", "後": "ご", "間": "かん", "前": "まえ", 
 #: Counter + tail spellings that are another word: 2人前 is ににんまえ 'two portions', 人間 is にんげん.
 _NOT_COUNTER_AND_TAIL = frozenset({"人前", "人間"})
 _COMMAS = frozenset({",", "，"})
+_DIGIT = f"[{''.join(_DIGITS)}{''.join(_KANJI_DIGITS)}]"
+#: A comma that groups thousands (1,200), unlike the one in 2,3日 'two or three days' or a decimal 1,8秒.
+_THOUSANDS_COMMA = re.compile(f"(?<!{_DIGIT}{{4}})(?<={_DIGIT})[,，](?={_DIGIT}{{3}}(?!{_DIGIT}))")
 
 
 def parse_number(text: str) -> int | None:
@@ -288,8 +292,8 @@ def counter_reading(number: int, counter: str) -> str | None:
 
 
 def _number_value(text: str) -> int | None:
-    """``parse_number`` of a numeral as the line writes it: commas between its digits put aside (1,200)."""
-    return parse_number(text.replace(",", "").replace("，", ""))
+    """``parse_number`` of a numeral as the line writes it: commas that group thousands put aside (1,200)."""
+    return parse_number(_THOUSANDS_COMMA.sub("", text))
 
 
 def counter_of(front: str) -> str | None:
@@ -359,7 +363,8 @@ def merge_number_counters(text: str, tokens: list) -> list:
     across it. The merged token
     carries its reading locked, so the dictionary pass keeps the counter's sound
     changes, and ``number_counter`` on its feature, which the parser's
-    acceptance reads. A comma between digits stays inside the number (1,200円).
+    acceptance reads. A comma that groups thousands stays inside the number
+    (1,200円); a number with any other (2,3日) is left alone.
     Where the suffix pass joined the counter and a 目, 後, 間, 前 or 中 after it
     (3|回目, 3|日後, 10|人中), the counter goes to the number and the rest is a
     token of its own. A numeral right after 第 or after a decimal point (1.|5)
