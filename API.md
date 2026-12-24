@@ -129,6 +129,8 @@ The run file:
 | `config` | optional settings for this run only (below) |
 | `episodes` | one or more episodes; several in one call share one dictionary load |
 | `dry_run` | `true`: report what the run would do, without cutting media or writing to Anki (below) |
+| `sentence_only` | `render` only (see render) |
+| `prepared_media` | see Optional prepared video pairs |
 
 The settings come from the chosen profile:
 - The active profile reads the settings the window uses. Before Anki Miner was ever set up, those are the defaults, as in the app.
@@ -309,6 +311,7 @@ To replace the example on an existing note, set `"sentence_only": true` at the t
 | `still_height` | the picture's height in pixels, animated or still; left out, the profile's (a still is at most 720 pixels high, never enlarged) |
 | `audio_bitrate` | kbps; left out, the profile's |
 | `audio_only` | `true` skips pictures for every episode and returns `picture: null` on each line. Defaults to `false`. A `reading_file` with `audio_only: true` gives `BAD_RUN_FILE`. |
+| `plan_only` | see Optional cut plans |
 | `episodes` | one or more episodes |
 
 An episode:
