@@ -430,7 +430,7 @@ def test_first_install_journey(
         }
         assert len(information_dialogs) == 1
         assert information_dialogs[0][0] == "Dictionary added"
-        assert first_id in information_dialogs[0][1]
+        assert information_dialogs[0][1] == "Imported First Journey Dictionary (2 entries)"
 
         # Cancel after bank one has really been inserted into the staging SQLite
         # transaction and immediately before bank two's real cancel_check. No
