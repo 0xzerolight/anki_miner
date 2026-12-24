@@ -40,6 +40,9 @@ answer:
   So eligibility is decided by explicit classification, never by "the error
   looked temporary" — see :func:`result_retry_eligible` and
   :meth:`SequentialQueueWorker._exception_retryable`.
+* **A closed Anki stops the run.** An item that still finds Anki closed on its
+  last attempt raises :class:`AnkiClosedError` instead of failing, because every
+  later item would fail the same way.
 * **Boundary-only pause (D29-A).** Pause, Finish-current and Resume are consumed
   between items, never inside ffmpeg, SQLite, media extraction or curation. That
   half lives on :class:`RunBoundaryControls`, which the batch queue worker also
@@ -71,8 +74,10 @@ from anki_miner.exceptions.youtube import (
     YouTubeFetchError,
     YtdlpNotFoundError,
 )
+from anki_miner.gui.utils.run_failure import ANKI_UNREACHABLE_MARKER
 from anki_miner.gui.workers.base_worker import ProcessorOwningWorker
 from anki_miner.models import AnkiWriteState, MiningOutcome, classify_result
+from anki_miner.models.processing import result_error_text
 from anki_miner.services.anki_service import is_transient_anki_transport_error
 from anki_miner.utils.logging_ext import capped, log_summary
 
@@ -193,6 +198,15 @@ def exception_text(exc: BaseException) -> str:
     if isinstance(exc, AnkiMinerException) and str(exc):
         return str(exc)
     return f"{type(exc).__name__}: {exc}"
+
+
+class AnkiClosedError(Exception):
+    """Anki stayed closed through every attempt: the run stops, its remaining items stay ready."""
+
+
+def is_anki_closed_text(text: str) -> bool:
+    """Whether a failure's text is AnkiConnect refusing the connection (not a busy or erroring Anki)."""
+    return ANKI_UNREACHABLE_MARKER in text
 
 
 def result_retry_eligible(result: object) -> bool:
@@ -644,10 +658,17 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
                 break
             if not self._try_claim_item(item):
                 continue  # removed from the GUI mid-run; no signals for it
-            if self._run_item(idx, item):
-                # Subclass requested an early return (YouTube mid-fetch cancel)
-                # that suppresses queue_finished entirely.
-                return
+            try:
+                if self._run_item(idx, item):
+                    # Subclass requested an early return (YouTube mid-fetch cancel)
+                    # that suppresses queue_finished entirely.
+                    return
+            except AnkiClosedError as exc:
+                # No item_finished: the tab's end-of-run sweep returns this item
+                # to READY, and the items after it were never claimed.
+                self._log_refusal("anki_closed", str(exc))
+                self.error.emit(str(exc))
+                break
         self.queue_finished.emit()
 
     # ------------------------------------------------------------------
@@ -744,6 +765,10 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
 
         Returns:
             The last outcome and how many attempts were actually made.
+
+        Raises:
+            AnkiClosedError: Anki was closed on the last attempt too, and this
+                item wrote no note.
         """
         memo = _MemoizedCuration(self._curation_callback) if self._curation_callback is not None else None
         self._item_curation = memo
@@ -768,6 +793,9 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
                 if outcome.abort_queue or not outcome.failed or not outcome.retryable:
                     return outcome, attempt
                 if attempt == MAX_ATTEMPTS or self.is_cancelled:
+                    failure = outcome.error or result_error_text(outcome.result)
+                    if not self.is_cancelled and is_anki_closed_text(failure):
+                        raise AnkiClosedError(failure)
                     return outcome, attempt
                 if memo is not None and memo.is_terminal:
                     # The user cancelled the curator for this item. Repeating it

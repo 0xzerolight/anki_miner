@@ -5,10 +5,12 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
+import requests
 
 from anki_miner.config import AnkiMinerConfig
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import AnkiConnectionError, SetupError
 from anki_miner.gui.workers.batch_queue_worker import BatchQueueWorkerThread
+from anki_miner.models import AnkiWriteState
 from anki_miner.models.batch_queue import BatchQueue, QueueItem, QueueItemStatus
 from anki_miner.models.processing import (
     NotMinedReason,
@@ -1924,3 +1926,71 @@ def test_queue_finished_carries_the_reason_every_pair_made_no_card(tmp_path):
 
     assert run(ZeroCardsReason.ALL_KNOWN, ZeroCardsReason.ALL_KNOWN) == [ZeroCardsReason.ALL_KNOWN]
     assert run(ZeroCardsReason.ALL_KNOWN, ZeroCardsReason.NO_WORDS) == [None]
+
+
+# ---------------------------------------------------------------------------
+# A closed Anki stops the queue (I1-016)
+# ---------------------------------------------------------------------------
+
+_ANKI_CLOSED = "Cannot connect to AnkiConnect. Is Anki running?"
+
+
+def _closed_anki_error() -> AnkiConnectionError:
+    exc = AnkiConnectionError(_ANKI_CLOSED)
+    exc.__cause__ = requests.exceptions.ConnectionError("refused")
+    return exc
+
+
+def _run_two_series(tmp_path, side_effect, curation_callback=None):
+    """Run two one-to-two-episode series; return (items, processor, errors, results)."""
+    pairs = [
+        SimpleNamespace(video=Path(f"/tmp/ep{n}.mkv"), subtitle=Path(f"/tmp/ep{n}.ass"), secondary=None) for n in (1, 2)
+    ]
+    queue = BatchQueue()
+    items = [queue.add_item(tmp_path / f"v{n}", tmp_path / f"s{n}", f"Show {n}") for n in (1, 2)]
+    proc = MagicMock()
+    proc.anki_service.anki_write_state = AnkiWriteState.NO_NOTE_WRITE
+    proc.process_episode.side_effect = side_effect
+    worker = _make_worker_with_queue(queue)
+    worker.curation_callback = curation_callback
+    worker._retry_delay_s = 0
+    results = _wire_capture_only(worker)
+    errors: list[str] = []
+    worker.error.connect(errors.append)
+    with (
+        patch("anki_miner.gui.workers.batch_queue_worker.create_episode_processor", return_value=proc),
+        patch("anki_miner.utils.file_pairing.FilePairMatcher.find_pairs_by_episode_number", return_value=pairs),
+    ):
+        worker.run()
+    return items, proc, errors, results
+
+
+def test_closed_anki_stops_the_queue_and_keeps_series_pending(tmp_path):
+    items, proc, errors, results = _run_two_series(tmp_path, [_ok_result(cards=3)] + [_closed_anki_error()] * 3)
+
+    assert proc.process_episode.call_count == 4
+    assert [item.status for item in items] == [QueueItemStatus.PENDING, QueueItemStatus.PENDING]
+    assert len(items[0].committed_pair_keys) == 1, "the mined episode is not mined again"
+    assert errors == [_ANKI_CLOSED]
+    assert results["failed"] == []
+    assert results["finished"] == [3]
+
+
+def test_closed_anki_during_the_season_pre_pass_stops_before_the_review(tmp_path):
+    review = MagicMock()
+    items, proc, errors, results = _run_two_series(tmp_path, [_closed_anki_error()] * 3, curation_callback=review)
+
+    review.assert_not_called()
+    assert items[0].status == QueueItemStatus.PENDING
+    assert errors == [_ANKI_CLOSED]
+    assert results["failed"] == []
+
+
+def test_anki_back_before_the_last_attempt_mines_the_episode(tmp_path):
+    items, _proc, errors, results = _run_two_series(
+        tmp_path, [_closed_anki_error()] + [_ok_result(cards=1) for _ in range(4)]
+    )
+
+    assert errors == []
+    assert [item.status for item in items] == [QueueItemStatus.COMPLETED, QueueItemStatus.COMPLETED]
+    assert results["finished"] == [4]
