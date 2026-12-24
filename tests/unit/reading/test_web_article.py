@@ -454,6 +454,27 @@ def test_paragraphs_in_wrapper_boxes_of_their_own_are_all_kept() -> None:
     assert _post_text(f"<html><body><main><article>{blocks}</article></main></body></html>") == _POST
 
 
+_LEAD = [
+    "The trail runs along the coast, and most walkers need a week to finish it.",
+    "It opened long ago, when the last bridge was built, and it is busy in summer.",
+]
+_PARTS = [
+    "The north end is quiet, with one village and a small harbour for fishing boats.",
+    "The south end is steep, and the path turns inland there to avoid the cliffs.",
+]
+_PARTS_HTML = "".join(f"<section><h2>Part</h2><p>{text}</p></section>" for text in _PARTS)
+_LEAD_HTML = "".join(f"<p>{text}</p>" for text in _LEAD)
+
+
+def test_lead_paragraphs_before_a_run_of_sections_are_kept() -> None:
+    page = (
+        f'<html><body><article><h1>The trail</h1><div class="byline">By A. Walker</div>{_LEAD_HTML}'
+        f"<section><h2>Days</h2>{_POST_HTML}</section>{_PARTS_HTML}</article></body></html>"
+    )
+
+    assert _post_text(page) == [*_LEAD, "Days", *_POST, "Part", _PARTS[0], "Part", _PARTS[1]]
+
+
 def test_source_label_with_only_a_site() -> None:
     assert WebArticle(url="u", title="", site="example.com", text="x").source_label == "example.com"
 

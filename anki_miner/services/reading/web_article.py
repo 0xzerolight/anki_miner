@@ -335,9 +335,9 @@ def _join_sections(container):
     through the enclosing sections to the first ancestor that is not one. When
     that ancestor holds a run of sections (two or more), keep each section
     whose blocks, each discounted by its link density, add up to one block's
-    base score or whose list items are prose (:func:`_is_prose_list`), and drop
-    its other children: prose sections stay, and sections of links, bare lists
-    and leftover headings go. A lone section (a blog post's body beside an
+    base score or whose list items are prose (:func:`_is_prose_list`), and judge
+    its other children the same way: prose sections and lead paragraphs before
+    them stay, and sections of links, bare lists and leftover headings go. A lone section (a blog post's body beside an
     intro or a widget area) is no split article, and the container stays as it
     was.
 
@@ -357,7 +357,7 @@ def _join_sections(container):
     for child in list(article):
         if child is top or not isinstance(child.tag, str):
             continue
-        if child.tag != "section" or (_link_weight(child) < 1.0 and not _is_prose_list(child)):
+        if _link_weight(child) < 1.0 and not _is_prose_list(child):
             child.drop_tree()
     return article
 
