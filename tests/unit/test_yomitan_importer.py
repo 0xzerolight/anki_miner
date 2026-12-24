@@ -1844,3 +1844,20 @@ def test_a_row_of_only_deinflection_pairs_is_tagged_non_lemma(tmp_path: Path) ->
     with contextlib.closing(sqlite3.connect(tmp_path / "dicts" / result.dict_id / "index.sqlite")) as conn:
         tags = dict(conn.execute("SELECT term, tags FROM entries"))
     assert tags == {"케찹": "non-lemma", "kabo": "non-lemma", "mixed": "n"}
+
+
+def test_a_byte_order_mark_in_the_zip_files_is_skipped(tmp_path: Path):
+    """Windows tools save "UTF-8 with BOM"; the mark is no part of the JSON or the first CSS selector."""
+    css = ".tag { color: red }"
+    plain = build_yomitan_zip(tmp_path / "src" / "plain.zip", styles_css=css)
+    marked = tmp_path / "src" / "marked.zip"
+    with zipfile.ZipFile(plain) as src, zipfile.ZipFile(marked, "w") as dst:
+        for name in src.namelist():
+            dst.writestr(name, b"\xef\xbb\xbf" + src.read(name))
+
+    assert read_yomitan_title(marked) == "Test Dict"
+    result = import_yomitan_zip(marked, tmp_path / "dicts")
+
+    assert result.entry_count == 2
+    db = tmp_path / "dicts" / result.dict_id / "index.sqlite"
+    assert read_meta(db)["styles_css"] == css
