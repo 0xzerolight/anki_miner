@@ -245,6 +245,24 @@ class TestInspection:
         assert tab.expression_combo.isEnabled()
         assert tab.reading_combo.isEnabled()
 
+    def test_a_failed_read_runs_again_once_anki_answers(self, tab):
+        """Re-picking the same deck fires no signal, so nothing else would read it."""
+        _select_source(tab)
+        tab._on_inspect_error(tab._inspect_generation, "Couldn't read the deck: boom")
+
+        with patch(f"{_TAB_MOD}.AnkiService"), patch(f"{_TAB_MOD}.run_off_thread", return_value=None) as run:
+            tab._on_decks_fetched([])  # Anki is still away
+            run.assert_not_called()
+            tab._on_decks_fetched(["Premade"])
+            run.assert_called_once()
+            run.call_args.args[2](DeckInspection(3, ("Core",), ("Expression",), {"Core": "Expression"}))
+            tab._on_decks_fetched(["Premade"])
+            run.assert_called_once()  # a deck that was read is not read again
+
+        assert tab.source_combo.currentText() == "Premade"
+        assert tab.expression_combo.isEnabled()
+        assert tab.issue_banner().current_issue() is None
+
     def test_picking_another_deck_clears_the_read_banner(self, tab):
         _select_source(tab, "Broken")
         tab._on_inspect_error(tab._inspect_generation, "Couldn't read the deck: boom")
