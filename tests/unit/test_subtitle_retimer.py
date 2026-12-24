@@ -319,6 +319,36 @@ class TestCleaningRoundTrip:
         assert outcome.engine == "alass"
         assert _cue_starts(out_sub) == [s + 1000 for s in starts]
 
+    def test_song_lines_in_the_gap_do_not_reject_a_split_fit(self, cfg, video, tmp_path):
+        """The shift changes during the opening: the song lines the engine never saw
+        take their neighbours' shifts and cross, which says nothing about the fit."""
+        dialogue = [2000 + i * 4000 for i in range(15)] + [160_000 + i * 4000 for i in range(15)]
+        songs = [60_000 + i * 3000 for i in range(30)]
+        subs = pysubs2.SSAFile()
+        subs.styles["OP"] = pysubs2.SSAStyle()
+        for style, starts in (("Default", dialogue), ("OP", songs)):
+            subs.events += [
+                pysubs2.SSAEvent(start=s, end=s + 1000, text=f"せりふ {i}", style=style) for i, s in enumerate(starts)
+            ]
+        in_sub = tmp_path / "jp01.ass"
+        subs.save(str(in_sub), encoding="utf-8")
+        out_sub = tmp_path / "jp01_retimed.ass"
+
+        def _split(config, reference, sub, out, **kwargs):
+            synced = pysubs2.load(str(sub))
+            assert len(synced.events) == len(dialogue)
+            for event in synced.events[15:]:
+                event.start -= 10_000
+                event.end -= 10_000
+            synced.save(str(out), encoding="utf-8")
+            return SyncResult(ok=True, engine="ffsubsync")
+
+        with patch(_FFS, side_effect=_split), patch(_ALASS, side_effect=_fake_engine(-10_000, engine="alass")):
+            outcome = retime_subtitle(cfg, video, in_sub, out_sub)
+
+        assert outcome.attempts == ("ffsubsync: accepted",)
+        assert _cue_starts(out_sub)[:30] == dialogue[:15] + [s - 10_000 for s in dialogue[15:]]
+
     def test_a_short_file_keeps_a_line_ffsubsync_clipped_to_ten_seconds(self, cfg, video, tmp_path):
         """Too few cues to clean: the engine's output is still mapped back, not committed."""
         in_sub = tmp_path / "jp01.srt"

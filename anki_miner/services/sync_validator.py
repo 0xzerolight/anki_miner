@@ -72,6 +72,7 @@ def validate_candidate(
     result: SyncResult,
     *,
     candidate_events: Sequence[pysubs2.SSAEvent] | None = None,
+    kept_indices: Sequence[int] | None = None,
     video_duration_seconds: float | None = None,
 ) -> ValidationVerdict:
     """Judge whether *candidate* is a trustworthy retime of *original*.
@@ -80,6 +81,11 @@ def validate_candidate(
     order and are judged instead of re-reading *candidate* (then named only in
     the log): a writer that reorders cues, such as pysubs2's WebVTT one, would
     pair each original cue with another and hide a scrambled order.
+
+    *kept_indices*, when given, are the original's cues the aligner saw, and
+    only their order is judged. The others (songs, signs) took the shift of
+    their nearest kept cue, so where the shift changes between two kept cues
+    they can cross although the alignment is right.
 
     Never raises: an unreadable candidate is simply rejected, and an
     unreadable *original* rejects too (with nothing to compare against, a
@@ -115,7 +121,8 @@ def validate_candidate(
 
     # In the original's time order, so a file whose cues are not stored in
     # time order is checked too: cue i of the candidate is cue i of the original.
-    time_order = sorted(range(len(orig_events)), key=lambda i: orig_events[i].start)
+    judged = kept_indices if kept_indices is not None else range(len(orig_events))
+    time_order = sorted(judged, key=lambda i: orig_events[i].start)
     cand_starts = [cand_events[i].start for i in time_order]
     if any(a > b for a, b in zip(cand_starts, cand_starts[1:], strict=False)):
         reasons.append("cue order scrambled by divergent block shifts")

@@ -307,6 +307,7 @@ def retime_subtitle(
                 candidate,
                 result,
                 candidate_events=mapped_subs.events if mapped_subs is not None else None,
+                kept_indices=cleaned.kept_indices if cleaned is not None else None,
                 video_duration_seconds=duration_s,
             )
             if verdict.ok:
