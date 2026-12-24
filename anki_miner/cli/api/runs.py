@@ -514,7 +514,7 @@ def _duplicates_in_anki(config: AnkiMinerConfig, words: list[TokenizedWord], can
     anki.set_cancelled_check(cancelled)
     try:
         return anki.duplicate_fronts([CardPayload(word=w, media=MediaData(), definition="") for w in words])
-    except AnkiConnectionError as exc:  # also a refusal that is not a duplicate (a missing deck or note type)
+    except AnkiConnectionError as exc:
         logger.warning("Dry run: Anki's duplicate check failed, so no word is reported duplicate: %s", exc)
         return set()
 
