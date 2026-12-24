@@ -5300,12 +5300,33 @@ class TestRejectedNoteNamesTheWord:
             definition="d",
         )
 
+    @pytest.mark.parametrize("scan_admitted", [False, True])
+    def test_one_refused_card_is_left_out_and_the_rest_are_added(self, scan_admitted, test_config, make_tokenized_word):
+        """I1-014: a refusal at the check costs that card, as one at addNotes does."""
+        from dataclasses import replace
+
+        service = AnkiService(replace(test_config, excluded_decks=("Archive",)) if scan_admitted else test_config)
+        service._existing_vocab_cache = set()
+        items = [self._payload(make_tokenized_word, word) for word in ("犬", "猫", "鳥")]
+        ok = {"canAdd": True, "error": None}
+        reason = "cannot create note because it is empty"
+        probe = _mock_response(result=[ok, {"canAdd": False, "error": reason}, ok])
+        added = _mock_response(result=[100, 101])
+
+        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[probe, added]) as mock_post:
+            assert service.create_cards_batch(items) == [100, 101]
+
+        assert len(mock_post.call_args_list[1][1]["json"]["params"]["notes"]) == 2
+        assert service.last_created_mined_forms == ["犬", "鳥"]
+        assert service.last_not_created == {"猫": "refused"}
+        assert service.last_refusal_reasons == {"猫": reason}
+        assert service.last_skipped_duplicates == 0
+
     def test_non_duplicate_rejection_names_the_word(self, test_config, make_tokenized_word):
         service = AnkiService(test_config)
-        items = [self._payload(make_tokenized_word, "犬"), self._payload(make_tokenized_word, "猫")]
+        items = [self._payload(make_tokenized_word, "猫")]
         probe = _mock_response(
             result=[
-                {"canAdd": True, "error": None},
                 {"canAdd": False, "error": "cannot create note because it is empty"},
             ]
         )
@@ -5324,10 +5345,9 @@ class TestRejectedNoteNamesTheWord:
         config = replace(test_config, excluded_decks=("Archive",))
         service = AnkiService(config)
         service._existing_vocab_cache = set()
-        items = [self._payload(make_tokenized_word, "犬"), self._payload(make_tokenized_word, "猫")]
+        items = [self._payload(make_tokenized_word, "猫")]
         probe = _mock_response(
             result=[
-                {"canAdd": True, "error": None},
                 {"canAdd": False, "error": "field mapping is wrong"},
             ]
         )
@@ -5347,9 +5367,9 @@ class TestRejectedNoteNamesTheWord:
         config = replace(test_config, excluded_decks=("Archive",))
         service = AnkiService(config)
         service._existing_vocab_cache = set()
-        items = [self._payload(make_tokenized_word, "犬"), self._payload(make_tokenized_word, "猫")]
+        items = [self._payload(make_tokenized_word, "猫")]
         unsupported = _mock_response(error="unsupported action")
-        addible = _mock_response(result=[True, False])
+        addible = _mock_response(result=[False])
 
         with (
             patch(

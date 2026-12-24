@@ -33,7 +33,7 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.capabilities import CapabilityTarget
 from anki_miner.gui.presenters import GUIPresenter, GUIProgressCallback
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils import queue_state_store
+from anki_miner.gui.utils import queue_state_store, result_copy
 from anki_miner.gui.utils.queue_state_store import QueueItemSnapshot, QueueSnapshot
 from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.widgets._folder_series_screen import FolderSeriesScreenBase
@@ -49,6 +49,7 @@ from anki_miner.gui.widgets.log_widget import LogWidget
 from anki_miner.gui.widgets.progress_widget import ProgressWidget
 from anki_miner.gui.workers.deck_builder_worker import DeckBuilderWorker
 from anki_miner.models.deck_build import DeckBuildRequest, DeckCorpus, DeckSelectionMode
+from anki_miner.models.processing import NotMinedReason, NotMinedReport
 from anki_miner.services.corpus_aggregator import build_preview, rank_select
 from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.i18n import tr_format
@@ -853,11 +854,14 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         """Fold the run's whitelist into the receipt and draw the terminal progress line.
 
         Builds bypass Word Filters and Sentences and pick their own words, so
-        the run's not-mined report is not shown.
+        only the cards Anki did not confirm are named from the not-mined report.
         """
-        del not_mined
         if self._from_superseded_worker():
             return
+        if isinstance(not_mined, NotMinedReport):
+            for reason, line in result_copy.not_mined_lines(not_mined):
+                if reason is NotMinedReason.ANKI_FAILED:
+                    self.presenter.show_warning(line)
         self._record_receipt_whitelist(whitelist)
         if self._cancel_requested and total_cards > 0:
             # The item interrupted mid-build emits neither item_completed nor

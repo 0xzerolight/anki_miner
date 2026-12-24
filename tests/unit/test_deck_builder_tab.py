@@ -799,10 +799,15 @@ def test_a_build_writes_no_not_mined_block(ready_tab, workers):
     ready_tab.build_button.click()
 
     worker.item_completed.emit("id", 2)
-    worker.end(total_cards=2, not_mined=NotMinedReport.from_drops({"a": NotMinedReason.KNOWN}))
+    report = NotMinedReport.from_drops(
+        {"a": NotMinedReason.KNOWN, "b": NotMinedReason.ANKI_FAILED}, refusals={"b": "empty note"}
+    )
+    worker.end(total_cards=2, not_mined=report)
 
     assert ready_tab._receipt_widget.receipt.not_mined is None
     assert "Not mined:" not in ready_tab.log_widget.full_text()
+    # A card Anki refused is a real loss, so it is still named.
+    ready_tab.presenter.show_warning.assert_called_once_with("Anki did not confirm the card (1): b — empty note")
 
 
 def test_item_pairs_progress_moves_the_bar_and_the_published_count(ready_tab, workers, registry):

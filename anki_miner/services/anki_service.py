@@ -205,6 +205,21 @@ BUSY_WAIT_S = 30
 _SYNC_POLL_S = 1.0
 
 
+class _NotesRefused(AnkiConnectionError):
+    """The check before adding turned notes away for a reason other than a duplicate.
+
+    ``refusals`` maps each such note's index to Anki's reason (``None`` where an
+    older AnkiConnect gives none); ``duplicates`` is the check's verdict per note.
+    ``create_cards_batch`` leaves those notes out; every other caller fails on it.
+    """
+
+    def __init__(self, word: str, duplicates: list[bool], refusals: dict[int, str | None]) -> None:
+        reason = next(iter(refusals.values()))
+        super().__init__(f"Anki refused the card for '{word}'" + (f": {reason}" if reason else "."))
+        self.duplicates = duplicates
+        self.refusals = refusals
+
+
 def sync_after_run(config: AnkiMinerConfig, cards_created: int, cancelled: Callable[[], bool] | None = None) -> bool:
     """Sync Anki once after a run that added cards (AI-03, owner ruling R6).
 
@@ -348,8 +363,8 @@ class AnkiService:
         # Why each payload of the last create_cards_batch call did not become a
         # note, by mined_form: "duplicate" (the pre-add probe or the scanned-
         # vocabulary admission refused it, or Anki did when it was added on its
-        # own), "refused" (the probe cleared it but Anki did not add it: a null
-        # addNotes slot, or an error answer once it was added on its own) or
+        # own), "refused" (Anki did not add it: the pre-add check turned it away,
+        # a null addNotes slot, or an error answer once it was added on its own) or
         # "uncertain" (its request failed in flight, so Anki may hold it). A
         # payload in neither this nor last_created_mined_forms was never
         # submitted (a Stop, or an earlier failure). Read by the --api result's
@@ -1454,6 +1469,9 @@ class AnkiService:
         media_store_failures = 0
         in_flight: list[str] = []
         cancelled_between_batches = False
+        # Notes the pre-add check refused, and the first such refusal.
+        refused_by_check = 0
+        first_refusal: _NotesRefused | None = None
         # Whether card media travels inside addNotes this call; None until the
         # first batch with card media asks Anki.
         note_media: bool | None = None
@@ -1515,26 +1533,40 @@ class AnkiService:
                 # duplicates, but still validates every locally admitted note with
                 # duplicates allowed so bad fields fail before media side effects.
                 probe_notes = [self._build_note(item, set()).note for item in candidate_batch]
-                self._validate_notes_addible(
-                    [note for note, admitted in zip(probe_notes, batch_scan_admitted, strict=True) if admitted]
-                )
-                probe_flags = iter(
-                    self._probe_duplicates(
-                        [note for note, admitted in zip(probe_notes, batch_scan_admitted, strict=True) if not admitted]
-                    )
-                )
-                is_duplicate = [False if admitted else next(probe_flags) for admitted in batch_scan_admitted]
+                # A note Anki refuses here costs its own card, not the run, as
+                # one refused at addNotes does.
+                admitted_at = [k for k, admitted in enumerate(batch_scan_admitted) if admitted]
+                probed_at = [k for k, admitted in enumerate(batch_scan_admitted) if not admitted]
+                batch_refused: dict[int, str | None] = {}
+                try:
+                    self._validate_notes_addible([probe_notes[k] for k in admitted_at])
+                except _NotesRefused as e:
+                    first_refusal = first_refusal or e
+                    batch_refused.update((admitted_at[k], reason) for k, reason in e.refusals.items())
+                try:
+                    probe_flags = self._probe_duplicates([probe_notes[k] for k in probed_at])
+                except _NotesRefused as e:
+                    first_refusal = first_refusal or e
+                    probe_flags = e.duplicates
+                    batch_refused.update((probed_at[k], reason) for k, reason in e.refusals.items())
+                is_duplicate = [False] * len(candidate_batch)
+                for k, duplicate in zip(probed_at, probe_flags, strict=True):
+                    is_duplicate[k] = duplicate
+                for k, reason in batch_refused.items():
+                    form = candidate_batch[k].word.mined_form
+                    failed_words.append(form)
+                    not_created[form] = "refused"
+                    if reason:
+                        refusal_reasons[form] = reason
+                refused_by_check += len(batch_refused)
                 not_created.update(
                     (item.word.mined_form, "duplicate")
                     for item, duplicate in zip(candidate_batch, is_duplicate, strict=True)
                     if duplicate
                 )
-                batch = [item for item, duplicate in zip(candidate_batch, is_duplicate, strict=True) if not duplicate]
-                batch_allow_duplicate = [
-                    admitted
-                    for admitted, duplicate in zip(batch_scan_admitted, is_duplicate, strict=True)
-                    if not duplicate
-                ]
+                addable_at = [k for k, duplicate in enumerate(is_duplicate) if not duplicate and k not in batch_refused]
+                batch = [candidate_batch[k] for k in addable_at]
+                batch_allow_duplicate = [batch_scan_admitted[k] for k in addable_at]
                 batch_duplicates = sum(is_duplicate)
                 skipped_duplicates += batch_duplicates
                 probed_duplicates += batch_duplicates
@@ -1623,6 +1655,9 @@ class AnkiService:
                             len(word_data_list),
                         ),
                     )
+            if first_refusal is not None and refused_by_check == len(candidate_payloads):
+                # Every card refused before anything was added: the setup is wrong.
+                raise first_refusal
         finally:
             # Record whatever batches completed (all of them on success, the
             # earlier ones on a mid-run failure). Runs before the exception
@@ -1982,7 +2017,7 @@ class AnkiService:
         options, e.g. ``duplicateScope``) so ``canAdd`` reflects duplicate status,
         then classifies a note as a duplicate iff its per-note error contains the
         literal duplicate substring. Any OTHER non-null error (an empty first
-        field, a bad field mapping) is surfaced as an :class:`AnkiConnectionError`
+        field, a bad field mapping) is surfaced as a :class:`_NotesRefused`
         rather than silently miscounted as a duplicate — the core fix over the old
         null-slot inference. On an older AnkiConnect without
         ``canAddNotesWithErrorDetail`` (top-level "unsupported action"), falls back
@@ -2002,8 +2037,8 @@ class AnkiService:
         upload.
 
         Raises:
-            AnkiConnectionError: connection/transport failure, a malformed
-                response, or a per-note non-duplicate rejection.
+            _NotesRefused: Anki turned away one or more notes that are not duplicates.
+            AnkiConnectionError: connection/transport failure or a malformed response.
         """
         logger.debug("Anki duplicate probe: notes=%d", len(notes))
         if not notes:
@@ -2012,7 +2047,12 @@ class AnkiService:
 
         if self._checks_word_itself():
             flags = self._word_field_duplicates(notes)
-            self._validate_notes_addible([note for note, duplicate in zip(notes, flags, strict=True) if not duplicate])
+            kept = [k for k, duplicate in enumerate(flags) if not duplicate]
+            try:
+                self._validate_notes_addible([notes[k] for k in kept])
+            except _NotesRefused as e:
+                refusals = {kept[k]: reason for k, reason in e.refusals.items()}
+                raise _NotesRefused(self._word_value(notes[min(refusals)]), flags, refusals) from None
             logger.debug("Anki duplicate probe done: duplicates=%d word_field=true", sum(flags))
             return flags
 
@@ -2049,6 +2089,7 @@ class AnkiService:
             raise
 
         is_duplicate: list[bool] = []
+        refused: dict[int, str | None] = {}
         for i, item in enumerate(result):
             error = item.get("error")
             if not isinstance(error, str):
@@ -2065,8 +2106,11 @@ class AnkiService:
                     item.get("canAdd"),
                     error,
                 )
-                raise AnkiConnectionError(f"Anki refused the card for '{self._word_value(no_dup[i])}': {error}")
+                is_duplicate.append(False)
+                refused[i] = error
         is_duplicate = self._mark_repeated_fronts(stripped, is_duplicate)
+        if refused:
+            raise _NotesRefused(self._word_value(no_dup[min(refused)]), is_duplicate, refused)
         logger.debug("Anki duplicate probe done: duplicates=%d", sum(is_duplicate))
         return is_duplicate
 
@@ -2113,12 +2157,13 @@ class AnkiService:
         return flags
 
     def _validate_notes_addible(self, notes: list[dict]) -> None:
-        """Raise if any first-field-only note is invalid with duplicates allowed."""
+        """Raise :class:`_NotesRefused` if any first-field-only note is invalid with duplicates allowed."""
         if not notes:
             return
 
         stripped = [self._strip_note_for_probe(note, self._first_field) for note in notes]
         dup_allowed = [{**note, "options": {**note.get("options", {}), "allowDuplicate": True}} for note in stripped]
+        refused: dict[int, str | None] = {}
         try:
             result = _expect_list(
                 self._post_probe_with_retry(
@@ -2143,20 +2188,14 @@ class AnkiService:
                 len(notes),
                 bool,
             )
-            for index, can_add in enumerate(addible):
-                if not can_add:
-                    raise AnkiConnectionError(
-                        f"Anki refused the card for '{self._word_value(dup_allowed[index])}'."
-                    ) from None
-            return
-
-        for index, item in enumerate(result):
-            error = item.get("error")
-            if error is not None or item.get("canAdd") is not True:
-                detail = error if isinstance(error, str) and error else "note is not addable"
-                raise AnkiConnectionError(
-                    f"Anki refused the card for '{self._word_value(dup_allowed[index])}': {detail}"
-                )
+            refused = {index: None for index, can_add in enumerate(addible) if not can_add}
+        else:
+            for index, item in enumerate(result):
+                error = item.get("error")
+                if error is not None or item.get("canAdd") is not True:
+                    refused[index] = error if isinstance(error, str) and error else None
+        if refused:
+            raise _NotesRefused(self._word_value(dup_allowed[min(refused)]), [False] * len(notes), refused)
 
     def _probe_duplicates_fallback(self, stripped: list[dict], no_dup: list[dict]) -> list[bool]:
         """Classify duplicates via two diffed ``canAddNotes`` calls.
