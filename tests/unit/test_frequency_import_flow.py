@@ -303,6 +303,36 @@ class TestAddSource:
         # Existing chain untouched.
         assert [e.source_id for e in tab.frequency_panel.get_chain()] == ["existing"]
 
+    def test_retry_clears_the_previous_failure_banner(self, tab, monkeypatch, stub_worker, tmp_path):
+        monkeypatch.setattr(
+            file_dialogs, "pick_open_files", lambda *a, on_done, **kw: on_done([str(tmp_path / "list.csv")])
+        )
+        capture_infos(monkeypatch)
+        panel = tab.frequency_panel
+        monkeypatch.setattr(panel, "refresh_registry", lambda: None)
+        tab._frequency_import_flow._persist_chain = lambda _chain: None
+
+        tab._frequency_import_flow.add_source()
+        fire_failed(stub_worker.instances[0], "not a frequency list")
+        assert panel.issue_banner().current_issue().summary == "The frequency source could not be imported."
+
+        tab._frequency_import_flow.add_source()
+        fire_done(stub_worker.instances[1], "list", {"entry_count": 1, "source_name": "List"})
+
+        assert panel.issue_banner().current_issue() is None
+
+    def test_starting_an_import_keeps_a_failed_scan_notice(self, tab, monkeypatch, stub_worker):
+        """Only a successful scan clears it: a cancelled picker leaves the list unread."""
+        monkeypatch.setattr(file_dialogs, "pick_open_files", lambda *a, on_done, **kw: on_done([]))
+        panel = tab.frequency_panel
+        panel._on_scan_error("unreadable")
+        scan_issue = panel.issue_banner().current_issue()
+
+        tab._frequency_import_flow.add_source()
+
+        assert scan_issue is not None
+        assert panel.issue_banner().current_issue() == scan_issue
+
     def test_error_containing_word_cancel_still_surfaces_warning(self, tab, monkeypatch, stub_worker, tmp_path):
         # A genuine failure whose message merely CONTAINS "cancel" (e.g. a
         # filename / echoed HTTP body) must still show the error dialog — the

@@ -197,6 +197,7 @@ class ModalImportFlowMixin:
     _scan_worker: SingleCallWorker | None = None
     _scan_generation: int = 0
     _active_batch_cancel_hook: Callable[[], None] | None = None
+    _import_issue: ScreenIssue | None = None
 
     def _report_import_issue(self, summary: str, details: str = "") -> None:
         """Report an import failure where the user started it (decision D24).
@@ -222,7 +223,8 @@ class ModalImportFlowMixin:
             logger.info("Import scan superseded by a newer request, not shown: summary=%s", summary)
             return
         origin = getattr(self, "_panel", None) or self._parent
-        report_screen_issue(origin, ScreenIssue(summary=summary, details=details))
+        self._import_issue = ScreenIssue(summary=summary, details=details)
+        report_screen_issue(origin, self._import_issue)
 
     def _set_import_buttons_enabled(self, enabled: bool) -> None:
         """Toggle import-trigger buttons — provided by the concrete flow."""
@@ -800,7 +802,21 @@ class PanelImportFlowBase(ModalImportFlowMixin):
         if self._mutation_token is not None or not self._panel.prepare_for_mutation():
             return False
         self._mutation_token = self._panel.hold_mutation(kind)
+        self._clear_import_issue()
         return True
+
+    def _clear_import_issue(self) -> None:
+        """Drop this flow's own failure notice: a new run is replacing it.
+
+        Only its own. The panel's banner also carries failed-scan and remove
+        notices, and starting an import settles neither.
+        """
+        issue, self._import_issue = self._import_issue, None
+        if issue is None:
+            return
+        banner = self._panel.issue_banner()
+        if banner is not None and banner.current_issue() is issue:
+            self._panel.clear_screen_issue()
 
     def _adopt_rebuilt_index(self, trace_id: str) -> None:
         """Make an index rebuilt in place live; the chain itself is unchanged.
