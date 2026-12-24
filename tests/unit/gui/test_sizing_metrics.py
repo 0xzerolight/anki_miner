@@ -129,16 +129,16 @@ class TestApplyButtonSize:
     def test_the_floor_stays_under_the_stylesheet_box(self, qtbot):
         """A floor that outranks the stylesheet is not a floor, it is the height.
 
-        ``common.qss`` gives a button the same smallest step of padding plus a
-        1px border, so this must land at or below that or the D40 density would
-        be quietly overridden by its own safety net.
+        ``common.qss`` gives a button 5px of padding plus a 1px border, so this
+        must land at or below that or the D40 density would be quietly
+        overridden by its own safety net.
         """
         button = QPushButton("Mine Episode")
         qtbot.addWidget(button)
 
         apply_button_size(button)
 
-        assert button.minimumHeight() <= button.fontMetrics().height() + 2 * SPACING.xxs + 2
+        assert button.minimumHeight() <= button.fontMetrics().height() + 2 * 5 + 2
 
 
 class TestConfigureCardLayout:

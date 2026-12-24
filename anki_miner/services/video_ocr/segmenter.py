@@ -22,6 +22,9 @@ CHANGED_FRACTION = 0.0006
 MIN_OCR_SPAN = 0.5  # shorter spans coalesce with the next: at most ~2 OCR calls per second
 MIN_CUE = 0.3
 TYPEWRITER_PIECE_MAX = 1.0  # prefix merges only follow a piece this short (a held line is a real line)
+# A line this long that comes back one character different is the same line misread. Shorter ones
+# are not joined: 「そうだな」 and 「そうかな」 are two lines.
+MISREAD_MIN_CHARS = 6
 
 _LUMA_BGR = np.array([0.114, 0.587, 0.299], dtype=np.float32)
 
@@ -89,6 +92,14 @@ def _continues(previous: str, current: str) -> bool:
     return current.startswith(previous) or (len(previous) >= 2 and current.startswith(previous[:-1]))
 
 
+def _misreads(held: str, text: str) -> bool:
+    """``text`` is ``held`` with one character added, dropped or swapped, in a line long enough to tell."""
+    if min(len(held), len(text)) < MISREAD_MIN_CHARS:
+        return False
+    i = next((i for i, (a, b) in enumerate(zip(held, text, strict=False)) if a != b), min(len(held), len(text)))
+    return held[i + 1 :] == text[i + 1 :] or held[i:] == text[i + 1 :] or held[i + 1 :] == text[i:]
+
+
 def segment(
     samples: Iterable[tuple[float, np.ndarray]],
     read_text: Callable[[np.ndarray], str],
@@ -100,6 +111,7 @@ def segment(
     cues: list[Cue] = []
     current: Cue | None = None
     piece = 0.0  # how long current's latest text has been on screen
+    seen: dict[str, float] = {}  # how long each reading of that text lasted
     for group in _groups(_spans(samples, 1.0 / fps, on_progress)):
         text = read_text(group.last)
         if not text:
@@ -111,14 +123,22 @@ def segment(
         if current is not None and text == current.text:
             current = Cue(current.start, group.end, text)
             piece += duration
+            seen[text] += duration
         elif current is not None and piece <= TYPEWRITER_PIECE_MAX + 1e-9 and _continues(current.text, text):
             current = Cue(current.start, group.end, text)
             piece = duration
+            seen = {text: duration}
+        elif current is not None and _misreads(current.text, text):
+            seen[text] = seen.get(text, 0.0) + duration
+            longest = text if seen[text] > seen[current.text] + 1e-9 else current.text
+            current = Cue(current.start, group.end, longest)
+            piece += duration
         else:
             if current is not None:
                 cues.append(current)
             current = Cue(group.start, group.end, text)
             piece = duration
+            seen = {text: duration}
     if current is not None:
         cues.append(current)
     return [c for c in cues if c.end - c.start >= MIN_CUE - 1e-9]

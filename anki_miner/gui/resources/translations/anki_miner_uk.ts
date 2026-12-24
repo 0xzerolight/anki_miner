@@ -544,6 +544,10 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>Виберіть тип нотатки…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>Поле лічильного слова</translation>
     </message>
@@ -744,10 +748,6 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>Цільова колода для нових карток.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>Виберіть тип нотатки…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>Тип нотатки</translation>
     </message>
@@ -872,8 +872,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>Поле аудіо виразу</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>Аудіо вимови слова; порожнє вимикає. Джерела налаштовуються в налаштуваннях аудіо.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>Аудіо вимови слова; порожнє поле вимикає його. Джерела — у розділі Налаштування → Аудіо слів.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -984,8 +984,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>Поле перекладу</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>Зберігає рядок субтитрів другою мовою для речення (Відео -&gt; Одне, коли додаткові субтитри ввімкнено в розділі «Речення»). Порожнє = пропустити.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>Зберігає рядок перекладу з других субтитрів. Вмикається в розділі Налаштування → Речення. Порожнє = пропустити.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1144,6 +1144,14 @@ Continue anyway?</source>
         <translation>Завантаження Anki Miner v%1</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>Не вдалося завантажити оновлення. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>Не вдалося встановити оновлення: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>Завершіть або скасуйте поточне завдання, потім перезапустіть, щоб оновити.</translation>
     </message>
@@ -1236,8 +1244,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 Підтримувані формати: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (підтеки дикторів), JPod legacy (основи {reading} - {expression}).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>Цей аудіопакет уже встановлено.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>Пакет %1 з %2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>Не вдалося імпортувати аудіопакет.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Нічого не імпортовано.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1252,10 +1272,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
         <translation>Скасовано до обробки решти пакетів.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>Нічого не імпортовано.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>Аудіопакети додано</translation>
     </message>
@@ -1266,10 +1282,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>Cancelling…</source>
         <translation>Скасування…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>Не вдалося імпортувати аудіопакет.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1298,6 +1310,10 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Не вдалося додати аудіобазу даних Android.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>Цю аудіобазу Android уже встановлено.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1970,6 +1986,10 @@ No index files are deleted.</source>
         <translation>Видобування серіалу %1 з %2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>Деякі епізоди не вдалося видобути.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>Теку не знайдено: %1</translation>
     </message>
@@ -2082,6 +2102,22 @@ No index files are deleted.</source>
         <translation>Синхронізація аудіокниги</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>Субтитри не записано — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>Ніщо в цьому аудіо не збіглося з книгою.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Не вдалося прочитати аудіо в цьому файлі.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>Не вдалося відкрити книгу.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>Аудіокнига</translation>
     </message>
@@ -2092,6 +2128,10 @@ No index files are deleted.</source>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>Транскрибує аудіокнигу й прив’язує до неї в часі речення самої книги, записуючи .srt поруч із кожним аудіофайлом. Тека читається як одна книга в порядку назв файлів.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>Файл EPUB або текстовий:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2112,10 +2152,6 @@ No index files are deleted.</source>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>Усі аудіофайли в теці за порядком назв, по одному .srt на кожен. Тека з теками книг (у кожній свій EPUB і аудіо) синхронізує всі книги по черзі.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>Файл EPUB або текстовий:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2226,6 +2262,10 @@ No index files are deleted.</source>
         <translation>Немає права на запис у теку для результатів.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Цієї теки для результатів більше не існує.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Модель транскрибування %1 не готова.</translation>
     </message>
@@ -2240,6 +2280,10 @@ No index files are deleted.</source>
     <message>
         <source>Books: %1 — %2</source>
         <translation>Книги: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Не вдалося використати відеокарту. Транскрибування виконується на процесорі, це повільніше.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2260,12 +2304,12 @@ No index files are deleted.</source>
         <translation>Книгу %1 не вдалося завантажити: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>Не вдалося завантажити його книгу</translation>
+        <source>its book could not be loaded</source>
+        <translation>не вдалося завантажити книгу для цього файлу</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже існує</translation>
+        <source>already exists</source>
+        <translation>уже існує</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2292,8 +2336,8 @@ No index files are deleted.</source>
         <translation>Прив’язано речень: %1; без аудіо між ними: %2</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Мовлення не виявлено</translation>
+        <source>no speech detected</source>
+        <translation>мовлення не виявлено</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2890,12 +2934,12 @@ No index files are deleted.</source>
         <translation>Створюйте субтитри з аудіо за допомогою локальної моделі Whisper, коли їх немає.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>Перенесення теки зберігання ресурсів</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>Зміна теки зберігання словників</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>Змініть місце зберігання словників та інших індексованих ресурсів, відновіть їх із диска або повторно імпортуйте все.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>Виберіть, де зберігати словники. Уже встановлені словники не переносяться. «Відновити з диска» та «Повторно імпортувати все» — на тій самій сторінці.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2962,8 +3006,8 @@ No index files are deleted.</source>
         <translation>Зберігайте кадр зі сцени на картку. «Обрізати зображення манґи до хмарки реплік» показує хмарку й малюнок навколо неї замість усієї сторінки.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>Анімовані кліпи (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>Анімовані кліпи (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2998,8 +3042,8 @@ No index files are deleted.</source>
         <translation>Стиль карток / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>Застосуйте вбудований стиль картки або власний CSS.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>Визначення оформлюються автоматично, зокрема власним стилем кожного словника. Щоб оновити стиль старіших карток, скористайтеся опцією «Стиль» у розділі Утиліти → Доповнення.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3050,6 +3094,14 @@ No index files are deleted.</source>
         <translation>Укажіть адресу AnkiConnect; «Оновити» повторно перевіряє з’єднання із запущеним Anki. Якщо в AnkiConnect налаштовано ключ API, додайте його до адреси: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner надсилає його з кожним запитом і ніколи не записує в журнал.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Відкривати Anki разом з Anki Miner</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Запускайте Anki під час відкриття Anki Miner, якщо його ще не запущено.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>Синхронізувати Anki після видобування</translation>
     </message>
@@ -3066,12 +3118,36 @@ No index files are deleted.</source>
         <translation>«Заповнити автоматично» читає поля вашого типу нотатки й заповнює всі зіставлення. Lapis, Kiku і Senren (лише японська) та Anki Miner Note розпізнаються й заповнюються повністю.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>Вибір типу картки</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>Для типів нотаток із полями-маркерами, як-от JP Mining Note, виберіть, якою карткою стане кожне слово: слово й речення, клік, речення чи аудіо.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>Створювати картки в порядку появи</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>Додавайте картки до Anki в тому порядку, у якому слова трапляються в матеріалі.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>Жирне видобуте слово в реченні</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>Виділяйте видобуте слово жирним у полях речення на картках.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>Видобувати цілі речення з кількох рядків субтитрів</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>Об’єднуйте сусідні рядки субтитрів, щоб на картці було ціле речення, а не уривок.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3150,8 +3226,8 @@ No index files are deleted.</source>
         <translation>Синхронізація аудіокниги з її EPUB</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>Транскрибуйте аудіокнигу й синхронізуйте з нею речення самої книги, отримуючи .srt для вкладки «Аудіокниги», розділу Читання → Субтитри або читалки. Повторний запуск на тому самому аудіо використовує збережену транскрипцію замість нового транскрибування.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>Транскрибуйте аудіокнигу й прив’яжіть до неї за часом речення самої книги: вийде .srt для вкладки «Аудіокниги», розділу Читання → Субтитри або читалки. Повторний запуск із тим самим аудіо використовує збережену транскрипцію, а не транскрибує заново.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3352,8 +3428,8 @@ No index files are deleted.</source>
         <translation>Налаштування змінилися після цього сканування; проскануйте знову перед застосуванням.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Не вдалося отримати назви колод з Anki — сканування всіх колод.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Не вдалося отримати назви колод з Anki — чи запущено Anki?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3560,8 +3636,8 @@ No index files are deleted.</source>
         <translation>Цих полів немає в типі нотатки: {fields}. Виправте їх у розділі Налаштування → Картки й Anki.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>Пропущено (ресурс не завантажено): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>Пропущено, у налаштуваннях немає джерела: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3624,8 +3700,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>Не вдалося додати мітку до деяких нотаток (див. журнал).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>Не вдалося додати мітки до деяких нотаток.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3641,6 +3717,14 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
             <numerusform>Не вдалося додати до Anki %n медіафайл; проскануйте знову, щоб повторити.</numerusform>
             <numerusform>Не вдалося додати до Anki %n медіафайли; проскануйте знову, щоб повторити.</numerusform>
             <numerusform>Не вдалося додати до Anki %n медіафайлів; проскануйте знову, щоб повторити.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>Не вдалося завершити доповнення карток. Уже оновлено %n нотатку.</numerusform>
+            <numerusform>Не вдалося завершити доповнення карток. Уже оновлено %n нотатки.</numerusform>
+            <numerusform>Не вдалося завершити доповнення карток. Уже оновлено %n нотаток.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3780,6 +3864,30 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Ця збірка ffmpeg не може записувати вибраний формат. Виберіть інший формат або встановіть іншу збірку ffmpeg.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>Для цього файлу не знайдено субтитрів. Виберіть файл субтитрів.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>Вибраної доріжки субтитрів немає в цьому файлі.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>У цьому файлі лише графічні субтитри, за ними не можна стиснути аудіо.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>Не вдалося прочитати субтитри всередині цього файлу. Виберіть файл субтитрів.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>У субтитрах для цього файлу не знайдено діалогів.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>У цьому файлі немає аудіодоріжки.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Вхідні дані</translation>
     </message>
@@ -3790,22 +3898,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>Стисніть відео- чи аудіофайл лише до вимовлених діалогів.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>Медіафайл:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>Файл субтитрів:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>Тека з медіа:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>Тека з субтитрами:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3828,6 +3920,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Стиснути всі медіафайли у вибраній теці.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>Медіафайл:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>У це поле потрібно вказати відео- або аудіофайл.</translation>
     </message>
@@ -3848,6 +3944,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Виберіть аудіодоріжку або вбудовану доріжку субтитрів для стиснення.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>Файл субтитрів:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>Необов’язково — знаходиться автоматично</translation>
     </message>
@@ -3856,16 +3956,32 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>У це поле потрібно вказати файл субтитрів.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>Тека з медіа:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>Тека з субтитрами:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>Необов’язково. Якщо задано, медіа зіставляються із субтитрами за номером епізоду; інакше кожен файл визначається автоматично.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>Параметри</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>Відступ:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>Зсув субтитрів:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Формат:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Параметри</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3876,20 +3992,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Тиша, що залишається з кожного боку кожного рядка діалогу перед об’єднанням.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>Зсув субтитрів:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> с</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>Налаштувати таймінг субтитрів (додатне значення — пізніше, від’ємне — раніше)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>Формат:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3992,12 +4100,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Такий об’єднаний файл уже існує. Перейменуйте його або ввімкніть перезапис.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>У цій теці не знайдено медіафайлів.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>Кілька медіафайлів записувалися б в один і той самий вихідний файл.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>Немає права на запис у теку для результатів.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Цієї теки для результатів більше не існує.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -4020,10 +4136,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Цієї теки із субтитрами більше не існує.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>У цій теці не знайдено медіафайлів.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>Не вдалося просканувати цю теку з медіа.</translation>
     </message>
@@ -4032,8 +4144,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Зіставлено %1 з %2 медіафайлів.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>Незіставлені медіафайли: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Не знайдено субтитрів для: %1 і ще %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Не знайдено субтитрів для: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4062,8 +4178,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Об’єднання: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже існує</translation>
+        <source>already exists</source>
+        <translation>уже існує</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4104,6 +4220,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>У %1 не знайдено рядків діалогу</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 не містить аудіодоріжки.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4188,10 +4308,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Скасувати</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>Теки сезону</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>Тека з відео:</translation>
     </message>
@@ -4212,6 +4328,18 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Зсув перекладу:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>Назва колоди:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>Вибір слів:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>Теки сезону</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> с</translation>
     </message>
@@ -4226,14 +4354,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Deck Settings</source>
         <translation>Параметри колоди</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>Назва колоди:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>Вибір слів:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4404,12 +4524,16 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Вихідна колода:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>Виберіть колоду…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>Поле слова:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>Нова колода:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>Виберіть колоду…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4422,10 +4546,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>(none — generate)</source>
         <translation>(немає — створити)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>Нова колода:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4632,11 +4752,19 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>Anki не прийняв %n нотатку (див. журнал).</numerusform>
-            <numerusform>Anki не прийняв %n нотатки (див. журнал).</numerusform>
-            <numerusform>Anki не прийняв %n нотаток (див. журнал).</numerusform>
+            <numerusform>%n нотатку не прийнято в Anki.</numerusform>
+            <numerusform>%n нотатки не прийнято в Anki.</numerusform>
+            <numerusform>%n нотаток не прийнято в Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>Не вдалося завершити фільтрування колоди. Уже скопійовано %n нотатку.</numerusform>
+            <numerusform>Не вдалося завершити фільтрування колоди. Уже скопійовано %n нотатки.</numerusform>
+            <numerusform>Не вдалося завершити фільтрування колоди. Уже скопійовано %n нотаток.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4714,12 +4842,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Словники (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>Цей словник уже встановлено.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>Словник %1 з %2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>Не вдалося імпортувати словник.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Нічого не імпортовано.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4740,10 +4876,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>Скасовано до решти словників.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>Нічого не імпортовано.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5114,6 +5246,14 @@ No files on disk are deleted.</source>
         <translation>Завантаження yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>Не вдалося завантажити yt-dlp.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Спробувати ще раз</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>Перебіг</translation>
     </message>
@@ -5234,6 +5374,14 @@ No files on disk are deleted.</source>
         <translation>Якість:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>Власний формат:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>Мова аудіо:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>Найкраща доступна</translation>
     </message>
@@ -5266,10 +5414,6 @@ No files on disk are deleted.</source>
         <translation>Власний формат…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>Власний формат:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>Рядок формату yt-dlp, напр. bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5292,10 +5436,6 @@ No files on disk are deleted.</source>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>Виберіть мови субтитрів за назвою.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>Мова аудіо:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5423,10 +5563,6 @@ No files on disk are deleted.</source>
         <source>Already downloaded</source>
         <translation>Уже завантажено</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>Скасовано</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5468,6 +5604,10 @@ No files on disk are deleted.</source>
         <translation>TTS аудіо речень повертав відповіді без аудіо (імовірно, обмеження частоти запитів) — аудіо речень пропущено в цьому запуску, спробу буде повторено наступного разу</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 не відповідає. До кінця цього запуску пропускається; під час наступного запуску буде нова спроба.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>Отримання аудіо виразів</translation>
     </message>
@@ -5506,6 +5646,14 @@ No files on disk are deleted.</source>
     <message>
         <source>hanja-containing</source>
         <translation>з ханча</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Очікування завершення синхронізації Anki…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki не запущено. Відкрийте Anki, щоб продовжити.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5588,14 +5736,6 @@ No files on disk are deleted.</source>
         <translation>Розуміння: %1% слів уже відомі</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>Усі слова цього запуску (%n) уже відомі — нових карток не створено</numerusform>
-            <numerusform>Усі слова цього запуску (%n) уже відомі — нових карток не створено</numerusform>
-            <numerusform>Усі слова цього запуску (%n) уже відомі — нових карток не створено</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>Білий список: примусово включено %n слово</numerusform>
@@ -5608,6 +5748,10 @@ No files on disk are deleted.</source>
         <translation>Включно з уже відомими словами</translation>
     </message>
     <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>Не вдалося прочитати список відомих слів. У цьому запуску можуть з’явитися слова, які ви позначили як відомі.</translation>
+    </message>
+    <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
         <translation>БД відомих слів синхронізовано: нових слів — %1 (усього — %2)</translation>
     </message>
@@ -5618,6 +5762,14 @@ No files on disk are deleted.</source>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>Лише %1% з перших %2 слів мають статтю у ваших словниках. Чи цей файл справді мовою, яку ви видобуваєте?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>Не знайдено аудіодоріжки мовою %1. Використовується доріжка %2.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>Не знайдено аудіодоріжки мовою %1. Використовується доріжка %2 (%3).</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5716,11 +5868,11 @@ No files on disk are deleted.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>Пропущено %n слово, яке Anki позначив як дублікат (той самий вираз)</numerusform>
-            <numerusform>Пропущено %n слова, які Anki позначив як дублікати (той самий вираз)</numerusform>
-            <numerusform>Пропущено %n слів, які Anki позначив як дублікати (той самий вираз)</numerusform>
+            <numerusform>Пропущено %n слово: уже є в Anki</numerusform>
+            <numerusform>Пропущено %n слова: уже є в Anki</numerusform>
+            <numerusform>Пропущено %n слів: уже є в Anki</numerusform>
         </translation>
     </message>
     <message>
@@ -6024,20 +6176,20 @@ No files on disk are deleted.</source>
         <translation>Слова залишаються відомими після того, як їхні картки Anki видалено, призупинено або переміщено до виключеної колоди. «Перебудувати БД відомих слів» (у вікні «Керування відомими словами») забуває їх.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>Керування відомими словами…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>Переглядайте, вилучайте, експортуйте або скидайте слова, додані до локального списку відомих слів з «Куратора слів».</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>Вважати відомими написання каною відомих слів</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>Коли субтитри пишуть слово каною (напр. うなずく), а словникова форма з кандзі (頷く) уже є у вашій колекції чи списку відомих, пропускати його замість створення другої картки. Написання з кандзі так ніколи не об’єднуються.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>Керування відомими словами…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>Переглядайте, вилучайте, експортуйте або скидайте слова, додані до локального списку відомих слів з «Куратора слів».</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6264,6 +6416,10 @@ No files on disk are deleted.</source>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>Не вдалося імпортувати джерело частотності.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>Це джерело частотності вже встановлено.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6802,6 +6958,14 @@ No index files are deleted.</source>
         <translation>Керування відомими словами</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>Завантаження…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>Не вдалося відкрити список відомих слів.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>Локальні відомі слова</translation>
     </message>
@@ -6870,6 +7034,10 @@ No index files are deleted.</source>
         <translation>Додано вами: %1 · Видобуто Anki Miner: %2 · З Anki: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>Не вдалося змінити список відомих слів.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>експорт повторень jpdb</translation>
     </message>
@@ -6916,18 +7084,18 @@ No index files are deleted.</source>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
-        <translation>Виявлено: %1 — імпортується кожен запис.
+Words found: %2. Continue?</source>
+        <translation>Виявлено: %1 — імпортуються всі записи.
 
-Слів до додавання: %2. Продовжити?</translation>
+Знайдено слів: %2. Продовжити?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
-        <translation>Виявлено: %1 — записів: %2, відомими вважаються: %3.
+Words found: %3. Continue?</source>
+        <translation>Виявлено: %1 — записів: %2, з них вважаються відомими: %3.
 
-Слів до додавання: %3. Продовжити?</translation>
+Знайдено слів: %3. Продовжити?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7296,6 +7464,10 @@ Words to add: %3. Continue?</source>
         <translation>Гучність</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>Налаштування зайняті завантаженням або імпортом. Спробуйте ще раз, коли його буде завершено.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner оновлено</translation>
     </message>
@@ -7404,10 +7576,6 @@ Words to add: %3. Continue?</source>
         <translation>Приєднатися до Discord</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>Налаштування зайняті завантаженням або імпортом. Спробуйте ще раз, коли його буде завершено.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>Не вдалося створити ярлик на робочому столі.</translation>
     </message>
@@ -7464,8 +7632,20 @@ Words to add: %3. Continue?</source>
         <translation>Жоден із ваших словників не публікує оновлень.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>Словники актуальні (не вдалося перевірити: %1).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>Не вдалося перевірити оновлення словників. Перевірте з’єднання з інтернетом.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>Не вдалося перевірити оновлення словників. Спробуйте пізніше.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>Не вдалося перевірити: %1. Решта словників актуальні.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>Не вдалося перевірити словників: %1. Решта актуальні.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7556,6 +7736,10 @@ Words to add: %3. Continue?</source>
         <translation>JMdict готовий (записів: %1)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>Не вдалося підготувати словник JMdict.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>Доступна версія %1.</translation>
     </message>
@@ -7644,10 +7828,6 @@ Words to add: %3. Continue?</source>
         <translation>Видобування медіа: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>не вдалося видобути аудіо</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>Немає аудіо: %1</translation>
     </message>
@@ -7655,9 +7835,25 @@ Words to add: %3. Continue?</source>
         <source>No screenshot: %1</source>
         <translation>Немає знімка екрана: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>Не вдалося отримати аудіо або зображення для %n слова: %1</numerusform>
+            <numerusform>Не вдалося отримати аудіо або зображення для %n слів: %1</numerusform>
+            <numerusform>Не вдалося отримати аудіо або зображення для %n слів: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>Не вдалося отримати аудіо або зображення для %n слова.</numerusform>
+            <numerusform>Не вдалося отримати аудіо або зображення для %n слів.</numerusform>
+            <numerusform>Не вдалося отримати аудіо або зображення для %n слів.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>не вдалося видобути медіа — див. журнал</translation>
+        <source>Cards without audio: %1</source>
+        <translation>Картки без аудіо: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7896,10 +8092,6 @@ Words to add: %3. Continue?</source>
         <translation>Мова видобування</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Мова</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>Перемикання змінює словники, фільтри, колоду й поля карток на власні налаштування цієї мови. Мова інтерфейсу налаштовується окремо (Налаштування → Загальні).</translation>
     </message>
@@ -7970,6 +8162,54 @@ Words to add: %3. Continue?</source>
         <translation>Не вдалося з’єднатися з AnkiConnect. Anki запущено?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Триває синхронізація Anki. Дочекайтеся її завершення й спробуйте ще раз.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki зараз зайнято, відповіді немає. Зачекайте, доки поточна дія завершиться, і спробуйте ще раз.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>Колоди «%1» немає в Anki. Виберіть наявну колоду в розділі Налаштування → Картки й Anki.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Тип нотатки ще не вибрано. Виберіть його в розділі Налаштування → Картки й Anki.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Типу нотатки «%1» немає в Anki. Виберіть інший у розділі Налаштування → Картки й Anki.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>Поля картки не підходять до вашого типу нотатки. Виправте їх у розділі Налаштування → Картки й Anki.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>У цьому файлі немає відеозображення.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>Цей відеофайл не читається.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Для видобування потрібен словник. Додайте його в розділі Налаштування → Словники.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>Після оновлення застосунку потрібен повторний імпорт: %1. У налаштуваннях натисніть Більше → Повторно імпортувати все.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>Помилка: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Відкрити налаштування</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>Не вдалося виконати видобування.</translation>
     </message>
@@ -7992,10 +8232,6 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Waiting for your word review</source>
         <translation>Очікування вашого перегляду слів</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>Помилка: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8138,6 +8374,14 @@ Words to add: %3. Continue?</source>
         <translation>mokuro не встановлено. Встановіть його в розділі налаштування OCR манґи.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>Відеокарті забракло пам’яті. Зніміть прапорець «Використовувати GPU, якщо доступний» і запустіть знову.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>Не вдалося завантажити моделі OCR. Перевірте з’єднання.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>Манґа</translation>
     </message>
@@ -8267,20 +8511,20 @@ Words to add: %3. Continue?</source>
         <translation>Цієї теки більше не існує.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>Немає права на запис у теку з манґою.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro записує свої файли .mokuro поруч із томами; перевірте права доступу до %1.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>У тій теці не знайдено томів манґи.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>Том — це тека із зображеннями сторінок (.jpg, .png, .webp, .avif) або архів .cbz/.zip. Тека серії містить по одному такому елементу на том.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>Немає права на запис у теку з манґою.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro записує свої файли .mokuro поруч із томами; перевірте права доступу до %1.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8443,6 +8687,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>Не вдалося імпортувати джерело наголосу.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>Це джерело наголосу вже встановлено.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8765,6 +9013,14 @@ No index files are deleted.</source>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>Додано відео зі списку відтворення «%2»: %1.</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1 — приватне або видалене відео.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>%1 — приватні або видалені відео.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9609,6 +9865,10 @@ No index files are deleted.</source>
         <translation>У розділі Налаштування → Картки й Anki не зіставлено поле Picture, тому зображення колоди не буде скопійовано.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>Відкрити налаштування</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>Запуск…</translation>
     </message>
@@ -10140,6 +10400,10 @@ No index files are deleted.</source>
         <translation>Не вдалося завантажити жодної сторінки.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>Не вдалося завантажити сторінок: %1 з %2.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>Завантажено: %1.</translation>
     </message>
@@ -10152,8 +10416,16 @@ No index files are deleted.</source>
         <translation>Сторінка недоступна. Перевірте адресу та з’єднання.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>Сайт не надіслав сторінку.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>Такої сторінки не існує. Перевірте адресу.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>Сайт зараз не відповідає. Спробуйте пізніше.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>Сайт не надіслав сторінку. Скопіюйте текст у браузері та вставте його сюди.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10168,8 +10440,8 @@ No index files are deleted.</source>
         <translation>Це не вебадреса.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>На цій сторінці не знайдено тексту статті. Сторінки, що виводять текст через JavaScript, прочитати не можна.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>На цій сторінці не знайдено тексту статті. Скопіюйте текст у браузері та вставте його сюди.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10578,6 +10850,10 @@ No index files are deleted.</source>
         <translation>Скасувати</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>Спробувати ще раз</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>Повторити налаштування</translation>
     </message>
@@ -10596,6 +10872,10 @@ No index files are deleted.</source>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>Налаштування ресурсів зайняті або їх не вдалося зберегти. Дочекайтеся завершення активного завдання і спробуйте ще раз.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>Мова видобування або тека ресурсів змінилася. Почніть завантаження знову.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10716,16 +10996,20 @@ No index files are deleted.</source>
         <translation>Імпортовано, але не ввімкнено. Натисніть «Завантажити», щоб спробувати ще раз.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>Встановлено: %1, з помилкою: %2.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>Жодних ресурсів не встановлено.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>Ресурси встановлено.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>Словник встановлено. Не вдалося встановити: %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>Словник не встановлено. %1 Натисніть «Завантажити», щоб спробувати ще раз.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>Не вдалося встановити: %1. %2 Натисніть «Завантажити», щоб спробувати ще раз.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10772,6 +11056,22 @@ No index files are deleted.</source>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>Карток не створено. Усі слова вже відомі.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>Карток не створено. Слів не знайдено.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>Карток не створено. У ваших словниках немає статті для жодного нового слова.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>Карток не створено. Ваші фільтри прибрали всі нові слова.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>Карток не створено. Їх не прийнято в Anki.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10929,6 +11229,10 @@ No index files are deleted.</source>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10978,6 +11282,10 @@ No index files are deleted.</source>
     <message>
         <source>Export words…</source>
         <translation>Експорт слів…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>Скасування стане доступним після завершення видобування.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11324,40 +11632,40 @@ No index files are deleted.</source>
         <translation>Не вдалося просканувати теку словників: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>Не вдалося завантажити ланцюжок словників: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>Не вдалося завантажити ваші словники. Імпортуйте їх повторно в розділі Налаштування → Словники.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>Ланцюжок словників завантажено: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>Пропуск недоступних постачальників: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>Не вдалося завантажити словник «%1». Імпортуйте його повторно в розділі Налаштування → Словники.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>Картки не матимуть визначень, доки ви не додасте словник у розділі Налаштування → Словники.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Для видобування потрібен словник. Додайте його в розділі Налаштування → Словники.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>Джерело тонального наголосу «%1» недоступне; пропущено</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Не вдалося завантажити джерело тонального наголосу «%1». Імпортуйте його повторно в розділі Налаштування → Тональний наголос.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>Дані тонального наголосу завантажено: джерел — %1, записів — %2</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>Не вдалося завантажити дані тонального наголосу: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Не вдалося завантажити дані тонального наголосу. Імпортуйте їх повторно в розділі Налаштування → Тональний наголос.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>Дані частотності завантажено: джерел — %1, записів — %2</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>Не вдалося завантажити дані частотності: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>Не вдалося завантажити дані частотності. Імпортуйте їх повторно в розділі Налаштування → Частотність.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11368,8 +11676,8 @@ No index files are deleted.</source>
         <translation>Пропуск запису аудіопакета без ID пакета</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>Аудіопакет «%1» недоступний; пропущено</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>Не вдалося завантажити аудіопакет «%1». Імпортуйте його повторно в розділі Налаштування → Аудіо слів.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11552,8 +11860,28 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
         <translation>Завантаження…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>Не вдалося оновити yt-dlp. Перевірте з’єднання і спробуйте ще раз.</translation>
+        <source>No internet connection.</source>
+        <translation>Немає з’єднання з інтернетом.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub обмежує кількість запитів. Спробуйте ще раз за годину.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>Нова версія ще публікується. Спробуйте пізніше.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>Для цієї системи немає збірки yt-dlp. Встановіть yt-dlp і додайте його до PATH.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub не дав придатної відповіді. Спробуйте пізніше.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>Не вдалося оновити yt-dlp.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11658,6 +11986,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Скинути всі налаштування до типових?
 
 Встановлені ресурси й тема залишаться.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>Не вдалося скинути налаштування.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -12052,6 +12384,18 @@ Your installed resources and your theme are kept.</source>
         <translation>Створення субтитрів</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>Субтитри не створено — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Не вдалося прочитати аудіо в цьому файлі.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>У цьому файлі немає аудіодоріжки.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Вхідні дані</translation>
     </message>
@@ -12060,12 +12404,20 @@ Your installed resources and your theme are kept.</source>
         <translation>Мова:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>Транскрибування не готове. Відкрийте Налаштування → Транскрибування й вирівнювання, щоб завершити налаштування.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>Режим:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>Відео- чи аудіофайл:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>Тека з відео чи аудіо:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>Транскрибування не готове. Відкрийте Налаштування → Транскрибування й вирівнювання, щоб завершити налаштування.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -12084,16 +12436,8 @@ Your installed resources and your theme are kept.</source>
         <translation>Транскрибувати кожен відео- чи аудіофайл у вибраній теці.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>Відео- чи аудіофайл:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>У це поле потрібно вказати відео- або аудіофайл.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>Тека з відео чи аудіо:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12132,12 +12476,20 @@ Your installed resources and your theme are kept.</source>
         <translation>Немає права на запис у теку для результатів.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Цієї теки для результатів більше не існує.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Модель транскрибування %1 не готова.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>Відкрити налаштування транскрибування</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Не вдалося використати відеокарту. Транскрибування виконується на процесорі, це повільніше.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12170,8 +12522,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже існує</translation>
+        <source>already exists</source>
+        <translation>уже існує</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12186,8 +12538,12 @@ Your installed resources and your theme are kept.</source>
         <translation>Готово</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Мовлення не виявлено</translation>
+        <source>no speech detected</source>
+        <translation>мовлення не виявлено</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 не містить аудіодоріжки.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12358,6 +12714,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Тека з субтитрами:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>Вирівнювати за:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>Режим:</translation>
     </message>
@@ -12384,10 +12744,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>У це поле потрібно вказати файл субтитрів.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>Вирівнювати за:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12474,6 +12830,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Немає права на запис у теку для результатів.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Цієї теки для результатів більше не існує.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>Виберіть відеофайл, перш ніж виправляти таймінг субтитрів.</translation>
     </message>
@@ -12502,12 +12862,20 @@ Your installed resources and your theme are kept.</source>
         <translation>Цієї теки із субтитрами більше не існує.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>У тій теці не знайдено відео.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>Зіставлено відеофайлів: %1 з %2.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>Незіставлені відеофайли: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Не знайдено субтитрів для: %1 і ще %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Не знайдено субтитрів для: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12524,8 +12892,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже існує</translation>
+        <source>already exists</source>
+        <translation>уже існує</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12536,15 +12904,23 @@ Your installed resources and your theme are kept.</source>
         <translation>Таймінг виправлено за допомогою %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>немає надійного вирівнювання</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>Не вдалося виправити таймінг %1: %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>Не вдалося зіставити ці субтитри з відео. Можливо, вони для іншого епізоду чи іншої версії.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>У цьому відео немає аудіодоріжки.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>У файлі субтитрів немає рядків.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>в еталонних субтитрах немає рядків діалогу</translation>
@@ -12560,10 +12936,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>Результат %1 відхилено: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>немає надійного вирівнювання</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12728,10 +13100,6 @@ Your installed resources and your theme are kept.</source>
         <translation>Модель Vulkan</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>Завантажити модель</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>Завантажити ваги вибраної моделі Whisper у теку моделей ASR Anki Miner. Потрібно, перш ніж можна буде створювати субтитри.</translation>
     </message>
@@ -12822,6 +13190,14 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>Налаштувати розпізнавання мовлення (приблизно %1 МБ)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>Завантажити модель</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>Завантажити модель (близько %1 МБ)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -13126,6 +13502,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Видобування доріжок</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>Нічого не збережено. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Відео</translation>
     </message>
@@ -13322,6 +13702,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Немає права на запис у теку для результатів.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Цієї теки для результатів більше не існує.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>Збереження доріжок з відео %1 з %2</translation>
     </message>
@@ -13400,16 +13784,16 @@ Your installed resources and your theme are kept.</source>
         <translation>Клацніть попередній перегляд теми, щоб одразу застосувати її; &lt;b&gt;Повернути&lt;/b&gt; скасовує це. Позначте теми зірочкою, щоб додати їх до перемикача вгорі праворуч.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>Відкрити теку тем</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>Повернути</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>Відновити тему, яка була активною, коли цю вкладку відкрили.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>Відкрити теку тем</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13492,6 +13876,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Update now</source>
         <translation>Оновити зараз</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Спробувати ще раз</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13628,6 +14016,10 @@ Your installed resources and your theme are kept.</source>
         <translation>OCR відео</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>Субтитри не збережено — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>Читання субтитрів у файлі %1 з %2</translation>
     </message>
@@ -13656,6 +14048,18 @@ Your installed resources and your theme are kept.</source>
         <translation>Режим:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>Відеофайл:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>Читати з:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>Тека з відео:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>Один файл</translation>
     </message>
@@ -13672,36 +14076,24 @@ Your installed resources and your theme are kept.</source>
         <translation>Прочитати кожне відео в теці з тією самою областю.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>Відеофайл:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>Це поле приймає відео або графічний файл субтитрів (.sup, .idx, .sub).</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>Читати з:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>Розпізнавати текст, намальований на зображенні, або одну з графічних доріжок субтитрів відео.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>Тека з відео:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>Область субтитрів</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>Задати область…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>Обведіть рамкою місце, де з’являється діалог. Одна область використовується для кожного відео в теці.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>Задати область…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13808,6 +14200,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Немає права на запис у теку для результатів.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Цієї теки для результатів більше не існує.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>Виберіть відео, перш ніж читати субтитри.</translation>
     </message>
@@ -13830,8 +14226,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже існує</translation>
+        <source>already exists</source>
+        <translation>уже існує</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13846,8 +14242,12 @@ Your installed resources and your theme are kept.</source>
         <translation>Готово</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>В області не знайдено субтитрів</translation>
+        <source>no subtitles found in this track</source>
+        <translation>у цій доріжці не знайдено субтитрів</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>в області не знайдено субтитрів; задайте її знову на кадрі, де видно субтитри</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13872,8 +14272,8 @@ Your installed resources and your theme are kept.</source>
         <translation>Налаштування змінилися після цього сканування; проскануйте знову перед застосуванням.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Не вдалося отримати назви колод з Anki — сканування всіх колод.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Не вдалося отримати назви колод з Anki — чи запущено Anki?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13992,23 +14392,27 @@ Your installed resources and your theme are kept.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>%n кліп пропущено — не вдалося прочитати (див. журнал).</numerusform>
-            <numerusform>%n кліпи пропущено — не вдалося прочитати (див. журнал).</numerusform>
-            <numerusform>%n кліпів пропущено — не вдалося прочитати (див. журнал).</numerusform>
+            <numerusform>%n кліп пропущено — не вдалося прочитати.</numerusform>
+            <numerusform>%n кліпи пропущено — не вдалося прочитати.</numerusform>
+            <numerusform>%n кліпів пропущено — не вдалося прочитати.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>Гучність</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>Завершено з помилками.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>Завершено з помилками — див. журнал. Не вдалося замінити %n кліп; проскануйте знову, щоб повторити.</numerusform>
-            <numerusform>Завершено з помилками — див. журнал. Не вдалося замінити %n кліпи; проскануйте знову, щоб повторити.</numerusform>
-            <numerusform>Завершено з помилками — див. журнал. Не вдалося замінити %n кліпів; проскануйте знову, щоб повторити.</numerusform>
+            <numerusform>Не вдалося замінити %n кліп; проскануйте знову, щоб повторити.</numerusform>
+            <numerusform>Не вдалося замінити %n кліпи; проскануйте знову, щоб повторити.</numerusform>
+            <numerusform>Не вдалося замінити %n кліпів; проскануйте знову, щоб повторити.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14420,8 +14824,8 @@ Sort by it to work through a long recording in order — then highlight the rows
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>Для цього запуску потрібне локальне транскрибування, але модель %1 не встановлено. Установіть її в розділі Налаштування -&gt; Транскрибування й вирівнювання або виберіть для параметра «Субтитри» значення «Лише титри».</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>Для цього запуску потрібне локальне транскрибування, але модель %1 не встановлено. Встановіть її в розділі Налаштування → Транскрибування й вирівнювання або виберіть для параметра «Субтитри» значення «Лише титри».</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14648,16 +15052,16 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>Завантаження yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>Не вдалося завантажити yt-dlp.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Спробувати ще раз</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>Вставте посилання на відео чи списки відтворення з YouTube, Bilibili або іншого сайту, по одному в рядку, а потім натисніть «Видобути»</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>Переглянути слова перед видобуванням</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>Вибирайте, для яких слів створювати картки, один раз для кожного відео.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14680,6 +15084,14 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>«Авто» використовує власні титри відео, якщо вони є, і транскрибує відео, якщо їх немає. «Завжди транскрибувати» ігнорує титри. «Лише титри» пропускає відео без них.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Переглянути слова перед видобуванням</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>Вибирайте, для яких слів створювати картки, один раз для кожного відео.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>Деякі рядки не є дійсними URL.</translation>
     </message>
@@ -14690,6 +15102,10 @@ Sort by it to work through a long recording in order — then highlight the rows
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>Жодне з відео неможливо видобути. Причину вказано в журналі дій.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>Уже в черзі. Очистьте чергу, щоб видобути знову.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

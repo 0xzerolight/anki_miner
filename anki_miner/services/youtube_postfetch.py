@@ -91,7 +91,8 @@ def align_fetched(
     YouTube's own auto-captions (``auto_only``) come back as fetched: the
     recognizer timed them from this very audio, and their rolling cues cover
     about 90% of the running time, so the aligners have nothing to lock onto
-    and land on false optima (#137). ``auto_dub`` captions still align: they
+    and land on false optima (#137). The same holds when a ``manual_only``
+    fetch picked the auto track. ``auto_dub`` captions still align: they
     were timed to the original-language audio, and the mined track is the dub.
 
     Best-effort by contract: ``retime_subtitle`` never raises for content or
@@ -107,7 +108,7 @@ def align_fetched(
 
     if fetched.subtitle_file is None:  # pragma: no cover - callers gate on this
         return fetched
-    if sub_mode == "auto_only":
+    if sub_mode == "auto_only" or (sub_mode == "manual_only" and fetched.sub_source == "auto"):
         logger.info("YouTube caption alignment skipped: the auto-captions were timed from this audio")
         return fetched
     if report is not None:

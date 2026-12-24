@@ -540,6 +540,10 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>ノートタイプを選択…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>量詞フィールド</translation>
     </message>
@@ -740,10 +744,6 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>新規カードの対象デッキです。</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>ノートタイプを選択…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>ノートタイプ</translation>
     </message>
@@ -868,8 +868,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>表現音声フィールド</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>単語の発音音声。空欄で無効になります。音声のソースは「音声設定」で設定してください。</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>単語の発音音声。空欄にすると無効になります。ソースは設定 → 単語音声にあります。</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -980,8 +980,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>翻訳フィールド</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>例文の翻訳字幕の行を格納します（動画 -&gt; 単一、「文」で翻訳字幕を有効にしている場合）。空欄 = スキップ。</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>2 つ目の字幕の翻訳行を格納します。設定 → 文で有効にしてください。空欄 = スキップ。</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1140,6 +1140,14 @@ Continue anyway?</source>
         <translation>Anki Miner v%1 をダウンロード中</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>更新をダウンロードできませんでした。%1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>更新をインストールできませんでした: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>実行中のタスクを完了またはキャンセルしてから、再起動して更新してください。</translation>
     </message>
@@ -1232,8 +1240,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 対応フォーマット: AJT（index.json + media/）、NHK16（entries.json + audio/）、Forvo（話者ごとのサブディレクトリ）、JPod legacy（{reading} - {expression} 形式のファイル名）。</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>この音声パックはすでにインストールされています。</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>パック %1 / %2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>音声パックをインポートできませんでした。</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>何もインポートされませんでした。</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1248,10 +1268,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
         <translation>残りのパックの処理をキャンセルしました。</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>何もインポートされませんでした。</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>音声パックを追加しました</translation>
     </message>
@@ -1262,10 +1278,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>Cancelling…</source>
         <translation>キャンセル中…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>音声パックをインポートできませんでした。</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1294,6 +1306,10 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Android 音声データベースを追加できませんでした。</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>この Android 音声データベースはすでにインストールされています。</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1966,6 +1982,10 @@ No index files are deleted.</source>
         <translation>シリーズ %1/%2 をマイニング中: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>一部のエピソードをマイニングできませんでした。</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>フォルダが見つかりません：%1</translation>
     </message>
@@ -2070,6 +2090,22 @@ No index files are deleted.</source>
         <translation>オーディオブック同期</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>字幕は書き出されませんでした — %1: %2。</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>この音声には書籍と一致する部分がありませんでした。</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>このファイルの音声を読み取れませんでした。</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>書籍を開けませんでした。</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>オーディオブック</translation>
     </message>
@@ -2080,6 +2116,10 @@ No index files are deleted.</source>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>オーディオブックを文字起こしし、書籍自体の文をそれに合わせてタイミング調整して、各音声ファイルの隣に .srt を書き出します。フォルダを指定した場合は、ファイル名順に1つの書籍として読み込まれます。</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>EPUB またはテキストファイル:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2100,10 +2140,6 @@ No index files are deleted.</source>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>フォルダ内のすべての音声ファイルを、ファイル名順にそれぞれ 1 つの .srt にします。書籍フォルダ（それぞれ EPUB と音声を含む）をまとめたフォルダなら、すべての書籍を順番に同期します。</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>EPUB またはテキストファイル:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2214,6 +2250,10 @@ No index files are deleted.</source>
         <translation>出力フォルダに書き込めません。</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>その出力フォルダは存在しなくなっています。</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>文字起こしモデル %1 の準備ができていません。</translation>
     </message>
@@ -2228,6 +2268,10 @@ No index files are deleted.</source>
     <message>
         <source>Books: %1 — %2</source>
         <translation>書籍: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>グラフィックカードを使用できませんでした。CPU で文字起こしします（速度は遅くなります）。</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2248,12 +2292,12 @@ No index files are deleted.</source>
         <translation>%1 を読み込めませんでした: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>対応する書籍を読み込めませんでした</translation>
+        <source>its book could not be loaded</source>
+        <translation>書籍を読み込めませんでした</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>スキップしました（既に存在）</translation>
+        <source>already exists</source>
+        <translation>すでに存在します</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2280,8 +2324,8 @@ No index files are deleted.</source>
         <translation>%1 文にタイミングを設定し、間の %2 文には音声がありませんでした</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>音声が検出されませんでした</translation>
+        <source>no speech detected</source>
+        <translation>音声に発話が検出されませんでした</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2878,12 +2922,12 @@ No index files are deleted.</source>
         <translation>字幕が存在しない場合に、ローカルの Whisper モデルで音声から字幕を生成します。</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>リソースの保存フォルダーを移動</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>辞書の保存フォルダを変更</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>辞書などのインデックス済みリソースの保存場所を変更したり、ディスクから復元したり、すべてを再インポートしたりできます。</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>辞書の保存先を選択します。インストール済みの辞書は移動されません。「ディスクから復元」と「すべて再インポート」も同じページにあります。</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2950,8 +2994,8 @@ No index files are deleted.</source>
         <translation>シーンから静止画を取り込んでカードに載せます。「マンガ画像を吹き出しに合わせて切り抜く」は、ページ全体ではなく吹き出しとその周りの絵を表示します。</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>アニメーションクリップ（GIF／WebP）</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>アニメーションクリップ（AVIF/WebP）</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2986,8 +3030,8 @@ No index files are deleted.</source>
         <translation>カードのスタイル／CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>組み込みのカードスタイル、または独自の CSS を適用します。</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>語義には、各辞書独自のスタイルも含めて自動でスタイルが適用されます。以前のカードのスタイルを更新するには、ユーティリティ → カードの一括補完 の「スタイル」を使います。</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3038,6 +3082,14 @@ No index files are deleted.</source>
         <translation>AnkiConnect のアドレスを設定します。「更新」で、起動中の Anki への接続を再確認します。AnkiConnect で API キーを設定している場合は、アドレスに追加してください: http://127.0.0.1:8765/?key=YOUR_KEY。Anki Miner はすべてのリクエストでキーを送信し、ログには決して書き込みません。</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Anki Miner と一緒に Anki を開く</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Anki Miner を開いたときに Anki が起動していなければ、起動します。</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>マイニング後に Anki を同期</translation>
     </message>
@@ -3054,12 +3106,36 @@ No index files are deleted.</source>
         <translation>「自動で入力」はノートタイプのフィールドを読み込み、すべての対応付けを入力します。Lapis、Kiku、Senren（いずれも日本語のみ）、Anki Miner Note は認識され、すべて入力されます。</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>カードタイプを選択</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>JP Mining Note など、マーカーフィールドを持つノートタイプで、各単語をどのカードにするかを選びます: 単語 + 例文、クリック、例文、音声。</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>登場順にカードを作成</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>単語がメディアに登場する順に、カードを Anki に追加します。</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>例文中のマイニング単語を太字にする</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>カードの例文フィールド内で、マイニングした単語を太字で囲みます。</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>字幕の行をまたいで文全体をマイニング</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>隣り合う字幕行を結合し、カードに断片ではなく文全体が入るようにします。</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3138,8 +3214,8 @@ No index files are deleted.</source>
         <translation>オーディオブックを EPUB に同期</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>オーディオブックを文字起こしして本の文にタイミングを合わせ、オーディオブック タブ、リーディング → 字幕ファイル、またはリーダーで使える .srt を書き出します。同じ音声を再度処理すると、文字起こしをやり直さずに保存済みの文字起こしを再利用します。</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>オーディオブックを文字起こしし、書籍自体の文をその音声に合わせてタイミング調整して、「オーディオブック」タブ、リーディング → 字幕ファイル、または再生アプリで使える .srt を書き出します。同じ音声を再度処理すると、文字起こしをやり直さず保存済みのものを再利用します。</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3340,8 +3416,8 @@ No index files are deleted.</source>
         <translation>このスキャン以降に設定が変更されました。適用する前に再スキャンしてください。</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Anki からデッキ名を取得できませんでした。すべてのデッキをスキャンします。</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Anki からデッキ名を取得できませんでした — Anki は起動していますか？</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3536,8 +3612,8 @@ No index files are deleted.</source>
         <translation>このノートタイプには次のフィールドがありません: {fields}。設定 → カードと Anki で修正してください。</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>スキップしました（リソース未読み込み）： {fields}。</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>設定にソースがないためスキップしました: {fields}。</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3586,8 +3662,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>一部のノートへのタグ付けに失敗しました（ログを参照）。</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>一部のノートにタグを付けられませんでした。</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3599,6 +3675,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
         <translation>
             <numerusform>%n 個のメディアファイルを Anki に追加できませんでした。再試行するには再度スキャンしてください。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>カードの一括補完を完了できませんでした。%n 件のノートはすでに更新されています。</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3732,6 +3814,30 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>この ffmpeg ビルドでは選択した形式で書き出せません。別の形式を選ぶか、別の ffmpeg ビルドをインストールしてください。</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>このファイルの字幕が見つかりません。字幕ファイルを選択してください。</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>選択した字幕トラックはこのファイルにありません。</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>このファイルには画像字幕しかなく、凝縮できません。</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>このファイル内の字幕を読み取れませんでした。字幕ファイルを選択してください。</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>このファイルの字幕にセリフが見つかりませんでした。</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>このファイルには音声トラックがありません。</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>入力</translation>
     </message>
@@ -3742,22 +3848,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>動画または音声ファイルを、話されているセリフだけに凝縮します。</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>メディアファイル:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>字幕ファイル:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>メディアフォルダ:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>字幕フォルダ:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3780,6 +3870,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>選択したフォルダ内のすべてのメディアファイルを凝縮します。</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>メディアファイル:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>このフィールドには動画または音声ファイルを指定します。</translation>
     </message>
@@ -3800,6 +3894,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>凝縮する音声トラックまたは埋め込み字幕トラックを選択します。</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>字幕ファイル:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>任意 — 自動で検出されます</translation>
     </message>
@@ -3808,16 +3906,32 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>このフィールドには字幕ファイルを指定します。</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>メディアフォルダ:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>字幕フォルダ:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>任意。設定すると、メディアはエピソード番号で字幕とペアリングされます。設定しない場合は各ファイルが自動検出されます。</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>オプション</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>パディング:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>字幕オフセット:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>フォーマット:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>オプション</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3828,20 +3942,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>結合前に、各セリフ行の両側に残す無音の長さです。</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>字幕オフセット:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> 秒</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>字幕のタイミングを調整します（正の値 = 遅く、負の値 = 早く）</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>フォーマット:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3944,12 +4050,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>その結合ファイルはすでに存在します。名前を変更するか、「上書き」を有効にしてください。</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>そのフォルダにメディアファイルが見つかりませんでした。</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>複数のメディアファイルが同じ出力ファイルに書き込まれます。</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>出力フォルダに書き込めません。</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>その出力フォルダは存在しなくなっています。</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -3972,10 +4086,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>その字幕フォルダは存在しなくなっています。</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>そのフォルダにメディアファイルが見つかりませんでした。</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>そのメディアフォルダをスキャンできませんでした。</translation>
     </message>
@@ -3984,8 +4094,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>%2 個中 %1 個のメディアファイルが一致しました。</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>一致しないメディアファイル: %1。</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>字幕が見つかりません: %1、ほか %2 件。</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>字幕が見つかりません: %1。</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4014,8 +4128,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>結合中: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>スキップしました（既に存在）</translation>
+        <source>already exists</source>
+        <translation>すでに存在します</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4056,6 +4170,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>%1 にセリフ行が見つかりませんでした</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 に音声トラックがありません。</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4140,10 +4258,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>シーズンのフォルダ</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>動画フォルダ:</translation>
     </message>
@@ -4164,6 +4278,18 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>翻訳字幕オフセット:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>デッキ名:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>単語の選択:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>シーズンのフォルダ</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> 秒</translation>
     </message>
@@ -4178,14 +4304,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Deck Settings</source>
         <translation>デッキ設定</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>デッキ名:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>単語の選択:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4354,12 +4472,16 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>元のデッキ:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>デッキを選択…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>単語フィールド:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>新しいデッキ:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>デッキを選択…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4372,10 +4494,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>(none — generate)</source>
         <translation>（なし — 生成）</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>新しいデッキ:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4570,9 +4688,15 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>%n 件のノートが Anki に受け付けられませんでした（ログを参照）。</numerusform>
+            <numerusform>%n 件のノートが Anki に受け付けられませんでした。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>デッキフィルターを完了できませんでした。%n 件のノートはすでにコピーされています。</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4650,12 +4774,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>辞書 (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>この辞書はすでにインストールされています。</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>辞書 %1/%2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>辞書をインポートできませんでした。</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>何もインポートされませんでした。</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4676,10 +4808,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>残りの辞書のインポートはキャンセルされました。</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>何もインポートされませんでした。</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5050,6 +5178,14 @@ No files on disk are deleted.</source>
         <translation>yt-dlp をダウンロード中…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp をダウンロードできませんでした。</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>もう一度試す</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>進捗</translation>
     </message>
@@ -5164,6 +5300,14 @@ No files on disk are deleted.</source>
         <translation>画質:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>カスタム形式:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>音声言語:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>利用可能な最高画質</translation>
     </message>
@@ -5196,10 +5340,6 @@ No files on disk are deleted.</source>
         <translation>カスタム形式…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>カスタム形式:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>yt-dlp の形式指定文字列（例: bv*[height&lt;=480]+ba）</translation>
     </message>
@@ -5222,10 +5362,6 @@ No files on disk are deleted.</source>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>字幕の言語を名前で選択します。</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>音声言語:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5353,10 +5489,6 @@ No files on disk are deleted.</source>
         <source>Already downloaded</source>
         <translation>ダウンロード済み</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>キャンセルされました</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5398,6 +5530,10 @@ No files on disk are deleted.</source>
         <translation>文章音声 TTS が音声以外の応答を返しました（レート制限の可能性） — この実行では文章音声をスキップし、次回の実行で再試行します</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 が応答していません。この実行の残りではスキップし、次回の実行で再試行します。</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>表現音声を取得中</translation>
     </message>
@@ -5436,6 +5572,14 @@ No files on disk are deleted.</source>
     <message>
         <source>hanja-containing</source>
         <translation>韓国漢字入り</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Anki の同期が完了するのを待っています…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki が起動していません。続行するには Anki を開いてください。</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5510,12 +5654,6 @@ No files on disk are deleted.</source>
         <translation>理解度: 単語の %1% が既知</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>この実行の %n 個の単語はすべてすでに既知です — 新しいカードは作成されませんでした</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>ホワイトリスト: %n 個の単語を強制的に含めました</numerusform>
@@ -5524,6 +5662,10 @@ No files on disk are deleted.</source>
     <message>
         <source>Including words already known</source>
         <translation>既知の単語も含めています</translation>
+    </message>
+    <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>既知単語リストを読み取れませんでした。既知にした単語がこの実行に表示されることがあります。</translation>
     </message>
     <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
@@ -5536,6 +5678,14 @@ No files on disk are deleted.</source>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>最初の %2 語のうち、辞書に項目があるのは %1% だけです。このファイルはマイニング中の言語ですか？</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>%1 の音声トラックが見つかりません。トラック %2 を使用します。</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>%1 の音声トラックが見つかりません。トラック %2（%3）を使用します。</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5628,9 +5778,9 @@ No files on disk are deleted.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>Anki が重複としてフラグを付けた単語（%n 語）をスキップしました（表現が同一）</numerusform>
+            <numerusform>すでに Anki にある %n 語をスキップしました</numerusform>
         </translation>
     </message>
     <message>
@@ -5930,20 +6080,20 @@ No files on disk are deleted.</source>
         <translation>Anki カードが削除・保留されたり、除外するデッキに移動されたりしても、単語は既知のままです。再構築（既知単語を管理 内）を行うと忘れられます。</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>既知単語を管理…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>単語キュレーターからローカルの既知単語リストに追加した単語を表示、削除、エクスポート、またはリセットします。</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>既知単語のかな表記を既知として扱う</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>字幕が単語をかなで表記していて（例：うなずく）、その漢字の辞書形（頷く）がすでにコレクションまたは既知単語リストにある場合、2枚目のカードを作成せずにスキップします。漢字表記がこの方法で統合されることはありません。</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>既知単語を管理…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>単語キュレーターからローカルの既知単語リストに追加した単語を表示、削除、エクスポート、またはリセットします。</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6170,6 +6320,10 @@ No files on disk are deleted.</source>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>頻度ソースをインポートできませんでした。</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>この頻度ソースはすでにインストールされています。</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6708,6 +6862,14 @@ No index files are deleted.</source>
         <translation>既知単語を管理</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>読み込み中…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>既知単語リストを開けませんでした。</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>ローカルの既知単語</translation>
     </message>
@@ -6776,6 +6938,10 @@ No index files are deleted.</source>
         <translation>自分で追加: %1 · Anki Miner でマイニング: %2 · Anki から: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>既知単語リストを変更できませんでした。</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>jpdb レビューエクスポート</translation>
     </message>
@@ -6822,18 +6988,18 @@ No index files are deleted.</source>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
+Words found: %2. Continue?</source>
         <translation>検出: %1 — すべてのエントリがインポートされます。
 
-追加する単語: %2。続行しますか？</translation>
+見つかった単語: %2。続行しますか？</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
-        <translation>検出: %1 — %2 件のエントリのうち %3 件が既知として認定されます。
+Words found: %3. Continue?</source>
+        <translation>検出: %1 — %2 件のエントリ中 %3 件が既知に該当します。
 
-追加する単語: %3。続行しますか？</translation>
+見つかった単語: %3。続行しますか？</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7200,6 +7366,10 @@ Words to add: %3. Continue?</source>
         <translation>音量</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>設定でダウンロードまたはインポートが実行中です。完了してから再試行してください。</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner が更新されました</translation>
     </message>
@@ -7308,10 +7478,6 @@ Words to add: %3. Continue?</source>
         <translation>Discord に参加</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>設定でダウンロードまたはインポートが実行中です。完了してから再試行してください。</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>デスクトップショートカットを作成できませんでした。</translation>
     </message>
@@ -7368,8 +7534,20 @@ Words to add: %3. Continue?</source>
         <translation>更新を公開している辞書はありません。</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>辞書は最新です（%1 件は確認できませんでした）。</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>辞書の更新を確認できませんでした。インターネット接続を確認してください。</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>辞書の更新を確認できませんでした。しばらくしてから再試行してください。</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>%1 を確認できませんでした。ほかは最新です。</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>%1 件の辞書を確認できませんでした。ほかは最新です。</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7460,6 +7638,10 @@ Words to add: %3. Continue?</source>
         <translation>JMdict の準備が完了しました（%1 件）</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>JMdict 辞書を準備できませんでした。</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>バージョン %1 を利用できます。</translation>
     </message>
@@ -7548,10 +7730,6 @@ Words to add: %3. Continue?</source>
         <translation>メディアを抽出しています: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>音声の抽出に失敗しました</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>音声なし: %1</translation>
     </message>
@@ -7559,9 +7737,21 @@ Words to add: %3. Continue?</source>
         <source>No screenshot: %1</source>
         <translation>スクリーンショットなし: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>%n 語の音声または画像を取得できませんでした: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>%n 語の音声または画像を取得できませんでした。</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>メディアの抽出に失敗しました — ログを確認してください</translation>
+        <source>Cards without audio: %1</source>
+        <translation>音声のないカード: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7800,10 +7990,6 @@ Words to add: %3. Continue?</source>
         <translation>マイニング言語</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>言語</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>切り替えると、辞書・フィルター・デッキ・カードフィールドがその言語専用の設定に入れ替わります。インターフェース言語は別です（設定 → 一般）。</translation>
     </message>
@@ -7874,6 +8060,54 @@ Words to add: %3. Continue?</source>
         <translation>AnkiConnect に接続できません。Anki は起動していますか？</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Anki が同期中です。完了してから再試行してください。</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki がビジー状態で応答しませんでした。処理が終わるのを待ってから再試行してください。</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>デッキ「%1」は Anki にありません。設定 → カードと Anki で既存のデッキを選択してください。</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>ノートタイプがまだ選択されていません。設定 → カードと Anki で選択してください。</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>ノートタイプ「%1」は Anki にありません。設定 → カードと Anki で選択してください。</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>カードのフィールドがノートタイプと合っていません。設定 → カードと Anki で修正してください。</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>このファイルには映像がありません。</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>この動画ファイルは読み取れません。</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>マイニングには辞書が必要です。設定 → 辞書で追加してください。</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>アプリの更新後は %1 の再インポートが必要です。設定で その他 → すべて再インポート を使用してください。</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>失敗: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>設定を開く</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>マイニングに失敗しました。</translation>
     </message>
@@ -7896,10 +8130,6 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Waiting for your word review</source>
         <translation>単語の確認を待っています</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>失敗: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8036,6 +8266,14 @@ Words to add: %3. Continue?</source>
         <translation>mokuro がインストールされていません。マンガ OCR のセットアップ欄からインストールしてください。</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>グラフィックカードのメモリが不足しました。「利用可能な場合は GPU を使用」のチェックを外して、もう一度実行してください。</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>OCR モデルをダウンロードできませんでした。接続を確認してください。</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>マンガ</translation>
     </message>
@@ -8165,20 +8403,20 @@ Words to add: %3. Continue?</source>
         <translation>そのフォルダは存在しなくなっています。</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>マンガフォルダに書き込めません。</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro は .mokuro ファイルを各巻の隣に書き込みます。%1 の権限を確認してください。</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>そのフォルダにマンガの巻が見つかりません。</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>巻とは、ページ画像（.jpg、.png、.webp、.avif）のフォルダ、または .cbz/.zip アーカイブのことです。シリーズフォルダには、巻ごとにこれらのいずれかが入っています。</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>マンガフォルダに書き込めません。</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro は .mokuro ファイルを各巻の隣に書き込みます。%1 の権限を確認してください。</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8341,6 +8579,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>ピッチソースをインポートできませんでした。</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>このピッチソースはすでにインストールされています。</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8663,6 +8905,14 @@ No index files are deleted.</source>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>プレイリスト「%2」から %1 本の動画を追加しました。</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1 は非公開か、削除されています。</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>%1 はいずれも非公開か、削除されています。</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9493,6 +9743,10 @@ No index files are deleted.</source>
         <translation>設定 → カードと Anki で画像フィールドがマッピングされていないため、デッキの画像はコピーされません。</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>設定を開く</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>開始しています…</translation>
     </message>
@@ -10024,6 +10278,10 @@ No index files are deleted.</source>
         <translation>どのページも取得できませんでした。</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>%2 ページ中 %1 ページを取得できませんでした。</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>%1 を取得しました。</translation>
     </message>
@@ -10036,8 +10294,16 @@ No index files are deleted.</source>
         <translation>ページに接続できませんでした。アドレスとネットワーク接続を確認してください。</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>サイトからページが送信されませんでした。</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>このページは存在しません。アドレスを確認してください。</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>サイトが現在応答していません。しばらくしてから再試行してください。</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>サイトからページが送られてきませんでした。ブラウザからテキストをコピーして、ここに貼り付けてください。</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10052,8 +10318,8 @@ No index files are deleted.</source>
         <translation>これは Web アドレスではありません。</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>このページに記事本文が見つかりません。JavaScript でテキストを描画するページは読み込めません。</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>このページに記事の本文が見つかりませんでした。ブラウザからテキストをコピーして、ここに貼り付けてください。</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10460,6 +10726,10 @@ No index files are deleted.</source>
         <translation>キャンセル</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>もう一度試す</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>セットアップを再試行</translation>
     </message>
@@ -10478,6 +10748,10 @@ No index files are deleted.</source>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>リソース設定がビジー状態か、保存できませんでした。実行中のタスクの完了を待ってから再試行してください。</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>マイニング言語またはリソースフォルダが変更されました。ダウンロードをもう一度開始してください。</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10598,16 +10872,20 @@ No index files are deleted.</source>
         <translation>インポートしましたが、有効になっていません。「ダウンロード」を押して再試行してください。</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>%1 件インストール、%2 件失敗。</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>リソースはインストールされませんでした。</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>リソースをインストールしました。</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>辞書をインストールしました。%1 はインストールできませんでした。</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>辞書はインストールされませんでした。%1 「ダウンロード」を押して再試行してください。</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>%1 をインストールできませんでした。%2 「ダウンロード」を押して再試行してください。</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10654,6 +10932,22 @@ No index files are deleted.</source>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>カードは作成されませんでした。すべての単語がすでに既知です。</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>カードは作成されませんでした。単語が見つかりませんでした。</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>カードは作成されませんでした。新しい単語はどれも辞書に項目がありません。</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>カードは作成されませんでした。新しい単語はすべてフィルターで除外されました。</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>カードは作成されませんでした。Anki がカードを受け付けませんでした。</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10811,6 +11105,10 @@ No index files are deleted.</source>
         <source>%1 (%2): %3</source>
         <translation>%1（%2）：%3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1（%2）：%3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10860,6 +11158,10 @@ No index files are deleted.</source>
     <message>
         <source>Export words…</source>
         <translation>単語をエクスポート…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>「元に戻す」はマイニングの完了後に使えます。</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11202,40 +11504,40 @@ No index files are deleted.</source>
         <translation>辞書フォルダをスキャンできませんでした: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>辞書チェーンを読み込めませんでした: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>辞書を読み込めませんでした。設定 → 辞書で再インポートしてください。</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>辞書チェーンを読み込みました: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>利用できないプロバイダーをスキップしました: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>辞書「%1」を読み込めませんでした。設定 → 辞書で再インポートしてください。</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>設定 → 辞書で辞書を追加するまで、カードに語義は表示されません。</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>マイニングには辞書が必要です。設定 → 辞書で追加してください。</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>ピッチアクセントソース「%1」は利用できません — スキップされました</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>ピッチアクセントソース「%1」を読み込めませんでした。設定 → ピッチアクセントで再インポートしてください。</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>ピッチアクセントデータを読み込みました: %1 件のソース、%2 件のエントリ</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>ピッチアクセントデータを読み込めませんでした: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>ピッチアクセントデータを読み込めませんでした。設定 → ピッチアクセントで再インポートしてください。</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>頻度データを読み込みました: %1 件のソース、%2 件のエントリ</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>頻度データを読み込めませんでした: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>頻度データを読み込めませんでした。設定 → 頻度で再インポートしてください。</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11246,8 +11548,8 @@ No index files are deleted.</source>
         <translation>パックIDのない音声パックエントリをスキップしました</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>音声パック「%1」は利用できません — スキップされました</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>音声パック「%1」を読み込めませんでした。設定 → 単語音声で再インポートしてください。</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11430,8 +11732,28 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
         <translation>ダウンロード中…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>yt-dlp を更新できませんでした。接続を確認して再試行してください。</translation>
+        <source>No internet connection.</source>
+        <translation>インターネットに接続されていません。</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub がリクエストを制限しています。1 時間後に再試行してください。</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>新しいバージョンはまだ公開作業中です。しばらくしてから再試行してください。</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>このシステム用の yt-dlp ビルドはありません。yt-dlp をインストールして PATH に追加してください。</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub から有効な応答がありませんでした。しばらくしてから再試行してください。</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>yt-dlp を更新できませんでした。</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11536,6 +11858,10 @@ Your installed resources and your theme are kept.</source>
         <translation>すべての設定を既定値にリセットしますか？
 
 インストール済みのリソースとテーマは保持されます。</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>設定をリセットできませんでした。</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -11920,6 +12246,18 @@ Your installed resources and your theme are kept.</source>
         <translation>字幕生成</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>字幕は生成されませんでした — %1: %2。</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>このファイルの音声を読み取れませんでした。</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>このファイルには音声トラックがありません。</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>入力</translation>
     </message>
@@ -11928,12 +12266,20 @@ Your installed resources and your theme are kept.</source>
         <translation>言語:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>文字起こしの準備ができていません。設定 → 文字起こしとアラインメントを開き、セットアップを完了してください。</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>モード:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>動画または音声ファイル:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>動画または音声フォルダー:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>文字起こしの準備ができていません。設定 → 文字起こしとアラインメントを開き、セットアップを完了してください。</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -11952,16 +12298,8 @@ Your installed resources and your theme are kept.</source>
         <translation>選択したフォルダー内のすべての動画・音声ファイルを文字起こしします。</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>動画または音声ファイル:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>このフィールドには動画または音声ファイルを指定します。</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>動画または音声フォルダー:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12000,12 +12338,20 @@ Your installed resources and your theme are kept.</source>
         <translation>出力フォルダに書き込めません。</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>その出力フォルダは存在しなくなっています。</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>文字起こしモデル %1 の準備ができていません。</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>文字起こし設定を開く</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>グラフィックカードを使用できませんでした。CPU で文字起こしします（速度は遅くなります）。</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12038,8 +12384,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>スキップしました（既に存在）</translation>
+        <source>already exists</source>
+        <translation>すでに存在します</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12054,8 +12400,12 @@ Your installed resources and your theme are kept.</source>
         <translation>完了</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>音声が検出されませんでした</translation>
+        <source>no speech detected</source>
+        <translation>音声に発話が検出されませんでした</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 に音声トラックがありません。</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12220,6 +12570,10 @@ Your installed resources and your theme are kept.</source>
         <translation>字幕フォルダ:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>位置合わせ対象:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>モード:</translation>
     </message>
@@ -12246,10 +12600,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>このフィールドには字幕ファイルを指定します。</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>位置合わせ対象:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12336,6 +12686,10 @@ Your installed resources and your theme are kept.</source>
         <translation>出力フォルダに書き込めません。</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>その出力フォルダは存在しなくなっています。</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>字幕をリタイミングする前に動画ファイルを選択してください。</translation>
     </message>
@@ -12364,12 +12718,20 @@ Your installed resources and your theme are kept.</source>
         <translation>その字幕フォルダは存在しなくなっています。</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>そのフォルダに動画が見つかりませんでした。</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>%2 件中 %1 件の動画ファイルとマッチしました。</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>一致しない動画ファイル: %1。</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>字幕が見つかりません: %1、ほか %2 件。</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>字幕が見つかりません: %1。</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12386,8 +12748,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>スキップしました（既に存在）</translation>
+        <source>already exists</source>
+        <translation>すでに存在します</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12398,15 +12760,23 @@ Your installed resources and your theme are kept.</source>
         <translation>%1 で再タイミング</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>信頼できるアラインメントなし</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>%1 の再タイミングに失敗しました。%2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>この字幕を動画に合わせられませんでした。別のエピソードか別バージョンの字幕かもしれません。</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>この動画には音声トラックがありません。</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>字幕ファイルに行がありません。</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>基準の字幕にセリフ行がありません</translation>
@@ -12422,10 +12792,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>%1 の結果が拒否されました。%2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>信頼できるアラインメントなし</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12590,10 +12956,6 @@ Your installed resources and your theme are kept.</source>
         <translation>Vulkan モデル</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>モデルをダウンロード</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>選択した Whisper モデルの重みを Anki Miner の ASR モデルフォルダにダウンロードします。字幕生成を実行する前に必要です。</translation>
     </message>
@@ -12684,6 +13046,14 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>音声認識をセットアップ（約 %1 MB）</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>モデルをダウンロード</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>モデルをダウンロード（約 %1 MB）</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -12984,6 +13354,10 @@ Your installed resources and your theme are kept.</source>
         <translation>トラックの抽出</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>何も保存されませんでした。%1。</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>動画</translation>
     </message>
@@ -13178,6 +13552,10 @@ Your installed resources and your theme are kept.</source>
         <translation>出力フォルダに書き込めません。</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>その出力フォルダは存在しなくなっています。</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>動画 %1/%2 からトラックを保存しています</translation>
     </message>
@@ -13256,16 +13634,16 @@ Your installed resources and your theme are kept.</source>
         <translation>テーマのプレビューをクリックすると即座に適用され、&lt;b&gt;復元&lt;/b&gt;で元に戻せます。テーマにスターを付けると、右上のセレクターに追加されます。</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>テーマフォルダを開く</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>復元</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>このタブを開いたときに有効だったテーマを復元します。</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>テーマフォルダを開く</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13348,6 +13726,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Update now</source>
         <translation>今すぐ更新</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>もう一度試す</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13478,6 +13860,10 @@ Your installed resources and your theme are kept.</source>
         <translation>動画 OCR</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>字幕は保存されませんでした — %1: %2。</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>%2 件中 %1 件目のファイルの字幕を読み取り中</translation>
     </message>
@@ -13506,6 +13892,18 @@ Your installed resources and your theme are kept.</source>
         <translation>モード:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>動画ファイル:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>読み取り元:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>動画フォルダ:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>単一ファイル</translation>
     </message>
@@ -13522,36 +13920,24 @@ Your installed resources and your theme are kept.</source>
         <translation>フォルダ内のすべての動画を同じ範囲で読み取ります。</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>動画ファイル:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>この欄には動画または画像字幕ファイル (.sup, .idx, .sub) を指定します。</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>読み取り元:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>映像に描かれた文字、または動画の画像字幕トラックの 1 つを読み取ります。</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>動画フォルダ:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>字幕の範囲</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>範囲を設定…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>セリフが表示される位置を枠で囲んでください。フォルダ内のすべての動画に同じ範囲が使われます。</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>範囲を設定…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13658,6 +14044,10 @@ Your installed resources and your theme are kept.</source>
         <translation>出力フォルダに書き込めません。</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>その出力フォルダは存在しなくなっています。</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>字幕を読み取る前に動画を選択してください。</translation>
     </message>
@@ -13680,8 +14070,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>スキップしました（既に存在）</translation>
+        <source>already exists</source>
+        <translation>すでに存在します</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13696,8 +14086,12 @@ Your installed resources and your theme are kept.</source>
         <translation>完了</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>範囲内に字幕が見つかりませんでした</translation>
+        <source>no subtitles found in this track</source>
+        <translation>このトラックに字幕が見つかりませんでした</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>範囲内に字幕が見つかりませんでした。字幕が表示されているフレームで範囲を設定し直してください</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13722,8 +14116,8 @@ Your installed resources and your theme are kept.</source>
         <translation>このスキャン以降に設定が変更されました。適用する前に再スキャンしてください。</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Anki からデッキ名を取得できませんでした。すべてのデッキをスキャンします。</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Anki からデッキ名を取得できませんでした — Anki は起動していますか？</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13832,19 +14226,23 @@ Your installed resources and your theme are kept.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>%n 個のクリップをスキップしました — 読み取れませんでした（ログを参照）。</numerusform>
+            <numerusform>%n 個のクリップをスキップしました — 読み取れませんでした。</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>音量</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>エラーが発生して完了しました。</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>エラーが発生して完了しました — ログを確認してください。%n 個のクリップを置き換えられませんでした。再試行するには再度スキャンしてください。</numerusform>
+            <numerusform>%n 個のクリップを置き換えられませんでした。再試行するには再度スキャンしてください。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14252,8 +14650,8 @@ Sort by it to work through a long recording in order — then highlight the rows
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>今回の実行にはローカルでの文字起こしが必要ですが、モデル%1がインストールされていません。設定 -&gt; 文字起こしとアラインメントでインストールするか、字幕を「字幕のみ」に設定してください。</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>この実行にはローカル文字起こしが必要ですが、モデル %1 がインストールされていません。設定 → 文字起こしとアラインメントでインストールするか、「字幕」を「字幕のみ」に設定してください。</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14480,16 +14878,16 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>yt-dlp をダウンロード中…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp をダウンロードできませんでした。</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>もう一度試す</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>YouTube、Bilibili などのサイトの動画またはプレイリストのリンクを 1 行に 1 つ貼り付けて、「マイニング」をクリック</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>マイニング前に単語を確認</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>どの単語をカードにするか動画ごとに1回選択します。</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14512,6 +14910,14 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>「自動」は動画自体の字幕がある場合はそれを使用し、ない場合は動画を文字起こしします。「常に文字起こし」は字幕を無視します。「字幕のみ」は字幕のない動画をスキップします。</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>マイニング前に単語を確認</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>どの単語をカードにするか動画ごとに1回選択します。</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>有効な URL でない行があります。</translation>
     </message>
@@ -14522,6 +14928,10 @@ Sort by it to work through a long recording in order — then highlight the rows
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>マイニングできる動画がありません。理由はアクティビティログに表示されています。</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>すでにキューにあります。もう一度マイニングするには、キューをクリアしてください。</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

@@ -19,17 +19,22 @@ from __future__ import annotations
 
 from typing import Any
 
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QShowEvent
 from PyQt6.QtWidgets import (
     QButtonGroup,
     QDialog,
     QDialogButtonBox,
+    QFrame,
     QLabel,
     QRadioButton,
     QVBoxLayout,
     QWidget,
 )
 
+from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.qt_helpers import add_min_max_buttons
+from anki_miner.gui.widgets.base.vertical_scroll_area import VerticalScrollArea
 from anki_miner.utils.i18n import tr_format
 
 _AUTO_BUTTON_ID = 10_000  # sentinel button-group ID for the Auto radio (avoids Qt's reserved -1/-2)
@@ -62,8 +67,12 @@ class _TrackPickerDialog(QDialog):
         # return None (no meaningful override exists for degenerate track counts).
         self._result: int | None = None
         self._button_group: QButtonGroup | None = None
+        self._track_scroll: VerticalScrollArea | None = None
 
         layout = QVBoxLayout(self)
+        # The same frame as every other dialog (EnhancedDialog).
+        layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.lg)
+        layout.setSpacing(SPACING.sm)
 
         if len(streams) == 0:
             self._build_zero_track(layout)
@@ -122,6 +131,8 @@ class _TrackPickerDialog(QDialog):
         layout.addWidget(QLabel(self._zero_track_text()))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.accept)
+        layout.addStretch()
+        layout.addSpacing(SPACING.sm)
         layout.addWidget(buttons)
 
     def _build_single_track(self, layout: QVBoxLayout, stream: Any) -> None:
@@ -129,6 +140,8 @@ class _TrackPickerDialog(QDialog):
         layout.addWidget(QLabel(self._format_track_label(stream)))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.accept)
+        layout.addStretch()
+        layout.addSpacing(SPACING.sm)
         layout.addWidget(buttons)
 
     def _build_multi_track(
@@ -144,6 +157,14 @@ class _TrackPickerDialog(QDialog):
         self._button_group = QButtonGroup(self)
         self._radio_map: dict[int, QRadioButton] = {}  # stream index → radio
 
+        # The rows scroll: a release with 40 tracks would otherwise make the
+        # dialog taller than the screen, with Apply and Cancel below its edge.
+        # The object names let the stylesheet keep the list the dialog's colour.
+        track_list = QWidget()
+        track_list.setObjectName("track-picker-list")
+        rows = QVBoxLayout(track_list)
+        rows.setContentsMargins(0, 0, 0, 0)
+
         # Auto radio
         if auto_detected is not None:
             lang = auto_detected.language_tag or "und"
@@ -156,17 +177,30 @@ class _TrackPickerDialog(QDialog):
             auto_text = self._auto_none_text()
         auto_radio = QRadioButton(auto_text)
         self._button_group.addButton(auto_radio, _AUTO_BUTTON_ID)
-        layout.addWidget(auto_radio)
+        rows.addWidget(auto_radio)
 
         # One radio per stream; unselectable rows are disabled
         for stream in streams:
-            radio = QRadioButton(self._format_track_label(stream))
+            # A track title is data: a lone & would be read as a keyboard mnemonic.
+            radio = QRadioButton(self._format_track_label(stream).replace("&", "&&"))
             if not self._is_selectable(stream):
                 radio.setEnabled(False)
             idx = self._index_of(stream)
             self._button_group.addButton(radio, idx)
             self._radio_map[idx] = radio
-            layout.addWidget(radio)
+            rows.addWidget(radio)
+        rows.addStretch()
+
+        scroll = VerticalScrollArea()
+        scroll.setObjectName("track-picker-scroll")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        scroll.setWidget(track_list)
+        if viewport := scroll.viewport():
+            viewport.setObjectName("track-picker-scroll-viewport")
+        self._track_scroll = scroll
+        layout.addWidget(scroll)
 
         # Preselect — only selectable tracks; otherwise fall back to Auto
         target = self._radio_map.get(current_override) if current_override is not None else None
@@ -182,11 +216,21 @@ class _TrackPickerDialog(QDialog):
             ok_btn.setText(self._apply_button_text())
         buttons.accepted.connect(self._on_accept)
         buttons.rejected.connect(self.reject)
+        layout.addSpacing(SPACING.sm)
         layout.addWidget(buttons)
 
     # ------------------------------------------------------------------
     # Slots
     # ------------------------------------------------------------------
+
+    def showEvent(self, a0: QShowEvent | None) -> None:  # noqa: N802 - Qt override
+        """Open on the current choice, which may sit below the first screenful."""
+        super().showEvent(a0)
+        chosen = self._button_group.checkedButton() if self._button_group is not None else None
+        if chosen is not None and self._track_scroll is not None:
+            # Vertically only: ensureWidgetVisible would also scroll a long label
+            # sideways and hide the radio itself.
+            self._track_scroll.ensureVisible(0, chosen.geometry().center().y())
 
     def _on_accept(self) -> None:
         if self._button_group is None:

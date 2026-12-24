@@ -273,7 +273,7 @@ class TestTagger:
 
     def test_building_without_the_pack_names_the_download(self, monkeypatch):
         monkeypatch.setattr("anki_miner.languages.fa.availability.data_root", lambda: None)
-        with pytest.raises(ImportError, match="Settings -> Mining Language"):
+        with pytest.raises(ImportError, match="Settings → Mining Language"):
             fa_tokenizer.build_tagger()
 
     def test_building_with_the_pack_arms_the_normaliser(self, monkeypatch):
@@ -306,3 +306,40 @@ class TestParser:
             assert entry.line_text[start:end] == surface
         (swapped,) = WordFilterService(parser.config).filter_i_plus_one(words, index)
         assert swapped.sentence[swapped.surface_start : swapped.surface_end] == swapped.surface
+
+
+class TestMarksTouchingAWord:
+    """Marks hazm's own Normalizer spaces out upstream, which this port's one does not."""
+
+    @pytest.mark.parametrize(
+        "line",
+        [
+            "-" + KETAB,
+            KETAB + "-",
+            "\N{EN DASH}" + KETAB,
+            KETAB + "\N{EM DASH}",
+            KETAB + "\N{HORIZONTAL ELLIPSIS}",
+            "\N{HORIZONTAL ELLIPSIS}" + KETAB,
+            "\N{LEFT DOUBLE QUOTATION MARK}" + KETAB + "\N{RIGHT DOUBLE QUOTATION MARK}",
+            "\N{LEFT SINGLE QUOTATION MARK}" + KETAB + "\N{RIGHT SINGLE QUOTATION MARK}",
+            "'" + KETAB + "'",
+            KETAB + ",",
+            "#" + KETAB,
+        ],
+        ids=ascii,
+    )
+    def test_the_word_is_mined_without_the_mark(self, line, armed):
+        tokens = fa_tokenizer.to_duck_tokens(fa_script.fa_normalize(line), armed)
+        assert [(token.surface, token.feature.pos1) for token in _content(tokens)] == [(KETAB, "N")]
+        assert "".join(token.surface for token in tokens) == line
+
+    def test_a_compound_next_to_a_mark_still_merges(self, armed):
+        line = "-" + KAR + " " + MIKONAM + "\N{HORIZONTAL ELLIPSIS}"
+        (token,) = _content(fa_tokenizer.to_duck_tokens(line, armed))
+        assert token.surface == KAR + " " + MIKONAM
+
+    def test_an_in_word_hyphen_and_a_hamza_mark_stay_inside_the_word(self, armed):
+        hyphenated = KETAB + "-" + KAR
+        ezafe = _KHAH + _ALEF + _NOON + _HEH + "\N{ARABIC HAMZA ABOVE}"
+        assert [t.surface for t in fa_tokenizer.to_duck_tokens(hyphenated, armed)] == [hyphenated]
+        assert [t.surface for t in fa_tokenizer.to_duck_tokens(ezafe, armed)] == [ezafe]

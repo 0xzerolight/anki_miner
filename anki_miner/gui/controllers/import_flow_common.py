@@ -31,6 +31,7 @@ from uuid import uuid4
 from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QProgressDialog, QWidget
 
+from anki_miner.exceptions import AlreadyInstalledError
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets.base import ScreenIssue, report_screen_issue
 from anki_miner.gui.workers.base_worker import CancellableWorker, SingleCallWorker
@@ -197,6 +198,7 @@ class ModalImportFlowMixin:
     _scan_worker: SingleCallWorker | None = None
     _scan_generation: int = 0
     _active_batch_cancel_hook: Callable[[], None] | None = None
+    _import_issue: ScreenIssue | None = None
 
     def _report_import_issue(self, summary: str, details: str = "") -> None:
         """Report an import failure where the user started it (decision D24).
@@ -222,7 +224,15 @@ class ModalImportFlowMixin:
             logger.info("Import scan superseded by a newer request, not shown: summary=%s", summary)
             return
         origin = getattr(self, "_panel", None) or self._parent
-        report_screen_issue(origin, ScreenIssue(summary=summary, details=details))
+        self._import_issue = ScreenIssue(summary=summary, details=details)
+        report_screen_issue(origin, self._import_issue)
+
+    def _report_add_failure(self, summary: str, message: str, already_installed: str) -> None:
+        """Banner one failed add: ``already_installed`` is a whole sentence, any other message is Details."""
+        if message == already_installed:
+            self._report_import_issue(already_installed)
+        else:
+            self._report_import_issue(summary, message)
 
     def _set_import_buttons_enabled(self, enabled: bool) -> None:
         """Toggle import-trigger buttons — provided by the concrete flow."""
@@ -341,8 +351,13 @@ class ModalImportFlowMixin:
         format_progress: Callable[[str], str],
         is_current: Callable[[], bool],
         on_native_finished: Callable[[], None],
+        already_installed: str,
     ) -> Callable[[], None]:
-        """Wire one worker's guarded progress, first-result latch, and native barrier."""
+        """Wire one worker's guarded progress, first-result latch, and native barrier.
+
+        ``already_installed`` replaces the importer's message when the slot was
+        there already; empty (a reimport) keeps the message.
+        """
         # bucket C: disconnecting an absent/deleted Qt timer signal is teardown-safe.
         with contextlib.suppress(TypeError, RuntimeError):
             no_progress_timer.timeout.disconnect()
@@ -415,6 +430,8 @@ class ModalImportFlowMixin:
             latch_outcome("success", resource_id=resource_id, meta=meta)
 
         def on_failed(err: str) -> None:
+            if already_installed and isinstance(worker.failure, AlreadyInstalledError):
+                err = already_installed
             latch_outcome("failed", error=err)
 
         def on_cancelled() -> None:
@@ -536,6 +553,7 @@ class ModalImportFlowMixin:
         trace_id: str,
         on_success: Callable[[str, dict], None],
         on_success_error: Callable[[Exception], None] | None = None,
+        already_installed: str = "",
     ) -> None:
         """Drive ``worker`` behind a modal progress dialog to completion.
 
@@ -560,6 +578,8 @@ class ModalImportFlowMixin:
                 ``(resource_id, meta)`` — chain updates + the success dialog.
             on_success_error: Optional flow-specific terminal handler for an
                 exception raised after the worker imported successfully.
+            already_installed: Translated sentence for an add whose resource is
+                installed already, shown instead of ``failure_summary``.
         """
         if self._join_active_import_worker(join_noun) is not None:
             self._report_import_issue(refusal_message)
@@ -590,7 +610,7 @@ class ModalImportFlowMixin:
                         else:
                             self._report_import_issue(failure_summary, str(exc))
                 elif state.kind == "failed":
-                    self._report_import_issue(failure_summary, state.error or missing_result_message)
+                    self._report_add_failure(failure_summary, state.error or missing_result_message, already_installed)
                 elif state.kind is None:
                     self._report_import_issue(missing_result_message)
                 # Cancellation intentionally closes silently.
@@ -615,6 +635,7 @@ class ModalImportFlowMixin:
             format_progress=lambda message: message,
             is_current=lambda: self._active_import_worker is worker,
             on_native_finished=on_thread_finished,
+            already_installed=already_installed,
         )
         self._wire_cancel_button(
             dlg=dlg,
@@ -660,6 +681,7 @@ class ModalImportFlowMixin:
         trace_id: str,
         on_finished: Callable[[_ChainedImportResult[_JobT]], None],
         on_finished_error: Callable[[Exception, _ChainedImportResult[_JobT]], None] | None = None,
+        already_installed: str = "",
     ) -> None:
         """Drive a sequence of import workers behind one modal dialog."""
         _ChainedImportSession(
@@ -676,6 +698,7 @@ class ModalImportFlowMixin:
             trace_id=trace_id,
             on_finished=on_finished,
             on_finished_error=on_finished_error,
+            already_installed=already_installed,
         ).start()
 
     def cancel_active_batch(self) -> None:
@@ -800,7 +823,21 @@ class PanelImportFlowBase(ModalImportFlowMixin):
         if self._mutation_token is not None or not self._panel.prepare_for_mutation():
             return False
         self._mutation_token = self._panel.hold_mutation(kind)
+        self._clear_import_issue()
         return True
+
+    def _clear_import_issue(self) -> None:
+        """Drop this flow's own failure notice: a new run is replacing it.
+
+        Only its own. The panel's banner also carries failed-scan and remove
+        notices, and starting an import settles neither.
+        """
+        issue, self._import_issue = self._import_issue, None
+        if issue is None:
+            return
+        banner = self._panel.issue_banner()
+        if banner is not None and banner.current_issue() is issue:
+            self._panel.clear_screen_issue()
 
     def _adopt_rebuilt_index(self, trace_id: str) -> None:
         """Make an index rebuilt in place live; the chain itself is unchanged.
@@ -857,6 +894,7 @@ class _ChainedImportSession(Generic[_JobT]):
         trace_id: str,
         on_finished: Callable[[_ChainedImportResult[_JobT]], None],
         on_finished_error: Callable[[Exception, _ChainedImportResult[_JobT]], None] | None,
+        already_installed: str,
     ) -> None:
         self._flow = flow
         self._jobs = jobs
@@ -870,6 +908,7 @@ class _ChainedImportSession(Generic[_JobT]):
         self._trace_id = trace_id
         self._on_finished = on_finished
         self._on_finished_error = on_finished_error
+        self._already_installed = already_installed
         initial_label = format_label(1, len(jobs), jobs[0], None) if jobs else ""
         self._dlg, self._timer = flow._create_modal_import_dialog(
             progress_label=initial_label,
@@ -1051,6 +1090,7 @@ class _ChainedImportSession(Generic[_JobT]):
             format_progress=lambda message: self._format_label(index + 1, len(self._jobs), job, message),
             is_current=lambda: self._is_current(index, worker, step),
             on_native_finished=lambda: self._on_job_finished(index, job, worker, step),
+            already_installed=self._already_installed,
         )
         if self._abort_before_start(worker, step):
             return

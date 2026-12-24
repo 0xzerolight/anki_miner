@@ -26,11 +26,14 @@ from PyQt6.QtWidgets import (
 )
 
 from anki_miner.gui.resources.styles import SPACING
+from anki_miner.gui.utils.qt_helpers import configure_data_view, data_row_height
 from anki_miner.utils.i18n import tr_format
 
 CHOICE_EXCLUDE = "exclude"
 CHOICE_SETUP = "setup"
 CHOICE_NONE = "none"
+
+_OPENING_ROWS = 10
 
 
 class FirstVisitDecksDialog(QDialog):
@@ -49,12 +52,13 @@ class FirstVisitDecksDialog(QDialog):
         self.choice = CHOICE_NONE
         self.setWindowTitle(QCoreApplication.translate("LanguageSwitch", "First time mining this language"))
         layout = QVBoxLayout(self)
-        layout.setSpacing(SPACING.sm)
-        layout.addWidget(
-            QLabel(
-                tr_format(QCoreApplication.translate("LanguageSwitch", "You have not mined %1 before."), display_name)
-            )
+        layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.lg)
+        layout.setSpacing(SPACING.md)
+        heading = QLabel(
+            tr_format(QCoreApplication.translate("LanguageSwitch", "You have not mined %1 before."), display_name)
         )
+        heading.setObjectName("heading3")
+        layout.addWidget(heading)
         # B07: say what the ticks are for in the user's terms, not the scan's.
         self.explanation_label = QLabel(
             tr_format(
@@ -72,28 +76,34 @@ class FirstVisitDecksDialog(QDialog):
         layout.addWidget(self.explanation_label)
 
         self.deck_list = QListWidget()
+        configure_data_view(self.deck_list)
         for name in decks:
             item = QListWidgetItem(name)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked if name in ticked else Qt.CheckState.Unchecked)
             self.deck_list.addItem(item)
-        layout.addWidget(self.deck_list)
+        # Open on the whole list where it is short; a long one scrolls.
+        rows = min(max(self.deck_list.count(), 3), _OPENING_ROWS)
+        self.deck_list.setMinimumHeight(rows * data_row_height(self.deck_list) + 2 * self.deck_list.frameWidth())
+        layout.addWidget(self.deck_list, 1)
 
         buttons = QHBoxLayout()
         self.exclude_button = QPushButton(QCoreApplication.translate("LanguageSwitch", "Exclude ticked decks"))
         self.exclude_button.setDefault(True)
         self.exclude_button.clicked.connect(lambda: self._finish(CHOICE_EXCLUDE))
-        buttons.addWidget(self.exclude_button)
         self.setup_button: QPushButton | None = None
         if offer_setup:
             self.setup_button = QPushButton(QCoreApplication.translate("LanguageSwitch", "Set up resources…"))
             self.setup_button.clicked.connect(lambda: self._finish(CHOICE_SETUP))
             buttons.addWidget(self.setup_button)
         buttons.addStretch()
+        buttons.addWidget(self.exclude_button)
         close = QPushButton(QCoreApplication.translate("LanguageSwitch", "Close"))
         close.clicked.connect(self.reject)
         buttons.addWidget(close)
         layout.addLayout(buttons)
+        # Not the list: its first row would open with a focus box drawn on it.
+        self.exclude_button.setFocus()
 
     def _finish(self, choice: str) -> None:
         self.choice = choice

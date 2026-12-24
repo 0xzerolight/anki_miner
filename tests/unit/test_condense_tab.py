@@ -20,7 +20,6 @@ No real ffmpeg/ffprobe runs: CondenseWorker and the availability check are patch
 
 from __future__ import annotations
 
-import types
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -490,7 +489,7 @@ def test_folder_mode_subfolder_unmatched_logs_warning(qtbot, tmp_path):
     assert result[0] == [CondenseItem(m1, s1)]
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 2" in log_text
-    assert "Unmatched media files: 1." in log_text
+    assert "No subtitle found for: ep02.mkv." in log_text
     assert tab.issue_banner().current_issue() is None
 
 
@@ -520,7 +519,27 @@ def test_folder_mode_subfolder_sidecars_are_not_counted_as_media(qtbot, tmp_path
     assert result[0] == [CondenseItem(m1, s1)]
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 1" in log_text
-    assert "Unmatched" not in log_text
+    assert "No subtitle found" not in log_text
+
+
+def test_folder_mode_empty_media_folder_does_not_blame_the_subtitles(qtbot, tmp_path):
+    media_folder = tmp_path / "media"
+    sub_folder = tmp_path / "subs"
+    media_folder.mkdir()
+    sub_folder.mkdir()
+    (sub_folder / "ep01.srt").write_text("1\n")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.media_folder_selector.set_path(str(media_folder))
+    tab.subtitle_folder_selector.set_path(str(sub_folder))
+
+    result: list[list[CondenseItem]] = []
+    tab._collect_folder_items_async(result.append)
+    qtbot.waitUntil(lambda: bool(result), timeout=3000)
+
+    assert result == [[]]
+    assert tab.issue_banner().current_issue().summary == "No media files were found in that folder."
+    assert "Matched" not in tab.log_widget.text_edit.toPlainText()
 
 
 def test_folder_mode_subfolder_no_pairs_warns(qtbot, tmp_path):
@@ -843,22 +862,18 @@ def test_file_finished_error_logs_error(qtbot, tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def _config_with_defaults(tmp_path: Path, **overrides):
-    """A stand-in config carrying the condenser_* defaults."""
-    base = {
-        "ffmpeg_location": None,
-        "ffprobe_location": None,
-        "condenser_padding_ms": 1234,
-        "condenser_offset_ms": -321,
-        "condenser_output_format": "flac",
-        "condenser_write_subtitles": True,
-        "condenser_tag_outputs": True,
-        "condenser_bitrate_kbps": 128,
-        "condenser_filtered_chars": "XYZ",
-        "condenser_merge_output": True,
-    }
-    base.update(overrides)
-    return types.SimpleNamespace(**base)
+def _config_with_defaults(tmp_path: Path):
+    """A config carrying non-default condenser_* values."""
+    return replace(
+        _make_config(tmp_path),
+        condenser_padding_ms=1234,
+        condenser_offset_ms=-321,
+        condenser_output_format="flac",
+        condenser_write_subtitles=True,
+        condenser_tag_outputs=True,
+        condenser_filtered_chars="XYZ",
+        condenser_merge_output=True,
+    )
 
 
 def test_update_config_refreshes_defaults_when_idle(qtbot, tmp_path):
@@ -880,6 +895,7 @@ def test_update_config_does_not_refresh_defaults_during_run(qtbot, tmp_path):
     tab = _make_tab(_make_config(tmp_path), qtbot)
     tab.padding_spinbox.setValue(500)
     tab.offset_spinbox.setValue(0)
+    tab.flush_run_options()
 
     running = _FakeWorker()
     running._started = True  # isRunning() → True
@@ -893,6 +909,26 @@ def test_update_config_does_not_refresh_defaults_during_run(qtbot, tmp_path):
     assert tab.offset_spinbox.value() == 0
     # But the config handle itself is swapped.
     assert tab.config.condenser_padding_ms == 1234
+
+
+def test_profile_switch_mid_run_reseeds_when_the_run_ends(qtbot, tmp_path):
+    """The new profile's options must not be overwritten by the old profile's widgets."""
+    tab = _make_tab(replace(_make_config(tmp_path), condenser_padding_ms=500), qtbot)
+    running = _FakeWorker()
+    running._started = True
+    tab.worker_thread = running
+    with patch(_AVAILABLE, return_value=True):
+        tab.update_config(replace(tab.config, condenser_padding_ms=200, condenser_output_format="opus"))
+
+    running._started = False
+    tab._on_queue_finished()
+    tab._on_worker_finished()
+
+    assert tab.padding_spinbox.value() == 200
+    assert tab.format_combo.currentData() == "opus"
+    tab.write_subs_checkbox.setChecked(not tab.write_subs_checkbox.isChecked())
+    assert tab.config.condenser_padding_ms == 200
+    assert tab.config.condenser_output_format == "opus"
 
 
 # ---------------------------------------------------------------------------
@@ -951,6 +987,39 @@ def test_unrelated_refresh_keeps_edited_option(qtbot, tmp_path):
         tab.update_config(refreshed)
 
     assert tab.padding_spinbox.value() == 777
+
+
+def test_a_settings_update_does_not_put_an_unsettled_number_back(qtbot, tmp_path):
+    config = _make_config(tmp_path)
+    tab = _make_tab(config, qtbot)
+    emitted: list = []
+    tab.run_options_changed.connect(emitted.append)
+    tab.padding_spinbox.setValue(777)
+    assert emitted == []
+
+    with patch(_AVAILABLE, return_value=True):
+        tab.update_config(replace(config, ffmpeg_location="/x", condenser_output_format="flac"))
+
+    assert tab.padding_spinbox.value() == 777
+    assert tab.format_combo.currentData() == "flac"
+
+    tab.padding_spinbox.editingFinished.emit()
+    assert [(c.condenser_padding_ms, c.condenser_output_format, str(c.ffmpeg_location)) for c in emitted] == [
+        (777, "flac", "/x")
+    ]
+
+
+def test_saving_its_own_options_leaves_the_condense_button_on(qtbot, tmp_path):
+    """Clicking Condense takes the focus from a number box, which saves it: a
+    re-probe there would disable the button under the click."""
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.run_options_changed.connect(lambda c: tab.update_config(replace(c, config_version=c.config_version + 1)))
+
+    tab.padding_spinbox.setValue(777)
+    tab.flush_run_options()
+
+    assert tab.config.condenser_padding_ms == 777
+    assert tab.condense_button.isEnabled()
 
 
 # ---------------------------------------------------------------------------
@@ -1372,6 +1441,39 @@ def test_merge_run_overwrites_when_asked(qtbot, tmp_path):
     worker_cls = _start_condense(tab, qtbot, _FakeWorker(), folder_mode=True)
 
     assert worker_cls.call_args.kwargs["merge_into"] == folder / "Season 1.mp3"
+
+
+def test_merge_rerun_does_not_take_its_own_output_as_an_input(qtbot, tmp_path):
+    folder = _merge_folder(tmp_path, episodes=2)
+    (folder / "Season 1.mp3").touch()  # an earlier run's merged file
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.media_folder_selector.set_path(str(folder))
+    tab.merge_checkbox.setChecked(True)
+    tab.overwrite_checkbox.setChecked(True)
+
+    worker_cls = _start_condense(tab, qtbot, _FakeWorker(), folder_mode=True)
+
+    items = worker_cls.call_args.args[1]
+    assert folder / "Season 1.mp3" not in [item.media for item in items]
+    assert len(items) == 2
+
+
+def test_merge_run_refuses_a_folder_holding_only_its_own_output(qtbot, tmp_path):
+    folder = _merge_folder(tmp_path, episodes=0)
+    (folder / "Season 1.mp3").touch()
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.media_folder_selector.set_path(str(folder))
+    tab.merge_checkbox.setChecked(True)
+    tab.overwrite_checkbox.setChecked(True)
+
+    with patch(_WORKER_CLS) as worker_cls:
+        tab._continue_condense([CondenseItem(folder / "Season 1.mp3")], single=False)
+
+    worker_cls.assert_not_called()
+    assert tab.condense_button.isEnabled()
+    assert tab.issue_banner().current_issue() is not None
 
 
 def test_merge_run_asks_for_one_metadata_row(qtbot, tmp_path, monkeypatch):

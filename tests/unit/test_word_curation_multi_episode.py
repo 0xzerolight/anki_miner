@@ -139,6 +139,18 @@ class TestLazyEpisodeSwitch:
         player.seek_seconds.assert_called_with(8.0)
         assert dlg._displayed_media_video == ep2
 
+    def test_moving_to_an_unloaded_episode_stops_the_old_one(self, qtbot, ep1, ep2, deferred_off_thread):
+        resolver = MagicMock(side_effect=lambda v: _ctx_for(v))
+        words = [_word("猫", video=ep1), _word("犬", start_time=7.0, video=ep2)]
+        dlg, player = _build_dialog(qtbot, words, _ctx_for(ep1, resolver))
+        _focus_row(dlg, 0)
+        player.reset_mock()
+
+        _focus_row(dlg, 1)  # ep2 is still being built off-thread
+
+        player.pause.assert_called_once_with()
+        player.seek_seconds.assert_not_called()  # not ep2's time in ep1's video
+
     def test_second_visit_uses_cache(self, qtbot, ep1, ep2, sync_off_thread):
         resolver = MagicMock(return_value=_ctx_for(ep2))
         words = [_word("猫", video=ep1), _word("犬", start_time=7.0, video=ep2)]
@@ -473,3 +485,63 @@ class TestPerEpisodeTracks:
         assert not dlg._unstamped_picks
         selected = {w.lemma: w for w in dlg.get_selected_words()}
         assert selected["食べる"].line_expansion == (0, 1)
+
+
+class TestEditBeforeTheEpisodeLands:
+    """A sentence edit confirmed while the row's episode is still being built."""
+
+    @staticmethod
+    def _edit(sentence: str) -> TokenizedWord:
+        token = _word("猫", start_time=0.0, sentence=sentence)
+        token.surface_start, token.surface_end = 0, 1
+        return token
+
+    def test_the_landing_keeps_the_edit_on_a_merged_row(self, qtbot, ep1, ep2, deferred_off_thread):
+        from anki_miner.gui.utils.qt_helpers import COPY_ROLE
+
+        there = _word("犬", start_time=1.0, video=ep2, sentence="だから")
+        there.line_expansion = (0, 1)
+        ep2_ctx = CurationMediaContext(video_file=ep2, subtitle_entries=[(1.0, 3.0, "だから"), (3.5, 5.5, "行く。")])
+        words = [_word("鳥", video=ep1), there]
+        dlg, _player = _build_dialog(qtbot, words, _ctx_for(ep1, MagicMock(return_value=ep2_ctx)))
+        _focus_row(dlg, 1)
+        dlg._apply_sentence_edit(1, self._edit("猫だから"))
+
+        work, on_done, _err = deferred_off_thread[-1]
+        on_done(work())
+
+        assert dlg.table.item(1, 1).text() == "猫"
+        assert dlg.table.item(1, 4).data(COPY_ROLE) == "猫だから"
+
+    def test_the_landing_adds_no_merge_to_an_edited_pick(self, qtbot, ep1, ep2, deferred_off_thread):
+        rules = get_profile("ja").sentence_rules
+        ep2_ctx = CurationMediaContext(
+            video_file=ep2,
+            subtitle_entries=[(20.0, 22.0, "もう一度食べる"), (22.5, 24.0, "続きです。")],
+            auto_merge_rules=rules,
+        )
+        ctx = CurationMediaContext(
+            video_file=ep1,
+            subtitle_entries=[(5.0, 7.0, "食べるのテスト。")],
+            auto_merge_rules=rules,
+            context_resolver=MagicMock(return_value=ep2_ctx),
+        )
+        primary = _word("食べる", start_time=5.0, video=ep1, sentence="食べるのテスト。")
+        primary.sentence_candidates = [
+            _word("食べる", start_time=5.0, video=ep1, sentence="食べるのテスト。"),
+            _word("食べる", start_time=20.0, video=ep2, sentence="もう一度食べる"),
+        ]
+        dlg, _player = _build_dialog(qtbot, [primary], ctx)
+        _focus_row(dlg, 0)
+        dlg._on_candidate_chosen(1)
+        dlg._preview_scene(20.0, ep2)  # what the deferred preview does: dispatches ep2's build
+        dlg._apply_sentence_edit(0, self._edit("猫もう一度"))
+
+        work, on_done, _err = deferred_off_thread[-1]
+        on_done(work())
+        assert dlg._line_expansions == {}
+        assert dlg.table.item(0, 1).text() == "猫"
+
+        # Dropping the edit gives the pick back the merge it was waiting for.
+        dlg._reset_sentence_edit(0)
+        assert dlg._line_expansions == {0: (0, 1)}

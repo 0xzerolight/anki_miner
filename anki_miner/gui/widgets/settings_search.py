@@ -30,9 +30,9 @@ from __future__ import annotations
 import unicodedata
 from dataclasses import dataclass
 
-from PyQt6.QtCore import QEvent, QObject, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, QPoint, QRect, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QKeyEvent
-from PyQt6.QtWidgets import QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QApplication, QLineEdit, QListWidget, QListWidgetItem, QVBoxLayout, QWidget
 
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.widgets.base.setting_anchor import SettingAnchor
@@ -280,7 +280,10 @@ class SettingsSearchBox(QWidget):
         # deleted.
         self.results.itemActivated.connect(self._activate_item)
         self.results.setVisible(False)
-        layout.addWidget(self.results)
+        # In no layout: the list drops down over the page (_show_results), so
+        # typing never moves the field, the rail or the page under it.
+        self.results.setParent(self)
+        self.results.installEventFilter(self)
 
     def set_entries(self, entries: tuple[SettingSearchEntry, ...]) -> None:
         """Replace the index this box searches and re-run the current query."""
@@ -316,9 +319,28 @@ class SettingsSearchBox(QWidget):
         # scroll. Up to six rows show; more scroll.
         visible_rows = min(self.results.count(), _MAX_VISIBLE_ROWS)
         self.results.setFixedHeight(visible_rows * row_height + 2 * SPACING.xxs)
-        self.results.setVisible(True)
+        self._show_results()
         if matches:
             self.results.setCurrentRow(0)
+
+    def _show_results(self) -> None:
+        """Drop the result list down under the field, above whatever is there."""
+        host = self.parentWidget() or self
+        if self.results.parentWidget() is not host:
+            self.results.setParent(host)
+        self._place_results()
+        self.results.setVisible(True)
+        self.results.raise_()
+
+    def _place_results(self) -> None:
+        host = self.results.parentWidget() or self
+        top_left = self.mapTo(host, QPoint(0, self.height() + SPACING.xxs)) if host is not self else QPoint(0, 0)
+        self.results.setGeometry(QRect(top_left.x(), top_left.y(), self.width(), self.results.minimumHeight()))
+
+    def resizeEvent(self, a0) -> None:  # noqa: N802 - Qt override
+        super().resizeEvent(a0)
+        if not self.results.isHidden():
+            self._place_results()
 
     # ------------------------------------------------------------------
     # Activation
@@ -350,4 +372,12 @@ class SettingsSearchBox(QWidget):
                 if 0 <= row < self.results.count():
                     self.results.setCurrentRow(row)
                 return True
+        if a1 is not None and a1.type() == QEvent.Type.FocusOut:
+            # Working on the page puts the list away; the query stays, and
+            # coming back to the field shows its results again.
+            focus = QApplication.focusWidget()
+            if focus is not self.input and focus is not self.results:
+                self.results.setVisible(False)
+        elif a0 is self.input and a1 is not None and a1.type() == QEvent.Type.FocusIn and normalize(self.input.text()):
+            self._show_results()
         return super().eventFilter(a0, a1)

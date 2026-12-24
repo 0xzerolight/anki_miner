@@ -88,6 +88,7 @@ class SourceFlowLabels:
     # Single add.
     add_progress: str
     add_failure_summary: str
+    add_already_installed: str
     added_title: str
     added_body_template: str
     # Multi add. The batch progress and cancelled lines are shared with
@@ -278,7 +279,9 @@ class SourceChainImportFlow(PanelImportFlowBase):
             # A failed single pick keeps the pre-batch contract: a banner, not a
             # success box with a "Failed:" section buried in it.
             if len(jobs) == 1 and result.failures and not result.successes:
-                self._report_import_issue(labels.add_failure_summary, result.failures[0][1])
+                self._report_add_failure(
+                    labels.add_failure_summary, result.failures[0][1], labels.add_already_installed
+                )
                 return
             if len(result.successes) == 1 and not result.failures and not result.cancelled:
                 _job, source_id, meta = result.successes[0]
@@ -299,7 +302,12 @@ class SourceChainImportFlow(PanelImportFlowBase):
                     (
                         tr_format(labels.added_batch_header_template, len(result.successes)),
                         [
-                            f"  • {meta.get('source_name', source_id)} ({meta.get('entry_count', 0):,} entries)"
+                            "  • "
+                            + tr_format(
+                                labels.added_body_template,
+                                f"{meta.get('entry_count', 0):,}",
+                                meta.get("source_name", source_id),
+                            )
                             for _job, source_id, meta in result.successes
                         ],
                     ),
@@ -329,6 +337,7 @@ class SourceChainImportFlow(PanelImportFlowBase):
             trace_id=trace_id,
             on_finished=on_finished,
             on_finished_error=on_finished_error,
+            already_installed=labels.add_already_installed,
         )
 
     # ------------------------------------------------------------------

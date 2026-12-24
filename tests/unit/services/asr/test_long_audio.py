@@ -215,6 +215,23 @@ def test_long_track_is_windowed_cut_at_silence_and_offset(tmp_path, monkeypatch)
     assert len(result.segments) == 6
 
 
+@pytest.mark.parametrize(("total", "expected"), [(20.0, {True}), (2.5 * W, {False})])
+def test_only_an_unwindowed_track_counts_as_a_whole_file(tmp_path, monkeypatch, total, expected):
+    """A window without speech must not lose its lines: another window can hold speech."""
+    import anki_miner.services.asr.transcriber as t
+
+    seen: set[bool] = set()
+
+    def fake(audio, *, whole_file=True, **kwargs):
+        seen.add(whole_file)
+        return []
+
+    monkeypatch.setattr(t, "transcribe", fake)
+    extractor = _FakeExtractor(total_s=total)
+    transcribe_media(_make_config(tmp_path), extractor, tmp_path / "x.m4b", probe_duration=lambda p: total)
+    assert seen == expected
+
+
 def test_windows_share_one_model_session_and_report_progress(tmp_path, monkeypatch):
     record: list = []
     _patch_transcribe(monkeypatch, record=record)
@@ -426,6 +443,35 @@ def test_a_language_switch_transcribes_again(tmp_path, monkeypatch, cache_dir):
 
     assert len(record) == 2
     assert len(list(cache_dir.iterdir())) == 2
+
+
+def test_a_transcript_made_without_silence_removal_is_redone_once_it_is_installed(tmp_path, monkeypatch, cache_dir):
+    """The first run had no speech mask, so its cues can hold music garbage the installed pack would drop."""
+    from anki_miner.services.asr import transcriber
+
+    media = _real_media(tmp_path)
+    calls: list = []
+    _patch_transcribe(monkeypatch, record=calls)
+
+    def _run() -> None:
+        transcribe_media(
+            _make_config(tmp_path),
+            _FakeExtractor(total_s=20.0),
+            media,
+            probe_duration=lambda p: 20.0,
+            use_cache=True,
+        )
+
+    monkeypatch.setattr(transcriber, "vad_available", lambda onnx_pack_root=None: False)
+    _run()
+    _run()
+    assert len(calls) == 1  # still not installed: the saved transcript is as good as it gets
+
+    monkeypatch.setattr(transcriber, "vad_available", lambda onnx_pack_root=None: True)
+    _run()
+    assert len(calls) == 2
+    _run()
+    assert len(calls) == 2  # the entry made with the mask is reused
 
 
 def test_an_empty_or_cancelled_transcript_is_not_saved(tmp_path, monkeypatch, cache_dir):

@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QCursor, QFont, QResizeEvent
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QStatusBar, QToolButton, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QMenu, QStatusBar, QToolButton, QWidget
 
 from anki_miner.gui.resources.styles import FONT_SIZES, SPACING
 from anki_miner.gui.utils.progress_telemetry import format_clock
@@ -27,6 +27,9 @@ OPERATION_EXPIRY_MS = 8000
 #: badges. A QToolButton never shrinks below its text, so an uncapped long title
 #: pushed the badges off the right edge at the 1024px window minimum (Z.5).
 TASK_STRIP_MAX_SHARE = 0.5
+
+#: Main tabs whose runs mine words and report them in the operation message.
+_MINING_TABS = frozenset({"video", "audiobook", "reading"})
 
 
 def _health_presentation(state: bool | None, *, unknown: str, ok: str, failed: str) -> tuple[str, str]:
@@ -92,6 +95,9 @@ class StatusBarWidget(QStatusBar):
         # run_token) and nothing else. Not progress state: the numbers are
         # re-read from the registry on every repaint.
         self._displayed_run: tuple[str, int] | None = None
+        # Newest mining run seen, so its first snapshot clears the note before it.
+        self._last_mining_token = 0
+        self._operation_is_ongoing = False
         # The strip's whole line, kept so a resize can re-elide it.
         self._task_line_text = ""
         self._setup_ui()
@@ -126,17 +132,11 @@ class StatusBarWidget(QStatusBar):
         # message pushed the health badges off the right edge (Z.5).
         self.operation_label = ElidingLabel(self.tr("Ready"))
         self.operation_label.setObjectName("status-operation")
+        self.operation_label.setProperty("level", "idle")
         operation_font = QFont()
         operation_font.setWeight(QFont.Weight.Medium)
         self.operation_label.setFont(operation_font)
         self.addWidget(self.operation_label, 1)  # Stretch factor 1
-
-        # Separator 1
-        separator1 = QFrame()
-        separator1.setFrameShape(QFrame.Shape.VLine)
-        separator1.setFrameShadow(QFrame.Shadow.Sunken)
-        separator1.setObjectName("status-separator")
-        self.addWidget(separator1)
 
         # Center section: Statistics
         self.stats_label = QLabel(self.tr("%n card(s) this session", "", self._cards_created_session))
@@ -146,13 +146,6 @@ class StatusBarWidget(QStatusBar):
         self.stats_label.setFont(stats_font)
         self.addWidget(self.stats_label)
 
-        # Separator 2
-        separator2 = QFrame()
-        separator2.setFrameShape(QFrame.Shape.VLine)
-        separator2.setFrameShadow(QFrame.Shadow.Sunken)
-        separator2.setObjectName("status-separator")
-        self.addPermanentWidget(separator2)
-
         # Right section: System status (clickable container)
         self.system_status_widget = QWidget()
         self.system_status_widget.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -160,7 +153,7 @@ class StatusBarWidget(QStatusBar):
         self.system_status_widget.mousePressEvent = lambda event: self._on_system_status_clicked(event)  # type: ignore[method-assign]
 
         system_layout = QHBoxLayout()
-        system_layout.setContentsMargins(0, 0, 0, 0)
+        system_layout.setContentsMargins(SPACING.sm, 0, 0, 0)
         system_layout.setSpacing(SPACING.sm)
 
         # Use StatusBadge for consistent status indicators
@@ -198,14 +191,29 @@ class StatusBarWidget(QStatusBar):
         """
         return self._displayed_run
 
-    def _on_task_snapshot_changed(self, _task_id: str) -> None:
+    def _on_task_snapshot_changed(self, task_id: str) -> None:
         """Any task changing re-resolves the whole strip.
 
         Deliberately not "update the task that changed": the count, the named
         run and the clock are one rendering of the registry's current state, and
         patching a line in place is how a view starts to disagree with it.
         """
+        self._clear_note_of_earlier_run(task_id)
         self._refresh_tasks()
+
+    def _clear_note_of_earlier_run(self, task_id: str) -> None:
+        """A mining run that just started drops the last note, which would read as its own.
+
+        A line about work still going on (``transient=False``) stays.
+        """
+        snapshot = self._task_registry.snapshot(task_id) if self._task_registry is not None else None
+        if snapshot is None or snapshot.owner.main_tab not in _MINING_TABS:
+            return
+        if snapshot.run_token <= self._last_mining_token:
+            return
+        self._last_mining_token = snapshot.run_token
+        if not self._operation_is_ongoing:
+            self.clear_operation()
 
     def _refresh_tasks(self) -> None:
         """Repaint the strip from the registry."""
@@ -217,9 +225,11 @@ class StatusBarWidget(QStatusBar):
             self.task_button.hide()
             self.task_button.setText("")
             self.task_button.setToolTip(self._task_hint)
+            self._refresh_idle_message()
             return
 
         self._displayed_run = (displayed.task_id, displayed.run_token)
+        self._refresh_idle_message()
         self._task_line_text = " · ".join(
             (
                 self.tr("%n running", "", len(running)),
@@ -319,6 +329,7 @@ class StatusBarWidget(QStatusBar):
                 otherwise left the bar reading "Ready" while it ran.
         """
         self._operation_timer.stop()
+        self._operation_is_ongoing = not transient
         self._render_operation(message, level)
 
         # Errors stay put; so does active work. Everything else is a transient
@@ -329,9 +340,16 @@ class StatusBarWidget(QStatusBar):
     def clear_operation(self) -> None:
         """Revert to the idle message. Safe to call repeatedly."""
         self._operation_timer.stop()
+        self._operation_is_ongoing = False
         # Literal, not a constant: Qt extracts translatable strings
         # statically, so tr(SOME_CONST) yields no catalog entry.
-        self._render_operation(self.tr("Ready"), "info")
+        # "Ready" beside a running job would contradict it, so the strip speaks alone.
+        self._render_operation("" if self._displayed_run is not None else self.tr("Ready"), "idle")
+
+    def _refresh_idle_message(self) -> None:
+        """Re-render the idle line when a run starts or ends; leave a real message alone."""
+        if self.operation_label.property("level") == "idle":
+            self.clear_operation()
 
     def _render_operation(self, message: str, level: str) -> None:
         """Paint the operation text and restyle it for its level."""

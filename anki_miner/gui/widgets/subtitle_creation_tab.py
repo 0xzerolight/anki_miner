@@ -38,12 +38,19 @@ from anki_miner.gui.constants import AUDIO_EXTENSIONS
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.qt_helpers import reveal_settings
 from anki_miner.gui.widgets._tool_tab_base import _ToolTabBase, _ToolTabStrings
-from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, configure_card_layout
+from anki_miner.gui.widgets.base import (
+    PageWidth,
+    ScreenIssue,
+    configure_card_layout,
+    field_label,
+    field_label_width,
+)
 from anki_miner.gui.widgets.enhanced import FileSelector, ModernButton, SectionHeader, accepts_suffixes
 from anki_miner.gui.workers.subtitle_gen_worker import SubtitleGenWorker
 from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.services.asr import _engine
 from anki_miner.services.asr.model_availability import usable_model_installed
+from anki_miner.services.asr.subtitle_generation import SubtitleGenStatus
 from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.i18n import tr_format
 
@@ -118,6 +125,9 @@ class SubtitleCreationTab(_ToolTabBase):
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to source media"),
             task_title=self.tr("Subtitle generation"),
+            skipped_single_line=lambda name, reason: tr_format(
+                self.tr("No subtitles generated — %1: %2."), name, reason
+            ),
         )
 
         self._setup_ui()
@@ -125,6 +135,13 @@ class SubtitleCreationTab(_ToolTabBase):
 
     def _item_total(self) -> int:
         return self._total_files
+
+    def _item_status_summary(self, status: object) -> str | None:
+        if status is SubtitleGenStatus.EXTRACTION_FAILED:
+            return self.tr("The audio in this file could not be read.")
+        if status is SubtitleGenStatus.NO_AUDIO:
+            return self.tr("This file has no audio track.")
+        return None
 
     # ------------------------------------------------------------------
     # Config refresh
@@ -140,7 +157,7 @@ class SubtitleCreationTab(_ToolTabBase):
         """
         self.config = config
         self.language_label.setText(self._language_display())
-        self._refresh_engine_state()
+        self._queue_engine_check()
 
     # ------------------------------------------------------------------
     # UI construction
@@ -180,9 +197,18 @@ class SubtitleCreationTab(_ToolTabBase):
 
         layout.addWidget(SectionHeader(self.tr("Input")))
 
+        # One label column for every row, in both modes.
+        label_width = field_label_width(
+            self.tr("Language:"),
+            self.tr("Mode:"),
+            self.tr("Video or Audio File:"),
+            self.tr("Video or Audio Folder:"),
+        )
+
         # Read-only language label
         lang_row = QHBoxLayout()
-        lang_row.addWidget(QLabel(self.tr("Language:")))
+        lang_row.setSpacing(SPACING.xs)
+        lang_row.addWidget(field_label(self.tr("Language:"), label_width))
         self.language_label = QLabel(self._language_display())
         lang_row.addWidget(self.language_label)
         lang_row.addStretch()
@@ -194,7 +220,6 @@ class SubtitleCreationTab(_ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("Transcription is not ready. Open Settings → Transcription & Alignment to finish setup.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)
@@ -206,11 +231,13 @@ class SubtitleCreationTab(_ToolTabBase):
             folder_label=self.tr("Folder"),
             single_tip=self.tr("Transcribe one selected video or audio file."),
             folder_tip=self.tr("Transcribe every video or audio file in a selected folder."),
+            label_width=label_width,
         )
 
         # File selector (single-file mode)
         self.file_selector = FileSelector(
             label=self.tr("Video or Audio File:"),
+            label_width=label_width,
             file_mode=True,
             file_filter=_MEDIA_FILE_FILTER,
             history_key="tools.generate.inputs",
@@ -221,6 +248,7 @@ class SubtitleCreationTab(_ToolTabBase):
         # Folder selector (folder mode, hidden by default)
         self.folder_selector = FileSelector(
             label=self.tr("Video or Audio Folder:"),
+            label_width=label_width,
             file_mode=False,
             history_key="tools.generate.inputs",
         )
@@ -324,7 +352,7 @@ class SubtitleCreationTab(_ToolTabBase):
         # the previous run logged through `_ToolTabBase._on_log_problem`, which
         # nothing else ever cleared. After the reentrancy guard, before anything
         # that re-raises.
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         if not self.file_selector.isHidden():
             # Single-file mode: no directory scan, stays synchronous.
@@ -361,7 +389,11 @@ class SubtitleCreationTab(_ToolTabBase):
         # Pre-run writable check.  When out_dir is None every output lands
         # next to its source media, so check the first source file's parent.
         check_dir = out_dir if out_dir is not None else video_files[0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.generate_button.setEnabled(True)
             return
 
@@ -405,7 +437,14 @@ class SubtitleCreationTab(_ToolTabBase):
             output_dir=out_dir,
             overwrite=self.overwrite_checkbox.isChecked(),
         )
+        worker.gpu_fallback.connect(self._on_gpu_fallback)
         self._start_queue_worker(worker)
+
+    def _on_gpu_fallback(self) -> None:
+        """Say why the run just became slower."""
+        self.log_widget.append_warning(
+            self.tr("The graphics card could not be used. Transcribing on the processor, which is slower.")
+        )
 
     def _collect_single_video_file(self) -> list[Path]:
         """Single-file mode: return [media], or [] on validation failure."""

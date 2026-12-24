@@ -4,6 +4,7 @@ import logging
 from unittest.mock import patch
 
 import pytest
+from gtts import gTTSError
 
 from anki_miner.services.expression_audio_fetcher import MAX_AUDIO_BYTES
 from anki_miner.services.google_translate_audio_fetcher import GoogleTranslateAudioFetcher
@@ -48,6 +49,25 @@ class TestGoogleTranslateAudioFetcher:
         assert result.read_bytes() == _VALID_MP3
         assert result.parent == tmp_path
         assert result.name.startswith("googletts_")
+
+    def test_long_fronts_are_cached_under_distinct_names(self, tmp_path):
+        """A phrase too long for a file name is still spoken, each under its own file."""
+        fake, calls = _gtts_stub(_VALID_MP3)
+        fetcher = GoogleTranslateAudioFetcher(
+            cache_dir=tmp_path,
+            delay=0,
+            gtts_lang="ko",
+            cache_stem_prefix="googletts_ko",
+            speakable=lambda term, _reading: term,
+        )
+        fronts = ["가" * 60 + ending for ending in ("나", "다")]
+        with patch(f"{MODULE}.gtts.gTTS", fake):
+            results = [fetcher.fetch(front, front) for front in fronts]
+
+        assert all(result is not None and result.exists() for result in results)
+        assert results[0] != results[1]
+        assert [call["text"] for call in calls] == fronts
+        assert all(fetcher.has_cached(front, front) for front in fronts)
 
     def test_synthesizes_reading_not_kanji(self, tmp_path):
         """gTTS is fed the kana reading and lang='ja', never the kanji."""
@@ -417,3 +437,26 @@ class TestGoogleTranslateHasCached:
         fetcher = GoogleTranslateAudioFetcher(cache_dir=tmp_path, delay=0, cache_stem_prefix="googletts_zh")
 
         assert fetcher.has_cached("中", "ちゅう") is True
+
+
+@pytest.mark.parametrize(("response", "asked"), [(None, 3), (object(), 5)])
+def test_gtts_without_a_response_stops_after_three_and_an_http_error_does_not(tmp_path, response, asked):
+    """gTTS reports an unreachable Google as a gTTSError with no response."""
+    calls = []
+
+    class _Failing:
+        tld = "com"
+
+        def __init__(self, **kwargs):
+            calls.append(kwargs)
+
+        def write_to_fp(self, fp):
+            error = gTTSError("failed")
+            error.tts, error.rsp = self, response
+            raise error
+
+    fetcher = GoogleTranslateAudioFetcher(cache_dir=tmp_path, delay=0)
+    with patch(f"{MODULE}.gtts.gTTS", _Failing):
+        for word in "一二三四五":
+            assert fetcher.fetch(word, "よみ") is None
+    assert len(calls) == asked

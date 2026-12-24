@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QComboBox, QFrame, QLabel, QScrollArea, QTableWidget, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QScrollArea, QTableWidget, QVBoxLayout, QWidget
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.capabilities import CapabilityTarget
@@ -32,6 +32,7 @@ from anki_miner.gui.widgets._anki_plan_tab_base import _AnkiPlanTabBase, _PlanTa
 from anki_miner.gui.widgets.base import (
     PageWidth,
     ScreenIssue,
+    cap_row_field,
     configure_card_layout,
     install_workflow_shell,
     page_filler,
@@ -68,7 +69,7 @@ class VolumeTab(_AnkiPlanTabBase):
             cancelling=self.tr("Cancelling…"),
             cancelled=self.tr("Cancelled."),
             settings_changed=self.tr("Settings changed since this scan; re-scan before applying."),
-            couldnt_fetch_decks=self.tr("Couldn't fetch deck names from Anki — scanning all decks."),
+            couldnt_fetch_decks=self.tr("Couldn't fetch deck names from Anki — is Anki running?"),
             worker_failed=self.tr("Volume could not finish."),
         )
         self.worker_thread: VolumeScanWorker | VolumeApplyWorker | None = None
@@ -88,6 +89,7 @@ class VolumeTab(_AnkiPlanTabBase):
         container = QWidget()
         layout = QVBoxLayout(container)
         layout.setSpacing(SPACING.sm)
+        layout.setContentsMargins(SPACING.md, SPACING.md, SPACING.md, SPACING.md)
 
         self.deck_card = QFrame()
         self.deck_card.setObjectName("card")
@@ -107,7 +109,11 @@ class VolumeTab(_AnkiPlanTabBase):
         self.deck_combo.setAccessibleName(self.tr("Deck"))
         self.deck_combo.addItem(self.tr("All decks"))
         self.deck_combo.currentIndexChanged.connect(self._drop_plan_for_changed_options)
-        deck_layout.addWidget(self.deck_combo)
+        combo_row = QHBoxLayout()
+        combo_row.addWidget(self.deck_combo, stretch=1)
+        cap_row_field(self.deck_combo, 0)
+        combo_row.addStretch()
+        deck_layout.addLayout(combo_row)
         layout.addWidget(self.deck_card)
 
         self.scan_button = ModernButton(self.tr("Scan Anki (read-only)"), variant="primary")
@@ -133,7 +139,7 @@ class VolumeTab(_AnkiPlanTabBase):
         self.preview_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.preview_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.preview_table.setSortingEnabled(True)
-        configure_data_view(self.preview_table)
+        configure_data_view(self.preview_table, number_columns=(1, 2))
         install_copy_rows(self.preview_table)
         header = self.preview_table.horizontalHeader()
         if header is not None:
@@ -292,7 +298,7 @@ class VolumeTab(_AnkiPlanTabBase):
         if count := plan.skip_count(SkipReason.MISSING):
             parts.append(self.tr("%n clip(s) skipped — not in Anki's media.", "", count))
         if count := plan.skip_count(SkipReason.UNREADABLE):
-            parts.append(self.tr("%n clip(s) skipped — could not be read (see log).", "", count))
+            parts.append(self.tr("%n clip(s) skipped — could not be read.", "", count))
         return " ".join(parts)
 
     # ------------------------------------------------------------------
@@ -320,11 +326,11 @@ class VolumeTab(_AnkiPlanTabBase):
         self._drop_plan()
         parts = []
         if result.failed:
-            parts.append(
-                self.tr(
-                    "Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.",
-                    "",
-                    len(result.failed),
+            parts.append(self.tr("Finished with errors."))
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=self.tr("%n clip(s) could not be replaced; scan again to retry.", "", len(result.failed)),
+                    details="\n".join(result.failed),
                 )
             )
             self._run_failed = True
@@ -353,4 +359,4 @@ class VolumeTab(_AnkiPlanTabBase):
         self._run_failed = True
         self._set_running(False)
         self._set_run_line("")
-        self.show_screen_issue(ScreenIssue(summary=self._strings.worker_failed, details=message))
+        self._show_worker_failure(message)

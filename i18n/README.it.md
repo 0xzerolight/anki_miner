@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Scarica il pacchetto per la tua piattaforma dall'[ultima versione](https://githu
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (altro) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Senza screenshot AVIF né rimozione dei silenzi per i sottotitoli generati.
+¹ Senza screenshot AVIF, OCR video né rimozione dei silenzi per i sottotitoli generati.
 
 <details>
 <summary><strong>Note sul primo avvio (build non firmate)</strong></summary>
@@ -152,9 +152,9 @@ Per la configurazione completa dell'ambiente di sviluppo, consulta [CONTRIBUTING
 
 - **Video** - estrai da una singola coppia video/sottotitoli, una cartella in batch, URL YouTube o Bilibili o un'intera serie in un unico mazzo ordinato per frequenza.
 - **Audiolibri** - estrai audiolibri, podcast, radio, canzoni (coppie audio + sottotitoli/trascrizione).
-- **Lettura** - estrai manga (mokuro), romanzi (`.epub`, `.txt`; un singolo libro o un'intera cartella), file di sottotitoli autonomi o testo incollato.
+- **Lettura** - estrai manga (mokuro), romanzi (`.epub`, `.txt`, `.pdf`; un singolo libro o un'intera cartella), file di sottotitoli autonomi, testo incollato o articoli web, oppure un mazzo di frasi già presente in Anki.
 - **Analisi** - cronologia del mining, classifiche di difficoltà, traguardi.
-- **Utilità** - genera sottotitoli (Whisper locale), risincronizza sottotitoli (ffsubsync/alass), condensa i contenuti multimediali in audio con solo dialoghi, scarica video/audio/sottotitoli da qualsiasi sito supportato da yt-dlp, copia la parte che vale la pena imparare di un mazzo predefinito in uno nuovo, completa retroattivamente i campi delle carte esistenti, esegui l'OCR delle immagini delle pagine manga in file .mokuro (mokuro) e sincronizza un audiolibro con il testo del suo libro (Sincro audiolibro).
+- **Utilità** - genera sottotitoli (Whisper locale), risincronizza sottotitoli (ffsubsync/alass), condensa i contenuti multimediali in audio con solo dialoghi, scarica video/audio/sottotitoli da qualsiasi sito supportato da yt-dlp, copia la parte che vale la pena imparare di un mazzo predefinito in uno nuovo, completa retroattivamente i campi delle carte esistenti, esegui l'OCR delle immagini delle pagine manga in file .mokuro (mokuro), sincronizza un audiolibro con il testo del suo libro (Sincro audiolibro), leggi i sottotitoli impressi nel video (OCR video), salva le tracce di un video, verifica quanto conosci già (Leggibilità) e uniforma il volume delle carte.
 - **Impostazioni** - tutto ciò che è configurabile.
 
 ## Altre funzionalità
@@ -163,7 +163,7 @@ Per la configurazione completa dell'ambiente di sviluppo, consulta [CONTRIBUTING
 - Curatore di parole - rivedi ogni parola candidata prima che vengano create le carte, con la sua scena, pagina del manga e voce del dizionario affiancate.
 - Annulla un'esecuzione - elimina le note appena create da un'esecuzione, direttamente dalla sua finestra dei risultati.
 - Filtri avanzati: i+1, intervallo di rango di frequenza, blacklist, regex, insiemi di parole e altro ancora.
-- Importazione offline di dizionari Yomitan - definizioni, accento tonale, frequenza - concatenati per priorità.
+- Importazione offline di dizionari (Yomitan, StarDict, CSV) - definizioni, accento tonale, frequenza - concatenati per priorità.
 - Più elenchi di frequenza concatenati per priorità.
 - Audio delle parole sulle carte da pacchetti audio locali, JapanesePod101, Google TTS o Microsoft Edge TTS.
 - Audio delle frasi sulle carte di Lettura da Google Translate TTS, o da Naver Papago per giapponese e coreano (disattivato per impostazione predefinita).

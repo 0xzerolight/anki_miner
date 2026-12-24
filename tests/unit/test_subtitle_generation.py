@@ -175,6 +175,18 @@ def test_extraction_failure(tmp_path, monkeypatch):
     assert result.status is SubtitleGenStatus.EXTRACTION_FAILED
 
 
+def test_a_file_without_audio_is_its_own_outcome(tmp_path, monkeypatch):
+    config = _make_config(tmp_path)
+    video = tmp_path / "Silent.mkv"
+    video.write_bytes(b"")
+    _patch_pipeline(monkeypatch)
+    monkeypatch.setattr("anki_miner.services.asr.subtitle_generation.has_no_audio", lambda *_a: True)
+
+    result = generate_subtitle_one(config, _FakeExtractor(fail=True), video, tmp_path / "Silent.srt")
+
+    assert result.status is SubtitleGenStatus.NO_AUDIO
+
+
 def test_cancel_after_extraction(tmp_path, monkeypatch):
     config = _make_config(tmp_path)
     video = tmp_path / "ep01.mkv"

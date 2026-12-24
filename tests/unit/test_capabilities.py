@@ -174,7 +174,7 @@ def test_restyle_finds_card_backfill() -> None:
     # found it still land on that screen.
     for query in ("restyle", "restyle cards", "update styles"):
         assert search(query)[0].id == "card-backfill", query
-    # Generic styling words still reach Settings' card-styling entry first.
+    # Generic styling words still reach the card-styling entry first.
     for query in ("css", "card styling"):
         assert search(query)[0].id == "card-styling", query
     assert all(c.id != "restyle-mined-cards" for c in CAPABILITIES)
@@ -212,6 +212,12 @@ def test_secondary_subtitles_is_findable() -> None:
     hits = search("bilingual")
     assert hits and hits[0].id == "secondary-subtitles"
     assert hits[0].target == CapabilityTarget("video", "single")
+
+
+def test_timing_by_ear_opens_the_screen_with_the_test_timing_button() -> None:
+    # Utilities -> Retime has no line list to nudge by ear; Video -> Single's Test Timing does.
+    [cap] = [c for c in CAPABILITIES if c.id == "retime-workbench"]
+    assert cap.target == CapabilityTarget("video", "single")
 
 
 def test_name_wordsets_is_findable() -> None:  # audit AP3-010

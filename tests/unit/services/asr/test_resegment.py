@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from anki_miner.languages.registry import get_profile
 from anki_miner.services.asr.resegment import split_segment
 
@@ -109,3 +111,28 @@ def test_chinese_splits_at_punctuation_only():
     pieces = split_segment(0.0, 7.0, "我们走吧！今天天气很好，对吧？", words, rules)
 
     assert pieces == [(0.0, 2.0, "我们走吧！"), (2.5, 7.0, "今天天气很好，对吧？")]
+
+
+def _timed(text: str) -> list[SimpleNamespace]:
+    """The words of ``text`` as Whisper gives them (leading space, punctuation attached), one second each."""
+    return _words(*((f" {w}", float(i), i + 1.0) for i, w in enumerate(text.split())))
+
+
+@pytest.mark.parametrize(
+    ("language", "sentences"),
+    [
+        ("nb", ["Sønnen min ble født 17. mai i fjor.", "Han sover nå."]),
+        ("hu", ["A boltunk a 3. emeleten van.", "Gyere fel hozzánk."]),
+        ("de", ["Wir sehen uns am 3. Oktober in Berlin.", "Er ist jetzt 30.", "Heute feiert er."]),
+        ("es", ["¿Vienes conmigo? —preguntó ella en voz baja.", "Nadie le contestó."]),
+        ("es", ["¿Vienes conmigo? — preguntó ella en voz baja.", "Nadie le contestó."]),
+    ],
+)
+def test_an_ordinal_dot_or_a_lowercase_speech_tag_does_not_end_the_sentence(language, sentences):
+    """The Reading splitter's rules hold here too: a date or a speech tag keeps its sentence in one cue."""
+    text = " ".join(sentences)
+    words = _timed(text)
+
+    pieces = split_segment(0.0, float(len(words)), text, words, get_profile(language).sentence_rules)
+
+    assert [p[2] for p in pieces] == sentences

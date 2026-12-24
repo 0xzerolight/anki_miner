@@ -22,7 +22,7 @@ from mutagen.oggopus import OggOpus
 from PIL import Image
 
 from anki_miner.utils.episode_matcher import parse_media_filename
-from anki_miner.utils.pil_limits import apply_pil_image_limits, validate_image_pixel_budget
+from anki_miner.utils.pil_limits import apply_pil_image_limits, upright_rgb, validate_image_pixel_budget
 
 apply_pil_image_limits()
 
@@ -175,7 +175,8 @@ def _prepare_artwork_cached(path_str: str, _mtime_ns: int) -> _Artwork:
     """
     with Image.open(path_str) as img:
         validate_image_pixel_budget(img)
-        converted = img.convert("RGB")
+        # The JPEG written below carries no EXIF, so the orientation goes into the pixels.
+        converted = upright_rgb(img)
     converted.thumbnail((_ARTWORK_MAX_EDGE, _ARTWORK_MAX_EDGE), Image.Resampling.LANCZOS)
     buffer = BytesIO()
     converted.save(buffer, format="JPEG", quality=_ARTWORK_JPEG_QUALITY)

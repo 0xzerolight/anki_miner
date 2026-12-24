@@ -6,12 +6,11 @@ from pathlib import Path
 from PyQt6.QtCore import QEvent, Qt, pyqtSignal
 from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QFont
 from PyQt6.QtWidgets import (
-    QHBoxLayout,
+    QGridLayout,
     QLabel,
     QLineEdit,
     QPushButton,
     QSizePolicy,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -145,13 +144,12 @@ class FileSelector(QWidget):
 
     def _setup_ui(self) -> None:
         """Set up the user interface."""
-        layout = QVBoxLayout()
+        # A grid, so the status line below starts at the input's own edge
+        # however wide the label column ends up.
+        layout = QGridLayout()
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(SPACING.xs)
-
-        # Main row: Label + Input + Browse button
-        main_layout = QHBoxLayout()
-        main_layout.setSpacing(SPACING.xs)
+        layout.setColumnStretch(1, 1)
 
         # Label - only add if label text is not empty
         self.label: QLabel | None = None
@@ -170,10 +168,13 @@ class FileSelector(QWidget):
             else:
                 self.label.setMinimumWidth(100)
             make_label_fit_text(self.label)
-            main_layout.addWidget(self.label)
+            layout.addWidget(self.label, 0, 0)
 
         # Input field
         self.input = QLineEdit()
+        # A QLineEdit takes any drag that carries text and inserts it at the
+        # cursor; off, every drop reaches this widget's own handlers.
+        self.input.setAcceptDrops(False)
 
         # Set placeholder text
         if self._placeholder:
@@ -187,20 +188,18 @@ class FileSelector(QWidget):
 
         self.input.setPlaceholderText(placeholder)
         self.input.textChanged.connect(self._on_text_changed)
-        main_layout.addWidget(self.input)
+        layout.addWidget(self.input, 0, 1)
 
         # Browse button. A file-or-folder field names both halves (D7-B).
         self.browse_button = QPushButton(self.tr("File…") if self._allow_folder else self.tr("Browse..."))
         self.browse_button.clicked.connect(self._on_browse_clicked)
-        main_layout.addWidget(self.browse_button)
+        layout.addWidget(self.browse_button, 0, 2)
 
         self.folder_button: QPushButton | None = None
         if self._allow_folder:
             self.folder_button = QPushButton(self.tr("Folder…"))
             self.folder_button.clicked.connect(self._on_folder_clicked)
-            main_layout.addWidget(self.folder_button)
-
-        layout.addLayout(main_layout)
+            layout.addWidget(self.folder_button, 0, 3)
 
         # Status label (shows current file/folder name or validation message).
         # ElideMiddle keeps the file extension visible when a long name is truncated.
@@ -209,7 +208,7 @@ class FileSelector(QWidget):
         status_font = QFont()
         status_font.setPixelSize(FONT_SIZES.caption)
         self.status_label.setFont(status_font)
-        layout.addWidget(self.status_label)
+        layout.addWidget(self.status_label, 1, 1)
 
         self.setLayout(layout)
 
@@ -279,6 +278,7 @@ class FileSelector(QWidget):
         Args:
             text: New text value
         """
+        self.input.setToolTip(text)
         self._validate_path(text)
         self.path_changed.emit(text)
 
@@ -317,9 +317,7 @@ class FileSelector(QWidget):
             self._picker_open = False
             if path:
                 session_state.remember_accepted_path(self._history_key, path, file_mode=self._file_mode)
-                self.input.setText(path)
-                self.input.setCursorPosition(0)
-                self.input.setToolTip(path)
+                self.set_path(path)
 
         self._picker_open = True
         if self._file_mode:
@@ -369,6 +367,15 @@ class FileSelector(QWidget):
             on_done=_on_picked,
         )
 
+    def _exists(self, path_str: str) -> bool:
+        """Whether the path is on disk now, as the kind this field takes."""
+        if not path_str:
+            return False
+        path = Path(path_str)
+        if self._allow_folder:
+            return path.is_file() or path.is_dir()
+        return path.is_file() if self._file_mode else path.is_dir()
+
     def _validate_path(self, path_str: str) -> None:
         """Validate the provided path.
 
@@ -388,13 +395,7 @@ class FileSelector(QWidget):
             self.path_validated.emit(False, "")
             return
 
-        path = Path(path_str)
-
-        if self._allow_folder:
-            is_valid = path.is_file() or path.is_dir()
-        else:
-            is_valid = path.is_file() if self._file_mode else path.is_dir()
-
+        is_valid = self._exists(path_str)
         self._is_valid = is_valid
 
         # Update input styling. An optional resource whose path is simply
@@ -482,16 +483,24 @@ class FileSelector(QWidget):
         Args:
             path: Path to set
         """
+        if path == self.input.text():
+            # setText emits nothing for the same text, but the file may have
+            # come or gone since (a drive mounted after the first try).
+            self._validate_path(path)
         self.input.setText(path)
         self.input.setCursorPosition(0)
-        self.input.setToolTip(path)
 
     def is_valid(self) -> bool:
         """Check if current path is valid.
 
+        Asks the disk again: the file can come or go while the text stays.
+
         Returns:
             True if path is valid, False otherwise
         """
+        text = self.input.text()
+        if self._exists(text) != self._is_valid:
+            self._validate_path(text)
         return self._is_valid
 
     def clear(self) -> None:

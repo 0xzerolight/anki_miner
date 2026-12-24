@@ -544,6 +544,10 @@ Le ștergeți din Anki? Istoricul lor de recapitulare se șterge odată cu ele. 
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>Selectați un tip de notă…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>Câmp clasificator numeral</translation>
     </message>
@@ -744,10 +748,6 @@ Le ștergeți din Anki? Istoricul lor de recapitulare se șterge odată cu ele. 
         <translation>Pachetul țintă pentru cardurile noi.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>Selectați un tip de notă…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>Tip de notă</translation>
     </message>
@@ -872,8 +872,8 @@ Le ștergeți din Anki? Istoricul lor de recapitulare se șterge odată cu ele. 
         <translation>Câmp audio expresie</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>Audio cu pronunția cuvântului; gol dezactivează. Configurați sursele în setările Audio.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>Audio cu pronunția cuvântului; gol = dezactivat. Sursele se află în Setări → Audio cuvinte.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -984,8 +984,8 @@ Le ștergeți din Anki? Istoricul lor de recapitulare se șterge odată cu ele. 
         <translation>Câmp traducere</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>Stochează replica din subtitrarea în limba secundară pentru propoziție (Video -&gt; Individual, cu subtitrări secundare activate în Propoziții). Gol = omite.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>Stochează replica tradusă din a doua subtitrare. Activați-o în Setări → Propoziții. Gol = omite.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1144,6 +1144,14 @@ Continuați oricum?</translation>
         <translation>Se descarcă Anki Miner v%1</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>Actualizarea nu a putut fi descărcată. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>Actualizarea nu a putut fi instalată: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>Finalizați sau anulați sarcina în curs, apoi reporniți pentru actualizare.</translation>
     </message>
@@ -1236,8 +1244,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 Formate acceptate: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (subdosare pe vorbitori), JPod vechi (tulpini {reading} - {expression}).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>Acest pachet audio este deja instalat.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>Pachetul %1 din %2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>Pachetul audio nu a putut fi importat.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Nu s-a importat nimic.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1252,10 +1272,6 @@ Formate acceptate: AJT (index.json + media/), NHK16 (entries.json + audio/), For
         <translation>Anulat înainte de pachetele rămase.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>Nu s-a importat nimic.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>Pachete audio adăugate</translation>
     </message>
@@ -1266,10 +1282,6 @@ Formate acceptate: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>Cancelling…</source>
         <translation>Se anulează…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>Pachetul audio nu a putut fi importat.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1298,6 +1310,10 @@ Formate acceptate: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Baza de date audio Android nu a putut fi adăugată.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>Această bază de date audio Android este deja instalată.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1970,6 +1986,10 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Se extrage serialul %1 din %2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>Unele episoade nu au putut fi extrase.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>Dosar negăsit: %1</translation>
     </message>
@@ -2082,6 +2102,22 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Sincronizare carte audio</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>Nicio subtitrare scrisă — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>Nimic din acest audio nu s-a potrivit cu cartea.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Sunetul din acest fișier nu a putut fi citit.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>Cartea nu a putut fi deschisă.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>Carte audio</translation>
     </message>
@@ -2092,6 +2128,10 @@ Nu se șterge niciun fișier index.</translation>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>Transcrie cartea audio și sincronizează propozițiile cărții cu ea, scriind un .srt lângă fiecare fișier audio. Un dosar este citit ca o singură carte, în ordinea numelor de fișiere.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>Fișier EPUB sau text:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2112,10 +2152,6 @@ Nu se șterge niciun fișier index.</translation>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>Fiecare fișier audio din dosar, în ordinea numelor de fișier, câte un .srt pentru fiecare. Un dosar cu dosare de cărți (fiecare cu EPUB-ul și fișierele audio proprii) sincronizează pe rând fiecare carte.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>Fișier EPUB sau text:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2226,6 +2262,10 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Dosarul de ieșire nu poate fi scris.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Dosarul de ieșire nu mai există.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Modelul de transcriere %1 nu este pregătit.</translation>
     </message>
@@ -2240,6 +2280,10 @@ Nu se șterge niciun fișier index.</translation>
     <message>
         <source>Books: %1 — %2</source>
         <translation>Cărți: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Placa grafică nu a putut fi folosită. Transcrierea rulează pe procesor, ceea ce este mai lent.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2260,12 +2304,12 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Nu s-a putut încărca %1: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>Cartea asociată nu a putut fi încărcată</translation>
+        <source>its book could not be loaded</source>
+        <translation>cartea sa nu a putut fi încărcată</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Omis, există deja</translation>
+        <source>already exists</source>
+        <translation>există deja</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2292,8 +2336,8 @@ Nu se șterge niciun fișier index.</translation>
         <translation>%1 propoziții sincronizate, %2 dintre ele fără audio</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Nu s-a detectat vorbire</translation>
+        <source>no speech detected</source>
+        <translation>nu s-a detectat vorbire</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2890,12 +2934,12 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Generați subtitrări din audio cu un model Whisper local când nu există.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>Mută dosarul de stocare a resurselor</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>Schimbă dosarul de stocare a dicționarelor</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>Mutați locația în care sunt stocate dicționarele și alte resurse indexate, restaurați-le de pe disc sau reimportați totul.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>Alegeți unde sunt stocate dicționarele. Dicționarele deja instalate nu sunt mutate. Restaurează de pe disc și Reimportă tot se află pe aceeași pagină.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2962,8 +3006,8 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Capturați un cadru static din scenă pentru card. Decupează imaginile manga la balonul de dialog afișează balonul și desenul din jurul lui în locul întregii pagini.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>Clipuri animate (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>Clipuri animate (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2998,8 +3042,8 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Stilul cardurilor / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>Aplicați un stil de card încorporat sau propriul CSS.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>Definițiile sunt stilizate automat, inclusiv cu stilul propriu al fiecărui dicționar. Pentru a reîmprospăta stilul cardurilor mai vechi, folosiți Stil în Utilitare → Completare carduri.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3050,6 +3094,14 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Setați adresa AnkiConnect; Reîmprospătează reverifică conexiunea la Anki pornit. Dacă AnkiConnect este configurat cu o cheie API, adăugați-o la adresă: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner o trimite cu fiecare cerere și nu o scrie niciodată în jurnal.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Deschide Anki odată cu Anki Miner</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Pornește Anki la deschiderea Anki Miner, dacă nu rulează deja.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>Sincronizează Anki după extragere</translation>
     </message>
@@ -3066,12 +3118,36 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Completează automat citește câmpurile tipului de notă și completează toate mapările. Lapis, Kiku și Senren (doar japoneză) și Anki Miner Note sunt recunoscute și completate integral.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>Alege tipul de card</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>Pentru tipurile de notă cu câmpuri marcaj, cum ar fi JP Mining Note, alegeți ce card devine fiecare cuvânt: cuvânt și propoziție, clic, propoziție sau audio.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>Creează cardurile în ordinea apariției</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>Adaugă cardurile în Anki în ordinea în care cuvintele lor apar în material.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>Îngroașă cuvântul extras în propoziție</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>Scrieți cu aldine cuvântul extras în câmpurile de propoziție de pe carduri.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>Extrage propoziții întregi din mai multe linii de subtitrare</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>Unește liniile de subtitrare vecine, astfel încât cardul să conțină propoziția întreagă, nu doar un fragment.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3150,8 +3226,8 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Sincronizează o carte audio cu EPUB-ul ei</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>Transcrieți o carte audio și sincronizați cu ea propozițiile cărții, scriind un .srt pe care îl pot folosi fila Cărți audio, Lectură → Fișiere de subtitrare sau un cititor. O a doua rulare pe același audio reutilizează transcrierea salvată în loc să transcrie din nou.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>Transcrieți o carte audio și sincronizați cu ea propozițiile cărții, generând un .srt pe care îl pot folosi fila Cărți audio, Lectură → Fișiere de subtitrare sau un cititor. O a doua rulare pe același audio refolosește transcrierea salvată, fără a transcrie din nou.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3352,8 +3428,8 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Setările s-au schimbat de la această scanare; scanați din nou înainte de a aplica.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Numele pachetelor nu au putut fi preluate din Anki — se scanează toate pachetele.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Numele pachetelor nu au putut fi preluate din Anki — rulează Anki?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3560,8 +3636,8 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Aceste câmpuri nu există în tipul de notă: {fields}. Corectați-le în Setări → Carduri și Anki.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>Omise (resursă neîncărcată): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>Omise, nicio sursă configurată în Setări: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3624,8 +3700,8 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>Etichetarea a eșuat pentru unele note (vedeți jurnalul).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>Etichetarea unor note a eșuat.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3641,6 +3717,14 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
             <numerusform>%n fișier media nu a putut fi adăugat în Anki; scanați din nou pentru a reîncerca.</numerusform>
             <numerusform>%n fișiere media nu au putut fi adăugate în Anki; scanați din nou pentru a reîncerca.</numerusform>
             <numerusform>%n de fișiere media nu au putut fi adăugate în Anki; scanați din nou pentru a reîncerca.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>Completarea cardurilor nu s-a putut finaliza. %n notă a fost deja actualizată.</numerusform>
+            <numerusform>Completarea cardurilor nu s-a putut finaliza. %n note au fost deja actualizate.</numerusform>
+            <numerusform>Completarea cardurilor nu s-a putut finaliza. %n de note au fost deja actualizate.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3780,6 +3864,30 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Această versiune de ffmpeg nu poate scrie formatul ales. Alegeți alt format sau instalați o altă versiune de ffmpeg.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>Nu s-au găsit subtitrări pentru acest fișier. Alegeți un fișier de subtitrare.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>Pista de subtitrare aleasă nu există în acest fișier.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>Acest fișier are doar subtitrări bazate pe imagini, care nu pot fi condensate.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>Subtitrările din acest fișier nu au putut fi citite. Alegeți un fișier de subtitrare.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>Nu s-a găsit niciun dialog în subtitrările acestui fișier.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Acest fișier nu are pistă audio.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Intrare</translation>
     </message>
@@ -3790,22 +3898,6 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>Condensați un fișier video sau audio doar la dialogul rostit.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>Fișier media:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>Fișier de subtitrare:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>Dosar media:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>Dosar subtitrări:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3828,6 +3920,10 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Condensează fiecare fișier media dintr-un dosar selectat.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>Fișier media:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Acest câmp acceptă un fișier video sau audio.</translation>
     </message>
@@ -3848,6 +3944,10 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Alegeți pista audio sau de subtitrare încorporată de condensat.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>Fișier de subtitrare:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>Opțional — găsit automat</translation>
     </message>
@@ -3856,16 +3956,32 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Acest câmp acceptă un fișier de subtitrare.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>Dosar media:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>Dosar subtitrări:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>Opțional. Când este setat, fișierele media sunt asociate cu subtitrările după numărul episodului; altfel, fiecare fișier este detectat automat.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>Opțiuni</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>Margine:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>Decalaj subtitrare:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Format:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Opțiuni</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3876,20 +3992,12 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Liniștea păstrată de fiecare parte a fiecărei replici înainte de îmbinare.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>Decalaj subtitrare:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> secunde</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>Ajustează sincronizarea subtitrării (pozitiv = mai târziu, negativ = mai devreme)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>Format:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3992,12 +4100,20 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Fișierul îmbinat există deja. Redenumiți-l sau bifați Suprascrie.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>Nu s-au găsit fișiere media în acel dosar.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>Mai multe fișiere media ar scrie în același fișier de ieșire.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>Dosarul de ieșire nu poate fi scris.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Dosarul de ieșire nu mai există.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -4020,10 +4136,6 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Dosarul de subtitrări nu mai există.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>Nu s-au găsit fișiere media în acel dosar.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>Dosarul media nu a putut fi scanat.</translation>
     </message>
@@ -4032,8 +4144,12 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Asociate: %1 din %2 fișiere media.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>Fișiere media neasociate: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Nu s-a găsit subtitrare pentru: %1 și încă %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Nu s-a găsit subtitrare pentru: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4062,8 +4178,8 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Se îmbină: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Omis, există deja</translation>
+        <source>already exists</source>
+        <translation>există deja</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4104,6 +4220,10 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>Nu s-au găsit replici de dialog în %1</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 nu are pistă audio.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4188,10 +4308,6 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Anulează</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>Dosarele sezonului</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>Dosar video:</translation>
     </message>
@@ -4212,6 +4328,18 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Decalaj traducere:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>Nume pachet:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>Selecția cuvintelor:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>Dosarele sezonului</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> secunde</translation>
     </message>
@@ -4226,14 +4354,6 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
     <message>
         <source>Deck Settings</source>
         <translation>Setări pachet</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>Nume pachet:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>Selecția cuvintelor:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4404,12 +4524,16 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Pachet sursă:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>Selectați un pachet…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>Câmp cuvânt:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>Pachet nou:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>Selectați un pachet…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4422,10 +4546,6 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
     <message>
         <source>(none — generate)</source>
         <translation>(niciunul — generează)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>Pachet nou:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4632,11 +4752,19 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>%n notă nu a fost acceptată de Anki (vedeți jurnalul).</numerusform>
-            <numerusform>%n note nu au fost acceptate de Anki (vedeți jurnalul).</numerusform>
-            <numerusform>%n de note nu au fost acceptate de Anki (vedeți jurnalul).</numerusform>
+            <numerusform>%n notă nu a fost acceptată de Anki.</numerusform>
+            <numerusform>%n note nu au fost acceptate de Anki.</numerusform>
+            <numerusform>%n de note nu au fost acceptate de Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>Filtrul de pachet nu s-a putut finaliza. %n notă a fost deja copiată.</numerusform>
+            <numerusform>Filtrul de pachet nu s-a putut finaliza. %n note au fost deja copiate.</numerusform>
+            <numerusform>Filtrul de pachet nu s-a putut finaliza. %n de note au fost deja copiate.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4714,12 +4842,20 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
         <translation>Dicționare (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>Acest dicționar este deja instalat.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>Dicționarul %1 din %2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>Dicționarul nu a putut fi importat.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Nu s-a importat nimic.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4740,10 +4876,6 @@ Se vor modifica %n de note (%1), care vor primi eticheta %2. Continuați?</numer
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>Anulat înainte de dicționarele rămase.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>Nu s-a importat nimic.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5114,6 +5246,14 @@ Nu se șterge niciun fișier de pe disc.</translation>
         <translation>Se descarcă yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp nu a putut fi descărcat.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Încearcă din nou</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>Progres</translation>
     </message>
@@ -5234,6 +5374,14 @@ Nu se șterge niciun fișier de pe disc.</translation>
         <translation>Calitate:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>Format personalizat:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>Limba audio:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>Cea mai bună disponibilă</translation>
     </message>
@@ -5266,10 +5414,6 @@ Nu se șterge niciun fișier de pe disc.</translation>
         <translation>Format personalizat…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>Format personalizat:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>Șir de format yt-dlp, de ex. bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5292,10 +5436,6 @@ Nu se șterge niciun fișier de pe disc.</translation>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>Alegeți limbile subtitrărilor după nume.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>Limba audio:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5423,10 +5563,6 @@ Nu se șterge niciun fișier de pe disc.</translation>
         <source>Already downloaded</source>
         <translation>Deja descărcat</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>Anulat</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5468,6 +5604,10 @@ Nu se șterge niciun fișier de pe disc.</translation>
         <translation>TTS pentru propoziții a returnat răspunsuri care nu sunt audio (probabil limitare de rată) — audio pentru propoziții omis la această rulare, se reîncearcă la următoarea</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 nu răspunde. Va fi omis până la finalul acestei rulări; următoarea rulare încearcă din nou.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>Se preia audio pentru expresii</translation>
     </message>
@@ -5506,6 +5646,14 @@ Nu se șterge niciun fișier de pe disc.</translation>
     <message>
         <source>hanja-containing</source>
         <translation>care conțin hanja</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Se așteaptă ca Anki să termine sincronizarea…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki nu rulează. Deschideți Anki pentru a continua.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5588,14 +5736,6 @@ Nu se șterge niciun fișier de pe disc.</translation>
         <translation>Înțelegere: %1% din cuvinte deja cunoscute</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>Singurul cuvânt (%n) din această rulare este deja cunoscut — niciun card nou creat</numerusform>
-            <numerusform>Toate cele %n cuvinte din această rulare sunt deja cunoscute — niciun card nou creat</numerusform>
-            <numerusform>Toate cele %n de cuvinte din această rulare sunt deja cunoscute — niciun card nou creat</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>Listă albă: inclus forțat %n cuvânt</numerusform>
@@ -5608,6 +5748,10 @@ Nu se șterge niciun fișier de pe disc.</translation>
         <translation>Se includ cuvintele deja cunoscute</translation>
     </message>
     <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>Lista cuvintelor cunoscute nu a putut fi citită. Cuvintele marcate drept cunoscute pot apărea în această rulare.</translation>
+    </message>
+    <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
         <translation>BD cuvinte cunoscute sincronizată: %1 cuvinte noi (%2 în total)</translation>
     </message>
@@ -5618,6 +5762,14 @@ Nu se șterge niciun fișier de pe disc.</translation>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>Doar %1% din primele %2 cuvinte au o intrare în dicționarele dumneavoastră. Este acest fișier în limba din care extrageți?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>Nu s-a găsit nicio pistă audio în limba %1. Se folosește pista %2.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>Nu s-a găsit nicio pistă audio în limba %1. Se folosește pista %2 (%3).</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5716,11 +5868,11 @@ Nu se șterge niciun fișier de pe disc.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>S-a omis %n cuvânt marcat de Anki ca duplicat (aceeași Expresie)</numerusform>
-            <numerusform>S-au omis %n cuvinte marcate de Anki ca duplicate (aceeași Expresie)</numerusform>
-            <numerusform>S-au omis %n de cuvinte marcate de Anki ca duplicate (aceeași Expresie)</numerusform>
+            <numerusform>%n cuvânt omis, deja în Anki</numerusform>
+            <numerusform>%n cuvinte omise, deja în Anki</numerusform>
+            <numerusform>%n de cuvinte omise, deja în Anki</numerusform>
         </translation>
     </message>
     <message>
@@ -6024,20 +6176,20 @@ Nu se șterge niciun fișier de pe disc.</translation>
         <translation>Cuvintele rămân cunoscute după ce cardurile lor Anki sunt șterse, suspendate sau mutate într-un pachet exclus. Reconstruiește (în Gestionează cuvintele cunoscute) le uită.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>Gestionează cuvintele cunoscute…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>Vizualizați, eliminați, exportați sau resetați cuvintele adăugate în lista locală de cuvinte cunoscute din Selectorul de cuvinte.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>Tratează grafiile kana ale cuvintelor cunoscute drept cunoscute</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>Când o subtitrare scrie un cuvânt în kana (de ex. うなずく), iar forma de dicționar cu kanji (頷く) se află deja în colecție sau în lista de cuvinte cunoscute, îl omite în loc să creeze un al doilea card. Grafiile cu kanji nu sunt niciodată comasate astfel.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>Gestionează cuvintele cunoscute…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>Vizualizați, eliminați, exportați sau resetați cuvintele adăugate în lista locală de cuvinte cunoscute din Selectorul de cuvinte.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6264,6 +6416,10 @@ Nu se șterge niciun fișier de pe disc.</translation>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>Sursa de frecvență nu a putut fi importată.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>Această sursă de frecvență este deja instalată.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6802,6 +6958,14 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Gestionează cuvintele cunoscute</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>Se încarcă…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>Lista cuvintelor cunoscute nu a putut fi deschisă.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>Cuvinte cunoscute locale</translation>
     </message>
@@ -6870,6 +7034,10 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Adăugat de dumneavoastră: %1 · Extras de Anki Miner: %2 · Din Anki: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>Lista cuvintelor cunoscute nu a putut fi modificată.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>export de recapitulări jpdb</translation>
     </message>
@@ -6916,18 +7084,18 @@ Nu se șterge niciun fișier index.</translation>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
+Words found: %2. Continue?</source>
         <translation>Detectat: %1 — se importă toate intrările.
 
-Cuvinte de adăugat: %2. Continuați?</translation>
+Cuvinte găsite: %2. Continuați?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
-        <translation>Detectat: %1 — %2 intrări, dintre care %3 sunt considerate cunoscute.
+Words found: %3. Continue?</source>
+        <translation>Detectat: %1 — intrări: %2, considerate cunoscute: %3.
 
-Cuvinte de adăugat: %3. Continuați?</translation>
+Cuvinte găsite: %3. Continuați?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7296,6 +7464,10 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <translation>Volum audio</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>Setările sunt ocupate cu o descărcare sau un import. Încercați din nou după ce se termină.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner a fost actualizat</translation>
     </message>
@@ -7404,10 +7576,6 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <translation>Intră pe Discord</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>Setările sunt ocupate cu o descărcare sau un import. Încercați din nou după ce se termină.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>Comanda rapidă de pe desktop nu a putut fi creată.</translation>
     </message>
@@ -7464,8 +7632,20 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <translation>Niciunul dintre dicționare nu publică actualizări.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>Dicționarele sunt la zi (%1 nu au putut fi verificate).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>Nu s-au putut căuta actualizări pentru dicționare. Verificați conexiunea la internet.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>Nu s-au putut căuta actualizări pentru dicționare. Încercați din nou mai târziu.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>Nu s-a putut verifica %1. Celelalte sunt la zi.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>Dicționare care nu au putut fi verificate: %1. Celelalte sunt la zi.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7556,6 +7736,10 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <translation>JMdict pregătit (intrări: %1)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>Dicționarul JMdict nu a putut fi pregătit.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>Versiunea %1 este disponibilă.</translation>
     </message>
@@ -7644,10 +7828,6 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <translation>Se extrag fișierele media: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>extragerea audio a eșuat</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>Fără audio: %1</translation>
     </message>
@@ -7655,9 +7835,25 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <source>No screenshot: %1</source>
         <translation>Fără captură de ecran: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>Audio sau imagine eșuată pentru %n cuvânt: %1</numerusform>
+            <numerusform>Audio sau imagine eșuată pentru %n cuvinte: %1</numerusform>
+            <numerusform>Audio sau imagine eșuată pentru %n de cuvinte: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>Audio sau imagine eșuată pentru %n cuvânt.</numerusform>
+            <numerusform>Audio sau imagine eșuată pentru %n cuvinte.</numerusform>
+            <numerusform>Audio sau imagine eșuată pentru %n de cuvinte.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>extragerea media a eșuat — vedeți jurnalul</translation>
+        <source>Cards without audio: %1</source>
+        <translation>Carduri fără audio: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7896,10 +8092,6 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <translation>Limba de extragere</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Limbă</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>Comutarea schimbă dicționarele, filtrele, pachetul și câmpurile cardurilor la setările proprii ale acelei limbi. Limba interfeței este separată (Setări → General).</translation>
     </message>
@@ -7970,6 +8162,54 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <translation>Nu se poate realiza conexiunea la AnkiConnect. Rulează Anki?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Anki se sincronizează. Așteptați să termine, apoi încercați din nou.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki este ocupat și nu a răspuns. Așteptați să termine, apoi încercați din nou.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>Pachetul „%1” nu există în Anki. Alegeți un pachet existent în Setări → Carduri și Anki.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Nu este ales încă niciun tip de notă. Alegeți unul în Setări → Carduri și Anki.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Tipul de notă „%1” nu există în Anki. Alegeți unul în Setări → Carduri și Anki.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>Câmpurile cardului nu se potrivesc cu tipul de notă. Corectați-le în Setări → Carduri și Anki.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>Acest fișier nu are imagine video.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>Acest fișier video nu poate fi citit.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Extragerea necesită un dicționar. Adăugați unul în Setări → Dicționare.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>De reimportat după actualizarea aplicației: %1. În Setări, folosiți Mai mult → Reimportă tot.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>Eșuat: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Deschide setările</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>Extragerea a eșuat.</translation>
     </message>
@@ -7992,10 +8232,6 @@ Cuvinte de adăugat: %3. Continuați?</translation>
     <message>
         <source>Waiting for your word review</source>
         <translation>Se așteaptă revizuirea cuvintelor</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>Eșuat: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8138,6 +8374,14 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <translation>mokuro nu este instalat. Instalați-l în secțiunea Configurare OCR manga.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>Placa grafică a rămas fără memorie. Debifați Folosește GPU când este disponibil și rulați din nou.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>Modelele OCR nu au putut fi descărcate. Verificați conexiunea.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>Manga</translation>
     </message>
@@ -8267,20 +8511,20 @@ Cuvinte de adăugat: %3. Continuați?</translation>
         <translation>Dosarul nu mai există.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>Dosarul manga nu poate fi scris.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro își scrie fișierele .mokuro lângă volume; verificați permisiunile pentru %1.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>Nu s-au găsit volume manga în acel dosar.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>Un volum este un dosar de imagini de pagini (.jpg, .png, .webp, .avif) sau o arhivă .cbz/.zip. Un dosar de serie conține câte unul dintre acestea pentru fiecare volum.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>Dosarul manga nu poate fi scris.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro își scrie fișierele .mokuro lângă volume; verificați permisiunile pentru %1.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8443,6 +8687,10 @@ Cuvinte de adăugat: %3. Continuați?</translation>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>Sursa de accent tonal nu a putut fi importată.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>Această sursă de accent tonal este deja instalată.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8765,6 +9013,14 @@ Nu se șterge niciun fișier index.</translation>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>Au fost adăugate %1 videoclipuri din lista de redare „%2”.</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1 este privat sau șters.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>%1 sunt private sau șterse.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9609,6 +9865,10 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Niciun câmp Picture nu este mapat în Setări → Carduri și Anki, deci imaginile pachetului nu vor fi copiate.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>Deschide setările</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>Se pornește…</translation>
     </message>
@@ -10140,6 +10400,10 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Niciuna dintre pagini nu a putut fi preluată.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>%1 din %2 pagini nu au putut fi preluate.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>Preluat: %1.</translation>
     </message>
@@ -10152,8 +10416,16 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Pagina nu a putut fi accesată. Verificați adresa și conexiunea.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>Site-ul nu a trimis pagina.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>Această pagină nu există. Verificați adresa.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>Site-ul nu răspunde momentan. Încercați din nou mai târziu.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>Site-ul nu a trimis pagina. Copiați textul din browser și lipiți-l aici.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10168,8 +10440,8 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Aceasta nu este o adresă web.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>Nu s-a găsit textul unui articol pe această pagină. Paginile care își afișează textul prin JavaScript nu pot fi citite.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>Nu s-a găsit text de articol pe această pagină. Copiați textul din browser și lipiți-l aici.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10578,6 +10850,10 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Anulează</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>Încearcă din nou</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>Reîncearcă configurarea</translation>
     </message>
@@ -10596,6 +10872,10 @@ Nu se șterge niciun fișier index.</translation>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>Setările resurselor sunt ocupate sau nu au putut fi salvate. Așteptați finalizarea sarcinii active și încercați din nou.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>Limba de extragere sau un dosar de resurse s-a schimbat. Porniți din nou descărcarea.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10716,16 +10996,20 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Importat, dar neactivat. Apăsați Descarcă pentru a încerca din nou.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>%1 instalate, %2 eșuate.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>Nu a fost instalată nicio resursă.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>Resurse instalate.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>Dicționar instalat. Nu s-a putut instala: %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>Dicționarul nu a fost instalat. %1 Apăsați Descarcă pentru a încerca din nou.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>Nu s-a putut instala: %1. %2 Apăsați Descarcă pentru a încerca din nou.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10772,6 +11056,22 @@ Nu se șterge niciun fișier index.</translation>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>Niciun card creat. Toate cuvintele sunt deja cunoscute.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>Niciun card creat. Nu s-au găsit cuvinte.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>Niciun card creat. Dicționarele dumneavoastră nu au nicio intrare pentru cuvintele noi.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>Niciun card creat. Filtrele dumneavoastră au eliminat toate cuvintele noi.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>Niciun card creat. Anki nu le-a acceptat.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10929,6 +11229,10 @@ Nu se șterge niciun fișier index.</translation>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10978,6 +11282,10 @@ Nu se șterge niciun fișier index.</translation>
     <message>
         <source>Export words…</source>
         <translation>Exportă cuvinte…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>Anularea este disponibilă după terminarea extragerii.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11324,40 +11632,40 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Dosarul de dicționare nu a putut fi scanat: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>Lanțul de dicționare nu a putut fi încărcat: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>Dicționarele dumneavoastră nu au putut fi încărcate. Reimportați-le în Setări → Dicționare.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>Lanț de dicționare încărcat: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>Se omit furnizorii indisponibili: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>Dicționarul „%1” nu a putut fi încărcat. Reimportați-l în Setări → Dicționare.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>Cardurile nu vor avea definiții până nu adăugați un dicționar în Setări → Dicționare.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Extragerea necesită un dicționar. Adăugați unul în Setări → Dicționare.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>Sursa de accent tonal „%1” este indisponibilă; omisă</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Sursa de accent tonal „%1” nu a putut fi încărcată. Reimportați-o în Setări → Accent tonal.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>Date de accent tonal încărcate: %1 surse, %2 intrări</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>Datele de accent tonal nu au putut fi încărcate: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Datele de accent tonal nu au putut fi încărcate. Reimportați-le în Setări → Accent tonal.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>Date de frecvență încărcate: %1 surse, %2 intrări</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>Datele de frecvență nu au putut fi încărcate: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>Datele de frecvență nu au putut fi încărcate. Reimportați-le în Setări → Frecvență.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11368,8 +11676,8 @@ Nu se șterge niciun fișier index.</translation>
         <translation>Se omite o intrare de pachet audio fără ID de pachet</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>Pachetul audio „%1” este indisponibil; omis</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>Pachetul audio „%1” nu a putut fi încărcat. Reimportați-l în Setări → Audio cuvinte.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11552,8 +11860,28 @@ O sursă care nu mai funcționează după o actualizare a aplicației se repară
         <translation>Se descarcă…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>yt-dlp nu a putut fi actualizat. Verificați conexiunea și încercați din nou.</translation>
+        <source>No internet connection.</source>
+        <translation>Nu există conexiune la internet.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub limitează cererile. Încercați din nou peste o oră.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>Noua versiune este încă în curs de publicare. Încercați din nou mai târziu.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>Nu există o versiune yt-dlp pentru acest sistem. Instalați yt-dlp și adăugați-l în PATH.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub nu a dat un răspuns utilizabil. Încercați din nou mai târziu.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>yt-dlp nu a putut fi actualizat.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11658,6 +11986,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Resetați toate setările la valorile implicite?
 
 Resursele instalate și tema se păstrează.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>Setările nu au putut fi resetate.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -12052,6 +12384,18 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Generarea subtitrărilor</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>Nicio subtitrare generată — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Sunetul din acest fișier nu a putut fi citit.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Acest fișier nu are pistă audio.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Intrare</translation>
     </message>
@@ -12060,12 +12404,20 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Limbă:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>Transcrierea nu este pregătită. Deschideți Setări → Transcriere și aliniere pentru a finaliza configurarea.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>Mod:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>Fișier video sau audio:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>Dosar video sau audio:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>Transcrierea nu este pregătită. Deschideți Setări → Transcriere și aliniere pentru a finaliza configurarea.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -12084,16 +12436,8 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Transcrie toate fișierele video sau audio dintr-un dosar selectat.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>Fișier video sau audio:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Acest câmp acceptă un fișier video sau audio.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>Dosar video sau audio:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12132,12 +12476,20 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Dosarul de ieșire nu poate fi scris.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Dosarul de ieșire nu mai există.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Modelul de transcriere %1 nu este pregătit.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>Deschide setările de transcriere</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Placa grafică nu a putut fi folosită. Transcrierea rulează pe procesor, ceea ce este mai lent.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12170,8 +12522,8 @@ Resursele instalate și tema se păstrează.</translation>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Omis, există deja</translation>
+        <source>already exists</source>
+        <translation>există deja</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12186,8 +12538,12 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Finalizat</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Nu s-a detectat vorbire</translation>
+        <source>no speech detected</source>
+        <translation>nu s-a detectat vorbire</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 nu are pistă audio.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12358,6 +12714,10 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Dosar subtitrări:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>Aliniază după:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>Mod:</translation>
     </message>
@@ -12384,10 +12744,6 @@ Resursele instalate și tema se păstrează.</translation>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>Acest câmp acceptă un fișier de subtitrare.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>Aliniază după:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12474,6 +12830,10 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Dosarul de ieșire nu poate fi scris.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Dosarul de ieșire nu mai există.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>Alegeți un fișier video înainte de a resincroniza subtitrările.</translation>
     </message>
@@ -12502,12 +12862,20 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Dosarul de subtitrări nu mai există.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>Nu s-au găsit videoclipuri în acel dosar.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>Au fost potrivite %1 din %2 fișiere video.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>Fișiere video fără pereche: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Nu s-a găsit subtitrare pentru: %1 și încă %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Nu s-a găsit subtitrare pentru: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12524,8 +12892,8 @@ Resursele instalate și tema se păstrează.</translation>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Omis, există deja</translation>
+        <source>already exists</source>
+        <translation>există deja</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12536,15 +12904,23 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Resincronizat cu %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>nicio aliniere de încredere</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>Resincronizarea a eșuat pentru %1: %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>Această subtitrare nu a putut fi potrivită cu videoclipul. Poate fi pentru alt episod sau altă versiune de montaj.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>Acest videoclip nu are pistă audio.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>Fișierul de subtitrare nu conține nicio linie.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>subtitrarea de referință nu are linii de dialog</translation>
@@ -12560,10 +12936,6 @@ Resursele instalate și tema se păstrează.</translation>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>Rezultatul %1 a fost respins: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>nicio aliniere de încredere</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12728,10 +13100,6 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Model Vulkan</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>Descarcă modelul</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>Descarcă ponderile modelului Whisper selectat în dosarul de modele ASR al Anki Miner. Necesar înainte de a putea genera subtitrări.</translation>
     </message>
@@ -12822,6 +13190,14 @@ Resursele instalate și tema se păstrează.</translation>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>Configurează recunoașterea vorbirii (aproximativ %1 MB)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>Descarcă modelul</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>Descarcă modelul (aproximativ %1 MB)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -13126,6 +13502,10 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Extragerea pistelor</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>Nimic salvat. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Video</translation>
     </message>
@@ -13322,6 +13702,10 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Dosarul de ieșire nu poate fi scris.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Dosarul de ieșire nu mai există.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>Se salvează pistele din videoclipul %1 din %2</translation>
     </message>
@@ -13400,16 +13784,16 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Faceți clic pe previzualizarea unei teme pentru a o aplica imediat; &lt;b&gt;Revino&lt;/b&gt; anulează schimbarea. Marcați temele cu stea pentru a le adăuga în selectorul din dreapta sus.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>Deschide dosarul temelor</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>Revino</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>Restabilește tema activă la deschiderea acestei file.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>Deschide dosarul temelor</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13492,6 +13876,10 @@ Resursele instalate și tema se păstrează.</translation>
     <message>
         <source>Update now</source>
         <translation>Actualizează acum</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Încearcă din nou</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13628,6 +14016,10 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>OCR video</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>Nu s-au salvat subtitrări — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>Se citesc subtitrările din fișierul %1 din %2</translation>
     </message>
@@ -13656,6 +14048,18 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Mod:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>Fișier video:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>Citește din:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>Dosar video:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>Un singur fișier</translation>
     </message>
@@ -13672,36 +14076,24 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Citește toate videoclipurile dintr-un dosar cu aceeași regiune.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>Fișier video:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>Acest câmp acceptă un videoclip sau un fișier de subtitrare de tip imagine (.sup, .idx, .sub).</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>Citește din:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>Citește textul desenat în imagine sau una dintre pistele de subtitrare de tip imagine ale videoclipului.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>Dosar video:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>Regiunea subtitrării</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>Setează regiunea…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>Trasați un dreptunghi în jurul zonei în care apare dialogul. Aceeași regiune se folosește pentru toate videoclipurile dintr-un dosar.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>Setează regiunea…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13808,6 +14200,10 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Dosarul de ieșire nu poate fi scris.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Dosarul de ieșire nu mai există.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>Alegeți un videoclip înainte de a citi subtitrările.</translation>
     </message>
@@ -13830,8 +14226,8 @@ Resursele instalate și tema se păstrează.</translation>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Omis, există deja</translation>
+        <source>already exists</source>
+        <translation>există deja</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13846,8 +14242,12 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Finalizat</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>Nu s-au găsit subtitrări în regiune</translation>
+        <source>no subtitles found in this track</source>
+        <translation>nu s-au găsit subtitrări în această pistă</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>nu s-au găsit subtitrări în regiune; setați-o din nou pe un cadru în care apare o subtitrare</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13872,8 +14272,8 @@ Resursele instalate și tema se păstrează.</translation>
         <translation>Setările s-au schimbat de la această scanare; scanați din nou înainte de a aplica.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Numele pachetelor nu au putut fi preluate din Anki — se scanează toate pachetele.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Numele pachetelor nu au putut fi preluate din Anki — rulează Anki?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13992,23 +14392,27 @@ Resursele instalate și tema se păstrează.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>%n clip omis — nu a putut fi citit (vedeți jurnalul).</numerusform>
-            <numerusform>%n clipuri omise — nu au putut fi citite (vedeți jurnalul).</numerusform>
-            <numerusform>%n de clipuri omise — nu au putut fi citite (vedeți jurnalul).</numerusform>
+            <numerusform>%n clip omis — nu a putut fi citit.</numerusform>
+            <numerusform>%n clipuri omise — nu au putut fi citite.</numerusform>
+            <numerusform>%n de clipuri omise — nu au putut fi citite.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>Volum audio</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>Finalizat cu erori.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>Finalizat cu erori — vedeți jurnalul. %n clip nu a putut fi înlocuit; scanați din nou pentru a reîncerca.</numerusform>
-            <numerusform>Finalizat cu erori — vedeți jurnalul. %n clipuri nu au putut fi înlocuite; scanați din nou pentru a reîncerca.</numerusform>
-            <numerusform>Finalizat cu erori — vedeți jurnalul. %n de clipuri nu au putut fi înlocuite; scanați din nou pentru a reîncerca.</numerusform>
+            <numerusform>%n clip nu a putut fi înlocuit; scanați din nou pentru a reîncerca.</numerusform>
+            <numerusform>%n clipuri nu au putut fi înlocuite; scanați din nou pentru a reîncerca.</numerusform>
+            <numerusform>%n de clipuri nu au putut fi înlocuite; scanați din nou pentru a reîncerca.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14420,8 +14824,8 @@ Sortați după această coloană pentru a parcurge în ordine o înregistrare lu
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>Această rulare necesită transcriere locală, dar modelul %1 nu este instalat. Instalați-l în Setări -&gt; Transcriere și aliniere sau setați Subtitrări la Doar subtitrări proprii.</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>Această rulare necesită transcriere locală, dar modelul %1 nu este instalat. Instalați-l în Setări → Transcriere și aliniere sau setați Subtitrări la Doar subtitrări proprii.</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14648,16 +15052,16 @@ Sortați după această coloană pentru a parcurge în ordine o înregistrare lu
         <translation>Se descarcă yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp nu a putut fi descărcat.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Încearcă din nou</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>Lipiți linkuri de videoclipuri sau liste de redare de pe YouTube, Bilibili sau alt site, câte unul pe linie, apoi faceți clic pe Extrage</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>Revizuiește cuvintele înainte de extragere</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>Alegeți ce cuvinte primesc carduri, o dată pentru fiecare videoclip.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14680,6 +15084,14 @@ Sortați după această coloană pentru a parcurge în ordine o înregistrare lu
         <translation>Automat folosește subtitrările proprii ale videoclipului când există și transcrie videoclipul când nu există. Transcrie mereu ignoră subtitrările proprii. Doar subtitrări proprii omite un videoclip care nu are.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Revizuiește cuvintele înainte de extragere</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>Alegeți ce cuvinte primesc carduri, o dată pentru fiecare videoclip.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>Unele rânduri nu sunt URL-uri valide.</translation>
     </message>
@@ -14690,6 +15102,10 @@ Sortați după această coloană pentru a parcurge în ordine o înregistrare lu
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>Niciunul dintre videoclipuri nu poate fi extras. Jurnalul de activitate arată motivul.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>Se află deja în coadă. Goliți coada pentru a-l extrage din nou.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

@@ -25,8 +25,11 @@ from anki_miner.exceptions import AnkiConnectionError, SetupError
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
+    DownloadTimeoutError,
     DubAudioUnavailableError,
     NoJapaneseSubtitlesError,
+    RateLimitedError,
     TranscriptionFailedError,
     TranscriptionProducedNothingError,
     VideoTooLongError,
@@ -123,6 +126,9 @@ def make_worker(qapp, processor, test_config):
         NoJapaneseSubtitlesError("none written"),
         BotDetectionError("sign in to confirm"),
         CookieDatabaseLockedError("locked"),
+        DiskFullError("full"),
+        DownloadTimeoutError("three hours"),
+        RateLimitedError("wait"),
         VideoTooLongError("too long"),
         YtdlpNotFoundError("missing"),
         DubAudioUnavailableError("gone"),
@@ -600,3 +606,71 @@ def test_pause_requested_before_the_run_holds_the_first_item(qapp, processor, te
         thread.join(5)
 
     assert not thread.is_alive()
+
+
+def test_closed_anki_at_the_start_shows_only_its_sentence(make_worker, processor):
+    processor._preflight_card_target.side_effect = _raise_transient
+    worker = make_worker()
+    errors: list[str] = []
+    worker.error.connect(errors.append)
+
+    worker.run()
+
+    assert errors == ["AnkiConnect unreachable"]
+    processor.process_episode.assert_not_called()
+
+
+def test_unexpected_error_keeps_its_type_name(make_worker, processor):
+    processor.process_episode.side_effect = ValueError("boom")
+    worker = make_worker()
+    caps = connect_all(worker)
+
+    worker.run()
+
+    assert caps["finished"].calls == [(0, None, "ValueError: boom", 1)]
+
+
+# ---------------------------------------------------------------------------
+# A closed Anki stops the run (I1-016)
+# ---------------------------------------------------------------------------
+
+_ANKI_CLOSED = "Cannot connect to AnkiConnect. Is Anki running?"
+
+
+def _closed_anki_error() -> AnkiConnectionError:
+    exc = AnkiConnectionError(_ANKI_CLOSED)
+    exc.__cause__ = requests.exceptions.ConnectionError("refused")
+    return exc
+
+
+@pytest.mark.parametrize("raised", [True, False])
+def test_closed_anki_stops_the_queue_after_the_retries(make_worker, processor, raised):
+    closed = _failed_result(transient=True, state=AnkiWriteState.NO_NOTE_WRITE)
+    closed.errors = [_ANKI_CLOSED]
+    processor.process_episode.side_effect = [_ok_result()] + [_closed_anki_error() if raised else closed] * 3
+    worker = make_worker([_make_item("a"), _make_item("b"), _make_item("c")])
+    worker._retry_delay_s = 0
+    caps = connect_all(worker)
+    errors: list[str] = []
+    worker.error.connect(errors.append)
+
+    worker.run()
+
+    assert processor.process_episode.call_count == 1 + MAX_ATTEMPTS
+    assert [call[0] for call in caps["finished"].calls] == [0]
+    assert errors == [_ANKI_CLOSED]
+    assert worker._items[2].status is ReadyItemStatus.READY
+    assert len(caps["queue_finished"].calls) == 1
+
+
+def test_anki_closed_mid_write_still_fails_the_item(make_worker, processor):
+    """The item may already have cards, so it is not handed back as ready."""
+    closed = _failed_result(transient=True, state=AnkiWriteState.NOTE_WRITE_UNCERTAIN)
+    closed.errors = [_ANKI_CLOSED]
+    processor.process_episode.side_effect = [closed, _ok_result()]
+    worker = make_worker([_make_item("a"), _make_item("b")])
+    caps = connect_all(worker)
+
+    worker.run()
+
+    assert [call[0] for call in caps["finished"].calls] == [0, 1]

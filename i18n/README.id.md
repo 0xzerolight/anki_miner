@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Ambil unduhan untuk platform Anda dari [rilis terbaru](https://github.com/0xzero
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (lainnya) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Tanpa tangkapan layar AVIF dan tanpa penghapusan keheningan untuk subtitel yang dihasilkan.
+¹ Tanpa tangkapan layar AVIF, tanpa Video OCR, dan tanpa penghapusan keheningan untuk subtitel yang dihasilkan.
 
 <details>
 <summary><strong>Catatan penjalanan pertama (build tanpa tanda tangan)</strong></summary>
@@ -152,9 +152,9 @@ Untuk pengaturan pengembangan lengkap, lihat [CONTRIBUTING.md](../CONTRIBUTING.m
 
 - **Video** - mining satu pasang video/subtitel, folder batch, URL YouTube atau Bilibili, atau seluruh serial menjadi satu dek yang diurutkan berdasarkan frekuensi.
 - **Buku Audio** - mining buku audio, podcast, radio, lagu (pasangan audio + subtitel/transkrip).
-- **Bacaan** - mining manga (mokuro), novel (`.epub`, `.txt`; satu buku atau seluruh folder), berkas subtitel mandiri, atau teks yang ditempel.
+- **Bacaan** - mining manga (mokuro), novel (`.epub`, `.txt`, `.pdf`; satu buku atau seluruh folder), berkas subtitel mandiri, teks yang ditempel atau artikel web, atau dek kalimat yang sudah ada di Anki.
 - **Analitik** - riwayat mining, peringkat kesulitan, milestone.
-- **Utilitas** - membuat subtitel (Whisper lokal), mengatur ulang waktu subtitel (ffsubsync/alass), memadatkan media menjadi audio berisi dialog saja, mengunduh video/audio/subtitel dari situs mana pun yang didukung yt-dlp, menyalin bagian yang layak dipelajari dari dek siap pakai ke dek baru, mengisi ulang bidang pada kartu yang sudah ada, meng-OCR gambar halaman manga menjadi berkas .mokuro (mokuro), dan menyelaraskan buku audio dengan teks bukunya (Sinkronisasi Buku Audio).
+- **Utilitas** - membuat subtitel (Whisper lokal), mengatur ulang waktu subtitel (ffsubsync/alass), memadatkan media menjadi audio berisi dialog saja, mengunduh video/audio/subtitel dari situs mana pun yang didukung yt-dlp, menyalin bagian yang layak dipelajari dari dek siap pakai ke dek baru, mengisi ulang bidang pada kartu yang sudah ada, meng-OCR gambar halaman manga menjadi berkas .mokuro (mokuro), menyelaraskan buku audio dengan teks bukunya (Sinkronisasi Buku Audio), membaca subtitel yang tercetak di gambar video (Video OCR), menyimpan trek sebuah video, memeriksa seberapa banyak yang sudah Anda ketahui (Keterbacaan), dan meratakan volume kartu.
 - **Pengaturan** - semua yang bisa dikonfigurasi.
 
 ## Fitur Lainnya
@@ -163,7 +163,7 @@ Untuk pengaturan pengembangan lengkap, lihat [CONTRIBUTING.md](../CONTRIBUTING.m
 - Word Curator - tinjau setiap kata kandidat sebelum kartu dibuat, lengkap dengan adegan, halaman manga, dan entri kamus berdampingan.
 - Batalkan sebuah proses - hapus catatan yang baru saja dibuat oleh sebuah proses, langsung dari dialog hasilnya.
 - Filter yang luas: i+1, rentang peringkat frekuensi, daftar hitam, regex, kumpulan kata, dan lainnya.
-- Impor kamus Yomitan offline - definisi, aksen nada, frekuensi - dirangkai berdasarkan prioritas.
+- Impor kamus offline (Yomitan, StarDict, CSV) - definisi, aksen nada, frekuensi - dirangkai berdasarkan prioritas.
 - Beberapa daftar frekuensi dirangkai berdasarkan prioritas.
 - Audio kata pada kartu dari paket audio lokal, JapanesePod101, Google TTS, atau Microsoft Edge TTS.
 - Audio kalimat pada kartu Bacaan dari Google Translate TTS, atau Naver Papago untuk bahasa Jepang dan Korea (nonaktif secara default).

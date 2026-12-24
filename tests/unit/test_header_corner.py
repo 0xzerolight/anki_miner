@@ -83,6 +83,16 @@ def test_the_profile_caption_hides_only_as_a_last_resort(header):
     assert header.profile_combo.accessibleName() == "Settings profile"
 
 
+def test_two_bare_combos_sit_closer_than_captioned_ones(header):
+    """The wide gap exists to pair a caption with its combo, and costs the tab row its last pixels without one."""
+    header.fit_captions(10_000)
+    captioned = header.layout().spacing()
+
+    header.fit_captions(0)
+
+    assert header.layout().spacing() < captioned
+
+
 def test_no_profiles_keeps_the_profile_block_hidden_whatever_the_room(qtbot):
     widget = HeaderWidget()
     qtbot.addWidget(widget)

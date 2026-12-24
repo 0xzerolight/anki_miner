@@ -9,20 +9,44 @@ from pathlib import Path
 from PyQt6.QtCore import QCoreApplication, pyqtSignal
 
 from anki_miner.config import AnkiMinerConfig
+from anki_miner.exceptions import AnkiConnectionError, OperationCancelled
 from anki_miner.gui.utils.service_factory import (
     SharedLookupServices,
     create_episode_processor,
     create_shared_lookup_services,
+    mining_warnings,
 )
-from anki_miner.gui.workers._queue_worker_base import CurationEpisode, RunBoundaryControls, queue_preflight_error
+from anki_miner.gui.workers._queue_worker_base import (
+    MAX_ATTEMPTS,
+    RETRY_DELAY_S,
+    AnkiClosedError,
+    CurationEpisode,
+    RunBoundaryControls,
+    anki_write_state_of,
+    exception_retry_eligible,
+    is_anki_closed_text,
+    queue_preflight_error,
+    result_retry_eligible,
+)
 from anki_miner.gui.workers.base_worker import ProcessorOwningWorker
 from anki_miner.interfaces.presenter import PresenterProtocol
 from anki_miner.interfaces.progress import ProgressCallback
 from anki_miner.languages.registry import config_language, get_profile, subtitle_language
 from anki_miner.models.batch_queue import BatchQueue, QueueItem, QueueItemStatus
-from anki_miner.models.processing import NotMinedReport, ProcessingResult, WhitelistCoverage
+from anki_miner.models.processing import (
+    NotMinedReport,
+    ProcessingResult,
+    WhitelistCoverage,
+    ZeroCardsReason,
+    result_error_text,
+    shared_zero_cards_reason,
+)
 from anki_miner.models.word import TokenizedWord
-from anki_miner.orchestration.episode_processor import EpisodeProcessor, require_usable_offline_provider
+from anki_miner.orchestration.episode_processor import (
+    EpisodeProcessor,
+    require_usable_offline_provider,
+    verify_card_target_when_free,
+)
 from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.resource_staleness import stale_resource_reimport_error
 from anki_miner.services.word_filter import best_sentence_key
@@ -60,15 +84,16 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
     item_pairs_progress = pyqtSignal(str, int, int)  # item_id, pairs_done, pairs_total
     item_completed = pyqtSignal(str, int)  # item_id, run_cards_created
     item_failed = pyqtSignal(str, str, int)  # item_id, error_message, run_cards_created
-    # Cancelled between pairs: the item returns to PENDING with no terminal
+    # Cancelled between pairs, or Anki closed: the item returns to PENDING with no terminal
     # signal, but the episodes it finished created real notes (BA-015).
     item_interrupted = pyqtSignal(str, int)  # item_id, run_cards_created
     # run_cards_created, the whitelist coverage folded over every pair this run
-    # processed (None when no whitelist was in effect), and the run's
-    # NotMinedReport folded the same way (None when no pair reported one).
+    # processed (None when no whitelist was in effect), the run's
+    # NotMinedReport folded the same way (None when no pair reported one), and
+    # the one ZeroCardsReason every pair gives (None when they differ).
     # This worker reports counts rather than results, so the run's one
-    # coverage and report travel here instead of per item.
-    queue_finished = pyqtSignal(int, object, object)
+    # coverage, report and reason travel here instead of per item.
+    queue_finished = pyqtSignal(int, object, object, object)
     # The run stopped at a series boundary, and later left it again (D29-A).
     run_paused = pyqtSignal()
     run_resumed = pyqtSignal()
@@ -129,6 +154,13 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
         # per-word datum this counts-only worker hands to the receipt.
         self.whitelist_coverage: WhitelistCoverage | None = None
         self.not_mined: NotMinedReport | None = None
+        # Every distinct reason an episode or series failed for; the tab's banner names a lone one.
+        self.failure_reasons: set[str] = set()
+        # Keyed by video: a season pair's mine pass replaces its pre-pass.
+        self._zero_reasons: dict[Path, ZeroCardsReason | None] = {}
+        # Set when Anki stayed closed: the failure text the run stops with.
+        self._anki_closed: str | None = None
+        self._retry_delay_s = RETRY_DELAY_S
         self._init_boundary_controls()
 
     @property
@@ -178,6 +210,8 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
 
         try:
             total_cards = self._run_queue(total_cards)
+        except OperationCancelled:
+            logger.info("BatchQueueWorker cancelled while waiting for Anki's sync")
         except Exception as e:  # noqa: BLE001 — surface every failure to GUI
             # Setup work OUTSIDE the per-item try (stale-dict gate,
             # AnkiService construction — which raises ValueError on missing
@@ -200,7 +234,12 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                 cards=total_cards,
                 cancelled=self.is_cancelled,
             )
-            self.queue_finished.emit(total_cards, self.whitelist_coverage, self.not_mined)
+            self.queue_finished.emit(
+                total_cards,
+                self.whitelist_coverage,
+                self.not_mined,
+                shared_zero_cards_reason(self._zero_reasons.values()),
+            )
 
     def _snapshot_items(self) -> list[QueueItem]:
         """The exact series this run will process, in order.
@@ -232,6 +271,11 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
         if not isinstance(report, NotMinedReport):
             return
         self.not_mined = report if self.not_mined is None else self.not_mined.merged(report)
+
+    def _note_zero_reason(self, video: Path, result: ProcessingResult) -> None:
+        """Keep why this pair made no card, for the run's one receipt line."""
+        reason = getattr(result, "zero_cards_reason", None)
+        self._zero_reasons[video] = reason if isinstance(reason, ZeroCardsReason) else None
 
     def _before_queue(self) -> None:
         """Run-level setup a subclass needs once the stale-index gate has passed.
@@ -269,11 +313,16 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
         shared_lookup = create_shared_lookup_services(self.config)
         for msg in shared_lookup.load_result.info:
             self.presenter.show_info(msg)
-        for msg in shared_lookup.load_result.warnings:
+        for msg in mining_warnings(shared_lookup.load_result):
             self.presenter.show_warning(msg)
         try:
             preflight_error = queue_preflight_error(
-                shared_anki_service.verify_card_target,
+                partial(
+                    verify_card_target_when_free,
+                    shared_anki_service,
+                    self.presenter,
+                    lambda: self.is_cancelled,
+                ),
                 partial(
                     require_usable_offline_provider,
                     self.config,
@@ -292,6 +341,56 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                 logger.exception("BatchQueueWorker shared lookup close failed")
                 self.error.emit(str(e))
         return total_cards
+
+    def _stopping(self) -> bool:
+        """Whether no further episode may start: cancelled, or Anki stayed closed."""
+        return self.check_cancelled() or self._anki_closed is not None
+
+    def _process_pair(
+        self,
+        item: QueueItem,
+        episode_processor: EpisodeProcessor,
+        pair: FilePair,
+        curation_callback: Callable[[list], list | None] | None,
+    ) -> ProcessingResult:
+        """``process_episode`` for one pair, repeated while Anki is closed.
+
+        Same bound and same safety rule as the other queues: only a failure that
+        wrote no note is repeated. The mine pass holds the season's word choices,
+        so it waits for Anki instead of giving up.
+
+        Raises:
+            AnkiClosedError: Anki was closed on every attempt.
+        """
+        reviewed = getattr(curation_callback, "fixed_subset", None) is not None
+        attempt = 0
+        while True:
+            attempt += 1
+            try:
+                result = episode_processor.process_episode(
+                    pair.video,
+                    pair.subtitle,
+                    progress_callback=self.progress_callback,
+                    curation_callback=curation_callback,
+                    subtitle_offset=item.subtitle_offset,
+                    secondary_subtitle_file=pair.secondary,
+                    secondary_subtitle_offset=item.secondary_offset,
+                )
+                failure = result_error_text(result, default="")
+                if not is_anki_closed_text(failure) or not result_retry_eligible(result):
+                    return result
+            except AnkiConnectionError as e:
+                failure = str(e)
+                if not is_anki_closed_text(failure) or not exception_retry_eligible(
+                    e, anki_write_state_of(episode_processor)
+                ):
+                    raise
+            if reviewed:
+                again = episode_processor.wait_for_anki(self.progress_callback)
+            else:
+                again = attempt < MAX_ATTEMPTS and not self._cancel_event.wait(self._retry_delay_s)
+            if not again:
+                raise AnkiClosedError(failure)
 
     def _mine_pair(
         self,
@@ -319,18 +418,14 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
         ``(cards_created, concluded)``: ``concluded`` is ``False`` only when
         ``process_episode`` raised, so each caller can keep its own
         exception-vs-result cancel-check shape identical to before this
-        extraction. The caller still owns ``self.check_cancelled()``.
+        extraction. The caller still owns ``self.check_cancelled()``. A pair
+        that found Anki closed is not a failed one: it sets ``_anki_closed``.
         """
         try:
-            result = episode_processor.process_episode(
-                pair.video,
-                pair.subtitle,
-                progress_callback=self.progress_callback,
-                curation_callback=curation_callback,
-                subtitle_offset=item.subtitle_offset,
-                secondary_subtitle_file=pair.secondary,
-                secondary_subtitle_offset=item.secondary_offset,
-            )
+            result = self._process_pair(item, episode_processor, pair, curation_callback)
+        except AnkiClosedError as e:
+            self._anki_closed = str(e)
+            return 0, False
         except Exception as e:  # noqa: BLE001 — preflight (Issue #52) can raise
             # process_episode now runs the card-target preflight (Issue #52)
             # OUTSIDE its own try, so it can raise SetupError/AnkiConnectionError.
@@ -343,6 +438,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
             return 0, False
         self._fold_whitelist(result)
         self._fold_not_mined(result)
+        self._note_zero_reason(pair.video, result)
         cards = result.cards_created
         if result.success:
             committed_pair_keys.add(pair_key)
@@ -362,7 +458,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
     ) -> int:
         """Run the per-item loop over the run-scoped shared services."""
         for item in self._run_items:
-            if self.check_cancelled():
+            if self._stopping():
                 break
             # Pause / Finish-current land between series, never inside an
             # episode or a SQLite/ffmpeg call (D29-A).
@@ -404,6 +500,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                         shared_lookup=shared_lookup,
                     )
                     self._current_processor.bypass_skips_dictionary_gates = self.bypass_skips_dictionary_gates
+                    self._current_processor.waits_for_anki_after_review = True
                 episode_processor = self._current_processor
 
                 # Use FilePairMatcher for cross-folder pairing
@@ -452,7 +549,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                     # Per-pair mode: _mine_pair owns the process_episode call, its
                     # failure handling and the progress tick for each pair below.
                     for pair, pair_key in pending_pairs:
-                        if self.check_cancelled():
+                        if self._stopping():
                             interrupted = True
                             break
 
@@ -481,13 +578,14 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                             interrupted = True
                             break
 
+                interrupted = interrupted or self._anki_closed is not None
                 # Partial successes still count toward the queue total (cards
                 # created before a cancel exist in Anki).
                 total_cards += cards_for_item
                 item.cards_created = getattr(item, "cards_created", 0) + cards_for_item
                 item.committed_pair_keys = committed_pair_keys
                 if interrupted:
-                    # Cancelled between pairs: the item is partially processed,
+                    # Cancelled between pairs, or Anki closed: the item is partially processed,
                     # neither completed nor failed, so no terminal signal —
                     # falling through used to mark it COMPLETED. Return it to
                     # PENDING for a future run; the loop iterates a frozen
@@ -496,9 +594,8 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                     item.status = QueueItemStatus.PENDING
                     self.item_interrupted.emit(item.id, cards_for_item)
                 elif failed_pairs:
-                    # The per-episode exception text is already in the log
-                    # (logger.exception above); the row states the count and
-                    # names the first episode, not a raw error (A8-34).
+                    # The row states the count and names the first episode, not
+                    # a raw error (A8-34); the reasons go to the Activity Log.
                     msg = tr_format(
                         QCoreApplication.translate(
                             "BatchQueueWorkerThread", "%1 of %2 episodes failed, starting with %3."
@@ -510,6 +607,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                     item.status = QueueItemStatus.ERROR
                     item.error_message = msg
                     self.item_failed.emit(item.id, msg, cards_for_item)
+                    self._report_failure_reasons(failed_pairs)
                 else:
                     item.status = QueueItemStatus.COMPLETED
                     self.item_completed.emit(item.id, cards_for_item)
@@ -518,9 +616,21 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                 logger.exception("BatchQueueWorker item %s failed", item.id)
                 item.status = QueueItemStatus.ERROR
                 item.error_message = str(e)
+                self.failure_reasons.add(str(e))
                 self.item_failed.emit(item.id, str(e), cards_for_item)
 
+        if self._anki_closed is not None and not self.check_cancelled():
+            self.error.emit(self._anki_closed)
         return total_cards
+
+    def _report_failure_reasons(self, failed_pairs: list[tuple[str, str]]) -> None:
+        """Say in the Activity Log why each episode failed, one line per distinct reason."""
+        episodes_by_reason: dict[str, list[str]] = {}
+        for episode, reason in failed_pairs:
+            episodes_by_reason.setdefault(reason, []).append(episode)
+        for reason, episodes in episodes_by_reason.items():
+            self.presenter.show_error(f"{', '.join(episodes)}: {reason}")
+        self.failure_reasons.update(episodes_by_reason)
 
     def _make_capture(self) -> CaptureCurationCallback:
         """The season pre-pass's capture callback.
@@ -598,15 +708,10 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                 return cards_for_item, failed_pairs, True
             capture.set_episode(pair.video)
             try:
-                result = episode_processor.process_episode(
-                    pair.video,
-                    pair.subtitle,
-                    progress_callback=self.progress_callback,
-                    curation_callback=capture,
-                    subtitle_offset=item.subtitle_offset,
-                    secondary_subtitle_file=pair.secondary,
-                    secondary_subtitle_offset=item.secondary_offset,
-                )
+                result = self._process_pair(item, episode_processor, pair, capture)
+            except AnkiClosedError as e:
+                self._anki_closed = str(e)
+                return cards_for_item, failed_pairs, True
             except Exception as e:  # noqa: BLE001 — preflight (Issue #52) can raise
                 logger.exception("BatchQueueWorker season pre-pass pair %s failed", pair.video.name)
                 failed_pairs.append((pair.video.name, str(e)))
@@ -616,6 +721,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
             # from; the mine pass below folds the mined ones on top.
             self._fold_whitelist(result)
             self._fold_not_mined(result)
+            self._note_zero_reason(pair.video, result)
             if self.check_cancelled():
                 return cards_for_item, failed_pairs, True
             if not result.success:
@@ -691,7 +797,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
             episode_processor.stats_service = MinePassStats(original_stats)
         try:
             for pair, pair_key in prepass_ok:
-                if self.check_cancelled():
+                if self._stopping():
                     return cards_for_item, failed_pairs, True
                 subset = subsets.get(pair.video, [])
                 if not subset:

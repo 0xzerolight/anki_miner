@@ -309,6 +309,18 @@ class TestPartialRetention:
             download_to_temp(URL, dest_dir=tmp_path, resume_key="res", resume_root=resume_root)
         assert state.manifest_path.exists()
 
+    @pytest.mark.parametrize("status", [408, 429])
+    def test_a_temporary_4xx_on_the_ranged_leg_keeps_the_partial(self, tmp_path, status):
+        """A timeout or a rate limit says nothing about the artifact."""
+        resume_root = tmp_path / "resume"
+        state = _seeded(resume_root)
+        server = _Server(_server_error(status))
+        with patch("requests.Session.get", side_effect=server), pytest.raises(SetupError):
+            download_to_temp(URL, dest_dir=tmp_path, resume_key="res", resume_root=resume_root)
+        assert len(server.requests) == 1
+        assert state.manifest_path.exists()
+        assert state.part_path.read_bytes() == _BODY[:10]
+
     def test_a_permanent_404_discards_the_partial(self, tmp_path):
         resume_root = tmp_path / "resume"
         state = _seeded(resume_root)

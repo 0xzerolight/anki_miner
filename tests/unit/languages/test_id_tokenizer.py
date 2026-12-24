@@ -83,6 +83,21 @@ def test_an_abbreviation_needs_its_dot():
     assert [t.feature.pos1 for t in TAGGER("dll. dll")] == ["X", "PUNCT", "WORD"]
 
 
+@pytest.mark.parametrize(
+    ("line", "surface", "pos1"),
+    [
+        ('Dia berkata, "Kembalikan bukuku!"', "Kembalikan", "WORD"),
+        ('Ibu bertanya: "Lapar?"', "Lapar", "WORD"),
+        ("Ibu berkata, “Makanlah dulu.”", "Makanlah", "WORD"),
+        ('"Ayo pulang," Budi berkata.', "Budi", "PROPN"),  # a closing quote opens nothing
+        ("Kami makan di café “Enak”, lalu pulang.", "Enak", "PROPN"),  # a quoted name follows its noun
+        ("Kemarin, Budi datang.", "Budi", "PROPN"),
+    ],
+)
+def test_quoted_speech_after_a_comma_or_colon_starts_a_sentence(line, surface, pos1):
+    assert [t.feature.pos1 for t in TAGGER(line) if t.surface == surface] == [pos1]
+
+
 def test_build_tagger_is_the_locked_shared_surface():
     tagger = build_tagger()
     assert isinstance(tagger, LockedTagger)

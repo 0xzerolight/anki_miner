@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 import threading
+from types import SimpleNamespace
 
 import pytest
 
@@ -1819,6 +1820,19 @@ def test_setup_is_one_button_that_names_the_whole_size(qtbot, tmp_path, monkeypa
     assert not panel.download_model_button.isVisibleTo(panel)
 
 
+def test_the_model_button_names_the_selected_models_size(qtbot, tmp_path):
+    panel = SubtitlesSettingsPanel()
+    qtbot.addWidget(panel)
+    panel.load_from_config(AnkiMinerConfig(asr_models_root=tmp_path, asr_model="small"))
+    _wait_state_settled(qtbot, panel)
+    assert panel.download_model_button.text() == "Download model (about 480 MB)"
+
+    panel.model_combo.setCurrentText("large-v3")
+
+    assert panel.download_model_button.text() == "Download model (about 3090 MB)"
+    _wait_state_settled(qtbot, panel)
+
+
 def test_the_model_download_follows_the_engine_by_itself(qtbot, tmp_path, monkeypatch):
     _patch_engine_pack(monkeypatch, available=False, supported=True, frozen=True)
     panel = SubtitlesSettingsPanel()
@@ -1984,3 +1998,80 @@ def test_a_pack_install_recounts_cuda_in_a_new_child(qtbot, tmp_path, monkeypatc
     assert children == [probe_argv, probe_argv]
     assert panel._cuda_device_count_cache == 1
     assert panel.download_cuda_button.isEnabled()
+
+
+# ---------------------------------------------------------------------------
+# A failed or refused pack download keeps its message
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("row", ["alass", "cuda", "vad"])
+def test_a_failed_download_keeps_its_message_on_the_row(qtbot, tmp_path, monkeypatch, row):
+    """A re-probe after a failure would replace the reason with "Not installed" at once."""
+    from anki_miner.gui import app as app_module
+
+    _patch_vad(monkeypatch, ort_present=False, supported=True)
+    _patch_cuda(monkeypatch, supported=True, gpu_count=1)
+    monkeypatch.setattr(f"{_PANEL_MOD}.alass_installer.alass_install_supported", lambda: True)
+    monkeypatch.setattr(f"{_PANEL_MOD}.alass_resolver.alass_available", lambda loc, root: False)
+    panel = SubtitlesSettingsPanel()
+    qtbot.addWidget(panel)
+    config = AnkiMinerConfig(bin_root=tmp_path, cuda_libs_root=tmp_path, onnx_pack_root=tmp_path)
+    panel.load_from_config(config)
+    _wait_state_settled(qtbot, panel)
+
+    message = "Download failed: connection reset"
+
+    def _fail(_root, _on_status, on_finished) -> None:
+        on_finished(False, message)
+
+    connect, button, label = {
+        "alass": (app_module._connect_alass_download, panel.download_alass_button, panel.alass_status_label),
+        "cuda": (app_module._connect_cuda_pack_download, panel.download_cuda_button, panel.cuda_status_label),
+        "vad": (app_module._connect_vad_pack_download, panel.download_vad_button, panel.vad_status_label),
+    }[row]
+    window = SimpleNamespace(
+        get_config=lambda: config,
+        background_tasks=SimpleNamespace(
+            start_alass_download=_fail, start_cuda_pack_download=_fail, start_vad_pack_download=_fail
+        ),
+    )
+    settings_tab = SimpleNamespace(
+        subtitles_panel=panel,
+        alass_download_requested=panel.alass_download_requested,
+        cuda_pack_download_requested=panel.cuda_pack_download_requested,
+        vad_pack_download_requested=panel.vad_pack_download_requested,
+        set_alass_status=panel.set_alass_status,
+        set_cuda_pack_status=panel.set_cuda_pack_status,
+        set_vad_pack_status=panel.set_vad_pack_status,
+    )
+    connect(window, settings_tab)
+
+    button.click()
+    _wait_state_settled(qtbot, panel)
+
+    assert label.text() == message
+    assert button.isEnabled()
+
+
+def test_a_model_change_during_the_first_probe_keeps_the_gpu_pack_installed(qtbot, tmp_path, monkeypatch):
+    """The queued second probe must ask about the configured pack folder, not None."""
+    _patch_cuda(monkeypatch, supported=True, gpu_count=1, installed=True)
+    release = threading.Event()
+
+    def _slow_available() -> bool:
+        release.wait(5)
+        return True
+
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", _slow_available)
+    panel = SubtitlesSettingsPanel()
+    qtbot.addWidget(panel)
+    panel.load_from_config(AnkiMinerConfig(asr_model="small", cuda_libs_root=tmp_path))
+    assert panel._state_in_flight
+
+    panel.set_model("large-v3")
+    release.set()
+    qtbot.waitUntil(lambda: not panel._state_in_flight and panel._pending_state_request is None, timeout=5000)
+
+    assert panel.cuda_status_label.text() == "Installed"
+    assert not panel.download_cuda_button.isVisibleTo(panel)

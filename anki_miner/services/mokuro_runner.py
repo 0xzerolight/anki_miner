@@ -32,6 +32,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
+from typing import Literal
 
 from PyQt6.QtCore import QCoreApplication
 
@@ -62,6 +63,24 @@ _DEVICE_RE = re.compile(r"Initializing text detector, using device (\w+)")
 _MODEL_DOWNLOAD_RE = re.compile(r"Downloading https?://\S+")
 _VOLUME_ERROR_RE = re.compile(r"Error while processing ")
 _BAD_INPUT_RE = re.compile(r"Invalid path: |Found no paths to process")
+
+#: torch's wording on CUDA and on Apple's MPS.
+_GPU_MEMORY_RE = re.compile(r"(?:CUDA|MPS backend) out of memory")
+#: The two model downloads: mokuro's detector (requests, mokuro/cache.py) and
+#: manga-ocr's model (huggingface_hub and transformers).
+_DOWNLOAD_FAILED_RE = re.compile(
+    r"HTTPSConnectionPool\(host=|Failed downloading https?://|We couldn't connect to '"
+    r"|cannot find the requested files in the local cache"
+)
+
+
+def failure_cause(message: str) -> Literal["gpu_memory", "model_download"] | None:
+    """The known cause a :class:`MokuroError`'s message (mokuro's own output) names, if any."""
+    if _GPU_MEMORY_RE.search(message):
+        return "gpu_memory"
+    if _DOWNLOAD_FAILED_RE.search(message):
+        return "model_download"
+    return None
 
 
 def is_progress_only(line: str) -> bool:

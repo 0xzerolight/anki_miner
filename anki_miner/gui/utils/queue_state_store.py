@@ -2,8 +2,9 @@
 
 D16-C: a queue someone spent twenty minutes assembling is not thrown away when
 the app closes. One JSON file per queue under
-``<home>/runtime_state/queues/<key>.json``, written on close and offered back on
-the next launch through :mod:`~anki_miner.gui.controllers.recovery_controller`.
+``<home>/runtime_state/queues/<key>.json``, written on close and as a run starts
+and finishes items, and offered back on the next launch through
+:mod:`~anki_miner.gui.controllers.recovery_controller`.
 
 Three rules shape everything here:
 
@@ -58,9 +59,11 @@ logger = logging.getLogger(__name__)
 #: discarding is re-adding rows.
 SCHEMA_VERSION = 1
 
-#: A 200-item queue of paths is a few tens of KiB. A megabyte is generous and
-#: still bounds what a corrupt or hostile file can make the parser do.
-MAX_BYTES = 1024 * 1024
+#: Must hold :data:`MAX_ITEMS` rows, or ``load`` refuses what ``save`` wrote. A
+#: subtitle row stores its file name four times and JSON spends six bytes on each
+#: non-ASCII letter, so 500 long names pass 1 MiB. Still bounds what a corrupt or
+#: hostile file can make the parser do.
+MAX_BYTES = 8 * 1024 * 1024
 
 #: Rows past this are dropped on save. A queue longer than this is a bug, and
 #: restoring one would take longer than rebuilding it.
@@ -286,8 +289,8 @@ def snapshot_path(key: str) -> Path:
 def save(snapshot: QueueSnapshot) -> None:
     """Write ``snapshot`` atomically, or remove the file when it is empty.
 
-    Best-effort by construction: this runs from ``closeEvent``, and a read-only
-    home or a full disk must not stop the window from closing.
+    Best-effort by construction: this runs from ``closeEvent`` and during a run,
+    and a read-only home or a full disk must stop neither.
     """
     try:
         path = snapshot_path(snapshot.key)

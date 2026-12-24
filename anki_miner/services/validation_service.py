@@ -52,6 +52,13 @@ _YTDLP_STALE_AFTER_DAYS = 120
 #: 3h transfer this refuses to park behind.
 _YTDLP_LOCK_WAIT_SECONDS = 10.0
 
+#: The check could not look at yt-dlp, which says nothing about whether it is
+#: installed. MainWindow leaves the Settings -> YouTube button alone on this text.
+YTDLP_BUSY_MESSAGE = (
+    "yt-dlp is busy — a yt-dlp task is running, so its version could not be checked. "
+    "Re-run this check once that task finishes."
+)
+
 #: Manga OCR's absence for manga-ocr's language. System Health reads all three
 #: texts below as "Not installed" by their prefixes.
 MOKURO_NOT_FOUND_MESSAGE = "mokuro not found — Utilities → Manga OCR is unavailable; install it on that tab"
@@ -653,8 +660,7 @@ class ValidationService:
                 return _record(
                     "yt-dlp",
                     False,
-                    "yt-dlp is busy — a yt-dlp task is running, so its version could not be checked. "
-                    "Re-run this check once that task finishes.",
+                    YTDLP_BUSY_MESSAGE,
                     reason="lock-busy",
                     waited_s=_YTDLP_LOCK_WAIT_SECONDS,
                 )
@@ -758,24 +764,15 @@ class ValidationService:
             return _record(
                 "offline-dictionary",
                 False,
-                "No offline dictionary is enabled, so mined cards will have no definitions. "
-                "Import one in Settings → Dictionaries, or use Tools → Download Recommended Resources.",
+                "Mining needs a dictionary. Add one in Settings → Dictionaries.",
                 root=self.config.dicts_root,
                 reason="none-enabled",
             )
 
         registry = DictionaryRegistry(self.config.dicts_root)
         registry.load()
-        usable = registry.usable_enabled(self.config)
-        if usable:
-            return _record(
-                "offline-dictionary",
-                True,
-                ", ".join(f"{meta.source_name} ({meta.entry_count:,} entries)" for meta in usable),
-                root=self.config.dicts_root,
-                sources=capped([meta.source_name for meta in usable]),
-            )
-
+        # Before "usable": the pre-run gate refuses to mine on one stale slot,
+        # whatever else in the chain works.
         stale = [meta.source_name for meta in registry.stale_enabled(self.config)]
         if stale:
             return _record(
@@ -785,6 +782,15 @@ class ValidationService:
                 root=self.config.dicts_root,
                 reason="schema-stale",
                 sources=capped(stale),
+            )
+        usable = registry.usable_enabled(self.config)
+        if usable:
+            return _record(
+                "offline-dictionary",
+                True,
+                ", ".join(f"{meta.source_name} ({meta.entry_count:,} entries)" for meta in usable),
+                root=self.config.dicts_root,
+                sources=capped([meta.source_name for meta in usable]),
             )
         empty = [
             meta.source_name

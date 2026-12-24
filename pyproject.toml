@@ -503,6 +503,11 @@ ignore_missing_imports = true
 module = ["faster_whisper.*", "ctranslate2.*", "pywhispercpp.*", "mpv.*", "kiwipiepy.*"]
 ignore_missing_imports = true
 
+# Optional imports of the model download path (services/asr/_engine.py).
+[[tool.mypy.overrides]]
+module = ["httpx.*", "huggingface_hub.*"]
+ignore_missing_imports = true
+
 [[tool.mypy.overrides]]
 module = ["numpy.*"]
 ignore_missing_imports = true

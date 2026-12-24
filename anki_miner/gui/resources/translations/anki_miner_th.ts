@@ -540,6 +540,10 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>เลือกประเภทโน้ต…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>ฟิลด์ลักษณนาม</translation>
     </message>
@@ -740,10 +744,6 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>สำรับปลายทางสำหรับการ์ดใหม่</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>เลือกประเภทโน้ต…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>ประเภทโน้ต</translation>
     </message>
@@ -868,8 +868,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>ฟิลด์เสียงคำศัพท์</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>เสียงการออกเสียงคำ เว้นว่างเพื่อปิดใช้งาน ตั้งค่าแหล่งในการตั้งค่าเสียง</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>เสียงการออกเสียงคำ เว้นว่างเพื่อปิดใช้งาน แหล่งเสียงอยู่ใน การตั้งค่า → เสียงคำศัพท์</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -980,8 +980,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>ฟิลด์คำแปล</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>เก็บบรรทัดคำบรรยายภาษารองของประโยค (วิดีโอ -&gt; เดี่ยว โดยเปิดใช้คำบรรยายภาษารองใน ประโยค) ว่าง = ข้าม</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>เก็บบรรทัดคำแปลจากคำบรรยายที่สอง เปิดใช้ได้ใน การตั้งค่า → ประโยค ว่าง = ข้าม</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1140,6 +1140,14 @@ Continue anyway?</source>
         <translation>กำลังดาวน์โหลด Anki Miner v%1</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>ไม่สามารถดาวน์โหลดอัปเดตได้ %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>ไม่สามารถติดตั้งอัปเดตได้: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>ทำงานที่กำลังทำอยู่ให้เสร็จหรือยกเลิก แล้วรีสตาร์ตเพื่ออัปเดต</translation>
     </message>
@@ -1232,8 +1240,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 รูปแบบที่รองรับ: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (โฟลเดอร์ย่อยแยกตามผู้พูด), JPod แบบเก่า (ชื่อไฟล์แบบ {reading} - {expression})</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>ติดตั้งชุดเสียงนี้ไว้อยู่แล้ว</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>ชุดที่ %1 จาก %2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>ไม่สามารถนำเข้าชุดเสียงได้</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>ไม่มีรายการใดถูกนำเข้า</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1248,10 +1268,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
         <translation>ยกเลิกก่อนถึงชุดที่เหลือ</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>ไม่มีรายการใดถูกนำเข้า</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>เพิ่มชุดเสียงแล้ว</translation>
     </message>
@@ -1262,10 +1278,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>Cancelling…</source>
         <translation>กำลังยกเลิก…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>ไม่สามารถนำเข้าชุดเสียงได้</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1294,6 +1306,10 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>ไม่สามารถเพิ่มฐานข้อมูลเสียงของ Android ได้</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>ติดตั้งฐานข้อมูลเสียงของ Android นี้ไว้อยู่แล้ว</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1966,6 +1982,10 @@ No index files are deleted.</source>
         <translation>กำลังขุดคำซีรีส์ %1 จาก %2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>ขุดคำบางตอนไม่ได้</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>ไม่พบโฟลเดอร์: %1</translation>
     </message>
@@ -2070,6 +2090,22 @@ No index files are deleted.</source>
         <translation>ซิงก์หนังสือเสียง</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>ไม่ได้เขียนคำบรรยาย — %1: %2</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>ไม่มีส่วนใดในเสียงนี้ตรงกับหนังสือ</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>ไม่สามารถอ่านเสียงในไฟล์นี้ได้</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>ไม่สามารถเปิดหนังสือได้</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>หนังสือเสียง</translation>
     </message>
@@ -2080,6 +2116,10 @@ No index files are deleted.</source>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>ถอดเสียงหนังสือเสียงและจับเวลาประโยคของหนังสือให้ตรงกับเสียง โดยเขียนไฟล์ .srt ไว้ข้างไฟล์เสียงแต่ละไฟล์ โฟลเดอร์จะถูกอ่านเป็นหนังสือเล่มเดียวตามลำดับชื่อไฟล์</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>ไฟล์ EPUB หรือข้อความ:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2100,10 +2140,6 @@ No index files are deleted.</source>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>ไฟล์เสียงทุกไฟล์ในโฟลเดอร์ เรียงตามชื่อไฟล์ ไฟล์ละหนึ่ง .srt โฟลเดอร์ที่มีโฟลเดอร์หนังสือ (แต่ละโฟลเดอร์มี EPUB และเสียงของตัวเอง) จะซิงก์หนังสือทีละเล่ม</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>ไฟล์ EPUB หรือข้อความ:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2214,6 +2250,10 @@ No index files are deleted.</source>
         <translation>ไม่สามารถเขียนลงโฟลเดอร์ผลลัพธ์ได้</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>ไม่มีโฟลเดอร์ผลลัพธ์นั้นแล้ว</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>โมเดลถอดเสียง %1 ยังไม่พร้อม</translation>
     </message>
@@ -2228,6 +2268,10 @@ No index files are deleted.</source>
     <message>
         <source>Books: %1 — %2</source>
         <translation>หนังสือ: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>ใช้การ์ดจอไม่ได้ กำลังถอดเสียงด้วย CPU ซึ่งช้ากว่า</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2248,12 +2292,12 @@ No index files are deleted.</source>
         <translation>โหลด %1 ไม่ได้: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
+        <source>its book could not be loaded</source>
         <translation>โหลดหนังสือของไฟล์นี้ไม่ได้</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>ข้ามแล้ว มีอยู่แล้ว</translation>
+        <source>already exists</source>
+        <translation>มีอยู่แล้ว</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2280,7 +2324,7 @@ No index files are deleted.</source>
         <translation>จับเวลาแล้ว %1 ประโยค อีก %2 ประโยคระหว่างนั้นไม่มีเสียง</translation>
     </message>
     <message>
-        <source>No speech detected</source>
+        <source>no speech detected</source>
         <translation>ไม่พบเสียงพูด</translation>
     </message>
     <message>
@@ -2878,12 +2922,12 @@ No index files are deleted.</source>
         <translation>สร้างคำบรรยายจากเสียงด้วยโมเดล Whisper ในเครื่องเมื่อไม่มีคำบรรยาย</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>ย้ายโฟลเดอร์จัดเก็บทรัพยากร</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>เปลี่ยนโฟลเดอร์จัดเก็บพจนานุกรม</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>ย้ายตำแหน่งจัดเก็บพจนานุกรมและทรัพยากรที่จัดทำดัชนีอื่นๆ กู้คืนจากดิสก์ หรือนำเข้าทุกอย่างใหม่</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>เลือกตำแหน่งจัดเก็บพจนานุกรม พจนานุกรมที่ติดตั้งไว้แล้วจะไม่ถูกย้าย กู้คืนจากดิสก์ และ นำเข้าใหม่ทั้งหมด อยู่ในหน้าเดียวกัน</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2950,8 +2994,8 @@ No index files are deleted.</source>
         <translation>จับภาพนิ่งจากฉากเพื่อใส่ในการ์ด ครอปภาพมังงะเฉพาะกรอบคำพูด จะแสดงกรอบคำพูดและภาพรอบๆ แทนทั้งหน้า</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>คลิปเคลื่อนไหว (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>คลิปเคลื่อนไหว (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2986,8 +3030,8 @@ No index files are deleted.</source>
         <translation>รูปแบบการ์ด / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>ใช้รูปแบบการ์ดในตัวหรือ CSS ของคุณเอง</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>ความหมายจะได้รับการจัดรูปแบบโดยอัตโนมัติ รวมถึงรูปแบบเฉพาะของพจนานุกรมแต่ละเล่ม หากต้องการรีเฟรชรูปแบบของการ์ดเก่า ให้ใช้ “รูปแบบ” ใน ยูทิลิตี้ → เติมการ์ด</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3038,6 +3082,14 @@ No index files are deleted.</source>
         <translation>ตั้งที่อยู่ของ AnkiConnect; รีเฟรช จะตรวจการเชื่อมต่อกับ Anki ที่เปิดอยู่อีกครั้ง หากตั้งค่า AnkiConnect ด้วยคีย์ API ให้เพิ่มคีย์ลงในที่อยู่: http://127.0.0.1:8765/?key=YOUR_KEY Anki Miner จะส่งคีย์ไปกับทุกคำขอและไม่เขียนคีย์ลงในบันทึกเลย</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>เปิด Anki พร้อมกับ Anki Miner</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>เริ่ม Anki เมื่อเปิด Anki Miner หาก Anki ยังไม่ได้ทำงานอยู่</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>ซิงก์ Anki หลังขุดคำ</translation>
     </message>
@@ -3054,12 +3106,36 @@ No index files are deleted.</source>
         <translation>กรอกอัตโนมัติจะอ่านฟิลด์ของประเภทโน้ตและกรอกการจับคู่ทั้งหมด Lapis, Kiku และ Senren (เฉพาะญี่ปุ่น) และ Anki Miner Note จะถูกรู้จักและกรอกให้ครบถ้วน</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>เลือกประเภทการ์ด</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>สำหรับประเภทโน้ตที่มีฟิลด์ตัวทำเครื่องหมาย เช่น JP Mining Note เลือกว่าแต่ละคำจะเป็นการ์ดแบบใด: คำ + ประโยค คลิก ประโยค หรือเสียง</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>สร้างการ์ดตามลำดับที่ปรากฏ</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>เพิ่มการ์ดลงใน Anki ตามลำดับที่คำปรากฏในสื่อ</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>ทำตัวหนาคำที่ขุดในประโยค</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>ทำให้คำที่ขุดเป็นตัวหนาในฟิลด์ประโยคบนการ์ด</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>ขุดประโยคเต็มข้ามบรรทัดคำบรรยาย</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>รวมบรรทัดคำบรรยายที่อยู่ติดกัน เพื่อให้การ์ดมีประโยคทั้งหมดแทนที่จะเป็นเพียงส่วนหนึ่ง</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3138,8 +3214,8 @@ No index files are deleted.</source>
         <translation>ซิงก์หนังสือเสียงกับ EPUB</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>ถอดความหนังสือเสียงและจับเวลาประโยคของหนังสือเองให้ตรงกับเสียง แล้วเขียนไฟล์ .srt ที่แท็บหนังสือเสียง, การอ่าน → ไฟล์คำบรรยาย หรือแอปอ่านหนังสือใช้ได้ การรันครั้งที่สองกับเสียงเดิมจะใช้บทถอดความที่บันทึกไว้ซ้ำแทนการถอดความใหม่</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>ถอดเสียงหนังสือเสียงและจับเวลาประโยคของหนังสือให้ตรงกับเสียง แล้วเขียนไฟล์ .srt ที่ใช้ได้ในแท็บหนังสือเสียง การอ่าน → ไฟล์คำบรรยาย หรือแอปอ่านหนังสือ เมื่อเรียกใช้กับเสียงเดิมอีกครั้ง จะใช้บทถอดความที่บันทึกไว้แทนการถอดเสียงใหม่</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3340,8 +3416,8 @@ No index files are deleted.</source>
         <translation>การตั้งค่าเปลี่ยนไปตั้งแต่การสแกนครั้งนี้ โปรดสแกนใหม่ก่อนนำไปใช้</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>ดึงชื่อสำรับจาก Anki ไม่ได้ — จะสแกนทุกสำรับ</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>ดึงชื่อสำรับจาก Anki ไม่ได้ — Anki กำลังทำงานอยู่หรือไม่?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3536,8 +3612,8 @@ No index files are deleted.</source>
         <translation>ฟิลด์เหล่านี้ไม่มีในประเภทโน้ต: {fields} แก้ไขได้ใน การตั้งค่า → การ์ดและ Anki</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>ข้ามแล้ว (ยังไม่ได้โหลดทรัพยากร): {fields}</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>ข้ามแล้ว ไม่มีแหล่งที่ตั้งค่าไว้ในการตั้งค่า: {fields}</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3586,8 +3662,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>ใส่แท็กไม่สำเร็จสำหรับบางโน้ต (ดูบันทึก)</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>ใส่แท็กให้บางโน้ตไม่สำเร็จ</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3599,6 +3675,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
         <translation>
             <numerusform>เพิ่มไฟล์สื่อ %n ไฟล์ลงใน Anki ไม่ได้ โปรดสแกนอีกครั้งเพื่อลองใหม่</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>การเติมการ์ดทำงานไม่เสร็จ อัปเดตไปแล้ว %n โน้ต</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3732,6 +3814,30 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>ffmpeg รุ่นนี้เขียนรูปแบบที่เลือกไม่ได้ เลือกรูปแบบอื่น หรือติดตั้ง ffmpeg รุ่นอื่น</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>ไม่พบคำบรรยายสำหรับไฟล์นี้ เลือกไฟล์คำบรรยาย</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>ไม่มีแทร็กคำบรรยายที่เลือกในไฟล์นี้</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>ไฟล์นี้มีเฉพาะคำบรรยายแบบภาพ ซึ่งย่อเสียงไม่ได้</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>ไม่สามารถอ่านคำบรรยายที่อยู่ในไฟล์นี้ได้ เลือกไฟล์คำบรรยาย</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>ไม่พบบทพูดในคำบรรยายของไฟล์นี้</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>ไฟล์นี้ไม่มีแทร็กเสียง</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>อินพุต</translation>
     </message>
@@ -3742,22 +3848,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>ย่อไฟล์วิดีโอหรือเสียงให้เหลือเฉพาะบทพูด</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>ไฟล์สื่อ:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>ไฟล์คำบรรยาย:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>โฟลเดอร์สื่อ:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>โฟลเดอร์คำบรรยาย:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3780,6 +3870,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>ย่อเสียงไฟล์สื่อทุกไฟล์ในโฟลเดอร์ที่เลือก</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>ไฟล์สื่อ:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>ช่องนี้ใช้ไฟล์วิดีโอหรือเสียง</translation>
     </message>
@@ -3800,6 +3894,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>เลือกแทร็กเสียงหรือแทร็กคำบรรยายที่ฝังอยู่ที่จะย่อ</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>ไฟล์คำบรรยาย:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>ไม่บังคับ — ค้นหาอัตโนมัติ</translation>
     </message>
@@ -3808,16 +3906,32 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>ช่องนี้ใช้ไฟล์คำบรรยาย</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>โฟลเดอร์สื่อ:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>โฟลเดอร์คำบรรยาย:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>ไม่บังคับ เมื่อตั้งค่าไว้ สื่อจะจับคู่กับคำบรรยายตามหมายเลขตอน มิฉะนั้นแต่ละไฟล์จะตรวจหาเอง</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>ตัวเลือก</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>ระยะเผื่อ:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>เลื่อนเวลาคำบรรยาย:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>รูปแบบ:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>ตัวเลือก</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3828,20 +3942,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>ช่วงเงียบที่เก็บไว้แต่ละด้านของบทพูดทุกบรรทัดก่อนรวม</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>เลื่อนเวลาคำบรรยาย:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> วินาที</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>ปรับเวลาคำบรรยาย (บวก = ช้าลง, ลบ = เร็วขึ้น)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>รูปแบบ:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3944,12 +4050,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>มีไฟล์ที่รวมแล้วนั้นอยู่แล้ว เปลี่ยนชื่อ หรือเลือก เขียนทับ</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>ไม่พบไฟล์สื่อในโฟลเดอร์นั้น</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>ไฟล์สื่อหลายไฟล์จะเขียนลงไฟล์ผลลัพธ์เดียวกัน</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>ไม่สามารถเขียนลงโฟลเดอร์ผลลัพธ์ได้</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>ไม่มีโฟลเดอร์ผลลัพธ์นั้นแล้ว</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -3972,10 +4086,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>ไม่มีโฟลเดอร์คำบรรยายนั้นแล้ว</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>ไม่พบไฟล์สื่อในโฟลเดอร์นั้น</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>ไม่สามารถสแกนโฟลเดอร์สื่อนั้นได้</translation>
     </message>
@@ -3984,8 +4094,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>จับคู่ได้ %1 จาก %2 ไฟล์สื่อ</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>ไฟล์สื่อที่จับคู่ไม่ได้: %1</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>ไม่พบคำบรรยายสำหรับ: %1 และอีก %2 ไฟล์</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>ไม่พบคำบรรยายสำหรับ: %1</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4014,8 +4128,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>กำลังรวม: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>ข้ามแล้ว มีอยู่แล้ว</translation>
+        <source>already exists</source>
+        <translation>มีอยู่แล้ว</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4056,6 +4170,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>ไม่พบบรรทัดบทพูดใน %1</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 ไม่มีแทร็กเสียง</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4140,10 +4258,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>โฟลเดอร์ซีซัน</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>โฟลเดอร์วิดีโอ:</translation>
     </message>
@@ -4164,6 +4278,18 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>เลื่อนเวลาคำแปล:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>ชื่อสำรับ:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>การเลือกคำ:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>โฟลเดอร์ซีซัน</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> วินาที</translation>
     </message>
@@ -4178,14 +4304,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Deck Settings</source>
         <translation>การตั้งค่าสำรับ</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>ชื่อสำรับ:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>การเลือกคำ:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4354,12 +4472,16 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>สำรับต้นทาง:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>เลือกสำรับ…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>ฟิลด์คำ:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>สำรับใหม่:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>เลือกสำรับ…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4372,10 +4494,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>(none — generate)</source>
         <translation>(ไม่มี — สร้างให้)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>สำรับใหม่:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4570,9 +4688,15 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>Anki ไม่ยอมรับ %n โน้ต (ดูบันทึก)</numerusform>
+            <numerusform>Anki ไม่รับ %n โน้ต</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>การกรองสำรับทำงานไม่เสร็จ คัดลอกไปแล้ว %n โน้ต</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4650,12 +4774,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>พจนานุกรม (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>ติดตั้งพจนานุกรมนี้ไว้อยู่แล้ว</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>พจนานุกรม %1 จาก %2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>ไม่สามารถนำเข้าพจนานุกรมได้</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>ไม่มีรายการใดถูกนำเข้า</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4676,10 +4808,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>ยกเลิกก่อนถึงพจนานุกรมที่เหลือ</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>ไม่มีรายการใดถูกนำเข้า</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5050,6 +5178,14 @@ No files on disk are deleted.</source>
         <translation>กำลังดาวน์โหลด yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>ไม่สามารถดาวน์โหลด yt-dlp ได้</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>ลองอีกครั้ง</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>ความคืบหน้า</translation>
     </message>
@@ -5164,6 +5300,14 @@ No files on disk are deleted.</source>
         <translation>คุณภาพ:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>รูปแบบกำหนดเอง:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>ภาษาเสียง:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>ดีที่สุดที่มี</translation>
     </message>
@@ -5196,10 +5340,6 @@ No files on disk are deleted.</source>
         <translation>รูปแบบกำหนดเอง…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>รูปแบบกำหนดเอง:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>สตริงรูปแบบของ yt-dlp เช่น bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5222,10 +5362,6 @@ No files on disk are deleted.</source>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>เลือกภาษาคำบรรยายตามชื่อ</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>ภาษาเสียง:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5353,10 +5489,6 @@ No files on disk are deleted.</source>
         <source>Already downloaded</source>
         <translation>ดาวน์โหลดแล้ว</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>ยกเลิกแล้ว</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5398,6 +5530,10 @@ No files on disk are deleted.</source>
         <translation>TTS เสียงประโยคส่งการตอบกลับที่ไม่ใช่เสียง (อาจถูกจำกัดอัตรา) — ข้ามเสียงประโยคในรอบนี้ จะลองใหม่ในรอบถัดไป</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 ไม่ตอบสนอง จะถูกข้ามไปจนจบรอบนี้ และจะลองใหม่ในรอบถัดไป</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>กำลังดึงเสียงคำศัพท์</translation>
     </message>
@@ -5436,6 +5572,14 @@ No files on disk are deleted.</source>
     <message>
         <source>hanja-containing</source>
         <translation>ที่มีฮันจา</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>กำลังรอให้ Anki ซิงก์เสร็จ…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki ไม่ได้ทำงานอยู่ เปิด Anki เพื่อดำเนินการต่อ</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5510,12 +5654,6 @@ No files on disk are deleted.</source>
         <translation>ความเข้าใจ: รู้คำแล้ว %1%</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>คำทั้งหมด %n คำจากรอบนี้เป็นคำที่รู้แล้ว — ไม่ได้สร้างการ์ดใหม่</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>รายการอนุญาต: บังคับรวม %n คำ</numerusform>
@@ -5524,6 +5662,10 @@ No files on disk are deleted.</source>
     <message>
         <source>Including words already known</source>
         <translation>รวมคำที่รู้แล้วด้วย</translation>
+    </message>
+    <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>ไม่สามารถอ่านรายการคำที่รู้แล้วของคุณได้ คำที่คุณทำเครื่องหมายว่ารู้แล้วอาจปรากฏในรอบนี้</translation>
     </message>
     <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
@@ -5536,6 +5678,14 @@ No files on disk are deleted.</source>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>มีเพียง %1% ของ %2 คำแรกที่มีรายการในพจนานุกรมของคุณ ไฟล์นี้เป็นภาษาที่คุณกำลังขุดคำหรือไม่?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>ไม่พบแทร็กเสียง %1 ใช้แทร็ก %2 แทน</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>ไม่พบแทร็กเสียง %1 ใช้แทร็ก %2 (%3) แทน</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5628,9 +5778,9 @@ No files on disk are deleted.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>ข้าม %n คำที่ Anki ระบุว่าซ้ำ (คำศัพท์เดียวกัน)</numerusform>
+            <numerusform>ข้าม %n คำที่มีใน Anki อยู่แล้ว</numerusform>
         </translation>
     </message>
     <message>
@@ -5930,20 +6080,20 @@ No files on disk are deleted.</source>
         <translation>คำยังนับว่ารู้แล้วหลังการ์ด Anki ถูกลบ ถูกระงับ หรือถูกย้ายไปยังสำรับที่ยกเว้น การสร้างใหม่ (ใน จัดการคำที่รู้แล้ว) จะลืมคำเหล่านี้</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>จัดการคำที่รู้แล้ว…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>ดู เอาออก ส่งออก หรือรีเซ็ตคำที่คุณเพิ่มลงในรายการคำที่รู้แล้วในเครื่องจากตัวคัดคำ</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>ถือว่าการสะกดด้วยคานะของคำที่รู้แล้วเป็นคำที่รู้แล้ว</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>เมื่อคำบรรยายสะกดคำด้วยคานะ (เช่น うなずく) และรูปพจนานุกรมแบบคันจิ (頷く) มีอยู่ในคอลเลกชันหรือรายการคำที่รู้แล้ว จะข้ามคำนั้นแทนการสร้างการ์ดใบที่สอง การสะกดด้วยคันจิจะไม่ถูกรวมด้วยวิธีนี้</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>จัดการคำที่รู้แล้ว…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>ดู เอาออก ส่งออก หรือรีเซ็ตคำที่คุณเพิ่มลงในรายการคำที่รู้แล้วในเครื่องจากตัวคัดคำ</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6170,6 +6320,10 @@ No files on disk are deleted.</source>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>ไม่สามารถนำเข้าแหล่งความถี่ได้</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>ติดตั้งแหล่งความถี่นี้ไว้อยู่แล้ว</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6708,6 +6862,14 @@ No index files are deleted.</source>
         <translation>จัดการคำที่รู้แล้ว</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>กำลังโหลด…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>ไม่สามารถเปิดรายการคำที่รู้แล้วได้</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>คำที่รู้แล้วในเครื่อง</translation>
     </message>
@@ -6776,6 +6938,10 @@ No index files are deleted.</source>
         <translation>คุณเพิ่มเอง: %1 · ขุดโดย Anki Miner: %2 · จาก Anki: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>ไม่สามารถเปลี่ยนแปลงรายการคำที่รู้แล้วได้</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>ไฟล์ส่งออกการทบทวนของ jpdb</translation>
     </message>
@@ -6822,18 +6988,18 @@ No index files are deleted.</source>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
-        <translation>ตรวจพบ: %1 — นำเข้าทุกรายการ
+Words found: %2. Continue?</source>
+        <translation>ตรวจพบ: %1 — จะนำเข้าทุกรายการ
 
-คำที่จะเพิ่ม: %2 ดำเนินการต่อหรือไม่?</translation>
+คำที่พบ: %2 ดำเนินการต่อหรือไม่?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
-        <translation>ตรวจพบ: %1 — %2 รายการ เข้าเกณฑ์คำที่รู้แล้ว %3 รายการ
+Words found: %3. Continue?</source>
+        <translation>ตรวจพบ: %1 — มี %2 รายการ เข้าเกณฑ์คำที่รู้แล้ว %3 รายการ
 
-คำที่จะเพิ่ม: %3 ดำเนินการต่อหรือไม่?</translation>
+คำที่พบ: %3 ดำเนินการต่อหรือไม่?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7200,6 +7366,10 @@ Words to add: %3. Continue?</source>
         <translation>ระดับเสียง</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>การตั้งค่ากำลังใช้งานโดยการดาวน์โหลดหรือการนำเข้า ลองอีกครั้งเมื่อเสร็จสิ้น</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>อัปเดต Anki Miner แล้ว</translation>
     </message>
@@ -7308,10 +7478,6 @@ Words to add: %3. Continue?</source>
         <translation>เข้าร่วม Discord</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>การตั้งค่ากำลังใช้งานโดยการดาวน์โหลดหรือการนำเข้า ลองอีกครั้งเมื่อเสร็จสิ้น</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>ไม่สามารถสร้างทางลัดบนเดสก์ท็อปได้</translation>
     </message>
@@ -7368,8 +7534,20 @@ Words to add: %3. Continue?</source>
         <translation>ไม่มีพจนานุกรมใดของคุณที่เผยแพร่อัปเดต</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>พจนานุกรมเป็นปัจจุบัน (ตรวจสอบไม่ได้ %1 รายการ)</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>ไม่สามารถตรวจหาอัปเดตพจนานุกรมได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณ</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>ไม่สามารถตรวจหาอัปเดตพจนานุกรมได้ โปรดลองอีกครั้งภายหลัง</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>ไม่สามารถตรวจสอบ %1 ได้ รายการอื่นเป็นปัจจุบันแล้ว</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>ไม่สามารถตรวจสอบพจนานุกรม %1 เล่มได้ เล่มอื่นเป็นปัจจุบันแล้ว</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7460,6 +7638,10 @@ Words to add: %3. Continue?</source>
         <translation>JMdict พร้อมแล้ว (%1 รายการ)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>ไม่สามารถเตรียมพจนานุกรม JMdict ได้</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>มีเวอร์ชัน %1 แล้ว</translation>
     </message>
@@ -7548,10 +7730,6 @@ Words to add: %3. Continue?</source>
         <translation>กำลังแยกสื่อ: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>การแยกเสียงล้มเหลว</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>ไม่มีเสียง: %1</translation>
     </message>
@@ -7559,9 +7737,21 @@ Words to add: %3. Continue?</source>
         <source>No screenshot: %1</source>
         <translation>ไม่มีภาพหน้าจอ: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>แยกเสียงหรือภาพไม่สำเร็จสำหรับ %n คำ: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>แยกเสียงหรือภาพไม่สำเร็จสำหรับ %n คำ</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>การแยกสื่อล้มเหลว — ดูบันทึก</translation>
+        <source>Cards without audio: %1</source>
+        <translation>การ์ดที่ไม่มีเสียง: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7800,10 +7990,6 @@ Words to add: %3. Continue?</source>
         <translation>ภาษาที่ขุดคำ</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>ภาษา</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>การสลับจะเปลี่ยนพจนานุกรม ตัวกรอง สำรับ และฟิลด์การ์ดเป็นการตั้งค่าของภาษานั้นเอง ภาษาของอินเทอร์เฟซแยกต่างหาก (การตั้งค่า → ทั่วไป)</translation>
     </message>
@@ -7874,6 +8060,54 @@ Words to add: %3. Continue?</source>
         <translation>ไม่สามารถเชื่อมต่อ AnkiConnect ได้ Anki เปิดอยู่หรือไม่?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Anki กำลังซิงก์อยู่ รอให้เสร็จแล้วลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki ไม่ว่างและไม่ตอบสนอง รอให้ทำงานเสร็จแล้วลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>ไม่มีสำรับ '%1' ใน Anki เลือกสำรับที่มีอยู่ใน การตั้งค่า → การ์ดและ Anki</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>ยังไม่ได้เลือกประเภทโน้ต เลือกได้ใน การตั้งค่า → การ์ดและ Anki</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>ไม่มีประเภทโน้ต '%1' ใน Anki เลือกประเภทโน้ตใน การตั้งค่า → การ์ดและ Anki</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>ฟิลด์ของการ์ดไม่ตรงกับประเภทโน้ตของคุณ แก้ไขได้ใน การตั้งค่า → การ์ดและ Anki</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>ไฟล์นี้ไม่มีภาพวิดีโอ</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>ไม่สามารถอ่านไฟล์วิดีโอนี้ได้</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>การขุดคำต้องใช้พจนานุกรม เพิ่มได้ใน การตั้งค่า → พจนานุกรม</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>ต้องนำเข้า %1 ใหม่หลังอัปเดตแอป ในการตั้งค่า ให้ใช้ เพิ่มเติม → นำเข้าใหม่ทั้งหมด</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>ล้มเหลว: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>เปิดการตั้งค่า</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>การขุดคำล้มเหลว</translation>
     </message>
@@ -7896,10 +8130,6 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Waiting for your word review</source>
         <translation>กำลังรอให้คุณตรวจทานคำ</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>ล้มเหลว: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8036,6 +8266,14 @@ Words to add: %3. Continue?</source>
         <translation>ยังไม่ได้ติดตั้ง mokuro ติดตั้งได้ในส่วนการตั้งค่า OCR มังงะ</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>หน่วยความจำของการ์ดจอไม่พอ เอาเครื่องหมาย “ใช้ GPU เมื่อมี” ออกแล้วเรียกใช้อีกครั้ง</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>ไม่สามารถดาวน์โหลดโมเดล OCR ได้ ตรวจสอบการเชื่อมต่อของคุณ</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>มังงะ</translation>
     </message>
@@ -8165,20 +8403,20 @@ Words to add: %3. Continue?</source>
         <translation>ไม่มีโฟลเดอร์นั้นแล้ว</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>โฟลเดอร์มังงะเขียนไม่ได้</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro เขียนไฟล์ .mokuro ไว้ข้างเล่ม ตรวจสอบสิทธิ์ของ %1</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>ไม่พบเล่มมังงะในโฟลเดอร์นั้น</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>เล่มหนึ่งคือโฟลเดอร์ภาพหน้า (.jpg, .png, .webp, .avif) หรือไฟล์บีบอัด .cbz/.zip โฟลเดอร์ชุดจะมีหนึ่งรายการต่อเล่ม</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>โฟลเดอร์มังงะเขียนไม่ได้</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro เขียนไฟล์ .mokuro ไว้ข้างเล่ม ตรวจสอบสิทธิ์ของ %1</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8341,6 +8579,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>ไม่สามารถนำเข้าแหล่งการเน้นระดับเสียงได้</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>ติดตั้งแหล่งการเน้นระดับเสียงนี้ไว้อยู่แล้ว</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8663,6 +8905,14 @@ No index files are deleted.</source>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>เพิ่ม %1 วิดีโอจากเพลย์ลิสต์ '%2' แล้ว</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1 เป็นวิดีโอส่วนตัวหรือถูกลบไปแล้ว</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>%1 ทั้งหมดเป็นวิดีโอส่วนตัวหรือถูกลบไปแล้ว</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9493,6 +9743,10 @@ No index files are deleted.</source>
         <translation>ไม่ได้จับคู่ฟิลด์รูปภาพใน การตั้งค่า → การ์ดและ Anki จึงจะไม่คัดลอกรูปภาพของสำรับ</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>เปิดการตั้งค่า</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>กำลังเริ่ม…</translation>
     </message>
@@ -10024,6 +10278,10 @@ No index files are deleted.</source>
         <translation>ดึงหน้าเว็บไม่ได้เลยสักหน้า</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>ดึงหน้าเว็บไม่ได้ %1 จาก %2 หน้า</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>ดึง %1 แล้ว</translation>
     </message>
@@ -10036,8 +10294,16 @@ No index files are deleted.</source>
         <translation>เข้าถึงหน้าเว็บไม่ได้ ตรวจสอบที่อยู่และการเชื่อมต่อของคุณ</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>เว็บไซต์ไม่ได้ส่งหน้าเว็บมา</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>ไม่มีหน้าเว็บนี้ ตรวจสอบที่อยู่</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>เว็บไซต์ไม่ตอบสนองในขณะนี้ โปรดลองอีกครั้งภายหลัง</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>เว็บไซต์ไม่ได้ส่งหน้าเว็บมา คัดลอกข้อความจากเบราว์เซอร์แล้ววางที่นี่</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10052,8 +10318,8 @@ No index files are deleted.</source>
         <translation>นี่ไม่ใช่ที่อยู่เว็บ</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>ไม่พบข้อความบทความในหน้านี้ หน้าที่แสดงข้อความด้วย JavaScript จะอ่านไม่ได้</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>ไม่พบเนื้อหาบทความในหน้านี้ คัดลอกข้อความจากเบราว์เซอร์แล้ววางที่นี่</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10460,6 +10726,10 @@ No index files are deleted.</source>
         <translation>ยกเลิก</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>ลองอีกครั้ง</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>ลองตั้งค่าใหม่</translation>
     </message>
@@ -10478,6 +10748,10 @@ No index files are deleted.</source>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>การตั้งค่าทรัพยากรกำลังใช้งานอยู่หรือบันทึกไม่ได้ รอให้งานปัจจุบันเสร็จแล้วลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>ภาษาที่ขุดคำหรือโฟลเดอร์ทรัพยากรเปลี่ยนไปแล้ว เริ่มดาวน์โหลดใหม่อีกครั้ง</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10598,16 +10872,20 @@ No index files are deleted.</source>
         <translation>นำเข้าแล้วแต่ยังไม่ได้เปิดใช้ กด ดาวน์โหลด เพื่อลองอีกครั้ง</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>ติดตั้งแล้ว %1 ล้มเหลว %2</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>ไม่มีทรัพยากรใดถูกติดตั้ง</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>ติดตั้งทรัพยากรแล้ว</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>ติดตั้งพจนานุกรมแล้ว แต่ติดตั้ง %1 ไม่ได้</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>ไม่ได้ติดตั้งพจนานุกรม %1 กด ดาวน์โหลด เพื่อลองอีกครั้ง</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>ติดตั้ง %1 ไม่ได้ %2 กด ดาวน์โหลด เพื่อลองอีกครั้ง</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10654,6 +10932,22 @@ No index files are deleted.</source>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>ไม่ได้สร้างการ์ด ทุกคำเป็นคำที่รู้แล้ว</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>ไม่ได้สร้างการ์ด ไม่พบคำใดเลย</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>ไม่ได้สร้างการ์ด พจนานุกรมของคุณไม่มีรายการของคำใหม่ใดเลย</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>ไม่ได้สร้างการ์ด ตัวกรองของคุณเอาคำใหม่ออกทั้งหมด</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>ไม่ได้สร้างการ์ด Anki ไม่รับการ์ดเหล่านั้น</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10811,6 +11105,10 @@ No index files are deleted.</source>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10860,6 +11158,10 @@ No index files are deleted.</source>
     <message>
         <source>Export words…</source>
         <translation>ส่งออกคำ…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>เลิกทำได้เมื่อการขุดคำเสร็จสิ้น</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11202,40 +11504,40 @@ No index files are deleted.</source>
         <translation>สแกนโฟลเดอร์พจนานุกรมไม่ได้: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>โหลดลำดับพจนานุกรมไม่ได้: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>ไม่สามารถโหลดพจนานุกรมของคุณได้ นำเข้าใหม่ใน การตั้งค่า → พจนานุกรม</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>โหลดลำดับพจนานุกรมแล้ว: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>ข้ามผู้ให้บริการที่ใช้งานไม่ได้: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>ไม่สามารถโหลดพจนานุกรม '%1' ได้ นำเข้าใหม่ใน การตั้งค่า → พจนานุกรม</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>การ์ดจะไม่มีความหมายจนกว่าคุณจะเพิ่มพจนานุกรมใน การตั้งค่า → พจนานุกรม</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>การขุดคำต้องใช้พจนานุกรม เพิ่มได้ใน การตั้งค่า → พจนานุกรม</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>แหล่งการเน้นระดับเสียง '%1' ใช้งานไม่ได้ จึงข้าม</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>ไม่สามารถโหลดแหล่งการเน้นระดับเสียง '%1' ได้ นำเข้าใหม่ใน การตั้งค่า → การเน้นระดับเสียง</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>โหลดข้อมูลการเน้นระดับเสียงแล้ว: %1 แหล่ง %2 รายการ</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>โหลดข้อมูลการเน้นระดับเสียงไม่ได้: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>ไม่สามารถโหลดข้อมูลการเน้นระดับเสียงได้ นำเข้าใหม่ใน การตั้งค่า → การเน้นระดับเสียง</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>โหลดข้อมูลความถี่แล้ว: %1 แหล่ง %2 รายการ</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>โหลดข้อมูลความถี่ไม่ได้: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>ไม่สามารถโหลดข้อมูลความถี่ได้ นำเข้าใหม่ใน การตั้งค่า → ความถี่</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11246,8 +11548,8 @@ No index files are deleted.</source>
         <translation>ข้ามรายการชุดเสียงที่ไม่มี ID ชุด</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>ชุดเสียง '%1' ใช้งานไม่ได้ จึงข้าม</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>ไม่สามารถโหลดชุดเสียง '%1' ได้ นำเข้าใหม่ใน การตั้งค่า → เสียงคำศัพท์</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11430,8 +11732,28 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
         <translation>กำลังดาวน์โหลด…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>ไม่สามารถอัปเดต yt-dlp ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง</translation>
+        <source>No internet connection.</source>
+        <translation>ไม่มีการเชื่อมต่ออินเทอร์เน็ต</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub กำลังจำกัดจำนวนคำขอ ลองอีกครั้งในหนึ่งชั่วโมง</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>เวอร์ชันใหม่ยังอยู่ระหว่างการเผยแพร่ โปรดลองอีกครั้งภายหลัง</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>ไม่มี yt-dlp รุ่นสำหรับระบบนี้ ติดตั้ง yt-dlp เองและเพิ่มลงใน PATH</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub ไม่ได้ส่งคำตอบที่ใช้ได้ โปรดลองอีกครั้งภายหลัง</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>ไม่สามารถอัปเดต yt-dlp ได้</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11536,6 +11858,10 @@ Your installed resources and your theme are kept.</source>
         <translation>รีเซ็ตการตั้งค่าทั้งหมดเป็นค่าเริ่มต้นหรือไม่?
 
 ทรัพยากรที่ติดตั้งไว้และธีมของคุณจะคงไว้</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>ไม่สามารถรีเซ็ตการตั้งค่าได้</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -11920,6 +12246,18 @@ Your installed resources and your theme are kept.</source>
         <translation>การสร้างคำบรรยาย</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>ไม่ได้สร้างคำบรรยาย — %1: %2</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>ไม่สามารถอ่านเสียงในไฟล์นี้ได้</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>ไฟล์นี้ไม่มีแทร็กเสียง</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>อินพุต</translation>
     </message>
@@ -11928,12 +12266,20 @@ Your installed resources and your theme are kept.</source>
         <translation>ภาษา:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>การถอดเสียงยังไม่พร้อม เปิด การตั้งค่า → ถอดเสียงและจัดแนว เพื่อตั้งค่าให้เสร็จ</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>โหมด:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>ไฟล์วิดีโอหรือเสียง:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>โฟลเดอร์วิดีโอหรือเสียง:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>การถอดเสียงยังไม่พร้อม เปิด การตั้งค่า → ถอดเสียงและจัดแนว เพื่อตั้งค่าให้เสร็จ</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -11952,16 +12298,8 @@ Your installed resources and your theme are kept.</source>
         <translation>ถอดเสียงทุกไฟล์วิดีโอหรือเสียงในโฟลเดอร์ที่เลือก</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>ไฟล์วิดีโอหรือเสียง:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>ช่องนี้ใช้ไฟล์วิดีโอหรือเสียง</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>โฟลเดอร์วิดีโอหรือเสียง:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12000,12 +12338,20 @@ Your installed resources and your theme are kept.</source>
         <translation>ไม่สามารถเขียนลงโฟลเดอร์ผลลัพธ์ได้</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>ไม่มีโฟลเดอร์ผลลัพธ์นั้นแล้ว</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>โมเดลถอดเสียง %1 ยังไม่พร้อม</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>เปิดการตั้งค่าการถอดเสียง</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>ใช้การ์ดจอไม่ได้ กำลังถอดเสียงด้วย CPU ซึ่งช้ากว่า</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12038,8 +12384,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>ข้ามแล้ว มีอยู่แล้ว</translation>
+        <source>already exists</source>
+        <translation>มีอยู่แล้ว</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12054,8 +12400,12 @@ Your installed resources and your theme are kept.</source>
         <translation>เสร็จสิ้น</translation>
     </message>
     <message>
-        <source>No speech detected</source>
+        <source>no speech detected</source>
         <translation>ไม่พบเสียงพูด</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 ไม่มีแทร็กเสียง</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12220,6 +12570,10 @@ Your installed resources and your theme are kept.</source>
         <translation>โฟลเดอร์คำบรรยาย:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>จัดแนวกับ:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>โหมด:</translation>
     </message>
@@ -12246,10 +12600,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>ช่องนี้ใช้ไฟล์คำบรรยาย</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>จัดแนวกับ:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12336,6 +12686,10 @@ Your installed resources and your theme are kept.</source>
         <translation>ไม่สามารถเขียนลงโฟลเดอร์ผลลัพธ์ได้</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>ไม่มีโฟลเดอร์ผลลัพธ์นั้นแล้ว</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>เลือกไฟล์วิดีโอก่อนปรับเวลาคำบรรยาย</translation>
     </message>
@@ -12364,12 +12718,20 @@ Your installed resources and your theme are kept.</source>
         <translation>ไม่มีโฟลเดอร์คำบรรยายนั้นแล้ว</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>ไม่พบวิดีโอในโฟลเดอร์นั้น</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>จับคู่ได้ %1 จาก %2 ไฟล์วิดีโอ</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>ไฟล์วิดีโอที่จับคู่ไม่ได้: %1</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>ไม่พบคำบรรยายสำหรับ: %1 และอีก %2 ไฟล์</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>ไม่พบคำบรรยายสำหรับ: %1</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12386,8 +12748,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>ข้ามแล้ว มีอยู่แล้ว</translation>
+        <source>already exists</source>
+        <translation>มีอยู่แล้ว</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12398,15 +12760,23 @@ Your installed resources and your theme are kept.</source>
         <translation>ปรับเวลาด้วย %1 แล้ว</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>ไม่มีการจัดแนวที่เชื่อถือได้</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>ปรับเวลา %1 ล้มเหลว: %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>จับคู่คำบรรยายนี้กับวิดีโอไม่ได้ อาจเป็นของตอนอื่นหรือฉบับตัดต่ออื่น</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>วิดีโอนี้ไม่มีแทร็กเสียง</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>ไฟล์คำบรรยายไม่มีบรรทัดใดเลย</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>คำบรรยายอ้างอิงไม่มีบรรทัดบทพูด</translation>
@@ -12422,10 +12792,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>ผลลัพธ์ของ %1 ถูกปฏิเสธ: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>ไม่มีการจัดแนวที่เชื่อถือได้</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12590,10 +12956,6 @@ Your installed resources and your theme are kept.</source>
         <translation>โมเดล Vulkan</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>ดาวน์โหลดโมเดล</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>ดาวน์โหลดค่าน้ำหนักของโมเดล Whisper ที่เลือกลงในโฟลเดอร์โมเดล ASR ของ Anki Miner จำเป็นก่อนจะสร้างคำบรรยายได้</translation>
     </message>
@@ -12684,6 +13046,14 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>ตั้งค่าการแปลงเสียงพูดเป็นข้อความ (ประมาณ %1 MB)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>ดาวน์โหลดโมเดล</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>ดาวน์โหลดโมเดล (ประมาณ %1 MB)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -12984,6 +13354,10 @@ Your installed resources and your theme are kept.</source>
         <translation>การแยกแทร็ก</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>ไม่มีรายการใดถูกบันทึก %1</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>วิดีโอ</translation>
     </message>
@@ -13178,6 +13552,10 @@ Your installed resources and your theme are kept.</source>
         <translation>ไม่สามารถเขียนลงโฟลเดอร์ผลลัพธ์ได้</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>ไม่มีโฟลเดอร์ผลลัพธ์นั้นแล้ว</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>กำลังบันทึกแทร็กจากวิดีโอ %1 จาก %2</translation>
     </message>
@@ -13256,16 +13634,16 @@ Your installed resources and your theme are kept.</source>
         <translation>คลิกตัวอย่างธีมเพื่อใช้ทันที &lt;b&gt;ย้อนกลับ&lt;/b&gt; จะยกเลิกการเปลี่ยน ติดดาวธีมเพื่อเพิ่มลงในตัวเลือกที่มุมขวาบน</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>เปิดโฟลเดอร์ธีม</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>ย้อนกลับ</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>คืนธีมที่ใช้งานอยู่ตอนเปิดแท็บนี้</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>เปิดโฟลเดอร์ธีม</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13348,6 +13726,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Update now</source>
         <translation>อัปเดตเดี๋ยวนี้</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>ลองอีกครั้ง</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13478,6 +13860,10 @@ Your installed resources and your theme are kept.</source>
         <translation>OCR วิดีโอ</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>ไม่ได้บันทึกคำบรรยาย — %1: %2</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>กำลังอ่านคำบรรยายในไฟล์ %1 จาก %2</translation>
     </message>
@@ -13506,6 +13892,18 @@ Your installed resources and your theme are kept.</source>
         <translation>โหมด:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>ไฟล์วิดีโอ:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>อ่านจาก:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>โฟลเดอร์วิดีโอ:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>ไฟล์เดียว</translation>
     </message>
@@ -13522,36 +13920,24 @@ Your installed resources and your theme are kept.</source>
         <translation>อ่านทุกวิดีโอในโฟลเดอร์ด้วยพื้นที่เดียวกัน</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>ไฟล์วิดีโอ:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>ช่องนี้รับวิดีโอหรือไฟล์คำบรรยายแบบภาพ (.sup, .idx, .sub)</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>อ่านจาก:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>อ่านข้อความที่อยู่ในภาพ หรือแทร็กคำบรรยายแบบภาพแทร็กหนึ่งของวิดีโอ</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>โฟลเดอร์วิดีโอ:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>พื้นที่คำบรรยาย</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>กำหนดพื้นที่…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>ลากกรอบรอบตำแหน่งที่บทพูดปรากฏ ใช้พื้นที่เดียวกันกับทุกวิดีโอในโฟลเดอร์</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>กำหนดพื้นที่…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13658,6 +14044,10 @@ Your installed resources and your theme are kept.</source>
         <translation>ไม่สามารถเขียนลงโฟลเดอร์ผลลัพธ์ได้</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>ไม่มีโฟลเดอร์ผลลัพธ์นั้นแล้ว</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>เลือกวิดีโอก่อนอ่านคำบรรยาย</translation>
     </message>
@@ -13680,8 +14070,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>ข้ามแล้ว มีอยู่แล้ว</translation>
+        <source>already exists</source>
+        <translation>มีอยู่แล้ว</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13696,8 +14086,12 @@ Your installed resources and your theme are kept.</source>
         <translation>เสร็จสิ้น</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>ไม่พบคำบรรยายในพื้นที่</translation>
+        <source>no subtitles found in this track</source>
+        <translation>ไม่พบคำบรรยายในแทร็กนี้</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>ไม่พบคำบรรยายในพื้นที่ที่กำหนด กำหนดใหม่บนเฟรมที่แสดงคำบรรยาย</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13722,8 +14116,8 @@ Your installed resources and your theme are kept.</source>
         <translation>การตั้งค่าเปลี่ยนไปตั้งแต่การสแกนครั้งนี้ โปรดสแกนใหม่ก่อนนำไปใช้</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>ดึงชื่อสำรับจาก Anki ไม่ได้ — จะสแกนทุกสำรับ</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>ดึงชื่อสำรับจาก Anki ไม่ได้ — Anki กำลังทำงานอยู่หรือไม่?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13832,19 +14226,23 @@ Your installed resources and your theme are kept.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>ข้าม %n คลิป — อ่านไม่ได้ (ดูบันทึก)</numerusform>
+            <numerusform>ข้าม %n คลิป — อ่านไม่ได้</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>ระดับเสียง</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>ทำงานเสร็จสิ้นแต่มีข้อผิดพลาด</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>เสร็จสิ้นแต่มีข้อผิดพลาด — ดูบันทึก แทนที่ %n คลิปไม่ได้ โปรดสแกนอีกครั้งเพื่อลองใหม่</numerusform>
+            <numerusform>แทนที่ %n คลิปไม่ได้ โปรดสแกนอีกครั้งเพื่อลองใหม่</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14252,8 +14650,8 @@ Sort by it to work through a long recording in order — then highlight the rows
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>รอบนี้ต้องใช้การถอดเสียงในเครื่อง แต่ยังไม่ได้ติดตั้งโมเดล %1 ติดตั้งได้ใน การตั้งค่า -&gt; ถอดเสียงและจัดแนว หรือตั้ง คำบรรยาย เป็น เฉพาะคำบรรยายเดิม</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>รอบนี้ต้องใช้การถอดเสียงในเครื่อง แต่ยังไม่ได้ติดตั้งโมเดล %1 ติดตั้งได้ใน การตั้งค่า → ถอดเสียงและจัดแนว หรือตั้งค่า คำบรรยาย เป็น เฉพาะคำบรรยายเดิม</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14480,16 +14878,16 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>กำลังดาวน์โหลด yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>ไม่สามารถดาวน์โหลด yt-dlp ได้</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>ลองอีกครั้ง</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>วางลิงก์วิดีโอหรือเพลย์ลิสต์จาก YouTube, Bilibili หรือเว็บไซต์อื่น บรรทัดละหนึ่งลิงก์ แล้วคลิก ขุดคำ</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>ตรวจทานคำก่อนขุดคำ</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>เลือกคำที่จะสร้างการ์ด วิดีโอละครั้ง</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14512,6 +14910,14 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>อัตโนมัติจะใช้คำบรรยายของวิดีโอเองเมื่อมี และถอดเสียงวิดีโอเมื่อไม่มี ถอดเสียงเสมอจะไม่สนใจคำบรรยายเดิม เฉพาะคำบรรยายเดิมจะข้ามวิดีโอที่ไม่มีคำบรรยาย</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>ตรวจทานคำก่อนขุดคำ</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>เลือกคำที่จะสร้างการ์ด วิดีโอละครั้ง</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>บางบรรทัดไม่ใช่ URL ที่ถูกต้อง</translation>
     </message>
@@ -14522,6 +14928,10 @@ Sort by it to work through a long recording in order — then highlight the rows
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>ไม่มีวิดีโอใดที่ขุดคำได้ บันทึกกิจกรรมระบุเหตุผลไว้</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>อยู่ในคิวแล้ว ล้างคิวเพื่อขุดคำอีกครั้ง</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

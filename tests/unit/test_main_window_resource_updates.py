@@ -170,6 +170,33 @@ def test_an_offline_automatic_check_leaves_no_stamp_and_no_message(window, monke
     assert window.status_lines == []
 
 
+@pytest.mark.parametrize(
+    ("check", "line"),
+    [
+        (
+            ru.UpdateCheck(checked=1, failures=((_resource(), "HTTPSConnectionPool(...)"),), offline=True),
+            ("Could not check for dictionary updates. Check your internet connection.", "error"),
+        ),
+        (
+            ru.UpdateCheck(checked=1, failures=((_resource(), "404 Client Error"),)),
+            ("Could not check for dictionary updates. Try again later.", "error"),
+        ),
+        (
+            ru.UpdateCheck(checked=2, failures=((_resource(), "404 Client Error"),)),
+            ("Could not check Jitendex. The others are up to date.", "warning"),
+        ),
+        (
+            ru.UpdateCheck(checked=3, failures=((_resource(), "x"), (_resource("k"), "x"))),
+            ("Could not check 2 dictionaries. The others are up to date.", "warning"),
+        ),
+    ],
+)
+def test_a_manual_check_says_what_it_could_not_check(window, monkeypatch, check, line):
+    _check(monkeypatch, check)
+    window.update_resources_now()
+    assert window.status_lines[-1] == line
+
+
 def test_found_updates_start_one_update_run(window, monkeypatch):
     window.config = replace(window.config, dictionary_chain=_CHAIN_J)
     _check(

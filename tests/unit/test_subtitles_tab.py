@@ -23,6 +23,7 @@ pytest.importorskip("PyQt6.QtWidgets")
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.capabilities import UTILITY_SUBTABS
+from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.widgets.base import AnimatedTabBar
 from anki_miner.gui.widgets.subtitles_tab import SubtitlesTab
 from anki_miner.gui.workers.backfill_worker import BackfillApplyWorker, BackfillScanWorker
@@ -556,10 +557,7 @@ def test_update_config_stores_config(qtbot, tmp_path):
     tab = _make_tab(config, qtbot)
 
     new_config = dataclasses.replace(config, asr_model="small")
-    tab.update_config(new_config)
-    for child in (tab.generate_tab, tab.retime_tab, tab.condense_tab):
-        assert child._availability_worker.wait(3000)
-    qtbot.wait(10)
+    _refresh(tab, new_config, qtbot)
 
     assert tab.config is new_config
 
@@ -783,7 +781,8 @@ def _refresh(tab: SubtitlesTab, config: AnkiMinerConfig, qtbot) -> None:
             tab.tracks_tab,
             tab.video_ocr_tab,
         ):
-            assert child._availability_worker.wait(3000)
+            # A hidden tool puts its check off, so its last worker may be long gone.
+            assert not still_running(child._availability_worker) or child._availability_worker.wait(3000)
     qtbot.wait(10)
 
 

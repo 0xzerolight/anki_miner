@@ -1880,14 +1880,23 @@ def test_resources_help_link_opens_the_active_languages_section(qtbot, wiz_confi
     ("state", "expected_status"),
     [
         pytest.param("success", "Resources installed.", id="success"),
-        pytest.param("partial", "1 installed, 1 failed.", id="partial"),
+        pytest.param("partial", "Dictionary installed. Could not install Frequency.", id="partial"),
         pytest.param("cancelled", "Download cancelled. No resources were installed.", id="cancelled"),
         pytest.param(
             "cancelled-partial",
             "Download cancelled. Some resources were installed.",
             id="cancelled-partial",
         ),
-        pytest.param("failed", "No resources were installed.", id="failed"),
+        pytest.param(
+            "failed",
+            "The dictionary was not installed. No internet connection. Press Download to try again.",
+            id="failed",
+        ),
+        pytest.param(
+            "failed-extra",
+            "Could not install Frequency. network failed. Press Download to try again.",
+            id="failed-extra",
+        ),
     ],
 )
 def test_resources_page_reports_download_outcome(qtbot, wiz_config, monkeypatch, state, expected_status):
@@ -1901,12 +1910,14 @@ def test_resources_page_reports_download_outcome(qtbot, wiz_config, monkeypatch,
 
     success = ResourceDownloadResult("dict", "dict", "Dictionary", "u", True, "10 entries", dict_id="dict")
     failure = ResourceDownloadResult("freq", "freq", "Frequency", "u", False, "network failed")
+    no_dictionary = ResourceDownloadResult("dict", "dict", "Dictionary", "u", False, "No internet connection.")
     results = {
         "success": [success],
         "partial": [success, failure],
         "cancelled": [],
         "cancelled-partial": [success],
-        "failed": [failure],
+        "failed": [failure, no_dictionary],
+        "failed-extra": [failure],
     }[state]
     summary = ResourceDownloadSummary(results=results)
     summary.cancelled = state.startswith("cancelled")
@@ -2163,6 +2174,27 @@ def test_resources_page_clears_stale_status_when_download_does_not_start(qtbot, 
 
     assert wiz.resources_page.status_label.text() == ""
     assert wiz.resources_page.download_button.isEnabled()
+
+
+def test_a_refused_download_says_why_on_both_pages(qtbot, wiz_config):
+    """Mining or the prewarm holds the indexed resources: the refusal must be readable."""
+    from anki_miner.gui.widgets.dialogs.setup_wizard import SetupWizard  # noqa: PLC0415
+
+    wiz = SetupWizard(wiz_config)
+    qtbot.addWidget(wiz)
+    wiz._release_resources = lambda: False
+    page = wiz.resources_page
+    done = wiz.done_page
+    done._results = {"ankiconnect": True, "deck": True, "note_type": True, "fields": True, "dictionary": False}
+
+    page._on_download_clicked()
+
+    refusal = "Another task is using the indexed resources"
+    assert refusal in page.status_label.text()
+    assert not page.status_label.isHidden()
+    assert refusal in done.summary_label.text()
+    assert 'href="download"' in done.summary_label.text()
+    assert page.download_button.isEnabled()
 
 
 # ---------------------------------------------------------------------------
@@ -2522,7 +2554,7 @@ def test_a_language_change_drops_the_finished_runs_line(qtbot, wiz_config, monke
     page._on_download_finished(
         ResourceDownloadOutcome(config=wiz_config, summary=ResourceDownloadSummary(results=[failure]))
     )
-    assert page.status_label.text() == "No resources were installed."
+    assert page.status_label.text().startswith("The dictionary was not installed.")
     assert page.ready_page_dictionary_line().startswith("Dictionary: download failed.")
     qtbot.waitUntil(lambda: not page.dictionary_label.text().startswith("Checking"), timeout=5000)
 
@@ -3451,6 +3483,43 @@ def test_rerun_fills_a_note_type_the_user_picks_in_the_wizard(qtbot, monkeypatch
     assert after.anki_note_type == "Lapis"
     assert after.anki_fields["definition"] == "MainDefinition"
     assert after.anki_fields["sentence"] == "Sentence"
+
+
+def test_rerun_restores_the_opened_note_types_mapping_after_a_look_at_another(qtbot, monkeypatch):
+    """Lapis -> Basic -> Lapis on a re-run ends on the user's own Lapis mapping, not the preset."""
+    from anki_miner.gui.widgets.dialogs.setup_wizard import SetupWizard  # noqa: PLC0415
+
+    base = AnkiMinerConfig()
+    fields = dict(base.anki_fields)
+    fields.update({"expression_audio": "", "source": "", "definition": "Glossary", "glossary": ""})
+    config = replace(
+        base,
+        ankiconnect_url="http://127.0.0.1:8765",
+        anki_note_type="Lapis",
+        anki_fields=fields,
+        pitch_category_format="jp",
+        first_run_setup_done=True,
+    )
+    wiz = SetupWizard(config, start_page="anki")
+    qtbot.addWidget(wiz)
+    page = wiz.notetype_page
+    monkeypatch.setattr(page, "_fetch_fields", lambda *a, **kw: None)
+    page._on_notetypes_fetched(["Basic", "Lapis"])
+    page._on_fields_fetched("Lapis", _LAPIS_FIELDS)
+    opened = wiz.working_config()
+
+    page.select_note_type("Basic")
+    page._on_fields_fetched("Basic", ["Front", "Back"])
+    assert wiz.working_config().anki_fields["word"] == "Front"
+    page.select_note_type("Lapis")
+
+    # Closing before Lapis's fields arrive persists this config too.
+    assert wiz.working_config() == opened
+    page._on_fields_fetched("Lapis", _LAPIS_FIELDS)
+    assert wiz.working_config() == opened
+    assert page.isComplete()
+    # Basic's "Fields filled automatically" line does not describe this mapping.
+    assert page.mapping_summary.text() == ""
 
 
 def test_resources_page_activator_stands_down_after_an_in_wizard_language_change(qtbot, wiz_config, monkeypatch):

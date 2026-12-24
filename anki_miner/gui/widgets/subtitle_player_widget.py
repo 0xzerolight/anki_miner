@@ -902,8 +902,12 @@ class SubtitlePlayerWidget(QWidget):
         Any subsequent transport action — Play, Pause, Stop, a seek, the Space
         shortcut — cancels the pending stop, so a user who takes over playback
         is never yanked to a halt at a boundary they have moved past. That is
-        also why the range is assigned LAST: the seek and play below both
-        route through :meth:`cancel_range`.
+        also why the range is assigned LAST: the seek below routes through
+        :meth:`cancel_range`.
+
+        Unpauses directly rather than through :meth:`play`, whose replay from 0
+        at end-of-file would override the seek: ``_at_eof`` clears only once
+        mpv's observer reports back.
 
         The stop arms only once a tick lands inside the window: the seek is
         asynchronous, so a tick from the old position can still arrive.
@@ -911,7 +915,7 @@ class SubtitlePlayerWidget(QWidget):
         if self.player is None:
             return
         self.seek_seconds(start)
-        self.play()
+        self.player.pause = False
         self._range_start = start
         self._range_end = end
 

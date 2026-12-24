@@ -1,5 +1,7 @@
 """Tests for the Theme singleton favorites API + cycle-by-favorites behavior."""
 
+import re
+
 from anki_miner.gui.resources.styles.theme import Theme
 
 
@@ -45,6 +47,19 @@ class TestFavoritesAPI:
         Theme.add_favorite("ghost-theme")
         # Filtered through set_favorites; ghost dropped.
         assert Theme.get_favorites() == ("light",)
+
+
+class TestMissingActiveTheme:
+    def test_falls_back_to_first_available_theme(self):
+        calls: list[tuple] = []
+        _reset_with_builtins(active="removed-theme", state_listener=lambda a, f: calls.append((a, f)))
+        assert Theme.get_current_mode() == next(iter(Theme.get_available_themes()))
+        # The saved key is not overwritten: the theme file may come back.
+        assert calls == []
+
+    def test_stylesheet_has_no_raw_color_placeholders(self):
+        _reset_with_builtins(active="removed-theme")
+        assert re.findall(r"\$\{[a-z0-9-]+\}", Theme.get_stylesheet()) == []
 
 
 class TestStateListener:

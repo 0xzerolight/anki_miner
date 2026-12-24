@@ -383,6 +383,17 @@ class TestErrors:
         with pytest.raises(SetupError, match="term_meta_bank"):
             import_yomitan_pitch_zip(zip_path, tmp_path / "out.csv")
 
+    def test_dictionary_zip_names_the_dictionaries_page(self, tmp_path: Path) -> None:
+        zip_path = tmp_path / "src.zip"
+        with zipfile.ZipFile(zip_path, "w") as zf:
+            zf.writestr(
+                "index.json",
+                json.dumps({"title": "Dictionary", "revision": "v1", "format": 3}),
+            )
+            zf.writestr("term_bank_1.json", "[]")
+        with pytest.raises(SetupError, match="no pitch data.*“Add dictionary…” in Settings → Dictionaries"):
+            import_yomitan_pitch_zip(zip_path, tmp_path / "out.csv")
+
     def test_invalid_meta_bank_json(self, tmp_path: Path) -> None:
         zip_path = tmp_path / "src.zip"
         with zipfile.ZipFile(zip_path, "w") as zf:

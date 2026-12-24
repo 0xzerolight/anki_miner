@@ -8,6 +8,7 @@ import pytest
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.models import TokenizedWord
+from anki_miner.models.word import SentenceEdit
 from anki_miner.orchestration.episode_processor import EpisodeProcessor
 from anki_miner.presenters import NullPresenter
 
@@ -120,3 +121,39 @@ def test_reading_path_sorts_too(test_config, mock_services, tmp_path):
         processor.process_reading(document, curation_callback=lambda _words: [words[2], words[0]])
 
     assert [w.lemma for w in phase3.call_args[0][2]] == ["食べる", "飲む"]
+
+
+def _retyped(word):
+    """``word`` with a curator edit that gives it the front 直す, and the parse of that edit."""
+    edited = replace(word, sentence_edit=SentenceEdit(text="直すのテスト", target_start=0, target_end=2))
+    token = replace(_make_word("直す"), surface="直す", sentence="直すのテスト", surface_start=0, surface_end=2)
+    return edited, token
+
+
+def test_a_word_edited_to_a_new_front_keeps_its_place(test_config, mock_services, tmp_path):
+    words = [_make_word("食べる", 1.0), _make_word("走る", 5.0), _make_word("飲む", 9.0)]
+    edited, token = _retyped(words[0])
+    mock_services["subtitle_parser"].parse_text_units.return_value = ([token], None, Counter())
+    processor = _processor(test_config, mock_services, strict=True)
+
+    extracted = _run_with_curation(processor, mock_services, tmp_path, words, [words[2], edited, words[1]])
+
+    assert extracted == ["直す", "走る", "飲む"]
+
+
+def test_a_word_edited_to_a_new_front_keeps_its_place_in_reading(test_config, mock_services):
+    words = [_make_word("食べる", 0.0), _make_word("走る", 1.0), _make_word("飲む", 2.0)]
+    edited, token = _retyped(words[0])
+    mock_services["subtitle_parser"].parse_text_units.side_effect = [
+        (words, None, Counter()),
+        ([token], None, Counter()),
+    ]
+    mock_services["anki_service"].get_existing_vocabulary.return_value = set()
+    mock_services["word_filter"].filter_unknown.return_value = list(words)
+    processor = _processor(test_config, mock_services, strict=True)
+    document = MagicMock(kind="manga", series="テスト", episode="1巻", title="テスト 1巻", units=[], warnings=[])
+
+    with patch.object(processor, "_phase3_reading_media", return_value=[]) as phase3:
+        processor.process_reading(document, curation_callback=lambda _words: [words[2], edited, words[1]])
+
+    assert [w.lemma for w in phase3.call_args[0][2]] == ["直す", "走る", "飲む"]

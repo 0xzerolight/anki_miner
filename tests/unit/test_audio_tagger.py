@@ -145,6 +145,18 @@ class TestArtworkPrep:
         art = audio_tagger._prepare_artwork(_png(tmp_path, size=(300, 200)))
         assert (art.width, art.height) == (300, 200)
 
+    def test_exif_rotation_is_applied(self, tmp_path):
+        """A portrait phone photo is stored landscape with an Orientation tag."""
+        photo = tmp_path / "photo.jpg"
+        exif = Image.Exif()
+        exif[0x0112] = 6  # Orientation: turn 90 degrees clockwise to view
+        Image.new("RGB", (300, 200)).save(photo, exif=exif)
+
+        art = audio_tagger._prepare_artwork(photo)
+
+        assert (art.width, art.height) == (200, 300)
+        assert Image.open(BytesIO(art.data)).size == (200, 300)
+
 
 class TestPrefill:
     def test_maps_parsed_fields(self):

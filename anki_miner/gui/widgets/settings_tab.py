@@ -6,6 +6,7 @@ import logging
 import os
 from collections.abc import Callable, Mapping
 from dataclasses import fields, replace
+from functools import partial
 from pathlib import Path
 from typing import Any, Protocol, cast, runtime_checkable
 
@@ -103,6 +104,10 @@ logger = logging.getLogger(__name__)
 # commit this many ms after the last change. Long enough to not commit per
 # keystroke, short enough that settings apply near-immediately.
 _AUTOSAVE_DEBOUNCE_MS = 1000
+
+# The action id of the issue a panel posts when another panel's run refuses its
+# click; the panel's next attempt clears that issue and nothing else.
+_PANEL_BUSY_ACTION = "chain.busy"
 
 # Width ceiling for the settings navigator, in multiples of its own rendered
 # line height. Read through font metrics rather than written as a pixel constant
@@ -239,6 +244,11 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
     # banner, first-run flags).  An update_config call that touches ONLY these
     # fields must NOT reload the panel widgets — that would destroy unsaved edits
     # the user has made in the Settings tab (OVH-007).
+    #
+    # The second group is the options the work screens save as they are used. No
+    # Settings page has a control for them, so a reload would redraw nothing.
+    # Take a field out of here when a page gains a control for it
+    # (`youtube_align_captions` is absent because the YouTube page has one).
     _EXTERNAL_ONLY_FIELDS: frozenset[str] = frozenset(
         {
             "theme",
@@ -249,6 +259,29 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
             "first_run_shortcut_done",
             "first_run_setup_done",
             "config_version",
+            # Work-screen options
+            "review_words_before_mining",
+            "youtube_subtitle_source",
+            "deck_builder_mode",
+            "deck_builder_top_n",
+            "deck_builder_coverage_pct",
+            "deck_builder_skip_known",
+            "condenser_padding_ms",
+            "condenser_offset_ms",
+            "condenser_output_format",
+            "condenser_write_subtitles",
+            "condenser_tag_outputs",
+            "condenser_merge_output",
+            "downloader_format_preset",
+            "downloader_custom_format",
+            "downloader_write_subtitles",
+            "downloader_subtitle_langs",
+            "downloader_audio_lang",
+            "downloader_embed_thumbnail",
+            "downloader_embed_metadata",
+            "mokuro_use_gpu",
+            "video_ocr_region",
+            "backfill_field_groups",
         }
     )
 
@@ -330,7 +363,7 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         self._known_words_rebuild_in_flight = False
         self._setup_ui()
         for panel in (self.dictionary_panel, self.audio_panel, self.frequency_panel, self.pitch_panel):
-            panel.set_mutation_preflight(self.commit_pending_settings_for_mutation)
+            panel.set_mutation_preflight(partial(self._commit_for_panel_mutation, panel))
         self.dictionary_panel.set_remove_chain_commit(self._commit_dictionary_removal)
         self.audio_panel.set_remove_chain_commit(self._commit_audio_removal)
         self.frequency_panel.set_remove_chain_commit(self._commit_frequency_removal)
@@ -493,8 +526,13 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         self._save_status_timer.timeout.connect(lambda: self.save_status_label.setText(""))
         search_row = QHBoxLayout()
         search_row.setSpacing(SPACING.sm)
-        search_row.addWidget(self.search_box, 1)
-        search_row.addWidget(self.save_status_label, 0, Qt.AlignmentFlag.AlignTop)
+        # One readable measure and no wider, so the "Saved" note beside it comes
+        # and goes without resizing the field.
+        self.search_box.ensurePolished()
+        self.search_box.setFixedWidth(60 * self.search_box.fontMetrics().horizontalAdvance("0"))
+        search_row.addWidget(self.search_box)
+        search_row.addWidget(self.save_status_label, 0, Qt.AlignmentFlag.AlignVCenter)
+        search_row.addStretch(1)
         layout.addLayout(search_row)
 
         # Retained: _on_settings_subtab_changed and open_ui_subtab key off the
@@ -1208,17 +1246,25 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         """
         message = getattr(result, "message", "") or ""
         action = getattr(result, "action", "")
-        self.youtube_panel.set_ytdlp_status(message)
+        reason = {
+            "offline": self.tr("No internet connection."),
+            "rate_limited": self.tr("GitHub is limiting requests. Try again in an hour."),
+            "publishing": self.tr("The new version is still being published. Try again later."),
+            "no_build": self.tr("There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH."),
+            "bad_answer": self.tr("GitHub did not give a usable answer. Try again later."),
+        }.get(getattr(result, "reason", ""), "")
+        self.youtube_panel.set_ytdlp_status(reason or message)
         if action in ("installed", "up_to_date"):
             self.youtube_panel.set_ytdlp_present(True)
 
         manual = getattr(self, "_ytdlp_manual_pending", False)
         self._ytdlp_manual_pending = False
         if manual and action in ("failed", "unavailable"):
+            headline = self.tr("yt-dlp could not be updated.")
             self.show_screen_issue(
                 ScreenIssue(
-                    summary=self.tr("yt-dlp could not be updated. Check your connection and try again."),
-                    details=message,
+                    summary=f"{headline} {reason}" if reason else headline,
+                    details="" if reason else message,
                 )
             )
 
@@ -1295,7 +1341,7 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
             self.audio_panel.set_edge_tts_available(bool(get_profile(config_language(self.config)).audio.edge_voice))
             # F-16: Wikimedia Commons is offered where the language names Commons prefixes.
             self.audio_panel.set_wikimedia_available(
-                bool(get_profile(config_language(self.config)).audio.wikimedia_prefixes)
+                bool(get_profile(config_language(self.config)).audio.resolved_wikimedia_prefixes(self.config))
             )
 
             # Frequency source chain lives in the Frequency tab; the chain persists
@@ -1561,12 +1607,18 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         }
         subtab, flow, panel = flows[kind]
         self.open_subtab(subtab)
-        if on_complete is None:
-            flow.reimport_all(only_ids=only_ids)
-            return
-        # The batch reports done while it still holds the panel's tokens; the
-        # next family's mutation would be refused until they are released.
-        flow.reimport_all(only_ids=only_ids, on_complete=lambda: panel.call_when_idle(on_complete))
+
+        def start() -> None:
+            if on_complete is None:
+                flow.reimport_all(only_ids=only_ids)
+                return
+            # The batch reports done while it still holds the panel's tokens; the
+            # next family's mutation would be refused until they are released.
+            flow.reimport_all(only_ids=only_ids, on_complete=lambda: panel.call_when_idle(on_complete))
+
+        # Opening a page for the first time starts its registry scan, whose
+        # token would refuse the batch.
+        panel.call_when_idle(start)
 
     def set_dictionary_mutation_preflight(self, callback: Callable[[], bool] | None) -> None:
         """Install the startup-migration preflight for dictionary mutations."""
@@ -1663,6 +1715,8 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         MainWindow.update_config, which writes gui_config.json and updates
         MainWindow.config, so both close paths persist the edit.
         """
+        # May mark the tab dirty: a rank still being typed has not reported yet.
+        self.filtering_panel.commit_typed_ranks()
         if self._settings_dirty:
             self._debounce_timer.stop()
             self._commit_settings_and_log(closing=True)
@@ -1796,6 +1850,34 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
             self._debounce_timer.start()
             return False
         return committed and not self._settings_dirty
+
+    def _commit_for_panel_mutation(self, panel: ChainSettingsPanelBase) -> bool:
+        """The preflight behind one panel's own controls, which says why it refused.
+
+        A run locks the controls of the panel it holds, not the other three, so
+        a click there reached the refusal and looked dead (D24).
+        """
+        banner = panel.issue_banner()
+        current = banner.current_issue() if banner is not None else None
+        if current is not None and current.action_id == _PANEL_BUSY_ACTION:
+            panel.clear_screen_issue()
+        if self.commit_pending_settings_for_mutation():
+            return True
+        if any(
+            other.has_active_mutation()
+            for other in (self.dictionary_panel, self.audio_panel, self.frequency_panel, self.pitch_panel)
+        ):
+            panel.show_screen_issue(
+                ScreenIssue(
+                    # MainWindow's sentence for the same refusal, already translated.
+                    summary=QCoreApplication.translate(
+                        "MainWindow",
+                        "Settings are busy with a download or import. Try again when it finishes.",
+                    ),
+                    action_id=_PANEL_BUSY_ACTION,
+                )
+            )
+        return False
 
     def _commit_settings(self, *, closing: bool = False) -> bool:
         """Debounced auto-save commit with per-field validation.
@@ -1991,10 +2073,16 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
     def _acquire_resource_bundle_lock(self) -> bool:
         """Commit pending edits and lock the three chain panels, as their own imports do.
 
-        Refused (silently, like a panel's own Add) while any of them is mid-mutation.
+        Refused while any of them is mid-mutation. The two actions stay live in
+        the Tools menu then, unlike a panel's own Add, so the refusal is said.
         """
         panels: tuple[ChainSettingsPanelBase, ...] = (self.dictionary_panel, self.frequency_panel, self.pitch_panel)
-        if self._resource_bundle_tokens or not all(panel.prepare_for_mutation() for panel in panels):
+        if self._resource_bundle_tokens:
+            return False
+        if not all(panel.prepare_for_mutation() for panel in panels):
+            # The startup JMdict migration's refusal is reported by its preflight.
+            if not self.dictionary_panel.has_active_mutation("jmdict-migration"):
+                self._resource_bundle_flow.report_busy()
             return False
         self._resource_bundle_tokens = [(panel, panel.hold_mutation("bundle")) for panel in panels]
         self.export_resources_action.setEnabled(False)
@@ -2027,6 +2115,8 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         def _on_picked(target: str) -> None:
             if not target:
                 return
+            # Auto-save holds an edit back while a download or import runs.
+            self.flush_pending_settings()
             try:
                 GUIConfigManager.export_config(self.config, Path(target))
             except OSError as e:
@@ -2107,6 +2197,9 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         )
         if reply != QMessageBox.StandardButton.Yes:
             return
+        # An edit auto-save holds back during a download or import would be lost
+        # to the reload below; it is kept like any other current value.
+        self.flush_pending_settings()
         try:
             import_result = GUIConfigManager.import_config(Path(source), self.config)
         except (json.JSONDecodeError, TypeError, ValueError, OSError) as e:
@@ -2161,7 +2254,18 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
             if not self._commit_language_import(new_config):
                 return
         else:
-            self.config_changed.emit(new_config)
+            error = self._commit_whole_config(new_config)
+            if error is not None:
+                issues.show_screen_issue(
+                    ScreenIssue(
+                        summary=self.tr("Settings could not be imported."),
+                        details=f"{source}: {error}",
+                        action_id="settings.import-retry",
+                        action_text=self.tr("Retry"),
+                    ),
+                    action=lambda: self._on_import_settings(surface),
+                )
+                return
         self._load_config()
         if import_result.invalid_fields or import_result.notices:
             summary: list[str] = []
@@ -2190,6 +2294,22 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         else:
             self._flash_save_status(self.tr("✓ Imported"), surface)
 
+    def _commit_whole_config(self, config: AnkiMinerConfig) -> ConfigCommitError | None:
+        """Commit an imported or reset config; return the error when it did not reach disk.
+
+        Through ``_commit_config`` and not ``config_changed``: a failed save must
+        come back here, or the caller confirms something that never happened. A
+        failure after the save has kept the settings, so it is only logged.
+        """
+        try:
+            self._commit_immediate_config(config, self._commit_config)
+        except ConfigCommitError as error:
+            if not error.result.persisted:
+                return error
+            logger.warning("Settings saved, but the app could not fully refresh: %s", error, exc_info=True)
+        self._sync_persisted_config(config)
+        return None
+
     def _on_reset_to_defaults_clicked(self, surface: QWidget | None = None) -> None:
         """Reset settings to defaults after an explicit confirm (Issue #99).
 
@@ -2201,7 +2321,7 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         on the next launch. Only the behavioural settings that Issue #99's
         scroll-through can corrupt are returned to defaults.
         """
-        parent, _issues = self._surface(surface)
+        parent, issues = self._surface(surface)
         if self._debounce_timer.isActive():
             # A pending edit would re-commit ~1s later and clobber the reset.
             self._debounce_timer.stop()
@@ -2235,10 +2355,23 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         scoped = get_profile(config_language(self.config)).scoped_defaults
         scoped_values: dict[str, Any] = {k: v for k, v in scoped.items() if k not in preserve}
         base = replace(create_default_config(), **scoped_values)
-        self.config = replace(base, **preserved)
+        error = self._commit_whole_config(replace(base, **preserved))
+        if error is not None:
+            if self._settings_dirty:
+                self._debounce_timer.start()
+            issues.show_screen_issue(
+                ScreenIssue(
+                    summary=self.tr("Settings could not be reset."),
+                    details=str(error),
+                    action_id="settings.reset-retry",
+                    action_text=self.tr("Retry"),
+                ),
+                action=lambda: self._on_reset_to_defaults_clicked(surface),
+            )
+            return
+        issues.clear_screen_issue()
         self._load_config()  # repaint the reset panels (under the _loading guard)
         self._settings_dirty = False
-        self.config_changed.emit(self.config)  # persist via MainWindow.update_config
         self._flash_save_status(self.tr("✓ Reset to defaults"), surface)
 
     def _flash_save_status(self, text: str, surface: QWidget | None = None) -> None:
@@ -2291,7 +2424,8 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
 
         Skips reloading the panel widgets when the incoming config differs from
         the current one ONLY in externally-managed fields (theme, first-run
-        flags, update-banner fields — see ``_EXTERNAL_ONLY_FIELDS``).
+        flags, update-banner fields, the work screens' own options — see
+        ``_EXTERNAL_ONLY_FIELDS``).
         This preserves unsaved edits the user has made in the Settings tab when,
         for example, a theme change arrives via config_refreshed (OVH-007).
 
@@ -2306,6 +2440,9 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         """
         if self._committing:
             self.config = config
+            # Not a widget value: whether a source is enabled comes from the
+            # Frequency page's chain, so Word Filters has to be told.
+            self.filtering_panel.set_frequency_active(config.frequency_active)
             return
         changed = {
             f.name for f in dataclasses.fields(config) if getattr(config, f.name) != getattr(self.config, f.name)

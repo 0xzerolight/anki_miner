@@ -961,6 +961,20 @@ class DefinitionService:
         first member is a dictionary for another language would answer every term and silently
         starve the rest of the chain.
         """
+        return self._walk_term_rows(terms, bool)
+
+    def offline_tagged_term_rows(self, terms: list[str]) -> dict[str, list[tuple[str, str]]]:
+        """:meth:`offline_term_rows` for a caller that reads the entry TAGS (int, vs, n).
+
+        The first provider whose rows for a term carry a tag answers it. A monolingual dictionary
+        ships no tags, so its rows say nothing here, and above JMdict they would hide JMdict's tags.
+        """
+        return self._walk_term_rows(terms, lambda rows: any(tags.strip() for _content, tags in rows))
+
+    def _walk_term_rows(
+        self, terms: list[str], answers: Callable[[list[tuple[str, str]]], bool]
+    ) -> dict[str, list[tuple[str, str]]]:
+        """Each term's rows from the first available offline provider whose rows ``answers`` accepts."""
         self.ensure_loaded()
 
         remaining = list(dict.fromkeys(terms))
@@ -975,7 +989,7 @@ class DefinitionService:
             if not callable(term_rows_fn):
                 continue
             try:
-                hits = {term: rows for term, rows in term_rows_fn(remaining).items() if rows}
+                hits = {term: rows for term, rows in term_rows_fn(remaining).items() if answers(rows)}
             except Exception as e:
                 _log_provider_failure(provider, "term_rows", e)
                 continue
@@ -1241,6 +1255,23 @@ class DefinitionService:
                     if html:
                         offline_hits[pair].append(html)
 
+        # A number + counter card (4人) takes its counter's entry by the counter's
+        # own reading, as in get_definitions_batch, so both open on one sense.
+        counter_pairs = {
+            pair: entry
+            for pair in unique_pairs
+            if not offline_hits[pair]
+            and (entry := counter_entry(pair[0])) is not None
+            and any(text == entry[0] for text, _conditions in self.fallback_candidates(pair[0], "", None))
+        }
+        if counter_pairs and not cancellation_requested():
+            entries: list[tuple[str, str | None]] = list(dict.fromkeys(counter_pairs.values()))
+            found = dict(zip(entries, self.get_glossaries_batch(entries, is_cancelled=is_cancelled), strict=True))
+            for pair, entry in counter_pairs.items():
+                counter_glossary = found[entry]
+                if counter_glossary:
+                    offline_hits[pair] = [counter_glossary]
+
         # Miss-only ladder, after the whole chain as in get_definitions_batch.
         if fallback_context:
             for pair in unique_pairs:
@@ -1326,9 +1357,9 @@ class DefinitionService:
         candidates = self.fallback_candidates(word, "", None)
         # The counter rung stands in for a number + counter word no dictionary
         # lists (4人); a listed one (一人, 十分) keeps its own entries alone.
-        counter = counter_of(word)
+        counter = counter_entry(word)
         if counter is not None and self.has_offline_definitions([word]).get(word):
-            candidates = [candidate for candidate in candidates if candidate[0] != counter]
+            candidates = [candidate for candidate in candidates if candidate[0] != counter[0]]
         pair: list[tuple[str, str | None]] = [(word, None)]
         token_kwargs = _token_kwargs(pair, {word: lemma} if lemma else None, {word: pos} if pos else None)
         fallback_kwargs = {"pos": pos} if pos else {}
@@ -1349,9 +1380,14 @@ class DefinitionService:
             fb = getattr(p, "lookup_fallback", None)
             if not callable(fb):
                 continue
+            many = getattr(p, "lookup_many", None)
             for cand_text, cand_conditions in candidates:
                 try:
-                    fhtml = fb(cand_text, cand_conditions, **fallback_kwargs)
+                    if counter is not None and cand_text == counter[0] and callable(many):
+                        # By the counter's own reading, as the card looks it up.
+                        fhtml = many([counter]).get(cand_text)
+                    else:
+                        fhtml = fb(cand_text, cand_conditions, **fallback_kwargs)
                 except Exception as e:
                     _log_provider_failure(p, "lookup_fallback", e, subject=cand_text)
                     continue

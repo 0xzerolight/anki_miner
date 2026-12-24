@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
@@ -30,6 +31,7 @@ from pathlib import Path
 from anki_miner.config import AnkiMinerConfig, paths
 from anki_miner.exceptions import OperationCancelled
 from anki_miner.utils import ytdlp_resolver
+from anki_miner.utils.failure_text import NO_INTERNET, is_offline
 from anki_miner.utils.logging_ext import capped, log_summary
 from anki_miner.utils.subprocess_log import tail_for_log
 from anki_miner.utils.subprocess_utils import no_window_kwargs
@@ -137,6 +139,24 @@ _MAX_API_JSON_BYTES = 4 * 1024 * 1024  # 4 MB
 _INSTALL_LOCK = ytdlp_resolver._MANAGED_YTDLP_LOCK
 
 
+#: Why an ``"unavailable"`` result found nothing to install -> its message.
+UNAVAILABLE_MESSAGES: dict[str, str] = {
+    "offline": NO_INTERNET,
+    "rate_limited": "GitHub is limiting requests. Try again in an hour.",
+    "publishing": "The new version is still being published. Try again later.",
+    "no_build": "There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.",
+    "bad_answer": "GitHub did not give a usable answer. Try again later.",
+}
+
+
+def _lookup_failure_reason(exc: Exception) -> str:
+    """The :data:`UNAVAILABLE_MESSAGES` key for a failed release lookup."""
+    if isinstance(exc, urllib.error.HTTPError):
+        # GitHub answers an address over its hourly limit with either status.
+        return "rate_limited" if exc.code in (403, 429) else "bad_answer"
+    return "offline" if is_offline(str(exc)) else "bad_answer"
+
+
 class _PromotionDeferred(Exception):
     """Managed yt-dlp is active, so this update must retry later."""
 
@@ -145,8 +165,7 @@ def _validate_github_url(url: str) -> bool:
     """Return True iff *url* is an https URL on the GitHub allowlist (fail-closed).
 
     Every rejection is logged at WARNING. A rejected URL silently turns the whole
-    update into "Could not reach GitHub releases" / "No downloadable asset", and
-    those two messages are indistinguishable from an offline machine — which is
+    update into "GitHub did not give a usable answer", which names no cause and is
     exactly the shape of an "auto-update never runs" report.
     """
     if not isinstance(url, str) or not url:
@@ -255,6 +274,7 @@ class YtdlpUpdateResult:
         available_version: The latest version reported by GitHub, if known.
         path: Path to the installed binary on ``"installed"``, else None.
         message: Human-readable summary for status surfaces.
+        reason: The :data:`UNAVAILABLE_MESSAGES` key on ``"unavailable"``, else "".
     """
 
     action: str
@@ -262,6 +282,7 @@ class YtdlpUpdateResult:
     available_version: str | None = None
     path: Path | None = None
     message: str = ""
+    reason: str = ""
 
 
 class YtdlpUpdater:
@@ -279,6 +300,8 @@ class YtdlpUpdater:
         self._config = config
         self._cancel = cancel
         self._repo = _PRERELEASE_REPO if config.ytdlp_prerelease else _STABLE_REPO
+        # Why the last release lookup found nothing to install; see UNAVAILABLE_MESSAGES.
+        self._unavailable_reason = "bad_answer"
 
     # --- paths -------------------------------------------------------------
 
@@ -359,8 +382,10 @@ class YtdlpUpdater:
         Picks exactly one per-OS asset plus exactly one ``SHA2-256SUMS`` asset,
         both at canonical URLs for the reported yt-dlp repo/tag. Any failure
         yields ``(None, None)`` (or a parsed version with a None URL when only
-        the release assets are invalid). Never raises.
+        the release assets are invalid), and ``_unavailable_reason`` says why.
+        Never raises.
         """
+        self._unavailable_reason = "bad_answer"
         api_url = _api_url(self._repo)
         try:
             request = urllib.request.Request(
@@ -387,6 +412,7 @@ class YtdlpUpdater:
             asset_name = _asset_name()
             url: str | None = None
             if asset_name is None:
+                self._unavailable_reason = "no_build"
                 log_summary(
                     logger,
                     "yt-dlp asset refused",
@@ -403,6 +429,8 @@ class YtdlpUpdater:
                     # The commonest shape of "the updater found a release but
                     # will not install it": a release that has not finished
                     # publishing its per-OS asset or its checksum manifest.
+                    if not asset_candidates or not sums_candidates:
+                        self._unavailable_reason = "publishing"
                     log_summary(
                         logger,
                         "yt-dlp asset refused",
@@ -437,10 +465,9 @@ class YtdlpUpdater:
                         )
             return (version, url)
         except Exception as exc:  # noqa: BLE001 — bucket: never propagate to the caller
-            # WARNING, not DEBUG: the caller renders this as "Could not reach
-            # GitHub releases", which reads identically for an offline machine,
-            # a rate-limited API and a changed response shape. The url and the
-            # exception message are what separate them.
+            self._unavailable_reason = _lookup_failure_reason(exc)
+            # WARNING, not DEBUG: the caller renders this as one plain sentence.
+            # The url and the exception message are what a report is read from.
             logger.warning(
                 "yt-dlp latest-release lookup failed: url=%s error_type=%s error=%s",
                 api_url,
@@ -489,6 +516,12 @@ class YtdlpUpdater:
         if self._cancel is not None and self._cancel():
             raise OperationCancelled("yt-dlp update cancelled")
 
+    def _unavailable(self, latest: str | None) -> YtdlpUpdateResult:
+        reason = self._unavailable_reason
+        return YtdlpUpdateResult(
+            action="unavailable", available_version=latest, message=UNAVAILABLE_MESSAGES[reason], reason=reason
+        )
+
     # --- orchestration -----------------------------------------------------
 
     def check_and_update(
@@ -532,7 +565,7 @@ class YtdlpUpdater:
 
             latest, url = self.latest_version_and_asset()
             if latest is None:
-                return YtdlpUpdateResult(action="unavailable", message="Could not reach GitHub releases.")
+                return self._unavailable(None)
 
             local = self.local_version()
             if local and not is_newer(latest, local):
@@ -545,11 +578,7 @@ class YtdlpUpdater:
                 )
 
             if url is None:
-                return YtdlpUpdateResult(
-                    action="unavailable",
-                    available_version=latest,
-                    message="No downloadable asset for this platform.",
-                )
+                return self._unavailable(latest)
 
             path = self._download_and_install(url, latest)
             return YtdlpUpdateResult(

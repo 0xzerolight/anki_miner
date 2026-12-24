@@ -7,9 +7,10 @@ import logging
 import os
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.services._sqlite_index import (
@@ -43,6 +44,20 @@ class _FamilySpec:
     root: Path
     family: StoreFamily
     listed_ids: frozenset[str]
+    #: Slots only the parked languages' chains list (``config.language_stash``).
+    parked_ids: frozenset[str]
+
+
+def _dictionary_ids(chain: Iterable[Any]) -> frozenset[str]:
+    return frozenset(entry.dict_id for entry in chain if entry.kind == "indexed" and entry.dict_id is not None)
+
+
+def _audio_ids(chain: Iterable[Any]) -> frozenset[str]:
+    return frozenset(entry.pack_id for entry in chain if entry.kind == "pack" and entry.pack_id is not None)
+
+
+def _source_ids(chain: Iterable[Any]) -> frozenset[str]:
+    return frozenset(entry.source_id for entry in chain)
 
 
 class _DeleteBudget:
@@ -74,35 +89,22 @@ class _DeleteBudget:
 
 
 def _family_specs(config: AnkiMinerConfig) -> tuple[_FamilySpec, ...]:
+    def spec(
+        root: Path,
+        family: StoreFamily,
+        chain_field: str,
+        slot_ids: Callable[[Iterable[Any]], frozenset[str]],
+    ) -> _FamilySpec:
+        listed = slot_ids(getattr(config, chain_field))
+        parked_chains: list[Any] = [values.get(chain_field) or () for values in config.language_stash.values()]
+        parked = frozenset[str]().union(*(slot_ids(chain) for chain in parked_chains))
+        return _FamilySpec(root, family, listed, parked - listed)
+
     return (
-        _FamilySpec(
-            config.dicts_root,
-            "dictionary",
-            frozenset(
-                entry.dict_id
-                for entry in config.dictionary_chain
-                if entry.kind == "indexed" and entry.dict_id is not None
-            ),
-        ),
-        _FamilySpec(
-            config.freqs_root,
-            "frequency",
-            frozenset(entry.source_id for entry in config.frequency_chain),
-        ),
-        _FamilySpec(
-            config.audio_packs_root,
-            "audio",
-            frozenset(
-                entry.pack_id
-                for entry in config.expression_audio_chain
-                if entry.kind == "pack" and entry.pack_id is not None
-            ),
-        ),
-        _FamilySpec(
-            config.pitch_root,
-            "pitch",
-            frozenset(entry.source_id for entry in config.pitch_chain),
-        ),
+        spec(config.dicts_root, "dictionary", "dictionary_chain", _dictionary_ids),
+        spec(config.freqs_root, "frequency", "frequency_chain", _source_ids),
+        spec(config.audio_packs_root, "audio", "expression_audio_chain", _audio_ids),
+        spec(config.pitch_root, "pitch", "pitch_chain", _source_ids),
     )
 
 
@@ -277,7 +279,12 @@ def _recover_slot(
     )
     deletion_marker = _retained_deletion_marker(spec, slot_id)
     eligible_candidates = candidates
-    if canonical_state != "valid" and slot_id in spec.listed_ids:
+    # A slot another language lists was not removed, only parked by the switch.
+    # A tombstone is the user's own removal, which that listing does not undo.
+    listed = slot_id in spec.listed_ids or (
+        slot_id in spec.parked_ids and not any(candidate.kind == "tombstone" for candidate in candidates)
+    )
+    if canonical_state != "valid" and listed:
         retained_deletion = deletion_marker.is_file() or any(
             candidate.kind == "tombstone" and (candidate.path / _RETAINED_TOMBSTONE_MARKER).is_file()
             for candidate in candidates
@@ -300,7 +307,7 @@ def _recover_slot(
             return
     decision = decide_slot_recovery(
         canonical=canonical_state,
-        listed=slot_id in spec.listed_ids,
+        listed=listed,
         candidates=eligible_candidates,
     )
 

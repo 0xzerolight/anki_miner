@@ -34,16 +34,20 @@ from anki_miner.exceptions.cancel import OperationCancelled
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    RateLimitedError,
     YtdlpNotFoundError,
 )
 from anki_miner.services import ytdlp_invocation
 from anki_miner.services.audio_fetch_common import redact_url_for_log
+from anki_miner.utils.failure_text import disk_full_message
 from anki_miner.utils.ffmpeg_resolver import resolve_ffmpeg
 from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
-from anki_miner.utils.subprocess_log import log_command
+from anki_miner.utils.subprocess_log import log_command, tail_for_log
 from anki_miner.utils.ytdlp_resolver import resolve_ytdlp, ytdlp_generation_lock
 
 logger = logging.getLogger(__name__)
+
+_UNREADABLE_ANSWER = "The site sent something yt-dlp could not read. Update yt-dlp in Settings → YouTube and try again."
 
 _DOWNLOAD_TIMEOUT_S = 3 * 60 * 60
 #: One probe's subprocess budget. Public: the probe workers take it as their
@@ -105,6 +109,9 @@ _ALREADY_RE = re.compile(r"^\[download\] (.+) has already been downloaded")
 # already/DONE marker decides the status, never this one.
 _SUBTITLE_ALREADY_RE = re.compile(r"^\[info\] Video subtitle (.+) is already present$")
 
+#: Keys yt-dlp files viewer comments under, beside the real subtitle languages.
+_COMMENT_TRACKS = frozenset({"live_chat", "danmaku"})
+
 #: A language code safe to interpolate into a yt-dlp format filter. Anything
 #: else is dropped rather than escaped — the picker only ever produces codes, so
 #: a non-matching value is a bug or an injection attempt, not a preference.
@@ -137,6 +144,19 @@ def apply_audio_language(selector: str, lang: str) -> str:
         return selector
     filtered = preferred.replace("bestaudio", f"bestaudio[language~='^{code}(-|$)']")
     return f"{filtered}/{selector}"
+
+
+def _has_tabs(raw_entries: object) -> bool:
+    """Whether a flat probe's entries hold playlists of their own (a channel's tabs)."""
+    return isinstance(raw_entries, list) and any(
+        isinstance(raw, dict) and isinstance(raw.get("entries"), list) for raw in raw_entries
+    )
+
+
+def _tab_entries(raw: Any) -> list[Any]:
+    """The entries of a nested playlist; anything else is its own single entry."""
+    nested = raw.get("entries") if isinstance(raw, dict) else None
+    return nested if isinstance(nested, list) else [raw]
 
 
 class MediaDownloadError(AnkiMinerException):
@@ -300,6 +320,10 @@ class MediaDownloaderService:
                     captured["filepath"] = Path(name_m.group(1))
                     if filename_re is _SUBTITLE_WRITTEN_RE:
                         subtitle_state["written"] = True
+                    else:
+                        # The marker is printed per stream, so one a stopped
+                        # run finished sets it; work after it is a download.
+                        already["seen"] = False
                     break
             if not postprocessing_seen and any(marker in line for marker in ytdlp_invocation.POSTPROCESS_MARKERS):
                 postprocessing_seen = True
@@ -337,7 +361,7 @@ class MediaDownloaderService:
         if result.state is SupervisedState.FAILED:
             if result.returncode is None and result.error is not None:
                 raise MediaDownloadError(f"yt-dlp process failed: {result.error}") from result.error
-            self._raise_for_error(tail, subtitles_only=options.subtitles_only)
+            self._raise_for_error(tail, subtitles_only=options.subtitles_only, dest_dir=dest_dir)
 
         if options.subtitles_only and not subtitle_state["written"] and not subtitle_state["already"]:
             # Nothing came down, and yt-dlp still exited 0. --ignore-no-formats-error
@@ -348,7 +372,7 @@ class MediaDownloaderService:
             # check it), so a real bot wall must be diagnosed from the tail
             # rather than assumed away as an honest "no subtitles" miss.
             classification = ytdlp_invocation.classify_error_tail("\n".join(tail).lower())
-            if classification == "bot" or classification in ytdlp_invocation.COOKIE_TAGS:
+            if classification in ("bot", "rate_limited") or classification in ytdlp_invocation.COOKIE_TAGS:
                 self._raise_for_error(tail, subtitles_only=True)
             raise MediaDownloadError("No subtitles were found for the requested language(s).")
 
@@ -391,12 +415,16 @@ class MediaDownloaderService:
             "--skip-download",
             "--dump-single-json",
             "--no-playlist",
+            # Most extractors fill the subtitle maps only when asked to write
+            # them; --dump-single-json implies --simulate, so nothing is written.
+            "--write-subs",
+            "--write-auto-subs",
         ]
         data = self._probe_json(cmd, url, timeout_s, op="yt-dlp track probe", cancel_event=cancel_event)
 
         subtitles = data.get("subtitles") or {}
         automatic = data.get("automatic_captions") or {}
-        manual = sorted(k for k in subtitles if isinstance(k, str) and k != "live_chat")
+        manual = sorted(k for k in subtitles if isinstance(k, str) and k not in _COMMENT_TRACKS)
 
         # YouTube publishes its one real auto track as "<lang>-orig" and then
         # machine-translates it into ~200 more, all of which land in
@@ -441,7 +469,8 @@ class MediaDownloaderService:
         Asks yt-dlp for ``limit + 1`` entries so a longer playlist is detected
         even when the extractor omits ``playlist_count`` (many do); the extra
         entry is dropped and ``truncated`` set. Entries are numbered from
-        *start*, so the second page reads 501, 502, … in the picker.
+        *start*, so the second page reads 501, 502, … in the picker. A channel
+        link lists the videos of every tab, *limit* from each.
 
         Raises:
             YtdlpNotFoundError: the yt-dlp executable cannot be located/run.
@@ -449,16 +478,28 @@ class MediaDownloaderService:
             MediaDownloadError: *url* is not a playlist, is empty, holds no
                 usable entry, or the probe itself failed.
         """
-        cmd: list[str] = [
-            self._ytdlp(),
-            "--ignore-config",
-            "--skip-download",
-            "--flat-playlist",
-            "--dump-single-json",
-            "--playlist-items",
-            f"{start}:{start + limit}",
-        ]
-        data = self._probe_json(cmd, url, timeout_s, op="yt-dlp playlist probe", cancel_event=cancel_event)
+
+        def probe(first: int) -> dict[str, Any]:
+            cmd: list[str] = [
+                self._ytdlp(),
+                "--ignore-config",
+                "--skip-download",
+                "--flat-playlist",
+                "--dump-single-json",
+                "--playlist-items",
+                f"{first}:{start + limit}",
+            ]
+            return self._probe_json(cmd, url, timeout_s, op="yt-dlp playlist probe", cancel_event=cancel_event)
+
+        data = probe(start)
+        seen = 0  # leading positions of each tab that earlier pages already listed
+        if start > 1 and data.get("entries") == []:
+            # yt-dlp applies the window to a channel's tabs as well as to the
+            # videos inside them, and there is no 501st tab. Ask from the top.
+            from_the_top = probe(1)
+            if _has_tabs(from_the_top.get("entries")):
+                data = from_the_top
+                seen = start - 1
 
         raw_entries = data.get("entries")
         if not isinstance(raw_entries, list):
@@ -470,8 +511,14 @@ class MediaDownloaderService:
         # Truncation is decided on the RAW window, before unusable entries are
         # dropped: one private video inside a full window must not hide the
         # rest of the playlist. The tab advances by ``limit`` raw positions.
-        over_cap = len(raw_entries) > limit
-        raw_entries = raw_entries[:limit]
+        # A channel answers with one nested playlist per tab (Videos, Shorts,
+        # Live), each cut to the window on its own, so each is paged on its own.
+        tabbed = _has_tabs(raw_entries)
+        windows = [_tab_entries(raw)[seen:] for raw in raw_entries] if tabbed else [raw_entries]
+        over_cap = any(len(window) > limit for window in windows)
+        raw_entries = [raw for window in windows for raw in window[:limit]]
+        if not raw_entries:
+            raise MediaDownloadError("The playlist is empty.")
 
         entries: list[DownloadPlaylistEntry] = []
         for raw in raw_entries:
@@ -496,7 +543,8 @@ class MediaDownloaderService:
                 "The playlist has no usable entries — every one is private, deleted, or unreachable."
             )
 
-        raw_count = data.get("playlist_count")
+        # A channel's own count is its number of tabs, not of videos.
+        raw_count = None if tabbed else data.get("playlist_count")
         total_count = int(raw_count) if isinstance(raw_count, (int, float)) else None
         truncated = over_cap or (total_count is not None and total_count > start - 1 + len(raw_entries))
         logger.info(
@@ -549,14 +597,20 @@ class MediaDownloaderService:
         if proc.state is SupervisedState.FAILED:
             if proc.returncode is None and proc.error is not None:
                 raise MediaDownloadError(f"{op} failed: {proc.error}") from proc.error
-            self._raise_for_error(collections.deque((proc.stderr or "").splitlines(), maxlen=50))
+            self._raise_for_error(
+                collections.deque((proc.stderr or "").splitlines(), maxlen=50),
+                failure="yt-dlp could not read this link",
+            )
 
         try:
             parsed = json.loads(proc.stdout)
         except json.JSONDecodeError as exc:
-            raise MediaDownloadError("yt-dlp returned non-JSON output — the site or yt-dlp may have broken.") from exc
+            # A zero exit only logs its tail at DEBUG, so record it here.
+            logger.warning("%s returned non-JSON output: stderr_tail=%s", op, tail_for_log(proc.stderr or ""))
+            raise MediaDownloadError(_UNREADABLE_ANSWER) from exc
         if not isinstance(parsed, dict):
-            raise MediaDownloadError("yt-dlp returned non-JSON output — expected an object.")
+            logger.warning("%s returned JSON that is no object: type=%s", op, type(parsed).__name__)
+            raise MediaDownloadError(_UNREADABLE_ANSWER)
         return parsed
 
     # ------------------------------------------------------------------
@@ -664,13 +718,23 @@ class MediaDownloaderService:
         cmd.append(url)
         return cmd
 
-    def _raise_for_error(self, tail: collections.deque[str], *, subtitles_only: bool = False) -> None:
+    def _raise_for_error(
+        self,
+        tail: collections.deque[str],
+        *,
+        subtitles_only: bool = False,
+        dest_dir: Path | None = None,
+        failure: str = "The download failed",
+    ) -> None:
+        """Raise for a failed run; *failure* leads the message no signature matched. run_supervised logged the tail."""
         joined_lower = "\n".join(tail).lower()
         classification = ytdlp_invocation.classify_error_tail(joined_lower)
+        error_line = ytdlp_invocation.last_error_line(tail)
 
         if classification == "bot":
             raise BotDetectionError(
-                "The site requires login. In Settings → YouTube, set Cookies from browser "
+                ytdlp_invocation.login_with_cookies_message(self._config, "The site", "it")
+                or "The site requires login. In Settings → YouTube, set Cookies from browser "
                 'to your browser, or to "From a cookies.txt file…" for an exported cookies.txt, then retry.'
             )
 
@@ -688,6 +752,15 @@ class MediaDownloaderService:
                 tag=str(classification),
             )
 
+        if classification == "disk_full" and dest_dir is not None:
+            raise MediaDownloadError(disk_full_message(dest_dir))
+
+        if classification == "rate_limited":
+            raise RateLimitedError(ytdlp_invocation.rate_limit_message(joined_lower))
+
+        if classification in ytdlp_invocation.UNAVAILABLE_MESSAGES:
+            raise MediaDownloadError(ytdlp_invocation.UNAVAILABLE_MESSAGES[classification])
+
         if classification == "format_missing" and not subtitles_only:
             # A generic downloader with a raw-format field cannot blame extractor
             # staleness alone — name both remedies. Skipped in subtitles-only
@@ -697,7 +770,9 @@ class MediaDownloaderService:
             raise MediaDownloadError(
                 "The site served no matching format. Update yt-dlp (Settings → "
                 "YouTube → Update yt-dlp now) or, if you set a custom format "
-                f"string, fix it. yt-dlp said: {ytdlp_invocation.tail_lines(tail, 5)}"
+                f"string, fix it. yt-dlp said: {error_line or ytdlp_invocation.tail_lines(tail, 5)}"
             )
 
+        if error_line is not None:
+            raise MediaDownloadError(f"{failure}: {error_line}")
         raise MediaDownloadError(f"yt-dlp exited non-zero: {ytdlp_invocation.tail_lines(tail, 20)}")

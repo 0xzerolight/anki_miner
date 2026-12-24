@@ -61,10 +61,10 @@ class TestCudaPackDownloadWiring:
         monkeypatch.setattr(
             settings_tab.subtitles_panel,
             "notify_cuda_pack_download_finished",
-            lambda root: calls.append(root),
+            lambda root, ok: calls.append((root, ok)),
         )
 
         captured["on_finished"](True, "GPU libraries installed.")
 
         assert settings_tab.subtitles_panel.cuda_status_label.text() == "GPU libraries installed."
-        assert calls == [_window.get_config().cuda_libs_root]
+        assert calls == [(_window.get_config().cuda_libs_root, True)]

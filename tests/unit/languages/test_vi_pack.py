@@ -141,7 +141,7 @@ def test_availability_names_what_is_missing(monkeypatch):
     monkeypatch.delattr(sys, "frozen", raising=False)
     reason = availability.vi_missing_reason()
     assert reason.startswith("Vietnamese mining needs underthesea, underthesea_core, joblib, cloudpickle.")
-    assert 'pip install "anki-miner[vi]"' in reason and "Settings -> Mining Language" in reason
+    assert 'pip install "anki-miner[vi]"' in reason and "Settings → Mining Language" in reason
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     assert availability.vi_missing_reason() == availability.VI_FROZEN_REASON
 

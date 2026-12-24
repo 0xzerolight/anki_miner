@@ -64,7 +64,7 @@ from anki_miner.models import MiningOutcome, result_error_text
 from anki_miner.models.mining_queue import ReadyItemStatus
 from anki_miner.models.reading_queue import ReadingQueueItem
 from anki_miner.services.reading import detector
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
@@ -78,7 +78,7 @@ if TYPE_CHECKING:
 # cross-tab hint. The subtitle set is the Subtitles tab's
 # own, imported so the hint covers every format it mines.
 _MANGA_EXTS = (".mokuro", ".cbz", ".zip")
-_NOVEL_EXTS = (".epub", ".txt")
+_NOVEL_EXTS = (".epub", ".txt", ".pdf")
 
 # File-selector filter glob for the volume-or-folder field. The human label
 # ("Manga") is tr()'d at call time; only the literal extension glob lives here.
@@ -167,11 +167,9 @@ class ReadingMangaTab(_ReadingMiningTabBase):
 
         self._setup_ui()
         self._setup_drag_drop()
-        # Route ALL drops through this tab's handler: the FileSelector sets any
-        # dropped path unconditionally and its inner QLineEdit accepts URL drops
-        # by default, so disable both so the drag manager delivers to the tab.
+        # Route ALL drops through this tab's handler: the FileSelector would take
+        # them itself, so switch its drops off and Qt delivers to the tab.
         self.volume_file_selector.setAcceptDrops(False)
-        self.volume_file_selector.input.setAcceptDrops(False)
         self._recompute_buttons()
 
     # ------------------------------------------------------------------
@@ -306,10 +304,10 @@ class ReadingMangaTab(_ReadingMiningTabBase):
             elif suffix in _SUBTITLE_EXTS:
                 subtitle_seen = True
         if novel_seen and not source_set:
-            self.log_widget.append_info(self.tr("Novels are mined in the Novels tab."))
+            self._report_refusal(self.tr("Novels are mined in the Novels tab."))
         if subtitle_seen and not source_set:
             # A22: name a tab that exists.
-            self.log_widget.append_info(self.tr("Subtitle files are mined in Reading → Subtitle Files."))
+            self._report_refusal(self.tr("Subtitle files are mined in Reading → Subtitle Files."))
         event.acceptProposedAction()
 
     # ------------------------------------------------------------------
@@ -576,7 +574,7 @@ class ReadingMangaTab(_ReadingMiningTabBase):
         # (success, failure, or a cancel mid-mine) arrives as error=None with the
         # verdict inside the result. Classify both so a cancelled volume isn't
         # logged as a green "Mined 0 cards." success.
-        outcome = self._record_item_outcome(result, error)
+        outcome = self._record_item_outcome(result, error, item.title)
         if outcome is MiningOutcome.SUCCESS:
             cards = int(getattr(result, "cards_created", 0) or 0)
             self.log_widget.append_success(tr_format(self.tr("Mined %1: %2 cards."), item.title, cards))
@@ -590,7 +588,7 @@ class ReadingMangaTab(_ReadingMiningTabBase):
             self.log_widget.append_info(tr_format(self.tr("Cancelled %1."), item.title))
         else:
             message = str(error) if error is not None else result_error_text(result)
-            self.log_widget.append_error(tr_format(self.tr("Failed %1: %2."), item.title, message))
+            self.log_widget.append_error(tr_format(stop_once(self.tr("Failed %1: %2."), message), item.title, message))
 
         # Bar-only advance over items that reached a terminal state — keeps the
         # composed fill correct when a volume errors mid-sweep. Count-unit

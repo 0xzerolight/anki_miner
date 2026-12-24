@@ -15,10 +15,11 @@ import re
 
 #: hazm's pattern, alternative for alternative:
 #: ``([\N{ARABIC QUESTION MARK}!?]+|[\d.:]+|[:.,;>)]}"<([{/\\])`` -- a run of
-#: terminators, a number/clock run, then a single punctuation mark. The last
-#: alternative is this port's addition: the run of everything that is neither
-#: whitespace nor one of those marks, which is what upstream's split on spaces
-#: leaves behind. A ZWNJ is in no class, so it stays inside its word.
+#: terminators, a number/clock run, then a single punctuation mark. The last two
+#: alternatives are this port's addition: a word, and any other mark on its own.
+#: Upstream never meets a dash, an ellipsis or a curly quote touching a word,
+#: because its Normalizer rewrites or spaces them out first; ``fa_normalize``
+#: leaves the user's text alone, so they come off here.
 _PUNCTUATION = (
     ":."
     "\N{ARABIC COMMA}"
@@ -29,7 +30,20 @@ _PUNCTUATION = (
 )
 _TERMINATORS = "\N{ARABIC QUESTION MARK}" + "!?"
 
-_TOKEN_RE = re.compile(f"[{_TERMINATORS}]+" r"|[\d.:]+" f"|[{_PUNCTUATION}]" f"|[^\\s{_TERMINATORS}{_PUNCTUATION}]+")
+#: In-word characters: letters and digits, the joiners, and the combining marks
+#: (category Mn, which ``\w`` leaves out: the hamza of xane-ye). A hyphen counts
+#: between two of them only.
+_IN_WORD = (
+    r"(?:[^\W_]|["
+    "\N{ZERO WIDTH NON-JOINER}\N{ZERO WIDTH JOINER}"
+    "\N{COMBINING GRAVE ACCENT}-\N{COMBINING LATIN SMALL LETTER X}"
+    "\N{ARABIC FATHATAN}-\N{ARABIC WAVY HAMZA BELOW}"
+    "\N{ARABIC LETTER SUPERSCRIPT ALEF}"
+    "\N{ARABIC SMALL HIGH LIGATURE SAD WITH LAM WITH ALEF MAKSURA}-\N{ARABIC SMALL LOW MEEM}"
+    "])"
+)
+
+_TOKEN_RE = re.compile(f"[{_TERMINATORS}]+" r"|[\d.:]+" f"|[{_PUNCTUATION}]" f"|{_IN_WORD}+(?:-{_IN_WORD}+)*" r"|\S")
 
 
 def iter_spans(text: str) -> list[tuple[int, int]]:

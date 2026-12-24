@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import QMessageBox, QWidget
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.utils import file_dialogs
+from anki_miner.gui.utils.config_commit import ConfigCommitError, ConfigCommitResult
 from anki_miner.gui.utils.config_manager import GUIConfigManager
 from anki_miner.gui.widgets.settings_tab import SettingsTab
 
@@ -164,6 +165,88 @@ class TestImportButton:
         issue = tab.issue_banner().current_issue()
         assert issue is not None and issue.summary == "Settings could not be imported."
         assert received == []
+
+
+class TestEditsHeldBackByADownload:
+    """Auto-save waits while a download owns the resource lists, so an edit can still be only on screen."""
+
+    @pytest.fixture
+    def wired(self, tab):
+        # The echo stands in for MainWindow.update_config's config_refreshed round trip.
+        tab.config_changed.connect(tab.update_config)
+        token = tab.dictionary_panel.hold_mutation("resource-download")
+        tab.anki_panel.set_deck_name("EditedDuringDownload")
+        yield tab
+        tab.dictionary_panel.release(token)
+
+    def test_export_writes_what_the_screen_shows(self, wired, tmp_path, monkeypatch, messageboxes):
+        target = tmp_path / "my_settings.json"
+        monkeypatch.setattr(file_dialogs, "pick_save_file", lambda *a, on_done, **k: on_done(str(target)))
+
+        wired.export_settings()
+
+        settings = json.loads(target.read_text(encoding="utf-8"))["settings"]
+        assert settings["anki_deck_name"] == "EditedDuringDownload"
+
+    def test_import_keeps_an_edit_the_file_does_not_hold(self, wired, tmp_path, monkeypatch, messageboxes):
+        path = tmp_path / "partial.json"
+        path.write_text(
+            json.dumps({"anki_miner_settings": 1, "settings": {"screenshot_offset": 2.5}}), encoding="utf-8"
+        )
+        monkeypatch.setattr(file_dialogs, "pick_open_file", lambda *a, on_done, **k: on_done(str(path)))
+
+        wired.import_settings()
+
+        assert wired.config.screenshot_offset == 2.5
+        assert wired.config.anki_deck_name == "EditedDuringDownload"
+        assert wired.anki_panel.get_deck_name() == "EditedDuringDownload"
+
+
+class TestAFailedSave:
+    """A whole-profile action whose save fails says so and changes nothing on screen."""
+
+    @pytest.fixture
+    def failing(self, test_config, qtbot, messageboxes):
+        def _refuse(_config):
+            raise ConfigCommitError(ConfigCommitResult.pre_save_failure(OSError(28, "No space left on device")))
+
+        widget = SettingsTab(replace(test_config, screenshot_offset=3.5), commit_config=_refuse)
+        qtbot.addWidget(widget)
+        widget._debounce_timer.setInterval(60_000)
+        yield widget
+        widget.shutdown()
+        for w in widget.iter_close_workers():
+            if w is not None:
+                w.wait(3000)
+        qtbot.wait(10)
+
+    def test_reset(self, failing):
+        before = failing.config
+        failing.anki_panel.set_deck_name("Pending")
+
+        failing.reset_settings()
+
+        issue = failing.issue_banner().current_issue()
+        assert issue is not None and issue.summary == "Settings could not be reset."
+        assert "No space left" in issue.details
+        assert failing.config is before
+        assert failing.media_panel.contribute(before).screenshot_offset == 3.5
+        assert failing.save_status_label.text() == ""
+        assert failing._settings_dirty and failing._debounce_timer.isActive()
+
+    def test_import(self, failing, tmp_path, monkeypatch):
+        before = failing.config
+        path = tmp_path / "incoming.json"
+        GUIConfigManager.export_config(replace(before, anki_deck_name="ImportedDeck"), path)
+        monkeypatch.setattr(file_dialogs, "pick_open_file", lambda *a, on_done, **k: on_done(str(path)))
+
+        failing.import_settings()
+
+        issue = failing.issue_banner().current_issue()
+        assert issue is not None and issue.summary == "Settings could not be imported."
+        assert "No space left" in issue.details
+        assert failing.config is before
+        assert failing.save_status_label.text() == ""
 
 
 class TestConfirmationsFromTheProfileManager:

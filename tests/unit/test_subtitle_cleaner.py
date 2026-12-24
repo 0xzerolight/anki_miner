@@ -374,6 +374,17 @@ class TestTranscodeForAlignment:
         assert result.dropped == 0
         assert pysubs2.load(str(dest)).format == "srt"
 
+    def test_a_vtt_with_a_bom_and_short_stamps_is_read_by_its_extension(self, tmp_path):
+        """The BOM hides WEBVTT from pysubs2's sniffer, and stamps without hours are not read as SRT."""
+        src = tmp_path / "in.vtt"
+        cues = "".join(f"00:0{i}.000 --> 00:0{i}.900\nテスト{i}\n\n" for i in range(1, 5))
+        src.write_text(f"WEBVTT\n\n{cues}", encoding="utf-8-sig")
+
+        result = transcode_for_alignment(src, tmp_path / "out.srt")
+
+        assert result is not None
+        assert result.kept_indices == [0, 1, 2, 3]
+
     def test_works_below_the_clean_minimum(self, tmp_path):
         """clean_for_alignment declines under 10 cues; the transcode must not."""
         src = tmp_path / "short.vtt"

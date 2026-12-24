@@ -27,6 +27,13 @@ def test_natural_sort_mixed_chunks():
     assert natural_sort_key("ch3-p12") == ["ch", 3, "-p", 12, ""]
 
 
+def test_natural_sort_takes_circled_and_superscript_digits_as_text():
+    """``str.isdigit`` is true for them, but ``int()`` refuses them."""
+    assert natural_sort_key("①") == ["①"]
+    assert natural_sort_key("10②") == ["", 10, "②"]
+    assert sorted(["②", "1", "①"], key=natural_sort_key) == ["1", "①", "②"]
+
+
 def test_junk_names_is_frozenset():
     assert isinstance(JUNK_NAMES, frozenset)
 
@@ -106,4 +113,26 @@ def test_read_zip_member_text_capped_bad_zip(tmp_path):
 def test_read_zip_member_text_capped_non_utf8(tmp_path):
     archive = _zip_with(tmp_path / "vol.cbz", {"vol.mokuro": "日本".encode("cp932")})
     with pytest.raises(SetupError, match="vol.mokuro"):
+        read_zip_member_text_capped(archive, "vol.mokuro", 1024, ".mokuro member")
+
+
+def test_read_zip_member_text_capped_encrypted_member(tmp_path):
+    archive = _zip_with(tmp_path / "vol.cbz", {"vol.mokuro": b"{}"})
+    raw = bytearray(archive.read_bytes())
+    # The encrypted bit of the general-purpose flags, in the local and the central header.
+    raw[6] |= 1
+    raw[raw.index(b"PK\x01\x02") + 8] |= 1
+    archive.write_bytes(raw)
+    with pytest.raises(SetupError, match="vol.cbz"):
+        read_zip_member_text_capped(archive, "vol.mokuro", 1024, ".mokuro member")
+
+
+def test_read_zip_member_text_capped_damaged_data(tmp_path):
+    archive = tmp_path / "vol.cbz"
+    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("vol.mokuro", b"x" * 64)
+    raw = bytearray(archive.read_bytes())
+    raw[30 + len("vol.mokuro")] = 0xFF  # an invalid deflate block type
+    archive.write_bytes(raw)
+    with pytest.raises(SetupError, match="vol.cbz"):
         read_zip_member_text_capped(archive, "vol.mokuro", 1024, ".mokuro member")

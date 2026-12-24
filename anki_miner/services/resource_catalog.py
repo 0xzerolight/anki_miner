@@ -9,6 +9,7 @@ right importer based on ``kind`` (``dict`` → Yomitan importer, ``freq`` →
 per-source frequency importer, ``pitch`` → per-source pitch importer).
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 # Allowed values for ResourceSpec.kind; the download worker dispatches on these.
@@ -28,8 +29,8 @@ class ResourceSpec:
         lemmatise: Import a word-count list as occurrence counts aggregated
             per lemma with the language's tagger (S17).
         variant: The ``config.script_variant`` id this resource belongs to
-            ("" = every variety). The setup wizard starts a spec ticked only when
-            its variant is "" or the config's own (pt's two frequency lists).
+            ("" = every variety). Every download fetches a spec only when its
+            variant is "" or the config's own (pt's two frequency lists).
         pin_slot: Freq only. Import into ``freqs_root/<id>/`` instead of the
             slot derived from the zip title. For a list served from a moving
             URL: each build carries a new ``index.json`` revision, and a
@@ -65,6 +66,11 @@ class ResourceSpec:
     sha256: str = ""
     index_title: str = ""
     index_revision: str = ""
+
+
+def specs_for_variant(specs: Iterable[ResourceSpec], variant: str) -> list[ResourceSpec]:
+    """*specs* minus those of another regional variety than *variant* (``config.script_variant``)."""
+    return [spec for spec in specs if not spec.variant or spec.variant == variant]
 
 
 # For dict resources, ``id`` is the PINNED on-disk slot the importer writes to

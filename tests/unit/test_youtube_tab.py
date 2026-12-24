@@ -1369,11 +1369,37 @@ class TestPlaylistAdd:
     def test_resolve_error_logged_and_recovers(self, tab):
         tab._add_flow.add_urls([PLAYLIST_URL])
 
-        tab._add_flow._on_playlist_resolve_error("yt-dlp exploded")
+        resolver = tab._add_flow._playlist_resolve_worker
+        resolver.playlist_error.connect.call_args.args[0]("yt-dlp exploded")
         tab._add_flow._on_playlist_resolve_finished()
 
         assert "yt-dlp exploded" in tab.log_widget.text_edit.toPlainText()
         assert tab._add_flow._playlist_resolve_worker is None
+        assert tab._queue.all_items() == []
+
+    def test_mixed_url_queues_its_video_when_the_playlist_cannot_be_read(self, tab):
+        """A Watch Later or private list still leaves the one video the link names."""
+        tab.url_edit.setPlainText(MIXED_URL)
+        tab._on_mine_clicked()
+        resolver = tab._add_flow._playlist_resolve_worker
+
+        resolver.playlist_error.connect.call_args.args[0]("That URL is not a playlist")
+        tab._add_flow._on_playlist_resolve_finished()
+
+        assert [item.url for item in tab._queue.all_items()] == [MIXED_URL]
+        # Probed as one video, as "Just this video" is.
+        assert tab._probe_worker_cls.call_args.kwargs["single_video"] is True
+        assert "That URL is not a playlist" in tab.log_widget.text_edit.toPlainText()
+        assert tab._mine_pending is True
+
+    def test_a_failed_resolve_after_clear_queues_nothing(self, tab):
+        tab._add_flow.add_urls([MIXED_URL])
+        resolver = tab._add_flow._playlist_resolve_worker
+        tab._add_flow.invalidate_pending()
+
+        resolver.playlist_error.connect.call_args.args[0]("timed out")
+
+        assert tab._queue.all_items() == []
 
     def test_resolve_finished_calls_delete_later(self, tab):
         """Y7: the finished resolve QThread is released via deleteLater() (as
@@ -1533,6 +1559,20 @@ class TestPlaylistDedupe:
         new_items = tab._queue.all_items()[1:]
         assert [i.video_id for i in new_items] == [pl.entries[1].video_id, pl.entries[2].video_id]
         assert "Skipped 1 already in the queue." in tab.log_widget.text_edit.toPlainText()
+
+    @pytest.mark.parametrize(
+        ("unavailable", "line"),
+        [
+            (0, "Added 2 videos from playlist 'My Playlist'."),
+            (1, "Added 2 videos from playlist 'My Playlist'. 1 is private or deleted."),
+            (3, "Added 2 videos from playlist 'My Playlist'. 3 are private or deleted."),
+        ],
+    )
+    def test_the_log_counts_private_and_deleted_videos(self, tab, unavailable, line):
+        tab._add_flow.add_urls([PLAYLIST_URL])
+        _resolve_playlist(tab, PLAYLIST_URL, replace(_make_playlist_info(n=2), unavailable_count=unavailable))
+
+        assert tab.log_widget.text_edit.toPlainText().rstrip().endswith(line)
 
     def test_dedupe_within_batch(self, tab):
         entry = _make_playlist_entry(video_id="vid00000000", title="Dup")
@@ -2467,6 +2507,63 @@ class TestLinkBoxMine:
         assert tab.clear_button.isEnabled()
         assert tab.stop_button.isHidden()
 
+    def test_a_cancelled_playlist_question_raises_no_issue(self, tab):
+        tab.url_edit.setPlainText(MIXED_URL)
+        tab._on_mine_clicked()
+
+        with patch.object(tab._add_flow, "_ask_playlist_choice", return_value="cancel"):
+            _resolve_playlist(tab, MIXED_URL, _make_playlist_info(n=2))
+            tab._add_flow._on_playlist_resolve_finished()
+
+        assert not tab._mine_pending
+        assert tab.issue_banner().current_issue() is None
+
+    def test_a_playlist_that_does_not_resolve_raises_an_issue(self, tab):
+        tab.url_edit.setPlainText(PLAYLIST_URL)
+        tab._on_mine_clicked()
+
+        tab._add_flow._on_playlist_resolve_error(
+            PLAYLIST_URL, classify_youtube_url(PLAYLIST_URL), "gone", tab._add_flow._playlist_generation
+        )
+        tab._add_flow._on_playlist_resolve_finished()
+
+        assert "None of the videos can be mined" in tab.issue_banner().current_issue().summary
+
+    def _mine_a_video_without_captions(self, tab):
+        tab.subtitle_source_combo.setCurrentIndex(tab.subtitle_source_combo.findData("captions"))
+        tab.url_edit.setPlainText("https://youtu.be/aaaaaaaaaaa")
+        tab._on_mine_clicked()
+        item = tab._queue.all_items()[0]
+        info = _make_video_info(video_id="aaaaaaaaaaa", has_manual_ja_subs=False)
+        tab._add_flow._on_probe_done(item, info)
+        assert "None of the videos can be mined" in tab.issue_banner().current_issue().summary
+        return item
+
+    def test_the_issue_goes_once_the_row_becomes_ready(self, tab):
+        item = self._mine_a_video_without_captions(tab)
+
+        tab.subtitle_source_combo.setCurrentIndex(tab.subtitle_source_combo.findData("auto"))
+
+        assert item.status is YouTubeItemStatus.READY
+        assert tab.issue_banner().current_issue() is None
+
+    def test_the_issue_goes_with_the_cleared_queue(self, tab):
+        self._mine_a_video_without_captions(tab)
+
+        tab.clear_button.click()
+
+        assert tab._queue.all_items() == []
+        assert tab.issue_banner().current_issue() is None
+
+    def test_clear_leaves_another_issue_standing(self, tab):
+        self._mine_a_video_without_captions(tab)
+        tab._ytdlp_is_available = False
+        tab._render_ytdlp_issue()
+
+        tab.clear_button.click()
+
+        assert tab._showing_ytdlp_issue()
+
     def test_one_invalid_line_refuses_the_whole_mine(self, tab):
         text = "https://youtu.be/aaaaaaaaaaa\n--config-location=/tmp/evil.conf"
         tab.url_edit.setPlainText(text)
@@ -2509,6 +2606,24 @@ class TestLinkBoxMine:
         assert tab._queue_worker_cls.call_count == 0
         assert not tab._mine_pending
         assert "Skipped 1 already in the queue." in tab.log_widget.text_edit.toPlainText()
+        assert tab.issue_banner().current_issue().summary == "Already in the queue. Clear the queue to mine it again."
+
+        tab._on_clear_clicked()
+        assert tab.issue_banner().current_issue() is None
+
+    def test_a_playlist_of_finished_rows_says_they_are_queued(self, tab):
+        info = _make_playlist_info(n=2)
+        for entry in info.entries:
+            item = _add_ready_item(tab, entry.url, video_id=entry.video_id)
+            item.status = YouTubeItemStatus.COMPLETED
+        tab.url_edit.setPlainText(PLAYLIST_URL)
+        tab._on_mine_clicked()
+
+        _resolve_playlist(tab, PLAYLIST_URL, info)
+        tab._add_flow._on_playlist_resolve_finished()
+
+        assert tab._queue_worker_cls.call_count == 0
+        assert "Already in the queue" in tab.issue_banner().current_issue().summary
 
     def test_mine_waits_for_a_playlist_to_be_checked(self, tab):
         tab.url_edit.setPlainText(PLAYLIST_URL)

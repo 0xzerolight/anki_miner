@@ -25,12 +25,13 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
-from PyQt6.QtWidgets import QCheckBox
+from PyQt6.QtWidgets import QCheckBox, QVBoxLayout
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions import SetupError
 from anki_miner.gui.widgets._reading_mining_base import _ReadingMiningTabBase
 from anki_miner.gui.widgets.log_widget import LogWidget
+from anki_miner.models import ProcessingResult
 from anki_miner.models.reading import ReadingSourceRef
 from anki_miner.models.reading_queue import ReadingQueueItem
 
@@ -133,6 +134,31 @@ class TestLaunchRunGuards:
                 widget.deleteLater()
 
 
+class TestOneItemFailure:
+    """A run of one item that fails says why in the banner; a folder run keeps its receipt."""
+
+    REASON = "'zero.epub' is not a valid EPUB: the ZIP archive cannot be opened."
+
+    @pytest.mark.parametrize("raised", [True, False])
+    def test_the_reason_of_a_single_failed_item_is_in_the_banner(self, tab, raised):
+        tab.install_issue_banner(QVBoxLayout(tab))
+        tab._launch_run([_make_item("epub", "zero")])
+        result = None if raised else ProcessingResult(0, 0, 0, errors=[self.REASON])
+
+        tab._record_item_outcome(result, self.REASON if raised else None, "zero")
+
+        issue = tab.issue_banner().current_issue()
+        assert (issue.summary, issue.details) == ("Mining failed.", self.REASON)
+
+    def test_several_items_raise_no_banner(self, tab):
+        tab.install_issue_banner(QVBoxLayout(tab))
+        tab._launch_run([_make_item("epub", "zero"), _make_item("epub", "one")])
+
+        tab._record_item_outcome(None, self.REASON, "zero")
+
+        assert tab.issue_banner().current_issue() is None
+
+
 class TestLaunchRunStart:
     """`_launch_run` constructs, wires, and starts the worker on the happy path."""
 
@@ -156,11 +182,11 @@ class TestLaunchRunStart:
         tab._launch_run([_make_item()])
         worker = tab.worker_thread
 
-        worker.item_started.connect.assert_called_once_with(tab._on_item_started)
+        worker.item_started.connect.assert_any_call(tab._on_item_started)
         worker.item_progress.connect.assert_called_once_with(tab._on_item_progress)
-        worker.item_finished.connect.assert_called_once_with(tab._on_item_finished)
+        worker.item_finished.connect.assert_any_call(tab._on_item_finished)
         worker.queue_finished.connect.assert_called_once_with(tab._on_queue_finished)
-        worker.finished.connect.assert_called_once_with(tab._on_worker_finished)
+        worker.finished.connect.assert_any_call(tab._on_worker_finished)
         # error is wired to the combined log+flag slot (sets _run_failed so the
         # terminal bar state reads Failed, then appends to the log).
         worker.error.connect.assert_called_once_with(tab._on_run_error)

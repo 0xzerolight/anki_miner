@@ -58,7 +58,14 @@ from anki_miner.gui.utils.language_names import (
 from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.utils.run_options import RunOptionsMixin
 from anki_miner.gui.widgets._tool_tab_base import _ToolTabBase, _ToolTabStrings
-from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, configure_card_layout
+from anki_miner.gui.widgets.base import (
+    PageWidth,
+    ScreenIssue,
+    cap_row_field,
+    configure_card_layout,
+    field_label,
+    field_label_width,
+)
 from anki_miner.gui.widgets.base.ytdlp_availability import YtdlpAvailabilityMixin, YtdlpStrings
 from anki_miner.gui.widgets.dialogs.language_picker_dialog import LanguagePickerDialog
 from anki_miner.gui.widgets.dialogs.playlist_picker_dialog import PlaylistPickerDialog
@@ -165,6 +172,8 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
             missing=self.tr("yt-dlp is not installed, so downloads cannot run."),
             download_action=self.tr("Download yt-dlp"),
             downloading=self.tr("Downloading yt-dlp…"),
+            failed=self.tr("yt-dlp could not be downloaded."),
+            retry_action=self.tr("Try again"),
         )
         default_dir = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
         self._default_download_dir = Path(default_dir) if default_dir else Path.home()
@@ -220,6 +229,9 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
     # Config refresh
     # ------------------------------------------------------------------
 
+    #: True once a config with other downloader_* values arrived during a run.
+    _reseed_after_run: bool = False
+
     def update_config(self, config: AnkiMinerConfig) -> None:
         """Adopt a new application config (e.g. after the yt-dlp path changes).
 
@@ -228,9 +240,10 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         incoming config differs solely in those fields. Option-widget defaults
         are re-seeded only when idle AND actually differing — a run in flight
         captured its own values, and a refresh must not stomp uncommitted edits.
-        A mining-language switch re-seeds even mid-run: the subtitle and audio
-        languages are language-scoped, nothing re-seeds when the run ends, and
-        the run already holds its own DownloadOptions.
+        Options that change mid-run (a profile switch) are re-seeded when the
+        run ends. A mining-language switch re-seeds even mid-run: the subtitle
+        and audio languages are language-scoped, and the run already holds its
+        own DownloadOptions.
         """
         old_config, self.config = self.config, config
         idle = self.worker_thread is None or not self.worker_thread.isRunning()
@@ -238,7 +251,14 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         if language_switched or (idle and self._options_differ_from_widgets()):
             self._apply_config_defaults()
         downloader_fields = {f.name for f in dataclasses.fields(config) if f.name.startswith("downloader_")}
-        masked = dataclasses.replace(old_config, **{name: getattr(config, name) for name in downloader_fields})
+        if not idle and any(getattr(old_config, name) != getattr(config, name) for name in downloader_fields):
+            self._reseed_after_run = True
+        # MainWindow bumps config_version on every update, so it never counts as a change.
+        masked = dataclasses.replace(
+            old_config,
+            config_version=config.config_version,
+            **{name: getattr(config, name) for name in downloader_fields},
+        )
         if masked != config:
             self._refresh_engine_state()
 
@@ -322,9 +342,17 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         return self.custom_format_edit.text().strip() if self._custom_selected() else ""
 
     def _effective_preset(self) -> str:
-        """The preset key config stores: the chosen one, or the stored one under Custom."""
+        """The preset key config stores: the chosen one, or the stored one under Custom.
+
+        A typed custom format is never stored beside "Subtitles only": the load
+        rule in ``_apply_config_defaults`` reads that pair as an old leftover
+        and drops the format.
+        """
         data = str(self.preset_combo.currentData())
-        return self.config.downloader_format_preset if data == CUSTOM_FORMAT_ITEM else data
+        if data != CUSTOM_FORMAT_ITEM:
+            return data
+        stored = self.config.downloader_format_preset
+        return "best" if stored == SUBTITLES_ONLY_PRESET and self._effective_custom_format() else stored
 
     def _on_option_changed(self, *_: object) -> None:
         """Persist an edited run option to config so it survives restart.
@@ -429,9 +457,11 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
 
         layout.addWidget(SectionHeader(self.tr("Options")))
 
+        label_width = field_label_width(self.tr("Quality:"), self.tr("Custom format:"), self.tr("Audio language:"))
+
         quality_row = QHBoxLayout()
         quality_row.setSpacing(SPACING.xs)
-        quality_row.addWidget(QLabel(self.tr("Quality:")))
+        quality_row.addWidget(field_label(self.tr("Quality:"), label_width))
         self.preset_combo = QComboBox()
         self.preset_combo.addItem(self.tr("Best available"), "best")
         self.preset_combo.addItem(self.tr("Up to 1440p"), "1440p")
@@ -453,13 +483,15 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         custom_row = QHBoxLayout(self.custom_format_row)
         custom_row.setContentsMargins(0, 0, 0, 0)
         custom_row.setSpacing(SPACING.xs)
-        custom_row.addWidget(QLabel(self.tr("Custom format:")))
+        custom_row.addWidget(field_label(self.tr("Custom format:"), label_width))
         self.custom_format_edit = QLineEdit()
         self.custom_format_edit.setPlaceholderText(self.tr("yt-dlp format string, e.g. bv*[height<=480]+ba"))
         # editingFinished (not textChanged): persisting every keystroke would
         # write gui_config.json once per character.
         self.custom_format_edit.editingFinished.connect(self._on_option_changed)
         custom_row.addWidget(self.custom_format_edit, 1)
+        cap_row_field(self.custom_format_edit, label_width, SPACING.xs)
+        custom_row.addStretch()
         self.custom_format_row.hide()
         layout.addWidget(self.custom_format_row)
 
@@ -483,7 +515,7 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
 
         audio_row = QHBoxLayout()
         audio_row.setSpacing(SPACING.xs)
-        audio_row.addWidget(QLabel(self.tr("Audio language:")))
+        audio_row.addWidget(field_label(self.tr("Audio language:"), label_width))
         self.audio_lang_combo = QComboBox()
         self.audio_lang_combo.setToolTip(
             self.tr(
@@ -591,6 +623,7 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         """
         super()._apply_probe_result(result)
         self.download_button.setEnabled(self._ytdlp_ready() and not still_running(self.worker_thread))
+        self._refresh_url_actions()
 
     def _refresh_ytdlp_state(self) -> None:
         """Mixin hook: this tab's engine probe IS the yt-dlp probe."""
@@ -615,7 +648,7 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
             return
 
         # A fresh attempt supersedes the complaint about the last one (D24).
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         self.log_widget.clear_log()
         self.progress_widget.reset()
@@ -954,6 +987,16 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
             if still_running(worker):
                 assert worker is not None
                 yield worker
+
+    def _on_worker_finished(self) -> None:
+        """Release the QThread, then re-enable what the run held disabled."""
+        super()._on_worker_finished()
+        # Only for options another screen changed: at an ordinary run end a
+        # custom format still being typed also differs from the config.
+        if self._reseed_after_run and self._options_differ_from_widgets():
+            self._apply_config_defaults()
+        self._reseed_after_run = False
+        self._refresh_url_actions()
 
     def _on_file_started(self, idx: int) -> None:
         self.progress_widget.set_status(tr_format(self.tr("Downloading %1 of %2"), str(idx + 1), str(self._total_urls)))

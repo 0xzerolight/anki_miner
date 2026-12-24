@@ -542,6 +542,10 @@ Deze kaarten uit Anki verwijderen? Hun herhalingsgeschiedenis wordt mee verwijde
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>Kies een notitietype…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>Veld voor maatwoord</translation>
     </message>
@@ -742,10 +746,6 @@ Deze kaarten uit Anki verwijderen? Hun herhalingsgeschiedenis wordt mee verwijde
         <translation>Doelstapel voor nieuwe kaarten.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>Kies een notitietype…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>Notitietype</translation>
     </message>
@@ -870,8 +870,8 @@ Deze kaarten uit Anki verwijderen? Hun herhalingsgeschiedenis wordt mee verwijde
         <translation>Veld voor uitdrukkingsaudio</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>Uitspraakaudio van het woord; leeg schakelt uit. Stel bronnen in onder de audio-instellingen.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>Audio van de uitspraak van het woord; leeg = uitgeschakeld. De bronnen staan in Instellingen → Woordaudio.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -982,8 +982,8 @@ Deze kaarten uit Anki verwijderen? Hun herhalingsgeschiedenis wordt mee verwijde
         <translation>Veld voor vertaling</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>Slaat de ondertitelregel in de tweede taal bij de zin op (Video -&gt; Enkel, met tweede ondertitels ingeschakeld onder Zinnen). Leeg = overslaan.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>Bewaart de vertaalregel uit de tweede ondertitel. Zet dit aan in Instellingen → Zinnen. Leeg = overslaan.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1142,6 +1142,14 @@ Toch doorgaan?</translation>
         <translation>Anki Miner v%1 downloaden</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>De update kon niet worden gedownload. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>De update kon niet worden geïnstalleerd: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>Rond de lopende taak af of annuleer hem en start daarna opnieuw om bij te werken.</translation>
     </message>
@@ -1234,8 +1242,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 Ondersteunde formaten: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (submappen per spreker), oud JPod-formaat (stammen als {reading} - {expression}).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>Dit audiopakket is al geïnstalleerd.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>Pakket %1 van %2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>Het audiopakket kan niet worden geïmporteerd.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Er is niets geïmporteerd.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1250,10 +1270,6 @@ Ondersteunde formaten: AJT (index.json + media/), NHK16 (entries.json + audio/),
         <translation>Geannuleerd vóór de resterende pakketten.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>Er is niets geïmporteerd.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>Audiopakketten toegevoegd</translation>
     </message>
@@ -1264,10 +1280,6 @@ Ondersteunde formaten: AJT (index.json + media/), NHK16 (entries.json + audio/),
     <message>
         <source>Cancelling…</source>
         <translation>Annuleren…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>Het audiopakket kan niet worden geïmporteerd.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1296,6 +1308,10 @@ Ondersteunde formaten: AJT (index.json + media/), NHK16 (entries.json + audio/),
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>De Android-audiodatabase kan niet worden toegevoegd.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>Deze Android-audiodatabase is al geïnstalleerd.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1968,6 +1984,10 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Serie %1 van %2 minen: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>Sommige afleveringen konden niet worden gemined.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>Map niet gevonden: %1</translation>
     </message>
@@ -2076,6 +2096,22 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Luisterboeksynchronisatie</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>Geen ondertitels geschreven — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>Niets in deze audio kwam overeen met het boek.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>De audio in dit bestand kon niet worden gelezen.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>Het boek kon niet worden geopend.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>Luisterboek</translation>
     </message>
@@ -2086,6 +2122,10 @@ Er worden geen indexbestanden gewist.</translation>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>Transcribeert het luisterboek en lijnt de zinnen van het boek zelf daarop uit, met een .srt naast elk audiobestand. Een map wordt gelezen als één boek, in volgorde van bestandsnaam.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>EPUB- of tekstbestand:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2106,10 +2146,6 @@ Er worden geen indexbestanden gewist.</translation>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>Elk audiobestand in de map, op volgorde van bestandsnaam, met elk een eigen .srt. Een map met boekmappen (elk met een EPUB en audio) synchroniseert alle boeken na elkaar.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>EPUB- of tekstbestand:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2220,6 +2256,10 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Er kan niet naar de uitvoermap worden geschreven.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Die uitvoermap bestaat niet meer.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Het transcriptiemodel %1 is niet gereed.</translation>
     </message>
@@ -2234,6 +2274,10 @@ Er worden geen indexbestanden gewist.</translation>
     <message>
         <source>Books: %1 — %2</source>
         <translation>Boeken: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>De grafische kaart kon niet worden gebruikt. Het transcriberen gebeurt op de processor, wat langzamer is.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2254,12 +2298,12 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>%1 kon niet worden geladen: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>Het bijbehorende boek kon niet worden geladen</translation>
+        <source>its book could not be loaded</source>
+        <translation>het bijbehorende boek kon niet worden geladen</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Overgeslagen, bestaat al</translation>
+        <source>already exists</source>
+        <translation>bestaat al</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2286,8 +2330,8 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>%1 zinnen getimed, %2 daartussen hadden geen audio</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Geen spraak gedetecteerd</translation>
+        <source>no speech detected</source>
+        <translation>geen spraak gedetecteerd</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2884,12 +2928,12 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Ondertitels genereren uit audio met een lokaal Whisper-model als er geen zijn.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>De opslagmap voor bronnen verplaatsen</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>De opslagmap voor woordenboeken wijzigen</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>Wijzigen waar woordenboeken en andere geïndexeerde bronnen worden opgeslagen, ze herstellen van schijf of alles opnieuw importeren.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>Kies waar woordenboeken worden opgeslagen. Al geïnstalleerde woordenboeken worden niet verplaatst. Herstellen van schijf en Alles opnieuw importeren staan op dezelfde pagina.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2956,8 +3000,8 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Een stilstaand beeld van de scène vastleggen voor op de kaart. Mangaplaatjes bijsnijden tot de tekstballon toont de ballon en de tekening eromheen in plaats van de hele pagina.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>Geanimeerde clips (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>Geanimeerde clips (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2992,8 +3036,8 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Kaartopmaak / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>Een ingebouwde kaartstijl of je eigen CSS toepassen.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>Definities worden automatisch opgemaakt, inclusief de eigen stijl van elk woordenboek. Gebruik Opmaak in Hulpmiddelen → Aanvullen om de opmaak van oudere kaarten te vernieuwen.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3044,6 +3088,14 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Het AnkiConnect-adres instellen; Vernieuwen controleert opnieuw de verbinding met je actieve Anki. Is AnkiConnect ingesteld met een API-sleutel, voeg die dan toe aan het adres: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner stuurt hem mee met elk verzoek en schrijft hem nooit naar het logboek.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Anki samen met Anki Miner openen</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Start Anki wanneer Anki Miner opent, als het nog niet draait.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>Anki synchroniseren na het minen</translation>
     </message>
@@ -3060,12 +3112,36 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Automatisch invullen leest de velden van je notitietype en vult elke toewijzing in. Lapis, Kiku en Senren (alleen Japans) en Anki Miner Note worden herkend en volledig ingevuld.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>Het kaarttype kiezen</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>Kies bij notitietypen met markeringsvelden, zoals JP Mining Note, welke kaart elk woord wordt: woord en zin, klik, zin of audio.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>Kaarten maken in volgorde van voorkomen</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>Voeg kaarten aan Anki toe in de volgorde waarin hun woorden in de media voorkomen.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>Het geminede woord vet maken in de zin</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>Het geminede woord vet weergeven in de zinsvelden op je kaarten.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>Volledige zinnen over meerdere ondertitelregels minen</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>Voeg aangrenzende ondertitelregels samen, zodat de kaart de hele zin bevat in plaats van een deel ervan.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3144,8 +3220,8 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Een luisterboek synchroniseren met de EPUB</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>Een luisterboek transcriberen en de zinnen van het boek zelf erop timen, met als resultaat een .srt die het tabblad Luisterboeken, Lezen → Ondertitels of een e-reader kan gebruiken. Een tweede run op dezelfde audio hergebruikt het opgeslagen transcript in plaats van opnieuw te transcriberen.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>Transcribeer een luisterboek en stem de zinnen van het boek erop af. Dit levert een .srt op voor het tabblad Luisterboeken, Lezen → Ondertitels of een reader. Een tweede run met dezelfde audio gebruikt het opgeslagen transcript in plaats van opnieuw te transcriberen.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3346,8 +3422,8 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>De instellingen zijn sinds deze scan gewijzigd; scan opnieuw voordat je toepast.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Kan de stapelnamen niet uit Anki ophalen — alle stapels worden gescand.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Kan de stapelnamen niet uit Anki ophalen — draait Anki?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3548,8 +3624,8 @@ Er worden geen indexbestanden gewist.</translation>
         <translation>Deze velden staan niet in het notitietype: {fields}. Los dit op in Instellingen → Kaarten &amp; Anki.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>Overgeslagen (bron niet geladen): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>Overgeslagen, geen bron ingesteld in Instellingen: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3605,8 +3681,8 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>Taggen is voor sommige notities mislukt (zie logboek).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>Sommige notities konden niet van tags worden voorzien.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3620,6 +3696,13 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>
             <numerusform>%n mediabestand kon niet aan Anki worden toegevoegd; scan opnieuw om het nog eens te proberen.</numerusform>
             <numerusform>%n mediabestanden konden niet aan Anki worden toegevoegd; scan opnieuw om het nog eens te proberen.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>Aanvullen kon niet worden voltooid. %n notitie was al bijgewerkt.</numerusform>
+            <numerusform>Aanvullen kon niet worden voltooid. %n notities waren al bijgewerkt.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3756,6 +3839,30 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Deze ffmpeg-build kan het gekozen formaat niet schrijven. Kies een ander formaat of installeer een andere ffmpeg-build.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>Geen ondertitels gevonden voor dit bestand. Kies een ondertitelbestand.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>Het gekozen ondertitelspoor zit niet in dit bestand.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>Dit bestand heeft alleen beeldondertitels, en die kunnen niet worden gecondenseerd.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>De ondertitels in dit bestand konden niet worden gelezen. Kies een ondertitelbestand.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>Geen dialoog gevonden in de ondertitels voor dit bestand.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Dit bestand heeft geen audiospoor.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Invoer</translation>
     </message>
@@ -3766,22 +3873,6 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>Een video- of audiobestand condenseren tot alleen de gesproken dialoog.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>Mediabestand:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>Ondertitelbestand:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>Mediamap:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>Ondertitelmap:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3804,6 +3895,10 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Elk mediabestand in een geselecteerde map condenseren.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>Mediabestand:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Dit veld verwacht een video- of audiobestand.</translation>
     </message>
@@ -3824,6 +3919,10 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Kiezen welk audiospoor of ingesloten ondertitelspoor wordt gecondenseerd.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>Ondertitelbestand:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>Optioneel — wordt automatisch gevonden</translation>
     </message>
@@ -3832,16 +3931,32 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Dit veld verwacht een ondertitelbestand.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>Mediamap:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>Ondertitelmap:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>Optioneel. Indien ingesteld worden media op afleveringsnummer aan ondertitels gekoppeld; anders detecteert elk bestand automatisch.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>Opties</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>Opvulling:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>Ondertitelverschuiving:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Formaat:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Opties</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3852,20 +3967,12 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Stilte die aan beide kanten van elke dialoogregel wordt behouden voordat er wordt samengevoegd.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>Ondertitelverschuiving:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> seconden</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>Ondertiteltiming aanpassen (positief = later, negatief = eerder)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>Formaat:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3968,12 +4075,20 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Dat samengevoegde bestand bestaat al. Geef het een andere naam of vink Overschrijven aan.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>Er zijn geen mediabestanden in die map gevonden.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>Meerdere mediabestanden zouden naar hetzelfde uitvoerbestand schrijven.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>Er kan niet naar de uitvoermap worden geschreven.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Die uitvoermap bestaat niet meer.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -3996,10 +4111,6 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Die ondertitelmap bestaat niet meer.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>Er zijn geen mediabestanden in die map gevonden.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>Die mediamap kan niet worden gescand.</translation>
     </message>
@@ -4008,8 +4119,12 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>%1 van %2 mediabestanden gekoppeld.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>Niet-gekoppelde mediabestanden: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Geen ondertitel gevonden voor: %1 en nog %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Geen ondertitel gevonden voor: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4038,8 +4153,8 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Samenvoegen: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Overgeslagen, bestaat al</translation>
+        <source>already exists</source>
+        <translation>bestaat al</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4080,6 +4195,10 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>Geen dialoogregels gevonden in %1</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 heeft geen audiospoor.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4164,10 +4283,6 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Annuleren</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>Seizoensmappen</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>Videomap:</translation>
     </message>
@@ -4188,6 +4303,18 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Vertalingsverschuiving:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>Stapelnaam:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>Woordselectie:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>Seizoensmappen</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> seconden</translation>
     </message>
@@ -4202,14 +4329,6 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
     <message>
         <source>Deck Settings</source>
         <translation>Stapelinstellingen</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>Stapelnaam:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>Woordselectie:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4379,12 +4498,16 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Bronstapel:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>Kies een stapel…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>Woordveld:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>Nieuwe stapel:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>Kies een stapel…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4397,10 +4520,6 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
     <message>
         <source>(none — generate)</source>
         <translation>(geen — genereren)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>Nieuwe stapel:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4601,10 +4720,17 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>%n notitie is niet geaccepteerd door Anki (zie logboek).</numerusform>
-            <numerusform>%n notities zijn niet geaccepteerd door Anki (zie logboek).</numerusform>
+            <numerusform>%n notitie is niet door Anki geaccepteerd.</numerusform>
+            <numerusform>%n notities zijn niet door Anki geaccepteerd.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>Stapelfilter kon niet worden voltooid. %n notitie was al gekopieerd.</numerusform>
+            <numerusform>Stapelfilter kon niet worden voltooid. %n notities waren al gekopieerd.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4682,12 +4808,20 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
         <translation>Woordenboeken (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>Dit woordenboek is al geïnstalleerd.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>Woordenboek %1 van %2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>Het woordenboek kan niet worden geïmporteerd.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Er is niets geïmporteerd.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4708,10 +4842,6 @@ Hiermee worden %n notities gewijzigd (%1) en getagd met %2. Doorgaan?</numerusfo
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>Geannuleerd vóór de resterende woordenboeken.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>Er is niets geïmporteerd.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5082,6 +5212,14 @@ Er worden geen bestanden van de schijf gewist.</translation>
         <translation>yt-dlp downloaden…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp kon niet worden gedownload.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Opnieuw proberen</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>Voortgang</translation>
     </message>
@@ -5199,6 +5337,14 @@ Er worden geen bestanden van de schijf gewist.</translation>
         <translation>Kwaliteit:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>Aangepast formaat:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>Audiotaal:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>Beste beschikbaar</translation>
     </message>
@@ -5231,10 +5377,6 @@ Er worden geen bestanden van de schijf gewist.</translation>
         <translation>Aangepast formaat…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>Aangepast formaat:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>Formaattekenreeks voor yt-dlp, bijv. bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5257,10 +5399,6 @@ Er worden geen bestanden van de schijf gewist.</translation>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>Ondertiteltalen op naam kiezen.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>Audiotaal:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5388,10 +5526,6 @@ Er worden geen bestanden van de schijf gewist.</translation>
         <source>Already downloaded</source>
         <translation>Al gedownload</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>Geannuleerd</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5433,6 +5567,10 @@ Er worden geen bestanden van de schijf gewist.</translation>
         <translation>TTS voor zinsaudio gaf antwoorden zonder audio (waarschijnlijk begrensd) — zinsaudio deze run overgeslagen, volgende run wordt het opnieuw geprobeerd</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 reageert niet en wordt de rest van deze run overgeslagen; de volgende run probeert het opnieuw.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>Uitdrukkingsaudio ophalen</translation>
     </message>
@@ -5471,6 +5609,14 @@ Er worden geen bestanden van de schijf gewist.</translation>
     <message>
         <source>hanja-containing</source>
         <translation>met hanja</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Wachten tot Anki klaar is met synchroniseren…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki draait niet. Open Anki om verder te gaan.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5549,13 +5695,6 @@ Er worden geen bestanden van de schijf gewist.</translation>
         <translation>Begrip: %1% van de woorden is al bekend</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>%n woord uit deze run is al bekend — geen nieuwe kaarten gemaakt</numerusform>
-            <numerusform>Alle %n woorden uit deze run zijn al bekend — geen nieuwe kaarten gemaakt</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>Whitelist: %n woord verplicht opgenomen</numerusform>
@@ -5565,6 +5704,10 @@ Er worden geen bestanden van de schijf gewist.</translation>
     <message>
         <source>Including words already known</source>
         <translation>Inclusief woorden die al bekend zijn</translation>
+    </message>
+    <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>Je lijst met bekende woorden kon niet worden gelezen. Woorden die je als bekend hebt gemarkeerd, kunnen in deze run opduiken.</translation>
     </message>
     <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
@@ -5577,6 +5720,14 @@ Er worden geen bestanden van de schijf gewist.</translation>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>Slechts %1% van de eerste %2 woorden heeft een vermelding in je woordenboeken. Is dit bestand in de taal die je aan het minen bent?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>Geen audiospoor voor %1 gevonden. Spoor %2 wordt gebruikt.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>Geen audiospoor voor %1 gevonden. Spoor %2 (%3) wordt gebruikt.</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5672,10 +5823,10 @@ Er worden geen bestanden van de schijf gewist.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>%n woord overgeslagen dat Anki als dubbel markeerde (zelfde uitdrukking)</numerusform>
-            <numerusform>%n woorden overgeslagen die Anki als dubbel markeerde (zelfde uitdrukking)</numerusform>
+            <numerusform>%n woord overgeslagen dat al in Anki staat</numerusform>
+            <numerusform>%n woorden overgeslagen die al in Anki staan</numerusform>
         </translation>
     </message>
     <message>
@@ -5977,20 +6128,20 @@ Er worden geen bestanden van de schijf gewist.</translation>
         <translation>Woorden blijven bekend nadat hun Anki-kaarten zijn verwijderd, opgeschort of naar een uitgesloten stapel zijn verplaatst. Herbouwen (in Bekende woorden beheren) vergeet ze.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>Bekende woorden beheren…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>De woorden die je vanuit de Woordcurator aan je lokale lijst met bekende woorden hebt toegevoegd bekijken, verwijderen, exporteren of terugzetten.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>Kanaspellingen van bekende woorden als bekend behandelen</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>Als een ondertitel een woord in kana spelt (bijv. うなずく) en de woordenboekvorm in kanji (頷く) al in je collectie of lijst met bekende woorden staat, wordt het overgeslagen in plaats van dat er een tweede kaart wordt gemaakt. Kanjispellingen worden nooit op deze manier samengevoegd.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>Bekende woorden beheren…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>De woorden die je vanuit de Woordcurator aan je lokale lijst met bekende woorden hebt toegevoegd bekijken, verwijderen, exporteren of terugzetten.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6217,6 +6368,10 @@ Er worden geen bestanden van de schijf gewist.</translation>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>De frequentiebron kan niet worden geïmporteerd.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>Deze frequentiebron is al geïnstalleerd.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6755,6 +6910,14 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>Bekende woorden beheren</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>Laden…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>De lijst met bekende woorden kan niet worden geopend.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>Lokale bekende woorden</translation>
     </message>
@@ -6823,6 +6986,10 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>Door jou toegevoegd: %1 · Gemined door Anki Miner: %2 · Uit Anki: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>De lijst met bekende woorden kan niet worden gewijzigd.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>jpdb-reviewexport</translation>
     </message>
@@ -6869,18 +7036,18 @@ Er worden geen indexbestanden verwijderd.</translation>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
-        <translation>Herkend: %1 — elk item wordt geïmporteerd.
+Words found: %2. Continue?</source>
+        <translation>Herkend: %1 — alle vermeldingen worden geïmporteerd.
 
-Woorden om toe te voegen: %2. Doorgaan?</translation>
+Gevonden woorden: %2. Doorgaan?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
-        <translation>Herkend: %1 — %2 items, waarvan %3 als bekend gelden.
+Words found: %3. Continue?</source>
+        <translation>Herkend: %1 — %2 vermeldingen, waarvan %3 als bekend gelden.
 
-Woorden om toe te voegen: %3. Doorgaan?</translation>
+Gevonden woorden: %3. Doorgaan?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7248,6 +7415,10 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <translation>Volume</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>De instellingen zijn bezig met een download of import. Probeer het opnieuw als die klaar is.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner bijgewerkt</translation>
     </message>
@@ -7356,10 +7527,6 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <translation>Deelnemen aan Discord</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>De instellingen zijn bezig met een download of import. Probeer het opnieuw als die klaar is.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>De bureaubladsnelkoppeling kan niet worden gemaakt.</translation>
     </message>
@@ -7416,8 +7583,20 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <translation>Geen van je woordenboeken publiceert updates.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>Woordenboeken zijn up-to-date (%1 konden niet worden gecontroleerd).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>Kan niet controleren op woordenboekupdates. Controleer je internetverbinding.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>Kan niet controleren op woordenboekupdates. Probeer het later opnieuw.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>%1 kon niet worden gecontroleerd. De andere zijn up-to-date.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>%1 woordenboeken konden niet worden gecontroleerd. De andere zijn up-to-date.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7508,6 +7687,10 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <translation>JMdict gereed (%1 items)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>Het JMdict-woordenboek kon niet worden voorbereid.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>Versie %1 is beschikbaar.</translation>
     </message>
@@ -7596,10 +7779,6 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <translation>Media extraheren: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>audio-extractie mislukt</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>Geen audio: %1</translation>
     </message>
@@ -7607,9 +7786,23 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <source>No screenshot: %1</source>
         <translation>Geen schermafbeelding: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>Audio of afbeelding mislukt voor %n woord: %1</numerusform>
+            <numerusform>Audio of afbeelding mislukt voor %n woorden: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>Audio of afbeelding mislukt voor %n woord.</numerusform>
+            <numerusform>Audio of afbeelding mislukt voor %n woorden.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>media-extractie mislukt — zie logboek</translation>
+        <source>Cards without audio: %1</source>
+        <translation>Kaarten zonder audio: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7848,10 +8041,6 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <translation>Miningtaal</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Taal</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>Wisselen zet woordenboeken, filters, stapel en kaartvelden over naar de eigen instellingen van die taal. De interfacetaal staat daar los van (Instellingen → Algemeen).</translation>
     </message>
@@ -7922,6 +8111,54 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <translation>Kan geen verbinding maken met AnkiConnect. Is Anki gestart?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Anki is aan het synchroniseren. Wacht tot het klaar is en probeer het dan opnieuw.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki is bezig en reageerde niet. Wacht tot het klaar is en probeer het dan opnieuw.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>Stapel '%1' staat niet in Anki. Kies een bestaande stapel in Instellingen → Kaarten &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Er is nog geen notitietype gekozen. Kies er een in Instellingen → Kaarten &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Notitietype '%1' staat niet in Anki. Kies er een in Instellingen → Kaarten &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>De kaartvelden passen niet bij je notitietype. Corrigeer ze in Instellingen → Kaarten &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>Dit bestand heeft geen videobeeld.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>Dit videobestand kan niet worden gelezen.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Voor het minen is een woordenboek nodig. Voeg er een toe in Instellingen → Woordenboeken.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>Na de app-update opnieuw te importeren: %1. Kies in Instellingen Meer → Alles opnieuw importeren.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>Mislukt: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Instellingen openen</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>Minen mislukt.</translation>
     </message>
@@ -7944,10 +8181,6 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
     <message>
         <source>Waiting for your word review</source>
         <translation>Wacht op je woordcontrole</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>Mislukt: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8087,6 +8320,14 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <translation>mokuro is niet geïnstalleerd. Installeer het in het onderdeel Manga-OCR instellen.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>De grafische kaart heeft te weinig geheugen. Vink 'GPU gebruiken indien beschikbaar' uit en start opnieuw.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>De OCR-modellen konden niet worden gedownload. Controleer je verbinding.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>Manga</translation>
     </message>
@@ -8216,20 +8457,20 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
         <translation>Die map bestaat niet meer.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>Er kan niet naar de mangamap worden geschreven.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro schrijft de .mokuro-bestanden naast de volumes; controleer de rechten voor %1.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>Geen mangavolumes gevonden in die map.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>Een volume is een map met paginaafbeeldingen (.jpg, .png, .webp, .avif) of een .cbz/.zip-archief. Een seriemap bevat er één per volume.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>Er kan niet naar de mangamap worden geschreven.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro schrijft de .mokuro-bestanden naast de volumes; controleer de rechten voor %1.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8392,6 +8633,10 @@ Woorden om toe te voegen: %3. Doorgaan?</translation>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>De toonhoogtebron kan niet worden geïmporteerd.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>Deze toonhoogteaccentbron is al geïnstalleerd.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8714,6 +8959,14 @@ Er worden geen indexbestanden verwijderd.</translation>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>%1 video's toegevoegd uit afspeellijst '%2'.</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1 is privé of verwijderd.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>%1 zijn privé of verwijderd.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9551,6 +9804,10 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>Er is geen afbeeldingsveld toegewezen in Instellingen → Kaarten &amp; Anki, dus de afbeeldingen van de stapel worden niet gekopieerd.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>Instellingen openen</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>Starten…</translation>
     </message>
@@ -10082,6 +10339,10 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>Geen van de pagina's kon worden opgehaald.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>%1 van de %2 pagina's konden niet worden opgehaald.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>%1 opgehaald.</translation>
     </message>
@@ -10094,8 +10355,16 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>De pagina was niet bereikbaar. Controleer het adres en je verbinding.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>De site heeft de pagina niet verstuurd.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>Deze pagina bestaat niet. Controleer het adres.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>De site reageert op dit moment niet. Probeer het later opnieuw.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>De site heeft de pagina niet verzonden. Kopieer de tekst uit je browser en plak die hier.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10110,8 +10379,8 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>Dit is geen webadres.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>Geen artikeltekst gevonden op deze pagina. Pagina's die hun tekst met JavaScript opbouwen, kunnen niet worden gelezen.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>Geen artikeltekst gevonden op deze pagina. Kopieer de tekst uit je browser en plak die hier.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10519,6 +10788,10 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>Annuleren</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>Opnieuw proberen</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>Configuratie opnieuw proberen</translation>
     </message>
@@ -10537,6 +10810,10 @@ Er worden geen indexbestanden verwijderd.</translation>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>De broninstellingen zijn bezig of konden niet worden opgeslagen. Wacht op de actieve taak en probeer het opnieuw.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>De miningtaal of een bronnenmap is gewijzigd. Start de download opnieuw.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10657,16 +10934,20 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>Geïmporteerd, maar niet ingeschakeld. Druk op Downloaden om het opnieuw te proberen.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>%1 geïnstalleerd, %2 mislukt.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>Er zijn geen bronnen geïnstalleerd.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>Bronnen geïnstalleerd.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>Woordenboek geïnstalleerd. Installeren mislukt voor %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>Het woordenboek is niet geïnstalleerd. %1 Druk op Downloaden om het opnieuw te proberen.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>Installeren mislukt voor %1. %2 Druk op Downloaden om het opnieuw te proberen.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10713,6 +10994,22 @@ Er worden geen indexbestanden verwijderd.</translation>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>Geen kaarten gemaakt. Elk woord is al bekend.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>Geen kaarten gemaakt. Er zijn geen woorden gevonden.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>Geen kaarten gemaakt. Je woordenboeken hebben voor geen enkel nieuw woord een vermelding.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>Geen kaarten gemaakt. Je filters hebben alle nieuwe woorden verwijderd.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>Geen kaarten gemaakt. Anki heeft ze niet geaccepteerd.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10870,6 +11167,10 @@ Er worden geen indexbestanden verwijderd.</translation>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10919,6 +11220,10 @@ Er worden geen indexbestanden verwijderd.</translation>
     <message>
         <source>Export words…</source>
         <translation>Woorden exporteren…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>Ongedaan maken is beschikbaar zodra het minen klaar is.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11263,40 +11568,40 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>Kan de woordenboekmap niet scannen: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>Kan de woordenboekketen niet laden: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>Je woordenboeken konden niet worden geladen. Importeer ze opnieuw in Instellingen → Woordenboeken.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>Woordenboekketen geladen: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>Niet-beschikbare bron(nen) overgeslagen: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>Woordenboek '%1' kon niet worden geladen. Importeer het opnieuw in Instellingen → Woordenboeken.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>Kaarten krijgen geen definities totdat je een woordenboek toevoegt in Instellingen → Woordenboeken.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Voor het minen is een woordenboek nodig. Voeg er een toe in Instellingen → Woordenboeken.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>Toonhoogteaccentbron '%1' niet beschikbaar; overgeslagen</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Toonhoogteaccentbron '%1' kon niet worden geladen. Importeer deze opnieuw in Instellingen → Toonhoogteaccent.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>Toonhoogteaccentgegevens geladen: %1 bron(nen), %2 items</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>Kan de toonhoogteaccentgegevens niet laden: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>De toonhoogteaccentgegevens konden niet worden geladen. Importeer ze opnieuw in Instellingen → Toonhoogteaccent.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>Frequentiegegevens geladen: %1 bron(nen), %2 items</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>Kan de frequentiegegevens niet laden: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>De frequentiegegevens konden niet worden geladen. Importeer ze opnieuw in Instellingen → Frequentie.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11307,8 +11612,8 @@ Er worden geen indexbestanden verwijderd.</translation>
         <translation>Audiopakketitem zonder pakket-ID overgeslagen</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>Audiopakket '%1' niet beschikbaar; overgeslagen</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>Audiopakket '%1' kon niet worden geladen. Importeer het opnieuw in Instellingen → Woordaudio.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11491,8 +11796,28 @@ Een bron die na een app-upgrade niet meer werkt, herstel je met Alles opnieuw im
         <translation>Downloaden…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>yt-dlp kan niet worden bijgewerkt. Controleer je verbinding en probeer het opnieuw.</translation>
+        <source>No internet connection.</source>
+        <translation>Geen internetverbinding.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub beperkt het aantal verzoeken. Probeer het over een uur opnieuw.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>De nieuwe versie wordt nog gepubliceerd. Probeer het later opnieuw.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>Er is geen yt-dlp-build voor dit systeem. Installeer yt-dlp en zet het in je PATH.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub gaf geen bruikbaar antwoord. Probeer het later opnieuw.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>yt-dlp kon niet worden bijgewerkt.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11597,6 +11922,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Alle instellingen terugzetten naar de standaardwaarden?
 
 Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>De instellingen konden niet worden teruggezet.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -11986,6 +12315,18 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Ondertitels genereren</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>Geen ondertitels gegenereerd — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>De audio in dit bestand kon niet worden gelezen.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Dit bestand heeft geen audiospoor.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Invoer</translation>
     </message>
@@ -11994,12 +12335,20 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Taal:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>Transcriptie is niet gereed. Open Instellingen → Transcriptie &amp; uitlijning om de configuratie af te ronden.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>Modus:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>Video- of audiobestand:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>Video- of audiomap:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>Transcriptie is niet gereed. Open Instellingen → Transcriptie &amp; uitlijning om de configuratie af te ronden.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -12018,16 +12367,8 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Elk video- of audiobestand in een geselecteerde map transcriberen.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>Video- of audiobestand:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Dit veld verwacht een video- of audiobestand.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>Video- of audiomap:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12066,12 +12407,20 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Er kan niet naar de uitvoermap worden geschreven.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Die uitvoermap bestaat niet meer.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Het transcriptiemodel %1 is niet gereed.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>Transcriptie-instellingen openen</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>De grafische kaart kon niet worden gebruikt. Het transcriberen gebeurt op de processor, wat langzamer is.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12104,8 +12453,8 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Overgeslagen, bestaat al</translation>
+        <source>already exists</source>
+        <translation>bestaat al</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12120,8 +12469,12 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Klaar</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Geen spraak gedetecteerd</translation>
+        <source>no speech detected</source>
+        <translation>geen spraak gedetecteerd</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 heeft geen audiospoor.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12289,6 +12642,10 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Ondertitelmap:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>Uitlijnen op:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>Modus:</translation>
     </message>
@@ -12315,10 +12672,6 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>Dit veld verwacht een ondertitelbestand.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>Uitlijnen op:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12405,6 +12758,10 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Er kan niet naar de uitvoermap worden geschreven.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Die uitvoermap bestaat niet meer.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>Kies een videobestand voordat je ondertitels hertimet.</translation>
     </message>
@@ -12433,12 +12790,20 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Die ondertitelmap bestaat niet meer.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>Er zijn geen video's gevonden in die map.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>%1 van %2 videobestanden gekoppeld.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>Niet-gekoppelde videobestanden: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Geen ondertitel gevonden voor: %1 en nog %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Geen ondertitel gevonden voor: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12455,8 +12820,8 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Overgeslagen, bestaat al</translation>
+        <source>already exists</source>
+        <translation>bestaat al</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12467,15 +12832,23 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Hertimed met %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>geen betrouwbare uitlijning</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>Hertimen mislukt voor %1: %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>Deze ondertitel kon niet aan de video worden gekoppeld. Mogelijk hoort hij bij een andere aflevering of versie.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>Deze video heeft geen audiospoor.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>Het ondertitelbestand bevat geen regels.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>de referentieondertitel heeft geen dialoogregels</translation>
@@ -12491,10 +12864,6 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>Resultaat van %1 geweigerd: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>geen betrouwbare uitlijning</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12659,10 +13028,6 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Vulkan-model</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>Model downloaden</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>De gewichten van het geselecteerde Whisper-model downloaden naar de ASR-modelmap van Anki Miner. Vereist voordat ondertitels kunnen worden gegenereerd.</translation>
     </message>
@@ -12753,6 +13118,14 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>Spraak-naar-tekst instellen (ongeveer %1 MB)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>Model downloaden</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>Model downloaden (ongeveer %1 MB)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -13055,6 +13428,10 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Sporen extraheren</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>Niets opgeslagen. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Video</translation>
     </message>
@@ -13250,6 +13627,10 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Er kan niet naar de uitvoermap worden geschreven.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Die uitvoermap bestaat niet meer.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>Sporen opslaan uit video %1 van %2</translation>
     </message>
@@ -13328,16 +13709,16 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Klik op een themavoorbeeld om het meteen toe te passen; &lt;b&gt;Terugdraaien&lt;/b&gt; maakt het ongedaan. Geef thema's een ster om ze toe te voegen aan de keuzelijst rechtsboven.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>Themamap openen</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>Terugdraaien</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>Het thema herstellen dat actief was toen dit tabblad werd geopend.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>Themamap openen</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13420,6 +13801,10 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
     <message>
         <source>Update now</source>
         <translation>Nu bijwerken</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Opnieuw proberen</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13553,6 +13938,10 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Video-OCR</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>Geen ondertitels opgeslagen — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>Ondertitels lezen in bestand %1 van %2</translation>
     </message>
@@ -13581,6 +13970,18 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Modus:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>Videobestand:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>Lezen uit:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>Videomap:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>Eén bestand</translation>
     </message>
@@ -13597,36 +13998,24 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Elke video in een map lezen met hetzelfde gebied.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>Videobestand:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>Dit veld accepteert een video of een beeldondertitelbestand (.sup, .idx, .sub).</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>Lezen uit:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>Tekst lezen die in het beeld staat, of een van de beeldondertiteltracks van de video.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>Videomap:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>Ondertitelgebied</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>Gebied instellen…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>Teken een kader om de plek waar de dialoog verschijnt. Eén gebied wordt gebruikt voor elke video in een map.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>Gebied instellen…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13733,6 +14122,10 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Er kan niet naar de uitvoermap worden geschreven.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Die uitvoermap bestaat niet meer.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>Kies een video voordat je ondertitels leest.</translation>
     </message>
@@ -13755,8 +14148,8 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Overgeslagen, bestaat al</translation>
+        <source>already exists</source>
+        <translation>bestaat al</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13771,8 +14164,12 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>Klaar</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>Geen ondertitels gevonden in het gebied</translation>
+        <source>no subtitles found in this track</source>
+        <translation>geen ondertitels gevonden in dit spoor</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>geen ondertitels gevonden in het gebied; stel het opnieuw in op een frame met een zichtbare ondertitel</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13797,8 +14194,8 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         <translation>De instellingen zijn sinds deze scan gewijzigd; scan opnieuw voordat je toepast.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Kan de stapelnamen niet uit Anki ophalen — alle stapels worden gescand.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Kan de stapelnamen niet uit Anki ophalen — draait Anki?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13912,21 +14309,25 @@ Je geïnstalleerde bronnen en je thema blijven behouden.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>%n fragment overgeslagen — kon niet worden gelezen (zie logboek).</numerusform>
-            <numerusform>%n fragmenten overgeslagen — konden niet worden gelezen (zie logboek).</numerusform>
+            <numerusform>%n fragment overgeslagen — kon niet worden gelezen.</numerusform>
+            <numerusform>%n fragmenten overgeslagen — konden niet worden gelezen.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>Volume</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>Klaar met fouten.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>Klaar met fouten — zie logboek. %n fragment kon niet worden vervangen; scan opnieuw om het nog eens te proberen.</numerusform>
-            <numerusform>Klaar met fouten — zie logboek. %n fragmenten konden niet worden vervangen; scan opnieuw om het nog eens te proberen.</numerusform>
+            <numerusform>%n fragment kon niet worden vervangen; scan opnieuw om het nog eens te proberen.</numerusform>
+            <numerusform>%n fragmenten konden niet worden vervangen; scan opnieuw om het nog eens te proberen.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14336,8 +14737,8 @@ Sorteer erop om een lange opname op volgorde door te werken — markeer dan de r
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>Deze run heeft lokale transcriptie nodig, maar het model %1 is niet geïnstalleerd. Installeer het in Instellingen -&gt; Transcriptie &amp; uitlijning, of zet Ondertitels op Alleen bijschriften.</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>Deze run heeft lokale transcriptie nodig, maar het model %1 is niet geïnstalleerd. Installeer het in Instellingen → Transcriptie &amp; uitlijning of zet Ondertitels op 'Alleen bijschriften'.</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14564,16 +14965,16 @@ Sorteer erop om een lange opname op volgorde door te werken — markeer dan de r
         <translation>yt-dlp downloaden…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp kon niet worden gedownload.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Opnieuw proberen</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>Plak links naar video's of afspeellijsten van YouTube, Bilibili of een andere site, één per regel, en klik dan op Minen</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>Woorden controleren vóór het minen</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>Kies welke woorden kaarten krijgen, één keer per video.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14596,6 +14997,14 @@ Sorteer erop om een lange opname op volgorde door te werken — markeer dan de r
         <translation>Automatisch gebruikt de eigen bijschriften van de video als die er zijn en transcribeert de video als ze er niet zijn. Altijd transcriberen negeert de bijschriften. Alleen bijschriften slaat een video zonder bijschriften over.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Woorden controleren vóór het minen</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>Kies welke woorden kaarten krijgen, één keer per video.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>Sommige regels zijn geen geldige URL's.</translation>
     </message>
@@ -14606,6 +15015,10 @@ Sorteer erop om een lange opname op volgorde door te werken — markeer dan de r
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>Geen van de video's kan worden gemined. Het Activiteitenlogboek vermeldt waarom.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>Staat al in de wachtrij. Wis de wachtrij om dit opnieuw te minen.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

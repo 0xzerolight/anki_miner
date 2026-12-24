@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QListWidget,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -214,11 +215,12 @@ class FilteringSettingsPanel(FormPanel):
         )
         self.add_field("", self.keep_unranked_checkbox)
 
-        # Shown by load_from_config only when a band is set but no frequency
-        # source is enabled. In that state the pipeline gates the cutoff off (it
+        # Shown by _sync_frequency_range_state only when a band is set but no
+        # frequency source is enabled. In that state the pipeline gates the cutoff off (it
         # would otherwise drop every word and create zero cards), so warn here
         # instead of letting the spinboxes look active, and link to the panel
         # that owns the frequency source chain.
+        self._frequency_active = True
         warning_row = QHBoxLayout()
         self.max_frequency_warning = QLabel(self.tr("No frequency source is loaded, so this range is ignored."))
         self.max_frequency_warning.setObjectName("helper-text")
@@ -257,6 +259,22 @@ class FilteringSettingsPanel(FormPanel):
         )
         self.add_field("", self.use_known_words_db_checkbox)
 
+        # Kana-variant fold: a kana-spelled word (うなずく) counts as known when
+        # the kanji dictionary form (頷く) is already carded. Script-gated in
+        # WordFilterService.filter_unknown; kanji variants never fold. Lives here
+        # rather than under Script Type because it is a known-words rule, not a
+        # script-exclusion filter.
+        self.match_kana_variants_checkbox = QCheckBox(self.tr("Treat Kana Spellings of Known Words as Known"))
+        self.match_kana_variants_checkbox.setToolTip(
+            self.tr(
+                "When a subtitle spells a word in kana (e.g. うなずく) and the kanji "
+                "dictionary form (頷く) is already in your collection or known list, "
+                "skip it instead of creating a second card. Kanji spellings are "
+                "never merged this way."
+            )
+        )
+        self.add_field("", self.match_kana_variants_checkbox)
+
         # Rebuild (clearing the additive local cache so deck exclusions take
         # effect, Issue #38) sits in the Manage Known Words dialog beside the
         # mined and Anki counts it clears (C13).
@@ -276,22 +294,6 @@ class FilteringSettingsPanel(FormPanel):
         known_words_row.addStretch()
         self.add_layout(known_words_row)
 
-        # Kana-variant fold: a kana-spelled word (うなずく) counts as known when
-        # the kanji dictionary form (頷く) is already carded. Script-gated in
-        # WordFilterService.filter_unknown; kanji variants never fold. Lives here
-        # rather than under Script Type because it is a known-words rule, not a
-        # script-exclusion filter.
-        self.match_kana_variants_checkbox = QCheckBox(self.tr("Treat Kana Spellings of Known Words as Known"))
-        self.match_kana_variants_checkbox.setToolTip(
-            self.tr(
-                "When a subtitle spells a word in kana (e.g. うなずく) and the kanji "
-                "dictionary form (頷く) is already in your collection or known list, "
-                "skip it instead of creating a second card. Kanji spellings are "
-                "never merged this way."
-            )
-        )
-        self.add_field("", self.match_kana_variants_checkbox)
-
         # Excluded decks (Issue #38)
         self.add_section(self.tr("Excluded Decks"))
 
@@ -308,7 +310,6 @@ class FilteringSettingsPanel(FormPanel):
         # enabled. The cap is in rows so it still shows five decks at 150% text.
         configure_data_view(self.excluded_decks_list)
         install_copy_rows(self.excluded_decks_list)
-        self.excluded_decks_list.setMaximumHeight(_EXCLUDED_DECK_ROWS * data_row_height(self.excluded_decks_list))
         # C09: an empty list is one line, not an empty bordered box.
         self.excluded_decks_empty_label = QLabel(self.tr("No decks excluded."))
         self.excluded_decks_empty_label.setObjectName("helper-text")
@@ -458,6 +459,9 @@ class FilteringSettingsPanel(FormPanel):
             Qt.ItemDataRole.ToolTipRole,
         )
         self.add_field("", self.script_type_combo, anchor_text=self._script_type_search_text)
+        # A row with no label spans the card; the dropdown keeps its own width.
+        self.script_type_combo.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        self._active_form_layout.setAlignment(self.script_type_combo, Qt.AlignmentFlag.AlignLeft)
 
         # Number + counter cards (services/number_counters.py). Japanese only: the
         # counter table and its sound changes are Japanese.
@@ -673,6 +677,10 @@ class FilteringSettingsPanel(FormPanel):
             # Removing the last deck clears the selection and then the list, so
             # Remove is disabled and hidden while it holds focus; Add is what is left.
             self.hand_off_focus(self.remove_deck_button, self.add_deck_button)
+        # As tall as its decks, up to the cap: one deck is not a five-row box.
+        rows = min(max(self.excluded_decks_list.count(), 1), _EXCLUDED_DECK_ROWS)
+        frame = 2 * self.excluded_decks_list.frameWidth()
+        self.excluded_decks_list.setFixedHeight(rows * data_row_height(self.excluded_decks_list) + frame)
         self.excluded_decks_list.setVisible(not empty)
         self.excluded_decks_empty_label.setVisible(empty)
         self.remove_deck_button.setVisible(not empty)
@@ -782,9 +790,27 @@ class FilteringSettingsPanel(FormPanel):
         self._sync_frequency_range_state()
 
     def _sync_frequency_range_state(self) -> None:
-        """Unranked-word handling only means anything while a bound is set."""
+        """Unranked-word handling only means anything while a bound is set; so does the no-source warning."""
         band_set = self.min_frequency_spinbox.value() > 0 or self.max_frequency_spinbox.value() > 0
         self.keep_unranked_checkbox.setEnabled(band_set)
+        show_warning = band_set and not self._frequency_active
+        self.max_frequency_warning.setVisible(show_warning)
+        self.max_frequency_warning_action.setVisible(show_warning)
+
+    def set_frequency_active(self, active: bool) -> None:
+        """Take whether any frequency source is enabled (``config.frequency_active``)."""
+        self._frequency_active = active
+        self._sync_frequency_range_state()
+
+    def commit_typed_ranks(self) -> None:
+        """Take a rank typed but not finished with Enter or focus-out.
+
+        For the close flush only: keyboard tracking is off, so ``value()`` is the
+        old number until then. A debounced save must not call this, or a typed
+        prefix would trip the order-keeping clamp.
+        """
+        self.min_frequency_spinbox.interpretText()
+        self.max_frequency_spinbox.interpretText()
 
     # --- Known words DB ---
 
@@ -886,15 +912,12 @@ class FilteringSettingsPanel(FormPanel):
             self.min_frequency_spinbox.blockSignals(False)
             self.max_frequency_spinbox.blockSignals(False)
         self.set_frequency_keep_unranked(config.frequency_keep_unranked)
-        self._sync_frequency_range_state()
         # A band with no enabled frequency source is inert (the pipeline skips
         # it). Surface that here so the setting doesn't look active. frequency_active
         # is derived from the enabled sources in the chain (Frequency panel).
+        self.set_frequency_active(config.frequency_active)
         band_set = config.min_frequency_rank > 0 or config.max_frequency_rank > 0
-        show_frequency_warning = band_set and not config.frequency_active
-        self.max_frequency_warning.setVisible(show_frequency_warning)
-        self.max_frequency_warning_action.setVisible(show_frequency_warning)
-        if show_frequency_warning:
+        if band_set and not config.frequency_active:
             log_summary(
                 logger,
                 "Filtering config degraded",

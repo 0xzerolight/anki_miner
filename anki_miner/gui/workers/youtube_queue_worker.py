@@ -168,7 +168,7 @@ class YouTubeQueueWorker(SequentialQueueWorker[YouTubeQueueItem]):
             QCoreApplication.translate(
                 "YouTubeQueueWorker",
                 "This run needs local transcription, but the model %1 is not installed. "
-                "Install it in Settings -> Transcription & Alignment, or set Subtitles to Captions only.",
+                "Install it in Settings → Transcription & Alignment, or set Subtitles to Captions only.",
             ),
             self._config.asr_model,
         )

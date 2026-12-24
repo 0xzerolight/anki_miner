@@ -32,6 +32,10 @@ Two things CSS alone cannot fix here:
   sense's glossary list into its own ``<li>`` as text restores the level (and the
   sense numbering) in one substitution.
 
+A third step is about reading, not Qt's parser: Qt cannot fold a ``<details>``, so the
+grammar and word history a Wiktionary card keeps closed filled the pane above the first
+meaning. :func:`_drop_folded` leaves them out; the card still has them.
+
 Scope, deliberately:
 
 * **The card pipeline is not touched.** ``indexed_provider``, ``glossary.css`` and
@@ -156,9 +160,33 @@ _GLOSS_LIST_RE = re.compile(
 )
 _GLOSS_ITEM_RE = re.compile(r'<li(?: class="gloss-sc-li")?[^>]*>(.*?)</li>', re.DOTALL)
 
+# A wty grammar line opens with the headword and goes on in English. Qt takes a line's
+# direction from its first strong letter, so an Arabic headword turned the whole line
+# right to left; on the card it inherits the page's left to right.
+_GRAMMAR_ATTR = 'data-sc-content="Grammar-content"'
+
+# A section the card shows closed (no ``open``), innermost first, and the wty block
+# that is empty once its sections are gone. An empty ``div`` is a blank line in Qt.
+_FOLDED_RE = re.compile(r"<details\b(?![^>]*\sopen\b)[^>]*>(?:(?!<details\b).)*?</details>", re.DOTALL)
+_EMPTY_DIV_RE = re.compile(r"<div\b[^>]*></div>")
+_TAG_RE = re.compile(r"<[^>]+>")
+
 # Marker for "this document has already been adapted", so a re-render of cached
 # entries cannot double-pad the chips.
 _ADAPTED = ' data-am-preview=""'
+
+
+def _drop_folded(entry_html: str) -> str:
+    """The entry without the sections the card folds away, or whole when it holds nothing else."""
+    if "<details" not in entry_html:
+        return entry_html
+    shown, dropped = entry_html, 1
+    while dropped:
+        shown, dropped = _FOLDED_RE.subn("", shown)
+    emptied = 1
+    while emptied:
+        shown, emptied = _EMPTY_DIV_RE.subn("", shown)
+    return shown if _TAG_RE.sub("", shown).strip() else entry_html
 
 
 def _pad_chips(entry_html: str) -> str:
@@ -199,8 +227,9 @@ def adapt_entry(entry_html: str) -> str:
     """
     if not entry_html or _ADAPTED in entry_html:
         return entry_html
-    adapted = _inline_glossaries(entry_html)
+    adapted = _inline_glossaries(_drop_folded(entry_html))
     adapted = _pad_chips(adapted)
+    adapted = adapted.replace(_GRAMMAR_ATTR, f'dir="ltr" {_GRAMMAR_ATTR}')
     return adapted.replace('<div class="yomitan-glossary">', f'<div class="yomitan-glossary"{_ADAPTED}>', 1)
 
 

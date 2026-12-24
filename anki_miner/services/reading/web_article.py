@@ -6,7 +6,7 @@ The method is the classic text-density one: drop what is never article text
 (scripts, navigation, asides, footers, forms, share and comment blocks,
 captions, the figures and labels of data tables), score each paragraph-like
 block by its length and punctuation, credit the score to the block's parent
-and half to its grandparent, discount a container by how much of its text is
+and half to its grandparent (a ``div`` around one block is no parent), discount a container by how much of its text is
 link text, and keep the best container's paragraphs. The paragraphs come from
 the EPUB loader's own walker (``epub_source._walk_body``), so a web page and a
 book chapter break into paragraphs the same way.
@@ -28,10 +28,12 @@ from urllib.parse import urlsplit
 import requests
 from charset_normalizer import from_bytes
 from lxml import etree, html  # type: ignore[import-untyped]
+from urllib3.exceptions import LocationValueError
 
 from anki_miner.services.reading._util import _line_join
 from anki_miner.services.reading.epub_source import _walk_body
 from anki_miner.utils.logging_ext import log_summary
+from anki_miner.utils.subtitle_encoding import is_utf8_codec, mostly_utf8
 from anki_miner.utils.url_redaction import split_loggable_url
 
 if TYPE_CHECKING:
@@ -67,6 +69,8 @@ _DROP_TAGS = frozenset(
         "object",
         "embed",
         "canvas",
+        "video",
+        "audio",
     }
 )
 _DROP_ROLES = frozenset({"navigation", "banner", "contentinfo", "complementary", "search", "dialog"})
@@ -133,13 +137,17 @@ class ArticleFetchError(Exception):
     ``reason`` says which (the GUI words it in the interface language; the
     message is the English text the command line reports). ``transient`` is
     true for a failure a later retry can fix: a network error, HTTP 429 or 5xx.
+    ``status`` is the HTTP status of an ``http_status`` failure.
     """
 
-    def __init__(self, url: str, reason: ArticleFailure, message: str, *, transient: bool = False) -> None:
+    def __init__(
+        self, url: str, reason: ArticleFailure, message: str, *, transient: bool = False, status: int | None = None
+    ) -> None:
         super().__init__(message)
         self.url = url
         self.reason: ArticleFailure = reason
         self.transient = transient
+        self.status = status
 
 
 def is_web_url(text: str) -> bool:
@@ -219,7 +227,18 @@ def _drop_junk(body, *, by_marker: bool) -> None:
             el.drop_tree()
 
 
-def _drop_data_cells(body) -> None:
+def _holds_sentence(text: str, rules: SentenceRules | None) -> bool:
+    """True when ``text`` holds a sentence: a sentence end, however short the text.
+
+    A language that ends a sentence on a space (Thai) writes no mark to look
+    for, so there a text as long as a scoring block counts too.
+    """
+    if _SENTENCE_END.search(text):
+        return True
+    return rules is not None and rules.split_on_whitespace and len(text) >= _MIN_BLOCK_CHARS
+
+
+def _drop_data_cells(body, rules: SentenceRules | None) -> None:
     """Drop the cells of each data table under ``body``, but for those that hold prose.
 
     Old sites lay the article out in a table, so a table is told by its shape,
@@ -228,8 +247,8 @@ def _drop_data_cells(body) -> None:
     quotation between its marks), or when it has neither a header cell nor a
     caption and prose cells hold at least half. Any other is a data table: its
     figures and labels go, and a cell of prose (the "what happened" column of
-    a chronology) stays. Prose is a cell that holds a sentence end, however
-    short: 猫が好きです。 is a whole sentence. Nested tables are settled first.
+    a chronology) stays. Prose is a cell that holds a sentence, however short
+    (:func:`_holds_sentence`): 猫が好きです。 is one. Nested tables are settled first.
     """
     for table in reversed(list(body.iter("table"))):
         texts = {
@@ -241,7 +260,7 @@ def _drop_data_cells(body) -> None:
         longest = max(map(len, texts.values()), default=0)
         if longest >= _MIN_BLOCK_CHARS and longest * 2 >= total:
             continue
-        prose = {cell for cell, text in texts.items() if _SENTENCE_END.search(text)}
+        prose = {cell for cell, text in texts.items() if _holds_sentence(text, rules)}
         captions = table.findall("caption")
         if not prose:
             table.drop_tree()
@@ -283,14 +302,41 @@ def _scored_blocks(root) -> Iterator[tuple[Any, float]]:
             yield el, 1.0 + len(_PUNCTUATION.findall(text)) + min(len(text) // 100, 3)
 
 
+def _holds_other_text(parent, el) -> bool:
+    """True when ``parent`` holds text outside its child ``el``."""
+    if _clean(parent.text or ""):
+        return True
+    return any(
+        _clean(child.tail or "") or (child is not el and isinstance(child.tag, str) and _clean(child.text_content()))
+        for child in parent
+    )
+
+
+def _holder(el, body):
+    """The parent of ``el``, past each ``div`` that holds no text but ``el``'s (at most ``body``).
+
+    A box around one paragraph is part of the paragraph, not what holds the
+    article: BBC News wraps each one in three divs of its own, and credit that
+    stopped on those boxes kept only the longest paragraph of the page. Only
+    ``div`` boxes: a table row left with one cell must keep its credit, or a
+    wiki's biggest table outscores the article.
+    """
+    if el is body:
+        return None
+    parent = el.getparent()
+    while parent is not None and parent.tag == "div" and parent is not body and not _holds_other_text(parent, el):
+        el, parent = parent, parent.getparent()
+    return parent
+
+
 def _best_container(body):
     scores: dict[object, float] = {}
     for el, score in _scored_blocks(body):
-        parent = el.getparent()
+        parent = _holder(el, body)
         if parent is None:
             continue
         scores[parent] = scores.get(parent, 0.0) + score
-        grandparent = parent.getparent()
+        grandparent = _holder(parent, body)
         if grandparent is not None:
             scores[grandparent] = scores.get(grandparent, 0.0) + score / 2
     if not scores:
@@ -298,19 +344,20 @@ def _best_container(body):
     return max(scores, key=lambda el: scores[el] * (1.0 - _link_density(el)))
 
 
-def _join_sections(container):
+def _join_sections(container, rules: SentenceRules | None):
     """The article around a ``<section>`` container: its run of sibling sections.
 
     A page that wraps each heading's part in a ``<section>`` (MediaWiki nests
     them: an h2 section holds its h3 sections) splits the article, so the
     densest (sub)section wins on its own and the lead and every other part are
     lost. From a container that is a section or sits directly in one, climb
-    through the enclosing sections to the first ancestor that is not one. When
-    that ancestor holds a run of sections (two or more), keep each section
+    through the enclosing sections to the first ancestor that is not one, and
+    take the highest of them that holds a run of sections (two or more): that
+    ancestor, or the one section Sphinx puts around a whole page. Keep each section
     whose blocks, each discounted by its link density, add up to one block's
-    base score or whose list items are prose (:func:`_is_prose_list`), and drop
-    its other children: prose sections stay, and sections of links, bare lists
-    and leftover headings go. A lone section (a blog post's body beside an
+    base score or whose list items are prose (:func:`_is_prose_list`), and judge
+    its other children the same way: prose sections and lead paragraphs before
+    them stay, and sections of links, bare lists and leftover headings go. A lone section (a blog post's body beside an
     intro or a widget area) is no split article, and the container stays as it
     was.
 
@@ -322,15 +369,18 @@ def _join_sections(container):
     top = container if container.tag == "section" else container.getparent()
     if top is None or top.tag != "section":
         return container
-    while (parent := top.getparent()) is not None and parent.tag == "section":
-        top = parent
-    article = top.getparent()
-    if article is None or sum(child.tag == "section" for child in article) < 2:
+    article = None
+    el = top
+    while el.tag == "section" and (parent := el.getparent()) is not None:
+        if sum(child.tag == "section" for child in parent) >= 2:
+            article, top = parent, el
+        el = parent
+    if article is None:
         return container
     for child in list(article):
         if child is top or not isinstance(child.tag, str):
             continue
-        if child.tag != "section" or (_link_weight(child) < 1.0 and not _is_prose_list(child)):
+        if _link_weight(child) < 1.0 and not _is_prose_list(child, rules):
             child.drop_tree()
     return article
 
@@ -340,7 +390,7 @@ def _link_weight(el) -> float:
     return sum(score * (1.0 - _link_density(block)) for block, score in _scored_blocks(el))
 
 
-def _is_prose_list(el) -> bool:
+def _is_prose_list(el, rules: SentenceRules | None) -> bool:
     """True when at least two thirds of ``el``'s list items are prose.
 
     A temple's buildings or a writer's life in dates is written as a list of
@@ -356,7 +406,7 @@ def _is_prose_list(el) -> bool:
     prose = 0
     for item in items:
         text = _clean(item.text_content())
-        if _SENTENCE_END.search(text) and not _ENDS_ON_NUMBER.search(text) and _link_density(item) < 0.5:
+        if _holds_sentence(text, rules) and not _ENDS_ON_NUMBER.search(text) and _link_density(item) < 0.5:
             prose += 1
     return prose > 0 and prose * 3 >= len(items) * 2
 
@@ -364,10 +414,11 @@ def _is_prose_list(el) -> bool:
 def extract_article(page: str, url: str, *, rules: SentenceRules | None = None) -> WebArticle:
     """Keep the main article text of one decoded HTML page.
 
-    ``rules`` is the mining language's sentence policy; it decides only how a
+    ``rules`` is the mining language's sentence policy; it decides how a
     source line wrap inside a paragraph is joined (a space, or nothing for
-    CJK). The title is ``og:title``, then ``twitter:title``, then ``<title>``,
-    then the first ``<h1>``; the site is the host without ``www.``. Raises
+    CJK) and what counts as a sentence in a table cell or list item. The title
+    is ``og:title``, then ``twitter:title``, then ``<title>``, then the first
+    ``<h1>``; the site is the host without ``www.``. Raises
     :class:`ArticleFetchError` (``no_text``) when the page holds fewer than
     :data:`MIN_ARTICLE_CHARS` characters of article text.
     """
@@ -402,11 +453,11 @@ def _article_text(doc, rules: SentenceRules | None, *, by_marker: bool) -> str:
         body = doc
     _drop_junk(body, by_marker=by_marker)
     if by_marker:
-        _drop_data_cells(body)
+        _drop_data_cells(body, rules)
     container = _best_container(body)
     if container is None:
         return ""
-    walked, _images = _walk_body(_join_sections(container), line_join=_line_join(rules))
+    walked, _images = _walk_body(_join_sections(container, rules), line_join=_line_join(rules))
     return "\n\n".join(cleaned for cleaned in (_clean(p) for p in walked) if cleaned)
 
 
@@ -452,7 +503,9 @@ def decode_page(raw: bytes, content_type: str = "") -> str:
     """Decode a page body: a UTF-8 BOM, the header's charset, ``<meta charset>``, then detection.
 
     A named charset that is unknown or does not fit the bytes falls through to
-    the next rung; charset-normalizer (already a dependency) is the last
+    the next rung, but a page named UTF-8 that is UTF-8 save a few stray bytes
+    (a description cut in mid-character) stays UTF-8, or detection garbles
+    every accent on it; charset-normalizer (already a dependency) is the last
     guess, and UTF-8 with replacement characters the floor.
     """
     if raw.startswith(b"\xef\xbb\xbf"):
@@ -469,7 +522,8 @@ def decode_page(raw: bytes, content_type: str = "") -> str:
         try:
             return raw.decode(encoding)
         except (LookupError, UnicodeError):  # UnicodeError: the "undefined" codec
-            continue
+            if is_utf8_codec(encoding) and mostly_utf8(raw):
+                return raw.decode("utf-8", errors="replace")
     best = from_bytes(raw).best()
     if best is not None:
         return str(best)
@@ -535,6 +589,11 @@ def fetch_article(
     try:
         try:
             response = session.get(url, timeout=_TIMEOUT, stream=True, headers={"Accept": _ACCEPT})
+        except LocationValueError as exc:
+            # A host with an empty or over-long label ("www..example.com"), which
+            # requests passes on and does not turn into an error of its own.
+            log_summary(logger, "Web article fetch failed", level=logging.WARNING, host=host, error=type(exc).__name__)
+            raise ArticleFetchError(url, "invalid_url", f"Not a web address: {url}") from exc
         except requests.RequestException as exc:
             log_summary(logger, "Web article fetch failed", level=logging.WARNING, host=host, error=type(exc).__name__)
             raise ArticleFetchError(url, "network", f"Could not reach {url}: {exc}", transient=True) from exc
@@ -543,7 +602,11 @@ def fetch_article(
             if status >= 400:
                 log_summary(logger, "Web article fetch failed", level=logging.WARNING, host=host, status=status)
                 raise ArticleFetchError(
-                    url, "http_status", f"{url} answered HTTP {status}.", transient=status == 429 or status >= 500
+                    url,
+                    "http_status",
+                    f"{url} answered HTTP {status}.",
+                    transient=status == 429 or status >= 500,
+                    status=status,
                 )
             content_type = str(response.headers.get("Content-Type") or "")
             if content_type and not any(kind in content_type.lower() for kind in ("html", "xml")):

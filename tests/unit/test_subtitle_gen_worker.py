@@ -346,8 +346,11 @@ def test_two_file_queue_retries_cpp_after_fallback_and_reuses_ct2(qapp, tmp_path
 
     worker = _make_worker(videos, config, extractor=_FakeExtractor())
     cap = _capture(worker)
+    fallbacks: list[int] = []
+    worker.gpu_fallback.connect(lambda: fallbacks.append(1))
     worker.run()
 
+    assert fallbacks == [1]
     assert cpp_constructions == 2
     assert ct2_constructions == 1
     assert ct2_decodes == 2
@@ -380,7 +383,7 @@ def test_no_speech_is_a_skip_not_a_failure(qapp, tmp_path, monkeypatch):
     worker.run()
 
     assert cap["finished"] == []
-    assert cap["skipped"] == [(0, v, "No speech detected")]
+    assert cap["skipped"] == [(0, v, "no speech detected")]
     assert srt_calls == []  # blank SRT must not be written
 
 
@@ -542,16 +545,16 @@ def test_skip_if_exists_no_overwrite(qapp, tmp_path, monkeypatch):
 
     assert cap["started"] == [0]
     # Skip must emit file_skipped, NOT file_finished.
-    assert cap["skipped"] == [(0, existing_srt, "Skipped, exists")]
+    assert cap["skipped"] == [(0, existing_srt, "already exists")]
     assert cap["finished"] == []
     assert cap["queue_finished"] == [True]
     # Transcription must NOT have been called.
     assert transcribe_calls == []
     # Extractor must NOT have been called.
     assert extractor.calls == []
-    # "Skipped, exists" progress must still be emitted.
+    # "already exists" progress must still be emitted.
     skipped_progress = [p for p in cap["progress"] if p[0] == 0 and p[1] == 100]
-    assert any("Skipped" in p[2] for p in skipped_progress)
+    assert any("already exists" in p[2] for p in skipped_progress)
 
 
 def test_overwrite_re_transcribes_existing(qapp, tmp_path, monkeypatch):
@@ -1011,7 +1014,7 @@ def test_overwrite_off_skips_nfd_twin(qapp, tmp_path, monkeypatch):
     cap = _capture(worker)
     worker.run()
 
-    assert cap["skipped"] == [(0, existing, "Skipped, exists")]
+    assert cap["skipped"] == [(0, existing, "already exists")]
     assert cap["finished"] == []
     assert transcribe_calls == []
     assert extractor.calls == []

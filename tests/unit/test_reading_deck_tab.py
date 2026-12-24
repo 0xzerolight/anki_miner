@@ -204,6 +204,23 @@ class TestDeckAndFields:
         assert tab.deck_combo.count() == 2
         assert tab.issue_banner().current_issue() is None
 
+    @pytest.mark.parametrize("decks", [["Show::Ep01", "Other"], ["Just Imported", "Show::Ep01", "Other"]])
+    def test_a_deck_that_could_not_be_read_is_read_once_anki_is_back(self, tab, deck_service, monkeypatch, decks):
+        def unreachable(service, deck, **kw):
+            raise ConnectionError("Anki is not reachable")
+
+        monkeypatch.setattr(tab_module, "inspect_deck", unreachable)
+        _pick_first_deck(tab)
+        assert tab.fields_widget.isHidden()
+
+        monkeypatch.setattr(tab_module, "inspect_deck", lambda service, deck, **kw: _inspection())
+        deck_service.decks = decks
+        tab.ensure_decks()
+
+        assert tab.deck_combo.currentText() == "Show::Ep01"
+        assert tab.sentence_combo.currentText() == "Expression"
+        assert not tab.fields_widget.isHidden()
+
     def test_a_stale_inspection_is_ignored(self, tab, monkeypatch):
         pending: list[tuple] = []
         monkeypatch.setattr(
@@ -318,6 +335,10 @@ class TestMine:
 
             assert widget.worker_thread is not None
             assert widget.log_widget.append_warning.call_count == 1
+            issue = widget.issue_banner().current_issue()
+            assert "the deck's pictures won't be copied" in issue.summary
+            assert "audio" not in issue.summary
+            assert issue.action_text == "Open Settings"
 
 
 def _deck_document(*, with_media: bool) -> ReadingDocument:
@@ -433,7 +454,15 @@ class TestDeckFirst:
 
     def test_the_note_count_sits_right_under_the_deck(self, tab):
         layout = tab.status_label.parentWidget().layout()
-        assert layout.indexOf(tab.fields_widget) == layout.indexOf(tab.status_label) + 1
+        status_row = layout.itemAt(layout.indexOf(tab.fields_widget) - 1).layout()
+        assert status_row.indexOf(tab.status_label) >= 0
+
+        assert tab.status_label.isHidden()  # nothing to say before a deck is picked
+        _pick_first_deck(tab)
+        tab.resize(1000, 700)
+        tab.layout().activate()
+        assert not tab.status_label.isHidden()
+        assert tab.status_label.x() == tab.deck_combo.x()
 
     def test_no_heading_repeats_the_tab(self, tab):
         from PyQt6.QtWidgets import QLabel

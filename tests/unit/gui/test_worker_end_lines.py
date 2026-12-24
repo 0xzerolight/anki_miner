@@ -75,7 +75,7 @@ class _ScriptedFileQueueWorker(FileQueueWorker):
         if item == "fatal":
             raise _FatalToolError("ffmpeg has no libopus encoder")
         if item == "skip":
-            self.file_skipped.emit(idx, f"/tmp/out{idx}", "Skipped, exists")
+            self.file_skipped.emit(idx, f"/tmp/out{idx}", "already exists")
         elif item == "fail":
             self.file_finished.emit(idx, None, "boom")
         else:

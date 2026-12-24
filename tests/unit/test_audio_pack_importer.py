@@ -12,7 +12,7 @@ from unittest.mock import patch
 import pytest
 
 from anki_miner.config import paths as config_paths
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import OperationCancelled, SetupError
 from anki_miner.services._sqlite_index import read_ownership_marker
 from anki_miner.services.audio_packs import importer as audio_pack_importer
 from anki_miner.services.audio_packs.fetcher import LocalAudioPackFetcher
@@ -615,6 +615,61 @@ class TestCancellation:
 
         assert metadata_written is True
         assert not (dest / derive_pack_id(pack.name)).exists()
+
+    @pytest.mark.parametrize("make_pack", [make_ajt_pack, make_forvo_pack, make_jpod_pack, _make_nhk16_pack])
+    def test_cancel_during_parsing_stops_before_the_next_entry(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, make_pack
+    ) -> None:
+        # On a slow disk each entry costs a disk read, so a cancel seen only
+        # after thousands of entries left the app locked for minutes.
+        pack = make_pack(tmp_path / "pack")
+        real_bulk_insert = audio_pack_importer.bulk_insert
+        parsing = False
+        parsed = []
+
+        def bulk_insert(db_path, rows, **kwargs):
+            nonlocal parsing
+            parsing = True
+
+            def _tap():
+                for row in rows:
+                    parsed.append(row)
+                    yield row
+
+            return real_bulk_insert(db_path, _tap(), **kwargs)
+
+        monkeypatch.setattr(audio_pack_importer, "bulk_insert", bulk_insert)
+
+        with pytest.raises(OperationCancelled):
+            import_audio_pack(pack, tmp_path / "out", cancel_check=lambda: parsing)
+
+        assert parsed == []
+
+    def test_cancel_during_parsing_stops_skipping_missing_files(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        pack = make_ajt_pack(tmp_path / "pack", n_entries=3)
+        for clip in (pack / "media").iterdir():
+            clip.unlink()
+        messages: list[str] = []
+
+        with caplog.at_level(logging.DEBUG), pytest.raises(OperationCancelled):
+            import_audio_pack(
+                pack,
+                tmp_path / "out",
+                progress=messages.append,
+                cancel_check=lambda: any(message.startswith("Parsing") for message in messages),
+            )
+
+        assert "skipping missing media file" not in caplog.text
+
+    def test_cancel_during_detection_is_reported_as_cancelled(self, tmp_path: Path) -> None:
+        folder = tmp_path / "pack"
+        folder.mkdir()
+        (folder / "readme.txt").write_text("hello")
+
+        with pytest.raises(OperationCancelled):
+            import_audio_pack(folder, tmp_path / "out", cancel_check=lambda: True)
 
 
 # ---------------------------------------------------------------------------

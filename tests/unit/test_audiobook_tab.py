@@ -32,11 +32,17 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
-from PyQt6.QtCore import QThread
+import requests
+from PyQt6.QtCore import QThread, QTranslator
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.widgets.audiobook_tab import AudiobookTab
 from anki_miner.models.mining_queue import ReadyItemStatus
+from anki_miner.services.anki_service import AnkiService
+from anki_miner.services.expression_audio_fetcher import ChainedExpressionAudioFetcher
+from anki_miner.services.wikimedia_audio_fetcher import WikimediaAudioFetcher
+
+DE_QM = Path(__file__).resolve().parents[2] / "anki_miner" / "gui" / "resources" / "translations" / "anki_miner_de.qm"
 
 
 class _BlockingQueueWorker(QThread):
@@ -315,11 +321,11 @@ class TestRunStartup:
         tab._on_mine_clicked()
         worker = tab.worker_thread
 
-        worker.item_started.connect.assert_called_once_with(tab._on_item_started)
+        worker.item_started.connect.assert_any_call(tab._on_item_started)
         worker.item_progress.connect.assert_called_once_with(tab._on_item_progress)
-        worker.item_finished.connect.assert_called_once_with(tab._on_item_finished)
+        worker.item_finished.connect.assert_any_call(tab._on_item_finished)
         worker.queue_finished.connect.assert_called_once_with(tab._on_queue_finished)
-        worker.finished.connect.assert_called_once_with(tab._on_worker_finished)
+        worker.finished.connect.assert_any_call(tab._on_worker_finished)
 
     def test_mine_passes_ready_items_only(self, tab, tmp_path):
         item_done = _add_pair(tab, tmp_path, "done")
@@ -1072,3 +1078,88 @@ class TestCachedProcessorVocabulary:
         tab._on_mine_clicked()
 
         processor.anki_service.invalidate_existing_vocabulary_cache.assert_called_once_with()
+
+    def test_an_edited_word_list_rebuilds_the_cached_processor(self, tab, test_config, tmp_path):
+        """The processor reads the word lists once, when it is built: an edit between runs needs a new one."""
+        words = tmp_path / "blacklist.txt"
+        words.write_text("猫\n", encoding="utf-8")
+        tab.update_config(replace(test_config, use_blacklist=True, blacklist_path=words))
+        _add_pair(tab, tmp_path)
+        tab._on_mine_clicked()
+        built = MagicMock(name="BuiltProcessor")
+        tab.worker_thread.curation_processor = built
+        tab._on_worker_finished()
+
+        # Unchanged file: the cached processor is reused.
+        tab._on_mine_clicked()
+        assert tab._queue_worker_cls.call_args.kwargs["processor"] is built
+        tab._on_worker_finished()
+
+        words.write_text("猫\n犬小屋\n", encoding="utf-8")
+        tab._on_mine_clicked()
+
+        assert tab._queue_worker_cls.call_args.kwargs["processor"] is None
+        assert tab._queue_worker_cls.call_args.kwargs["processor_factory"] is not None
+        built.close.assert_called_once_with()
+
+    def test_a_new_run_asks_wikimedia_again(self, tab, tmp_path):
+        """The fetcher's breaker lasts one run, and the cached processor outlives the run."""
+        session = MagicMock(name="Session")
+        session.get.side_effect = requests.ConnectTimeout("connect timed out")
+        wikimedia = WikimediaAudioFetcher(tmp_path / "wikimedia", prefixes=("Es-",), language="es", session=session)
+        chain = ChainedExpressionAudioFetcher([wikimedia])
+        tab._processor.expression_audio_fetcher = chain
+        with patch("anki_miner.services.wikimedia_audio_fetcher._sleep"):
+            chain.fetch("perro", "")
+            chain.fetch("gato", "")
+            assert session.get.call_count == 1
+
+            _add_pair(tab, tmp_path)
+            tab._on_mine_clicked()
+            chain.fetch("gato", "")
+
+        assert session.get.call_count == 2
+
+    def test_a_new_run_starts_both_audio_chains_again(self, tab, tmp_path):
+        processor = tab._processor
+        _add_pair(tab, tmp_path)
+        tab._on_mine_clicked()
+        processor.expression_audio_fetcher.start_run.assert_called_once_with()
+        processor.sentence_audio_fetcher.start_run.assert_called_once_with()
+
+    def test_a_new_run_sends_dictionary_images_again(self, tab, test_config, tmp_path):
+        """The collection may have changed since the last run (another Anki profile, unused media deleted)."""
+        media_dir = tmp_path / "dicts" / "d1" / "media"
+        media_dir.mkdir(parents=True)
+        (media_dir / "accent.svg").write_bytes(b"<svg/>")
+        service = AnkiService(replace(test_config, dicts_root=tmp_path / "dicts"))
+        tab._processor.anki_service = service
+        html = ['<img class="anki-miner-dict-media" src="d1__accent.svg">']
+        store = service._media_store
+        with patch.object(store, "_store_media_chunk", side_effect=lambda chunk: {n: n for n, _ in chunk}) as send:
+            store.upload_dict_media_srcs(html)
+            store.upload_dict_media_srcs(html)
+            assert send.call_count == 1
+
+            _add_pair(tab, tmp_path)
+            tab._on_mine_clicked()
+            store.upload_dict_media_srcs(html)
+
+        assert send.call_count == 2
+
+
+def test_base_class_failure_lines_are_translated(tab, qapp, tmp_path):
+    """``self.tr()`` in a base class looks up the runtime class name, which holds neither string."""
+    item = _add_pair(tab, tmp_path)
+    tab._on_mine_clicked()
+    translator = QTranslator()
+    assert translator.load(str(DE_QM)) is True
+    qapp.installTranslator(translator)
+    try:
+        tab._on_progress_error("食べる", "x")
+        tab._on_item_finished(0, None, None, 1)
+    finally:
+        qapp.removeTranslator(translator)
+
+    assert "Fehlgeschlagen: 食べる — x" in tab.log_widget.text_edit.toPlainText()
+    assert item.error_message == "Mining fehlgeschlagen"

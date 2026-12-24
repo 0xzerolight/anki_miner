@@ -6,10 +6,13 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
+import requests
 
 from anki_miner.config import AnkiMinerConfig
+from anki_miner.exceptions import AnkiConnectionError
 from anki_miner.gui.workers._queue_worker_base import CurationEpisode
 from anki_miner.gui.workers.batch_queue_worker import BatchQueueWorkerThread
+from anki_miner.models import AnkiWriteState
 from anki_miner.models.batch_queue import BatchQueue, QueueItemStatus
 from anki_miner.models.processing import ProcessingResult
 from anki_miner.models.word import TokenizedWord
@@ -591,3 +594,30 @@ class TestSeasonBestSentence:
     def test_a_bypass_run_keeps_the_first_episode(self):
         (cat,) = self._pool(replace(AnkiMinerConfig(), bypass_optional_filters=True))
         assert cat.video_file == EP1
+
+
+@pytest.mark.parametrize("anki_opens", [True, False])
+def test_mine_pass_waits_for_a_closed_anki_and_keeps_the_choices(anki_opens):
+    """I1-017: the season's choices outlive a closed Anki; a cancelled wait writes nothing."""
+    proc = _make_processor({EP1: [_word("猫")], EP2: [_word("鳥")]})
+    proc.anki_service.anki_write_state = AnkiWriteState.NO_NOTE_WRITE
+    proc.wait_for_anki.return_value = anki_opens
+    mine = proc.process_episode.side_effect
+    closed = [True] * 5
+
+    def fake_process(video, subtitle, **kwargs):
+        if getattr(kwargs["curation_callback"], "fixed_subset", None) is not None and closed:
+            closed.pop()
+            exc = AnkiConnectionError("Cannot connect to AnkiConnect. Is Anki running?")
+            exc.__cause__ = requests.exceptions.ConnectionError("refused")
+            raise exc
+        return mine(video, subtitle, **kwargs)
+
+    proc.process_episode.side_effect = fake_process
+    review = MagicMock(side_effect=lambda pool: pool)
+
+    _worker, item, _progress = _run_worker(proc, review)
+
+    review.assert_called_once()
+    assert item.cards_created == (2 if anki_opens else 0)
+    assert item.status == (QueueItemStatus.COMPLETED if anki_opens else QueueItemStatus.PENDING)

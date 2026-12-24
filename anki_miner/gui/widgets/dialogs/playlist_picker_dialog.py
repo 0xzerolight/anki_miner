@@ -12,7 +12,8 @@ twenty clicks.
 
 from __future__ import annotations
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QModelIndex, QSize, Qt
+from PyQt6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPalette
 from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -22,14 +23,21 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
     QVBoxLayout,
     QWidget,
 )
 
+from anki_miner.gui.resources.styles import SPACING, Theme
+from anki_miner.gui.utils.keyboard_shortcuts import disown_default_buttons, primary_action_shortcut
 from anki_miner.gui.utils.playlist_selection import SelectionError, parse_index_selection
-from anki_miner.gui.utils.qt_helpers import add_min_max_buttons
+from anki_miner.gui.utils.qt_helpers import add_min_max_buttons, tabular_figures
 from anki_miner.services.media_downloader import DownloadPlaylist
 from anki_miner.utils.i18n import tr_format
+
+_TITLE_ROLE = Qt.ItemDataRole.UserRole + 1
+_DURATION_ROLE = Qt.ItemDataRole.UserRole + 2
 
 
 def _format_duration(seconds: int | None) -> str:
@@ -41,6 +49,45 @@ def _format_duration(seconds: int | None) -> str:
     if hours:
         return f"{hours}:{minutes:02d}:{secs:02d}"
     return f"{minutes}:{secs:02d}"
+
+
+class _EntryDelegate(QStyledItemDelegate):
+    """Draws a row's length at the right edge, so the lengths read as a column."""
+
+    def _duration(self, option: QStyleOptionViewItem, index: QModelIndex) -> tuple[str, QFont, int]:
+        text = str(index.data(_DURATION_ROLE) or "")
+        font = tabular_figures(option.font)
+        return text, font, QFontMetrics(font).horizontalAdvance(text)
+
+    def paint(self, painter: QPainter | None, option: QStyleOptionViewItem, index: QModelIndex) -> None:
+        super().paint(painter, option, index)
+        if painter is None:
+            return
+        text, font, _width = self._duration(option, index)
+        muted = QColor(Theme.get_colors().get("text-muted", ""))
+        painter.save()
+        painter.setFont(font)
+        painter.setPen(muted if muted.isValid() else option.palette.color(QPalette.ColorRole.Text))
+        flags = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        painter.drawText(option.rect.adjusted(0, 0, -SPACING.sm, 0), flags, text)
+        painter.restore()
+
+    def initStyleOption(self, option: QStyleOptionViewItem | None, index: QModelIndex) -> None:  # noqa: N802
+        super().initStyleOption(option, index)
+        if option is None:
+            return
+        title = str(index.data(_TITLE_ROLE) or "")
+        # Room for the check box on the left and the length on the right.
+        room = option.rect.width() - self._duration(option, index)[2] - 2 * SPACING.xl - SPACING.sm
+        option.text = (
+            option.fontMetrics.elidedText(title, Qt.TextElideMode.ElideRight, room)
+            if option.rect.width() > 0
+            else title
+        )
+
+    def sizeHint(self, option: QStyleOptionViewItem, index: QModelIndex) -> QSize:  # noqa: N802
+        # The row is as wide as the list: a long title is cut short, never scrolled.
+        return QSize(0, super().sizeHint(option, index).height())
 
 
 class PlaylistPickerDialog(QDialog):
@@ -62,9 +109,12 @@ class PlaylistPickerDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Add from Playlist"))
         self.setMinimumSize(560, 480)
+        self.resize(680, 620)
         self._playlist = playlist
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.lg)
+        layout.setSpacing(SPACING.sm)
 
         entries = playlist.entries
         self._first_index = entries[0].index if entries else 1
@@ -88,6 +138,7 @@ class PlaylistPickerDialog(QDialog):
                 str(last),
             )
         self.header_label = QLabel(header)
+        self.header_label.setObjectName("heading3")
         self.header_label.setWordWrap(True)
         layout.addWidget(self.header_label)
 
@@ -106,12 +157,17 @@ class PlaylistPickerDialog(QDialog):
         layout.addWidget(self.search_edit)
 
         self.entry_list = QListWidget()
+        self.entry_list.setItemDelegate(_EntryDelegate(self.entry_list))
+        self.entry_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.entry_list.itemChanged.connect(self._refresh_add_button)
         layout.addWidget(self.entry_list, 1)
         for entry in playlist.entries:
             label = f"{entry.index}. {entry.title}   {_format_duration(entry.duration_s)}".rstrip()
             item = QListWidgetItem(label)
             item.setData(Qt.ItemDataRole.UserRole, entry.url)
+            item.setData(_TITLE_ROLE, f"{entry.index}. {entry.title}")
+            item.setData(_DURATION_ROLE, _format_duration(entry.duration_s))
+            item.setToolTip(entry.title)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked)
             self.entry_list.addItem(item)
@@ -136,13 +192,16 @@ class PlaylistPickerDialog(QDialog):
         layout.addLayout(controls)
 
         self.range_error_label = QLabel()
-        self.range_error_label.setObjectName("helper-text")
+        self.range_error_label.setObjectName("validation-status")
+        self.range_error_label.setProperty("status", "error")
         self.range_error_label.setWordWrap(True)
         self.range_error_label.setHidden(True)
         layout.addWidget(self.range_error_label)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         self.add_button = QPushButton(self.tr("Add"))
+        # No default button here (below), so the accent has to be asked for.
+        self.add_button.setObjectName("primary")
         buttons.addButton(self.add_button, QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -150,6 +209,10 @@ class PlaylistPickerDialog(QDialog):
 
         self._refresh_add_button()
 
+        # Return applies the range (or commits kana in Search); it must never
+        # press Add as well (D49). click() is inert while Add is disabled.
+        disown_default_buttons(self)
+        primary_action_shortcut(self, self.add_button.click)
         add_min_max_buttons(self)
 
     # ------------------------------------------------------------------

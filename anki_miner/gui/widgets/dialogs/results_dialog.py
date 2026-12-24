@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Callable, cast
 
 from PyQt6.QtGui import QCloseEvent, QFont
-from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QTextEdit, QVBoxLayout
+from PyQt6.QtWidgets import QApplication, QGridLayout, QLabel, QMessageBox, QPushButton, QTextEdit, QWidget
 
 from anki_miner.gui.resources.styles import FONT_SIZES, SPACING
 from anki_miner.gui.utils import file_dialogs, result_copy
@@ -14,7 +14,7 @@ from anki_miner.gui.utils.dialog_paths import resolve_start_dir
 from anki_miner.gui.utils.run_off_thread import run_off_thread
 from anki_miner.gui.widgets.base import EnhancedDialog
 from anki_miner.gui.widgets.enhanced import StatCard
-from anki_miner.models import ProcessingResult, TerminalOutcome
+from anki_miner.models import CANCELLED_ERROR, ProcessingResult, TerminalOutcome
 from anki_miner.models.processing import NotMinedReport
 from anki_miner.services.word_export import write_run_words_csv
 from anki_miner.utils.i18n import tr_format
@@ -54,7 +54,8 @@ class ResultsDialog(EnhancedDialog):
             parent: Optional parent widget
             undo_callback: Optional BLOCKING callback that accepts card IDs and
                 returns the deleted count. Run off the GUI thread — must not
-                touch Qt widgets.
+                touch Qt widgets. None while a run is mining: the button stays,
+                disabled, and says why.
             on_undo_committed: Optional GUI-thread callback invoked with the
                 deleted count after a successful undo (used to decrement the
                 session card counter).
@@ -92,36 +93,29 @@ class ResultsDialog(EnhancedDialog):
         else:
             self.set_header("error", self.tr("Finished with errors"))
 
-        # Statistics cards in a frame
-        stats_container = QFrame()
-        stats_container.setObjectName("card")
-        stats_layout = QVBoxLayout()
-        stats_layout.setSpacing(SPACING.md)
-
-        # First row of stat cards
-        row1_layout = QHBoxLayout()
-        row1_layout.setSpacing(SPACING.md)
+        # Statistics cards: three over two on one six-column grid, so both rows
+        # end on the same edges. The tiles carry their own borders.
+        stats_container = QWidget()
+        stats_layout = QGridLayout(stats_container)
+        stats_layout.setContentsMargins(0, 0, 0, 0)
+        stats_layout.setSpacing(SPACING.sm)
+        for column in range(6):
+            stats_layout.setColumnStretch(column, 1)
 
         # Words discovered card
         words_card = StatCard(
             value=str(self.processing_result.total_words_found),
             label=self.tr("Words Discovered"),
         )
-        row1_layout.addWidget(words_card)
+        stats_layout.addWidget(words_card, 0, 0, 1, 2)
 
         # New words card
         new_words_card = StatCard(value=str(self.processing_result.new_words_found), label=self.tr("New Words"))
-        row1_layout.addWidget(new_words_card)
+        stats_layout.addWidget(new_words_card, 0, 2, 1, 2)
 
         # Cards created card
         cards_card = StatCard(value=str(self.processing_result.cards_created), label=self.tr("Cards Created"))
-        row1_layout.addWidget(cards_card)
-
-        stats_layout.addLayout(row1_layout)
-
-        # Second row - processing stats
-        row2_layout = QHBoxLayout()
-        row2_layout.setSpacing(SPACING.md)
+        stats_layout.addWidget(cards_card, 0, 4, 1, 2)
 
         # Processing time card
         time_minutes = int(self.processing_result.elapsed_time // 60)
@@ -129,20 +123,18 @@ class ResultsDialog(EnhancedDialog):
         time_str = f"{time_minutes:02d}:{time_seconds:02d}"
 
         time_card = StatCard(value=time_str, label=self.tr("Processing Time"))
-        row2_layout.addWidget(time_card)
+        stats_layout.addWidget(time_card, 1, 0, 1, 3)
 
         # Comprehension percentage card with color indicator
         comp_pct = self.processing_result.comprehension_percentage
         comp_card = StatCard(value=f"{comp_pct:.1f}%", label=self.tr("Comprehension"))
-        row2_layout.addWidget(comp_card)
+        stats_layout.addWidget(comp_card, 1, 3, 1, 3)
 
-        stats_layout.addLayout(row2_layout)
-
-        stats_container.setLayout(stats_layout)
         self.add_content(stats_container)
 
-        # Errors section (if any)
-        if self.processing_result.errors:
+        # Errors section (if any). A cancel is not one: the header says it.
+        errors = [error for error in self.processing_result.errors if error != CANCELLED_ERROR]
+        if errors:
             error_header = QLabel(self.tr("Errors Occurred"))
             error_header.setObjectName("heading3")
             error_font = QFont()
@@ -154,7 +146,7 @@ class ResultsDialog(EnhancedDialog):
             error_text = QTextEdit()
             error_text.setObjectName("log-widget")
             error_text.setReadOnly(True)
-            error_text.setPlainText("\n".join(self.processing_result.errors))
+            error_text.setPlainText("\n".join(errors))
             error_text.setMaximumHeight(150)
             self.add_content(error_text)
 
@@ -176,13 +168,16 @@ class ResultsDialog(EnhancedDialog):
         if isinstance(report, NotMinedReport) and (report.mined or report.words):
             self._export_button = self.add_button(self.tr("Export words…"), "secondary", self._on_export_words)
 
-        # Add undo button if callback and card IDs are available
-        if self._undo_callback and self.processing_result.card_ids:
+        # Add undo button if card IDs are available
+        if self.processing_result.card_ids:
             self._undo_button = self.add_button(
                 self._undo_button_text(len(self.processing_result.card_ids)),
                 "danger",
                 self._on_undo_clicked,
             )
+            if self._undo_callback is None:
+                self._undo_button.setEnabled(False)
+                self._undo_button.setToolTip(self.tr("Undo is available when mining finishes."))
 
         # Add close button using EnhancedDialog method
         self._close_button = self.add_close_button(self.tr("Close"))

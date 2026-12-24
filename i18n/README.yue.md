@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Android 都有 - <a href="https://github.com/0xzerolight/anki_miner_android">Ank
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux（其他） | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ 唔包括 AVIF 截圖，同埋生成字幕嘅靜音移除。
+¹ 唔包括 AVIF 截圖、影片 OCR，同埋生成字幕嘅靜音移除。
 
 <details>
 <summary><strong>第一次執行須知（未簽署版本）</strong></summary>
@@ -152,9 +152,9 @@ anki_miner_gui
 
 - **影片** - 採集單一影片/字幕配對、一個批次資料夾、YouTube 或者 Bilibili 網址，或者將成套劇集整成一個按詞頻排序嘅牌組。
 - **有聲書** - 採集有聲書、podcast、電台、歌曲（音訊 + 字幕/文字稿配對）。
-- **閱讀** - 採集漫畫（mokuro）、小說（`.epub`、`.txt`；單本書或者成個資料夾）、獨立字幕檔案，或者貼上嘅文字。
+- **閱讀** - 採集漫畫（mokuro）、小說（`.epub`、`.txt`、`.pdf`；單本書或者成個資料夾）、獨立字幕檔案、貼上嘅文字或者網頁文章，或者已經喺 Anki 入面嘅句子牌組。
 - **分析** - 採集紀錄、難度排名、里程碑。
-- **實用工具** - 生成字幕（本機 Whisper）、字幕對時（ffsubsync/alass）、將媒體濃縮成只有對白嘅音訊、由 yt-dlp 支援嘅任何網站下載影片/音訊/字幕、將現成牌組入面值得學嘅部分複製去新牌組、幫現有卡片補填欄位、將漫畫頁面圖片 OCR 成 .mokuro 檔案（mokuro），同埋將有聲書同本書嘅文字對時（有聲書同步）。
+- **實用工具** - 生成字幕（本機 Whisper）、字幕對時（ffsubsync/alass）、將媒體濃縮成只有對白嘅音訊、由 yt-dlp 支援嘅任何網站下載影片/音訊/字幕、將現成牌組入面值得學嘅部分複製去新牌組、幫現有卡片補填欄位、將漫畫頁面圖片 OCR 成 .mokuro 檔案（mokuro）、將有聲書同本書嘅文字對時（有聲書同步）、讀取燒入字幕（影片 OCR）、儲存影片嘅軌道、睇下自己已經識幾多（可讀性），同埋統一卡片嘅音量。
 - **設定** - 所有可以設定嘅嘢。
 
 ## 其他功能
@@ -163,7 +163,7 @@ anki_miner_gui
 - 詞語整理器 - 建立卡片之前審閱每個候選詞語，旁邊同時顯示佢嘅場景、漫畫頁面同字典詞條。
 - 復原一次執行 - 直接喺結果對話框刪除嗰次執行啱啱建立嘅筆記。
 - 大量篩選選項：i+1、詞頻排名範圍、黑名單、正規表示式、詞集等等。
-- 離線匯入 Yomitan 字典 - 釋義、高低音調、詞頻 - 按優先次序串連。
+- 離線匯入字典（Yomitan、StarDict、CSV） - 釋義、高低音調、詞頻 - 按優先次序串連。
 - 多個詞頻清單按優先次序串連。
 - 卡片上嘅詞語發音可以來自本機音訊包、JapanesePod101、Google TTS 或者 Microsoft Edge TTS。
 - 閱讀卡片嘅例句音訊來自 Google 翻譯 TTS，日文同韓文亦可以用 Naver Papago（預設關閉）。

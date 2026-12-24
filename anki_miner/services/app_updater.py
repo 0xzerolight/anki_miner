@@ -12,6 +12,7 @@ unsigned builds by owner decision, so there is no signature to check.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import shutil
@@ -23,6 +24,7 @@ from pathlib import Path
 from anki_miner.exceptions import SetupError
 from anki_miner.interfaces.progress import DownloadProgressFn
 from anki_miner.services._install_common import cleanup_part, verify_sha256
+from anki_miner.services.download_resume import APP_UPDATE_KEY_PREFIX, default_resume_root
 from anki_miner.services.resource_downloader import CancelledCheck, download_to_temp
 from anki_miner.services.update_checker import UpdateInfo, running_appimage
 from anki_miner.utils.logging_ext import log_summary
@@ -80,6 +82,20 @@ def in_place_supported(info: UpdateInfo) -> bool:
     return False
 
 
+def _resume_key(asset_sha256: str) -> str:
+    """One key per release asset: a new version, or a re-uploaded file, starts over."""
+    return f"{APP_UPDATE_KEY_PREFIX}{asset_sha256[:16]}"
+
+
+def drop_stale_partials(offered: UpdateInfo | None) -> None:
+    """Delete stopped update downloads other than *offered*'s. Never raises."""
+    keep = _resume_key(offered.asset_sha256) if offered is not None and offered.asset_sha256 else None
+    with contextlib.suppress(OSError):
+        for path in default_resume_root().glob(f"{APP_UPDATE_KEY_PREFIX}*"):
+            if path.stem != keep:
+                path.unlink(missing_ok=True)
+
+
 def stage_update(
     info: UpdateInfo,
     *,
@@ -93,6 +109,7 @@ def stage_update(
     version, whether the user restarts now or quits later.
     Windows: the verified installer is left in :func:`_windows_stage_dir`
     for :func:`relaunch_command`.
+    A dropped or cancelled download is continued by the next call.
 
     Raises:
         SetupError: the install cannot update itself, the download failed, or
@@ -121,6 +138,7 @@ def stage_update(
         progress=progress,
         cancelled_check=cancelled_check,
         max_bytes=MAX_UPDATE_BYTES,
+        resume_key=_resume_key(info.asset_sha256),
     )
     try:
         verify_sha256(part, info.asset_sha256, "Anki Miner update")

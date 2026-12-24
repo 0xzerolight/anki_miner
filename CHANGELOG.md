@@ -10,7 +10,221 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Changed
 
+- **Spanish: word forms are corrected from the dictionary.** Cards front the dictionary word instead of a made-up form: `tía` (was `tir`), and `reconocer` for `reconoces` (was `reconoz`). For matching frequency ranks, use Settings → Frequency → More → Reimport All. Known words saved under the old forms are not changed.
+- **Japanese: some common words get a different reading.** 今日 directly before a noun (今日学校で) is きょう, 町 after a name and a space is まち, 隙 is すき, and 下手をすれば starts with へた. 初対面 is しょたいめん, 一分 and 三分 as minutes are いっぷん and さんぷん, and 一組 as a pair is ひとくみ (the school class stays いちくみ).
+- **Video OCR joins consecutive lines that differ by one character.** A line held on screen was split into several cues when one read got a character wrong. The reading seen longest is kept; lines shorter than six characters are not joined.
+- **One card Anki refuses no longer fails the whole run.** The other cards are added, and the refused word is listed with Anki's reason. A run still fails when Anki refuses every card.
+- **The app waits for Anki when it is syncing or closed.** Started during a sync, a run waits up to 30 seconds for it to finish. If Anki is closed after you review words, the run waits for it to open and keeps your choices. Cancel stops either wait. The command line and `--api` do not wait.
+- **A word or sentence audio source that does not answer is skipped for the rest of the run.** After three unanswered requests in a row the Activity Log names it, and the next run tries it again. Every word used to wait for the timeout.
+- **YouTube downloads are not repeated after a rate limit.** The app says that YouTube is limiting your downloads and to wait up to an hour. A download that ran past three hours is not started again by itself either.
+- **Aozora Bunko books: the repeat mark ／＼ repeats the last two kana.** いろ／＼ is mined and shown as いろいろ, and それ／″＼ as それぞれ. Repeats of three kana still come out wrong.
+- **Arabic: a sentence is no longer cut after the title د. or أ.د. in Reading.** In exchange, "..." no longer ends an Arabic sentence.
+- **A run that adds no cards says why:** every word known, removed by filters, no words found, no dictionary entry, or refused by Anki.
+- **A failed run names a cause you can fix and offers Open Settings.** This covers a missing deck, note type or dictionary, for example.
+- **Batch says in the Activity Log why each episode failed.** When every failure has the same reason, the banner shows it.
+- **A run stops when Anki is too slow to list your cards.** It used to go on and offer words you already know.
+- **Mining stops at the start when ffmpeg is missing,** instead of failing after the word review.
+- **The Activity Log says more about each run.** Failed audio and picture cuts are one line with ffmpeg's reason, and cards left without audio are named. Not mined gives Anki's reason for each refused card, and a video without an audio track in your mining language gets a line naming the track used.
+- **View details lists every failed item by name.**
+- **Undo stays in the results window while another run is mining.** It is greyed out and says why.
+- **A subtitle or translation file that cannot be read is named in a plain message.**
+- **Warnings about a resource that could not be loaded use its Settings name and say where to reimport it.** This covers dictionaries, pitch accent, frequency and audio packs.
+- **Word Curator: definitions from Wiktionary dictionaries start with the meaning.** Grammar and word history stay on the card.
+- **The Word Curator is faster on long word lists.** Moving with the arrow keys no longer recounts every word, and word audio results and the Translation column fill in with less delay.
+- **Episodes with no new words finish sooner when translation subtitles are on.** The video is no longer read to find a translation track.
+- **Dictionary pictures already in Anki are not sent again,** which is faster on large collections.
+- **Japanese novels no longer start with words from the e-book notice page** (fonts, layout, copyright). The Activity Log says when that page was skipped.
+- **Unavailable YouTube videos get one plain line.** Private, removed, members-only and region-blocked videos, timeouts and a missing connection no longer show yt-dlp's raw output. If YouTube still asks for a login although cookies are set, the message says what to do with them.
+- **Adding a playlist says how many private or deleted videos were left out.**
+- **Utilities → Download shows the one line that says why a download failed,** instead of up to 20 lines of yt-dlp output.
+- **Reading → Text says why a web page could not be fetched.** The message tells a wrong address from a busy site or suggests pasting the text, and fetching several pages says how many failed.
+- **A wrong kind of file dropped on a Reading tab gets an answer naming the tab where it is mined.** A PDF is sent to the Novels tab.
+- **Reading → Anki Deck shows a banner when audio or pictures will not be copied** because no field is mapped for them.
+- **A one-file run in a Utilities tool shows why it failed or was skipped.** Examples: no subtitles found, image subtitles only, or nothing matched the book.
+- **Condense, Retime and Generate say when a video has no audio track.** Retime also says when a subtitle has no lines or does not seem to belong to the video.
+- **Condense and Retime folder runs name the files that found no subtitle.**
+- **Generate and Audiobook Sync say when transcription runs on the processor** because the graphics card could not be used.
+- **Manga OCR says when the graphics card ran out of memory or the OCR models could not be downloaded.**
+- **Video OCR says what to try when it finds no text,** and no longer blames the region when an image subtitle track is empty.
+- **Card Backfill, Deck Filter and Volume say when Anki is not running.** When Card Backfill or Deck Filter fails half way, the message gives how many notes were already updated or copied.
+- **Card Backfill names the fields it skips because no source is set up in Settings.**
+- **Card Backfill scans faster.** It skips lookups for fields that are already filled and looks up frequencies in groups.
+- **Picking a large deck in Deck Filter or Reading → Anki Deck fills the field menus much sooner.**
+- **Failed downloads say why in plain words,** such as no internet connection, a server that does not answer, or a damaged file that was not installed. This covers dictionaries, lists, language packs and speech models.
+- **Try again buttons after failed downloads.** Recommended Resources downloads only the items that failed; the yt-dlp and app update banners have one too.
+- **Speech model and app update downloads continue where they stopped.** The speech model download also shows its size and progress.
+- **The Setup Wizard says why a dictionary was not installed and what to do next.**
+- **A failed dictionary update check names the dictionary it could not check.**
+- **Settings recognises a file added on the wrong page.** A dictionary added as a frequency or pitch list, or the other way round, gets a message naming the right page.
+- **Adding a dictionary, list or audio pack you already have says it is already installed.**
+- **The question before a known words import gives the number of words found in the file,** not a number that will be added.
+- **Manage Known Words opens at once.** A large list loads in the background, Import, Remove and Reset no longer freeze the window, and searching no longer lags on each letter.
+- **Importing a long frequency list for an inflected language is faster,** for example Hungarian or German.
+- **Changing options causes fewer pauses.** Download and Manga OCR no longer grey out their main button, hidden Utilities tools and Settings pages are not reloaded for unrelated changes, and Settings opens faster.
+- **Filtering a long queue with many rows selected is faster.**
+- **Video: queue rows line up in columns and Deck Builder's preview fits the window.** A chosen file no longer makes the form jump, YouTube's Subtitles choice stays under the link box, and with the Activity Log open only the run button keeps the accent colour.
+- **Word Curator: nothing is cut off on the right after a Reset button appears.** The Sentence column stays readable beside a translation, and the word table and position bar match the rest of the app.
+- **Dialogs: the sentence editor, track pickers, playlist picker, metadata table and deck list open at a size that fits their content.** A track named "Signs & Songs" keeps its "&".
+- **Analytics: the history chart is visible on the light theme and keeps normal bar widths.** Milestone counts are readable, tables use their full width, and the two card buttons have a normal size.
+- **Audiobooks and Reading: form fields, buttons and hints line up,** and the note count sits under the deck it describes.
+- **Utilities: boxes start at the same place on every row, in every tool.** Column titles sit above their columns, the track list is only as tall as its tracks, and the notice that explains a greyed-out Run button stands out.
+- **Settings: rows, hints and boxes line up, and sections are clearly separated.** Source names are no longer cut off, the selected source has a labelled Remove button, number boxes show their arrows, search results open over the page, and a theme's Revert button sits above the previews.
+- **Setup Wizard and main window: more room around the wizard's text, and Next is the main button on every page.** Warning bars keep a margin, tab names no longer hop, and "Ready" no longer shows beside a running job.
+- **Dark themes: links, empty tick boxes and the highlighted row of an open dropdown are easy to see.** Round options are drawn round.
+- **The Usage Guide and field help match the app again.** They no longer describe a card style picker, custom CSS or GIF clips, and they now cover card types, cards in order of appearance and full sentences across subtitle lines.
+- **The README, API.md and CLI.md are corrected and more complete.** The translated READMEs are up to date, API.md lists `session`, `--mine-only` and `--no-keys` with the other calls, and CLI.md says what each item's `input` holds and which events can be missing.
+- **`anki-miner mine` reports `retryable` as false for a YouTube rate limit and for a download past three hours.** `--api fetch` reports both with `failure_is_transient` true.
+- **`--api mine`: a `refused` word stops only itself.** `refused` now also covers a note that Anki's check before adding turned away, with Anki's message in `reason`. The run fails only when that check refuses every note.
+- **`--api` reports `VIDEO_UNREADABLE` for a video without a picture** when a picture field is mapped.
+- **`--api version` lists the feature `line-skip`,** so a caller can tell that `line_skip` is accepted.
+- **`--api` names the 8 MiB limit when it refuses a command file.**
+
 ### Fixed
+
+- **A mining queue stops when Anki is closed.** The remaining items stay ready instead of all failing.
+- **A queue is no longer lost when the app crashes or is killed during a run.** The next start offers to restore it, also when it is long and its files have non-Latin names. Items that were already finished are no longer counted in that question.
+- **Words from a video's last line get a card when that line runs past the end of the video,** as YouTube's automatic captions often do.
+- **Cards no longer get an error message in place of a picture or audio** when Anki (for example the Flatpak version) can read only some of the media folders.
+- **A line that starts after the audio ends no longer makes a card with a silent sound file.** It is reported as having no audio.
+- **Lines that a negative subtitle offset moves before the start of the video are no longer mined.**
+- **A video file with no picture, or one that cannot be read, stops before the word review and says so.**
+- **A file without any speech no longer gets a made-up line from local transcription.** The app says that no speech was recognised.
+- **Mine full sentences across subtitle lines joins the right lines.** In languages such as English and German, a line ending in "..." or an abbreviation such as "Dr." joins the next one. A line ending in a quotation mark after its full stop no longer does.
+- **A phone photo used as a card picture or Condense artwork is no longer sideways.**
+- **Number cards such as 4人 open on the counter sense in the Glossary field and the Word Curator,** as they do in the Definition.
+- **New cards refused because Anki is syncing are no longer reported as possibly added.**
+- **Stop works while a run extracts an automatically picked translation track.**
+- **A locked or damaged known-words file gives an Activity Log warning.** Words you had marked as known were mined without a word.
+- **When every word is already known, the Activity Log says so once, without a warning.**
+- **The missing-dictionary warning no longer promises cards without definitions,** and a run shows it once.
+- **Queue errors no longer start with an internal error name,** and View details no longer lists a cancelled run as an error.
+- **Video → Single keeps your files and audio track when a run finds no words.**
+- **Subtitles pair with the right episode more often.** `EP01_ja.srt` and `EP01-en.srt` are read as language tags, 4K, 10bits and BD1080p are not taken for episode numbers, 第05話 wins over another number in the title, and specials such as `Ep12.5` no longer take episode 12's subtitle.
+- **Batch no longer picks another language's subtitle over the mining language's** because its name states the season.
+- **Video → Batch: Retry selected mines the failed series again** instead of only marking them Ready.
+- **Video → Batch: editing a series' folders while its episodes are being counted no longer leaves the old count.**
+- **Batch and Deck Builder cards count in the status bar's "cards this session",** and Analytics updates after those runs.
+- **Deck Builder: a build cancelled part way reports the cards already added,** and syncs Anki if that is switched on.
+- **Season word review: a word moved to another episode's sentence keeps the whole sentence** instead of half of it.
+- **Word Curator: a word moved to another example sentence keeps the right reading and furigana** when that line spells it differently (ワタシ and 私, 手ぇ and 手).
+- **Word Curator: edits stay in place.** An edited word no longer returns to the old text when its episode finishes loading, keeps its place in order of appearance, keeps the right Position after another example is picked, and gets its own Audio result.
+- **Word Curator: playback follows the word.** Moving to another episode's word stops the old episode, and a clip played at the end of the video starts at the clip again. Without mpv, the clip buttons are disabled.
+- **Word Curator: copying highlighted words leaves out words the search is hiding.**
+- **Sentence editor: the last change can no longer be lost,** and the text uses the mining language's font.
+- **Japanese: できる gets its own card after a noun that does not take する** (ごはんできた, ともだちできた, 三人できた).
+- **Japanese: loanwords that JMdict lists only in Latin letters get their own definition.** オン is no longer 恩 "favour", and アウト and ワイシャツ are no longer skipped.
+- **Japanese: Mine interjections works with a monolingual dictionary placed above JMdict.**
+- **Japanese: 育ったけえ and 飛んでけー no longer make a たかい or でかい card.**
+- **Japanese: mining in two tabs at once no longer mixes up words and readings between their lines.**
+- **Japanese: Mine numbers with counters reads 2,3日 as two or three days, not 23,** and 5分間の休憩 gives the 5分 card.
+- **Japanese: a caption with a (( )) speech split over two cues no longer leaves a stray )) in the sentence.**
+- **Arabic: الكمان (the violin) is mined** instead of being skipped as a dialect word.
+- **English, German and Italian: words with hidden hyphenation marks in e-books find their definitions.**
+- **Hebrew: quoted words are mined without the quotation mark,** also after a prefix such as "the" or "in".
+- **Indonesian: the Formal field no longer shows a wrong word** for diubah, keempat, pileg and sulteng.
+- **Indonesian and Turkish: the first word of quoted speech is no longer taken for a name and skipped.** Examples: Dia berkata, "Kembalikan bukuku!" and Adam, "Yağmur yağıyor," dedi.
+- **Persian: "reads", "didn't see" and a few other formal verb forms are no longer mined as a different verb.**
+- **Persian: words touching a dash, an ellipsis, a curly quote or a comma are mined,** and sentences with two quoted parts keep their spaces.
+- **Persian: verbs get the right frequency rank.** Reimport the Persian frequency list to update it.
+- **Portuguese: words with their own Brazilian spelling (bebê, embreagem) keep it on the card** instead of turning into the European one. Download the frequency list again to give them a rank.
+- **Portuguese: Download Recommended Resources installs only the frequency list of the variety you chose.** For European Portuguese, word audio from Wikimedia Commons prefers the European recording.
+- **Romanian: words that differ only in their diacritics are no longer mixed up.** pastile is carded as pastilă, not as a non-word.
+- **Thai: web articles keep the sentences in their tables and lists.**
+- **YouTube works when QuickJS is the only JavaScript runtime installed,** and one slow yt-dlp start no longer breaks downloads until a restart.
+- **Video → YouTube accepts more direct video links:** .mov, .m4v, .avi, .flv and .ts files, and file names with spaces, dots, brackets or Japanese letters. Dropping a link with encoded characters no longer adds a second, broken copy.
+- **Video → YouTube uses ASS subtitles from sites such as bilibili.tv,** and transcribes when a site has only a subtitle format the app cannot read.
+- **A YouTube video link that also names a playlist the app cannot open mines the video** instead of dropping it (Watch Later, a private list).
+- **Video → YouTube: pasting a video that is already in the queue and finished says so.**
+- **YouTube messages match what is happening.** Cancelling the Add Playlist question shows no error, a download no longer shows 100% before the video has started, and "None of the videos can be mined" goes away once a video is ready.
+- **Align captions no longer retimes YouTube's automatic captions** when the video's own subtitle is a regional one such as en-GB.
+- **Add from Playlist: a range that is not on the page is reported** instead of unticking every video, and Enter in Range or Search no longer closes the window.
+- **Utilities → Download: Expand Playlist on a channel link lists the channel's videos,** not its Videos and Shorts tabs.
+- **Utilities → Download: Detect Tracks finds subtitles on Bilibili, Vimeo, Niconico and other sites.**
+- **Utilities → Download reports results correctly.** A cancelled download is not shown as failed, and a resumed one is shown as downloaded, not as already present.
+- **Utilities → Download: buttons and options stay as they should.** Expand Playlist and Detect Tracks come back once yt-dlp is installed or a download ends, Download no longer flickers off when an option changes, and a custom format chosen after "Subtitles only" survives a restart.
+- **A download into a full disk says so and names the folder,** and a YouTube video is no longer downloaded again into it.
+- **YouTube, Audiobooks and Reading: warnings from a run stay in that screen's Activity Log.**
+- **YouTube, Audiobooks and Reading pick up changes between runs.** An edited blacklist or whitelist file is used, one network error no longer turns Wikimedia word audio off for later runs, and dictionary images are no longer missing after you switch the Anki profile.
+- **Audiobook Sync says when the book could not be opened** instead of blaming the audio file.
+- **Reading: when a single book, manga volume or text cannot be mined, the banner gives the reason.** The status bar no longer shows the last run's message.
+- **Web articles come in whole.** BBC News articles and other pages that box each paragraph no longer shrink to one paragraph, documentation pages (Sphinx, Read the Docs) to one section, and opening paragraphs are kept.
+- **Web articles come in cleaner.** One broken character no longer garbles every accent and curly quote, and the hidden "Your browser does not support the video tag" line is not mined.
+- **Formulas in web articles and EPUBs no longer put raw LaTeX code in the sentence.**
+- **One mistyped web address no longer makes Fetch lose the other articles.**
+- **Reading → Anki Deck: Cloze notes are mined as plain sentences,** without the `{{c1::...}}` markup.
+- **Reading → Anki Deck and Deck Filter read the picked deck again once Anki is back** instead of staying stuck after a failed read.
+- **Reading → Subtitle Files: finished files can be removed during a run,** and a mined file that was later deleted or moved no longer blocks new ones.
+- **Folders with volumes named ①, ② and so on open.**
+- **Condense uses the subtitle track you pick under Tracks….** A subtitle file beside the video used to replace it without saying so.
+- **Condense: merging a folder again no longer adds the previous merged file to the new one.**
+- **A video's subtitle is still found after Condense has written its audio beside the video.**
+- **Condense: .lrc files no longer go blank while a line is still being spoken** when two subtitle lines overlap.
+- **Condense: file details are read and edited correctly.** A resolution such as 1280x720 is not taken for season and episode, and Enter in Artist or Genre no longer starts the run.
+- **Retime no longer rejects a correct fit because of opening-song lines,** which could leave part of the episode mistimed.
+- **Retime works on subtitles with very long file names,** about 77 Japanese characters or more.
+- **Retime reads .vtt files that start with a byte order mark and leave out the hours.**
+- **Retime no longer reports one offset for the whole subtitle** when parts of it moved by different amounts. This also applies to `--api retime`.
+- **Retime: Matched pairs updates when the mining language changes.**
+- **Generate no longer cuts a sentence in two** at a date like "17. mai" or before a speech tag.
+- **Generate transcribes a file again after you install Silence removal** instead of reusing the old result.
+- **Transcribing with only the Vulkan model downloaded no longer turns CUDA off until a restart.**
+- **Video OCR gives the reason under Details when it cannot read a video.**
+- **Video OCR offers the model download after a run** if you switched to a language without OCR models meanwhile.
+- **Manga OCR: a read-only page folder no longer blocks a single volume,** because the folder it writes to is checked instead.
+- **Manga OCR: installation and models are checked correctly.** A cancelled or failed mokuro install no longer shows as installed, and Run OCR stays off for a language whose model is missing.
+- **Utilities tools say when the output folder no longer exists or the chosen folder has no videos,** instead of blaming permissions or the subtitles.
+- **Utilities tools no longer show the last run's result when a new run could not start.**
+- **Condense and Download show the new settings profile's options when a run ends** after you switched profiles during it.
+- **The track pickers scroll when a file has many tracks,** so Apply and Cancel stay on screen.
+- **Card Backfill no longer replaces the definition of a word written in kana with another word's** (とこ "place" became "bed").
+- **Deck Filter: one note Anki refuses no longer stops the whole copy.**
+- **Deck Filter says when your blacklist, whitelist or name lists could not be loaded.**
+- **Deck Filter: the Word and Reading pickers stay locked while a scan runs.** A field picked during the scan was ignored.
+- **Card Backfill, Deck Filter and Volume no longer send you to a log they do not have.** Volume lists the clips it could not replace.
+- **Card Backfill, Deck Filter and Volume keep a finished run's result line when a file is dragged across the window.**
+- **Frequency lists with both a rank and a count column no longer import upside down.** Import an affected list again to correct it.
+- **Tab- or space-separated frequency lists with a lone quotation mark no longer lose the words after it.** One damaged list no longer switches off the others.
+- **Dictionaries and pitch accent files saved as "UTF-8 with BOM" import,** first word and first style rule included.
+- **StarDict dictionaries in XDXF or Pango markup keep their line breaks on the card.** Reimport the dictionary to apply it.
+- **Yomitan dictionaries that name their markup in Japanese keep their own styling on cards.** Reimport the dictionary to apply it.
+- **Updating a dictionary or list with a long Japanese title no longer always fails.**
+- **Startup cleanup no longer deletes the last copy of a dictionary or list that another mining language uses.**
+- **Recommended downloads no longer fail on a slow connection or server,** and a resumed download keeps what it already has while the server is limiting requests.
+- **Reimport All in the startup prompt reimports your sources** instead of only opening their pages.
+- **Adding several files at once, or Reimport All, shows each one's import warnings and the whole result in your interface language.**
+- **Dictionary and audio pack imports show the source's name** and no longer say "Added" when nothing was imported.
+- **The one-time JMdict conversion takes effect even if you change a setting while it runs,** and its status line no longer stays after a failure.
+- **Word audio works for long phrases on Linux and from more custom servers** (.m4a and .aac files sent as audio/x-m4a or audio/x-aac).
+- **Word audio packs import and play more reliably.** Cancelling an import stops it at once, choosing the folder above `user_files` no longer imports an unusable pack, and an empty file no longer gives a silent card.
+- **Known words import when written with half-width katakana or 𠮟,** and when a large list has one unclosed quote mark.
+- **Settings files saved as UTF-8 with a byte order mark (Windows PowerShell, Notepad) can be imported.**
+- **Importing, exporting and resetting settings keeps every change.** Settings changed during a download are no longer lost or left out, and a file that could not be saved is no longer reported as a success.
+- **Settings say they are busy during a download or import instead of doing nothing.** This covers Tools → Import Resources and Export Resources and the Word Audio, Frequency and Pitch Accent pages. Their problems now also show when Settings is not open.
+- **Settings errors stay as long as they apply.** A failed import's error goes away when a new one starts, or after a retry works in Settings Profiles and Manage Known Words. A failed download of alass, GPU acceleration or silence removal keeps its message.
+- **Settings → Word Filters says that a frequency range is ignored as soon as you set one without a frequency list.** A frequency rank typed just before closing the app is saved.
+- **Settings → Mining Language no longer shows the wrong language as current after a download you left.**
+- **Settings → Dictionaries no longer marks installed dictionaries as missing** while it is still checking them or when the check fails.
+- **Settings → YouTube gives the real reason when yt-dlp cannot be updated,** and no longer offers to download yt-dlp when it is installed but old or in use.
+- **Changing the transcription model while Settings is checking no longer offers an installed GPU pack again.**
+- **AnkiConnect address: a correction takes effect at once.** The deck and note type lists load, the status bar and System Health no longer stay on "Checking", and an emptied box goes back to the default address.
+- **"Reading the note type's fields…" no longer stays on the page after you pick another note type.**
+- **System Health and the Setup Wizard warn when any enabled dictionary needs reimport,** even if another one works, because mining will not start until it is reimported.
+- **System Health and the status bar update after the Setup Wizard is run again.**
+- **Setup Wizard: looking at another note type and going back keeps your own field mapping.** Pressing Download while mining is running says why nothing starts.
+- **The Resources Installed window shows its whole result list.**
+- **Exported diagnostics show the known-words and stats counts when the data folder's path contains #, ? or %.**
+- **Linux: the application menu entry works when the app's path contains a dollar sign, backtick, double quote or backslash.**
+- **The app no longer starts unstyled when the saved theme's file is missing or broken.** It uses another theme instead.
+- **Path boxes: dropping a file replaces the path instead of adding to it.** A path marked "File not found" is accepted once the file is there, and hovering shows the current path.
+- **The Activity Log no longer jumps while you read older lines,** and its "Failed: ..." lines follow the interface language.
+- **Analytics updates at once when you change the mining language while the page is open.**
+- **Right-to-left interface: the second line of each source in Settings sits under its name,** and tick box text is no longer cut off.
+- **The Usage Guide's "Fine-tune subtitle timing by ear" opens Video → Single,** where Test Timing is.
+- **`anki-miner mine batch` picks the subtitle in your mining language when an episode has several.**
+- **`anki-miner mine` reads files whose name starts with `~`.**
+- **`--api`: a word named without a line always keeps its first line in the episode.** Some words named by a dictionary form with another kanji were moved to their clearest line.
+- **`--api mine` no longer lists a word's audio as missing when only its picture could not be cut.**
+- **`--api inspect` reports a password-protected or damaged manga archive as unreadable** instead of failing the whole call.
 
 ### Removed
 

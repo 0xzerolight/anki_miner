@@ -78,7 +78,7 @@ def test_availability_names_the_extra_then_the_pack(monkeypatch):
     assert reason is not None
     assert "pycantonese" in reason
     assert 'pip install "anki-miner[yue]"' in reason
-    assert "Settings -> Mining Language" in reason
+    assert "Settings → Mining Language" in reason
 
 
 def test_availability_names_only_the_download_in_a_frozen_build(monkeypatch):

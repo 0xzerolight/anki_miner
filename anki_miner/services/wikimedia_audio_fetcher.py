@@ -30,7 +30,7 @@ from anki_miner.services.audio_fetch_common import (
     scrub_url_secrets,
 )
 from anki_miner.services.expression_audio_fetcher import _miss_marker_expired
-from anki_miner.utils.file_utils import safe_filename
+from anki_miner.utils.file_utils import safe_stem
 
 logger = logging.getLogger(__name__)
 
@@ -172,7 +172,7 @@ class WikimediaAudioFetcher:
             delay: ``expression_audio_delay``; the throttle never goes below
                 ``MIN_REQUEST_INTERVAL_S``.
             prefixes: ``AudioDefaults.wikimedia_prefixes``; empty makes every fetch a no-op.
-            language: ``AudioDefaults.custom_fetcher_language``. It namespaces the
+            language: ``AudioDefaults.resolved_wikimedia_stem_language``. It namespaces the
                 cache stem, which doubles as the Anki media name (``die`` is a word
                 in de and en).
             session: Injected by tests; a fresh identifying session otherwise.
@@ -189,7 +189,7 @@ class WikimediaAudioFetcher:
         self._disabled = False
 
     def _stem(self, term: str) -> str:
-        return safe_filename(f"wikimedia_{self._language}_{term}")
+        return safe_stem(f"wikimedia_{self._language}_{term}")
 
     def _wait_turn(self) -> None:
         """Sleep until the next request is allowed, then claim the slot."""
@@ -373,6 +373,10 @@ class WikimediaAudioFetcher:
     def stats(self) -> dict[str, int]:
         """A copy of this run's failure-cause counts (see ``FAILURE_KEYS``)."""
         return dict(self._failure_counts)
+
+    def start_run(self) -> None:
+        """Ask Wikimedia again: the breaker lasts one run, this fetcher may serve several."""
+        self._disabled = False
 
     def close(self) -> None:
         """Close the HTTP session between runs."""

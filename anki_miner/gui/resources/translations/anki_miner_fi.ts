@@ -542,6 +542,10 @@ Poistetaanko ne Ankista? Niiden kertaushistoria poistetaan samalla. Toimintoa ei
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>Valitse muistiinpanotyyppi…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>Mittasanakenttä</translation>
     </message>
@@ -742,10 +746,6 @@ Poistetaanko ne Ankista? Niiden kertaushistoria poistetaan samalla. Toimintoa ei
         <translation>Uusien korttien kohdepakka.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>Valitse muistiinpanotyyppi…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>Muistiinpanotyyppi</translation>
     </message>
@@ -870,8 +870,8 @@ Poistetaanko ne Ankista? Niiden kertaushistoria poistetaan samalla. Toimintoa ei
         <translation>Ilmauksen äänikenttä</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>Sanan ääntämisen ääni; tyhjä poistaa käytöstä. Määritä lähteet Ääni-asetuksissa.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>Sanan ääntämisääni; tyhjä poistaa käytöstä. Lähteet ovat kohdassa Asetukset → Sanojen ääni.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -982,8 +982,8 @@ Poistetaanko ne Ankista? Niiden kertaushistoria poistetaan samalla. Toimintoa ei
         <translation>Käännöskenttä</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>Tallentaa lauseen toissijaisen kielen tekstitysrivin (Video -&gt; Yksittäinen, kun toissijaiset tekstitykset on otettu käyttöön kohdassa Lauseet). Tyhjä = ohita.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>Tallentaa käännösrivin toisesta tekstityksestä. Ota se käyttöön kohdassa Asetukset → Lauseet. Tyhjä = ohita.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1142,6 +1142,14 @@ Jatketaanko silti?</translation>
         <translation>Ladataan Anki Miner v%1</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>Päivitystä ei voitu ladata. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>Päivitystä ei voitu asentaa: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>Viimeistele tai peruuta käynnissä oleva tehtävä ja käynnistä sitten uudelleen päivittääksesi.</translation>
     </message>
@@ -1234,8 +1242,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 Tuetut muodot: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (puhujakohtaiset alikansiot), vanha JPod ({reading} - {expression} -nimet).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>Tämä äänipaketti on jo asennettu.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>Paketti %1/%2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>Äänipakettia ei voitu tuoda.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Mitään ei tuotu.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1250,10 +1270,6 @@ Tuetut muodot: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (
         <translation>Peruttu ennen jäljellä olevia paketteja.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>Mitään ei tuotu.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>Äänipaketit lisätty</translation>
     </message>
@@ -1264,10 +1280,6 @@ Tuetut muodot: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (
     <message>
         <source>Cancelling…</source>
         <translation>Peruutetaan…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>Äänipakettia ei voitu tuoda.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1296,6 +1308,10 @@ Tuetut muodot: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Androidin äänitietokantaa ei voitu lisätä.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>Tämä Androidin äänitietokanta on jo asennettu.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1968,6 +1984,10 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Louhitaan sarjaa %1/%2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>Joitakin jaksoja ei voitu louhia.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>Kansiota ei löydy: %1</translation>
     </message>
@@ -2076,6 +2096,22 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Äänikirjan synkronointi</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>Tekstityksiä ei kirjoitettu — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>Mikään tässä äänessä ei vastannut kirjaa.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Tämän tiedoston ääntä ei voitu lukea.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>Kirjaa ei voitu avata.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>Äänikirja</translation>
     </message>
@@ -2086,6 +2122,10 @@ Indeksitiedostoja ei poisteta.</translation>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>Litteroi äänikirjan ja ajoittaa kirjan omat lauseet sen mukaan, ja kirjoittaa .srt-tiedoston kunkin äänitiedoston viereen. Kansio luetaan yhtenä kirjana tiedostonimien järjestyksessä.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>EPUB- tai tekstitiedosto:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2106,10 +2146,6 @@ Indeksitiedostoja ei poisteta.</translation>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>Kansion kaikki äänitiedostot tiedostonimen mukaisessa järjestyksessä, kustakin yksi .srt. Kirjakansioista koostuva kansio (jokaisessa oma EPUB ja ääni) synkronoi kirjat vuorotellen.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>EPUB- tai tekstitiedosto:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2220,6 +2256,10 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Kohdekansioon ei voi kirjoittaa.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Kohdekansiota ei enää ole.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Litterointimalli %1 ei ole valmiina.</translation>
     </message>
@@ -2234,6 +2274,10 @@ Indeksitiedostoja ei poisteta.</translation>
     <message>
         <source>Books: %1 — %2</source>
         <translation>Kirjat: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Näytönohjainta ei voitu käyttää. Litteroidaan suorittimella, mikä on hitaampaa.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2254,12 +2298,12 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Kohdetta %1 ei voitu ladata: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>Sen kirjaa ei voitu ladata</translation>
+        <source>its book could not be loaded</source>
+        <translation>sen kirjaa ei voitu ladata</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Ohitettu, on jo olemassa</translation>
+        <source>already exists</source>
+        <translation>on jo olemassa</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2286,8 +2330,8 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>%1 lausetta ajoitettu, %2 välissä olevalla ei ollut ääntä</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Puhetta ei havaittu</translation>
+        <source>no speech detected</source>
+        <translation>puhetta ei havaittu</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2884,12 +2928,12 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Luo tekstitykset äänestä paikallisella Whisper-mallilla, kun niitä ei ole.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>Siirrä resurssien tallennuskansio</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>Vaihda sanakirjojen tallennuskansiota</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>Vaihda sanakirjojen ja muiden indeksoitujen resurssien tallennuspaikkaa, palauta ne levyltä tai tuo kaikki uudelleen.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>Valitse, mihin sanakirjat tallennetaan. Jo asennettuja sanakirjoja ei siirretä. Palauta levyltä ja Tuo kaikki uudelleen ovat samalla sivulla.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2956,8 +3000,8 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Ota kohtauksesta pysäytyskuva korttiin. Rajaa mangakuvat puhekuplaan näyttää koko sivun sijaan kuplan ja sitä ympäröivän piirroksen.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>Animoidut leikkeet (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>Animoidut leikkeet (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2992,8 +3036,8 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Korttien tyyli / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>Käytä sisäänrakennettua korttityyliä tai omaa CSS:ää.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>Määritelmät muotoillaan automaattisesti, myös kunkin sanakirjan omalla tyylillä. Päivitä vanhempien korttien tyyli valitsemalla Tyyli kohdassa Apuvälineet → Täydennys.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3044,6 +3088,14 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Aseta AnkiConnect-osoite; Päivitä tarkistaa yhteyden käynnissä olevaan Ankiin uudelleen. Jos AnkiConnect on määritetty käyttämään API-avainta, lisää se osoitteeseen: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner lähettää sen jokaisen pyynnön mukana eikä koskaan kirjoita sitä lokiin.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Avaa Anki yhdessä Anki Minerin kanssa</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Käynnistä Anki, kun Anki Miner avataan, jos se ei ole jo käynnissä.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>Synkronoi Anki louhinnan jälkeen</translation>
     </message>
@@ -3060,12 +3112,36 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Täytä automaattisesti lukee muistiinpanotyyppisi kentät ja täyttää kaikki vastaavuudet. Lapis, Kiku ja Senren (vain japani) sekä Anki Miner Note tunnistetaan ja täytetään kokonaan.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>Valitse korttityyppi</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>Valitse merkintäkentällisille muistiinpanotyypeille, kuten JP Mining Note, millainen kortti kustakin sanasta tulee: sana ja lause, napsautus, lause tai ääni.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>Luo kortit esiintymisjärjestyksessä</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>Lisää kortit Ankiin siinä järjestyksessä, jossa niiden sanat esiintyvät mediassa.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>Lihavoi louhittu sana lauseessa</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>Lihavoi louhittu sana korttiesi lausekentissä.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>Louhi kokonaiset lauseet tekstitysrivien yli</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>Yhdistä vierekkäiset tekstitysrivit, jotta kortissa on koko lause eikä vain katkelma.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3144,8 +3220,8 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Synkronoi äänikirja sen EPUBiin</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>Litteroi äänikirja ja ajoita kirjan omat lauseet sen mukaan, jolloin syntyy .srt-tiedosto, jota Äänikirjat-välilehti, Lukeminen → Tekstitykset tai lukuohjelma voi käyttää. Toinen ajo samalle äänelle käyttää tallennettua litterointia uudelleen sen sijaan, että litteroisi uudestaan.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>Litteroi äänikirja ja ajoita kirjan omat lauseet sen mukaan. Tuloksena on .srt, jota Äänikirjat-välilehti, Lukeminen → Tekstitykset tai lukuohjelma voi käyttää. Uusi ajo samalla äänellä käyttää tallennettua litterointia eikä litteroi uudelleen.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3346,8 +3422,8 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Asetukset ovat muuttuneet tämän läpikäynnin jälkeen; käy läpi uudelleen ennen käyttöönottoa.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Pakkojen nimiä ei voitu hakea Ankista — käydään läpi kaikki pakat.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Pakkojen nimiä ei voitu hakea Ankista — onko Anki käynnissä?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3548,8 +3624,8 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Näitä kenttiä ei ole muistiinpanotyypissä: {fields}. Korjaa ne kohdassa Asetukset → Kortit ja Anki.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>Ohitettu (resurssia ei ladattu): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>Ohitettu, lähdettä ei ole määritetty asetuksissa: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3605,8 +3681,8 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>Tunnisteen lisääminen epäonnistui joissakin muistiinpanoissa (katso loki).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>Tunnisteiden lisäys epäonnistui joihinkin muistiinpanoihin.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3620,6 +3696,13 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>
             <numerusform>%n mediatiedostoa ei voitu lisätä Ankiin; yritä uudelleen käymällä läpi uudestaan.</numerusform>
             <numerusform>%n mediatiedostoa ei voitu lisätä Ankiin; yritä uudelleen käymällä läpi uudestaan.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>Täydennystä ei voitu viedä loppuun. %n muistiinpano oli jo päivitetty.</numerusform>
+            <numerusform>Täydennystä ei voitu viedä loppuun. %n muistiinpanoa oli jo päivitetty.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3756,6 +3839,30 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Tämä ffmpeg-versio ei pysty kirjoittamaan valittua muotoa. Valitse toinen muoto tai asenna toinen ffmpeg-versio.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>Tälle tiedostolle ei löytynyt tekstityksiä. Valitse tekstitystiedosto.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>Valittua tekstitysraitaa ei ole tässä tiedostossa.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>Tässä tiedostossa on vain kuvatekstityksiä, joita ei voi tiivistää.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>Tämän tiedoston sisältämiä tekstityksiä ei voitu lukea. Valitse tekstitystiedosto.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>Tämän tiedoston tekstityksistä ei löytynyt dialogia.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Tässä tiedostossa ei ole ääniraitaa.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Lähde</translation>
     </message>
@@ -3766,22 +3873,6 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>Tiivistä video- tai äänitiedosto pelkäksi puhutuksi dialogiksi.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>Mediatiedosto:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>Tekstitystiedosto:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>Mediakansio:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>Tekstityskansio:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3804,6 +3895,10 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Tiivistä valitun kansion kaikki mediatiedostot.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>Mediatiedosto:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Tähän kenttään valitaan video- tai äänitiedosto.</translation>
     </message>
@@ -3824,6 +3919,10 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Valitse tiivistettävä ääniraita tai upotettu tekstitysraita.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>Tekstitystiedosto:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>Valinnainen — löydetään automaattisesti</translation>
     </message>
@@ -3832,16 +3931,32 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Tähän kenttään valitaan tekstitystiedosto.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>Mediakansio:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>Tekstityskansio:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>Valinnainen. Kun tämä on asetettu, media yhdistetään tekstityksiin jaksonumeron mukaan; muuten kukin tiedosto tunnistetaan automaattisesti.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>Valinnat</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>Täyte:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>Tekstityksen siirto:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Muoto:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Valinnat</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3852,20 +3967,12 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Jokaisen dialogirivin molemmin puolin säilytettävä hiljaisuus ennen yhdistämistä.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>Tekstityksen siirto:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> sekuntia</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>Säädä tekstityksen ajoitusta (positiivinen = myöhemmäksi, negatiivinen = aiemmaksi)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>Muoto:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3968,12 +4075,20 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Yhdistetty tiedosto on jo olemassa. Nimeä se uudelleen tai valitse Korvaa.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>Kansiosta ei löytynyt mediatiedostoja.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>Useat mediatiedostot kirjoittaisivat samaan tulostiedostoon.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>Kohdekansioon ei voi kirjoittaa.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Kohdekansiota ei enää ole.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -3996,10 +4111,6 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Tekstityskansiota ei enää ole.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>Kansiosta ei löytynyt mediatiedostoja.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>Mediakansiota ei voitu käydä läpi.</translation>
     </message>
@@ -4008,8 +4119,12 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Yhdistettiin %1/%2 mediatiedostoa.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>Yhdistämättömät mediatiedostot: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Tekstitystä ei löytynyt: %1 ja %2 muuta.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Tekstitystä ei löytynyt: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4038,8 +4153,8 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Yhdistetään: %1 %</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Ohitettu, on jo olemassa</translation>
+        <source>already exists</source>
+        <translation>on jo olemassa</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4080,6 +4195,10 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>Dialogirivejä ei löytynyt: %1</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1: ei ääniraitaa.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4164,10 +4283,6 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Peruuta</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>Kauden kansiot</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>Videokansio:</translation>
     </message>
@@ -4188,6 +4303,18 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Käännöksen siirto:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>Pakan nimi:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>Sanojen valinta:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>Kauden kansiot</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> sekuntia</translation>
     </message>
@@ -4202,14 +4329,6 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
     <message>
         <source>Deck Settings</source>
         <translation>Pakan asetukset</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>Pakan nimi:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>Sanojen valinta:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4379,12 +4498,16 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Lähdepakka:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>Valitse pakka…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>Sanakenttä:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>Uusi pakka:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>Valitse pakka…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4397,10 +4520,6 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
     <message>
         <source>(none — generate)</source>
         <translation>(ei mitään — luo)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>Uusi pakka:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4601,10 +4720,17 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>Anki ei hyväksynyt %n muistiinpanoa (katso loki).</numerusform>
-            <numerusform>Anki ei hyväksynyt %n muistiinpanoa (katso loki).</numerusform>
+            <numerusform>Anki ei hyväksynyt %n muistiinpanoa.</numerusform>
+            <numerusform>Anki ei hyväksynyt %n muistiinpanoa.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>Pakkasuodatusta ei voitu viedä loppuun. %n muistiinpano oli jo kopioitu.</numerusform>
+            <numerusform>Pakkasuodatusta ei voitu viedä loppuun. %n muistiinpanoa oli jo kopioitu.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4682,12 +4808,20 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
         <translation>Sanakirjat (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>Tämä sanakirja on jo asennettu.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>Sanakirja %1/%2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>Sanakirjaa ei voitu tuoda.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Mitään ei tuotu.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4708,10 +4842,6 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>Peruttu ennen jäljellä olevia sanakirjoja.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>Mitään ei tuotu.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5082,6 +5212,14 @@ Levyltä ei poisteta tiedostoja.</translation>
         <translation>Ladataan yt-dlp:tä…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp:tä ei voitu ladata.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Yritä uudelleen</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>Edistyminen</translation>
     </message>
@@ -5199,6 +5337,14 @@ Levyltä ei poisteta tiedostoja.</translation>
         <translation>Laatu:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>Mukautettu muoto:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>Äänen kieli:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>Paras saatavilla</translation>
     </message>
@@ -5231,10 +5377,6 @@ Levyltä ei poisteta tiedostoja.</translation>
         <translation>Mukautettu muoto…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>Mukautettu muoto:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>yt-dlp:n muotomerkkijono, esim. bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5257,10 +5399,6 @@ Levyltä ei poisteta tiedostoja.</translation>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>Valitse tekstityskielet nimen perusteella.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>Äänen kieli:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5388,10 +5526,6 @@ Levyltä ei poisteta tiedostoja.</translation>
         <source>Already downloaded</source>
         <translation>Ladattu jo</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>Peruttu</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5433,6 +5567,10 @@ Levyltä ei poisteta tiedostoja.</translation>
         <translation>Lauseäänen TTS palautti muita kuin äänivastauksia (todennäköisesti pyyntörajoitus) — lauseen ääni ohitettiin tällä ajolla, yritetään uudelleen seuraavalla</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 ei vastaa. Lähde ohitetaan tämän ajon loppuun asti; seuraava ajo yrittää sitä uudelleen.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>Haetaan sanojen ääntä</translation>
     </message>
@@ -5471,6 +5609,14 @@ Levyltä ei poisteta tiedostoja.</translation>
     <message>
         <source>hanja-containing</source>
         <translation>hanjaa sisältävät</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Odotetaan, että Anki saa synkronoinnin valmiiksi…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki ei ole käynnissä. Jatka avaamalla Anki.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5549,13 +5695,6 @@ Levyltä ei poisteta tiedostoja.</translation>
         <translation>Ymmärrys: %1 % sanoista jo tunnettuja</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>Tämän ajon %n sana on jo tunnettu — uusia kortteja ei luotu</numerusform>
-            <numerusform>Kaikki tämän ajon %n sanaa ovat jo tunnettuja — uusia kortteja ei luotu</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>Sallittujen luettelo: %n sana sisällytettiin pakotetusti</numerusform>
@@ -5565,6 +5704,10 @@ Levyltä ei poisteta tiedostoja.</translation>
     <message>
         <source>Including words already known</source>
         <translation>Sisällytetään myös jo tunnetut sanat</translation>
+    </message>
+    <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>Tunnettujen sanojen luetteloa ei voitu lukea. Tunnetuiksi merkitsemiäsi sanoja voi näkyä tässä ajossa.</translation>
     </message>
     <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
@@ -5577,6 +5720,14 @@ Levyltä ei poisteta tiedostoja.</translation>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>Vain %1 % ensimmäisistä %2 sanasta löytyy sanakirjoistasi. Onko tämä tiedosto louhimallasi kielellä?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>Ääniraitaa kielellä %1 ei löytynyt. Käytetään raitaa %2.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>Ääniraitaa kielellä %1 ei löytynyt. Käytetään raitaa %2 (%3).</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5672,10 +5823,10 @@ Levyltä ei poisteta tiedostoja.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>Ohitettiin %n sana, jonka Anki merkitsi kaksoiskappaleeksi (sama Ilmaus)</numerusform>
-            <numerusform>Ohitettiin %n sanaa, jotka Anki merkitsi kaksoiskappaleiksi (sama Ilmaus)</numerusform>
+            <numerusform>Ohitettiin %n sana, joka on jo Ankissa</numerusform>
+            <numerusform>Ohitettiin %n sanaa, jotka ovat jo Ankissa</numerusform>
         </translation>
     </message>
     <message>
@@ -5977,20 +6128,20 @@ Levyltä ei poisteta tiedostoja.</translation>
         <translation>Sanat pysyvät tunnettuina, vaikka niiden Anki-kortit poistetaan, jäädytetään tai siirretään pois jätettyyn pakkaan. Rakenna uudelleen (Hallitse tunnettuja sanoja -ikkunassa) unohtaa ne.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>Hallitse tunnettuja sanoja…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>Näytä, poista, vie tai nollaa sanat, jotka olet lisännyt paikalliseen tunnettujen sanojen luetteloosi Sanakuraattorista.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>Pidä tunnettujen sanojen kanakirjoitusasuja tunnettuina</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>Kun tekstitys kirjoittaa sanan kanalla (esim. うなずく) ja kanjeilla kirjoitettu sanakirjamuoto (頷く) on jo kokoelmassasi tai tunnettujen luettelossa, ohita se sen sijaan, että luotaisiin toinen kortti. Kanjikirjoitusasuja ei koskaan yhdistetä näin.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>Hallitse tunnettuja sanoja…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>Näytä, poista, vie tai nollaa sanat, jotka olet lisännyt paikalliseen tunnettujen sanojen luetteloosi Sanakuraattorista.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6217,6 +6368,10 @@ Levyltä ei poisteta tiedostoja.</translation>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>Yleisyyslähdettä ei voitu tuoda.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>Tämä yleisyyslähde on jo asennettu.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6755,6 +6910,14 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Hallitse tunnettuja sanoja</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>Ladataan…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>Tunnettujen sanojen luetteloa ei voitu avata.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>Paikalliset tunnetut sanat</translation>
     </message>
@@ -6823,6 +6986,10 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Sinun lisäämäsi: %1 · Anki Minerin louhima: %2 · Ankista: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>Tunnettujen sanojen luetteloa ei voitu muuttaa.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>jpdb-kertausvienti</translation>
     </message>
@@ -6869,18 +7036,18 @@ Indeksitiedostoja ei poisteta.</translation>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
-        <translation>Tunnistettu: %1 — jokainen merkintä tuodaan.
+Words found: %2. Continue?</source>
+        <translation>Tunnistettu: %1 — kaikki merkinnät tuodaan.
 
-Lisättäviä sanoja: %2. Jatketaanko?</translation>
+Löydettyjä sanoja: %2. Jatketaanko?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
-        <translation>Tunnistettu: %1 — %2 merkintää, joista %3 lasketaan tunnetuiksi.
+Words found: %3. Continue?</source>
+        <translation>Tunnistettu: %1 — merkintöjä %2, joista tunnetuiksi katsotaan %3.
 
-Lisättäviä sanoja: %3. Jatketaanko?</translation>
+Löydettyjä sanoja: %3. Jatketaanko?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7248,6 +7415,10 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <translation>Äänenvoimakkuus</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>Asetukset ovat varattuina latauksen tai tuonnin vuoksi. Yritä uudelleen, kun se valmistuu.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner päivitetty</translation>
     </message>
@@ -7356,10 +7527,6 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <translation>Liity Discordiin</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>Asetukset ovat varattuina latauksen tai tuonnin vuoksi. Yritä uudelleen, kun se valmistuu.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>Työpöydän pikakuvaketta ei voitu luoda.</translation>
     </message>
@@ -7416,8 +7583,20 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <translation>Mikään sanakirjoistasi ei julkaise päivityksiä.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>Sanakirjat ovat ajan tasalla (tarkistamatta jäi %1).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>Sanakirjapäivityksiä ei voitu tarkistaa. Tarkista internetyhteytesi.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>Sanakirjapäivityksiä ei voitu tarkistaa. Yritä myöhemmin uudelleen.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>Tarkistus ei onnistunut: %1. Muut ovat ajan tasalla.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>%1 sanakirjaa ei voitu tarkistaa. Muut ovat ajan tasalla.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7508,6 +7687,10 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <translation>JMdict valmis (%1 merkintää)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>JMdict-sanakirjaa ei voitu valmistella.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>Versio %1 on saatavilla.</translation>
     </message>
@@ -7596,10 +7779,6 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <translation>Irrotetaan mediaa: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>äänen irrotus epäonnistui</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>Ei ääntä: %1</translation>
     </message>
@@ -7607,9 +7786,23 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <source>No screenshot: %1</source>
         <translation>Ei kuvakaappausta: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>Ääni tai kuva epäonnistui %n sanalle: %1</numerusform>
+            <numerusform>Ääni tai kuva epäonnistui %n sanalle: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>Ääni tai kuva epäonnistui %n sanalle.</numerusform>
+            <numerusform>Ääni tai kuva epäonnistui %n sanalle.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>median irrotus epäonnistui — katso loki</translation>
+        <source>Cards without audio: %1</source>
+        <translation>Kortit ilman ääntä: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7848,10 +8041,6 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <translation>Louhintakieli</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Kieli</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>Vaihtaminen vaihtaa sanakirjat, suodattimet, pakan ja korttien kentät kyseisen kielen omiin asetuksiin. Käyttöliittymän kieli on erillinen (Asetukset → Yleiset).</translation>
     </message>
@@ -7922,6 +8111,54 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <translation>AnkiConnectiin ei saada yhteyttä. Onko Anki käynnissä?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Anki synkronoi. Odota, että se valmistuu, ja yritä sitten uudelleen.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki on varattu eikä vastannut. Odota, että se valmistuu, ja yritä sitten uudelleen.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>Pakkaa '%1' ei ole Ankissa. Valitse olemassa oleva pakka kohdassa Asetukset → Kortit ja Anki.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Muistiinpanotyyppiä ei ole vielä valittu. Valitse se kohdassa Asetukset → Kortit ja Anki.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Muistiinpanotyyppiä '%1' ei ole Ankissa. Valitse toinen kohdassa Asetukset → Kortit ja Anki.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>Korttien kentät eivät sovi muistiinpanotyyppiisi. Korjaa ne kohdassa Asetukset → Kortit ja Anki.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>Tässä tiedostossa ei ole videokuvaa.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>Tätä videotiedostoa ei voi lukea.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Louhinta tarvitsee sanakirjan. Lisää sellainen kohdassa Asetukset → Sanakirjat.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>%1 on tuotava uudelleen sovelluspäivityksen jälkeen. Valitse asetuksissa Muut → Tuo kaikki uudelleen.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>Epäonnistui: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Avaa asetukset</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>Louhinta epäonnistui.</translation>
     </message>
@@ -7944,10 +8181,6 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
     <message>
         <source>Waiting for your word review</source>
         <translation>Odotetaan sanojen tarkistusta</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>Epäonnistui: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8087,6 +8320,14 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <translation>mokuroa ei ole asennettu. Asenna se Manga-OCR:n asetusosiossa.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>Näytönohjaimen muisti loppui. Poista valinta ”Käytä GPU:ta, kun mahdollista” ja suorita uudelleen.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>OCR-malleja ei voitu ladata. Tarkista verkkoyhteytesi.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>Manga</translation>
     </message>
@@ -8216,20 +8457,20 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
         <translation>Kansiota ei enää ole.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>Mangakansioon ei voi kirjoittaa.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro kirjoittaa .mokuro-tiedostot niteiden viereen; tarkista käyttöoikeudet kohteelle %1.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>Kansiosta ei löytynyt manganiteitä.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>Nide on sivukuvien kansio (.jpg, .png, .webp, .avif) tai .cbz/.zip-arkisto. Sarjakansio sisältää yhden tällaisen kutakin nidettä kohden.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>Mangakansioon ei voi kirjoittaa.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro kirjoittaa .mokuro-tiedostot niteiden viereen; tarkista käyttöoikeudet kohteelle %1.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8392,6 +8633,10 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>Sävelkorkolähdettä ei voitu tuoda.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>Tämä sävelkorkolähde on jo asennettu.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8714,6 +8959,14 @@ Indeksitiedostoja ei poisteta.</translation>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>Lisättiin %1 videota soittolistalta '%2'.</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1 on yksityinen tai poistettu.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>%1 ovat yksityisiä tai poistettuja.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9551,6 +9804,10 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Picture-kenttää ei ole yhdistetty kohdassa Asetukset → Kortit ja Anki, joten pakan kuvia ei kopioida.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>Avaa asetukset</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>Aloitetaan…</translation>
     </message>
@@ -10082,6 +10339,10 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Yhtään sivua ei voitu hakea.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>%1/%2 sivusta ei voitu hakea.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>Haettiin %1.</translation>
     </message>
@@ -10094,8 +10355,16 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Sivulle ei saatu yhteyttä. Tarkista osoite ja verkkoyhteytesi.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>Sivusto ei lähettänyt sivua.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>Tätä sivua ei ole olemassa. Tarkista osoite.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>Sivusto ei vastaa juuri nyt. Yritä myöhemmin uudelleen.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>Sivusto ei lähettänyt sivua. Kopioi teksti selaimestasi ja liitä se tähän.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10110,8 +10379,8 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Tämä ei ole verkko-osoite.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>Sivulta ei löytynyt artikkelitekstiä. Sivuja, jotka piirtävät tekstinsä JavaScriptillä, ei voi lukea.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>Tältä sivulta ei löytynyt artikkelitekstiä. Kopioi teksti selaimestasi ja liitä se tähän.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10519,6 +10788,10 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Peruuta</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>Yritä uudelleen</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>Yritä käyttöönottoa uudelleen</translation>
     </message>
@@ -10537,6 +10810,10 @@ Indeksitiedostoja ei poisteta.</translation>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>Resurssiasetukset ovat varattuina tai niitä ei voitu tallentaa. Odota käynnissä olevan tehtävän valmistumista ja yritä uudelleen.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>Louhintakieli tai resurssikansio on vaihtunut. Aloita lataus uudelleen.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10657,16 +10934,20 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Tuotu, mutta ei otettu käyttöön. Yritä uudelleen painamalla Lataa.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>%1 asennettu, %2 epäonnistui.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>Resursseja ei asennettu.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>Resurssit asennettu.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>Sanakirja asennettu. Asennus ei onnistunut: %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>Sanakirjaa ei asennettu. %1 Yritä uudelleen painamalla Lataa.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>Asennus ei onnistunut: %1. %2 Yritä uudelleen painamalla Lataa.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10713,6 +10994,22 @@ Indeksitiedostoja ei poisteta.</translation>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>Kortteja ei luotu. Kaikki sanat ovat jo tunnettuja.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>Kortteja ei luotu. Sanoja ei löytynyt.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>Kortteja ei luotu. Sanakirjoissasi ei ole merkintää millekään uudelle sanalle.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>Kortteja ei luotu. Suodattimesi poistivat kaikki uudet sanat.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>Kortteja ei luotu. Anki ei hyväksynyt niitä.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10870,6 +11167,10 @@ Indeksitiedostoja ei poisteta.</translation>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10919,6 +11220,10 @@ Indeksitiedostoja ei poisteta.</translation>
     <message>
         <source>Export words…</source>
         <translation>Vie sanat…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>Voit kumota, kun louhinta on valmis.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11263,40 +11568,40 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Sanakirjakansiota ei voitu käydä läpi: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>Sanakirjaketjua ei voitu ladata: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>Sanakirjojasi ei voitu ladata. Tuo ne uudelleen kohdassa Asetukset → Sanakirjat.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>Sanakirjaketju ladattu: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>Ohitetaan käytettävissä olemattomat lähteet: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>Sanakirjaa '%1' ei voitu ladata. Tuo se uudelleen kohdassa Asetukset → Sanakirjat.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>Korteissa ei ole määritelmiä, ennen kuin lisäät sanakirjan kohdassa Asetukset → Sanakirjat.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Louhinta tarvitsee sanakirjan. Lisää sellainen kohdassa Asetukset → Sanakirjat.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>Sävelkorkolähde '%1' ei ole käytettävissä; ohitettu</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Sävelkorkolähdettä '%1' ei voitu ladata. Tuo se uudelleen kohdassa Asetukset → Sävelkorko.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>Sävelkorkotiedot ladattu: lähteitä %1, merkintöjä %2</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>Sävelkorkotietoja ei voitu ladata: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Sävelkorkotietoja ei voitu ladata. Tuo ne uudelleen kohdassa Asetukset → Sävelkorko.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>Yleisyystiedot ladattu: lähteitä %1, merkintöjä %2</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>Yleisyystietoja ei voitu ladata: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>Yleisyystietoja ei voitu ladata. Tuo ne uudelleen kohdassa Asetukset → Yleisyys.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11307,8 +11612,8 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Ohitetaan äänipaketin merkintä, jolla ei ole paketin tunnusta</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>Äänipaketti '%1' ei ole käytettävissä; ohitettu</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>Äänipakettia '%1' ei voitu ladata. Tuo se uudelleen kohdassa Asetukset → Sanojen ääni.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11491,8 +11796,28 @@ Sovelluspäivityksen jälkeen toimimattomaksi muuttunut lähde korjataan Tuo kai
         <translation>Ladataan…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>yt-dlp:tä ei voitu päivittää. Tarkista yhteys ja yritä uudelleen.</translation>
+        <source>No internet connection.</source>
+        <translation>Ei internetyhteyttä.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub rajoittaa pyyntöjä. Yritä uudelleen tunnin kuluttua.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>Uutta versiota julkaistaan vielä. Yritä myöhemmin uudelleen.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>Tälle järjestelmälle ei ole yt-dlp-versiota. Asenna yt-dlp ja lisää se PATHiin.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub ei antanut käyttökelpoista vastausta. Yritä myöhemmin uudelleen.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>yt-dlp:tä ei voitu päivittää.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11597,6 +11922,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Palautetaanko kaikki asetukset oletuksiin?
 
 Asennetut resurssit ja teema säilytetään.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>Asetuksia ei voitu palauttaa oletuksiin.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -11986,6 +12315,18 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Tekstitysten luonti</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>Tekstityksiä ei luotu — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Tämän tiedoston ääntä ei voitu lukea.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Tässä tiedostossa ei ole ääniraitaa.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Lähde</translation>
     </message>
@@ -11994,12 +12335,20 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Kieli:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>Litterointi ei ole valmiina. Viimeistele käyttöönotto kohdassa Asetukset → Litterointi ja kohdistus.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>Tila:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>Video- tai äänitiedosto:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>Video- tai äänikansio:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>Litterointi ei ole valmiina. Viimeistele käyttöönotto kohdassa Asetukset → Litterointi ja kohdistus.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -12018,16 +12367,8 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Litteroi jokainen valitun kansion video- tai äänitiedosto.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>Video- tai äänitiedosto:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Tähän kenttään valitaan video- tai äänitiedosto.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>Video- tai äänikansio:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12066,12 +12407,20 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Kohdekansioon ei voi kirjoittaa.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Kohdekansiota ei enää ole.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Litterointimalli %1 ei ole valmiina.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>Avaa litterointiasetukset</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Näytönohjainta ei voitu käyttää. Litteroidaan suorittimella, mikä on hitaampaa.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12104,8 +12453,8 @@ Asennetut resurssit ja teema säilytetään.</translation>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Ohitettu, on jo olemassa</translation>
+        <source>already exists</source>
+        <translation>on jo olemassa</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12120,8 +12469,12 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Valmis</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Puhetta ei havaittu</translation>
+        <source>no speech detected</source>
+        <translation>puhetta ei havaittu</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1: ei ääniraitaa.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12289,6 +12642,10 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Tekstityskansio:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>Kohdista:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>Tila:</translation>
     </message>
@@ -12315,10 +12672,6 @@ Asennetut resurssit ja teema säilytetään.</translation>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>Tähän kenttään valitaan tekstitystiedosto.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>Kohdista:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12405,6 +12758,10 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Kohdekansioon ei voi kirjoittaa.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Kohdekansiota ei enää ole.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>Valitse videotiedosto ennen tekstitysten uudelleenajoitusta.</translation>
     </message>
@@ -12433,12 +12790,20 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Tekstityskansiota ei enää ole.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>Kansiosta ei löytynyt videoita.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>Paritettu %1/%2 videotiedostoa.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>Parittomat videotiedostot: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Tekstitystä ei löytynyt: %1 ja %2 muuta.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Tekstitystä ei löytynyt: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12455,8 +12820,8 @@ Asennetut resurssit ja teema säilytetään.</translation>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Ohitettu, on jo olemassa</translation>
+        <source>already exists</source>
+        <translation>on jo olemassa</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12467,15 +12832,23 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Ajoitettu uudelleen työkalulla %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>ei luotettavaa kohdistusta</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>Uudelleenajoitus epäonnistui (%1): %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>Tätä tekstitystä ei voitu sovittaa videoon. Se voi kuulua toiseen jaksoon tai leikkausversioon.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>Tässä videossa ei ole ääniraitaa.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>Tekstitystiedostossa ei ole rivejä.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>viitetekstityksessä ei ole dialogirivejä</translation>
@@ -12491,10 +12864,6 @@ Asennetut resurssit ja teema säilytetään.</translation>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>Työkalun %1 tulos hylättiin: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>ei luotettavaa kohdistusta</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12659,10 +13028,6 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Vulkan-malli</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>Lataa malli</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>Lataa valitun Whisper-mallin painot Anki Minerin ASR-mallikansioon. Vaaditaan ennen kuin tekstitysten luonti voi toimia.</translation>
     </message>
@@ -12753,6 +13118,14 @@ Asennetut resurssit ja teema säilytetään.</translation>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>Ota puheentunnistus käyttöön (noin %1 Mt)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>Lataa malli</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>Lataa malli (noin %1 Mt)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -13055,6 +13428,10 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Raitojen irrotus</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>Mitään ei tallennettu. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Video</translation>
     </message>
@@ -13250,6 +13627,10 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Kohdekansioon ei voi kirjoittaa.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Kohdekansiota ei enää ole.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>Tallennetaan raitoja videosta %1/%2</translation>
     </message>
@@ -13328,16 +13709,16 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Napsauta teeman esikatselua ottaaksesi sen heti käyttöön; &lt;b&gt;Kumoa&lt;/b&gt; peruu sen. Merkitse teemat tähdellä, niin ne lisätään oikean yläkulman valitsimeen.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>Avaa teemakansio</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>Kumoa</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>Palauta teema, joka oli käytössä, kun tämä välilehti avattiin.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>Avaa teemakansio</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13420,6 +13801,10 @@ Asennetut resurssit ja teema säilytetään.</translation>
     <message>
         <source>Update now</source>
         <translation>Päivitä nyt</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Yritä uudelleen</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13553,6 +13938,10 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Video-OCR</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>Tekstityksiä ei tallennettu — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>Luetaan tekstityksiä tiedostosta %1/%2</translation>
     </message>
@@ -13581,6 +13970,18 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Tila:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>Videotiedosto:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>Lue lähteestä:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>Videokansio:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>Yksittäinen tiedosto</translation>
     </message>
@@ -13597,36 +13998,24 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Lue kansion jokainen video samalla alueella.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>Videotiedosto:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>Tähän kenttään käy video tai kuvatekstitystiedosto (.sup, .idx, .sub).</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>Lue lähteestä:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>Lue kuvaan piirretty teksti tai jokin videon kuvatekstitysraidoista.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>Videokansio:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>Tekstitysalue</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>Aseta alue…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>Piirrä laatikko sen kohdan ympärille, jossa dialogi näkyy. Samaa aluetta käytetään kansion jokaiselle videolle.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>Aseta alue…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13733,6 +14122,10 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Kohdekansioon ei voi kirjoittaa.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Kohdekansiota ei enää ole.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>Valitse video ennen tekstitysten lukemista.</translation>
     </message>
@@ -13755,8 +14148,8 @@ Asennetut resurssit ja teema säilytetään.</translation>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Ohitettu, on jo olemassa</translation>
+        <source>already exists</source>
+        <translation>on jo olemassa</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13771,8 +14164,12 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Valmis</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>Alueelta ei löytynyt tekstityksiä</translation>
+        <source>no subtitles found in this track</source>
+        <translation>tältä raidalta ei löytynyt tekstityksiä</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>alueelta ei löytynyt tekstityksiä; aseta se uudelleen kuvassa, jossa näkyy tekstitys</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13797,8 +14194,8 @@ Asennetut resurssit ja teema säilytetään.</translation>
         <translation>Asetukset ovat muuttuneet tämän läpikäynnin jälkeen; käy läpi uudelleen ennen käyttöönottoa.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Pakkojen nimiä ei voitu hakea Ankista — käydään läpi kaikki pakat.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Pakkojen nimiä ei voitu hakea Ankista — onko Anki käynnissä?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13912,21 +14309,25 @@ Asennetut resurssit ja teema säilytetään.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>%n leike ohitettiin — lukeminen epäonnistui (katso loki).</numerusform>
-            <numerusform>%n leikettä ohitettiin — lukeminen epäonnistui (katso loki).</numerusform>
+            <numerusform>%n leike ohitettiin — ei voitu lukea.</numerusform>
+            <numerusform>%n leikettä ohitettiin — ei voitu lukea.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>Äänenvoimakkuus</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>Valmistui virhein.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>Valmis, mutta virheitä ilmeni — katso loki. %n leikettä ei voitu korvata; yritä uudelleen käymällä läpi uudestaan.</numerusform>
-            <numerusform>Valmis, mutta virheitä ilmeni — katso loki. %n leikettä ei voitu korvata; yritä uudelleen käymällä läpi uudestaan.</numerusform>
+            <numerusform>%n leikettä ei voitu korvata; yritä uudelleen käymällä läpi uudestaan.</numerusform>
+            <numerusform>%n leikettä ei voitu korvata; yritä uudelleen käymällä läpi uudestaan.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14336,8 +14737,8 @@ Lajittele sen mukaan käydäksesi pitkän tallenteen läpi järjestyksessä — 
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>Tämä ajo tarvitsee paikallista litterointia, mutta mallia %1 ei ole asennettu. Asenna se kohdassa Asetukset -&gt; Litterointi ja kohdistus tai aseta Tekstitykset-valinnaksi Vain valmiit.</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>Tämä ajo tarvitsee paikallista litterointia, mutta mallia %1 ei ole asennettu. Asenna se kohdassa Asetukset → Litterointi ja kohdistus tai valitse kohtaan Tekstitykset vaihtoehto Vain valmiit.</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14564,16 +14965,16 @@ Lajittele sen mukaan käydäksesi pitkän tallenteen läpi järjestyksessä — 
         <translation>Ladataan yt-dlp:tä…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp:tä ei voitu ladata.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Yritä uudelleen</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>Liitä video- tai soittolistalinkit YouTubesta, Bilibilistä tai muulta sivustolta, yksi riviä kohden, ja napsauta sitten Louhi</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>Tarkista sanat ennen louhintaa</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>Valitse, mistä sanoista tehdään kortit, kerran videota kohden.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14596,6 +14997,14 @@ Lajittele sen mukaan käydäksesi pitkän tallenteen läpi järjestyksessä — 
         <translation>Automaattinen käyttää videon omia tekstityksiä, kun niitä on, ja litteroi videon, kun niitä ei ole. Litteroi aina ohittaa valmiit tekstitykset. Vain valmiit ohittaa videon, jossa niitä ei ole.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Tarkista sanat ennen louhintaa</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>Valitse, mistä sanoista tehdään kortit, kerran videota kohden.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>Jotkin rivit eivät ole kelvollisia URL-osoitteita.</translation>
     </message>
@@ -14606,6 +15015,10 @@ Lajittele sen mukaan käydäksesi pitkän tallenteen läpi järjestyksessä — 
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>Yhtään videota ei voi louhia. Syy näkyy tapahtumalokissa.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>On jo jonossa. Tyhjennä jono, jos haluat louhia sen uudelleen.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

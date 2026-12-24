@@ -258,13 +258,15 @@ def dialect_word(text: str) -> str:
     reads every one of those into a mineable wrong lemma (``\u0648\u0645\u0634`` -> the verb ``\u0645\u0634``, ``\u0648\u0627\u0644\u0644\u064a`` -> the
     noun ``\u0644\u064a``). ``strip_proclitics`` cannot do this alone: its three-letter floor leaves ``\u0648\u0645\u0634``
     whole. The word returned is the front, so ``\u0648\u0645\u0634`` mines as ``\u0645\u0634`` and never as a cut ``\u0645\u0627\u0646``.
+
+    One preposition may stand before the word too (``\u0628\u0643\u062f\u0647``), under the same floor. The article
+    never does: ``\u0627\u0644\u0643\u0645\u0627\u0646`` is the violin, not ``\u0643\u0645\u0627\u0646`` "also".
     """
-    if text in AR_DIALECT_WORDS:
-        return text
-    if text[:1] in _CONJUNCTIONS and text[1:] in AR_DIALECT_WORDS:
-        return text[1:]
-    stripped = strip_proclitics(text)
-    return stripped if stripped in AR_DIALECT_WORDS else ""
+    rest = text[1:] if text[:1] in _CONJUNCTIONS else text
+    if rest in AR_DIALECT_WORDS:
+        return rest
+    bare = rest[1:] if rest[:1] in _PREPOSITIONS and len(rest) - 1 >= 3 else ""
+    return bare if bare in AR_DIALECT_WORDS else ""
 
 
 class ArabicMinedForm:

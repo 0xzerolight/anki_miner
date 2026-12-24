@@ -67,6 +67,9 @@ class PitchImportFlow(SourceChainImportFlow):
             add_failure_summary=QCoreApplication.translate(
                 "PitchImportFlow", "The pitch source could not be imported."
             ),
+            add_already_installed=QCoreApplication.translate(
+                "PitchImportFlow", "This pitch source is already installed."
+            ),
             added_title=QCoreApplication.translate("PitchImportFlow", "Pitch Source Added"),
             added_body_template=QCoreApplication.translate("PitchImportFlow", "Imported %1 entries from '%2'."),
             picker_add_multi_caption=QCoreApplication.translate("PitchImportFlow", "Choose pitch accent sources"),

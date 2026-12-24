@@ -12,7 +12,7 @@ from anki_miner.gui.resources.styles import FONT_SIZES, SPACING
 from anki_miner.gui.utils.qt_helpers import add_min_max_buttons
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from anki_miner.gui.widgets.enhanced.modern_button import ButtonVariant
+    from anki_miner.gui.widgets.enhanced.modern_button import ButtonVariant, ModernButton
 
 
 class EnhancedDialog(QDialog):
@@ -169,7 +169,7 @@ class EnhancedDialog(QDialog):
         self._content_layout.addWidget(widget, stretch)
         return widget
 
-    def add_button(self, text: str, variant: ButtonVariant = "secondary", callback=None) -> QPushButton:
+    def add_button(self, text: str, variant: ButtonVariant = "secondary", callback=None) -> ModernButton:
         """Add a button to the footer.
 
         Builds a real ``ModernButton`` so the footer obeys the same role rules as

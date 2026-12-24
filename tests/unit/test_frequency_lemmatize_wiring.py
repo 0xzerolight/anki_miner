@@ -16,6 +16,7 @@ from anki_miner.services.frequency.lemmatize import build_frequency_lemmatizer, 
 from anki_miner.services.frequency.providers.indexed_freq_provider import IndexedFreqProvider
 from anki_miner.services.frequency.source_importer import import_frequency_source, repair_frequency_source
 from anki_miner.services.resource_catalog import ResourceSpec
+from anki_miner.services.tagger import LockedTagger, PrefetchedResults
 from tests.unit.languages.stub_registry import register_stub_profile
 
 
@@ -26,9 +27,46 @@ class _StubTagger:
 
 
 def test_lemmatizer_maps_single_token_terms_and_keeps_the_rest(monkeypatch):
-    monkeypatch.setitem(tagger_provider._TAGGERS, "zz", _StubTagger())
-    lemmatize = build_frequency_lemmatizer("zz")
+    monkeypatch.setitem(tagger_provider._TAGGERS, "de", _StubTagger())
+    lemmatize = build_frequency_lemmatizer("de")
     assert lemmatize(["geht", "häuser", "don't"]) == ["gehen", "haus", "don't"]
+
+
+class _BatchEngine(_StubTagger):
+    """An engine with ``prefetch``: records each batch and how many words it still tagged alone."""
+
+    def __init__(self) -> None:
+        self.batches: list[list[str]] = []
+        self.alone: list[str] = []
+        self.results = PrefetchedResults()
+
+    def prefetch(self, texts):
+        self.batches.append(list(texts))
+        self.results.add(texts, [_StubTagger.__call__(self, text) for text in texts])
+
+    def discard_prefetch(self):
+        self.results.clear()
+
+    def __call__(self, text: str) -> list[LanguageToken]:
+        found = self.results.take(text)
+        if found is None:
+            self.alone.append(text)
+            found = super().__call__(text)
+        return found
+
+
+def test_words_are_tagged_in_the_mining_batches_with_the_same_lemmas(monkeypatch):
+    monkeypatch.setattr("anki_miner.services.tagger.PREFETCH_BATCH", 3)
+    words = ["geht", "don't", "geht", "häuser", "baum", "geht", "tür"]
+    register_stub_profile(monkeypatch, "zz")  # the lemmatizer normalises through the profile
+    monkeypatch.setitem(tagger_provider._TAGGERS, "zz", _StubTagger())
+    one_by_one = build_frequency_lemmatizer("zz")(words)
+    engine = _BatchEngine()
+    monkeypatch.setitem(tagger_provider._TAGGERS, "zz", LockedTagger(engine))
+
+    assert build_frequency_lemmatizer("zz")(words) == one_by_one
+    assert engine.batches == [words[:3], words[3:6], words[6:]]
+    assert engine.alone == []
 
 
 def test_manual_imports_lemmatise_only_for_a_declaring_profile(monkeypatch):

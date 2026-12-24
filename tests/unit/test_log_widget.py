@@ -8,6 +8,7 @@ colour) and a single error has to be findable inside hundreds of lines.
 from pathlib import Path
 
 import pytest
+from PyQt6.QtCore import QPoint
 from PyQt6.QtWidgets import QApplication, QTextEdit
 
 from anki_miner.gui.widgets import log_widget as log_widget_module
@@ -194,6 +195,21 @@ class TestFollow:
         bar.setValue(0)
         scrollable.append_info("newest")
         assert bar.value() == 0
+
+    def test_dropping_old_lines_keeps_the_lines_being_read_in_view(self, scrollable):
+        def top_line() -> str:
+            return scrollable.text_edit.cursorForPosition(QPoint(5, 5)).block().text()
+
+        scrollable.MAX_LINES = 120
+        scrollable.KEEP_LINES = 90
+        bar = scrollable.text_edit.verticalScrollBar()
+        bar.setValue(bar.maximum() // 2)
+        reading = top_line()
+
+        scrollable.append_info("newest")
+
+        assert len(scrollable.full_text().splitlines()) == 90
+        assert top_line() == reading
 
     def test_scrolled_up_shows_the_new_line_count(self, scrollable):
         bar = scrollable.text_edit.verticalScrollBar()

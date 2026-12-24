@@ -287,6 +287,7 @@ class TestKnownWordsIsADataSurface:
         db.add_words(words, source="user")
         dialog = KnownWordsManagerDialog(db)
         qtbot.addWidget(dialog)
+        qtbot.waitUntil(lambda: not dialog._db_jobs, timeout=5000)
         return dialog
 
     def test_rows_use_the_shared_metric(self, qtbot, tmp_path):
@@ -430,8 +431,14 @@ class TestTheOrderedSurfacesAreDataToo:
 
         panel = self._filtering_panel(qtbot)
         view = panel.excluded_decks_list
+        frame = 2 * view.frameWidth()
 
-        assert view.maximumHeight() == _EXCLUDED_DECK_ROWS * data_row_height(view)
+        assert view.maximumHeight() == data_row_height(view) + frame  # one deck, one row
+
+        for index in range(_EXCLUDED_DECK_ROWS):
+            view.addItem(f"Deck {index}")
+
+        assert view.maximumHeight() == _EXCLUDED_DECK_ROWS * data_row_height(view) + frame
 
 
 class TestTheQueueRowsCopyWhatTheyShow:

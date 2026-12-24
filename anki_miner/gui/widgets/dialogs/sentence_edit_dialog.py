@@ -19,9 +19,11 @@ import logging
 from collections.abc import Callable
 
 from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QFontMetrics
 from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
+    QHBoxLayout,
     QLabel,
     QListWidget,
     QListWidgetItem,
@@ -31,7 +33,7 @@ from PyQt6.QtWidgets import (
 )
 
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils.content_text import content_cell_font
+from anki_miner.gui.utils.content_text import apply_content_font, content_cell_font
 from anki_miner.gui.utils.keyboard_shortcuts import disown_default_buttons, primary_action_shortcut
 from anki_miner.gui.utils.run_off_thread import run_off_thread
 from anki_miner.languages.profile import ContentTextStyle
@@ -79,36 +81,52 @@ class SentenceEditDialog(QDialog):
 
         self.setWindowTitle(self.tr("Edit word and sentence"))
         self.setWindowModality(Qt.WindowModality.WindowModal)
-        font = content_cell_font(content_style)
+        self._content_style = content_style
 
         layout = QVBoxLayout(self)
         layout.setSpacing(SPACING.sm)
+        layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.lg)
+        # A sentence is wide and short, so the window is too.
+        self.resize(560, 480)
         layout.addWidget(QLabel(self.tr("Sentence")))
         self.sentence_edit = QPlainTextEdit()
-        self.sentence_edit.setFont(font)
+        # apply_content_font, not setFont: on a widget the app sheet's QWidget
+        # font rule beats setFont, which only item fonts escape.
+        apply_content_font(self.sentence_edit, content_style)
         self.sentence_edit.setTabChangesFocus(True)
         self.sentence_edit.setPlainText(word.sentence)
-        layout.addWidget(self.sentence_edit, 1)
+        # Three lines: the longest subtitle cue, with the word list getting the rest.
+        line = QFontMetrics(content_cell_font(content_style)).lineSpacing()
+        self.sentence_edit.setFixedHeight(3 * line + 2 * SPACING.sm + 2 * SPACING.xxs)
+        layout.addWidget(self.sentence_edit)
 
         layout.addWidget(QLabel(self.tr("Word to mine")))
         self.word_list = QListWidget()
-        self.word_list.setFont(font)
         layout.addWidget(self.word_list, 1)
 
         self.preview_label = QLabel()
         self.preview_label.setTextFormat(Qt.TextFormat.RichText)
         self.preview_label.setWordWrap(True)
-        self.preview_label.setFont(font)
+        apply_content_font(self.preview_label, content_style)
         layout.addWidget(self.preview_label)
 
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
-        layout.addWidget(self.status_label)
 
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.accepted.connect(self._accept_if_ready)
         self.buttons.rejected.connect(self.reject)
-        layout.addWidget(self.buttons)
+        ok_button = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        if ok_button is not None:
+            # No default button here (below), so the accent has to be asked for.
+            ok_button.setObjectName("primary")
+        # The status shares the buttons' row: it is empty almost always, and a
+        # line of its own left a gap above them.
+        footer = QHBoxLayout()
+        footer.addWidget(self.status_label, 1)
+        footer.addWidget(self.buttons)
+        layout.addSpacing(SPACING.xs)
+        layout.addLayout(footer)
         # Return commits kana in a Japanese IME; it must never confirm this
         # window. Ctrl+Enter is the confirming key, as everywhere else (D49).
         disown_default_buttons(self)
@@ -150,7 +168,9 @@ class SentenceEditDialog(QDialog):
 
     def _on_text_changed(self) -> None:
         # The list describes the text it was parsed from; until the new text is
-        # parsed there is nothing OK could honestly accept.
+        # parsed there is nothing OK could honestly accept. A parse already
+        # running is stale from this keystroke on, not from the debounce.
+        self._gen += 1
         self._set_ready(False)
         self._debounce.start()
 
@@ -211,13 +231,16 @@ class SentenceEditDialog(QDialog):
     # ------------------------------------------------------------------
 
     def _fill_word_list(self) -> None:
+        font = content_cell_font(self._content_style)
         self.word_list.blockSignals(True)
         try:
             self.word_list.clear()
             for token in self._tokens:
                 reading = token.expression_reading or token.reading
                 label = f"{token.mined_form}  {reading}" if reading else token.mined_form
-                self.word_list.addItem(QListWidgetItem(label))
+                item = QListWidgetItem(label)
+                item.setFont(font)
+                self.word_list.addItem(item)
             self.word_list.setCurrentRow(self._preselect_row())
         finally:
             self.word_list.blockSignals(False)

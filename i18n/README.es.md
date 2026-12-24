@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Descarga la versión para tu plataforma desde el [último lanzamiento](https://g
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (otros) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Sin capturas AVIF ni eliminación de silencios en los subtítulos generados.
+¹ Sin capturas AVIF, OCR de video ni eliminación de silencios en los subtítulos generados.
 
 <details>
 <summary><strong>Notas para la primera ejecución (versiones no firmadas)</strong></summary>
@@ -152,9 +152,9 @@ Para la configuración completa de desarrollo, consulta [CONTRIBUTING.md](../CON
 
 - **Video** - minera un solo par de video/subtítulo, una carpeta por lotes, URLs de YouTube o Bilibili, o una serie completa en un solo mazo clasificado por frecuencia.
 - **Audiolibros** - minera audiolibros, pódcasts, radio, canciones (pares de audio + subtítulo/transcripción).
-- **Lectura** - minera manga (mokuro), novelas (`.epub`, `.txt`; un libro individual o una carpeta completa), archivos de subtítulos independientes o texto pegado.
+- **Lectura** - minera manga (mokuro), novelas (`.epub`, `.txt`, `.pdf`; un libro individual o una carpeta completa), archivos de subtítulos independientes, texto pegado o artículos web, o un mazo de oraciones que ya esté en Anki.
 - **Analíticas** - historial de minería, clasificaciones de dificultad, hitos.
-- **Utilidades** - genera subtítulos (Whisper local), ajusta el tiempo de los subtítulos (ffsubsync/alass), condensa medios a audio solo de diálogos, descarga vídeo/audio/subtítulos de cualquier sitio compatible con yt-dlp, copia la parte que vale la pena aprender de un mazo prediseñado a uno nuevo, rellena campos en tarjetas existentes, aplica OCR a imágenes de páginas de manga para crear archivos .mokuro (mokuro) y sincroniza un audiolibro con el texto de su libro (Sincronizar audiolibro).
+- **Utilidades** - genera subtítulos (Whisper local), ajusta el tiempo de los subtítulos (ffsubsync/alass), condensa medios a audio solo de diálogos, descarga vídeo/audio/subtítulos de cualquier sitio compatible con yt-dlp, copia la parte que vale la pena aprender de un mazo prediseñado a uno nuevo, rellena campos en tarjetas existentes, aplica OCR a imágenes de páginas de manga para crear archivos .mokuro (mokuro), sincroniza un audiolibro con el texto de su libro (Sincronizar audiolibro), lee subtítulos incrustados en la imagen (OCR de video), guarda las pistas de un video, comprueba cuánto sabes ya (Legibilidad) e iguala el volumen de las tarjetas.
 - **Configuración** - todo lo configurable.
 
 ## Otras Características
@@ -163,7 +163,7 @@ Para la configuración completa de desarrollo, consulta [CONTRIBUTING.md](../CON
 - Word Curator - revisa cada palabra candidata antes de crear las tarjetas, con su escena, su página de manga y su entrada de diccionario al lado.
 - Deshacer una ejecución - elimina las notas que una ejecución acaba de crear, directamente desde su diálogo de resultados.
 - Filtrado extenso: i+1, rango de clasificación de frecuencia, lista negra, regex, conjuntos de palabras y más.
-- Importación de diccionario Yomitan offline - definiciones, acento tonal, frecuencia - encadenados por prioridad.
+- Importación de diccionarios offline (Yomitan, StarDict, CSV) - definiciones, acento tonal, frecuencia - encadenados por prioridad.
 - Múltiples listas de frecuencia encadenadas por prioridad.
 - Audio de palabras en las tarjetas desde packs de audio locales, JapanesePod101, Google TTS o Microsoft Edge TTS.
 - Audio de frases en las tarjetas de Lectura desde Google Translate TTS, o Naver Papago para japonés y coreano (desactivado por defecto).

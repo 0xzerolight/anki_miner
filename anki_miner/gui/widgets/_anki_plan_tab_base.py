@@ -20,7 +20,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import QEvent, Qt
+from PyQt6.QtCore import QCoreApplication, QEvent, Qt
 from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PyQt6.QtWidgets import (
     QAbstractButton,
@@ -39,6 +39,7 @@ from anki_miner.gui.utils.qt_helpers import (
     data_row_height,
     urls_from_event,
 )
+from anki_miner.gui.utils.run_failure import ANKI_UNREACHABLE_MARKER
 from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost, TaskPublisherMixin, WorkflowActionBar
 from anki_miner.gui.widgets.enhanced import ModernButton
@@ -251,6 +252,9 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
     # Drag and drop (D50): these screens take no payload, and say so
     # ------------------------------------------------------------------
 
+    #: The run line a drop refusal covered, put back when the drag leaves.
+    _line_before_drag: str = ""
+
     def _may_answer_a_drop(self) -> bool:
         """Whether the status line is free to carry a drop refusal.
 
@@ -259,6 +263,13 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         The drag is simply not accepted then, and the cursor already says no.
         """
         return self.worker_thread is None
+
+    def _show_drop_refusal(self) -> None:
+        """Put the refusal on the run line, keeping what it said (a run's receipt)."""
+        refusal = self._drop_refusal()
+        if self.status_label.text() != refusal:
+            self._line_before_drag = self.status_label.text()
+        self._set_run_line(refusal)
 
     def dragEnterEvent(self, event: QDragEnterEvent | None) -> None:  # noqa: N802 - Qt override
         """Accept the drag so the refusal can be delivered, and state it now.
@@ -272,12 +283,12 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         if not urls_from_event(event):
             return
         event.acceptProposedAction()
-        self._set_run_line(self._drop_refusal())
+        self._show_drop_refusal()
 
     def dragLeaveEvent(self, event: QDragLeaveEvent | None) -> None:  # noqa: N802 - Qt override
-        """Take the refusal back down when the drag moves off the screen."""
+        """Put the run line back when the drag moves off the screen."""
         if self.status_label.text() == self._drop_refusal():
-            self._set_run_line("")
+            self._set_run_line(self._line_before_drag)
         if event is not None:
             event.accept()
 
@@ -286,7 +297,7 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         if event is None:
             return
         if self._may_answer_a_drop():
-            self._set_run_line(self._drop_refusal())
+            self._show_drop_refusal()
             self._deck_combo().setFocus(Qt.FocusReason.OtherFocusReason)
         event.ignore()
 
@@ -400,6 +411,20 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             self.worker_thread.cancel()
             self.cancel_button.setEnabled(False)
             self._set_run_line(self._strings.cancelling)
+
+    def _show_worker_failure(self, message: str, summary: str | None = None) -> None:
+        """Say a failed scan or apply in the banner; a closed Anki gets the mining screens' sentence.
+
+        ``summary`` is the caller's own sentence (an apply that stopped part-way
+        names what it already wrote) and wins over both.
+        """
+        if summary is not None:
+            pass
+        elif ANKI_UNREACHABLE_MARKER in message:
+            summary = QCoreApplication.translate("MiningTabBase", "Cannot connect to AnkiConnect. Is Anki running?")
+        else:
+            summary = self._strings.worker_failed
+        self.show_screen_issue(ScreenIssue(summary=summary, details=message))
 
     def _on_progress(self, done: int, total: int) -> None:
         if total:

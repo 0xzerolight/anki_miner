@@ -89,6 +89,34 @@ def test_single_failed_zip_reports_an_issue_instead_of_an_added_box(tmp_path: Pa
     assert boxes == []
     assert issues and issues[0][1] == "boom"
 
+    issues.clear()
+    failures = ((Path("one.zip"), captured["already_installed"]),)
+    captured["on_finished"](_ChainedImportResult(successes=(), failures=failures, cancelled=False))
+
+    assert issues == [("This dictionary is already installed.", "")]
+
+
+def test_batch_where_every_zip_failed_reports_an_issue(tmp_path: Path, monkeypatch):
+    flow = _make_flow(tmp_path / "dicts")
+    flow._report_import_issue = MagicMock()
+    boxes: list[str] = []
+    monkeypatch.setattr(f"{MOD}.QMessageBox.information", lambda *a, **kw: boxes.append("shown"))
+    flow._run_chained_imports = MagicMock()
+    with patch(
+        f"{MOD}.file_dialogs.pick_open_files",
+        side_effect=lambda *a, on_done, **k: on_done([str(tmp_path / "one.zip"), str(tmp_path / "two.zip")]),
+    ):
+        flow.add_dict()
+
+    flow._run_chained_imports.call_args.kwargs["on_finished"](
+        _ChainedImportResult(
+            successes=(), failures=((Path("one.zip"), "boom"), (Path("two.zip"), "bang")), cancelled=False
+        )
+    )
+
+    assert boxes == []
+    flow._report_import_issue.assert_called_once_with("Nothing was imported.", "one.zip: boom\ntwo.zip: bang")
+
 
 def test_corrupt_saved_jmdict_zip_falls_back_to_configured_xml(tmp_path: Path):
     dicts_root = tmp_path / "dicts"
@@ -483,3 +511,68 @@ def test_reimport_all_rebuilds_a_stardict_slot_in_place(tmp_path: Path, monkeypa
     with patch(f"{MOD}.ImportWorker.for_plain_dict", return_value="worker") as plain:
         assert kwargs["make_worker"](kwargs["jobs"][0]) == "worker"
     plain.assert_called_once_with(kept, dicts_root, kind="stardict", overwrite=True, dict_id="freedict-x")
+
+
+_NOISY_META = {
+    "entry_count": 10,
+    "skipped_malformed": 5,
+    "media_warnings": ["w1", "w2"],
+    "source_language_mismatch": True,
+    "source_language": "de",
+}
+
+
+def _capture_boxes(monkeypatch) -> list[str]:
+    bodies: list[str] = []
+    monkeypatch.setattr(f"{MOD}.QMessageBox.information", lambda _parent, _title, body: bodies.append(body))
+    return bodies
+
+
+def test_adding_several_dictionaries_keeps_each_ones_import_notes(tmp_path: Path, monkeypatch):
+    flow = _make_flow(tmp_path / "dicts")
+    flow._panel.get_chain.return_value = ()
+    bodies = _capture_boxes(monkeypatch)
+    flow._run_chained_imports = MagicMock()
+    picked = [tmp_path / "clean.zip", tmp_path / "noisy.zip"]
+    with patch(
+        f"{MOD}.file_dialogs.pick_open_files",
+        side_effect=lambda *a, on_done, **k: on_done([str(path) for path in picked]),
+    ):
+        flow.add_dict()
+
+    flow._run_chained_imports.call_args.kwargs["on_finished"](
+        _ChainedImportResult(
+            successes=(
+                (picked[0], "clean", {"entry_count": 3, "source_name": "Clean Dictionary"}),
+                (picked[1], "noisy", _NOISY_META),
+            ),
+            failures=(),
+            cancelled=False,
+        )
+    )
+
+    lines = bodies[0].splitlines()
+    assert lines[:3] == ["Imported 2 dictionaries:", "  • Clean Dictionary", "  • noisy"]
+    notes = [line.strip() for line in lines[3:]]
+    assert notes == flow._import_notes(_NOISY_META).split("\n")[2:]
+    assert len(notes) == 3
+
+
+def test_reimport_all_keeps_each_dictionarys_import_notes(tmp_path: Path, monkeypatch):
+    dicts_root = tmp_path / "dicts"
+    kept = _plain_slot(dicts_root)
+    flow = _make_flow(dicts_root)
+    flow._panel.get_chain.return_value = (ChainEntry(kind="indexed", dict_id="freedict-x", enabled=True),)
+    flow._panel.request_resource_release.return_value = True
+    bodies = _capture_boxes(monkeypatch)
+    flow._run_chained_imports = MagicMock()
+    flow.reimport_all()
+
+    job = ("stardict", "freedict-x", "Test StarDict", kept)
+    flow._run_chained_imports.call_args.kwargs["on_finished"](
+        _ChainedImportResult(successes=((job, "freedict-x", _NOISY_META),), failures=(), cancelled=False)
+    )
+
+    lines = bodies[0].splitlines()
+    assert lines[1] == "  • Test StarDict"
+    assert [line.strip() for line in lines[2:]] == flow._import_notes(_NOISY_META).split("\n")[2:]

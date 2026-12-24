@@ -173,6 +173,11 @@ def _is_model_id_map(value: object) -> bool:
     return isinstance(value, dict) and all(isinstance(k, str) and _is_int(v) for k, v in value.items())
 
 
+def is_anki_closed_error(exc: BaseException) -> bool:
+    """Whether *exc* is a refused or dropped connection: Anki is closed, not merely slow."""
+    return isinstance(exc, AnkiConnectionError) and isinstance(exc.__cause__, requests.exceptions.ConnectionError)
+
+
 def is_transient_anki_transport_error(exc: BaseException) -> bool:
     """Whether *exc* is an AnkiConnect failure a later attempt could survive.
 
@@ -198,8 +203,26 @@ def is_transient_anki_transport_error(exc: BaseException) -> bool:
 #: :meth:`AnkiService.sync` waits for that sync to finish.
 _SYNC_TIMEOUT_S = 120
 
-#: How often :meth:`AnkiService.sync` asks whether Anki's sync has finished.
+#: How long a run that starts while Anki syncs waits for it (I1-015).
+BUSY_WAIT_S = 30
+
+#: How often :meth:`AnkiService.wait_until_free` asks whether Anki's sync has finished.
 _SYNC_POLL_S = 1.0
+
+
+class _NotesRefused(AnkiConnectionError):
+    """The check before adding turned notes away for a reason other than a duplicate.
+
+    ``refusals`` maps each such note's index to Anki's reason (``None`` where an
+    older AnkiConnect gives none); ``duplicates`` is the check's verdict per note.
+    ``create_cards_batch`` leaves those notes out; every other caller fails on it.
+    """
+
+    def __init__(self, word: str, duplicates: list[bool], refusals: dict[int, str | None]) -> None:
+        reason = next(iter(refusals.values()))
+        super().__init__(f"Anki refused the card for '{word}'" + (f": {reason}" if reason else "."))
+        self.duplicates = duplicates
+        self.refusals = refusals
 
 
 def sync_after_run(config: AnkiMinerConfig, cards_created: int, cancelled: Callable[[], bool] | None = None) -> bool:
@@ -345,8 +368,8 @@ class AnkiService:
         # Why each payload of the last create_cards_batch call did not become a
         # note, by mined_form: "duplicate" (the pre-add probe or the scanned-
         # vocabulary admission refused it, or Anki did when it was added on its
-        # own), "refused" (the probe cleared it but Anki did not add it: a null
-        # addNotes slot, or an error answer once it was added on its own) or
+        # own), "refused" (Anki did not add it: the pre-add check turned it away,
+        # a null addNotes slot, or an error answer once it was added on its own) or
         # "uncertain" (its request failed in flight, so Anki may hold it). A
         # payload in neither this nor last_created_mined_forms was never
         # submitted (a Stop, or an earlier failure). Read by the --api result's
@@ -441,6 +464,14 @@ class AnkiService:
         decks = list(result or [])
         logger.debug("Anki get deck names done: decks=%d", len(decks))
         return decks
+
+    def collection_answers(self) -> bool:
+        """Whether Anki is open with a readable collection. Quiet: the wait loop polls it."""
+        try:
+            # A collection always holds a deck, so an empty answer is not ready yet.
+            return bool(post_action(self.config.ankiconnect_url, "deckNames", timeout=5))
+        except AnkiConnectionError:
+            return False
 
     def get_model_names(self) -> list[str]:
         """Get all note type (model) names from AnkiConnect.
@@ -754,10 +785,9 @@ class AnkiService:
 
         AnkiConnect answers ``sync`` as soon as Anki takes it and refuses every
         collection action as busy until the sync ends, so a run that returned
-        here would hand the next run a busy Anki. This polls a cheap collection
-        action until Anki answers it, for at most ``_SYNC_TIMEOUT_S``; a
-        *cancelled* that reports true stops the wait. An AnkiConnect that syncs
-        before it answers is free at the first poll.
+        here would hand the next run a busy Anki. This waits until Anki is free
+        (:meth:`wait_until_free`), for at most ``_SYNC_TIMEOUT_S``. An
+        AnkiConnect that syncs before it answers is free at the first poll.
 
         Raises:
             AnkiBusyError: Anki was still syncing when the wait ran out.
@@ -765,8 +795,25 @@ class AnkiService:
         """
         log_summary(logger, "Anki sync requested")
         post_action(self.config.ankiconnect_url, "sync", timeout=_SYNC_TIMEOUT_S)
-        deadline = time.monotonic() + _SYNC_TIMEOUT_S
-        waiting_logged = False
+        self.wait_until_free(_SYNC_TIMEOUT_S, cancelled)
+
+    def wait_until_free(
+        self,
+        limit_s: float,
+        cancelled: Callable[[], bool] | None = None,
+        on_wait: Callable[[], None] | None = None,
+    ) -> None:
+        """Poll a cheap collection action until Anki answers it, for at most *limit_s*.
+
+        *on_wait* is called once, when Anki turns out to be busy. A *cancelled*
+        that reports true stops the wait.
+
+        Raises:
+            AnkiBusyError: Anki was still syncing when the wait ran out.
+            AnkiConnectionError: AnkiConnect is unreachable or refused.
+        """
+        deadline = time.monotonic() + limit_s
+        waiting = False
         while True:
             try:
                 post_action(self.config.ankiconnect_url, "deckNames", timeout=15)
@@ -775,9 +822,11 @@ class AnkiService:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     raise
-            if not waiting_logged:
-                waiting_logged = True
-                log_summary(logger, "Anki sync running, waiting", limit=f"{_SYNC_TIMEOUT_S}s")
+            if not waiting:
+                waiting = True
+                log_summary(logger, "Anki sync running, waiting", limit=f"{limit_s}s")
+                if on_wait is not None:
+                    on_wait()
             if cancelled is not None and cancelled():
                 return
             time.sleep(min(_SYNC_POLL_S, remaining))
@@ -894,7 +943,7 @@ class AnkiService:
             )
         logger.debug("Anki add tags done: notes=%d", len(note_ids))
 
-    def get_existing_vocabulary(self, *, allow_degraded: bool = True) -> set[str]:
+    def get_existing_vocabulary(self) -> set[str]:
         """Get all Japanese vocabulary words already in Anki.
 
         Queries the collection (minus any ``config.excluded_decks``; see
@@ -905,41 +954,19 @@ class AnkiService:
         Returns:
             Set of Expression (first-field) values already in the
             collection, dedup-normalized (HTML/media-stripped, NFC) — i.e.
-            ``mined_form`` strings, not lemmas. Returns an
-            empty set as a graceful-degradation fallback when
-            ``allow_degraded`` is true and AnkiConnect
-            responds but the call fails for a recoverable, non-connection
-            transport reason (e.g. a ``Timeout`` or a JSON decode
-            ``ValueError``) — a warning is logged and filtering is
-            effectively disabled for the run.
+            ``mined_form`` strings, not lemmas.
 
         Raises:
-            AnkiConnectionError: If a connection to AnkiConnect cannot be
-                established, or if AnkiConnect itself returns an error
-                payload for ``findNotes`` / ``notesInfo``.
+            AnkiConnectionError: on any failure, a slow Anki's timeout included.
+                Never an empty set: every known word would then be offered for
+                mining (I1-007).
         """
         if self._existing_vocab_cache is not None:
             logger.debug("get_existing_vocabulary: returning %d words from cache", len(self._existing_vocab_cache))
             return self._existing_vocab_cache
 
-        try:
-            self._existing_vocab_cache = self._collect_first_field_forms(self._build_vocab_query())
-            return self._existing_vocab_cache
-
-        except AnkiConnectionError as e:
-            # `post_action` translates `ConnectionError` (Anki down) and
-            # AnkiConnect-side error payloads to `AnkiConnectionError` —
-            # both must propagate so the GUI can surface a hard failure.
-            # Other transport failures (`Timeout`, JSON parse) are wrapped
-            # with `__cause__` set to a `RequestException`/`ValueError`;
-            # those degrade to an empty set + warning.
-            cause = e.__cause__
-            if cause is None or isinstance(cause, requests.exceptions.ConnectionError):
-                raise
-            if not allow_degraded:
-                raise
-            logger.warning("Failed to fetch existing vocabulary (filtering disabled): %s", e)
-            return set()
+        self._existing_vocab_cache = self._collect_first_field_forms(self._build_vocab_query())
+        return self._existing_vocab_cache
 
     def _is_target_script(self, text: str) -> bool:
         """Whether *text* is written in the mining language's script."""
@@ -1321,6 +1348,10 @@ class AnkiService:
         self._existing_vocab_cache = None
         self._reviewed_vocab_cache = None
 
+    def forget_sent_dict_media(self) -> None:
+        """Send dictionary images again: a new run may meet another collection."""
+        self._media_store.forget_sent_dict_media()
+
     @property
     def _dict_media_uploaded(self) -> set[str]:
         """Dict-media srcs already shipped this run (owned by the media store)."""
@@ -1451,9 +1482,11 @@ class AnkiService:
         media_store_failures = 0
         in_flight: list[str] = []
         cancelled_between_batches = False
-        # Whether card media travels inside addNotes this call; None until the
-        # first batch with card media asks Anki.
-        note_media: bool | None = None
+        # Whether Anki reads the files of each card media folder seen this call by path.
+        readable: dict[Path, bool] = {}
+        # Notes the pre-add check refused, and the first such refusal.
+        refused_by_check = 0
+        first_refusal: _NotesRefused | None = None
 
         def settle(
             payloads: list[CardPayload], built: list[dict], note_ids: list[int | None], reason: str | None = None
@@ -1512,26 +1545,40 @@ class AnkiService:
                 # duplicates, but still validates every locally admitted note with
                 # duplicates allowed so bad fields fail before media side effects.
                 probe_notes = [self._build_note(item, set()).note for item in candidate_batch]
-                self._validate_notes_addible(
-                    [note for note, admitted in zip(probe_notes, batch_scan_admitted, strict=True) if admitted]
-                )
-                probe_flags = iter(
-                    self._probe_duplicates(
-                        [note for note, admitted in zip(probe_notes, batch_scan_admitted, strict=True) if not admitted]
-                    )
-                )
-                is_duplicate = [False if admitted else next(probe_flags) for admitted in batch_scan_admitted]
+                # A note Anki refuses here costs its own card, not the run, as
+                # one refused at addNotes does.
+                admitted_at = [k for k, admitted in enumerate(batch_scan_admitted) if admitted]
+                probed_at = [k for k, admitted in enumerate(batch_scan_admitted) if not admitted]
+                batch_refused: dict[int, str | None] = {}
+                try:
+                    self._validate_notes_addible([probe_notes[k] for k in admitted_at])
+                except _NotesRefused as e:
+                    first_refusal = first_refusal or e
+                    batch_refused.update((admitted_at[k], reason) for k, reason in e.refusals.items())
+                try:
+                    probe_flags = self._probe_duplicates([probe_notes[k] for k in probed_at])
+                except _NotesRefused as e:
+                    first_refusal = first_refusal or e
+                    probe_flags = e.duplicates
+                    batch_refused.update((probed_at[k], reason) for k, reason in e.refusals.items())
+                is_duplicate = [False] * len(candidate_batch)
+                for k, duplicate in zip(probed_at, probe_flags, strict=True):
+                    is_duplicate[k] = duplicate
+                for k, reason in batch_refused.items():
+                    form = candidate_batch[k].word.mined_form
+                    failed_words.append(form)
+                    not_created[form] = "refused"
+                    if reason:
+                        refusal_reasons[form] = reason
+                refused_by_check += len(batch_refused)
                 not_created.update(
                     (item.word.mined_form, "duplicate")
                     for item, duplicate in zip(candidate_batch, is_duplicate, strict=True)
                     if duplicate
                 )
-                batch = [item for item, duplicate in zip(candidate_batch, is_duplicate, strict=True) if not duplicate]
-                batch_allow_duplicate = [
-                    admitted
-                    for admitted, duplicate in zip(batch_scan_admitted, is_duplicate, strict=True)
-                    if not duplicate
-                ]
+                addable_at = [k for k, duplicate in enumerate(is_duplicate) if not duplicate and k not in batch_refused]
+                batch = [candidate_batch[k] for k in addable_at]
+                batch_allow_duplicate = [batch_scan_admitted[k] for k in addable_at]
                 batch_duplicates = sum(is_duplicate)
                 skipped_duplicates += batch_duplicates
                 probed_duplicates += batch_duplicates
@@ -1539,19 +1586,22 @@ class AnkiService:
                 if not batch:
                     continue
 
-                # Once per call, before the first batch with card media: does
-                # Anki read our files by path? Then card media rides inside
-                # addNotes (_attach_card_media); else every batch uploads as before.
-                if note_media is None and (first := self._media_store.first_card_media(batch)) is not None:
-                    note_media = bool(self._media_store.store_by_path_only(dict([first])))
-                    logger.debug("Anki card media inside addNotes: %s", note_media)
+                # Once per folder: does Anki read its files by path? Then that
+                # media rides inside addNotes (_attach_card_media); the rest is
+                # uploaded. Per folder, because a sandboxed Anki may read one (its
+                # own media folder, a deck source's clips) and not another (/tmp),
+                # and addNotes writes an unreadable file's error into the field.
+                if samples := self._media_store.sample_card_media(batch, readable):
+                    confirmed = self._media_store.store_by_path_only(samples)
+                    readable.update((path.parent, name in confirmed) for name, path in samples.items())
+                    logger.debug("Anki card media folders readable by path: %s", readable)
 
                 # Upload only this confirmed-to-be-addable batch. A Stop after
                 # it commits prevents every later batch's media and notes.
                 entries: list[dict[str, list[dict]] | None]
-                if note_media:
+                if any(readable.values()):
                     self._upload_dict_media_batch(batch)
-                    entries, stored_files, failures = self._attach_card_media(batch)
+                    entries, stored_files, failures = self._attach_card_media(batch, readable)
                     media_store_failures += failures
                 else:
                     stored_files = self._store_media_files_batch(batch)
@@ -1620,6 +1670,13 @@ class AnkiService:
                             len(word_data_list),
                         ),
                     )
+            if first_refusal is not None and refused_by_check == len(candidate_payloads):
+                # Every card refused before anything was added: the setup is wrong.
+                raise first_refusal
+        except AnkiBusyError:
+            # Refused before the action ran: the words in flight were never submitted.
+            in_flight = []
+            raise
         finally:
             # Record whatever batches completed (all of them on success, the
             # earlier ones on a mid-run failure). Runs before the exception
@@ -1707,7 +1764,11 @@ class AnkiService:
             candidates, refused, scan_admitted = list(word_data_list), [], [False] * len(word_data_list)
         probed = [item for item, admitted in zip(candidates, scan_admitted, strict=True) if not admitted]
         notes = [self._build_note(item, set()).note for item in probed]
-        flags = self._probe_duplicates(notes) if notes else []
+        try:
+            flags = self._probe_duplicates(notes) if notes else []
+        except _NotesRefused as e:
+            # create_cards_batch leaves a refused card out and goes on: the rest keep their verdict.
+            flags = e.duplicates
         return set(refused) | {item.word.mined_form for item, dup in zip(probed, flags, strict=True) if dup}
 
     def _reset_last_run(self) -> None:
@@ -1736,9 +1797,8 @@ class AnkiService:
         # Anki's collection-wide duplicate rule. Keep a local seen set so
         # one run still submits a given first field at most once.
         # This answer authorizes bypassing Anki's collection-wide duplicate
-        # rule. An uncertain answer must fail closed, unlike Phase 2's
-        # best-effort filtering preview.
-        existing = self.get_existing_vocabulary(allow_degraded=False)
+        # rule, so a failed scan raises rather than reading as an empty one.
+        existing = self.get_existing_vocabulary()
         seen: set[str] = set()
         candidate_payloads: list[CardPayload] = []
         refused: list[str] = []
@@ -1778,7 +1838,8 @@ class AnkiService:
         # later all-duplicate batch cannot erase an earlier batch's
         # confirmed write. So does an error ANSWER (AnkiActionError):
         # AnkiConnect rolls the whole request back before it answers
-        # with one, so Anki holds none of its notes.
+        # with one, so Anki holds none of its notes. And so does a busy
+        # refusal (AnkiBusyError), sent before the action runs.
         state_before_request = self.anki_write_state
         self.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
         logger.debug("Anki write state: %s", self.anki_write_state.value)
@@ -1789,7 +1850,7 @@ class AnkiService:
                 params={"notes": notes},
                 timeout=_add_notes_timeout(notes),
             )
-        except AnkiActionError:
+        except (AnkiActionError, AnkiBusyError):
             self.anki_write_state = state_before_request
             raise
         note_ids = _expect_list(reply, "addNotes", len(notes), (int, type(None)))
@@ -1809,7 +1870,7 @@ class AnkiService:
         own message on every AnkiConnect build (``addNotes`` wraps it in a
         list, or older builds answer a bare null). Same write-state guard as
         :meth:`_submit_add_notes`; a dropped connection or an unreadable reply
-        raises with the state left uncertain.
+        raises with the state left uncertain, a busy Anki with it restored.
         """
         state_before_request = self.anki_write_state
         self.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
@@ -1820,6 +1881,9 @@ class AnkiService:
         except AnkiActionError as e:
             self.anki_write_state = state_before_request
             return None, e.anki_error
+        except AnkiBusyError:
+            self.anki_write_state = state_before_request
+            raise
         if note_id is None:
             self.anki_write_state = state_before_request
             return None, None
@@ -1838,21 +1902,33 @@ class AnkiService:
         same-collection copy's ``<img>``/``[sound:]`` refs already resolve.
 
         Returns ids positionally aligned with ``notes`` (``None`` = not
-        created). Write provenance mirrors ``create_cards_batch``: the state
+        created). A chunk Anki answers with an error was rolled back whole, so
+        its notes go one at a time and a refused one costs only itself; the
+        reasons are logged. Write provenance mirrors ``create_cards_batch``: the state
         is ``NOTE_WRITE_UNCERTAIN`` while a chunk is in flight (and stays so
         if the request escapes), ``NOTE_WRITE_CONFIRMED`` once any id comes
         back non-null, else restored to what held before the chunk.
         """
         log_summary(logger, "Anki add raw notes", notes=len(notes))
         results: list[int | None] = []
+        refusals: Counter[str] = Counter()
         batch_size = 100
         for i in range(0, len(notes), batch_size):
-            results.extend(self._submit_add_notes(notes[i : i + batch_size]))
+            chunk = notes[i : i + batch_size]
+            try:
+                results.extend(self._submit_add_notes(chunk))
+            except AnkiActionError:
+                for note in chunk:
+                    note_id, reason = self._add_note_alone(note)
+                    results.append(note_id)
+                    if reason is not None:
+                        refusals[reason[:_NULL_REASON_CHARS]] += 1
         log_summary(
             logger,
             "Anki add raw notes done",
             notes=len(notes),
             created=sum(1 for nid in results if nid is not None),
+            refused=capped((f"{count}x{reason}" for reason, count in refusals.most_common()), _FAILED_WORDS_LOGGED),
         )
         return results
 
@@ -1980,7 +2056,7 @@ class AnkiService:
         options, e.g. ``duplicateScope``) so ``canAdd`` reflects duplicate status,
         then classifies a note as a duplicate iff its per-note error contains the
         literal duplicate substring. Any OTHER non-null error (an empty first
-        field, a bad field mapping) is surfaced as an :class:`AnkiConnectionError`
+        field, a bad field mapping) is surfaced as a :class:`_NotesRefused`
         rather than silently miscounted as a duplicate — the core fix over the old
         null-slot inference. On an older AnkiConnect without
         ``canAddNotesWithErrorDetail`` (top-level "unsupported action"), falls back
@@ -2000,8 +2076,8 @@ class AnkiService:
         upload.
 
         Raises:
-            AnkiConnectionError: connection/transport failure, a malformed
-                response, or a per-note non-duplicate rejection.
+            _NotesRefused: Anki turned away one or more notes that are not duplicates.
+            AnkiConnectionError: connection/transport failure or a malformed response.
         """
         logger.debug("Anki duplicate probe: notes=%d", len(notes))
         if not notes:
@@ -2010,7 +2086,12 @@ class AnkiService:
 
         if self._checks_word_itself():
             flags = self._word_field_duplicates(notes)
-            self._validate_notes_addible([note for note, duplicate in zip(notes, flags, strict=True) if not duplicate])
+            kept = [k for k, duplicate in enumerate(flags) if not duplicate]
+            try:
+                self._validate_notes_addible([notes[k] for k in kept])
+            except _NotesRefused as e:
+                refusals = {kept[k]: reason for k, reason in e.refusals.items()}
+                raise _NotesRefused(self._word_value(notes[min(refusals)]), flags, refusals) from None
             logger.debug("Anki duplicate probe done: duplicates=%d word_field=true", sum(flags))
             return flags
 
@@ -2047,6 +2128,7 @@ class AnkiService:
             raise
 
         is_duplicate: list[bool] = []
+        refused: dict[int, str | None] = {}
         for i, item in enumerate(result):
             error = item.get("error")
             if not isinstance(error, str):
@@ -2063,8 +2145,11 @@ class AnkiService:
                     item.get("canAdd"),
                     error,
                 )
-                raise AnkiConnectionError(f"Anki refused the card for '{self._word_value(no_dup[i])}': {error}")
+                is_duplicate.append(False)
+                refused[i] = error
         is_duplicate = self._mark_repeated_fronts(stripped, is_duplicate)
+        if refused:
+            raise _NotesRefused(self._word_value(no_dup[min(refused)]), is_duplicate, refused)
         logger.debug("Anki duplicate probe done: duplicates=%d", sum(is_duplicate))
         return is_duplicate
 
@@ -2111,12 +2196,13 @@ class AnkiService:
         return flags
 
     def _validate_notes_addible(self, notes: list[dict]) -> None:
-        """Raise if any first-field-only note is invalid with duplicates allowed."""
+        """Raise :class:`_NotesRefused` if any first-field-only note is invalid with duplicates allowed."""
         if not notes:
             return
 
         stripped = [self._strip_note_for_probe(note, self._first_field) for note in notes]
         dup_allowed = [{**note, "options": {**note.get("options", {}), "allowDuplicate": True}} for note in stripped]
+        refused: dict[int, str | None] = {}
         try:
             result = _expect_list(
                 self._post_probe_with_retry(
@@ -2141,20 +2227,14 @@ class AnkiService:
                 len(notes),
                 bool,
             )
-            for index, can_add in enumerate(addible):
-                if not can_add:
-                    raise AnkiConnectionError(
-                        f"Anki refused the card for '{self._word_value(dup_allowed[index])}'."
-                    ) from None
-            return
-
-        for index, item in enumerate(result):
-            error = item.get("error")
-            if error is not None or item.get("canAdd") is not True:
-                detail = error if isinstance(error, str) and error else "note is not addable"
-                raise AnkiConnectionError(
-                    f"Anki refused the card for '{self._word_value(dup_allowed[index])}': {detail}"
-                )
+            refused = {index: None for index, can_add in enumerate(addible) if not can_add}
+        else:
+            for index, item in enumerate(result):
+                error = item.get("error")
+                if error is not None or item.get("canAdd") is not True:
+                    refused[index] = error if isinstance(error, str) and error else None
+        if refused:
+            raise _NotesRefused(self._word_value(dup_allowed[min(refused)]), [False] * len(notes), refused)
 
     def _probe_duplicates_fallback(self, stripped: list[dict], no_dup: list[dict]) -> list[bool]:
         """Classify duplicates via two diffed ``canAddNotes`` calls.
@@ -2229,7 +2309,9 @@ class AnkiService:
         """Read media files back from Anki in one request; a missing file is absent from the answer."""
         return self._media_store.retrieve_files(filenames)
 
-    def _attach_card_media(self, batch: list[CardPayload]) -> tuple[list[dict[str, list[dict]] | None], set[str], int]:
+    def _attach_card_media(
+        self, batch: list[CardPayload], readable: Mapping[Path, bool]
+    ) -> tuple[list[dict[str, list[dict]] | None], set[str], int]:
         """Card media of one batch as note-level ``addNotes`` entries, where that changes no field.
 
         The current AnkiConnect lists the whole media folder once per
@@ -2237,6 +2319,7 @@ class AnkiService:
         notes carry: on a 76k-file collection 0.33 s a file against ~1 s for a
         whole batch. A payload takes that route only when it provably ends up
         with the field text :meth:`_build_note` writes after an upload: every
+        file sits in a folder Anki reads by path (``readable``), every
         file name needs no HTML escaping (the current AnkiConnect escapes
         refs, 24.7.25.0 does not, ours escapes only the picture), and its
         entries, replayed in AnkiConnect's order onto the note built without
@@ -2262,12 +2345,14 @@ class AnkiService:
         for item in batch:
             entries: dict[str, list[dict]] = {}
             final: dict[str, Any] = {}
+            by_path = True
             for field_key, fn_attr, _path_attr in _MEDIA_FIELD_ATTRS:
                 field = self.config.anki_fields.get(field_key)
                 orig = getattr(item.media, fn_attr)
                 if not field or orig not in names:
                     continue
                 final[fn_attr] = names[orig]
+                by_path = by_path and readable.get(paths_by_filename[orig].parent, False)
                 entry = {"path": str(paths_by_filename[orig].absolute()), "filename": names[orig], "fields": [field]}
                 entries.setdefault("picture" if field_key == "picture" else "audio", []).append(entry)
             uploaded = replace(item, media=replace(item.media, **final))
@@ -2279,8 +2364,10 @@ class AnkiService:
                 if self.config.anki_fields.get(field_key) and getattr(item.media, fn_attr) in refs
             ]
             item_files.append(files)
-            if all(html.escape(name) == name for name in final.values()) and (
-                replay_note_media(bare, entries) == expected
+            if (
+                by_path
+                and all(html.escape(name) == name for name in final.values())
+                and replay_note_media(bare, entries) == expected
             ):
                 plans.append(entries)
                 attached.update(orig for _attr, orig in files if orig in names)

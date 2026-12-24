@@ -44,12 +44,15 @@ from anki_miner.gui.utils.qt_helpers import (
     install_no_scroll_on_inputs,
     make_table_item,
 )
-from anki_miner.gui.utils.run_off_thread import run_off_thread
+from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets._anki_plan_tab_base import _AnkiPlanTabBase, _PlanTabStrings
 from anki_miner.gui.widgets.base import (
     PageWidth,
     ScreenIssue,
+    cap_row_field,
     configure_card_layout,
+    field_label,
+    field_label_width,
     install_workflow_shell,
     page_filler,
 )
@@ -112,6 +115,8 @@ class DeckFilterTab(_AnkiPlanTabBase):
         #: Monotonic guard: an inspect result for a deck the user has since
         #: navigated away from must not repopulate the field pickers.
         self._inspect_generation = 0
+        #: The banner issue of the picked deck's failed read; set until a read lands.
+        self._inspect_issue: ScreenIssue | None = None
         self._last_auto_deck_name = ""
         self._run_failed = False
         self._build_ui()
@@ -126,6 +131,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         container = QWidget()
         layout = QVBoxLayout(container)
         layout.setSpacing(SPACING.sm)
+        layout.setContentsMargins(SPACING.md, SPACING.md, SPACING.md, SPACING.md)
 
         # E07: cards like every other tool, and no page heading repeating the
         # tab label.
@@ -144,44 +150,61 @@ class DeckFilterTab(_AnkiPlanTabBase):
         hint.setWordWrap(True)
         deck_layout.addWidget(hint)
 
+        label_width = field_label_width(self.tr("Source deck:"), self.tr("Word field:"), self.tr("New deck:"))
         source_row = QHBoxLayout()
-        source_row.addWidget(QLabel(self.tr("Source deck:")))
+        source_row.setSpacing(SPACING.xs)
+        source_row.addWidget(field_label(self.tr("Source deck:"), label_width))
         self.source_combo = QComboBox()
         self.source_combo.addItem(self.tr("Select a deck…"))
         self.source_combo.currentIndexChanged.connect(self._on_source_changed)
         source_row.addWidget(self.source_combo, stretch=1)
+        cap_row_field(self.source_combo, label_width, SPACING.xs)
+        source_row.addStretch()
         deck_layout.addLayout(source_row)
 
         # What the chosen deck holds, right under it (was on the run line).
         self.deck_info_label = QLabel("")
         self.deck_info_label.setObjectName("row-meta")
         self.deck_info_label.hide()
-        deck_layout.addWidget(self.deck_info_label)
+        info_row = QHBoxLayout()
+        info_row.setContentsMargins(label_width + SPACING.xs, 0, 0, 0)
+        info_row.addWidget(self.deck_info_label)
+        deck_layout.addLayout(info_row)
 
         # E07: the field pickers mean nothing until the deck is read.
         self.field_row = QWidget()
-        fields_row = QHBoxLayout(self.field_row)
+        field_columns = QHBoxLayout(self.field_row)
+        field_columns.setContentsMargins(0, 0, 0, 0)
+        field_pickers = QWidget()
+        fields_row = QHBoxLayout(field_pickers)
         fields_row.setContentsMargins(0, 0, 0, 0)
-        fields_row.addWidget(QLabel(self.tr("Word field:")))
+        fields_row.setSpacing(SPACING.xs)
+        fields_row.addWidget(field_label(self.tr("Word field:"), label_width))
         self.expression_combo = QComboBox()
         self.expression_combo.addItem(self.tr("(first field)"))
         fields_row.addWidget(self.expression_combo, stretch=1)
-        fields_row.addWidget(QLabel(self.tr("Reading field:")))
+        fields_row.addWidget(field_label(self.tr("Reading field:"), 0))
         self.reading_combo = QComboBox()
         self.reading_combo.addItem(self.tr("(none — generate)"))
         for combo in (self.expression_combo, self.reading_combo):
             combo.currentIndexChanged.connect(self._drop_plan_for_changed_options)
         fields_row.addWidget(self.reading_combo, stretch=1)
+        cap_row_field(field_pickers, 0)
+        field_columns.addWidget(field_pickers, stretch=1)
+        field_columns.addStretch()
         self.field_row.hide()
         deck_layout.addWidget(self.field_row)
         self._set_field_combos_enabled(False)
 
         target_row = QHBoxLayout()
-        target_row.addWidget(QLabel(self.tr("New deck:")))
+        target_row.setSpacing(SPACING.xs)
+        target_row.addWidget(field_label(self.tr("New deck:"), label_width))
         self.target_edit = QLineEdit()
         self.target_edit.setPlaceholderText(self.tr("Name for the filtered deck"))
         self.target_edit.textChanged.connect(self._drop_plan_for_changed_options)
         target_row.addWidget(self.target_edit, stretch=1)
+        cap_row_field(self.target_edit, label_width, SPACING.xs)
+        target_row.addStretch()
         deck_layout.addLayout(target_row)
         layout.addWidget(self.deck_card)
 
@@ -217,7 +240,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         self.preview_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.preview_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.preview_table.setSortingEnabled(True)
-        configure_data_view(self.preview_table)
+        configure_data_view(self.preview_table, number_columns=(2,))
         # Expression and Reading are mined content: an rtl language lays them
         # out right to left. The style is read at paint time, so
         # update_config's language switch needs nothing more.
@@ -336,6 +359,14 @@ class DeckFilterTab(_AnkiPlanTabBase):
         logger.warning("Deck Filter deck fetch failed: error=%s", message)
         self._on_decks_fetched([])
 
+    def _on_decks_fetched(self, decks: list) -> None:
+        super()._on_decks_fetched(decks)
+        # Anki answers again: read the picked deck whose read failed. Nothing
+        # else would, because re-picking the same deck fires no signal.
+        deck = self._selected_source_deck()
+        if decks and deck and self._inspect_issue is not None and not still_running(self._inspect_worker):
+            self._start_inspect(deck)
+
     def _selected_source_deck(self) -> str | None:
         return self.source_combo.currentText() if self.source_combo.currentIndex() > 0 else None
 
@@ -348,6 +379,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         # Every change supersedes an inspection still in flight, the move back
         # to "Select a deck…" included, or its answer lands under no deck.
         self._inspect_generation += 1
+        self._inspect_issue = None
         deck = self._selected_source_deck()
         self._reset_field_combos()
         if deck is None:
@@ -390,10 +422,17 @@ class DeckFilterTab(_AnkiPlanTabBase):
     def _on_inspected(self, generation: int, inspection: object) -> None:
         if generation != self._inspect_generation or not isinstance(inspection, DeckInspection):
             return
+        if self._inspect_issue is not None:
+            # Only the failed read's own banner: anything shown since stays.
+            banner = self.issue_banner()
+            if banner is not None and banner.current_issue() == self._inspect_issue:
+                self.clear_screen_issue()
+            self._inspect_issue = None
         for name in inspection.field_names:
             self.expression_combo.addItem(name)
             self.reading_combo.addItem(name)
-        self._set_field_combos_enabled(bool(inspection.field_names))
+        # Locked while a run is active, like every other option; its end unlocks them.
+        self._set_field_combos_enabled(bool(inspection.field_names) and self.worker_thread is None)
         self.field_row.setVisible(bool(inspection.field_names))
         if inspection.note_count == 0:
             self.deck_info_label.setText(self.tr("The selected deck has no notes."))
@@ -405,7 +444,8 @@ class DeckFilterTab(_AnkiPlanTabBase):
         if generation != self._inspect_generation:
             return
         logger.warning("Deck Filter inspect failed: error=%s", message)
-        self.show_screen_issue(ScreenIssue(summary=self.tr("The deck could not be read."), details=message))
+        self._inspect_issue = ScreenIssue(summary=self.tr("The deck could not be read."), details=message)
+        self.show_screen_issue(self._inspect_issue)
 
     # ------------------------------------------------------------------
     # Scan
@@ -592,7 +632,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         self._drop_plan()
         parts = [tr_format(self.tr('Copied %n note(s) into "%1".', "", result.created), target)]
         if result.not_created:
-            parts.append(self.tr("%n note(s) were not accepted by Anki (see log).", "", result.not_created))
+            parts.append(self.tr("%n note(s) were not accepted by Anki.", "", result.not_created))
             self._run_failed = True
         self._set_run_line(" ".join(parts))
 
@@ -618,7 +658,10 @@ class DeckFilterTab(_AnkiPlanTabBase):
 
     def _on_worker_error(self, message: str) -> None:
         logger.warning("Deck Filter worker failed: error=%s", message)
+        summary: str | None = None
         if isinstance(self.worker_thread, DeckFilterApplyWorker):
+            if copied := self.worker_thread.notes_copied:
+                summary = self.tr("Deck Filter could not finish. %n note(s) were already copied.", "", copied)
             # Chunks committed before the failure are in the target deck, and
             # Apply sends allowDuplicate=True, so re-applying this plan would
             # copy them again. Forget it, as Cancel does: a fresh scan counts
@@ -627,4 +670,4 @@ class DeckFilterTab(_AnkiPlanTabBase):
         self._run_failed = True
         self._set_running(False)
         self._set_run_line("")
-        self.show_screen_issue(ScreenIssue(summary=self._strings.worker_failed, details=message))
+        self._show_worker_failure(message, summary)

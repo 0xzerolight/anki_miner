@@ -63,6 +63,15 @@ def test_status_maps_to_signals(qtbot, test_config, video, status, finished_ok, 
     assert len(seen["skipped"]) == skipped
 
 
+def test_an_unreadable_video_says_why(qtbot, test_config, video):
+    worker = VideoOcrWorker(test_config, [video], _REGION)
+    seen = _record(worker)
+    result = VideoOcrResult(VideoOcrStatus.DECODE_FAILED, detail="ffmpeg exited 1: Invalid data")
+    with patch(_SCAN, return_value=result):
+        worker._process_item(0, video)
+    assert seen["finished"] == [(0, None, "Could not read the video part01.mp4\nffmpeg exited 1: Invalid data")]
+
+
 def test_progress_text_with_and_without_a_duration(qtbot, test_config, video):
     worker = VideoOcrWorker(test_config, [video], _REGION)
     seen = _record(worker)

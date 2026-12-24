@@ -27,6 +27,7 @@ from anki_miner.languages.registry import get_profile
 from anki_miner.languages.switching import switch_language
 from anki_miner.services.google_translate_audio_fetcher import GoogleTranslateAudioFetcher
 from anki_miner.services.sentence_tts_fetcher import GoogleSentenceTtsFetcher
+from anki_miner.services.wikimedia_audio_fetcher import match_commons_file
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -95,6 +96,17 @@ def test_audio_speaks_the_front_with_namespaced_stems():
     )
     assert [entry.kind for entry in audio.default_chain] == ["wikimedia", "googletts"]
     assert audio.speakable is not None and audio.speakable("dar", "") == "dar"
+
+
+@pytest.mark.parametrize(
+    ("variant", "recording", "stem"),
+    [("br", "Pt-br-casa.ogg", "wikimedia_pt_casa"), ("pt", "Pt-pt-casa.ogg", "wikimedia_pt-PT_casa")],
+)
+def test_the_variety_picks_the_commons_recording(variant, recording, stem):
+    config = dataclasses.replace(switch_language(AnkiMinerConfig(), "pt"), script_variant=variant)
+    commons = service_factory.create_expression_audio_fetcher(config)._fetchers[0]
+    assert match_commons_file(["Pt-br-casa.ogg", "Pt-pt-casa.ogg"], "casa", commons._prefixes) == recording
+    assert commons._stem("casa") == stem  # each variety keeps its own cache and card file
 
 
 def test_scoped_defaults_start_brazilian_with_the_latin_sdh_filter():

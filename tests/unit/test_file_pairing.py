@@ -816,3 +816,39 @@ class TestBatchLanguageRanking:
 
     def test_uppercase_codes_rank_too(self, tmp_path):
         assert self._subtitles_for(tmp_path, "Show - 01.ENG.srt", "Show - 01.JPN.srt") == ["Show - 01.JPN.srt"]
+
+    def test_other_language_loses_even_when_only_it_names_the_season(self, tmp_path):
+        """The season preference re-ordered the ranked list, so the release's English file won."""
+        (tmp_path / "Show.S01E05.mkv").touch()
+        for names in (
+            ("Show.S01E05.en.srt", "Show - 05.ja.srt"),
+            ("Show.S01E05.en.srt", "Show - 05.srt"),
+            ("Show.S01E05.srt", "Show - 05.ja.srt"),
+        ):
+            folder = tmp_path / names[0] / names[1]
+            folder.mkdir(parents=True)
+            for name in names:
+                (folder / name).touch()
+            pairs = FilePairMatcher.find_pairs_by_episode_number(tmp_path, folder, language=JA)
+            assert [p.subtitle.name for p in pairs] == [names[1]]
+
+
+@pytest.mark.parametrize(
+    ("name", "tag"),
+    [
+        ("Show 01_ja.srt", SubtitleTag.MINING),
+        ("EP01_en.srt", SubtitleTag.OTHER),
+        ("EP01-en.srt", SubtitleTag.OTHER),
+        ("EP01-pt-BR.srt", SubtitleTag.OTHER),
+        ("EP01_English.srt", SubtitleTag.OTHER),
+        ("Show.S01E01_ja.srt", SubtitleTag.MINING),
+        ("EP01_en.forced.srt", SubtitleTag.OTHER),
+        ("EP01_ja_retimed.srt", SubtitleTag.MINING),
+        ("Kaguya_no.srt", SubtitleTag.UNTAGGED),  # no episode number before it: a title word
+        ("Show 01-It.srt", SubtitleTag.UNTAGGED),
+        ("Show 01_cc.srt", SubtitleTag.UNTAGGED),
+        ("Show.S01E01.1080p.x264-ITA.srt", SubtitleTag.UNTAGGED),  # a release group, not Italian
+    ],
+)
+def test_subtitle_language_tag_reads_a_code_joined_to_the_episode_number(name, tag):
+    assert subtitle_language_tag(Path(name), JA) is tag

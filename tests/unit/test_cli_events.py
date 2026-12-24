@@ -124,8 +124,10 @@ def test_progress_reports_counts_and_ignores_stage_duplicates() -> None:
     progress.on_progress(12, "Looking up")
     progress.on_complete()
     progress.on_error("Lookup", "boom")
+    progress.on_error("", "Audio or picture failed for 2 word(s).")
     assert _records(lines) == [
         {"event": "progress", "item": None, "current": 0, "total": 40, "desc": "Looking up"},
         {"event": "progress", "item": None, "current": 12, "total": 40, "desc": "Looking up"},
         {"event": "message", "item": None, "level": "error", "text": "Lookup: boom"},
+        {"event": "message", "item": None, "level": "error", "text": "Audio or picture failed for 2 word(s)."},
     ]

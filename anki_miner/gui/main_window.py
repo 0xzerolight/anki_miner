@@ -64,6 +64,7 @@ from anki_miner.gui.utils.dialog_paths import resolve_start_dir
 from anki_miner.gui.utils.key_bindings import about_rows, resolve_bindings, tab_action_id
 from anki_miner.gui.utils.qt_helpers import fit_window_minimum, widget_alive
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
+from anki_miner.gui.utils.run_options import RunOptionsMixin
 from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost, install_animated_tab_bar
 from anki_miner.gui.widgets.base.icon_link_button import IconLinkButton
 from anki_miner.gui.widgets.dialogs.results_dialog import ResultsDialog
@@ -83,7 +84,8 @@ from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.models import ProcessingResult, ValidationResult
 from anki_miner.services import ShortcutResult, ShortcutService, ValidationService
 from anki_miner.services.anki_service import AnkiService
-from anki_miner.services.resource_catalog import ResourceSpec
+from anki_miner.services.resource_catalog import ResourceSpec, specs_for_variant
+from anki_miner.services.validation_service import YTDLP_BUSY_MESSAGE
 from anki_miner.utils.bundled_binary import frozen_state
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import log_summary
@@ -188,6 +190,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         self._settings_replay: list[tuple[str, object]] = []
         self.background_tasks.ytdlp_update_result.connect(self._keep_ytdlp_update_for_settings)
         self.background_tasks.jmdict_migration_finished.connect(self._on_jmdict_migration_finished)
+        self.background_tasks.jmdict_migration_unfinished.connect(self._on_jmdict_migration_unfinished)
 
         # Settings-profile sequencing (boot reconcile / switch / create). Owned
         # here beside the other window-level controller, and constructed BEFORE
@@ -409,7 +412,8 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         # Whole-window issues (system checks, dictionary mutation refusals) sit
         # above every tab -- the same slot the update banner uses, because they
         # are statements about the app rather than the page (D24).
-        self.install_issue_banner(self.central_layout, 0)
+        # The property insets it like the update banner below it (common.qss).
+        self.install_issue_banner(self.central_layout, 0).setProperty("wholeWindow", True)
 
         # Create tab widget
         self.tabs = QTabWidget()
@@ -1500,7 +1504,11 @@ class MainWindow(ScreenIssueHost, QMainWindow):
 
     def _download_recommended_resources(self) -> None:
         """Tools-menu handler: the whole recommended set for the mining language."""
-        self._start_recommended_download(get_profile(config_language(self.config)).catalog)
+        self._start_recommended_download(self._recommended_specs())
+
+    def _recommended_specs(self) -> list[ResourceSpec]:
+        """The mining language's catalogue, minus the other regional variety."""
+        return specs_for_variant(get_profile(config_language(self.config)).catalog, self.config.script_variant)
 
     def download_resource_family(self, kind: str) -> None:
         """C09: an empty Dictionaries / Frequency / Pitch Accent page downloads its own family only.
@@ -1508,7 +1516,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         Same activation and mutation handshakes as the Tools run; a kind the
         catalogue does not have starts nothing (the page shows no button then).
         """
-        specs = [spec for spec in get_profile(config_language(self.config)).catalog if spec.kind == kind]
+        specs = [spec for spec in self._recommended_specs() if spec.kind == kind]
         if specs:
             self._start_recommended_download(specs, kind)
 
@@ -1645,12 +1653,23 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             self.status_bar.set_operation(self.tr("None of your dictionaries publish updates."), "info")
         elif not result.reached:
             self.status_bar.set_operation(
-                tr_format(self.tr("Could not check for dictionary updates: %1"), result.failures[0][1]), "error"
+                (
+                    self.tr("Could not check for dictionary updates. Check your internet connection.")
+                    if result.offline
+                    else self.tr("Could not check for dictionary updates. Try again later.")
+                ),
+                "error",
+            )
+        elif len(result.failures) == 1:
+            failed = result.failures[0][0]
+            self.status_bar.set_operation(
+                tr_format(self.tr("Could not check %1. The others are up to date."), failed.title or failed.slot_id),
+                "warning",
             )
         elif result.failures:
             self.status_bar.set_operation(
-                tr_format(self.tr("Dictionaries are up to date (%1 could not be checked)."), str(len(result.failures))),
-                "success",
+                tr_format(self.tr("Could not check %1 dictionaries. The others are up to date."), len(result.failures)),
+                "warning",
             )
         else:
             self.status_bar.set_operation(self.tr("Dictionaries are up to date."), "success")
@@ -1714,12 +1733,10 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         """Make in-place updates live: the chains stay as they are, and the Settings rows repaint."""
         from anki_miner.gui.utils.resource_setup import apply_update_summary
 
-        activated = self._activate_downloaded_resources(summary, apply=apply_update_summary)
-        if activated is not None:
-            self._repaint_resource_chains()
-        return activated
+        return self._activate_downloaded_resources(summary, apply=apply_update_summary)
 
     def _repaint_resource_chains(self) -> None:
+        """Rescan the Settings resource lists after something outside them installed an index."""
         settings_idx = self._settings_tab_index()
         if settings_idx < 0:
             return
@@ -1836,6 +1853,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
                 )
                 return None
             self.update_config(new_config)
+            self._repaint_resource_chains()
             self._clear_resource_download_issue()
             return new_config
 
@@ -1871,6 +1889,18 @@ class MainWindow(ScreenIssueHost, QMainWindow):
                 else run_setup_wizard(self, self.config, start_page=start_page)
             )
             self._commit_setup_wizard_outcome(outcome, first_run_offer=False)
+        self._recheck_after_setup_wizard()
+
+    def _recheck_after_setup_wizard(self) -> None:
+        """Check the setup the wizard left, once any check begun before it has ended."""
+        if self.is_shutting_down():
+            return
+        worker = self.background_tasks.validation_worker
+        if still_running(worker):
+            assert worker is not None
+            worker.finished.connect(self._recheck_after_setup_wizard)
+            return
+        self._run_validation()
 
     def _open_setup_wizard_at(self, page: str) -> None:
         """System Health's AnkiConnect Fix: the setup wizard, on its Anki page (B09)."""
@@ -1897,6 +1927,8 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             first_run_setup_done=setup_done,
         )
         self.update_config(merged)
+        # Its Resources page may have installed dictionaries and sources.
+        self._repaint_resource_chains()
         # A language the wizard changed is as durable as one the Settings
         # selector changed and owes the same: evict the outgoing tagger,
         # prewarm the incoming one, re-point the surfaces. Not the guarded
@@ -2297,15 +2329,11 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         present = getattr(tab, "set_ytdlp_present", None)
         issues = getattr(result, "issues", None) or []
         problems = [issue.message for issue in issues if getattr(issue, "component", "") == "yt-dlp"]
-        if problems:
-            setter(problems[0])
-            if present is not None:
-                present(False)
-            return
         versions = getattr(result, "tool_versions", None) or {}
         version = versions.get("yt-dlp", "")
-        setter(version)
-        if present is not None:
+        setter(problems[0] if problems else version)
+        # An old yt-dlp is an issue with a version: it is there, to be updated.
+        if present is not None and YTDLP_BUSY_MESSAGE not in problems:
             present(bool(version))
 
     def reload_settings_panels(self) -> None:
@@ -2620,6 +2648,10 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             flush = getattr(self.tabs.widget(settings_idx), "flush_pending_settings", None)
             if callable(flush):
                 flush()
+        # Same for a number on a work screen that has not settled yet.
+        for screen in self.findChildren(QWidget):
+            if isinstance(screen, RunOptionsMixin):
+                screen.flush_run_options()
 
         # Stop the main-thread stall watchdog so its monitor thread and
         # heartbeat timer don't outlive shutdown. The monitor is daemon=True as
@@ -2911,6 +2943,14 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             "info",
         )
         self.config_refreshed.emit(self.config)
+        self._repaint_resource_chains()
+
+    def _on_jmdict_migration_unfinished(self, error: str) -> None:
+        """Replace the "Preparing…" line when no index came of it."""
+        if error:
+            self.status_bar.set_operation(self.tr("The JMdict dictionary could not be prepared."), "error")
+        else:
+            self.status_bar.clear_operation()
 
     def _check_for_updates(self) -> None:
         """Check for application updates in background thread."""
@@ -2947,6 +2987,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         """
         from anki_miner.gui.controllers.app_update_controller import AppUpdateController
         from anki_miner.gui.widgets.update_banner import UpdateBanner
+        from anki_miner.services.app_updater import drop_stale_partials
         from anki_miner.services.update_checker import UpdateInfo
 
         # A menu item that answers nothing visible is the worst kind of
@@ -2973,6 +3014,12 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         self._publish_health(
             self._health_report.with_update_check(state=state, detail=detail, checked_at=datetime.now())
         )
+
+        # A stopped download of a version no longer offered is dead weight.
+        if (info is None or isinstance(info, UpdateInfo)) and not still_running(
+            self.background_tasks.app_update_worker
+        ):
+            drop_stale_partials(info)
 
         if not isinstance(info, UpdateInfo):
             if manual:

@@ -114,7 +114,7 @@ class TestScan:
 
         assert tab.summary_label.text() == (
             "No clip needs a change. 2 clip(s) skipped — too short or silent. 1 clip(s) skipped — not MP3 or Opus. "
-            "1 clip(s) skipped — not in Anki's media. 1 clip(s) skipped — could not be read (see log)."
+            "1 clip(s) skipped — not in Anki's media. 1 clip(s) skipped — could not be read."
         )
 
     def test_picking_another_deck_drops_the_plan(self, tab):
@@ -149,8 +149,7 @@ class TestApply:
             ),
             (
                 VolumeResult(3, 0, ("a.mp3",)),
-                "Finished with errors — see log. 1 clip(s) could not be replaced; scan again to retry. "
-                "Evened out 3 clip(s).",
+                "Finished with errors. Evened out 3 clip(s).",
                 True,
             ),
         ],
@@ -162,6 +161,12 @@ class TestApply:
 
         assert tab.status_label.text() == text
         assert tab._run_failed is failed
+        issue = tab.issue_banner().current_issue()
+        if failed:
+            assert issue.summary == "1 clip(s) could not be replaced; scan again to retry."
+            assert issue.details == "a.mp3"
+        else:
+            assert issue is None
         assert tab._plan is None  # consumed: the next step is a fresh scan
 
 

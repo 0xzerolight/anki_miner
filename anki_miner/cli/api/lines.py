@@ -362,6 +362,8 @@ class WordSelection:
                 return None
             first = pool[0]
             return _Placed(first, first, cue_index(self._entries, first))
+        if self._entries[named][1] <= 0 < self._raw[named][1]:
+            return None  # the offset moves the line before the video starts: the parse mines nothing from it
         for candidates in pools:
             on_line = [p for word in candidates for p in self._lines_of(word) if p.line == named]
             if on_line:

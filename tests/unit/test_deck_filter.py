@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from anki_miner.languages.registry import get_profile
+from anki_miner.services import deck_filter
 from anki_miner.services.deck_filter import (
     DECKFILTER_TAG,
     DeckFilterOptions,
@@ -203,6 +204,43 @@ class TestInspectDeck:
         inspection = inspect_deck(anki, "Premade")
         assert inspection.samples[0] == {"Expression": "猫だ", "Audio": "[sound:a.mp3]"}
         assert [s["Expression"] for s in inspection.samples] == ["猫だ", "犬だ", "鳥だ"]
+
+    def test_a_large_deck_reads_a_sample_and_still_counts_every_model(self, test_config, monkeypatch):
+        """Same answer as reading every note, from a few notes and one search per model."""
+        monkeypatch.setattr(deck_filter, "_NOTES_CHUNK", 4)
+        # Core leads the deck, Late outnumbers it, Tie appears after Core with as many notes.
+        order = ["Core"] * 5 + ["Late"] * 9 + ["Tie_1"] * 5 + ["Rare"]
+        notes = {i: _note(i, model, {f"{model} front": str(i), "Back": "x"}) for i, model in enumerate(order, start=1)}
+
+        class SearchingAnki(FakeAnkiService):
+            read: list[int] = []
+
+            def find_notes(self, query):
+                found = super().find_notes(query)
+                if " note:" in query:
+                    name = query.split(' note:"')[1][:-1].replace("\\_", "_")
+                    found = [nid for nid in found if self.notes[nid]["modelName"] == name]
+                return found
+
+            def notes_info(self, note_ids):
+                self.read += note_ids
+                return super().notes_info(note_ids)
+
+        anki = SearchingAnki(notes=notes)
+        inspection = inspect_deck(anki, "Premade")
+
+        assert inspection.note_count == 20
+        assert inspection.models == ("Late", "Core", "Tie_1", "Rare")
+        assert inspection.field_names == ("Late front", "Back", "Core front", "Tie_1 front", "Rare front")
+        assert inspection.first_field_by_model["Tie_1"] == "Tie_1 front"
+        assert [s.get("Core front") for s in inspection.samples[:4]] == ["1", "2", "3", "4"]
+        assert anki.read == [1, 2, 3, 4, 6, 7, 8, 9, 15, 16, 17, 18, 20]
+        assert anki.queries == [
+            'deck:"Premade"',
+            'deck:"Premade" note:"Core"',
+            'deck:"Premade" note:"Late"',
+            'deck:"Premade" note:"Tie\\_1"',
+        ]
 
 
 # ---------------------------------------------------------------------------
@@ -571,6 +609,24 @@ class TestApply:
             apply_deck_filter(anki, plan)
 
         assert anki.invalidated == 1
+
+    def test_a_failed_chunk_leaves_the_caller_the_copied_count(self, test_config, monkeypatch):
+        monkeypatch.setattr(deck_filter, "_ADD_CHUNK", 1)
+        anki = FakeAnkiService(
+            notes={
+                1: _note(1, "Core", {"Expression": "頷く"}),
+                2: _note(2, "Core", {"Expression": "走る"}),
+            }
+        )
+        plan = _plan_with(anki, test_config, anki.notes)
+        answers = iter([[101]])
+        anki.add_notes_raw = lambda notes: next(answers)
+        copied: list[int] = []
+
+        with pytest.raises(StopIteration):
+            apply_deck_filter(anki, plan, on_copied=copied.append)
+
+        assert copied == [1]
 
     def test_empty_plan_creates_deck_only(self, test_config):
         anki = FakeAnkiService()

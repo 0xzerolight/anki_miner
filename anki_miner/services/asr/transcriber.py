@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
 
-from anki_miner.services.asr import _engine, ggml_model_installer, onnx_pack_installer, resegment
+from anki_miner.services.asr import _engine, ggml_model_installer, model_manager, onnx_pack_installer, resegment
 from anki_miner.utils.logging_ext import log_summary
 from anki_miner.utils.timing import timed_phase
 
@@ -56,6 +56,15 @@ class Ct2ModelSession:
     model: Any | None = None
     device_used: str | None = None
     backend: str | None = None
+    #: Called once, on the decoding thread, when a graphics card that was asked
+    #: for or detected could not be used and the CPU decodes instead.
+    on_gpu_fallback: Callable[[], None] | None = None
+
+    def note_gpu_fallback(self) -> None:
+        """Tell the queue's owner about the first drop from GPU to CPU."""
+        callback, self.on_gpu_fallback = self.on_gpu_fallback, None
+        if callback is not None:
+            callback()
 
     def release(self) -> None:
         """Drop the native model reference at queue completion."""
@@ -150,6 +159,10 @@ def _record_detail(
 # drama episode lost 2,301 chars of real dialogue to a >=0.60 cut. Whisper itself
 # only skips a high-nsp window whose avg_logprob is also below -1.0, and
 # _is_junk_segment already drops that logprob on its own.
+#
+# The one exception is a whole file where the VAD finds no speech at all: missing
+# every line of a file is not a missed line, and Whisper's one short outro phrase
+# over a silent video used to become cards.
 #
 # SAMPLE_RATE for the mask: faster-whisper fixes audio at 16 kHz, so get_speech_
 # timestamps' sample-indexed regions convert to seconds by ÷ this.
@@ -611,6 +624,13 @@ def _resolve_model(
             logger.info("ASR: no CUDA GPU available; using CPU.")
         return _build_cpu(), "cpu"
 
+    if not model_manager.is_downloaded(model_name, models_root):
+        # Fails in the model lookup, before any CUDA code: not a CUDA verdict,
+        # so it must not switch CUDA off for a model downloaded later.
+        if raise_on_cuda_failure:
+            raise _Ct2CudaUnavailable(f"model {model_name} is not downloaded")
+        return _build_cpu(), "cpu"
+
     _preload_cuda_libs(cuda_libs_root)
     try:
         model = whisper_model_cls(
@@ -656,6 +676,7 @@ def transcribe(
     language: str = "ja",
     sentence_rules: SentenceRules | None = None,
     detail: DecodeDetail | None = None,
+    whole_file: bool = True,
 ) -> list[tuple[float, float, str]]:
     """Transcribe *audio* using the specified faster-whisper model.
 
@@ -691,6 +712,9 @@ def transcribe(
         detail: Given, the engine that finished fills it with every segment
             it emitted, the speech mask and Whisper's own language detection
             (one extra encoder pass); see :class:`DecodeDetail`.
+        whole_file: False for one window of a longer track. A whole file with
+            no detected speech transcribes to nothing; a window keeps its
+            segments, because the rest of the track can hold speech.
 
     Returns:
         A list of ``(start_s, end_s, text)`` tuples in chronological order.
@@ -735,6 +759,7 @@ def transcribe(
                 language=language,
                 sentence_rules=sentence_rules,
                 detail=detail,
+                whole_file=whole_file,
             )
         else:
             # CT2 only understands cpu/cuda/auto; a 'vulkan' request that did not
@@ -762,6 +787,7 @@ def transcribe(
                     language=language,
                     sentence_rules=sentence_rules,
                     detail=detail,
+                    whole_file=whole_file,
                     # Only 'auto' reconsiders: it committed to CT2 on CUDA-device
                     # PRESENCE alone, before knowing CUDA can initialise (another
                     # app may own the VRAM; cuDNN may be absent). Explicit
@@ -792,9 +818,13 @@ def transcribe(
                         language=language,
                         sentence_rules=sentence_rules,
                         detail=detail,
+                        whole_file=whole_file,
                     )
                 else:
                     logger.warning("ASR: CUDA unusable (%s) and no whisper.cpp route; using CPU.", exc)
+                    # Not set when the attempt stopped at a missing model, which is no GPU fault.
+                    if ct2_model_session is not None and _engine.ct2_cuda_unusable() is not None:
+                        ct2_model_session.note_gpu_fallback()
                     results = _transcribe_ct2(
                         audio,
                         model_name=model_name,
@@ -809,6 +839,7 @@ def transcribe(
                         language=language,
                         sentence_rules=sentence_rules,
                         detail=detail,
+                        whole_file=whole_file,
                     )
 
     log_summary(
@@ -884,6 +915,7 @@ def _transcribe_cpp(
     language: str = "ja",
     sentence_rules: SentenceRules | None = None,
     detail: DecodeDetail | None = None,
+    whole_file: bool = True,
 ) -> list[tuple[float, float, str]]:
     """Transcribe via the whisper.cpp (pywhispercpp) engine, with a CT2 CPU fallback.
 
@@ -940,7 +972,7 @@ def _transcribe_cpp(
             # compression_ratio/avg_logprob); the probability floor is the cpp
             # path's actual junk drop.
             junk = _is_junk_segment(seg) or _is_low_probability_cpp_segment(seg)
-            clipped = None if junk else _clip_cpp_segment_to_speech(seg, speech)
+            clipped = None if junk or (whole_file and speech == []) else _clip_cpp_segment_to_speech(seg, speech)
             if clipped is not None:
                 results.append(clipped)
             rows.append(
@@ -973,6 +1005,8 @@ def _transcribe_cpp(
         raise  # never re-decode on CPU from a memory-starved interpreter (service_factory.py policy)
     except Exception as exc:  # noqa: BLE001 — any cpp/GPU failure → full CT2 CPU re-decode
         logger.warning("ASR: whisper.cpp transcription failed (%s); falling back to CPU.", exc)
+        if ct2_model_session is not None:
+            ct2_model_session.note_gpu_fallback()
         return _transcribe_ct2(
             audio,
             model_name=model_name,
@@ -987,6 +1021,7 @@ def _transcribe_cpp(
             language=language,
             sentence_rules=sentence_rules,
             detail=detail,
+            whole_file=whole_file,
         )
 
 
@@ -1006,6 +1041,7 @@ def _transcribe_ct2(
     language: str = "ja",
     sentence_rules: SentenceRules | None = None,
     detail: DecodeDetail | None = None,
+    whole_file: bool = True,
 ) -> list[tuple[float, float, str]]:
     """The faster-whisper (ctranslate2) transcription path — unchanged behaviour.
 
@@ -1041,6 +1077,11 @@ def _transcribe_ct2(
         if ct2_model_session is not None:
             ct2_model_session.model = model
             ct2_model_session.device_used = device_used
+            # 'auto' on a machine without a CUDA GPU is no fallback: say nothing.
+            if device_used == "cpu" and (
+                device == "cuda" or (device == "auto" and _engine.ct2_cuda_unusable() is not None)
+            ):
+                ct2_model_session.note_gpu_fallback()
 
     # Decode flags that suppress the classic large-model hallucination failures:
     #  * condition_on_previous_text=False — a hallucinated phrase no longer seeds
@@ -1123,6 +1164,7 @@ def _transcribe_ct2(
             if ct2_model_session is not None:
                 ct2_model_session.model = model
                 ct2_model_session.device_used = device_used
+                ct2_model_session.note_gpu_fallback()
             segments_iter, _info = model.transcribe(audio, **transcribe_kwargs)
             first = next(segments_iter, _PEEK_EMPTY)
         if first is not _PEEK_EMPTY:
@@ -1149,7 +1191,7 @@ def _transcribe_ct2(
     for seg in segments_iter:
         if cancel_event is not None and cancel_event.is_set():
             break
-        kept = not _is_nonspeech_ct2_segment(seg, speech)
+        kept = not (whole_file and speech == []) and not _is_nonspeech_ct2_segment(seg, speech)
         if kept:
             results.extend(
                 resegment.split_segment(seg.start, seg.end, seg.text, getattr(seg, "words", None), sentence_rules)

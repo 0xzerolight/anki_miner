@@ -19,6 +19,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
+from anki_miner.services.reading.sentence_splitter import _lowercase_follows, _period_continues
+
 if TYPE_CHECKING:
     from anki_miner.languages.profile import SentenceRules
 
@@ -28,18 +30,22 @@ REBREAK_MIN_SECONDS = 6.0
 MIN_PIECE_SECONDS = 1.0
 
 
-def _ends_sentence(word: str, rules: SentenceRules) -> bool:
-    """Whether ``word`` (one Whisper word, spacing included) closes a sentence."""
-    text = word.strip().rstrip("".join(rules.closers))
-    if not text or text[-1] not in rules.terminators:
+def _ends_sentence(words: list[str], i: int, rules: SentenceRules) -> bool:
+    """Whether ``words[i]`` (Whisper words, spacing included) closes a sentence.
+
+    The abbreviation, ellipsis, ordinal and lowercase-continuation rules are
+    the Reading splitter's own, so both cut the same text at the same places.
+    """
+    word = words[i].rstrip().rstrip("".join(rules.closers))
+    if not word or word[-1] not in rules.terminators:
         return False
-    if rules.abbreviations and text.endswith("."):
-        if text.endswith("..."):
-            return False  # an ASCII ellipsis does not end the sentence (S8)
-        stem = text[:-1].split()
-        if stem and stem[-1].casefold() in rules.abbreviations:
-            return False
-    return True
+    if rules.space_aware and _lowercase_follows("".join(words[i + 1 :]), 0):
+        return False
+    dots = word[len(word.rstrip(".")) :]
+    if not (rules.abbreviations and dots):
+        return True
+    before = "".join(words[:i]) + word
+    return not _period_continues(dots, [before], rules.abbreviations, rules.openers, rules.ordinal_leads)
 
 
 def split_segment(
@@ -63,9 +69,10 @@ def split_segment(
     if rules is None or not words or end - start <= REBREAK_MIN_SECONDS:
         return whole
     groups: list[list[Any]] = [[]]
-    for word in words:
+    texts = [word.word for word in words]
+    for i, word in enumerate(words):
         groups[-1].append(word)
-        if _ends_sentence(word.word, rules):
+        if _ends_sentence(texts, i, rules):
             groups.append([])
     if not groups[-1]:
         groups.pop()

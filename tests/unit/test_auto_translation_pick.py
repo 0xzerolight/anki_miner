@@ -165,3 +165,25 @@ def test_the_mining_track_is_never_its_own_translation(test_config, tmp_path):
     with patch(_LIST, return_value=[_stream(0, "eng", "Full")]), patch(_EXTRACT, autospec=True) as extract:
         assert load_auto_translation(video, config, _parser(), tmp_path / "tmp") is None
     extract.assert_not_called()
+
+
+def test_a_cancel_reaches_the_extract_and_ends_the_pick(test_config, tmp_path):
+    # Stop mid-extract: ffmpeg sees the cancel, and the next track is not extracted.
+    video = tmp_path / "ep01.mkv"
+    video.write_bytes(b"")
+    stopped: list[bool] = []
+    seen: list[bool] = []
+
+    def _extract(self, video, stream, out_dir, cancel_event=None):
+        stopped.append(True)
+        seen.append(cancel_event is not None and cancel_event.is_set())
+
+    with (
+        patch(_LIST, return_value=[_stream(0, "eng", "Full"), _stream(1, "eng")]),
+        patch(_EXTRACT, autospec=True, side_effect=_extract),
+    ):
+        picked = load_auto_translation(
+            video, test_config, _parser(), tmp_path / "tmp", is_cancelled=lambda: bool(stopped)
+        )
+    assert picked is None
+    assert seen == [True]

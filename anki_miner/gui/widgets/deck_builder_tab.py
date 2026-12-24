@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -33,7 +34,7 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.capabilities import CapabilityTarget
 from anki_miner.gui.presenters import GUIPresenter, GUIProgressCallback
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils import queue_state_store
+from anki_miner.gui.utils import queue_state_store, result_copy
 from anki_miner.gui.utils.queue_state_store import QueueItemSnapshot, QueueSnapshot
 from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.widgets._folder_series_screen import FolderSeriesScreenBase
@@ -49,6 +50,7 @@ from anki_miner.gui.widgets.log_widget import LogWidget
 from anki_miner.gui.widgets.progress_widget import ProgressWidget
 from anki_miner.gui.workers.deck_builder_worker import DeckBuilderWorker
 from anki_miner.models.deck_build import DeckBuildRequest, DeckCorpus, DeckSelectionMode
+from anki_miner.models.processing import NotMinedReason, NotMinedReport
 from anki_miner.services.corpus_aggregator import build_preview, rank_select
 from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.i18n import tr_format
@@ -207,6 +209,22 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         self._seed_selection_controls()
         self._apply_run_state("idle")
 
+    def _label_column_width(self) -> int:
+        """One label column for both input cards, so their fields share an edge.
+
+        Measured on the TRANSLATED strings (see single_episode_tab): sizing on
+        the English literals clips every non-English locale.
+        """
+        return field_label_width(
+            self.tr("Video Folder:"),
+            self.tr("Subtitle Folder:"),
+            self.tr("Subtitle Offset:"),
+            self.tr("Translation Folder:"),
+            self.tr("Translation Offset:"),
+            self.tr("Deck Name:"),
+            self.tr("Word Selection:"),
+        )
+
     def _create_input_section(self) -> QFrame:
         """Build the Season folders card: the season's folder pair, plus their offsets.
 
@@ -221,15 +239,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
 
         layout.addWidget(SectionHeader(self.tr("Season folders")))
 
-        # Measure the TRANSLATED strings (see single_episode_tab): sizing on
-        # the English literals clips every non-English locale.
-        label_w = field_label_width(
-            self.tr("Video Folder:"),
-            self.tr("Subtitle Folder:"),
-            self.tr("Subtitle Offset:"),
-            self.tr("Translation Folder:"),
-            self.tr("Translation Offset:"),
-        )
+        label_w = self._label_column_width()
 
         self.video_folder_selector = FileSelector(
             label=self.tr("Video Folder:"),
@@ -290,7 +300,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
 
         layout.addWidget(SectionHeader(self.tr("Deck Settings")))
 
-        label_w = field_label_width(self.tr("Deck Name:"), self.tr("Word Selection:"))
+        label_w = self._label_column_width()
 
         # Deck name row.
         deck_row = QHBoxLayout()
@@ -358,10 +368,12 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         )
         self.skip_known_checkbox.toggled.connect(self._reset_preview_if_idle)
 
-        self.top_n_spinbox.valueChanged.connect(lambda value: self.persist_run_options(deck_builder_top_n=value))
+        self.top_n_spinbox.valueChanged.connect(lambda value: self.persist_run_options_soon(deck_builder_top_n=value))
         self.coverage_spinbox.valueChanged.connect(
-            lambda value: self.persist_run_options(deck_builder_coverage_pct=value)
+            lambda value: self.persist_run_options_soon(deck_builder_coverage_pct=value)
         )
+        self.top_n_spinbox.editingFinished.connect(self.flush_run_options)
+        self.coverage_spinbox.editingFinished.connect(self.flush_run_options)
 
         # After a preview, the numbers follow the selection with no rescan.
         self.mode_combo.currentIndexChanged.connect(self._refresh_preview)
@@ -402,23 +414,27 @@ class DeckBuilderTab(FolderSeriesScreenBase):
             ("total_tokens", self.tr("Words in the season:"), ""),
             ("unique_lemmas", self.tr("Different words:"), ""),
         )
-        label_w = field_label_width(*(text for _key, text, _tip in rows))
         self._result_labels: dict[str, QLabel] = {}
-        for field_key, field_label, tooltip in rows:
-            row = QHBoxLayout()
+        # Two lines of three, filled downwards: the two deciding numbers stay
+        # together, and the card fits under the form without scrolling.
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(SPACING.xs)
+        grid.setVerticalSpacing(SPACING.xs)
+        for position, (field_key, field_label, tooltip) in enumerate(rows):
+            column, line = divmod(position, 2)
             lbl = QLabel(field_label)
             lbl.setObjectName("field-label")
-            lbl.setMinimumWidth(label_w)
             val = QLabel("—")
             val.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
             if tooltip:
                 lbl.setToolTip(tooltip)
                 val.setToolTip(tooltip)
             self._result_labels[field_key] = val
-            row.addWidget(lbl)
-            row.addWidget(val)
-            row.addStretch(1)
-            layout.addLayout(row)
+            grid.addWidget(lbl, line, 3 * column)
+            grid.addWidget(val, line, 3 * column + 1)
+            grid.setColumnMinimumWidth(3 * column + 2, SPACING.xl)
+        grid.setColumnStretch(3 * 3, 1)
+        layout.addLayout(grid)
 
         section.setLayout(layout)
         section.hide()
@@ -654,6 +670,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         """
         if still_running(self.worker_thread):
             return
+        self.flush_run_options()
         self.clear_screen_issue()
         request = self._build_request()
         if request is None:
@@ -710,6 +727,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
             worker.item_pairs_progress.connect(self._on_item_pairs_progress)
             worker.item_completed.connect(self._on_item_completed)
             worker.item_failed.connect(self._on_item_failed)
+            worker.item_interrupted.connect(self._on_item_interrupted)
             # Run-level fatals (stale-dict gate, deck creation, preflight)
             # emit error THEN queue_finished; the flag keeps the terminal line
             # from reading "Complete".
@@ -747,6 +765,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         self._confirmed_selection = (mode, value)
         worker.confirm(mode, value)
         self._apply_run_state("building")
+        self._save_queue_state()
 
     def _cancel_published_task(self) -> None:
         """Route a registry cancel request into this screen's own Cancel."""
@@ -834,6 +853,12 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         self.presenter.show_info(self._closing_line(cards_created))
         self.show_screen_issue(ScreenIssue(summary=self.tr("Some episodes could not be mined."), details=error_message))
 
+    def _on_item_interrupted(self, _item_id: str, cards_created: int) -> None:
+        """A build cancelled between episodes: its finished episodes' cards still count."""
+        if self._from_superseded_worker():
+            return
+        self._record_receipt_counts(notes_added=cards_created, failed=False, interrupted=True)
+
     def _on_worker_error(self, message: str) -> None:
         """Run-level fatal from the worker: flag it and surface it."""
         if self._from_superseded_worker():
@@ -842,16 +867,22 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         self.presenter.show_error(message)
         self._show_run_failure(message, self.tr("The deck could not be built."))
 
-    def _on_queue_finished(self, total_cards: int, whitelist: object = None, not_mined: object = None) -> None:
+    def _on_queue_finished(
+        self, total_cards: int, whitelist: object = None, not_mined: object = None, zero_cards_reason: object = None
+    ) -> None:
         """Fold the run's whitelist into the receipt and draw the terminal progress line.
 
         Builds bypass Word Filters and Sentences and pick their own words, so
-        the run's not-mined report is not shown.
+        only the cards Anki did not confirm are named from the not-mined report.
         """
-        del not_mined
         if self._from_superseded_worker():
             return
+        if isinstance(not_mined, NotMinedReport):
+            for reason, line in result_copy.not_mined_lines(not_mined):
+                if reason is NotMinedReason.ANKI_FAILED:
+                    self.presenter.show_warning(line)
         self._record_receipt_whitelist(whitelist)
+        self._record_receipt_zero_cards_reason(zero_cards_reason)
         if self._cancel_requested and total_cards > 0:
             # The item interrupted mid-build emits neither item_completed nor
             # item_failed, so this is the only place its real card count
@@ -864,6 +895,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         if self._from_superseded_worker():
             return
         self._apply_run_state("idle")
+        self._save_queue_state()
 
     def _closing_line(self, cards_created: int) -> str:
         """The Activity Log's closing line: cards, deck, and coverage when known.
@@ -1000,13 +1032,13 @@ class DeckBuilderTab(FolderSeriesScreenBase):
 
         The selection controls are re-seeded only when the incoming config's
         deck_builder_* values differ from the live widgets: this tab's own
-        persist comes straight back through here on every keystroke, and
+        persist comes straight back through here while the user types, and
         re-seeding the spinbox being typed into reformats it mid-edit.
 
         Args:
             config: New configuration
         """
-        self._adopt_offset_config(config)
+        self._adopt_offset_config(self.with_unsaved_run_options(config))
         self._apply_secondary_gate()
         if self._selection_differs_from_widgets():
             self._seed_selection_controls()

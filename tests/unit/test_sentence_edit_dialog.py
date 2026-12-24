@@ -9,6 +9,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QDialog, QDialogButtonBox, QPushButton
 
 import anki_miner.gui.widgets.dialogs.sentence_edit_dialog as sed
+from anki_miner.gui.utils.content_text import content_cell_font
 from anki_miner.gui.widgets.dialogs.sentence_edit_dialog import SentenceEditDialog
 from anki_miner.languages.registry import get_profile
 from anki_miner.models import TokenizedWord
@@ -166,6 +167,20 @@ class TestReparse:
         second_done(second_work())
         assert _rows(dlg)[0] == "持久  じきゅう"
 
+    def test_a_parse_landing_during_the_debounce_keeps_ok_disabled(self, qtbot, deferred_off_thread):
+        """The keystroke, not the debounce, is what makes a running parse stale."""
+        dlg = _dialog(qtbot)
+        first_work, first_done, _ = deferred_off_thread[0]
+        dlg.sentence_edit.setPlainText(EDITED)  # debounce still pending
+        first_done(first_work())
+        assert not _ok(dlg).isEnabled()
+        dlg._debounce.stop()
+        dlg._request_parse()
+        second_work, second_done, _ = deferred_off_thread[1]
+        second_done(second_work())
+        assert _ok(dlg).isEnabled()
+        assert dlg.result_word().sentence == EDITED
+
     def test_parse_failure_reports_and_disables_ok(self, qtbot, sync_off_thread):
         def parse(text):
             raise RuntimeError("engine gone")
@@ -205,3 +220,21 @@ class TestPreviewAndResult:
         _retype(dlg, EDITED)
         dlg._accept_if_ready()
         assert dlg.result() == QDialog.DialogCode.Accepted
+
+
+def test_the_sentence_draws_in_the_mining_languages_face(qtbot, qapp, sync_off_thread):
+    """The app sheet's QWidget font rule beats a bare setFont on a widget."""
+    style = get_profile("zh").content_style
+    face = content_cell_font(style).families()
+    before = qapp.styleSheet()
+    qapp.setStyleSheet("QWidget { font-family: 'Zzz Interface'; }")
+    try:
+        dlg = SentenceEditDialog(_word(), parse_fn=_parse, content_style=style)
+        qtbot.addWidget(dlg)
+        dlg.show()
+        assert dlg.status_label.font().families() == ["Zzz Interface"]
+        assert dlg.sentence_edit.font().families() == face
+        assert dlg.preview_label.font().families() == face
+        assert dlg.word_list.item(0).font().families() == face
+    finally:
+        qapp.setStyleSheet(before)

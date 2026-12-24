@@ -11,11 +11,12 @@ from __future__ import annotations
 
 import logging
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import cast
 
-from PyQt6.QtCore import QAbstractTableModel, QCoreApplication, QModelIndex, QObject, QSortFilterProxyModel, Qt
+from PyQt6.QtCore import QAbstractTableModel, QCoreApplication, QModelIndex, QObject, QSortFilterProxyModel, Qt, QTimer
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -241,16 +242,23 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
         self._on_rebuild = on_rebuild
         self._rebuild_enabled = rebuild_enabled
         self._rebuild_in_flight = False
-        # The list may never have been written if the user only just enabled the
-        # feature — initialize so reads/writes don't hit a missing file.
-        self._db.initialize()
+        self._importing = self._exporting = False
+        self._loaded = False
+        self._user_count = 0
+        #: The database jobs waiting or running, one at a time: a read that
+        #: overtook a write would put the old rows back.
+        self._db_jobs: list[Callable[[], object]] = []
         # Not _setup_ui: EnhancedDialog.__init__ already ran its own frame builder.
         self._build_content()
-        self._refresh()
+        self.count_label.setText(self.tr("Loading…"))
+        # The list may never have been written if the user only just enabled the
+        # feature — initialize so reads/writes don't hit a missing file.
+        self._run_db_job(self._db.initialize, None, self.tr("The known words list could not be opened."))
 
     def _build_content(self) -> None:
         # No explicit minimum width: the action row sets it (Z.5).
         self.setMinimumHeight(520)
+        self.resize(720, 680)
         self.set_header(
             "",
             self.tr("Local Known Words"),
@@ -288,7 +296,12 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
         }
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText(self.tr("Filter…"))
-        self.search_input.textChanged.connect(self._on_search_changed)
+        # Every row is checked in Python, so the search waits for a pause in the typing.
+        self._search_timer = QTimer(self)
+        self._search_timer.setSingleShot(True)
+        self._search_timer.setInterval(150)
+        self._search_timer.timeout.connect(self._apply_search)
+        self.search_input.textChanged.connect(lambda: self._search_timer.start())
         # WP-06: which source to show. It opens on every source (owner ruling,
         # 2026-11-24), so the table matches the count line under it. Export
         # follows this filter: pick "Added by you" to export only your words.
@@ -351,7 +364,6 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
         self.rebuild_button.setVisible(self._on_rebuild is not None)
         count_row.addWidget(self.rebuild_button)
         layout.addLayout(count_row)
-        self._sync_rebuild_button()
 
         buttons = QHBoxLayout()
         self.remove_button = ModernButton(self.tr("Remove Selected"), variant="secondary")
@@ -388,12 +400,56 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
 
     def _refresh(self) -> None:
         """Reload every row from the DB and update the table and the count label."""
-        rows = self._db.list_rows()
+        self._run_db_job(lambda: None, None, self.tr("The known words list could not be opened."))
+
+    def _run_db_job(self, step: Callable[[], object], on_done: Callable[[object], None] | None, problem: str) -> None:
+        """Run ``step`` and re-read the list off the GUI thread; the action buttons are off meanwhile.
+
+        ``on_done`` gets the step's result once the new rows are on screen.
+        ``problem`` is the banner's summary when either half fails.
+        """
+        generation = self._dialog_generation
+
+        def work() -> tuple[object, list[KnownWordRow], Counter[str]]:
+            result = step()
+            rows = self._db.list_rows()
+            return result, rows, Counter(row.source for row in rows)
+
+        def end_job() -> bool:
+            """Start the next job; False when the dialog closed meanwhile, so nothing is shown."""
+            self._db_jobs.pop(0)
+            if self._db_jobs:
+                self._db_jobs[0]()
+            return generation == self._dialog_generation
+
+        def done(outcome: object) -> None:
+            if not end_job():
+                return
+            result, rows, counts = cast(tuple[object, list[KnownWordRow], Counter[str]], outcome)
+            self._show_rows(rows, counts)
+            if on_done is not None:
+                on_done(result)
+
+        def failed(message: str) -> None:
+            if not end_job():
+                return
+            if not self._loaded:
+                self.count_label.clear()
+            self._sync_buttons()
+            self.show_screen_issue(ScreenIssue(summary=problem, details=message))
+
+        self._db_jobs.append(lambda: run_off_thread(self, work, done, failed))
+        self._sync_buttons()
+        if len(self._db_jobs) == 1:
+            self._db_jobs[0]()
+
+    def _show_rows(self, rows: list[KnownWordRow], counts: Counter[str]) -> None:
+        self._loaded = True
+        self._user_count = counts["user"]
         self._model.set_rows(rows)
         # One count per source, the same three the Source filter names: lumping
         # 'mined' rows into the Anki count read as a sync that missed most of
         # the collection while the cache toggle was off.
-        counts = Counter(row.source for row in rows)
         self.count_label.setText(
             tr_format(
                 self.tr("Added by you: %1 · Mined by Anki Miner: %2 · From Anki: %3"),
@@ -402,11 +458,23 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
                 counts["anki"],
             )
         )
+        self._sync_buttons()
+
+    def _db_ready(self) -> bool:
+        """Whether the rows on screen are the database's: loaded, and nothing in flight."""
+        return self._loaded and not self._db_jobs
+
+    def _sync_buttons(self) -> None:
+        ready = self._db_ready()
+        self.import_button.setEnabled(ready and not self._importing)
+        self.export_button.setEnabled(ready and not self._exporting)
+        self.reset_button.setEnabled(ready)
+        self._sync_rebuild_button()
         self._sync_remove_button()
 
     def _sync_rebuild_button(self) -> None:
         """Enabled only while the cache is on and no rebuild runs (the old guard, C13)."""
-        self.rebuild_button.setEnabled(self._rebuild_enabled and not self._rebuild_in_flight)
+        self.rebuild_button.setEnabled(self._db_ready() and self._rebuild_enabled and not self._rebuild_in_flight)
 
     def _on_rebuild_clicked(self) -> None:
         if self._on_rebuild is None or self._rebuild_in_flight:
@@ -425,8 +493,8 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
 
         self._on_rebuild(done)
 
-    def _on_search_changed(self, text: str) -> None:
-        self._proxy.set_needle(text)
+    def _apply_search(self) -> None:
+        self._proxy.set_needle(self.search_input.text())
         self._sync_remove_button()
 
     def _source_label(self, source: str) -> str:
@@ -444,21 +512,19 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             for row in range(self._proxy.rowCount())
         ]
 
-    def _selected_rows(self) -> list[KnownWordRow]:
+    def _selected_rows(self) -> Iterator[KnownWordRow]:
         selection = self.word_table.selectionModel()
         if selection is None:
-            return []
-        return [
-            self._model.row_at(self._proxy.mapToSource(index).row())
-            for index in selection.selectedRows(KnownWordsTableModel.WORD)
-        ]
+            return
+        for index in selection.selectedRows(KnownWordsTableModel.WORD):
+            yield self._model.row_at(self._proxy.mapToSource(index).row())
 
     def _selected_user_words(self) -> set[str]:
         """Selected words you added: the only rows Remove may touch (R10)."""
         return {row.lemma for row in self._selected_rows() if row.source == "user"}
 
     def _sync_remove_button(self, *_args: object) -> None:
-        self.remove_button.setEnabled(bool(self._selected_user_words()))
+        self.remove_button.setEnabled(self._db_ready() and any(row.source == "user" for row in self._selected_rows()))
 
     def done(self, result: int) -> None:
         """Close the dialog and invalidate unfinished async UI callbacks."""
@@ -475,8 +541,10 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             return
         # source="user": an Anki row would come back on the next sync, and a
         # mined row belongs to its run's Undo.
-        self._db.remove_words(words, source="user")
-        self._refresh()
+        self._run_db_job(lambda: self._db.remove_words(words, source="user"), None, self._change_failed_text())
+
+    def _change_failed_text(self) -> str:
+        return self.tr("The known words list could not be changed.")
 
     def _format_display_name(self, format_key: str) -> str:
         """Translated label for a parser format key (keep in lockstep with FORMAT_KEYS)."""
@@ -500,14 +568,16 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
         set, not ``add_words``' row delta — an anki→user upgrade is row-count
         neutral but genuinely new to the user list.
 
-        The parsed words are folded to the key the write uses
+        The parsed words are normalized the way subtitle text is, as word list
+        entries are: no card front keeps 𠮟 or half-width kana, so a row in that
+        spelling would match nothing. They are then folded to the key the write uses
         (:meth:`KnownWordDB.normalize_key`): ``add_words`` normalizes
         internally, and the parser does not, so
         diffing raw against stored counted an NFD spelling of an already-known
         word as newly added and double-counted a file carrying both spellings.
-        Display only — the rows written were always correct.
         """
-        words = {self._db.normalize_key(word) for word in result.words}
+        normalize = get_profile(self._language).normalize
+        words = {self._db.normalize_key(normalize(word)) for word in result.words}
         existing_user = self._db.get_words_by_source("user")
         new_to_list = words - existing_user
         self._db.add_words(words, source="user")
@@ -519,7 +589,10 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             if not path_str:
                 return
             path = Path(path_str)
-            self.import_button.setEnabled(False)
+            # A fresh attempt supersedes the complaint about the last one (D24).
+            self.clear_screen_issue()
+            self._importing = True
+            self._sync_buttons()
             generation = self._dialog_generation
 
             def work() -> KnownWordsImportResult | KnownWordsImportError:
@@ -556,7 +629,8 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
     def _on_import_parsed(self, generation: int, outcome: object) -> None:
         if generation != self._dialog_generation:
             return
-        self.import_button.setEnabled(True)
+        self._importing = False
+        self._sync_buttons()
         if isinstance(outcome, KnownWordsImportError):
             self._show_import_error(outcome)
             return
@@ -564,7 +638,7 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             return
         if outcome.format_key == "generic":
             prompt = tr_format(
-                self.tr("Detected: %1 — every entry is imported.\n\nWords to add: %2. Continue?"),
+                self.tr("Detected: %1 — every entry is imported.\n\nWords found: %2. Continue?"),
                 self._format_display_name(outcome.format_key),
                 # A plain list has no known/unknown split, so its "entries" ARE the
                 # imported words — report the deduplicated count, not the raw line
@@ -573,7 +647,7 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             )
         else:
             prompt = tr_format(
-                self.tr("Detected: %1 — %2 entries, %3 qualify as known.\n\nWords to add: %3. Continue?"),
+                self.tr("Detected: %1 — %2 entries, %3 qualify as known.\n\nWords found: %3. Continue?"),
                 self._format_display_name(outcome.format_key),
                 outcome.total_entries,
                 len(outcome.words),
@@ -594,8 +668,10 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
         )
         if reply != QMessageBox.StandardButton.Yes:
             return
-        added, already = self.apply_import(outcome)
-        self._refresh()
+        self._run_db_job(lambda: self.apply_import(outcome), self._on_imported, self._change_failed_text())
+
+    def _on_imported(self, counts: object) -> None:
+        added, already = cast(tuple[int, int], counts)
         QMessageBox.information(
             self,
             self.tr("Import Complete"),
@@ -634,7 +710,8 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
     def _on_import_failed(self, generation: int, message: str) -> None:
         if generation != self._dialog_generation:
             return
-        self.import_button.setEnabled(True)
+        self._importing = False
+        self._sync_buttons()
         # Every expected failure is returned through on_done as a
         # KnownWordsImportError, so anything landing here is an unexpected
         # exception with no established cause (A8-35) — name the outcome, not
@@ -661,7 +738,8 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
         def _on_picked(path_str: str) -> None:
             if not path_str:
                 return
-            self.export_button.setEnabled(False)
+            self._exporting = True
+            self._sync_buttons()
             generation = self._dialog_generation
             # The table is GUI-thread state: snapshot what is on screen now.
             rows = self.visible_rows()
@@ -710,10 +788,11 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
     def _on_export_finished(self, generation: int) -> None:
         if generation != self._dialog_generation:
             return
-        self.export_button.setEnabled(True)
+        self._exporting = False
+        self._sync_buttons()
 
     def _on_reset(self) -> None:
-        user_count = len(self._db.get_words_by_source("user"))
+        user_count = self._user_count
         if user_count == 0:
             return
         reply = QMessageBox.question(
@@ -734,5 +813,4 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             scope=f"{user_count} words",
         )
         if reply == QMessageBox.StandardButton.Yes:
-            self._db.clear_user()
-            self._refresh()
+            self._run_db_job(self._db.clear_user, None, self._change_failed_text())

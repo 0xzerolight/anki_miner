@@ -13,10 +13,9 @@ The worker OWNS the item lifecycle (it sets ``status``/``cards_created``/
 signals), so this tab's signal slots are READ-ONLY on item state: they update
 the progress bar and log the outcome, never write status/cards/error.
 
-Drag-drop routes through the tab, not the file selector. The FileSelector's own
-``dropEvent`` sets any dropped path unconditionally and its inner ``QLineEdit``
-accepts URL drops by default, so the selector has ``setAcceptDrops(False)``
-applied and every drop is delivered to this tab: the first ``.epub``/``.txt``/``.pdf``
+Drag-drop routes through the tab, not the file selector: the selector has
+``setAcceptDrops(False)`` applied, so its own ``dropEvent`` never runs and every
+drop is delivered to this tab: the first ``.epub``/``.txt``/``.pdf``
 or directory fills the field (no disk I/O at drop time — a bookless folder
 errors at Mine time); a manga- or subtitle-file drop earns the cross-tab hint
 immediately.
@@ -56,7 +55,7 @@ from anki_miner.models import MiningOutcome, result_error_text
 from anki_miner.models.mining_queue import ReadyItemStatus
 from anki_miner.models.reading_queue import ReadingQueueItem
 from anki_miner.services.reading import aozora_source, detector
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
@@ -124,11 +123,9 @@ class ReadingNovelsTab(_ReadingMiningTabBase):
 
         self._setup_ui()
         self._setup_drag_drop()
-        # Route ALL drops through this tab's handler: the FileSelector sets any
-        # dropped path unconditionally and its inner QLineEdit accepts URL drops
-        # by default, so disable both so the drag manager delivers to the tab.
+        # Route ALL drops through this tab's handler: the FileSelector would take
+        # them itself, so switch its drops off and Qt delivers to the tab.
         self.book_selector.setAcceptDrops(False)
-        self.book_selector.input.setAcceptDrops(False)
         self._recompute_buttons()
 
     # ------------------------------------------------------------------
@@ -266,10 +263,10 @@ class ReadingNovelsTab(_ReadingMiningTabBase):
             elif suffix in _SUBTITLE_EXTS:
                 subtitle_seen = True
         if manga_seen:
-            self.log_widget.append_info(self.tr("Manga is mined in the Manga tab."))
+            self._report_refusal(self.tr("Manga is mined in the Manga tab."))
         if subtitle_seen:
             # A22: name a tab that exists.
-            self.log_widget.append_info(self.tr("Subtitle files are mined in Reading → Subtitle Files."))
+            self._report_refusal(self.tr("Subtitle files are mined in Reading → Subtitle Files."))
         event.acceptProposedAction()
 
     # ------------------------------------------------------------------
@@ -413,7 +410,7 @@ class ReadingNovelsTab(_ReadingMiningTabBase):
         if item is None:
             return
 
-        outcome = self._record_item_outcome(result, error)
+        outcome = self._record_item_outcome(result, error, item.title)
         if outcome is MiningOutcome.SUCCESS:
             cards = int(getattr(result, "cards_created", 0) or 0)
             self.log_widget.append_success(tr_format(self.tr("Mined %1: %2 cards."), item.title, cards))
@@ -427,7 +424,7 @@ class ReadingNovelsTab(_ReadingMiningTabBase):
             self.log_widget.append_info(tr_format(self.tr("Cancelled %1."), item.title))
         else:
             message = str(error) if error is not None else result_error_text(result)
-            self.log_widget.append_error(tr_format(self.tr("Failed %1: %2."), item.title, message))
+            self.log_widget.append_error(tr_format(stop_once(self.tr("Failed %1: %2."), message), item.title, message))
 
         # Bar-only advance over items that reached a terminal state — keeps the
         # composed fill correct when a book errors mid-run. Count-unit writes

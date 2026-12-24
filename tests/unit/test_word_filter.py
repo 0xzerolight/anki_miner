@@ -2124,6 +2124,36 @@ class TestIPlusOneKeysOnCardFront:
 
         assert [w.sentence for w in result] == ["人生を賭ける。"]
 
+    @pytest.mark.parametrize(
+        ("first", "second", "front"),
+        [
+            ("ワタシは学校に行く。", "私は学校に行く。", "私"),
+            ("私は学校に行く。", "ワタシは学校に行く。", "私"),
+            ("オマエが悪い。", "お前が悪い。", "お前"),
+            ("ワレは王だ。", "我は王だ。", "我"),
+            ("手が痛い。", "手ぇが痛い。", "手"),
+            ("手ぇが痛い。", "手が痛い。", "手"),
+        ],
+    )
+    def test_a_swap_to_another_spelling_keeps_the_fronts_furigana_and_reading(self, test_config, first, second, front):
+        """The front does not change with the line, so its ruby and reading are read from it, not the new surface."""
+        from anki_miner.services.subtitle_parser import SubtitleParserService
+
+        parser = SubtitleParserService(test_config)
+        units = [ReadingUnit(text=t, index=i, location_label=f"p.{i}") for i, t in enumerate((first, second))]
+        words, index, _counts = parser.parse_text_units(units, True)
+        word = next(w for w in words if w.mined_form == front)
+        service = WordFilterService(test_config, tagger_source=parser._tagger)
+
+        moved = service._swap_word_to_line(word, next(line for line in index if line.line_text == second))
+
+        assert (moved.sentence, moved.mined_form) == (second, front)
+        assert moved.surface != word.surface
+        assert (moved.expression_furigana, moved.expression_reading) == (
+            word.expression_furigana,
+            word.expression_reading,
+        )
+
     def test_a_known_lemma_sibling_does_not_count_as_unknown(self, test_config):
         words, index = self._parse(test_config, "撮るぞ", "任せろ、取るから")
         service = WordFilterService(test_config)

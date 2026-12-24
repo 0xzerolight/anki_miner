@@ -16,6 +16,8 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtWidgets import QWidget
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.utils import queue_state_store as store
@@ -24,8 +26,10 @@ from anki_miner.gui.widgets.batch_processing_tab import BatchProcessingTab
 from anki_miner.gui.widgets.deck_builder_tab import DeckBuilderTab
 from anki_miner.gui.widgets.reading_subtitles_tab import ReadingSubtitlesTab
 from anki_miner.gui.widgets.youtube_tab import YouTubeTab
+from anki_miner.gui.workers.batch_queue_worker import BatchQueueWorkerThread
 from anki_miner.models.batch_queue import QueueItemStatus
 from anki_miner.models.mining_queue import ReadyItemStatus
+from anki_miner.models.processing import ProcessingResult
 from anki_miner.models.youtube_queue import YouTubeItemStatus
 
 
@@ -292,7 +296,8 @@ class TestBatch:
         panel = batch.queue_panel
         (row,) = panel.queue_item_widgets
         panel._list_items[id(row)].setSelected(True)
-        panel._retry_selected()
+        with patch.object(batch, "_start_queue_worker"):
+            panel._retry_selected()
         assert batch.batch_queue.get_next_pending() is restored
 
     def test_live_anki_write_provenance_is_not_duplicated_into_the_snapshot(self, _home, batch, tmp_path):
@@ -424,6 +429,95 @@ class TestReadingSubtitles:
         reading_subtitles.file_list.clear()
         assert reading_subtitles.restore_queue_snapshot(store.load(reading_subtitles.QUEUE_STATE_KEY)) == 1
         assert reading_subtitles.listed_paths() == [kept]
+
+
+class _SignalWorker(QThread):
+    """A list-queue worker that never runs: the test emits its signals."""
+
+    item_started = pyqtSignal(int)
+    item_progress = pyqtSignal(int, str)
+    item_warning = pyqtSignal(int, str, str)
+    item_retrying = pyqtSignal(int, int, int, int)
+    item_finished = pyqtSignal(int, object, object, int)
+    run_paused = pyqtSignal()
+    run_resumed = pyqtSignal()
+    queue_finished = pyqtSignal()
+    error = pyqtSignal(str)
+    curation_processor = None
+
+    def start(self, *_args) -> None:
+        pass
+
+
+def _saved(screen) -> list[str]:
+    """The row statuses a crash at this moment would leave behind."""
+    snapshot = store.load(screen.QUEUE_STATE_KEY)
+    return [] if snapshot is None else [item.status for item in snapshot.items]
+
+
+class TestACrashMidRunKeepsTheQueue:
+    """The queue is on disk from run start, and a finished row is never saved as pending."""
+
+    def test_a_list_queue_is_saved_at_every_item_boundary(self, _home, audiobook, tmp_path):
+        for stem in ("a", "b"):
+            audiobook._queue.add(*_pair(tmp_path, stem))
+        worker = _SignalWorker()
+        with patch.object(audiobook, "_make_worker", return_value=worker):
+            audiobook._start_run()
+        assert _saved(audiobook) == ["ready", "ready"]
+
+        worker.item_started.emit(0)
+        assert _saved(audiobook) == ["interrupted", "ready"]
+        done = ProcessingResult(total_words_found=3, new_words_found=3, cards_created=3)
+        worker.item_finished.emit(0, done, None, 1)
+        assert _saved(audiobook) == ["completed", "ready"]
+        worker.item_started.emit(1)
+        assert _saved(audiobook) == ["completed", "interrupted"]
+        worker.item_finished.emit(1, None, "boom", 1)
+        worker.finished.emit()
+        assert _saved(audiobook) == ["completed", "error"]
+
+    def test_batch_is_saved_at_every_series_boundary(self, _home, batch, tmp_path):
+        items = []
+        for stem in ("one", "two"):
+            video, subtitle = tmp_path / f"{stem}-video", tmp_path / f"{stem}-subs"
+            video.mkdir()
+            subtitle.mkdir()
+            items.append(batch.batch_queue.add_item(video, subtitle, stem))
+        with patch.object(BatchQueueWorkerThread, "start"):
+            batch._start_queue_worker()
+        assert _saved(batch) == ["ready", "ready"]
+
+        worker = batch.worker_thread
+        # The worker owns the status and writes it before each signal.
+        items[0].status = QueueItemStatus.COMPLETED
+        worker.item_completed.emit(items[0].id, 3)
+        assert _saved(batch) == ["completed", "ready"]
+        items[1].status = QueueItemStatus.PROCESSING
+        worker.item_started.emit(items[1].id, "two")
+        assert _saved(batch) == ["completed", "interrupted"]
+
+    def test_a_finished_deck_build_leaves_nothing_to_restore(self, _home, deck_builder, tmp_path):
+        video, subtitle = TestDeckBuilder()._episode_pair(tmp_path, "one")
+        deck_builder.video_folder_selector.set_path(str(video))
+        deck_builder.subtitle_folder_selector.set_path(str(subtitle))
+        deck_builder.deck_name_edit.setText("My Show")
+        deck_builder.build_button.click()
+        assert _saved(deck_builder) == ["interrupted"]
+        deck_builder._restore_buttons()
+        assert _saved(deck_builder) == []
+
+    def test_a_closing_app_keeps_the_interrupted_row_it_saved(self, _home, audiobook, qtbot, tmp_path):
+        window = QWidget()
+        qtbot.addWidget(window)
+        audiobook.setParent(window)
+        item = audiobook._queue.add(*_pair(tmp_path, "a"))
+        item.status = ReadyItemStatus.PROCESSING
+        audiobook._save_queue_state()
+        window.is_shutting_down = lambda: True
+        item.status = ReadyItemStatus.READY  # the close cancelled the run
+        audiobook._save_queue_state()
+        assert _saved(audiobook) == ["interrupted"]
 
 
 class TestPastedTextIsNeverPersisted:

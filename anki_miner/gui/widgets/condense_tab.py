@@ -55,7 +55,14 @@ from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.run_off_thread import run_off_thread
 from anki_miner.gui.utils.run_options import RunOptionsMixin
 from anki_miner.gui.widgets._tool_tab_base import _ToolTabBase, _ToolTabStrings
-from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, configure_card_layout, field_label_width
+from anki_miner.gui.widgets.base import (
+    PageWidth,
+    ScreenIssue,
+    cap_row_field,
+    configure_card_layout,
+    field_label,
+    field_label_width,
+)
 from anki_miner.gui.widgets.dialogs import AudioTracksDialog, CondenseMetadataDialog, SubtitleTracksDialog
 from anki_miner.gui.widgets.enhanced import (
     FileSelector,
@@ -65,20 +72,24 @@ from anki_miner.gui.widgets.enhanced import (
     make_menu_button,
 )
 from anki_miner.gui.workers.condense_worker import (
-    CONDENSE_OUTPUT_EXTENSIONS,
     CondenseItem,
     CondenseOutputCollisionError,
     CondenseWorker,
-    is_condensed_output,
     plan_condense_outputs,
 )
 from anki_miner.languages.registry import audio_title_language, config_language, get_profile, subtitle_language
-from anki_miner.services.audio_condenser import EncoderUnavailableError
+from anki_miner.services.audio_condenser import CondenseStatus, EncoderUnavailableError
 from anki_miner.services.audio_tagger import TrackMetadata, prefill_track_metadata
 from anki_miner.utils import list_audio_streams
 from anki_miner.utils.audio_track_detector import list_subtitle_streams, matches_language_tag, pick_audio_stream
 from anki_miner.utils.ffmpeg_resolver import binary_available, resolve_ffmpeg, resolve_ffprobe
-from anki_miner.utils.file_pairing import FilePairMatcher, resolve_output_path
+from anki_miner.utils.file_pairing import (
+    CONDENSE_OUTPUT_EXTENSIONS,
+    FilePairMatcher,
+    is_condensed_output,
+    output_path_identity,
+    resolve_output_path,
+)
 from anki_miner.utils.file_utils import bounded_output_name, is_junk_path, safe_filename
 from anki_miner.utils.i18n import tr_format
 
@@ -117,6 +128,17 @@ _PADDING_STEP = 50
 _OFFSET_MIN_S = -600.0
 _OFFSET_MAX_S = 600.0
 _OFFSET_STEP_S = 0.1
+
+#: What this screen saves itself, plus the counter every save raises.
+_OWN_FIELDS = (
+    "config_version",
+    "condenser_padding_ms",
+    "condenser_offset_ms",
+    "condenser_output_format",
+    "condenser_write_subtitles",
+    "condenser_tag_outputs",
+    "condenser_merge_output",
+)
 
 
 class CondenseTab(RunOptionsMixin, _ToolTabBase):
@@ -219,6 +241,21 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             )
         return None
 
+    def _item_status_summary(self, status: object) -> str | None:
+        if status is CondenseStatus.NO_SOURCE:
+            return self.tr("No subtitles found for this file. Choose a subtitle file.")
+        if status is CondenseStatus.SUBTITLE_TRACK_NOT_FOUND:
+            return self.tr("The chosen subtitle track is not in this file.")
+        if status is CondenseStatus.BITMAP_ONLY:
+            return self.tr("This file only has image subtitles, which can't be condensed.")
+        if status is CondenseStatus.EXTRACT_FAILED:
+            return self.tr("The subtitles inside this file could not be read. Choose a subtitle file.")
+        if status is CondenseStatus.NO_DIALOGUE:
+            return self.tr("No dialogue found in the subtitles for this file.")
+        if status is CondenseStatus.NO_AUDIO:
+            return self.tr("This file has no audio track.")
+        return None
+
     def _offset_ms(self) -> int:
         """The offset as config and the worker store it: whole milliseconds."""
         return round(self.offset_spinbox.value() * 1000)
@@ -231,17 +268,23 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         """Adopt a new application config (e.g. after the ffmpeg path changes).
 
         A config change is exactly when ffmpeg can appear/disappear, so the
-        availability cache is recomputed here. Option-widget defaults are
-        re-seeded only when idle AND only when the new config's condenser_*
-        values actually differ from the live widgets: a run already in flight
-        captured its own values, and an unrelated refresh (e.g. a header theme
-        toggle) must not stomp what the user typed but hasn't yet committed.
+        availability cache is due a recompute here, except when only this screen's
+        own options moved: leaving a number box saves it, and the re-probe would
+        disable Condense under the click that left the box. Option-widget
+        defaults are re-seeded only when idle AND only when the new config's
+        condenser_* values actually differ from the live widgets: a run already
+        in flight captured its own values, and an unrelated refresh (e.g. a
+        header theme toggle) must not stomp what the user typed but hasn't yet
+        committed. A re-seed skipped for a run happens in
+        :meth:`_on_worker_finished`.
         """
-        self.config = config
+        old_config, self.config = self.config, self.with_unsaved_run_options(config)
         idle = self.worker_thread is None or not self.worker_thread.isRunning()
         if idle and self._options_differ_from_widgets():
             self._apply_config_defaults()
-        self._refresh_engine_state()
+        masked = replace(old_config, **{name: getattr(self.config, name) for name in _OWN_FIELDS})
+        if masked != self.config:
+            self._queue_engine_check()
 
     def _apply_config_defaults(self) -> None:
         """Seed the option widgets from the current config's persisted defaults.
@@ -285,6 +328,12 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             condenser_merge_output=self.merge_checkbox.isChecked(),
         )
 
+    def _on_number_changed(self, *_: object) -> None:
+        """Persist a stepped number once it settles (every step would save the whole config)."""
+        self.persist_run_options_soon(
+            condenser_padding_ms=self.padding_spinbox.value(), condenser_offset_ms=self._offset_ms()
+        )
+
     # ------------------------------------------------------------------
     # UI construction
     # ------------------------------------------------------------------
@@ -324,7 +373,6 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("ffmpeg not found; install it and put it on PATH to enable condensing.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)
@@ -336,12 +384,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
 
         # One label column for all four path rows, so every field starts at the
         # same x (E04). Both modes share it: switching mode must not shift them.
-        path_label_width = field_label_width(
-            self.tr("Media File:"),
-            self.tr("Subtitle File:"),
-            self.tr("Media Folder:"),
-            self.tr("Subtitle Folder:"),
-        )
+        path_label_width = self._label_width()
 
         self._build_mode_row(
             layout,
@@ -350,6 +393,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             folder_label=self.tr("Folder"),
             single_tip=self.tr("Condense one selected media file."),
             folder_tip=self.tr("Condense every media file in a selected folder."),
+            label_width=path_label_width,
         )
 
         # Single-mode selectors
@@ -437,6 +481,18 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         group.setLayout(layout)
         return group
 
+    def _label_width(self) -> int:
+        """The label column the Input and Options cards share."""
+        return field_label_width(
+            self.tr("Media File:"),
+            self.tr("Subtitle File:"),
+            self.tr("Media Folder:"),
+            self.tr("Subtitle Folder:"),
+            self.tr("Padding:"),
+            self.tr("Subtitle offset:"),
+            self.tr("Format:"),
+        )
+
     def _create_options_section(self) -> QFrame:
         group = QFrame()
         group.setObjectName("card")
@@ -445,10 +501,12 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
 
         layout.addWidget(SectionHeader(self.tr("Options")))
 
+        label_width = self._label_width()
+
         # Padding
         padding_row = QHBoxLayout()
         padding_row.setSpacing(SPACING.xs)
-        padding_row.addWidget(QLabel(self.tr("Padding:")))
+        padding_row.addWidget(field_label(self.tr("Padding:"), label_width))
         self.padding_spinbox = QSpinBox()
         self.padding_spinbox.setRange(_PADDING_MIN, _PADDING_MAX)
         self.padding_spinbox.setSingleStep(_PADDING_STEP)
@@ -461,7 +519,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         # Offset: seconds, worded and signed like the mining screens (E15).
         offset_row = QHBoxLayout()
         offset_row.setSpacing(SPACING.xs)
-        offset_row.addWidget(QLabel(self.tr("Subtitle offset:")))
+        offset_row.addWidget(field_label(self.tr("Subtitle offset:"), label_width))
         self.offset_spinbox = QDoubleSpinBox()
         self.offset_spinbox.setRange(_OFFSET_MIN_S, _OFFSET_MAX_S)
         # Three decimals: config stores whole milliseconds, so a stored value
@@ -477,7 +535,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         # Output format
         format_row = QHBoxLayout()
         format_row.setSpacing(SPACING.xs)
-        format_row.addWidget(QLabel(self.tr("Format:")))
+        format_row.addWidget(field_label(self.tr("Format:"), label_width))
         self.format_combo = QComboBox()
         self.format_combo.addItem("MP3", "mp3")
         self.format_combo.addItem("Opus", "opus")
@@ -502,8 +560,9 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
 
         # Persist any run-option edit to config (survives restart). The seed
         # guard keeps _apply_config_defaults' programmatic writes from persisting.
-        self.padding_spinbox.valueChanged.connect(self._on_option_changed)
-        self.offset_spinbox.valueChanged.connect(self._on_option_changed)
+        for spinbox in (self.padding_spinbox, self.offset_spinbox):
+            spinbox.valueChanged.connect(self._on_number_changed)
+            spinbox.editingFinished.connect(self.flush_run_options)
         self.format_combo.currentIndexChanged.connect(self._on_option_changed)
         self.write_subs_checkbox.toggled.connect(self._on_option_changed)
         self.tag_outputs_checkbox.toggled.connect(self._on_option_changed)
@@ -555,6 +614,8 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         self.merge_name_edit.setPlaceholderText(self.tr("Output name (defaults to the folder's name)"))
         self.merge_name_edit.setEnabled(False)
         merge_row.addWidget(self.merge_name_edit, 1)
+        cap_row_field(self.merge_name_edit, self.merge_checkbox.sizeHint().width(), SPACING.xs)
+        merge_row.addStretch()
 
         self.merge_checkbox.toggled.connect(self.merge_name_edit.setEnabled)
         self.merge_checkbox.toggled.connect(self._on_option_changed)
@@ -596,7 +657,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         """Probe whether both ffmpeg and ffprobe are reachable for the config.
 
         Runs the PATH scan (resolve_ffmpeg / resolve_ffprobe + shutil.which /
-        Path.exists). Called only from ``__init__`` and ``update_config`` —
+        Path.exists). Called only from ``__init__`` and after a config change —
         readers use the cached bool via :meth:`_ffmpeg_available`.
         """
         return self._binary_available(resolve_ffmpeg(config)) and self._binary_available(resolve_ffprobe(config))
@@ -807,12 +868,13 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         # over a live thread.
         if self.worker_thread is not None and self.worker_thread.isRunning():
             return
+        self.flush_run_options()
 
         # A fresh attempt supersedes the complaint about the last one -- both a
         # refusal ("Choose a media file first") and a problem the previous run
         # logged through `_ToolTabBase._on_log_problem`, which nothing else ever
         # cleared. After the reentrancy guard, before anything that re-raises.
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         # Clear the log before collecting: pair collection logs the pairing
         # summary ("Matched N of M") we must not wipe afterwards.
@@ -889,6 +951,15 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             if merge_into is None:
                 self.condense_button.setEnabled(True)
                 return
+            # An earlier run's merged file sits beside its sources, and the scan
+            # cannot tell it from them by name. The file this run overwrites is
+            # never one of its inputs, or the old season is joined in again.
+            merged = output_path_identity(merge_into)
+            items = [item for item in items if output_path_identity(item.media) != merged]
+            if not items:
+                self.show_screen_issue(ScreenIssue(summary=self.tr("No media files were found in that folder.")))
+                self.condense_button.setEnabled(True)
+                return
             # The parts are staged by the worker in its own temp folder, so
             # there is nothing to plan or collision-check per item here.
         else:
@@ -911,7 +982,11 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         # Pre-run writable check. When out_dir is None every output lands next to
         # its source media, so check the first item's parent.
         check_dir = out_dir if out_dir is not None else items[0].media.parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.condense_button.setEnabled(True)
             return
 
@@ -1074,6 +1149,10 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         def _apply(result: object) -> None:
             self._folder_scan_pending = False
             all_media, file_pairs = cast("tuple[list[Path], list[FilePair]]", result)
+            if not all_media:
+                self.show_screen_issue(ScreenIssue(summary=self.tr("No media files were found in that folder.")))
+                on_items([])
+                return
             total_media = len(all_media)
             n_matched = len(file_pairs)
 
@@ -1083,12 +1162,16 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
 
             if n_matched < total_media:
                 matched_media = {fp.video for fp in file_pairs}
-                n_unmatched = sum(1 for m in all_media if m not in matched_media)
+                names, more = self._capped_names([m for m in all_media if m not in matched_media])
                 # WARNING, not ERROR: this fires while collecting items, before
                 # the run. An ERROR here raises the run_problem banner, which
                 # never self-dismisses, so a fully successful run still ended
                 # showing "Some files could not be condensed."
-                self.log_widget.append_warning(tr_format(self.tr("Unmatched media files: %1."), str(n_unmatched)))
+                self.log_widget.append_warning(
+                    tr_format(self.tr("No subtitle found for: %1 and %2 more."), names, more)
+                    if more
+                    else tr_format(self.tr("No subtitle found for: %1."), names)
+                )
 
             if not file_pairs:
                 self.show_screen_issue(
@@ -1115,6 +1198,12 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
     # ------------------------------------------------------------------
     # Worker signal slots
     # ------------------------------------------------------------------
+
+    def _on_worker_finished(self) -> None:
+        """Release the QThread, then adopt options that changed during the run (a profile switch)."""
+        super()._on_worker_finished()
+        if self._options_differ_from_widgets():
+            self._apply_config_defaults()
 
     def _on_file_started(self, idx: int) -> None:
         self.progress_widget.set_status(

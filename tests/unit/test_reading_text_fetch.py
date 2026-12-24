@@ -19,7 +19,7 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.widgets import reading_text_tab
 from anki_miner.gui.widgets.reading_text_tab import ReadingTextTab
 from anki_miner.languages.registry import get_profile
-from anki_miner.services.reading.web_article import ArticleFetchError, WebArticle
+from anki_miner.services.reading.web_article import ArticleFetchError, WebArticle, fetch_article
 
 _WORKER_TARGET = "anki_miner.gui.widgets._reading_mining_base.ReadingQueueWorker"
 
@@ -101,7 +101,7 @@ def test_fetch_uses_the_mining_languages_rules(qtbot, test_config, monkeypatch):
     assert fake.call_args.kwargs["rules"] == get_profile("es").sentence_rules
 
 
-def test_a_failed_page_is_logged_and_the_others_still_land(tab, monkeypatch):
+def test_a_failed_page_is_reported_and_the_others_still_land(tab, monkeypatch):
     dead = ArticleFetchError("https://bad.example/x", "no_text", "No article text found at https://bad.example/x.")
 
     _fetch(tab, monkeypatch, "https://bad.example/x\nhttps://example.com/neko", [dead, _NEKO])
@@ -109,9 +109,11 @@ def test_a_failed_page_is_logged_and_the_others_still_land(tab, monkeypatch):
     assert tab.text_edit.toPlainText() == _NEKO.text
     assert (
         "Could not fetch https://bad.example/x: No article text found on this page. "
-        "Pages that draw their text with JavaScript cannot be read."
+        "Copy the text from your browser and paste it here."
     ) in _log(tab)
-    assert tab.issue_banner().current_issue() is None
+    issue = tab.issue_banner().current_issue()
+    assert issue.summary == "1 of 2 pages could not be fetched."
+    assert issue.details == "No article text found at https://bad.example/x."
 
 
 def test_when_every_page_fails_the_banner_says_why_and_the_editor_is_kept(tab, monkeypatch):
@@ -125,6 +127,26 @@ def test_when_every_page_fails_the_banner_says_why_and_the_editor_is_kept(tab, m
     assert issue.details == "Could not reach https://example.com/a: boom"
     assert tab.text_edit.toPlainText() == "元の文。"
     assert tab.fetch_button.isEnabled()
+
+
+@pytest.mark.parametrize(
+    ("status", "summary"),
+    [
+        (404, "This page does not exist. Check the address."),
+        (503, "The site is not answering right now. Try again later."),
+        (403, "The site did not send the page. Copy the text from your browser and paste it here."),
+    ],
+)
+def test_a_refused_page_says_what_to_do(tab, monkeypatch, status, summary):
+    """The real fetch classifies the answer, so the status reaches the sentence."""
+    session = MagicMock()
+    session.get.return_value = MagicMock(status_code=status)
+    with pytest.raises(ArticleFetchError) as caught:
+        fetch_article("https://example.com/a", session=session)
+
+    _fetch(tab, monkeypatch, "https://example.com/a", [caught.value])
+
+    assert tab.issue_banner().current_issue().summary == summary
 
 
 def test_several_failed_pages_share_one_banner(tab, monkeypatch):
@@ -189,6 +211,20 @@ def test_mine_after_fetch_makes_one_item_per_article_with_its_source(tab, monkey
     assert [item.title for item in items] == ["猫の話 — example.com", "犬の話 — example.org"]
     assert [item.source.text for item in items] == [_NEKO.text, _INU.text]
     assert all(item.source.kind == "text" and item.source.path is None for item in items)
+
+
+def test_view_details_names_the_page_behind_each_error(tab, monkeypatch):
+    _fetch(tab, monkeypatch, "https://example.com/neko\nhttps://example.org/inu", [_NEKO, _INU])
+    tab._on_mine_clicked()
+
+    tab._on_item_finished(0, None, "boom", 1)
+    tab._on_item_finished(1, None, "bang", 1)
+    tab._on_worker_finished()
+
+    assert tab._receipt_widget.receipt.aggregate_result().errors == [
+        "猫の話 — example.com: boom",
+        "犬の話 — example.org: bang",
+    ]
 
 
 def test_an_edited_single_article_keeps_its_source(tab, monkeypatch):

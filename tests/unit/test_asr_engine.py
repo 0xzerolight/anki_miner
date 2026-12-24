@@ -482,3 +482,18 @@ def test_failed_backend_not_memoized_as_success(monkeypatch, tmp_path):
     assert states["ggml_backend_load_all"] is _engine._BackendState.SUCCEEDED
     _engine.ensure_ggml_backends_loaded()
     assert calls == ["from_path", "fallback"]
+
+
+@pytest.mark.asr  # needs the real huggingface_hub exception classes
+def test_download_connection_errors_cover_the_hub_and_its_http_client():
+    """An unreachable Hub and a drop mid-transfer are different exception types."""
+    httpx = pytest.importorskip("httpx")
+    errors_mod = pytest.importorskip("huggingface_hub.errors")
+    from anki_miner.services.asr._engine import download_connection_errors
+
+    errors = download_connection_errors()
+
+    assert issubclass(errors_mod.LocalEntryNotFoundError, errors)
+    assert issubclass(httpx.ReadError, errors)
+    assert not issubclass(errors_mod.RepositoryNotFoundError, errors)
+    assert not issubclass(OSError, errors)

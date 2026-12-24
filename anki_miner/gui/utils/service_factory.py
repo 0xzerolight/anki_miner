@@ -253,7 +253,7 @@ def build_definition_service(
     definition_service = DefinitionService(config, providers=providers, registry=registry, **_lookup_kwarg(config))
 
     # Fully-disabled chain: nothing below the indexed gate can fire, so warn
-    # here — otherwise mining silently produces definition-less cards.
+    # here.
     if load_result is not None and not any(e.enabled for e in config.dictionary_chain):
         load_result.warnings.append(_no_dictionary_warning())
 
@@ -267,7 +267,9 @@ def build_definition_service(
                 raise
             logger.warning("Could not load dictionary chain: %s", e)
             load_result.warnings.append(
-                tr_format(QCoreApplication.translate("ServiceFactory", "Couldn't load dictionary chain: %1"), e)
+                QCoreApplication.translate(
+                    "ServiceFactory", "Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries."
+                )
             )
         else:
             if load_result is not None:
@@ -280,15 +282,17 @@ def build_definition_service(
                             ", ".join(available),
                         )
                     )
-                if failed:
+                for name in failed:
                     load_result.warnings.append(
                         tr_format(
-                            QCoreApplication.translate("ServiceFactory", "Skipping unavailable provider(s): %1"),
-                            ", ".join(failed),
+                            QCoreApplication.translate(
+                                "ServiceFactory",
+                                "Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.",
+                            ),
+                            name,
                         )
                     )
-                # Nothing in the chain can answer: mining would make cards with
-                # no definition (Issue #100), so say so.
+                # Nothing in the chain can answer (Issue #100), so say so.
                 if not available:
                     load_result.warnings.append(_no_dictionary_warning())
 
@@ -298,8 +302,26 @@ def build_definition_service(
 def _no_dictionary_warning() -> str:
     """The actionable no-definition-source warning (Issue #100)."""
     return QCoreApplication.translate(
-        "ServiceFactory", "Cards will have no definitions until you add a dictionary in Settings → Dictionaries."
+        "ServiceFactory", "Mining needs a dictionary. Add one in Settings → Dictionaries."
     )
+
+
+def mining_warnings(load_result: ServiceLoadResult) -> list[str]:
+    """The load warnings a mining run shows: all but the no-dictionary one.
+
+    A mining run refuses to start without a dictionary and says so itself.
+    """
+    no_dictionary = _no_dictionary_warning()
+    return [message for message in load_result.warnings if message != no_dictionary]
+
+
+def _already_named(resource_language: str, config: AnkiMinerConfig) -> bool:
+    """Whether the registry already warned about a source indexed for another language.
+
+    It does so wherever :func:`_load_result_kwarg` hands it the sink.
+    """
+    language = config_language(config)
+    return language not in ("ja", resource_language)
 
 
 def _build_pitch_service(
@@ -334,10 +356,16 @@ def _build_pitch_service(
                 continue
             available = providers_by_id.get(entry.source_id, [])
             if not available:
+                meta = registry.get(entry.source_id)
+                if meta is not None and _already_named(meta.language, config):
+                    continue
                 load_result.warnings.append(
                     tr_format(
-                        QCoreApplication.translate("ServiceFactory", "Pitch accent source '%1' unavailable; skipped"),
-                        entry.source_id,
+                        QCoreApplication.translate(
+                            "ServiceFactory",
+                            "Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.",
+                        ),
+                        meta.source_name if meta is not None else entry.source_id,
                     )
                 )
             else:
@@ -363,7 +391,9 @@ def _build_pitch_service(
     except Exception as e:
         logger.warning("Could not load pitch accent data: %s", e)
         load_result.warnings.append(
-            tr_format(QCoreApplication.translate("ServiceFactory", "Couldn't load pitch accent data: %1"), e)
+            QCoreApplication.translate(
+                "ServiceFactory", "Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent."
+            )
         )
         return None, None
 
@@ -409,7 +439,9 @@ def _build_frequency_service(
     except Exception as e:
         logger.warning("Could not load frequency data: %s", e)
         load_result.warnings.append(
-            tr_format(QCoreApplication.translate("ServiceFactory", "Couldn't load frequency data: %1"), e)
+            QCoreApplication.translate(
+                "ServiceFactory", "Frequency data could not be loaded. Reimport it in Settings → Frequency."
+            )
         )
         return None, None
 
@@ -620,15 +652,16 @@ def _build_expression_audio_fetcher(
                 )
             )
         elif entry.kind == "wikimedia":
-            if not audio.wikimedia_prefixes:
+            wikimedia_prefixes = audio.resolved_wikimedia_prefixes(config)
+            if not wikimedia_prefixes:
                 # A language with no Commons prefixes (ja, zh) has no leg.
                 continue
             fetchers.append(
                 WikimediaAudioFetcher(
                     cache_dir=wikimedia_cache,
                     delay=config.expression_audio_delay,
-                    prefixes=audio.wikimedia_prefixes,
-                    language=audio.custom_fetcher_language,
+                    prefixes=wikimedia_prefixes,
+                    language=audio.resolved_wikimedia_stem_language(config),
                 )
             )
         elif entry.kind in ("custom", "custom_json"):
@@ -677,11 +710,15 @@ def _build_expression_audio_fetcher(
             if resolved_pack is None:
                 # Registry skipped it (unknown/missing); warning already logged
                 # there — add to load_result for UI surfacing.
-                if load_result is not None:
+                meta = registry.get(entry.pack_id) if registry is not None else None
+                if load_result is not None and not (meta is not None and _already_named(meta.language, config)):
                     load_result.warnings.append(
                         tr_format(
-                            QCoreApplication.translate("ServiceFactory", "Audio pack '%1' unavailable; skipped"),
-                            entry.pack_id,
+                            QCoreApplication.translate(
+                                "ServiceFactory",
+                                "Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.",
+                            ),
+                            (meta.source if meta is not None else "") or entry.pack_id,
                         )
                     )
                 continue
@@ -1001,6 +1038,7 @@ def create_services(
         # token_post_pass or its create_parser (uk's S24 stress), so any other
         # language is unaffected by its presence.
         form_lookup = definition_service.offline_term_rows if has_indexed_dict else None
+        tag_lookup = definition_service.offline_tagged_term_rows if has_indexed_dict else None
         name_lookup = wordset_service.excluded_terms if wordset_service is not None else None
         # R1: the run's whitelist rescues tokens the parse gates would drop,
         # under the same gate as the phase-2 partition (off under bypass).
@@ -1014,6 +1052,7 @@ def create_services(
             term_common_lookup=term_common_lookup,
             term_rules_lookup=term_rules_lookup,
             form_lookup=form_lookup,
+            tag_lookup=tag_lookup,
             force_include=whitelist.is_whitelisted if whitelist is not None else None,
         )
     # Share the parser's tagger with the word filter so i+1 swap can
@@ -1166,7 +1205,7 @@ def create_episode_processor(
     # Surface service load feedback to the user
     for msg in services.load_result.info:
         presenter.show_info(msg)
-    for msg in services.load_result.warnings:
+    for msg in mining_warnings(services.load_result):
         presenter.show_warning(msg)
 
     return EpisodeProcessor(

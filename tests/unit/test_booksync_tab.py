@@ -15,6 +15,7 @@ import pytest
 
 pytest.importorskip("PyQt6.QtWidgets")
 
+from anki_miner.exceptions import SetupError
 from anki_miner.gui.widgets.booksync_tab import BookSyncTab
 from anki_miner.models import TerminalOutcome
 from tests.unit._tool_tab_harness import make_config as _make_config
@@ -38,6 +39,7 @@ class _FakeWorker:
             "queue_finished",
             "error",
             "book_report",
+            "gpu_fallback",
             "finished",
         ):
             setattr(self, name, MagicMock())
@@ -149,6 +151,19 @@ def test_single_file_starts_worker_with_audio_book_and_options(qtbot, tmp_path):
     assert tab._item_total() == 1
 
 
+def test_a_book_that_will_not_open_is_named_in_the_banner(qtbot, tmp_path):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab._total_files = 1
+    tab.worker_thread = MagicMock(fatal_exception=SetupError("'X.epub' is DRM-protected and cannot be mined."))
+
+    tab._on_run_error("'X.epub' is DRM-protected and cannot be mined.")
+
+    issue = tab.issue_banner().current_issue()
+    assert issue.summary == "The book could not be opened."
+    assert issue.details == "'X.epub' is DRM-protected and cannot be mined."
+    tab.worker_thread = None
+
+
 def test_folder_mode_natural_sorts_and_filters(qtbot, tmp_path):
     tab = _make_tab(_make_config(tmp_path), qtbot)
     audio_dir, book = _inputs(tmp_path, folder=True)
@@ -239,9 +254,7 @@ def test_update_config_adopts_new_model(qtbot, tmp_path):
 
     config = _make_config(tmp_path)
     tab = _make_tab(config, qtbot)
-    with patch(_ENGINE_AVAILABLE, return_value=True):
-        tab.update_config(dataclasses.replace(config, asr_model="small"))
-        assert tab._availability_worker.wait(3000)
+    tab.update_config(dataclasses.replace(config, asr_model="small"))
     assert tab.config.asr_model == "small"
 
 
@@ -351,6 +364,15 @@ def test_the_report_line_shows_under_the_book_after_the_run(qtbot, tmp_path):
     ):
         tab._on_sync()  # the next run clears the old report
     assert not tab.report_label.isVisibleTo(tab) and tab.report_label.text() == ""
+
+
+def test_a_dropped_graphics_card_is_logged(qtbot, tmp_path):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+
+    tab._on_gpu_fallback()
+
+    assert "Transcribing on the processor, which is slower." in tab.log_widget.text_edit.toPlainText()
+    assert tab.issue_banner().current_issue() is None
 
 
 def test_every_run_listens_for_book_reports(qtbot, tmp_path):

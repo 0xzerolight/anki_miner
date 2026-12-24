@@ -540,6 +540,10 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>یک نوع یادداشت انتخاب کنید…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>فیلد واژه شمارشی</translation>
     </message>
@@ -740,10 +744,6 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>دسته مقصد برای کارت‌های جدید.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>یک نوع یادداشت انتخاب کنید…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>نوع یادداشت</translation>
     </message>
@@ -868,8 +868,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>فیلد صوت عبارت</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>صوت تلفظ واژه؛ خالی آن را غیرفعال می‌کند. منابع را در تنظیمات صوت پیکربندی کنید.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>صوت تلفظ واژه؛ خالی یعنی غیرفعال. منابع در تنظیمات ← صوت واژه هستند.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -980,8 +980,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>فیلد ترجمه</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>سطر زیرنویس زبان دوم را برای جمله ذخیره می‌کند (ویدیو ← تکی، با زیرنویس دوم فعال‌شده در جمله‌ها). خالی = رد شدن.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>سطر ترجمه را از زیرنویس دوم ذخیره می‌کند. آن را در تنظیمات ← جمله‌ها روشن کنید. خالی = رد شدن.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1140,6 +1140,14 @@ Continue anyway?</source>
         <translation>در حال دانلود Anki Miner نسخه v%1</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>به‌روزرسانی دانلود نشد. ⁨%1⁩</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>به‌روزرسانی نصب نشد: ⁨%1⁩</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>کار در حال اجرا را تمام یا لغو کنید، سپس برای به‌روزرسانی دوباره راه‌اندازی کنید.</translation>
     </message>
@@ -1232,8 +1240,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 قالب‌های پشتیبانی‌شده: AJT (index.json + media/)، NHK16 (entries.json + audio/)، Forvo (زیرپوشه‌های گوینده)، JPod قدیمی (ستاک‌های {reading} - {expression}).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>این بسته صوتی از قبل نصب شده است.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>بسته %1 از %2: ⁨%3⁩</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>بسته صوتی وارد نشد.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>چیزی وارد نشد.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1248,10 +1268,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
         <translation>پیش از بسته‌های باقی‌مانده لغو شد.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>چیزی وارد نشد.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>بسته‌های صوتی افزوده شدند</translation>
     </message>
@@ -1262,10 +1278,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>Cancelling…</source>
         <translation>در حال لغو…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>بسته صوتی وارد نشد.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1294,6 +1306,10 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>پایگاه داده صوتی Android افزوده نشد.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>این پایگاه داده صوتی Android از قبل نصب شده است.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1966,6 +1982,10 @@ No index files are deleted.</source>
         <translation>در حال استخراج مجموعه %1 از %2: ⁨%3⁩</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>برخی قسمت‌ها استخراج نشدند.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>پوشه پیدا نشد: ⁨%1⁩</translation>
     </message>
@@ -2070,6 +2090,22 @@ No index files are deleted.</source>
         <translation>همگام‌سازی کتاب صوتی</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>هیچ زیرنویسی نوشته نشد — ⁨%1⁩: ⁨%2⁩.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>هیچ بخشی از این صوت با کتاب مطابقت نداشت.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>صوت این فایل خوانده نشد.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>کتاب باز نشد.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>کتاب صوتی</translation>
     </message>
@@ -2080,6 +2116,10 @@ No index files are deleted.</source>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>کتاب صوتی را رونویسی می‌کند و جمله‌های خود کتاب را با آن زمان‌بندی می‌کند و کنار هر فایل صوتی یک .srt می‌نویسد. یک پوشه به ترتیب نام فایل‌ها به عنوان یک کتاب خوانده می‌شود.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>فایل EPUB یا متنی:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2100,10 +2140,6 @@ No index files are deleted.</source>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>هر فایل صوتی پوشه، به ترتیب نام فایل، و برای هر کدام یک .srt. پوشه‌ای از پوشه‌های کتاب (هر کدام با EPUB و صوت خود) همه کتاب‌ها را به نوبت همگام می‌کند.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>فایل EPUB یا متنی:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2214,6 +2250,10 @@ No index files are deleted.</source>
         <translation>پوشه خروجی قابل نوشتن نیست.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>آن پوشه خروجی دیگر وجود ندارد.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>مدل رونویسی ⁨%1⁩ آماده نیست.</translation>
     </message>
@@ -2228,6 +2268,10 @@ No index files are deleted.</source>
     <message>
         <source>Books: %1 — %2</source>
         <translation>کتاب‌ها: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>استفاده از کارت گرافیک ممکن نشد. رونویسی با پردازنده انجام می‌شود که کندتر است.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2248,12 +2292,12 @@ No index files are deleted.</source>
         <translation>بارگذاری %1 ممکن نشد: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>بارگذاری کتابش ممکن نشد</translation>
+        <source>its book could not be loaded</source>
+        <translation>کتاب آن بارگذاری نشد</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>رد شد، از قبل موجود است</translation>
+        <source>already exists</source>
+        <translation>از قبل وجود دارد</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2280,8 +2324,8 @@ No index files are deleted.</source>
         <translation>‏%1 جمله زمان‌بندی شد، %2 جمله در میان صوت نداشت</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>گفتاری تشخیص داده نشد</translation>
+        <source>no speech detected</source>
+        <translation>گفتاری شناسایی نشد</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2878,12 +2922,12 @@ No index files are deleted.</source>
         <translation>وقتی زیرنویسی وجود ندارد، با یک مدل محلی Whisper از صوت زیرنویس تولید کنید.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>جابه‌جایی پوشه ذخیره‌سازی منابع</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>تغییر پوشه ذخیره‌سازی واژه‌نامه‌ها</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>محل ذخیره واژه‌نامه‌ها و دیگر منابع نمایه‌شده را تغییر دهید، آن‌ها را از دیسک بازیابی کنید یا همه را دوباره وارد کنید.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>محل ذخیره واژه‌نامه‌ها را انتخاب کنید. واژه‌نامه‌هایی که از قبل نصب شده‌اند جابه‌جا نمی‌شوند. «بازیابی از دیسک» و «وارد کردن دوباره همه» در همان صفحه هستند.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2950,8 +2994,8 @@ No index files are deleted.</source>
         <translation>یک فریم ثابت از صحنه برای گذاشتن روی کارت بگیرید. «برش تصاویر مانگا به حباب گفتار» به‌جای کل صفحه، حباب و طرح پیرامون آن را نشان می‌دهد.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>کلیپ‌های متحرک (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>کلیپ‌های متحرک (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2986,8 +3030,8 @@ No index files are deleted.</source>
         <translation>سبک کارت / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>یک سبک کارت داخلی یا CSS خودتان را اعمال کنید.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>تعریف‌ها به‌طور خودکار سبک‌دهی می‌شوند، از جمله با سبک خود هر واژه‌نامه. برای تازه‌سازی سبک کارت‌های قدیمی‌تر، از «سبک» در امکانات ← تکمیل کارت استفاده کنید.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3038,6 +3082,14 @@ No index files are deleted.</source>
         <translation>نشانی AnkiConnect را تنظیم کنید؛ تازه‌سازی اتصال به Anki در حال اجرا را دوباره بررسی می‌کند. اگر AnkiConnect با کلید API راه‌اندازی شده، آن را به نشانی بیفزایید: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner آن را با هر درخواست می‌فرستد و هرگز در گزارش نمی‌نویسد.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>باز کردن Anki همراه با Anki Miner</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>اگر Anki از قبل در حال اجرا نباشد، هنگام باز شدن Anki Miner اجرا می‌شود.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>همگام‌سازی Anki پس از استخراج</translation>
     </message>
@@ -3054,12 +3106,36 @@ No index files are deleted.</source>
         <translation>«پر کردن خودکار» فیلدهای نوع یادداشت شما را می‌خواند و همه نگاشت‌ها را پر می‌کند. Lapis، Kiku و Senren (فقط ژاپنی) و Anki Miner Note شناسایی و به‌طور کامل پر می‌شوند.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>انتخاب نوع کارت</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>برای نوع یادداشت‌هایی که فیلدهای نشانگر دارند، مانند JP Mining Note، انتخاب کنید هر واژه به کدام کارت تبدیل شود: واژه و جمله، کلیک، جمله یا صوت.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>ساخت کارت‌ها به ترتیب ظاهر شدن</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>کارت‌ها به همان ترتیبی که واژه‌هایشان در رسانه ظاهر می‌شوند به Anki افزوده می‌شوند.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>پررنگ کردن واژه استخراج‌شده در جمله</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>واژه استخراج‌شده را در فیلدهای جمله کارت‌هایتان پررنگ کنید.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>استخراج جمله‌های کامل در چند سطر زیرنویس</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>سطرهای مجاور زیرنویس را به هم می‌پیوندد تا کارت به‌جای یک تکه، کل جمله را داشته باشد.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3138,8 +3214,8 @@ No index files are deleted.</source>
         <translation>همگام‌سازی کتاب صوتی با EPUB آن</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>یک کتاب صوتی را رونویسی کنید و جمله‌های خود کتاب را با آن زمان‌بندی کنید تا یک .srt نوشته شود که زبانه کتاب صوتی، خواندن ← فایل‌های زیرنویس یا یک کتاب‌خوان بتواند به کار ببرد. اجرای دوم روی همان صوت به‌جای رونویسی دوباره، از رونوشت ذخیره‌شده استفاده می‌کند.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>یک کتاب صوتی را رونویسی و جمله‌های خود کتاب را با آن زمان‌بندی می‌کند و یک فایل .srt می‌نویسد که در زبانه «کتاب صوتی»، در خواندن ← فایل‌های زیرنویس یا در یک کتاب‌خوان قابل استفاده است. اجرای دوم روی همان صوت، به‌جای رونویسی دوباره از رونوشت ذخیره‌شده استفاده می‌کند.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3340,8 +3416,8 @@ No index files are deleted.</source>
         <translation>تنظیمات پس از این پویش تغییر کرده است؛ پیش از اعمال دوباره پویش کنید.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>نام دسته‌ها از Anki واکشی نشد — همه دسته‌ها پویش می‌شوند.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>نام دسته‌ها از Anki واکشی نشد — آیا Anki در حال اجراست؟</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3536,8 +3612,8 @@ No index files are deleted.</source>
         <translation>این فیلدها در نوع یادداشت نیستند: ⁨{fields}⁩. آن‌ها را در تنظیمات ← کارت‌ها و Anki اصلاح کنید.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>رد شد (منبع بارگذاری نشده): ⁨{fields}⁩.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>رد شد، منبعی در تنظیمات راه‌اندازی نشده است: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3586,8 +3662,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>برچسب‌گذاری برخی یادداشت‌ها ناموفق بود (گزارش را ببینید).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>برچسب‌گذاری برخی یادداشت‌ها ناموفق بود.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3599,6 +3675,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
         <translation>
             <numerusform>افزودن %n فایل رسانه به Anki ممکن نشد؛ برای تلاش دوباره، دوباره پویش کنید.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>تکمیل کارت به پایان نرسید. %n یادداشت پیش از آن به‌روزرسانی شده بود.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3732,6 +3814,30 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>این نسخه ffmpeg نمی‌تواند قالب انتخاب‌شده را بنویسد. قالب دیگری انتخاب کنید یا نسخه دیگری از ffmpeg نصب کنید.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>زیرنویسی برای این فایل پیدا نشد. یک فایل زیرنویس انتخاب کنید.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>ترک زیرنویس انتخاب‌شده در این فایل نیست.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>این فایل فقط زیرنویس‌های تصویری دارد که قابل فشرده‌سازی نیستند.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>زیرنویس‌های داخل این فایل خوانده نشدند. یک فایل زیرنویس انتخاب کنید.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>در زیرنویس‌های این فایل گفت‌وگویی پیدا نشد.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>این فایل ترک صوتی ندارد.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>ورودی</translation>
     </message>
@@ -3742,22 +3848,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>یک فایل ویدیویی یا صوتی را فقط به گفت‌وگوهای گفتاری آن فشرده کنید.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>فایل رسانه:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>فایل زیرنویس:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>پوشه رسانه:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>پوشه زیرنویس:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3780,6 +3870,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>فشرده‌سازی همه فایل‌های رسانه در یک پوشه انتخاب‌شده.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>فایل رسانه:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>این کادر یک فایل ویدیویی یا صوتی می‌پذیرد.</translation>
     </message>
@@ -3800,6 +3894,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>انتخاب کنید کدام ترک صوتی یا زیرنویس جاسازی‌شده فشرده شود.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>فایل زیرنویس:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>اختیاری — خودکار پیدا می‌شود</translation>
     </message>
@@ -3808,16 +3906,32 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>این کادر یک فایل زیرنویس می‌پذیرد.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>پوشه رسانه:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>پوشه زیرنویس:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>اختیاری. اگر تنظیم شود، رسانه بر اساس شماره قسمت با زیرنویس‌ها جفت می‌شود؛ در غیر این صورت هر فایل خودکار تشخیص داده می‌شود.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>گزینه‌ها</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>حاشیه:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>جابه‌جایی زیرنویس:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>قالب:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>گزینه‌ها</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3828,20 +3942,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>سکوتی که پیش از ادغام در هر دو طرف هر سطر گفت‌وگو نگه داشته می‌شود.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>جابه‌جایی زیرنویس:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> ثانیه</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>تنظیم زمان‌بندی زیرنویس (مثبت = دیرتر، منفی = زودتر)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>قالب:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3944,12 +4050,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>آن فایل ادغام‌شده از قبل وجود دارد. نامش را تغییر دهید یا «بازنویسی» را تیک بزنید.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>هیچ فایل رسانه‌ای در آن پوشه پیدا نشد.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>چند فایل رسانه در یک فایل خروجی یکسان نوشته می‌شوند.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>پوشه خروجی قابل نوشتن نیست.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>آن پوشه خروجی دیگر وجود ندارد.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -3972,10 +4086,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>آن پوشه زیرنویس دیگر وجود ندارد.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>هیچ فایل رسانه‌ای در آن پوشه پیدا نشد.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>آن پوشه رسانه پویش نشد.</translation>
     </message>
@@ -3984,8 +4094,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>‏%1 از %2 فایل رسانه تطبیق داده شد.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>فایل‌های رسانه تطبیق‌نیافته: ⁨%1⁩.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>زیرنویسی پیدا نشد برای: ⁨%1⁩ و %2 مورد دیگر.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>زیرنویسی پیدا نشد برای: ⁨%1⁩.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4014,8 +4128,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>در حال ادغام: %1٪</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>رد شد، از قبل موجود است</translation>
+        <source>already exists</source>
+        <translation>از قبل وجود دارد</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4056,6 +4170,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>هیچ سطر گفت‌وگویی در ⁨%1⁩ پیدا نشد</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>‏⁨%1⁩ ترک صوتی ندارد.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4140,10 +4258,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>لغو</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>پوشه‌های فصل</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>پوشه ویدیو:</translation>
     </message>
@@ -4164,6 +4278,18 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>جابه‌جایی ترجمه:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>نام دسته:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>انتخاب واژه:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>پوشه‌های فصل</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> ثانیه</translation>
     </message>
@@ -4178,14 +4304,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Deck Settings</source>
         <translation>تنظیمات دسته</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>نام دسته:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>انتخاب واژه:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4354,12 +4472,16 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>دسته منبع:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>یک دسته انتخاب کنید…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>فیلد واژه:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>دسته جدید:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>یک دسته انتخاب کنید…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4372,10 +4494,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>(none — generate)</source>
         <translation>(هیچ — تولید شود)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>دسته جدید:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4570,9 +4688,15 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>‏%n یادداشت توسط Anki پذیرفته نشد (گزارش را ببینید).</numerusform>
+            <numerusform>‏%n یادداشت را Anki نپذیرفت.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>فیلتر دسته به پایان نرسید. %n یادداشت پیش از آن کپی شده بود.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4650,12 +4774,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>واژه‌نامه‌ها (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>این واژه‌نامه از قبل نصب شده است.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>واژه‌نامه %1 از %2: ⁨%3⁩</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>واژه‌نامه وارد نشد.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>چیزی وارد نشد.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4676,10 +4808,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>پیش از واژه‌نامه‌های باقی‌مانده لغو شد.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>چیزی وارد نشد.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5050,6 +5178,14 @@ No files on disk are deleted.</source>
         <translation>در حال دانلود yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>‏yt-dlp دانلود نشد.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>تلاش مجدد</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>پیشرفت</translation>
     </message>
@@ -5164,6 +5300,14 @@ No files on disk are deleted.</source>
         <translation>کیفیت:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>قالب سفارشی:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>زبان صوت:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>بهترین موجود</translation>
     </message>
@@ -5196,10 +5340,6 @@ No files on disk are deleted.</source>
         <translation>قالب سفارشی…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>قالب سفارشی:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>رشته قالب yt-dlp، مثلاً bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5222,10 +5362,6 @@ No files on disk are deleted.</source>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>زبان‌های زیرنویس را با نام انتخاب کنید.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>زبان صوت:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5353,10 +5489,6 @@ No files on disk are deleted.</source>
         <source>Already downloaded</source>
         <translation>از قبل دانلود شده</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>لغو شد</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5398,6 +5530,10 @@ No files on disk are deleted.</source>
         <translation>‏TTS صوت جمله پاسخ‌های غیرصوتی برگرداند (احتمالاً محدودیت نرخ) — صوت جمله در این اجرا رد شد، در اجرای بعدی دوباره امتحان می‌شود</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>‏⁨%1⁩ پاسخ نمی‌دهد. تا پایان این اجرا رد می‌شود؛ اجرای بعدی دوباره آن را امتحان می‌کند.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>در حال واکشی صوت عبارت</translation>
     </message>
@@ -5436,6 +5572,14 @@ No files on disk are deleted.</source>
     <message>
         <source>hanja-containing</source>
         <translation>دارای هانجا</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>در انتظار پایان همگام‌سازی Anki…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>‏Anki در حال اجرا نیست. برای ادامه، Anki را باز کنید.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5510,12 +5654,6 @@ No files on disk are deleted.</source>
         <translation>درک مطلب: %1٪ از واژه‌ها از قبل شناخته‌شده‌اند</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>همه %n واژه این اجرا از قبل شناخته‌شده‌اند — هیچ کارت جدیدی ساخته نشد</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>فهرست سفید: %n واژه اجباراً گنجانده شد</numerusform>
@@ -5524,6 +5662,10 @@ No files on disk are deleted.</source>
     <message>
         <source>Including words already known</source>
         <translation>گنجاندن واژه‌های شناخته‌شده</translation>
+    </message>
+    <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>فهرست واژه‌های شناخته‌شده شما خوانده نشد. ممکن است واژه‌هایی که شناخته‌شده علامت زده‌اید در این اجرا ظاهر شوند.</translation>
     </message>
     <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
@@ -5536,6 +5678,14 @@ No files on disk are deleted.</source>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>فقط %1% از %2 واژه نخست در واژه‌نامه‌های شما مدخل دارند. آیا این فایل به زبانی است که استخراج می‌کنید؟</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>ترک صوتی ⁨%1⁩ پیدا نشد. از ترک %2 استفاده می‌شود.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>ترک صوتی ⁨%1⁩ پیدا نشد. از ترک %2 (⁨%3⁩) استفاده می‌شود.</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5628,9 +5778,9 @@ No files on disk are deleted.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>‏%n واژه که Anki آن‌ها را تکراری (عبارت یکسان) علامت زد رد شدند</numerusform>
+            <numerusform>‏%n واژه که از قبل در Anki بود رد شد</numerusform>
         </translation>
     </message>
     <message>
@@ -5930,20 +6080,20 @@ No files on disk are deleted.</source>
         <translation>واژه‌ها پس از حذف، معلق شدن یا انتقال کارت‌هایشان در Anki به دسته‌ای مستثنا شناخته‌شده می‌مانند. بازسازی پایگاه داده واژه‌های شناخته‌شده (در مدیریت واژه‌های شناخته‌شده) آن‌ها را فراموش می‌کند.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>مدیریت واژه‌های شناخته‌شده…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>واژه‌هایی را که از «گزینشگر واژه» به فهرست محلی واژه‌های شناخته‌شده افزوده‌اید مشاهده، حذف، صادر یا بازنشانی کنید.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>شناخته‌شده دانستن املای کانای واژه‌های شناخته‌شده</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>وقتی زیرنویسی واژه‌ای را با کانا می‌نویسد (مثلاً うなずく) و صورت واژه‌نامه‌ای کانجی آن (頷く) از قبل در مجموعه یا فهرست شناخته‌شده‌های شما است، به جای ساخت کارت دوم از آن صرف‌نظر می‌شود. املاهای کانجی هرگز این‌گونه ادغام نمی‌شوند.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>مدیریت واژه‌های شناخته‌شده…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>واژه‌هایی را که از «گزینشگر واژه» به فهرست محلی واژه‌های شناخته‌شده افزوده‌اید مشاهده، حذف، صادر یا بازنشانی کنید.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6170,6 +6320,10 @@ No files on disk are deleted.</source>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>منبع بسامد وارد نشد.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>این منبع بسامد از قبل نصب شده است.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6708,6 +6862,14 @@ No index files are deleted.</source>
         <translation>مدیریت واژه‌های شناخته‌شده</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>در حال بارگذاری…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>فهرست واژه‌های شناخته‌شده باز نشد.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>واژه‌های شناخته‌شده محلی</translation>
     </message>
@@ -6776,6 +6938,10 @@ No index files are deleted.</source>
         <translation>افزوده‌شده توسط شما: %1 · استخراج‌شده توسط Anki Miner: %2 · از Anki: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>تغییر فهرست واژه‌های شناخته‌شده ممکن نشد.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>خروجی مرور jpdb</translation>
     </message>
@@ -6822,18 +6988,18 @@ No index files are deleted.</source>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
+Words found: %2. Continue?</source>
         <translation>شناسایی شد: ⁨%1⁩ — همه مدخل‌ها وارد می‌شوند.
 
-واژه‌های قابل افزودن: %2. ادامه می‌دهید؟</translation>
+واژه‌های پیداشده: %2. ادامه می‌دهید؟</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
-        <translation>شناسایی شد: ⁨%1⁩ — %2 مدخل، که %3 مورد شناخته‌شده به شمار می‌آیند.
+Words found: %3. Continue?</source>
+        <translation>شناسایی شد: ⁨%1⁩ — %2 مدخل، %3 مورد شناخته‌شده به شمار می‌آید.
 
-واژه‌های قابل افزودن: %3. ادامه می‌دهید؟</translation>
+واژه‌های پیداشده: %3. ادامه می‌دهید؟</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7200,6 +7366,10 @@ Words to add: %3. Continue?</source>
         <translation>بلندی صدا</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>تنظیمات درگیر یک دانلود یا وارد کردن است. پس از پایان آن دوباره تلاش کنید.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>‏Anki Miner به‌روز شد</translation>
     </message>
@@ -7308,10 +7478,6 @@ Words to add: %3. Continue?</source>
         <translation>پیوستن به Discord</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>تنظیمات درگیر یک دانلود یا وارد کردن است. پس از پایان آن دوباره تلاش کنید.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>میان‌بر میز کار ایجاد نشد.</translation>
     </message>
@@ -7368,8 +7534,20 @@ Words to add: %3. Continue?</source>
         <translation>هیچ‌یک از واژه‌نامه‌های شما به‌روزرسانی منتشر نمی‌کند.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>واژه‌نامه‌ها به‌روز هستند (%1 مورد بررسی نشد).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>بررسی به‌روزرسانی واژه‌نامه‌ها ممکن نشد. اتصال اینترنت خود را بررسی کنید.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>بررسی به‌روزرسانی واژه‌نامه‌ها ممکن نشد. بعداً دوباره تلاش کنید.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>بررسی ⁨%1⁩ ممکن نشد. بقیه به‌روز هستند.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>بررسی %1 واژه‌نامه ممکن نشد. بقیه به‌روز هستند.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7460,6 +7638,10 @@ Words to add: %3. Continue?</source>
         <translation>‏JMdict آماده است (%1 مدخل)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>واژه‌نامه JMdict آماده نشد.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>نسخه %1 در دسترس است.</translation>
     </message>
@@ -7548,10 +7730,6 @@ Words to add: %3. Continue?</source>
         <translation>در حال استخراج رسانه: ⁨%1⁩</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>استخراج صوت ناموفق بود</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>بدون صوت: ⁨%1⁩</translation>
     </message>
@@ -7559,9 +7737,21 @@ Words to add: %3. Continue?</source>
         <source>No screenshot: %1</source>
         <translation>بدون تصویر صفحه: ⁨%1⁩</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>صوت یا تصویر برای %n واژه ناموفق بود: ⁨%1⁩</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>صوت یا تصویر برای %n واژه ناموفق بود.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>استخراج رسانه ناموفق بود — گزارش را ببینید</translation>
+        <source>Cards without audio: %1</source>
+        <translation>کارت‌های بدون صوت: ⁨%1⁩</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7800,10 +7990,6 @@ Words to add: %3. Continue?</source>
         <translation>زبان استخراج</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>زبان</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>تعویض زبان، واژه‌نامه‌ها، فیلترها، دسته و فیلدهای کارت را به تنظیمات خود آن زبان تغییر می‌دهد. زبان رابط جداگانه است (تنظیمات ← عمومی).</translation>
     </message>
@@ -7874,6 +8060,54 @@ Words to add: %3. Continue?</source>
         <translation>اتصال به AnkiConnect ممکن نیست. آیا Anki در حال اجراست؟</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>‏Anki در حال همگام‌سازی است. صبر کنید تا تمام شود، سپس دوباره تلاش کنید.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>‏Anki مشغول است و پاسخ نداد. صبر کنید تا کارش تمام شود، سپس دوباره تلاش کنید.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>دسته «⁨%1⁩» در Anki نیست. یک دسته موجود را در تنظیمات ← کارت‌ها و Anki انتخاب کنید.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>هنوز نوع یادداشتی انتخاب نشده است. یکی را در تنظیمات ← کارت‌ها و Anki انتخاب کنید.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>نوع یادداشت «⁨%1⁩» در Anki نیست. یکی را در تنظیمات ← کارت‌ها و Anki انتخاب کنید.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>فیلدهای کارت با نوع یادداشت شما سازگار نیستند. آن‌ها را در تنظیمات ← کارت‌ها و Anki اصلاح کنید.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>این فایل تصویر ویدیویی ندارد.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>این فایل ویدیویی قابل خواندن نیست.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>استخراج به یک واژه‌نامه نیاز دارد. یکی را در تنظیمات ← واژه‌نامه‌ها اضافه کنید.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>‏⁨%1⁩ باید پس از به‌روزرسانی برنامه دوباره وارد شود. در تنظیمات، از بیشتر ← وارد کردن دوباره همه استفاده کنید.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>ناموفق: ⁨%1⁩ — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>باز کردن تنظیمات</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>استخراج ناموفق بود.</translation>
     </message>
@@ -7896,10 +8130,6 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Waiting for your word review</source>
         <translation>در انتظار بازبینی واژه‌ها توسط شما</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>ناموفق: ⁨%1⁩ — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8036,6 +8266,14 @@ Words to add: %3. Continue?</source>
         <translation>‏mokuro نصب نیست. آن را در بخش راه‌اندازی OCR مانگا نصب کنید.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>حافظه کارت گرافیک تمام شد. علامت «استفاده از GPU در صورت امکان» را بردارید و دوباره اجرا کنید.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>مدل‌های OCR دانلود نشدند. اتصال خود را بررسی کنید.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>مانگا</translation>
     </message>
@@ -8165,20 +8403,20 @@ Words to add: %3. Continue?</source>
         <translation>آن پوشه دیگر وجود ندارد.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>پوشه مانگا قابل نوشتن نیست.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>‏mokuro فایل‌های .mokuro خود را کنار جلدها می‌نویسد؛ مجوزهای ⁨%1⁩ را بررسی کنید.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>هیچ جلد مانگایی در آن پوشه یافت نشد.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>هر جلد، پوشه‌ای از تصاویر صفحه (.jpg، .png، .webp، .avif) یا یک بایگانی .cbz/.zip است. پوشه مجموعه برای هر جلد یکی از این‌ها را دارد.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>پوشه مانگا قابل نوشتن نیست.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>‏mokuro فایل‌های .mokuro خود را کنار جلدها می‌نویسد؛ مجوزهای ⁨%1⁩ را بررسی کنید.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8341,6 +8579,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>منبع تکیه زیروبمی وارد نشد.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>این منبع تکیه زیروبمی از قبل نصب شده است.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8663,6 +8905,14 @@ No index files are deleted.</source>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>‏%1 ویدیو از فهرست پخش «⁨%2⁩» افزوده شد.</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>ویدیوی ⁨%1⁩ خصوصی یا حذف شده است.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>این ویدیوها خصوصی یا حذف شده‌اند: ⁨%1⁩.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9493,6 +9743,10 @@ No index files are deleted.</source>
         <translation>هیچ فیلد Picture در تنظیمات ← کارت‌ها و Anki نگاشت نشده است، بنابراین تصاویر دسته کپی نمی‌شوند.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>باز کردن تنظیمات</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>در حال شروع…</translation>
     </message>
@@ -10024,6 +10278,10 @@ No index files are deleted.</source>
         <translation>هیچ‌یک از صفحه‌ها واکشی نشد.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>‏%1 صفحه از %2 صفحه واکشی نشد.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>واکشی شد: %1.</translation>
     </message>
@@ -10036,8 +10294,16 @@ No index files are deleted.</source>
         <translation>دسترسی به صفحه ممکن نشد. نشانی و اتصال خود را بررسی کنید.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>سایت صفحه را نفرستاد.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>این صفحه وجود ندارد. نشانی را بررسی کنید.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>سایت اکنون پاسخ نمی‌دهد. بعداً دوباره تلاش کنید.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>سایت صفحه را نفرستاد. متن را از مرورگر خود کپی کنید و اینجا بچسبانید.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10052,8 +10318,8 @@ No index files are deleted.</source>
         <translation>این یک نشانی وب نیست.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>متن مقاله‌ای در این صفحه پیدا نشد. صفحه‌هایی که متن خود را با JavaScript می‌کشند خواندنی نیستند.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>متن مقاله‌ای در این صفحه پیدا نشد. متن را از مرورگر خود کپی کنید و اینجا بچسبانید.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10460,6 +10726,10 @@ No index files are deleted.</source>
         <translation>لغو</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>تلاش مجدد</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>تلاش دوباره برای راه‌اندازی</translation>
     </message>
@@ -10478,6 +10748,10 @@ No index files are deleted.</source>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>تنظیمات منابع مشغول است یا ذخیره نشد. صبر کنید تا کار فعال تمام شود و دوباره تلاش کنید.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>زبان استخراج یا یک پوشه منابع تغییر کرده است. دانلود را دوباره شروع کنید.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10598,16 +10872,20 @@ No index files are deleted.</source>
         <translation>وارد شد، اما روشن نشد. برای تلاش دوباره «دانلود» را بزنید.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>‏%1 نصب شد، %2 ناموفق بود.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>هیچ منبعی نصب نشد.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>منابع نصب شدند.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>واژه‌نامه نصب شد. این موارد نصب نشد: ⁨%1⁩.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>واژه‌نامه نصب نشد. ⁨%1⁩ برای تلاش دوباره «دانلود» را بزنید.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>این موارد نصب نشد: ⁨%1⁩. ⁨%2⁩ برای تلاش دوباره «دانلود» را بزنید.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10654,6 +10932,22 @@ No index files are deleted.</source>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>هیچ کارتی ساخته نشد. همه واژه‌ها از قبل شناخته‌شده‌اند.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>هیچ کارتی ساخته نشد. واژه‌ای پیدا نشد.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>هیچ کارتی ساخته نشد. واژه‌نامه‌های شما برای هیچ واژه جدیدی مدخل ندارند.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>هیچ کارتی ساخته نشد. فیلترهای شما همه واژه‌های جدید را حذف کردند.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>هیچ کارتی ساخته نشد. Anki آن‌ها را نپذیرفت.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10811,6 +11105,10 @@ No index files are deleted.</source>
         <source>%1 (%2): %3</source>
         <translation>⁨%1⁩ (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>‏%1 (%2): ⁨%3⁩ — ⁨%4⁩</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10860,6 +11158,10 @@ No index files are deleted.</source>
     <message>
         <source>Export words…</source>
         <translation>صدور واژه‌ها…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>واگرد پس از پایان استخراج در دسترس است.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11202,40 +11504,40 @@ No index files are deleted.</source>
         <translation>پوشه واژه‌نامه‌ها پویش نشد: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>زنجیره واژه‌نامه بارگذاری نشد: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>واژه‌نامه‌های شما بارگذاری نشدند. آن‌ها را در تنظیمات ← واژه‌نامه‌ها دوباره وارد کنید.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>زنجیره واژه‌نامه بارگذاری شد: ⁨%1⁩</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>ارائه‌دهندگان در دسترس نبودند و رد شدند: ⁨%1⁩</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>واژه‌نامه «⁨%1⁩» بارگذاری نشد. آن را در تنظیمات ← واژه‌نامه‌ها دوباره وارد کنید.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>تا وقتی یک واژه‌نامه در تنظیمات ← واژه‌نامه‌ها اضافه نکنید، کارت‌ها تعریفی نخواهند داشت.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>استخراج به یک واژه‌نامه نیاز دارد. یکی را در تنظیمات ← واژه‌نامه‌ها اضافه کنید.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>منبع تکیه زیروبمی «⁨%1⁩» در دسترس نیست؛ رد شد</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>منبع تکیه زیروبمی «⁨%1⁩» بارگذاری نشد. آن را در تنظیمات ← تکیه زیروبمی دوباره وارد کنید.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>داده‌های تکیه زیروبمی بارگذاری شد: %1 منبع، %2 مدخل</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>داده‌های تکیه زیروبمی بارگذاری نشد: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>داده‌های تکیه زیروبمی بارگذاری نشد. آن‌ها را در تنظیمات ← تکیه زیروبمی دوباره وارد کنید.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>داده‌های بسامد بارگذاری شد: %1 منبع، %2 مدخل</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>داده‌های بسامد بارگذاری نشد: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>داده‌های بسامد بارگذاری نشد. آن‌ها را در تنظیمات ← بسامد دوباره وارد کنید.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11246,8 +11548,8 @@ No index files are deleted.</source>
         <translation>مدخل بسته صوتی بدون شناسه بسته رد شد</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>بسته صوتی «⁨%1⁩» در دسترس نیست؛ رد شد</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>بسته صوتی «⁨%1⁩» بارگذاری نشد. آن را در تنظیمات ← صوت واژه دوباره وارد کنید.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11430,8 +11732,28 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
         <translation>در حال دانلود…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>‏yt-dlp به‌روز نشد. اتصال خود را بررسی کنید و دوباره تلاش کنید.</translation>
+        <source>No internet connection.</source>
+        <translation>اتصال اینترنت برقرار نیست.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>‏GitHub درخواست‌ها را محدود کرده است. یک ساعت دیگر دوباره تلاش کنید.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>نسخه جدید هنوز در حال انتشار است. بعداً دوباره تلاش کنید.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>نسخه‌ای از yt-dlp برای این سیستم وجود ندارد. yt-dlp را نصب کنید و آن را در PATH قرار دهید.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>‏GitHub پاسخ قابل استفاده‌ای نداد. بعداً دوباره تلاش کنید.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>‏yt-dlp به‌روزرسانی نشد.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11536,6 +11858,10 @@ Your installed resources and your theme are kept.</source>
         <translation>همه تنظیمات به پیش‌فرض بازنشانی شود؟
 
 منابع نصب‌شده و پوسته شما حفظ می‌شوند.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>تنظیمات بازنشانی نشد.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -11920,6 +12246,18 @@ Your installed resources and your theme are kept.</source>
         <translation>تولید زیرنویس</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>هیچ زیرنویسی تولید نشد — ⁨%1⁩: ⁨%2⁩.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>صوت این فایل خوانده نشد.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>این فایل ترک صوتی ندارد.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>ورودی</translation>
     </message>
@@ -11928,12 +12266,20 @@ Your installed resources and your theme are kept.</source>
         <translation>زبان:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>رونویسی آماده نیست. برای پایان راه‌اندازی، تنظیمات ← رونویسی و هم‌ترازی را باز کنید.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>حالت:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>فایل ویدیو یا صوتی:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>پوشه ویدیو یا صوت:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>رونویسی آماده نیست. برای پایان راه‌اندازی، تنظیمات ← رونویسی و هم‌ترازی را باز کنید.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -11952,16 +12298,8 @@ Your installed resources and your theme are kept.</source>
         <translation>رونویسی همه فایل‌های ویدیو یا صوتی در یک پوشه انتخاب‌شده.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>فایل ویدیو یا صوتی:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>این کادر یک فایل ویدیویی یا صوتی می‌پذیرد.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>پوشه ویدیو یا صوت:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12000,12 +12338,20 @@ Your installed resources and your theme are kept.</source>
         <translation>پوشه خروجی قابل نوشتن نیست.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>آن پوشه خروجی دیگر وجود ندارد.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>مدل رونویسی ⁨%1⁩ آماده نیست.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>باز کردن تنظیمات رونویسی</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>استفاده از کارت گرافیک ممکن نشد. رونویسی با پردازنده انجام می‌شود که کندتر است.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12038,8 +12384,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>رد شد، از قبل موجود است</translation>
+        <source>already exists</source>
+        <translation>از قبل وجود دارد</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12054,8 +12400,12 @@ Your installed resources and your theme are kept.</source>
         <translation>انجام شد</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>گفتاری تشخیص داده نشد</translation>
+        <source>no speech detected</source>
+        <translation>گفتاری شناسایی نشد</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>‏⁨%1⁩ ترک صوتی ندارد.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12220,6 +12570,10 @@ Your installed resources and your theme are kept.</source>
         <translation>پوشه زیرنویس:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>هم‌ترازی بر اساس:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>حالت:</translation>
     </message>
@@ -12246,10 +12600,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>این کادر یک فایل زیرنویس می‌پذیرد.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>هم‌ترازی بر اساس:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12336,6 +12686,10 @@ Your installed resources and your theme are kept.</source>
         <translation>پوشه خروجی قابل نوشتن نیست.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>آن پوشه خروجی دیگر وجود ندارد.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>پیش از زمان‌بندی دوباره زیرنویس‌ها، یک فایل ویدیو انتخاب کنید.</translation>
     </message>
@@ -12364,12 +12718,20 @@ Your installed resources and your theme are kept.</source>
         <translation>آن پوشه زیرنویس دیگر وجود ندارد.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>هیچ ویدیویی در آن پوشه پیدا نشد.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>‏%1 از %2 فایل ویدیو جفت شدند.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>فایل‌های ویدیوی بدون جفت: ⁨%1⁩.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>زیرنویسی پیدا نشد برای: ⁨%1⁩ و %2 مورد دیگر.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>زیرنویسی پیدا نشد برای: ⁨%1⁩.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12386,8 +12748,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>رد شد، از قبل موجود است</translation>
+        <source>already exists</source>
+        <translation>از قبل وجود دارد</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12398,15 +12760,23 @@ Your installed resources and your theme are kept.</source>
         <translation>با ⁨%1⁩ زمان‌بندی شد</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>هم‌ترازی قابل اعتمادی یافت نشد</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>زمان‌بندی دوباره ⁨%1⁩ ناموفق بود: %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>تطبیق این زیرنویس با ویدیو ممکن نشد. شاید برای قسمت یا تدوین دیگری باشد.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>این ویدیو ترک صوتی ندارد.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>فایل زیرنویس هیچ سطری ندارد.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>زیرنویس مرجع هیچ سطر گفت‌وگویی ندارد</translation>
@@ -12422,10 +12792,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>نتیجه ⁨%1⁩ رد شد: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>هم‌ترازی قابل اعتمادی یافت نشد</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12590,10 +12956,6 @@ Your installed resources and your theme are kept.</source>
         <translation>مدل Vulkan</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>دانلود مدل</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>وزن‌های مدل Whisper انتخاب‌شده را در پوشه مدل‌های ASR در Anki Miner دانلود کنید. پیش از اجرای تولید زیرنویس لازم است.</translation>
     </message>
@@ -12684,6 +13046,14 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>راه‌اندازی گفتار به متن (حدود %1 MB)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>دانلود مدل</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>دانلود مدل (حدود %1 MB)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -12984,6 +13354,10 @@ Your installed resources and your theme are kept.</source>
         <translation>استخراج ترک</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>چیزی ذخیره نشد. ⁨%1⁩.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>ویدیو</translation>
     </message>
@@ -13178,6 +13552,10 @@ Your installed resources and your theme are kept.</source>
         <translation>پوشه خروجی قابل نوشتن نیست.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>آن پوشه خروجی دیگر وجود ندارد.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>در حال ذخیره ترک‌ها از ویدیوی %1 از %2</translation>
     </message>
@@ -13256,16 +13634,16 @@ Your installed resources and your theme are kept.</source>
         <translation>روی پیش‌نمایش یک پوسته کلیک کنید تا بی‌درنگ اعمال شود؛ &lt;b&gt;بازگرداندن&lt;/b&gt; آن را لغو می‌کند. به پوسته‌ها ستاره بدهید تا به انتخابگر بالا سمت چپ افزوده شوند.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>باز کردن پوشه پوسته‌ها</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>بازگرداندن</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>بازگرداندن پوسته‌ای که هنگام باز شدن این زبانه فعال بود.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>باز کردن پوشه پوسته‌ها</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13348,6 +13726,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Update now</source>
         <translation>به‌روزرسانی فوری</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>تلاش مجدد</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13478,6 +13860,10 @@ Your installed resources and your theme are kept.</source>
         <translation>‏OCR ویدیو</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>هیچ زیرنویسی ذخیره نشد — ⁨%1⁩: ⁨%2⁩.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>در حال خواندن زیرنویس‌های فایل %1 از %2</translation>
     </message>
@@ -13506,6 +13892,18 @@ Your installed resources and your theme are kept.</source>
         <translation>حالت:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>فایل ویدیو:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>خواندن از:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>پوشه ویدیو:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>تک فایل</translation>
     </message>
@@ -13522,36 +13920,24 @@ Your installed resources and your theme are kept.</source>
         <translation>خواندن همه ویدیوهای یک پوشه با ناحیه یکسان.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>فایل ویدیو:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>این فیلد یک ویدیو یا فایل زیرنویس تصویری (.sup، .idx، .sub) می‌پذیرد.</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>خواندن از:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>متن کشیده‌شده در تصویر، یا یکی از ترک‌های زیرنویس تصویری ویدیو را بخوانید.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>پوشه ویدیو:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>ناحیه زیرنویس</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>تعیین ناحیه…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>کادری دور جایی که گفت‌وگو ظاهر می‌شود بکشید. یک ناحیه برای همه ویدیوهای یک پوشه به کار می‌رود.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>تعیین ناحیه…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13658,6 +14044,10 @@ Your installed resources and your theme are kept.</source>
         <translation>پوشه خروجی قابل نوشتن نیست.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>آن پوشه خروجی دیگر وجود ندارد.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>پیش از خواندن زیرنویس‌ها، یک ویدیو انتخاب کنید.</translation>
     </message>
@@ -13680,8 +14070,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>رد شد، از قبل موجود است</translation>
+        <source>already exists</source>
+        <translation>از قبل وجود دارد</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13696,8 +14086,12 @@ Your installed resources and your theme are kept.</source>
         <translation>انجام شد</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>هیچ زیرنویسی در ناحیه یافت نشد</translation>
+        <source>no subtitles found in this track</source>
+        <translation>زیرنویسی در این ترک پیدا نشد</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>زیرنویسی در ناحیه پیدا نشد؛ آن را دوباره روی فریمی که زیرنویس دارد تنظیم کنید</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13722,8 +14116,8 @@ Your installed resources and your theme are kept.</source>
         <translation>تنظیمات پس از این پویش تغییر کرده است؛ پیش از اعمال دوباره پویش کنید.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>نام دسته‌ها از Anki واکشی نشد — همه دسته‌ها پویش می‌شوند.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>نام دسته‌ها از Anki واکشی نشد — آیا Anki در حال اجراست؟</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13832,19 +14226,23 @@ Your installed resources and your theme are kept.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>‏%n کلیپ رد شد — خوانده نشد (گزارش را ببینید).</numerusform>
+            <numerusform>‏%n کلیپ رد شد — خوانده نشد.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>بلندی صدا</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>با خطا به پایان رسید.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>با خطا پایان یافت — گزارش را ببینید. %n کلیپ جایگزین نشد؛ برای تلاش دوباره، دوباره پویش کنید.</numerusform>
+            <numerusform>‏%n کلیپ جایگزین نشد؛ برای تلاش دوباره، دوباره پویش کنید.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14252,7 +14650,7 @@ Sort by it to work through a long recording in order — then highlight the rows
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
         <translation>این اجرا به رونویسی محلی نیاز دارد، اما مدل ⁨%1⁩ نصب نیست. آن را در تنظیمات ← رونویسی و هم‌ترازی نصب کنید، یا «زیرنویس» را روی «فقط زیرنویس‌های موجود» بگذارید.</translation>
     </message>
     <message>
@@ -14480,16 +14878,16 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>در حال دانلود yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>‏yt-dlp دانلود نشد.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>تلاش مجدد</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>پیوندهای ویدیو یا فهرست پخش از YouTube، Bilibili یا سایت دیگری را، هر کدام در یک سطر، بچسبانید و سپس روی «استخراج» کلیک کنید</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>بازبینی واژه‌ها پیش از استخراج</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>انتخاب کنید کدام واژه‌ها کارت بگیرند، یک بار برای هر ویدیو.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14512,6 +14910,14 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>«خودکار» از زیرنویس‌های خود ویدیو در صورت وجود استفاده می‌کند و در غیر این صورت ویدیو را رونویسی می‌کند. «همیشه رونویسی» زیرنویس‌ها را نادیده می‌گیرد. «فقط زیرنویس‌های موجود» ویدیویی را که زیرنویس ندارد رد می‌کند.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>بازبینی واژه‌ها پیش از استخراج</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>انتخاب کنید کدام واژه‌ها کارت بگیرند، یک بار برای هر ویدیو.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>برخی سطرها URL معتبر نیستند.</translation>
     </message>
@@ -14522,6 +14928,10 @@ Sort by it to work through a long recording in order — then highlight the rows
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>هیچ‌یک از ویدیوها قابل استخراج نیست. دلیل در گزارش فعالیت آمده است.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>از قبل در صف است. برای استخراج دوباره، صف را پاک کنید.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

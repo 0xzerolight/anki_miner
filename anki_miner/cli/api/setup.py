@@ -52,7 +52,7 @@ from anki_miner.services.asr import (
 from anki_miner.services.frequency.source_importer import zip_store_id
 from anki_miner.services.ocr import model_installer
 from anki_miner.services.ocr.recognizers import RECOGNIZERS
-from anki_miner.services.resource_catalog import ResourceSpec
+from anki_miner.services.resource_catalog import ResourceSpec, specs_for_variant
 from anki_miner.services.video_ocr import runtime
 from anki_miner.utils.logging_ext import log_summary
 from anki_miner.utils.mokuro_resolver import managed_mokuro_installed
@@ -179,7 +179,7 @@ def run_setup(
             f"e.g. one made with settings-import FILE --language {language} --name NAME (FILE may be {{}}).",
         )
     # The wizard's selected_specs: the catalogue minus the other regional variety.
-    specs = [s for s in get_profile(language).catalog if not s.variant or s.variant == config.script_variant]
+    specs = specs_for_variant(get_profile(language).catalog, config.script_variant)
     needs_pack = packs.load_pack(language) is not None
     model = extras.model or config.asr_model
     bar = _Progress(progress_path, stages=len(specs) + int(needs_pack) + len(extras.items()))

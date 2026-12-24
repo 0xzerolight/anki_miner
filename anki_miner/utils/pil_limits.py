@@ -10,7 +10,10 @@ Pillow default drift or anything nulling the global cannot silently move.
 
 from __future__ import annotations
 
-from PIL import Image
+import contextlib
+import struct
+
+from PIL import Image, ImageOps
 
 # Pillow's own default: int(1024 * 1024 * 1024 // 4 // 3). A decode above this
 # raises DecompressionBombError (Pillow warns at 1x and raises at 2x).
@@ -30,3 +33,14 @@ def validate_image_pixel_budget(image: Image.Image) -> None:
     pixels = image.width * image.height
     if pixels > MAX_IMAGE_PIXELS:
         raise ValueError(f"decoded image is {pixels:,} pixels (cap {MAX_IMAGE_PIXELS:,}); refusing to decode")
+
+
+def upright_rgb(image: Image.Image) -> Image.Image:
+    """*image* as RGB, turned the way its EXIF tag says.
+
+    Pillow reads a PNG's or WebP's EXIF only when asked, and raises on a damaged
+    block. That costs the turn, not the picture: the pixels are fine.
+    """
+    with contextlib.suppress(SyntaxError, struct.error):
+        image = ImageOps.exif_transpose(image)
+    return image.convert("RGB")

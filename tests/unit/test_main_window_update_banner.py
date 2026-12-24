@@ -240,6 +240,21 @@ def test_skip_with_no_banner_is_noop(main_window):
     assert main_window._update_banner is None
 
 
+def test_a_check_drops_stopped_downloads_of_other_versions_unless_one_runs(main_window, monkeypatch):
+    from anki_miner.gui import main_window as mw_module
+
+    dropped: list[object] = []
+    monkeypatch.setattr("anki_miner.services.app_updater.drop_stale_partials", dropped.append)
+
+    main_window._on_update_check_result(None)
+    main_window._on_update_check_result(RuntimeError("no network"))
+    assert dropped == [None]
+
+    monkeypatch.setattr(mw_module, "still_running", lambda _worker: True)
+    main_window._on_update_check_result(None)
+    assert dropped == [None]
+
+
 def test_the_banner_gets_one_app_update_controller(main_window):
     from anki_miner.gui.controllers.app_update_controller import AppUpdateController
 
@@ -249,3 +264,20 @@ def test_the_banner_gets_one_app_update_controller(main_window):
 
     assert isinstance(controller, AppUpdateController)
     assert main_window._app_update is controller
+
+
+# ---------------------------------------------------------------------------
+# The one-time JMdict conversion replaces its own progress line
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [("no element found", "The JMdict dictionary could not be prepared."), ("", "Ready")],
+)
+def test_an_unfinished_jmdict_migration_ends_its_status_line(main_window, error, expected):
+    main_window.status_bar.set_operation("Preparing the JMdict dictionary…", "info", transient=False)
+
+    main_window.background_tasks.jmdict_migration_unfinished.emit(error)
+
+    assert main_window.status_bar.operation_label.text() == expected

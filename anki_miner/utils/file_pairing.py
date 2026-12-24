@@ -34,6 +34,11 @@ DEFAULT_SUBTITLE_PRIORITY: tuple[str, ...] = (".ass", ".ssa", ".srt", ".vtt", ".
 #: the off-timed original would silently undo the retime.
 RETIMED_SUFFIX = "_retimed"
 
+#: Stem suffix Utilities → Condense appends to its per-file outputs.
+CONDENSED_SUFFIX = "_condensed"
+#: The audio formats Condense writes (the tab's Format choices).
+CONDENSE_OUTPUT_EXTENSIONS: frozenset[str] = frozenset({".mp3", ".opus", ".flac"})
+
 #: Folders beside a video that hold its subtitles in a release layout, compared
 #: casefolded: ``Subs/EP01.ja.srt``, or one folder per video, ``Subs/EP01/3_Japanese.srt``.
 _SUBTITLE_DIR_NAMES = frozenset({"subs", "sub", "subtitles", "subtitle"})
@@ -56,6 +61,16 @@ _CASE_INSENSITIVE_FS = sys.platform == "win32"
 def _nfc(name: str) -> str:
     """NFC-normalize a filename string for robust comparison across sources."""
     return unicodedata.normalize("NFC", name)
+
+
+def is_condensed_output(path: Path) -> bool:
+    """Whether *path* is a per-file output of an earlier Condense run (``<stem>_condensed.<fmt>``).
+
+    Every output format is also an accepted input, so a folder scan over a
+    folder an earlier run wrote into "Next to source" must skip these, or the
+    next run condenses its own outputs again.
+    """
+    return path.stem.endswith(CONDENSED_SUFFIX) and path.suffix.lower() in CONDENSE_OUTPUT_EXTENSIONS
 
 
 def _is_retimed(path: Path) -> bool:
@@ -91,6 +106,10 @@ _FLAG_TOKENS = frozenset({"forced", "sdh", "cc", "hi", "default"})
 #: A bracketed group closing the name, where mkvextract and fansub tools put the
 #: language: ``EP01_track4_[eng]``, ``Show - 01 [jpn]``.
 _TRAILING_GROUP = re.compile(r"[\[(]([^\[\]()]+)[\])]\s*$")
+
+#: A language joined to the episode number: ``EP01_ja``, ``Show 01-en``. Not to
+#: a codec's (``x264-ITA``), where the release group sits.
+_JOINED_TAG = re.compile(r"(?<=\d)(?<!26[45])[_-]([A-Za-z]+(?:-[A-Za-z0-9]+)*)$")
 
 
 @dataclass(frozen=True)
@@ -151,7 +170,8 @@ def subtitle_language_tag(path: Path, language: SubtitleLanguage | None) -> Subt
     parts of the stem are read, each up to a bracket (``ja[cc]``) and skipping
     flags such as ``sdh`` and ``forced``: a code counts in either, a
     spelled-out name only in the last (``Movie.2019.English``, not
-    ``My.Big.Fat.Greek.Wedding``). Then a bracketed group closing the name
+    ``My.Big.Fat.Greek.Wedding``). Then a tag joined to the episode number that
+    ends the last part (``EP01_ja``), and a bracketed group closing the name
     (``EP01_track4_[eng]``). Release names capitalise their words, so
     ``All.In`` is not taken for Indonesian. A Retime ``_retimed`` suffix is
     dropped first.
@@ -167,9 +187,12 @@ def subtitle_language_tag(path: Path, language: SubtitleLanguage | None) -> Subt
         for token in tokens
     ):
         return _tag_of(tokens, language)
-    parts = [re.split(r"[\[(]", part, maxsplit=1)[0].strip() for part in stem.split(".")[1:]]
+    head, *parts = [re.split(r"[\[(]", part, maxsplit=1)[0].strip() for part in stem.split(".")]
     parts = [part for part in parts if part.casefold() not in _FLAG_TOKENS][-2:]
     readable = [part for i, part in enumerate(parts) if _counts_as_tag(part, names_too=i == len(parts) - 1)]
+    joined = _JOINED_TAG.search(parts[-1] if parts else head)
+    if joined and joined[1].casefold() not in _FLAG_TOKENS and _counts_as_tag(joined[1], names_too=True):
+        readable.append(joined[1])
     group = _TRAILING_GROUP.search(stem)
     if group is not None and _counts_as_tag(group.group(1).strip(), names_too=True):
         readable.append(group.group(1).strip())
@@ -331,9 +354,14 @@ def find_sibling_subtitle(
         unnamed.append([p for p in subtitles if p not in other])
 
     # Pass 2, rules 3-4: guesses from the episode number or the folder's shape.
+    # Condensed audio is made from a video here, so it is no rival for a
+    # subtitle; its own sidecar carries condensed times and fits only it.
     video_info = EpisodeNumberExtractor.extract_episode_info(video_path)
+    condensed_stems = {_nfc(m.stem).casefold() for m in other_media if is_condensed_output(m)}
+    rival_media = [m for m in other_media if not is_condensed_output(m)]
     for subtitles in unnamed:
-        for rule, candidates in _guess_rules(video_info, other_media, subtitles, language):
+        subtitles = [p for p in subtitles if _nfc(p.stem).casefold() not in condensed_stems]
+        for rule, candidates in _guess_rules(video_info, rival_media, subtitles, language):
             decided, pick = _decide(candidates, exts)
             if decided:
                 return _log_pick(video_path, pick, rule)
@@ -607,6 +635,18 @@ def _sort_subtitles(subtitles: list[Path], prefer_retimed: bool, language: Subti
     )
 
 
+def _language_rank(path: Path, language: SubtitleLanguage | None, prefer_retimed: bool) -> int:
+    """The language half of :func:`_rank_key` as one number, for the matcher; lowest best.
+
+    A retime ranks with the mining-language tag, so the season decides between
+    those two and neither loses to a file that says nothing.
+    """
+    tag = subtitle_language_tag(path, language)
+    if tag is SubtitleTag.UNTAGGED and prefer_retimed and _is_retimed(path):
+        return int(SubtitleTag.MINING)
+    return int(tag)
+
+
 def is_same_folder(a: Path, b: Path) -> bool:
     """Whether two folder paths name one directory, literally or once resolved."""
     return a == b or a.resolve() == b.resolve()
@@ -777,7 +817,8 @@ class FilePairMatcher:
         _sort_subtitles(subtitles, prefer_retimed, language)
 
         # Match by episode number
-        matched_pairs = EpisodeMatcher.match_by_episode_number(videos, subtitles)
+        subtitle_rank = {subtitle: _language_rank(subtitle, language, prefer_retimed) for subtitle in subtitles}
+        matched_pairs = EpisodeMatcher.match_by_episode_number(videos, subtitles, subtitle_rank)
 
         # Convert to FilePair objects
         pairs = [FilePair(video, subtitle) for video, subtitle in matched_pairs]

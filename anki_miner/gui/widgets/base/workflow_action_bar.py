@@ -444,7 +444,8 @@ class WorkflowActionBar(QWidget):
         outer.addWidget(self.progress_bar)
 
         row = QHBoxLayout()
-        row.setContentsMargins(SPACING.sm, SPACING.xs, SPACING.sm, SPACING.xs)
+        # The page's own side margin, so the primary button ends where the cards end.
+        row.setContentsMargins(SPACING.md, SPACING.xs, SPACING.md, SPACING.xs)
         row.setSpacing(SPACING.xs)
 
         self.stage_label = ElidingLabel()

@@ -38,7 +38,15 @@ from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.utils.run_options import RunOptionsMixin
 from anki_miner.gui.widgets._tool_tab_base import _ToolTabBase, _ToolTabStrings
-from anki_miner.gui.widgets.base import FormPanel, PageWidth, ScreenIssue, configure_card_layout
+from anki_miner.gui.widgets.base import (
+    FormPanel,
+    PageWidth,
+    ScreenIssue,
+    cap_row_field,
+    configure_card_layout,
+    field_label,
+    field_label_width,
+)
 from anki_miner.gui.widgets.enhanced import FileSelector, ModernButton, SectionHeader, accepts_suffixes
 from anki_miner.gui.workers.video_ocr_worker import VideoOcrWorker
 from anki_miner.languages.registry import config_language, get_profile
@@ -151,6 +159,7 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to each video"),
             task_title=self.tr("Video OCR"),
+            skipped_single_line=lambda name, reason: tr_format(self.tr("No subtitles saved — %1: %2."), name, reason),
         )
         # F-18: the single video's image subtitle tracks, listed off the GUI
         # thread once its path settles. The generation drops a stale listing.
@@ -311,11 +320,13 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("The OCR engine is not installed yet. Download it from the setup card below.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)
 
+        label_width = field_label_width(
+            self.tr("Mode:"), self.tr("Video File:"), self.tr("Read from:"), self.tr("Video Folder:")
+        )
         self._build_mode_row(
             layout,
             mode_label=self.tr("Mode:"),
@@ -323,10 +334,12 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
             folder_label=self.tr("Folder"),
             single_tip=self.tr("Read one video."),
             folder_tip=self.tr("Read every video in a folder with the same region."),
+            label_width=label_width,
         )
 
         self.file_selector = FileSelector(
             label=self.tr("Video File:"),
+            label_width=label_width,
             file_mode=True,
             file_filter=_VIDEO_FILTER,
             history_key="tools.videoocr.inputs",
@@ -343,7 +356,7 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         source_layout = QHBoxLayout(self.source_row)
         source_layout.setContentsMargins(0, 0, 0, 0)
         source_layout.setSpacing(SPACING.xs)
-        source_label = QLabel(self.tr("Read from:"))
+        source_label = field_label(self.tr("Read from:"), label_width)
         self.source_combo = QComboBox()
         self.source_combo.setToolTip(
             self.tr("Read text drawn into the picture, or one of the video's image subtitle tracks.")
@@ -351,11 +364,14 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         source_label.setBuddy(self.source_combo)
         source_layout.addWidget(source_label)
         source_layout.addWidget(self.source_combo, 1)
+        cap_row_field(self.source_combo, label_width, SPACING.xs)
+        source_layout.addStretch()
         self.source_row.hide()
         layout.addWidget(self.source_row)
 
         self.folder_selector = FileSelector(
             label=self.tr("Video Folder:"),
+            label_width=label_width,
             file_mode=False,
             history_key="tools.videoocr.inputs",
         )
@@ -373,8 +389,14 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
 
         layout.addWidget(SectionHeader(self.tr("Subtitle region")))
 
-        row = QHBoxLayout()
-        row.setSpacing(SPACING.xs)
+        helper = QLabel(
+            self.tr("Draw a box around where the dialogue appears. One region is used for every video in a folder.")
+        )
+        helper.setObjectName("helper-text")
+        helper.setWordWrap(True)
+        layout.addWidget(helper)
+
+        row = self._add_value_row(layout)
         self.region_label = QLabel("")
         self.region_label.setWordWrap(True)
         row.addWidget(self.region_label, 1)
@@ -384,14 +406,6 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         self.set_region_button = ModernButton(self.tr("Set region…"), variant="secondary")
         self.set_region_button.clicked.connect(self._on_set_region)
         row.addWidget(self.set_region_button)
-        layout.addLayout(row)
-
-        helper = QLabel(
-            self.tr("Draw a box around where the dialogue appears. One region is used for every video in a folder.")
-        )
-        helper.setObjectName("helper-text")
-        helper.setWordWrap(True)
-        layout.addWidget(helper)
 
         group.setLayout(layout)
         return group
@@ -622,6 +636,13 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         if ok:
             self._refresh_engine_state()
 
+    def _on_worker_finished(self) -> None:
+        """Release the QThread, then re-apply a verdict that changed during the run."""
+        super()._on_worker_finished()
+        self._apply_setup_state()
+        if not self._engine_is_available:
+            self._primary_button.setEnabled(False)
+
     # ------------------------------------------------------------------
     # Run
     # ------------------------------------------------------------------
@@ -629,7 +650,7 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
     def _on_ocr(self) -> None:
         if not self._engine_is_available or still_running(self.worker_thread):
             return
-        self.clear_screen_issue()
+        self._clear_last_attempt()
         if not self.file_selector.isHidden():
             files = self._collect_single_video_file()
             if not files:
@@ -678,7 +699,11 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         out_dir = self._custom_output_dir
         # None writes each .srt next to its video, so check the first video's folder.
         check_dir = out_dir if out_dir is not None else files[0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.ocr_button.setEnabled(True)
             return
         self._begin_tool_run(len(files))

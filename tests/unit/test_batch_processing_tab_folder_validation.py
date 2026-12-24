@@ -31,33 +31,33 @@ def tab(qapp, qtbot, test_config):
     widget.deleteLater()
 
 
-def test_validated_folders_preserve_trailing_space(tab):
+def test_validated_folders_preserve_trailing_space(tab, monkeypatch):
     """A valid selector holding a trailing-space path yields that exact Path."""
     tab.video_folder_selector.input.setText("/media/Season 02 ")
-    tab.video_folder_selector._is_valid = True
+    monkeypatch.setattr(tab.video_folder_selector, "is_valid", lambda: True)
     tab.subtitle_folder_selector.input.setText("/media/subs ")
-    tab.subtitle_folder_selector._is_valid = True
+    monkeypatch.setattr(tab.subtitle_folder_selector, "is_valid", lambda: True)
 
     result = tab._get_validated_folders()
 
     assert result == (Path("/media/Season 02 "), Path("/media/subs "))
 
 
-def test_validated_folders_none_when_whitespace_only(tab):
+def test_validated_folders_none_when_whitespace_only(tab, monkeypatch):
     """Whitespace-only input is treated as empty -> None, no false Path."""
     tab.video_folder_selector.input.setText("   ")
-    tab.video_folder_selector._is_valid = True
+    monkeypatch.setattr(tab.video_folder_selector, "is_valid", lambda: True)
     tab.subtitle_folder_selector.input.setText("/media/subs")
-    tab.subtitle_folder_selector._is_valid = True
+    monkeypatch.setattr(tab.subtitle_folder_selector, "is_valid", lambda: True)
 
     assert tab._get_validated_folders() is None
 
 
-def test_validated_folders_none_when_invalid(tab):
+def test_validated_folders_none_when_invalid(tab, monkeypatch):
     """A non-validating selector (red indicator) yields None."""
     tab.video_folder_selector.input.setText("/media/Season 02 ")
-    tab.video_folder_selector._is_valid = False
+    monkeypatch.setattr(tab.video_folder_selector, "is_valid", lambda: False)
     tab.subtitle_folder_selector.input.setText("/media/subs")
-    tab.subtitle_folder_selector._is_valid = True
+    monkeypatch.setattr(tab.subtitle_folder_selector, "is_valid", lambda: True)
 
     assert tab._get_validated_folders() is None

@@ -60,8 +60,8 @@ from anki_miner.utils.i18n import tr_format
 
 #: Typing a path fires path_changed per keystroke; list the tracks once it settles.
 _PROBE_DEBOUNCE_MS = 300
-#: Rows the table shows before it scrolls (a floor in rows, not pixels).
-_MIN_VISIBLE_ROWS = 6
+#: Rows the table shows before it scrolls (a cap in rows, not pixels).
+_MAX_VISIBLE_ROWS = 6
 _NO_VALUE = "—"
 #: Codec names a learner recognises; anything else shows ffprobe's name upper-cased.
 _CODEC_LABELS = {
@@ -111,6 +111,8 @@ class TracksTab(_ToolTabBase):
         self._cancelled: bool = False
         self._engine_is_available: bool = False
         self._total_files: int = 0
+        #: The run's last note; a skipped video's says why its track was not saved.
+        self._last_note: str = ""
         #: The listing on screen, or None while none is (no path, or one in flight).
         self._probe: InputProbe | None = None
         #: Bumped on every path change; a listing from an older path is dropped.
@@ -138,6 +140,8 @@ class TracksTab(_ToolTabBase):
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to each video"),
             task_title=self.tr("Track extraction"),
+            # The worker's note names the track and what to do; its skip reason does not.
+            skipped_single_line=lambda _name, _reason: tr_format(self.tr("Nothing saved. %1."), self._last_note),
         )
 
         self._probe_timer = QTimer(self)
@@ -161,7 +165,7 @@ class TracksTab(_ToolTabBase):
         """
         language_changed = config_language(config) != config_language(self.config)
         self.config = config
-        self._refresh_engine_state()
+        self._queue_engine_check()
         if language_changed and self._probe is not None:
             codes = get_profile(config_language(config)).audio_track_codes
             self._apply_input_probe(replace(self._probe, preselected=preferred_refs(self._probe.tracks, codes)))
@@ -201,7 +205,6 @@ class TracksTab(_ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("ffmpeg and ffprobe were not found. Install ffmpeg and add it to PATH to use this tool.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)
@@ -262,11 +265,6 @@ class TracksTab(_ToolTabBase):
         self.tracks_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         configure_data_view(self.tracks_table)
         install_copy_rows(self.tracks_table)
-        header = self.tracks_table.horizontalHeader()
-        header_h = header.sizeHint().height() if header is not None else 0
-        self.tracks_table.setMinimumHeight(
-            header_h + 2 * self.tracks_table.frameWidth() + _MIN_VISIBLE_ROWS * data_row_height(self.tracks_table)
-        )
         self.tracks_table.hide()
         layout.addWidget(self.tracks_table)
         group.setLayout(layout)
@@ -412,7 +410,16 @@ class TracksTab(_ToolTabBase):
             self._add_subtitle_row(sub, ticked)
         for audio in probe.tracks.audio:
             self._add_audio_row(audio, ticked)
+        self._fit_table_height()
         table.show()
+
+    def _fit_table_height(self) -> None:
+        """As tall as its tracks, so Output stays on screen; past the cap the table scrolls."""
+        table = self.tracks_table
+        header = table.horizontalHeader()
+        header_h = header.sizeHint().height() if header is not None else 0
+        rows = min(table.rowCount(), _MAX_VISIBLE_ROWS)
+        table.setFixedHeight(header_h + 2 * table.frameWidth() + rows * data_row_height(table))
 
     def _add_subtitle_row(self, stream: SubtitleStream, ticked: set[TrackRef]) -> None:
         ref = TrackRef("subtitle", stream.sub_index)
@@ -508,7 +515,7 @@ class TracksTab(_ToolTabBase):
         if still_running(self.worker_thread):
             return
         # A fresh attempt supersedes the complaint about the last one (D24).
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         path_str = self.input_selector.path_or_none()
         if path_str is None:
@@ -559,7 +566,11 @@ class TracksTab(_ToolTabBase):
 
     def _start_run(self, videos: list[Path], ticked: tuple[TrackRef, ...], listed: dict[TrackRef, str | None]) -> None:
         check_dir = self._custom_output_dir or videos[0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.extract_button.setEnabled(True)
             return
         self._total_files = len(videos)
@@ -583,4 +594,5 @@ class TracksTab(_ToolTabBase):
         )
 
     def _on_file_note(self, _idx: int, note: str) -> None:
+        self._last_note = note
         self.log_widget.append_info(note)

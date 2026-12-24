@@ -25,6 +25,7 @@ _JOINER = r"[-'\N{RIGHT SINGLE QUOTATION MARK}]"
 _TOKEN_RE = re.compile(rf"(?P<word>{_LETTER}+(?:{_JOINER}{_LETTER}+)*)|(?P<punct>[^\w\s]|_)")
 _REDUPLICATED_DIGIT_RE = re.compile(r"^[^\W\d_]+2(?:nya|ku|mu)?$")
 _SENTENCE_END = frozenset(".!?…")
+_QUOTES = frozenset("\"'“”„‟«»‘’‚‛‹›")
 
 
 def _pos(surface: str, lemma: str, *, sentence_start: bool, shouted: bool) -> str:
@@ -51,6 +52,15 @@ class IndonesianTagger:
             if match.lastgroup == "punct":
                 tokens.append(LanguageToken(surface=surface, pos1="PUNCT", lemma=surface))
                 if surface in _SENTENCE_END and not abbreviation_dot:
+                    sentence_start = True
+                # Speech after a comma or colon (``Dia berkata, "Kembalikan bukuku!"``) is a sentence of its own. The
+                # space before the quote tells an opening one from a closing one (``"Ayo," Budi berkata``).
+                if (
+                    surface in _QUOTES
+                    and len(tokens) > 1
+                    and tokens[-2].surface in {",", ":"}
+                    and text[match.start() - 1].isspace()
+                ):
                     sentence_start = True
                 abbreviation_dot = False
                 continue

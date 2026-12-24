@@ -405,7 +405,7 @@ class SingleEpisodeTab(MiningTabBase):
         source_label.setBuddy(self.card_source_edit)
 
         source_layout.addWidget(source_label)
-        source_layout.addWidget(self.card_source_edit)
+        source_layout.addWidget(self.card_source_edit, 1)
         cap_row_field(self.card_source_edit, label_w, source_layout.spacing())
         source_layout.addStretch()
         layout.addWidget(self.card_source_row)
@@ -936,6 +936,7 @@ class SingleEpisodeTab(MiningTabBase):
                 self.progress_widget.set_status(self.tr("Failed — see log"))
                 self._show_run_failure("\n".join(result.errors))
 
+        found_no_words = result.total_words_found == 0
         if result.success:
             # The curation snapshots are also the completed run's immutable
             # inputs; live selectors may already hold the next pair.
@@ -956,26 +957,31 @@ class SingleEpisodeTab(MiningTabBase):
                 self._refresh_recent_combo()
 
             # Clear only inputs still owned by this run. A pair selected while
-            # processing stays ready for the next run.
-            if self._curation_video_raw is not None and self.video_selector.path_or_none() == self._curation_video_raw:
-                self.video_selector.clear()
-            if (
-                self._curation_subtitle_raw is not None
-                and self.subtitle_selector.path_or_none() == self._curation_subtitle_raw
-            ):
-                self.subtitle_selector.clear()
-            if (
-                self._curation_secondary_raw is not None
-                and self.secondary_selector.path_or_none() == self._curation_secondary_raw
-            ):
-                self.secondary_selector.clear()
+            # processing stays ready for the next run. A run that found no words
+            # had the wrong file: keep the picks, so only that one is changed.
+            if not found_no_words:
+                if (
+                    self._curation_video_raw is not None
+                    and self.video_selector.path_or_none() == self._curation_video_raw
+                ):
+                    self.video_selector.clear()
+                if (
+                    self._curation_subtitle_raw is not None
+                    and self.subtitle_selector.path_or_none() == self._curation_subtitle_raw
+                ):
+                    self.subtitle_selector.clear()
+                if (
+                    self._curation_secondary_raw is not None
+                    and self.secondary_selector.path_or_none() == self._curation_secondary_raw
+                ):
+                    self.secondary_selector.clear()
 
         # Show result
         self.presenter.show_processing_result(result)
 
-        if result.success:
+        if result.success and not found_no_words:
             # Reset per-run override so the next Mine uses Auto unless the user picks again.
-            # Failed runs keep the override intact so the user can retry with the same
+            # Failed and no-word runs keep the override intact so the user can retry with the same
             # track pick without having to reopen the Audio track… dialog.
             self._audio_track_override = None
 

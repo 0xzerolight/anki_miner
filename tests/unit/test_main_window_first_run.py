@@ -13,6 +13,7 @@ from dataclasses import replace
 from unittest.mock import MagicMock
 
 import pytest
+from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import QWidget
 
 
@@ -173,12 +174,14 @@ def test_resource_activation_applies_only_successful_outcomes(main_window, monke
         "anki_miner.gui.utils.resource_setup.apply_download_summary",
         lambda _config, _summary: updated,
     )
-    applied = []
+    applied, repainted = [], []
     monkeypatch.setattr(main_window, "update_config", lambda config, **_kwargs: applied.append(config))
+    monkeypatch.setattr(main_window, "_repaint_resource_chains", lambda: repainted.append(True))
 
     returned = main_window._activate_downloaded_resources(summary)
 
     assert applied == ([updated] if should_apply else [])
+    assert repainted == ([True] if should_apply else [])
     assert returned == (updated if should_apply else None)
 
 
@@ -220,6 +223,24 @@ def test_tools_resource_download_offers_the_session_languages_catalog(main_windo
     main_window._download_recommended_resources()
 
     assert list(captured["specs"]) == list(get_profile(language).catalog)
+
+
+@pytest.mark.parametrize(("variant", "frequency"), [("br", "opensubtitles-pt-br"), ("pt", "opensubtitles-pt")])
+def test_resource_downloads_fetch_the_configured_variety_only(main_window, monkeypatch, variant, frequency):
+    """The other variety's frequency list would outrank this one in the chain."""
+    from anki_miner.gui.widgets.dialogs import resource_download_dialog as dialog_mod
+
+    captured = {}
+    monkeypatch.setattr(dialog_mod, "start_resource_download", lambda *a, **kw: captured.update(kw) or MagicMock())
+    monkeypatch.setattr(main_window.background_tasks, "cancel_jmdict_migration", lambda: None)
+    main_window.config = replace(main_window.config, language="pt", script_variant=variant)
+
+    main_window._download_recommended_resources()
+    assert [spec.id for spec in captured["specs"] if spec.kind == "freq"] == [frequency]
+    assert any(spec.kind == "dict" for spec in captured["specs"])
+
+    main_window.download_resource_family("freq")
+    assert [spec.id for spec in captured["specs"]] == [frequency]
 
 
 def test_starting_the_download_takes_no_mutation_lease(main_window, monkeypatch, qtbot):
@@ -915,3 +936,76 @@ def test_setup_wizard_tool_reports_a_busy_settings_refusal(main_window, monkeypa
     issue = main_window.issue_banner().current_issue()
     assert issue is not None
     assert issue.summary == "Settings are busy with a download or import. Try again when it finishes."
+
+
+# ---------------------------------------------------------------------------
+# After a wizard re-run the checks run again: the wizard is the Fix the
+# AnkiConnect row offers, and nothing else would clear that row.
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def wizard_rerun(main_window, monkeypatch):
+    """The wizard closing with a new deck, and the deck each sweep then checked."""
+    monkeypatch.setattr(
+        "anki_miner.gui.widgets.dialogs.setup_wizard.run_setup_wizard",
+        lambda parent, config, **kw: _wizard_outcome(replace(config, anki_deck_name="Wizard Deck"), consumes=True),
+    )
+    main_window._validation_silent = False
+    sweeps: list[tuple[str, bool]] = []
+    monkeypatch.setattr(
+        type(main_window),
+        "_run_validation",
+        lambda self: sweeps.append((self.config.anki_deck_name, self._validation_silent)),
+    )
+    return main_window, sweeps
+
+
+def test_a_finished_wizard_rerun_checks_the_new_setup(wizard_rerun):
+    window, sweeps = wizard_rerun
+
+    window._open_setup_wizard_at("anki")
+
+    # Not silent: only the launch-time check may start Anki by itself.
+    assert sweeps == [("Wizard Deck", False)]
+
+
+def test_a_wizard_rerun_waits_for_a_check_already_running(wizard_rerun):
+    window, sweeps = wizard_rerun
+    running = _SignalWorker()
+    window.background_tasks.validation_worker = running
+
+    window._run_setup_wizard_tool()
+    assert sweeps == []
+
+    running.end()
+    assert sweeps == [("Wizard Deck", False)]
+    window.background_tasks.validation_worker = None
+
+
+class _SignalWorker(QObject):
+    """A running worker that ends when the test says so."""
+
+    import_finished = pyqtSignal(str, dict)
+    failed = pyqtSignal(str)
+    finished = pyqtSignal()
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._running = True
+
+    def start(self) -> None:
+        self._running = True
+
+    def isRunning(self) -> bool:  # noqa: N802 - Qt API
+        return self._running
+
+    def cancel(self) -> None:
+        self._running = False
+
+    def wait(self, _timeout_ms: int) -> bool:
+        return not self._running
+
+    def end(self) -> None:
+        self._running = False
+        self.finished.emit()

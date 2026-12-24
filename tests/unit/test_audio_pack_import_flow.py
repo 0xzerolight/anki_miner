@@ -23,6 +23,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QProgressDialog
 
 from anki_miner.config import AnkiMinerConfig, AudioSourceEntry, insert_above_first_enabled_fallback
+from anki_miner.exceptions import AlreadyInstalledError
 from anki_miner.gui.utils import file_dialogs
 from anki_miner.gui.widgets.settings_tab import SettingsTab
 from anki_miner.languages.switching import switch_language
@@ -294,7 +295,7 @@ class TestAddPackSingleHappyPath:
         make_forvo_pack(pack_dir)
 
         monkeypatch.setattr(file_dialogs, "pick_directory", lambda *a, on_done, **kw: on_done(str(pack_dir)))
-        capture_warnings(monkeypatch)
+        warnings = capture_warnings(monkeypatch)
         infos = capture_infos(monkeypatch)
 
         persist_calls: list = []
@@ -311,16 +312,35 @@ class TestAddPackSingleHappyPath:
 
         # No persist on failure (nothing imported).
         assert persist_calls == [], "persist must not be called when import fails"
-        assert len(infos) == 1
-        assert "something went wrong" in infos[0][1]
+        assert infos == []
+        assert warnings == [
+            ("The audio pack could not be imported.", "The audio pack could not be imported.\nsomething went wrong")
+        ]
 
-    def test_cancelled_single_pack_shows_summary_after_native_finish(self, tab, monkeypatch, stub_worker, tmp_path):
+    def test_adding_an_installed_pack_says_so(self, tab, monkeypatch, stub_worker, tmp_path):
+        pack_dir = tmp_path / "forvo_pack"
+        pack_dir.mkdir()
+        make_forvo_pack(pack_dir)
+        monkeypatch.setattr(file_dialogs, "pick_directory", lambda *a, on_done, **kw: on_done(str(pack_dir)))
+        warnings = capture_warnings(monkeypatch)
+        infos = capture_infos(monkeypatch)
+
+        tab._audio_pack_import_flow.add_pack()
+        instance = stub_worker.instances[0]
+        instance.failure = AlreadyInstalledError("Audio pack 'forvo-pack' already exists")
+        instance.failed.connect.call_args[0][0](str(instance.failure))
+        _emit_native_finished(instance)
+
+        assert [summary for summary, _text in warnings] == ["This audio pack is already installed."]
+        assert infos == []
+
+    def test_cancelled_single_pack_says_nothing(self, tab, monkeypatch, stub_worker, tmp_path):
         pack_dir = tmp_path / "forvo_pack"
         pack_dir.mkdir()
         make_forvo_pack(pack_dir)
         monkeypatch.setattr(file_dialogs, "pick_directory", lambda *a, on_done, **kw: on_done(str(pack_dir)))
         infos = capture_infos(monkeypatch)
-        capture_warnings(monkeypatch)
+        warnings = capture_warnings(monkeypatch)
         persist_calls: list[tuple[AudioSourceEntry, ...]] = []
         tab._audio_pack_import_flow._persist_chain = persist_calls.append
 
@@ -333,8 +353,8 @@ class TestAddPackSingleHappyPath:
         _emit_native_finished(instance)
 
         assert persist_calls == []
-        assert len(infos) == 1
-        assert "Cancelled" in infos[0][1]
+        assert infos == []
+        assert warnings == []
 
 
 # ---------------------------------------------------------------------------
@@ -493,6 +513,22 @@ class TestAddPackMultiPack:
         assert infos, "summary dialog must appear"
         body = infos[0][1]
         assert "Failed" in body or "disk full" in body, f"summary must mention failure; got: {body}"
+
+    def test_batch_where_every_pack_failed_shows_a_banner(self, tab, monkeypatch, stub_worker, tmp_path):
+        parent = tmp_path / "multi"
+        packs = [(parent / "forvo", "forvo"), (parent / "ajt", "ajt")]
+        infos = capture_infos(monkeypatch)
+        warnings = capture_warnings(monkeypatch)
+        assert tab._audio_pack_import_flow._begin_mutation("add")
+
+        tab._audio_pack_import_flow.add_pack(_scan_result=(str(parent), packs))
+        _fail_worker(stub_worker.instances[0], "disk full")
+        _fail_worker(stub_worker.instances[1], "bad index")
+
+        assert infos == []
+        assert [summary for summary, _text in warnings] == ["Nothing was imported."]
+        assert "disk full" in warnings[0][1]
+        assert "bad index" in warnings[0][1]
 
 
 # ---------------------------------------------------------------------------

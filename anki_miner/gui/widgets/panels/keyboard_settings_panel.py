@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import (
     QKeySequenceEdit,
     QLabel,
     QLineEdit,
+    QSizePolicy,
     QStyle,
     QStyleOptionFrame,
     QVBoxLayout,
@@ -62,6 +63,10 @@ def _usable_text_width(line_edit: QLineEdit) -> int:
     return contents.width() - margins.left() - margins.right()
 
 
+#: Width of a key box, in characters: room for the longest chord, not for a path.
+_KEY_BOX_CH = 24
+
+
 class _KeySequenceEdit(QKeySequenceEdit):
     """A ``QKeySequenceEdit`` whose reported minimum width also covers its own
     empty-state placeholder ("Press shortcut", longer once qtbase's own translator
@@ -90,6 +95,11 @@ class _KeySequenceEdit(QKeySequenceEdit):
         overhead = max(line_edit.width() - _usable_text_width(line_edit), 0)
         needed = line_edit.fontMetrics().horizontalAdvance(placeholder) + overhead
         return QSize(max(hint.width(), needed), hint.height())
+
+    def sizeHint(self) -> QSize:
+        hint = super().sizeHint()
+        measure = _KEY_BOX_CH * self.fontMetrics().horizontalAdvance("0")
+        return QSize(max(measure, self.minimumSizeHint().width()), hint.height())
 
 
 class KeyboardSettingsPanel(FormPanel):
@@ -152,6 +162,7 @@ class KeyboardSettingsPanel(FormPanel):
         self.restore_defaults_button = ModernButton(self.tr("Restore defaults"), variant="secondary")
         self.restore_defaults_button.clicked.connect(self.restore_defaults)
         self.add_widget(self.restore_defaults_button)
+        self._main_layout.setAlignment(self.restore_defaults_button, Qt.AlignmentFlag.AlignLeft)
         self.add_stretch()
 
     def _add_row(self, action_id: str) -> None:
@@ -192,9 +203,11 @@ class KeyboardSettingsPanel(FormPanel):
         column.setSpacing(0)
         controls = QHBoxLayout()
         controls.setContentsMargins(0, 0, 0, 0)
-        controls.addWidget(editor, 1)
+        editor.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
+        controls.addWidget(editor)
         controls.addWidget(clear_button)
         controls.addWidget(reset_button)
+        controls.addStretch(1)
         column.addLayout(controls)
         column.addWidget(error)
 
@@ -209,6 +222,11 @@ class KeyboardSettingsPanel(FormPanel):
             anchor=action_id.replace(".", "_"),
             anchor_focus=editor,
         )
+        # Beside the key box, also while a refusal is printed under it.
+        row_label = self._active_form_layout.labelForField(row)
+        if row_label is not None:
+            row_label.setFixedHeight(editor.sizeHint().height())
+            self._active_form_layout.setAlignment(row_label, Qt.AlignmentFlag.AlignTop)
         self._sync_reset_button(action_id)
 
     def _sync_reset_button(self, action_id: str) -> None:

@@ -132,7 +132,7 @@ def test_form_layout_spacing_is_xxs(qtbot):
     panel = FormPanel("Spacing Test")
     qtbot.addWidget(panel)
     # _form_layout is the initial form layout created during _setup_ui
-    assert panel._form_layout.spacing() == SPACING.xxs
+    assert panel._form_layout.verticalSpacing() == SPACING.xxs
 
 
 def test_main_layout_spacing_is_xs(qtbot):

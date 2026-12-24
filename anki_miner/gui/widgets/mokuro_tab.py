@@ -46,7 +46,7 @@ from anki_miner.gui.workers.mokuro_worker import MokuroWorker
 from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.services import mokuro_installer
 from anki_miner.services.mokuro_installer import MangaOcrState, manga_ocr_state
-from anki_miner.services.mokuro_runner import MokuroOptions
+from anki_miner.services.mokuro_runner import MokuroOptions, failure_cause
 from anki_miner.services.mokuro_volumes import MokuroVolume, scan_volumes
 from anki_miner.services.ocr import ONNXRUNTIME_WHEEL_MB, model_installer
 from anki_miner.services.ocr.recognizers import RECOGNIZERS, RecognizerSpec
@@ -157,6 +157,18 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
             return self.tr("mokuro is not installed. Install it in the Manga OCR setup section.")
         return None
 
+    def _run_problem_issue(self, message: str) -> tuple[ScreenIssue, Callable[[], None] | None]:
+        """Name the two failures mokuro's output gives away; its raw text stays the Details."""
+        issue, action = super()._run_problem_issue(message)
+        cause = failure_cause(message)
+        if cause == "gpu_memory":
+            summary = self.tr("The graphics card ran out of memory. Untick Use GPU when available and run again.")
+        elif cause == "model_download":
+            summary = self.tr("The OCR models could not be downloaded. Check your connection.")
+        else:
+            return issue, action
+        return dataclasses.replace(issue, summary=summary), action
+
     # ------------------------------------------------------------------
     # Config
     # ------------------------------------------------------------------
@@ -167,7 +179,10 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         idle = self.worker_thread is None or not self.worker_thread.isRunning()
         if idle and self.config.mokuro_use_gpu != self.gpu_checkbox.isChecked():
             self._apply_gpu_default()
-        masked = dataclasses.replace(old_config, mokuro_use_gpu=config.mokuro_use_gpu)
+        # MainWindow bumps config_version on every update, so it never counts as a change.
+        masked = dataclasses.replace(
+            old_config, mokuro_use_gpu=config.mokuro_use_gpu, config_version=config.config_version
+        )
         if masked != config:
             self._refresh_engine_state()
 
@@ -238,7 +253,6 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("mokuro is not installed. Install it in the Manga OCR setup section below.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)
@@ -560,7 +574,7 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         # cleared by both scan continuations.
         if self._scan_pending_run:
             return
-        self.clear_screen_issue()
+        self._clear_last_attempt()
         self.log_widget.clear_log()
         self.progress_widget.reset()
 
@@ -572,18 +586,6 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         if not folder.is_dir():
             self.show_screen_issue(ScreenIssue(summary=self.tr("That folder no longer exists."), details=folder_str))
             return
-        # mokuro writes the .mokuro sidecars beside the input.
-        if not os.access(folder, os.W_OK):
-            self.show_screen_issue(
-                ScreenIssue(
-                    summary=self.tr("Manga folder is not writable."),
-                    details=tr_format(
-                        self.tr("mokuro writes its .mokuro files beside the volumes; check permissions for %1."),
-                        folder_str,
-                    ),
-                )
-            )
-            return
 
         self._scan_pending_run = True
         self.run_button.setEnabled(False)
@@ -593,7 +595,7 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
             self._scan_pending_run = False
             volumes = cast("list[MokuroVolume]", result)
             if not volumes:
-                self.run_button.setEnabled(True)
+                self._apply_run_gate()
                 self._refresh_mokuro_setup_state()
                 self.show_screen_issue(
                     ScreenIssue(
@@ -605,11 +607,27 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
                     )
                 )
                 return
+            # The folder every .mokuro lands in: the picked one for a series, its
+            # parent when the picked folder is itself the volume.
+            output_dir = volumes[0].output.parent
+            if not os.access(output_dir, os.W_OK):
+                self._apply_run_gate()
+                self._refresh_mokuro_setup_state()
+                self.show_screen_issue(
+                    ScreenIssue(
+                        summary=self.tr("Manga folder is not writable."),
+                        details=tr_format(
+                            self.tr("mokuro writes its .mokuro files beside the volumes; check permissions for %1."),
+                            str(output_dir),
+                        ),
+                    )
+                )
+                return
             self._start_worker(volumes)
 
         def _on_error(msg: str) -> None:
             self._scan_pending_run = False
-            self.run_button.setEnabled(True)
+            self._apply_run_gate()
             self._refresh_mokuro_setup_state()
             self.show_screen_issue(ScreenIssue(summary=self.tr("That folder could not be scanned."), details=msg))
 
@@ -642,7 +660,7 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
             self.log_widget.append_info(str(self._run_volumes[idx].source))
 
     def _on_worker_finished(self) -> None:
-        """Release the QThread, then re-enable Install now the run is truly over.
+        """Release the QThread, then re-apply Run's and Install's gates now the run is truly over.
 
         ``queue_finished`` can land while ``QThread.isRunning()`` still
         reports True (it fires from the worker thread just before the thread
@@ -651,6 +669,8 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         the setup card's run-in-flight gate.
         """
         super()._on_worker_finished()
+        # The base slot enabled Run without asking whether mokuro is still usable.
+        self._apply_run_gate()
         self._refresh_mokuro_setup_state()
 
     # ------------------------------------------------------------------

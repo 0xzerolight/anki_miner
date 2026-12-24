@@ -700,14 +700,20 @@ class PlaylistAddController:
                 u, ui, pl, g, c
             )
         )
-        worker.playlist_error.connect(self._on_playlist_resolve_error)
+        worker.playlist_error.connect(
+            lambda msg, u=url, ui=url_info, g=self._playlist_generation: self._on_playlist_resolve_error(u, ui, msg, g)
+        )
         worker.finished.connect(self._on_playlist_resolve_finished)
         self._playlist_resolve_worker = worker
         worker.start()
         self._callbacks.recompute_buttons()
 
-    def _on_playlist_resolve_error(self, message: str) -> None:
-        """Resolve failed — log it; the finished slot handles state cleanup."""
+    def _on_playlist_resolve_error(self, url: str, url_info: YouTubeUrlInfo, message: str, generation: int) -> None:
+        """Resolve failed — log it; the finished slot handles state cleanup.
+
+        A link that also names one video still queues that video: Watch Later
+        and private lists cannot be read, but the video can be mined.
+        """
         if self._shutdown_started:
             return  # late signal after shutdown: see _on_probe_done
         self._callbacks.log_error(
@@ -716,6 +722,8 @@ class PlaylistAddController:
                 message,
             )
         )
+        if url_info.kind == "video_in_playlist" and generation == self._playlist_generation:
+            self._add_videos([url], one_video=True)
 
     def _on_playlist_resolve_finished(self) -> None:
         """Drop the resolve handle once its QThread emits finished.
@@ -759,7 +767,7 @@ class PlaylistAddController:
             if choice == "single":
                 self._add_videos([original_url], one_video=True)
             elif choice == "playlist":
-                self._expand_playlist(entries, pl.title)
+                self._expand_playlist(entries, pl.title, pl.unavailable_count)
             else:
                 self._callbacks.log_info(QCoreApplication.translate("PlaylistAddController", "Playlist add cancelled."))
         finally:
@@ -845,8 +853,11 @@ class PlaylistAddController:
             return "single"
         return "cancel"
 
-    def _expand_playlist(self, entries: Sequence[PlaylistEntry], playlist_title: str) -> None:
-        """Add *entries* as PROBING queue rows and start the sequential probe."""
+    def _expand_playlist(self, entries: Sequence[PlaylistEntry], playlist_title: str, unavailable: int = 0) -> None:
+        """Add *entries* as PROBING queue rows and start the sequential probe.
+
+        *unavailable* private or deleted videos were left out of *entries*; the log line says how many.
+        """
         if self._shutdown_started:
             return
         existing_ids = self._queued_keys()
@@ -896,17 +907,23 @@ class PlaylistAddController:
         self._playlist_probe_worker = worker
         worker.start()
 
-        self._callbacks.log_info(
-            tr_format(
-                (
-                    QCoreApplication.translate("PlaylistAddController", "Added %1 video from playlist '%2'.")
-                    if len(kept_items) == 1
-                    else QCoreApplication.translate("PlaylistAddController", "Added %1 videos from playlist '%2'.")
-                ),
-                len(kept_items),
-                playlist_title,
-            )
+        added = tr_format(
+            (
+                QCoreApplication.translate("PlaylistAddController", "Added %1 video from playlist '%2'.")
+                if len(kept_items) == 1
+                else QCoreApplication.translate("PlaylistAddController", "Added %1 videos from playlist '%2'.")
+            ),
+            len(kept_items),
+            playlist_title,
         )
+        if unavailable:
+            left_out = (
+                QCoreApplication.translate("PlaylistAddController", "%1 is private or deleted.")
+                if unavailable == 1
+                else QCoreApplication.translate("PlaylistAddController", "%1 are private or deleted.")
+            )
+            added = f"{added} {tr_format(left_out, unavailable)}"
+        self._callbacks.log_info(added)
         self._callbacks.recompute_buttons()
 
     def _playlist_item_at(self, idx: int) -> YouTubeQueueItem | None:

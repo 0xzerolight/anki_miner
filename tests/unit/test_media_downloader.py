@@ -411,6 +411,33 @@ class TestResultMapping:
         assert result.status is DownloadStatus.ALREADY_DOWNLOADED
         assert result.filepath == Path("My Video [abc].mp4")
 
+    @pytest.mark.parametrize(
+        "after",
+        [
+            ["[download] Destination: V [a].f140.m4a", '[Merger] Merging formats into "V [a].mp4"'],
+            ["[download] V [a].f140.m4a has already been downloaded", '[Merger] Merging formats into "V [a].mp4"'],
+        ],
+    )
+    def test_a_resumed_download_is_done_not_already_downloaded(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path, after: list[str]
+    ) -> None:
+        """The marker is printed per stream: a video stream left by a stopped run is not a finished file."""
+        lines = ["[download] V [a].f137.mp4 has already been downloaded", *after]
+        _, result = _run_download(monkeypatch, service, tmp_path, _opts(), lines=lines)
+        assert result.status is DownloadStatus.DONE
+        assert result.filepath == Path("V [a].mp4")
+
+    def test_a_new_subtitle_beside_a_finished_video_is_still_already_downloaded(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        lines = [
+            "[info] Writing video subtitles to: V [a].ja.srt",
+            "[download] Destination: V [a].ja.srt",
+            "[download] V [a].mp4 has already been downloaded",
+        ]
+        _, result = _run_download(monkeypatch, service, tmp_path, _opts(write_subtitles=True), lines=lines)
+        assert result.status is DownloadStatus.ALREADY_DOWNLOADED
+
     def test_cancelled_state_returns_cancelled_result(
         self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
     ) -> None:
@@ -541,6 +568,45 @@ class TestErrors:
         message = str(exc.value)
         assert "something exploded" in message
         assert "[ankimine_dl]" not in message
+
+    def test_generic_failure_shows_only_the_last_error_line(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        with pytest.raises(MediaDownloadError) as exc:
+            _run_download(
+                monkeypatch,
+                service,
+                tmp_path,
+                _opts(),
+                lines=[
+                    "[generic] Extracting URL: https://example.com/v",
+                    "WARNING: [generic] Falling back on generic information extractor",
+                    "ERROR: Unsupported URL: https://example.com/v",
+                ],
+                returncode=1,
+            )
+        assert str(exc.value) == "The download failed: Unsupported URL: https://example.com/v"
+
+    def test_a_full_disk_names_the_folder(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        line = "ERROR: unable to write data: [Errno 28] No space left on device"
+        with pytest.raises(MediaDownloadError) as exc:
+            _run_download(monkeypatch, service, tmp_path, _opts(), lines=[line], returncode=1)
+        assert str(exc.value) == f"The disk that holds {tmp_path} is full. Free some space, then try again."
+
+    def test_a_removed_video_answers_in_one_line(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        line = "ERROR: [youtube] abc123: Video unavailable. This video has been removed by the uploader"
+        with pytest.raises(MediaDownloadError, match="^This video was removed.$"):
+            _run_download(monkeypatch, service, tmp_path, _opts(), lines=[line], returncode=1)
+
+    def test_failure_without_an_error_line_keeps_the_output(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        with pytest.raises(MediaDownloadError, match="Killed"):
+            _run_download(monkeypatch, service, tmp_path, _opts(), lines=["Killed"], returncode=1)
 
     def test_cookie_database_locked_marker(
         self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
@@ -1082,6 +1148,20 @@ class TestProbeTracks:
         assert "--no-playlist" in cmd
         assert cmd[-2:] == ["--", "https://example.com/v"]
 
+    def test_probe_asks_for_subtitles(self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService) -> None:
+        """Most extractors fill the subtitle maps only when asked to write them."""
+        recorder, _ = self._probe(monkeypatch, service, self._payload())
+        cmd = _cmd(recorder)
+        assert "--write-subs" in cmd
+        assert "--write-auto-subs" in cmd
+
+    def test_bilibili_comment_track_is_not_a_language(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
+    ) -> None:
+        payload = json.dumps({"title": "V", "subtitles": {"danmaku": [{"ext": "xml"}], "zh-CN": [{"ext": "srt"}]}})
+        _, tracks = self._probe(monkeypatch, service, payload)
+        assert tracks.manual_sub_langs == ("zh-CN",)
+
     def test_manual_langs_exclude_live_chat(
         self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
     ) -> None:
@@ -1121,7 +1201,7 @@ class TestProbeTracks:
         assert tracks == md.UrlTracks("", (), (), (), False)
 
     def test_non_json_output_raises(self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService) -> None:
-        with pytest.raises(MediaDownloadError, match="non-JSON"):
+        with pytest.raises(MediaDownloadError, match="could not read. Update yt-dlp"):
             self._probe(monkeypatch, service, "not json")
 
     def test_ytdlp_missing_is_reported_as_such(
@@ -1331,6 +1411,68 @@ class TestProbePlaylist:
         _, pl = self._probe(monkeypatch, service, payload, limit=500)
         assert pl.truncated is False
         assert len(pl.entries) == 20
+
+    @staticmethod
+    def _channel(monkeypatch: pytest.MonkeyPatch, videos: int, shorts: int) -> list[str]:
+        """Answer like yt-dlp on a channel link: one nested playlist per tab, each cut to the asked window."""
+        windows: list[str] = []
+
+        def fake_run(cmd: list[str], **_kwargs: Any) -> Any:
+            window = cmd[cmd.index("--playlist-items") + 1]
+            windows.append(window)
+            first, last = (int(n) for n in window.split(":"))
+            tabs = [
+                {
+                    "_type": "playlist",
+                    "title": f"X - {tab}",
+                    "webpage_url": f"https://yt/@x/{tab}",
+                    "entries": [{"title": f"{tab} {n}", "url": f"https://yt/{tab}/{n}"} for n in range(1, count + 1)][
+                        first - 1 : last
+                    ],
+                }
+                for tab, count in (("videos", videos), ("shorts", shorts))
+            ]
+            proc = _fake_result()
+            proc.stdout = json.dumps({"title": "X", "playlist_count": 2, "entries": tabs[first - 1 : last]})
+            return proc
+
+        monkeypatch.setattr(md, "run_supervised", fake_run)
+        return windows
+
+    def test_a_channel_link_lists_its_videos_not_its_tabs(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
+    ) -> None:
+        windows = self._channel(monkeypatch, videos=3, shorts=2)
+        pl = service.probe_playlist("https://yt/@x", limit=5)
+        assert [e.url for e in pl.entries] == [
+            "https://yt/videos/1",
+            "https://yt/videos/2",
+            "https://yt/videos/3",
+            "https://yt/shorts/1",
+            "https://yt/shorts/2",
+        ]
+        assert [e.index for e in pl.entries] == [1, 2, 3, 4, 5]
+        assert pl.total_count is None  # yt-dlp counted the tabs
+        assert pl.truncated is False
+        assert windows == ["1:6"]
+
+    def test_the_next_page_of_a_channel_continues_every_tab(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
+    ) -> None:
+        self._channel(monkeypatch, videos=7, shorts=2)
+        first = service.probe_playlist("https://yt/@x", limit=5)
+        assert first.truncated is True
+        assert len(first.entries) == 7
+        second = service.probe_playlist("https://yt/@x", limit=5, start=6)
+        assert [e.url for e in second.entries] == ["https://yt/videos/6", "https://yt/videos/7"]
+        assert second.truncated is False
+
+    def test_a_page_past_the_end_is_still_empty(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
+    ) -> None:
+        self._channel(monkeypatch, videos=3, shorts=2)
+        with pytest.raises(MediaDownloadError, match="is empty"):
+            service.probe_playlist("https://yt/@x", limit=5, start=6)
 
     def test_an_empty_playlist_says_so(self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService) -> None:
         with pytest.raises(MediaDownloadError, match="is empty"):

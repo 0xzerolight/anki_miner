@@ -195,5 +195,5 @@ def test_a_download_that_misses_its_pinned_sha256_is_not_imported(tmp_path, stag
     result = _install_spec(_stardict_spec("0" * 64), tmp_path, staged)
 
     assert result is not None and result.ok is False
-    assert "checksum mismatch" in result.detail
+    assert "was damaged and was not installed. Try again." in result.detail
     assert not staged.exists()

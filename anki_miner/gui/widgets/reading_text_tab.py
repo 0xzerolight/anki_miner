@@ -65,7 +65,7 @@ from anki_miner.models.reading import ReadingSourceRef
 from anki_miner.models.reading_queue import ReadingQueueItem
 from anki_miner.services.reading.images import validate_card_image
 from anki_miner.services.reading.web_article import ArticleFetchError, WebArticle, fetch_articles, parse_url_lines
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 #: Suffixes the picker offers and accepts on a drop. ``prepare_card_image``
 #: re-encodes everything to JPEG, so the list is about what Pillow can read.
@@ -441,7 +441,7 @@ class ReadingTextTab(_ReadingMiningTabBase):
         )
 
     def _on_fetch_done(self, results: object) -> None:
-        """Put the fetched articles in the box; log each page that failed."""
+        """Put the fetched articles in the box; log each page that failed and count them in the banner."""
         articles: list[WebArticle] = []
         failures: list[ArticleFetchError] = []
         for result in results if isinstance(results, list) else []:
@@ -460,6 +460,15 @@ class ReadingTextTab(_ReadingMiningTabBase):
                 summary = self.tr("None of the pages could be fetched.")
             self.show_screen_issue(ScreenIssue(summary=summary, details="\n".join(str(f) for f in failures)))
             return
+        if failures:
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=tr_format(
+                        self.tr("%1 of %2 pages could not be fetched."), len(failures), len(failures) + len(articles)
+                    ),
+                    details="\n".join(str(f) for f in failures),
+                )
+            )
         for article in articles:
             self.log_widget.append_success(tr_format(self.tr("Fetched %1."), article.source_label))
         # Replace through the cursor, not setPlainText, so Undo brings back
@@ -484,14 +493,18 @@ class ReadingTextTab(_ReadingMiningTabBase):
         if error.reason == "network":
             return self.tr("The page could not be reached. Check the address and your connection.")
         if error.reason == "http_status":
-            return self.tr("The site did not send the page.")
+            if error.status in (404, 410):
+                return self.tr("This page does not exist. Check the address.")
+            if error.transient:
+                return self.tr("The site is not answering right now. Try again later.")
+            return self.tr("The site did not send the page. Copy the text from your browser and paste it here.")
         if error.reason == "not_html":
             return self.tr("This address is not a web page.")
         if error.reason == "too_large":
             return self.tr("This page is too large to read.")
         if error.reason == "invalid_url":
             return self.tr("This is not a web address.")
-        return self.tr("No article text found on this page. Pages that draw their text with JavaScript cannot be read.")
+        return self.tr("No article text found on this page. Copy the text from your browser and paste it here.")
 
     def _forget_fetch_if_replaced(self, position: int, removed: int, _added: int) -> None:
         """An emptied or wholly replaced box ends the fetched text's claim to its pages' Source.
@@ -641,13 +654,14 @@ class ReadingTextTab(_ReadingMiningTabBase):
         READ-ONLY: the worker has already recorded ``status``/``cards_created``/
         ``error_message`` on the item before emitting this signal.
         """
-        if self._item_at(idx) is None:
+        item = self._item_at(idx)
+        if item is None:
             return
         # A worker exception arrives as a non-None error string; a non-raising
         # return (success, failure, or a cancel mid-mine) arrives as error=None
         # with the verdict inside the result. Classify both so a cancelled run
         # isn't logged as a green "Mined 0 cards." success.
-        outcome = self._record_item_outcome(result, error)
+        outcome = self._record_item_outcome(result, error, item.title)
         if outcome is MiningOutcome.SUCCESS:
             cards = int(getattr(result, "cards_created", 0) or 0)
             self.log_widget.append_success(tr_format(self.tr("Mined %1 cards."), cards))
@@ -661,7 +675,7 @@ class ReadingTextTab(_ReadingMiningTabBase):
             self.log_widget.append_info(self.tr("Cancelled."))
         else:
             message = str(error) if error is not None else result_error_text(result)
-            self.log_widget.append_error(tr_format(self.tr("Failed: %1."), message))
+            self.log_widget.append_error(tr_format(stop_once(self.tr("Failed: %1."), message), message))
 
         # The bar's only honest denominator: items that reached a terminal state
         # out of items in the run.

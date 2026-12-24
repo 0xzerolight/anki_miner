@@ -212,7 +212,7 @@ class TestInstallAcoustic:
     def test_sha_mismatch_raises_and_promotes_nothing(self, tmp_path, monkeypatch):
         spec = _retarget_acoustic(monkeypatch, "large-v3", real_sha=False)  # keep pinned sha
         _patch_download(monkeypatch, spec, _FAKE_ACOUSTIC)
-        with pytest.raises(SetupError, match="checksum"):
+        with pytest.raises(SetupError, match="was damaged and was not installed"):
             gmi.install_ggml_model("large-v3", tmp_path)
         assert not (tmp_path / "ggml" / "ggml-large-v3-q5_0.bin").exists()
         assert list((tmp_path / "ggml").glob("*.part")) == []
@@ -243,7 +243,7 @@ class TestInstallVad:
     def test_sha_mismatch_raises_and_promotes_nothing(self, tmp_path, monkeypatch):
         spec = _retarget_vad(monkeypatch, real_sha=False)
         _patch_download(monkeypatch, spec, _FAKE_VAD)
-        with pytest.raises(SetupError, match="checksum"):
+        with pytest.raises(SetupError, match="was damaged and was not installed"):
             gmi.install_vad_model(tmp_path)
         assert not (tmp_path / "ggml" / "ggml-silero-v6.2.0.bin").exists()
         assert list((tmp_path / "ggml").glob("*.part")) == []

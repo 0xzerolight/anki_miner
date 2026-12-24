@@ -770,6 +770,10 @@ _WHAT_POS = ("代名詞", "名詞")
 _NOUN_POS = ("名詞",)
 _CONTEXT_KANA_FIELDS = ("kana", "kanaBase", "lForm", "pron", "pronBase", "form", "formBase")
 
+#: What follows a 分 that counts no minutes: tenths (一分咲き, 一分の隙, 一分一厘), a
+#: fraction (十一分の一).
+_NOT_MINUTES = "咲|一厘|の(?:隙|すき|スキ|狂い|[0-9０-９一二三四五六七八九十百千])"
+
 #: Readings the line decides. Rows of one word are tried in order and the first
 #: whose tests all hold decides. Every row is one hand-written statement about
 #: Japanese; none is computed from subtitle files.
@@ -822,6 +826,11 @@ _READING_CONTEXT: tuple[_ReadingRow, ...] = (
     _reading_row("私", ("代名詞",), "ワタクシ", "ワタシ"),
     # 明日: the tagger says the formal あす; a card takes the everyday あした.
     _reading_row("明日", _NOUN_POS, "アス", "アシタ"),
+    # 今日: the tagger says こんにち directly before some nouns (今日学校で,
+    # 今日会社を); a word of its own is きょう. こんにち stays before a suffix
+    # (今日的, 今日性).
+    _reading_row("今日", _NOUN_POS, "コンニチ", "コンニチ", after="[的性風]"),
+    _reading_row("今日", _NOUN_POS, "コンニチ", "キョウ"),
     # 日本: the tagger says にっぽん; 日本語, 日本人 and 日本一 follow the token.
     # 大日本 keeps にっぽん.
     _reading_row("日本", _NOUN_POS, "ニッポン", "ニッポン", before="大$"),
@@ -948,6 +957,28 @@ _READING_CONTEXT: tuple[_ReadingRow, ...] = (
         "|(?:ボタン|ホック|ファスナー|ピン|クリップ|鳥|蝶|虫|蜂|蝉|ハエ)(?:が|は|も))$",
     ),
     _reading_row("留まる", ("動詞",), "トマ", "トドマ", base=True),
+    # 隙: the tagger says the obsolete ひま before some に (見た隙に); it is すき.
+    _reading_row("隙", _NOUN_POS, "ヒマ", "スキ"),
+    # 下手: the tagger says しもて (stage left) in 下手をすれば, where it is へた.
+    _reading_row("下手", _NOUN_POS, "シモテ", "ヘタ", after="を[すし打]"),
+    # 初対面 is しょたいめん; the tagger reads the cut 初 alone, はつ.
+    _reading_row("初", _NOUN_POS, "ハツ", "ショ", after="対面"),
+    # 一組: ひとくみ, a pair or a set, before の and a couple or family and after を
+    # or もう (一組の男女, 布団を一組); いちくみ, the school class, elsewhere.
+    _reading_row(
+        "一", _NOUN_POS, "イチ", "ヒト", after="組の(?:男女|男と女|夫婦|カップル|恋人|親子|兄弟|姉妹|布団|手袋)"
+    ),
+    _reading_row("一", _NOUN_POS, "イチ", "ヒト", before="(?:を|もう)$", after="組(?![にの])", nxt=("助数詞",)),
+    # 一分, 三分: いっぷん and さんぷん, the minutes; the tagger says ふん, and a join
+    # would take いちぶん and さんぶん as the nearest listed readings. いちぶ is a
+    # tenth, and いちぶん a man's honour (武士の一分). The counter test keeps いち
+    # before a longer word (第一分隊, 一分野).
+    _reading_row("一", _NOUN_POS, "イチ", "イチ", before="(?:武士|侍|男|女)の$", after="分"),
+    _reading_row("一", _NOUN_POS, "イチ", "イッ", after=f"分(?!間|{_NOT_MINUTES})", nxt=("助数詞", "接尾辞")),
+    _reading_row("分", _NOUN_POS, "フン", "ブ", before="一$", after="咲|の(?:隙|すき|スキ|狂い)"),
+    _reading_row("分", _NOUN_POS, "フン", "ブン", before="(?:武士|侍|男|女)の一$"),
+    _reading_row("分", _NOUN_POS, "フン", "プン", before="[一三]$", after=f"(?!{_NOT_MINUTES})"),
+    _reading_row("分", ("接尾辞",), "ブン", "プン", before="一$", after="一秒"),
     # 空く: すく, to get empty, of the stomach (お腹が空いた); あく elsewhere (席が空いた).
     _reading_row("空く", ("動詞",), "ア", "ス", base=True, before="(?:お腹|腹|おなか|小腹)(?:が|も|を|は|の)?$"),
     # 開く: あく of what opens by itself (穴, ドア, 窓, 鍵, 店, with が or no
@@ -977,6 +1008,8 @@ _READING_CONTEXT: tuple[_ReadingRow, ...] = (
     # opens a clause after a spaced name (田中さん 体は大丈夫？). Standing free it is
     # からだ; attached to the word before it the tagger's reading stays.
     _reading_row("体", _NOUN_POS, "タイ", "カラダ", prev=("",)),
+    # 町: the same with ちょう (ジンウ 町に行く).
+    _reading_row("町", _NOUN_POS, "チョウ", "マチ", prev=("",)),
 )
 _READING_CONTEXT_BY_SURFACE: dict[str, tuple[_ReadingRow, ...]] = {
     word: tuple(row for row in _READING_CONTEXT if row.word == word)
@@ -2193,6 +2226,60 @@ def _contracted_adjective(surface: str) -> tuple[str, str, str] | None:
     return None
 
 
+def _takes_past_or_te(token) -> bool:
+    """Whether the token is a conjugated stem that takes た or て attached: 育っ, 飛ん, 長かっ, 見, 話し, まし.
+
+    Not a godan stem like 育ち, nor an adjective's adverbial く (すごく).
+    """
+    feature = getattr(token, "feature", None)
+    c_type, c_form = getattr(feature, "cType", None), getattr(feature, "cForm", None)
+    if not isinstance(c_type, str) or not isinstance(c_form, str):
+        return False
+    if c_form == "連用形-一般":
+        return c_type == "五段-サ行" or not c_type.startswith(("五段", "形容詞"))
+    return c_form.startswith("連用形") and c_form.endswith("音便")
+
+
+def _ends_past_or_te_form(tokens: list, i: int) -> bool:
+    """Whether ``tokens[i]`` is the た or で (or てく's でけ) attached to a conjugated word: 育っ|た, 飛ん|で."""
+    if i == 0 or bool(getattr(tokens[i], "white_space", "")):
+        return False
+    feature = getattr(tokens[i], "feature", None)
+    ending = (getattr(feature, "pos1", None), getattr(feature, "lemma", None))
+    return ending in (("助動詞", "た"), ("助詞", "て"), ("助動詞", "てく")) and _takes_past_or_te(tokens[i - 1])
+
+
+_READING_FIELDS = ("lForm", "pron", "pronBase", "kana", "kanaBase", "form", "formBase")
+#: The past た and the dialect particle けえ ('because') in 育ったけえ, which the
+#: tagger reads as 育っ + たけえ (高い).
+_PAST_TA: dict[str, str] = {
+    "pos1": "助動詞",
+    "pos2": "*",
+    "cType": "助動詞-タ",
+    "cForm": "終止形-一般",
+    **dict.fromkeys(("lemma", "orth", "orthBase"), "た"),
+    **dict.fromkeys(_READING_FIELDS, "タ"),
+    **dict.fromkeys(("iType", "iForm"), "*"),
+}
+_PARTICLE_KEE: dict[str, str] = {
+    "pos1": "助詞",
+    "pos2": "接続助詞",
+    **dict.fromkeys(("cType", "cForm", "iType", "iForm"), "*"),
+    **dict.fromkeys(("lemma", "orth", "orthBase"), "けえ"),
+    **dict.fromkeys(_READING_FIELDS, "ケエ"),
+}
+
+
+def _past_and_kee(tokens: list, i: int) -> list[RetaggedToken] | None:
+    """た and けえ of a たけえ the tagger read as 高い right after a conjugated stem (育っ|たけえ), else ``None``."""
+    token = tokens[i]
+    if i == 0 or token.surface != "たけえ" or getattr(token, "white_space", ""):
+        return None
+    if getattr(token.feature, "lemma", None) != "高い" or not _takes_past_or_te(tokens[i - 1]):
+        return None
+    return [RetaggedToken(token, _PAST_TA, "た"), RetaggedToken(token, _PARTICLE_KEE, "けえ")]
+
+
 def rejoin_contracted_adjectives(tokens: list) -> list:
     """Join the pieces the tagger cuts a contracted -ee adjective into (``_CONTRACTED_ADJECTIVES``).
 
@@ -2203,13 +2290,21 @@ def rejoin_contracted_adjectives(tokens: list) -> list:
     orthBase, the listed lemma and reading. The longest such run from a token
     wins (やべーー). A stem inside a longer token never matches (行こう|ぜー has
     no う token), and a run the tagger already reads as one token is not a run.
+    The た or で that ends a conjugated word opens no run: 長かった|けぇ is the
+    dialect particle けえ, 飛んで|けー is 飛んでいけ. The たけえ the tagger itself
+    reads as 高い there (育っ|たけえ) is cut into た and けえ.
     """
     out: list = []
     i = 0
     while i < len(tokens):
+        if (cut := _past_and_kee(tokens, i)) is not None:
+            out.extend(cut)
+            i += 1
+            continue
         joined = tokens[i].surface if isinstance(tokens[i].surface, str) else ""
         match: tuple[int, str, tuple[str, str, str]] | None = None
-        for j in range(i + 1, min(i + _CONTRACTED_MAX_TOKENS, len(tokens))):
+        last = i if _ends_past_or_te_form(tokens, i) else i + _CONTRACTED_MAX_TOKENS
+        for j in range(i + 1, min(last, len(tokens))):
             surface = tokens[j].surface
             white_space = getattr(tokens[j], "white_space", "")
             if not isinstance(surface, str) or (isinstance(white_space, str) and white_space):

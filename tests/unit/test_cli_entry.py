@@ -48,12 +48,14 @@ class _FakeRun:
     reports: list[ItemReport] = []
     raise_: Exception | None = None
     seen_config = None
+    seen_jobs: list = []
 
     def __init__(self, config, sink, cancel) -> None:
         type(self).seen_config = config
         self._cancel = cancel
 
     def run(self, jobs):
+        type(self).seen_jobs = list(jobs)
         if self.raise_ is not None:
             raise self.raise_
         return list(self.reports)
@@ -119,6 +121,18 @@ def test_success_emits_start_then_result(booted, fake_run, out, tmp_path: Path) 
 def test_deck_override_replaces_config(booted, fake_run, tmp_path: Path) -> None:
     entry.main([*_pair(tmp_path), "--deck", "Game::Chapter 1"])
     assert fake_run.seen_config.anki_deck_name == "Game::Chapter 1"
+
+
+def test_batch_mines_the_mining_language_subtitle(booted, fake_run, tmp_path: Path) -> None:
+    # Video -> Batch picks ep01.ja.srt for Japanese; ep01.en.srt only sorts first by name.
+    videos, subtitles = tmp_path / "v", tmp_path / "s"
+    videos.mkdir()
+    subtitles.mkdir()
+    (videos / "ep01.mkv").touch()
+    (subtitles / "ep01.en.srt").touch()
+    (subtitles / "ep01.ja.srt").touch()
+    assert entry.main(["mine", "batch", str(videos), str(subtitles)]) == 0
+    assert [job.subtitle.name for job in fake_run.seen_jobs] == ["ep01.ja.srt"]
 
 
 @pytest.mark.parametrize(("statuses", "status"), [(["success", "failed"], "partial"), (["failed"], "failed")])

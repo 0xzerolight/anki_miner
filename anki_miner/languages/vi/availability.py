@@ -13,7 +13,7 @@ import sys
 from anki_miner.languages._spaced.availability import module_importable, pack_component_present
 
 #: A frozen bundle has no pip: the sentence names the download button instead.
-VI_FROZEN_REASON = "Vietnamese mining needs the Vietnamese language pack. Download it in Settings -> Mining Language."
+VI_FROZEN_REASON = "Vietnamese mining needs the Vietnamese language pack. Download it in Settings → Mining Language."
 
 
 def vi_missing_reason() -> str | None:
@@ -31,5 +31,5 @@ def vi_missing_reason() -> str | None:
         return VI_FROZEN_REASON
     return (
         f"Vietnamese mining needs {', '.join(missing)}. "
-        'Install with: pip install "anki-miner[vi]" - or download the Vietnamese pack in Settings -> Mining Language.'
+        'Install with: pip install "anki-miner[vi]" - or download the Vietnamese pack in Settings → Mining Language.'
     )

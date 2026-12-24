@@ -241,6 +241,24 @@ class TestDelete:
         assert "device is on fire" in issue.details
         assert not header_refreshes
 
+    def test_a_successful_retry_clears_the_failure(self, seeded, dialog, messageboxes, monkeypatch):
+        _anime, novels = seeded
+
+        def boom(profile_id: str) -> None:
+            raise OSError("device is on fire")
+
+        widget = dialog()
+        _select(widget, novels.id)
+        with monkeypatch.context() as patched:
+            patched.setattr(ProfileStore, "delete", staticmethod(boom))
+            widget.delete_button.click()
+        assert widget.issue_banner().current_issue() is not None
+
+        widget.delete_button.click()
+
+        assert novels.id not in {p.id for p in ProfileStore.list_profiles()}
+        assert widget.issue_banner().current_issue() is None
+
 
 # ---------------------------------------------------------------------------
 # Rename
@@ -274,6 +292,20 @@ class TestRename:
         assert widget.issue_banner().current_issue() is not None, "duplicate-name failure expected"
         assert {p.name for p in ProfileStore.list_profiles()} == {"Anime", "Novels"}
         assert not header_refreshes
+
+    def test_a_successful_retry_clears_the_failure(self, seeded, dialog, messageboxes, monkeypatch):
+        _anime, novels = seeded
+        answers = iter([("anime", True), ("Light Novels", True)])
+        monkeypatch.setattr(QInputDialog, "getText", staticmethod(lambda *a, **k: next(answers)))
+        widget = dialog()
+        _select(widget, novels.id)
+        widget.rename_button.click()
+        assert widget.issue_banner().current_issue() is not None
+
+        widget.rename_button.click()
+
+        assert {p.name for p in ProfileStore.list_profiles()} == {"Anime", "Light Novels"}
+        assert widget.issue_banner().current_issue() is None
 
     def test_cancelled_prompt_is_a_no_op(self, seeded, dialog, header_refreshes, monkeypatch):
         _anime, novels = seeded

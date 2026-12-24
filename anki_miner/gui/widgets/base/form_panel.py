@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtWidgets import (
     QAbstractButton,
+    QAbstractSpinBox,
+    QComboBox,
     QFormLayout,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QSizePolicy,
     QVBoxLayout,
     QWidget,
@@ -106,7 +111,8 @@ class FormPanel(SettingAnchorHost, QFrame):
         # Rows inside one card are more closely related to each other than the
         # cards are, so their gap is the smaller of the two (D40).
         layout.setSpacing(SPACING.xxs)
-        layout.setLabelAlignment(Qt.AlignmentFlag.AlignRight)
+        layout.setHorizontalSpacing(SPACING.md)
+        layout.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
         layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
         # Qt's default form alignment is platform-dependent, and the capped rows
         # below are narrower than the card, so an unset alignment would let some
@@ -127,6 +133,10 @@ class FormPanel(SettingAnchorHost, QFrame):
         """
         self._active_form_layout = self._new_form_layout()
         self._main_layout.addLayout(self._active_form_layout)
+
+    #: Width of every labelled text box and dropdown, in characters, or 0 to let
+    #: each run to the shared row measure. For a page of short names.
+    FIELD_CH: ClassVar[int] = 0
 
     def _apply_field_cap(self) -> None:
         """Stop the fields growing with the card (D5).
@@ -159,9 +169,26 @@ class FormPanel(SettingAnchorHost, QFrame):
                 label.setMinimumWidth(widest)
             spacing = self._form_layout.horizontalSpacing() if label is not None else 0
             cap = form_row_cap(field) - (widest + max(spacing, 0) if label is not None else 0)
+            if self.FIELD_CH and label is not None and isinstance(field, QLineEdit | QComboBox):
+                cap = min(cap, self.FIELD_CH * field.fontMetrics().horizontalAdvance("0"))
+                if isinstance(field, QComboBox):
+                    field.setMinimumWidth(cap)
             # Never below what the field itself needs: Qt applies a maximum
             # after a minimum, so a smaller cap clips rather than shrinks.
             field.setMaximumWidth(max(cap, field.minimumSizeHint().width()))
+        # Dropdowns and number boxes size to their own longest value, which gave
+        # every row a different right edge. They share the widest one's width
+        # (on a FIELD_CH page the dropdowns already share the text boxes').
+        short = [
+            field
+            for label, field in self._form_rows
+            if label is not None
+            and label.isVisibleTo(self)
+            and isinstance(field, QAbstractSpinBox if self.FIELD_CH else QComboBox | QAbstractSpinBox)
+        ]
+        shared = max((field.sizeHint().width() for field in short), default=0)
+        for field in short:
+            field.setMinimumWidth(min(shared, field.maximumWidth()))
 
     def showEvent(self, event) -> None:  # noqa: N802 - Qt override
         super().showEvent(event)
@@ -207,15 +234,15 @@ class FormPanel(SettingAnchorHost, QFrame):
             return None
         label = QLabel(f"{text}:")
         label.setObjectName("field-label")
+        label.setIndent(0)
         make_label_fit_text(label)
-        # Aligned toward the field inside the shared column width
-        # _apply_field_cap gives every label (C02); QFormLayout's own label
-        # alignment only positions the label box, not the text inside a box
-        # wider than the text. Absolute, because QLabel mirrors alignment by its
-        # TEXT's direction: a Latin-only label ("Anki:") in a right-to-left UI
-        # would otherwise sit at the far edge of the column, away from its field.
-        toward_field = Qt.AlignmentFlag.AlignLeft if label.isRightToLeft() else Qt.AlignmentFlag.AlignRight
-        label.setAlignment(toward_field | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter)
+        # On the page's leading edge, the one its headings, checkboxes and helper
+        # lines start at; `column` drops the label's own inset so the text really
+        # starts there. Absolute, because QLabel mirrors alignment by its TEXT's
+        # direction, and a label can be Latin-only ("Anki:") in a right-to-left UI.
+        label.setProperty("column", True)
+        leading = Qt.AlignmentFlag.AlignRight if label.isRightToLeft() else Qt.AlignmentFlag.AlignLeft
+        label.setAlignment(leading | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter)
         return label
 
     def add_field(
@@ -254,7 +281,11 @@ class FormPanel(SettingAnchorHost, QFrame):
         if helper:
             widget.setToolTip(helper)
 
-        if field_label is None:
+        if field_label is None and widget.objectName() == "helper-text":
+            # A note about the field above it: under that field, not under its label.
+            form = self._active_form_layout
+            form.setWidget(form.rowCount(), QFormLayout.ItemRole.FieldRole, widget)
+        elif field_label is None:
             self._active_form_layout.addRow(widget)
         else:
             field_label.setBuddy(widget)
@@ -313,6 +344,14 @@ class FormPanel(SettingAnchorHost, QFrame):
         )
         return widget
 
+    def add_field_hint(self, hint: QLabel) -> None:
+        """Put a helper line under the field added last, on the field's own left edge."""
+        # A wrapping label asks for a narrow, tall box; it takes the field column.
+        policy = hint.sizePolicy()
+        policy.setHorizontalPolicy(QSizePolicy.Policy.Expanding)
+        hint.setSizePolicy(policy)
+        self._active_form_layout.addRow(QLabel(), hint)
+
     def add_layout(self, layout) -> None:
         """Add a layout directly to the main layout.
 
@@ -340,18 +379,21 @@ class FormPanel(SettingAnchorHost, QFrame):
                 under it answers to them in settings search, so a renamed
                 heading keeps the vocabulary users learned (C16).
         """
-        # Add spacing before section
-        self._main_layout.addSpacing(SPACING.xxs)
+        # A heading sits clearly closer to its own rows than to the section above.
+        # The gap is the heading's own margin, so a section the language gate
+        # hides takes its gap with it.
+        above = SPACING.xxs if self._active_section_label is None and not self._form_rows else SPACING.md
 
         section_label = QLabel(title)
         # One step above body text, at body weight (QLabel#settings-subheading).
         section_label.setObjectName("settings-subheading")
 
         if trailing is None:
+            section_label.setContentsMargins(0, above, 0, 0)
             self._main_layout.addWidget(section_label)
         else:
             heading_row = QHBoxLayout()
-            heading_row.setContentsMargins(0, 0, 0, 0)
+            heading_row.setContentsMargins(0, above, 0, 0)
             heading_row.addWidget(section_label)
             heading_row.addStretch()
             heading_row.addWidget(trailing)

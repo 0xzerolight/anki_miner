@@ -540,6 +540,10 @@ Bunlar Anki'den silinsin mi? Tekrar geçmişleri de onlarla birlikte silinir. Bu
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>Bir not türü seçin…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>Ölçü Sözcüğü Alanı</translation>
     </message>
@@ -740,10 +744,6 @@ Bunlar Anki'den silinsin mi? Tekrar geçmişleri de onlarla birlikte silinir. Bu
         <translation>Yeni kartlar için hedef deste.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>Bir not türü seçin…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>Not Türü</translation>
     </message>
@@ -868,8 +868,8 @@ Bunlar Anki'den silinsin mi? Tekrar geçmişleri de onlarla birlikte silinir. Bu
         <translation>İfade Sesi Alanı</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>Kelime telaffuz sesi; boş bırakmak devre dışı bırakır. Kaynakları Ses ayarlarından yapılandırın.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>Kelime telaffuz sesi; boş bırakmak devre dışı bırakır. Kaynaklar Ayarlar → Kelime Sesi altındadır.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -980,8 +980,8 @@ Bunlar Anki'den silinsin mi? Tekrar geçmişleri de onlarla birlikte silinir. Bu
         <translation>Çeviri Alanı</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>Cümle için ikincil dil altyazı satırını saklar (Video -&gt; Tekli, Cümleler altında ikincil altyazılar etkinken). Boş = atla.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>İkinci altyazıdaki çeviri satırını saklar. Ayarlar → Cümleler altından açın. Boş = atla.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1140,6 +1140,14 @@ Yine de devam edilsin mi?</translation>
         <translation>Anki Miner v%1 indiriliyor</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>Güncelleme indirilemedi. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>Güncelleme yüklenemedi: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>Çalışan görevi bitirin veya iptal edin, ardından güncellemek için yeniden başlatın.</translation>
     </message>
@@ -1232,8 +1240,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 Desteklenen biçimler: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (konuşmacı alt klasörleri), JPod eski biçim ({reading} - {expression} adları).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>Bu ses paketi zaten yüklü.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>Paket %1/%2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>Ses paketi içe aktarılamadı.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Hiçbir şey içe aktarılmadı.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1248,10 +1268,6 @@ Desteklenen biçimler: AJT (index.json + media/), NHK16 (entries.json + audio/),
         <translation>Kalan paketlerden önce iptal edildi.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>Hiçbir şey içe aktarılmadı.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>Ses paketleri eklendi</translation>
     </message>
@@ -1262,10 +1278,6 @@ Desteklenen biçimler: AJT (index.json + media/), NHK16 (entries.json + audio/),
     <message>
         <source>Cancelling…</source>
         <translation>İptal ediliyor…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>Ses paketi içe aktarılamadı.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1294,6 +1306,10 @@ Desteklenen biçimler: AJT (index.json + media/), NHK16 (entries.json + audio/),
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Android ses veritabanı eklenemedi.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>Bu Android ses veritabanı zaten yüklü.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1966,6 +1982,10 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Dizi toplanıyor %1/%2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>Bazı bölümlerden toplama yapılamadı.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>Klasör bulunamadı: %1</translation>
     </message>
@@ -2070,6 +2090,22 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Sesli kitap eşitleme</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>Altyazı yazılmadı — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>Bu sesteki hiçbir şey kitapla eşleşmedi.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Bu dosyadaki ses okunamadı.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>Kitap açılamadı.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>Sesli kitap</translation>
     </message>
@@ -2080,6 +2116,10 @@ Hiçbir dizin dosyası silinmez.</translation>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>Sesli kitabın transkripsiyonunu çıkarır ve kitabın kendi cümlelerini ona göre zamanlar; her ses dosyasının yanına bir .srt yazar. Bir klasör, dosya adı sırasıyla tek bir kitap olarak okunur.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>EPUB veya metin dosyası:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2100,10 +2140,6 @@ Hiçbir dizin dosyası silinmez.</translation>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>Klasördeki her ses dosyası, dosya adı sırasıyla, her biri için bir .srt. Kitap klasörlerinden oluşan bir klasör (her birinde EPUB'ı ve sesiyle) her kitabı sırayla eşitler.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>EPUB veya metin dosyası:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2214,6 +2250,10 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Çıktı klasörüne yazılamıyor.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Bu çıktı klasörü artık yok.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>%1 transkripsiyon modeli hazır değil.</translation>
     </message>
@@ -2228,6 +2268,10 @@ Hiçbir dizin dosyası silinmez.</translation>
     <message>
         <source>Books: %1 — %2</source>
         <translation>Kitaplar: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Ekran kartı kullanılamadı. Transkripsiyon işlemcide yapılıyor; bu daha yavaştır.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2248,12 +2292,12 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>%1 yüklenemedi: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>Kitabı yüklenemedi</translation>
+        <source>its book could not be loaded</source>
+        <translation>kitabı yüklenemedi</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Atlandı, zaten var</translation>
+        <source>already exists</source>
+        <translation>zaten var</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2280,8 +2324,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>%1 cümle zamanlandı, aradaki %2 cümlenin sesi yoktu</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Konuşma algılanmadı</translation>
+        <source>no speech detected</source>
+        <translation>konuşma algılanmadı</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2878,12 +2922,12 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Altyazı yoksa yerel bir Whisper modeliyle sesten altyazı oluşturun.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>Kaynak depolama klasörünü taşı</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>Sözlük depolama klasörünü değiştir</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>Sözlüklerin ve diğer dizinlenmiş kaynakların saklandığı yeri değiştirin, bunları diskten geri yükleyin ya da her şeyi yeniden içe aktarın.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>Sözlüklerin nerede saklanacağını seçin. Zaten yüklü sözlükler taşınmaz. Diskten geri yükle ve Tümünü yeniden içe aktar aynı sayfadadır.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2950,8 +2994,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Karta koymak için sahneden bir durağan kare yakalayın. Manga resimlerini konuşma balonuna kırp, sayfanın tamamı yerine balonu ve çevresindeki çizimi gösterir.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>Hareketli klipler (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>Hareketli klipler (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2986,8 +3030,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Kart biçimlendirme / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>Yerleşik bir kart stili veya kendi CSS'inizi uygulayın.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>Tanımlar, her sözlüğün kendi biçemi dahil, otomatik olarak biçimlendirilir. Eski kartların biçimlendirmesini yenilemek için Yardımcılar → Kart Tamamla'daki Biçimlendirme seçeneğini kullanın.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3038,6 +3082,14 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>AnkiConnect adresini ayarlayın; Yenile, çalışan Anki'nizle bağlantıyı yeniden denetler. AnkiConnect bir API anahtarıyla kurulduysa anahtarı adrese ekleyin: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner anahtarı her istekle gönderir ve asla günlüğe yazmaz.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Anki'yi Anki Miner ile birlikte aç</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Anki Miner açıldığında, zaten çalışmıyorsa Anki'yi başlatın.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>Toplamadan sonra Anki'yi eşitle</translation>
     </message>
@@ -3054,12 +3106,36 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Otomatik doldur, not türünüzün alanlarını okur ve tüm eşlemeleri doldurur. Lapis, Kiku ve Senren (yalnızca Japonca) ile Anki Miner Note tanınır ve eksiksiz doldurulur.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>Kart türünü seç</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>JP Mining Note gibi işaret alanlı not türlerinde her kelimenin hangi karta dönüşeceğini seçin: kelime ve cümle, tıklama, cümle veya ses.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>Kartları görünme sırasına göre oluştur</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>Kartları, kelimelerinin medyada göründüğü sırayla Anki'ye ekleyin.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>Toplanan kelimeyi cümlede kalın yap</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>Kartlarınızın cümle alanlarında toplanan kelimeyi kalın yazıyla gösterin.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>Altyazı satırları boyunca tam cümleleri topla</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>Komşu altyazı satırlarını birleştirin; böylece kartta bir parça yerine cümlenin tamamı yer alır.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3138,8 +3214,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Sesli kitabı EPUB'uyla eşitle</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>Bir sesli kitabı yazıya dökün ve kitabın kendi cümlelerini ona göre zamanlayarak Sesli Kitaplar sekmesinin, Okuma → Altyazı Dosyaları'nın veya bir okuyucunun kullanabileceği bir .srt yazın. Aynı ses üzerinde ikinci çalıştırma, yeniden yazıya dökmek yerine kaydedilmiş transkripti kullanır.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>Bir sesli kitabın transkripsiyonunu çıkarın ve kitabın kendi cümlelerini ona göre zamanlayın; Sesli Kitaplar sekmesinin, Okuma → Altyazı Dosyaları'nın veya bir okuyucunun kullanabileceği bir .srt yazılır. Aynı seste ikinci çalıştırma, yeniden transkripsiyon yapmak yerine kaydedilmiş transkripti kullanır.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3340,8 +3416,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Bu taramadan sonra ayarlar değişti; uygulamadan önce yeniden tarayın.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Deste adları Anki'den alınamadı — tüm desteler taranıyor.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Deste adları Anki'den alınamadı — Anki çalışıyor mu?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3536,8 +3612,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Bu alanlar not türünde yok: {fields}. Ayarlar → Kartlar ve Anki altında düzeltin.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>Atlandı (kaynak yüklenmedi): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>Atlandı, Ayarlar'da kaynağı ayarlanmamış: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3586,8 +3662,8 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>Bazı notlar etiketlenemedi (günlüğe bakın).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>Bazı notlar etiketlenemedi.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3599,6 +3675,12 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
         <translation>
             <numerusform>%n medya dosyası Anki'ye eklenemedi; yeniden denemek için tekrar tarayın.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>Kart Tamamla bitirilemedi. %n not zaten güncellendi.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3732,6 +3814,30 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Bu ffmpeg derlemesi seçilen biçimi yazamıyor. Başka bir biçim seçin veya farklı bir ffmpeg derlemesi yükleyin.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>Bu dosya için altyazı bulunamadı. Bir altyazı dosyası seçin.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>Seçilen altyazı parçası bu dosyada yok.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>Bu dosyada yalnızca görüntü altyazıları var; bunlar yoğunlaştırılamaz.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>Bu dosyanın içindeki altyazılar okunamadı. Bir altyazı dosyası seçin.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>Bu dosyanın altyazılarında diyalog bulunamadı.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Bu dosyanın ses parçası yok.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Girdi</translation>
     </message>
@@ -3742,22 +3848,6 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>Bir video veya ses dosyasını yalnızca konuşulan diyaloğa indirgeyin.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>Medya dosyası:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>Altyazı dosyası:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>Medya klasörü:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>Altyazı klasörü:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3780,6 +3870,10 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Seçilen klasördeki tüm medya dosyalarını yoğunlaştır.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>Medya dosyası:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Bu alan bir video veya ses dosyası alır.</translation>
     </message>
@@ -3800,6 +3894,10 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Yoğunlaştırılacak sesi veya gömülü altyazı parçasını seçin.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>Altyazı dosyası:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>İsteğe bağlı — otomatik bulunur</translation>
     </message>
@@ -3808,16 +3906,32 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Bu alan bir altyazı dosyası alır.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>Medya klasörü:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>Altyazı klasörü:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>İsteğe bağlı. Ayarlanırsa medya, altyazılarla bölüm numarasına göre eşleştirilir; aksi hâlde her dosya otomatik algılanır.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>Seçenekler</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>Pay:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>Altyazı kayması:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Biçim:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Seçenekler</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3828,20 +3942,12 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Birleştirmeden önce her diyalog satırının iki yanında korunan sessizlik.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>Altyazı kayması:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> saniye</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>Altyazı zamanlamasını ayarla (pozitif = daha geç, negatif = daha erken)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>Biçim:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3944,12 +4050,20 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Bu birleştirilmiş dosya zaten var. Yeniden adlandırın veya Üzerine yaz'ı işaretleyin.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>Bu klasörde medya dosyası bulunamadı.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>Birden çok medya dosyası aynı çıktı dosyasına yazacak.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>Çıktı klasörüne yazılamıyor.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Bu çıktı klasörü artık yok.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -3972,10 +4086,6 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Bu altyazı klasörü artık yok.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>Bu klasörde medya dosyası bulunamadı.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>Bu medya klasörü taranamadı.</translation>
     </message>
@@ -3984,8 +4094,12 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>%2 medya dosyasından %1 tanesi eşleştirildi.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>Eşleşmeyen medya dosyaları: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Altyazı bulunamayanlar: %1 ve %2 tane daha.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Altyazı bulunamadı: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4014,8 +4128,8 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Birleştiriliyor: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Atlandı, zaten var</translation>
+        <source>already exists</source>
+        <translation>zaten var</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4056,6 +4170,10 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>Diyalog satırı bulunamadı: %1</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 dosyasında ses parçası yok.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4140,10 +4258,6 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>İptal</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>Sezon klasörleri</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>Video klasörü:</translation>
     </message>
@@ -4164,6 +4278,18 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Çeviri kayması:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>Deste adı:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>Kelime seçimi:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>Sezon klasörleri</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> saniye</translation>
     </message>
@@ -4178,14 +4304,6 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
     <message>
         <source>Deck Settings</source>
         <translation>Deste Ayarları</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>Deste adı:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>Kelime seçimi:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4354,12 +4472,16 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Kaynak deste:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>Bir deste seçin…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>Kelime alanı:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>Yeni deste:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>Bir deste seçin…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4372,10 +4494,6 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
     <message>
         <source>(none — generate)</source>
         <translation>(yok — oluştur)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>Yeni deste:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4570,9 +4688,15 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>%n not Anki tarafından kabul edilmedi (günlüğe bakın).</numerusform>
+            <numerusform>%n not Anki tarafından kabul edilmedi.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>Deste Filtresi bitirilemedi. %n not zaten kopyalandı.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4650,12 +4774,20 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
         <translation>Sözlükler (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>Bu sözlük zaten yüklü.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>Sözlük %1/%2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>Sözlük içe aktarılamadı.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Hiçbir şey içe aktarılmadı.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4676,10 +4808,6 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>Kalan sözlüklerden önce iptal edildi.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>Hiçbir şey içe aktarılmadı.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5050,6 +5178,14 @@ Diskteki hiçbir dosya silinmez.</translation>
         <translation>yt-dlp indiriliyor…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp indirilemedi.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Yeniden dene</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>İlerleme</translation>
     </message>
@@ -5164,6 +5300,14 @@ Diskteki hiçbir dosya silinmez.</translation>
         <translation>Kalite:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>Özel biçim:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>Ses dili:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>En iyi kullanılabilir</translation>
     </message>
@@ -5196,10 +5340,6 @@ Diskteki hiçbir dosya silinmez.</translation>
         <translation>Özel biçim…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>Özel biçim:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>yt-dlp biçim dizesi, ör. bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5222,10 +5362,6 @@ Diskteki hiçbir dosya silinmez.</translation>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>Altyazı dillerini adlarına göre seçin.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>Ses dili:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5353,10 +5489,6 @@ Diskteki hiçbir dosya silinmez.</translation>
         <source>Already downloaded</source>
         <translation>Zaten indirildi</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>İptal edildi</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5398,6 +5530,10 @@ Diskteki hiçbir dosya silinmez.</translation>
         <translation>Cümle sesi TTS'i ses olmayan yanıtlar döndürdü (büyük olasılıkla hız sınırı) — cümle sesi bu çalıştırmada atlandı, bir sonraki çalıştırmada yeniden denenecek</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 yanıt vermiyor. Bu çalıştırmanın geri kalanında atlanacak; bir sonraki çalıştırmada yeniden denenecek.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>İfade sesleri alınıyor</translation>
     </message>
@@ -5436,6 +5572,14 @@ Diskteki hiçbir dosya silinmez.</translation>
     <message>
         <source>hanja-containing</source>
         <translation>hanja içeren</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Anki'nin eşitlemeyi bitirmesi bekleniyor…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki çalışmıyor. Devam etmek için Anki'yi açın.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5510,12 +5654,6 @@ Diskteki hiçbir dosya silinmez.</translation>
         <translation>Anlama: kelimelerin %1% kadarı zaten biliniyor</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>Bu çalıştırmadaki %n kelimenin tümü zaten biliniyor — yeni kart oluşturulmadı</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>İzin listesi: %n kelime zorla dahil edildi</numerusform>
@@ -5524,6 +5662,10 @@ Diskteki hiçbir dosya silinmez.</translation>
     <message>
         <source>Including words already known</source>
         <translation>Zaten bilinen kelimeler dahil ediliyor</translation>
+    </message>
+    <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>Bilinen kelimeler listeniz okunamadı. Bilinen olarak işaretlediğiniz kelimeler bu çalıştırmada görünebilir.</translation>
     </message>
     <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
@@ -5536,6 +5678,14 @@ Diskteki hiçbir dosya silinmez.</translation>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>İlk %2 kelimenin yalnızca %1% kadarının sözlüklerinizde girdisi var. Bu dosya topladığınız dilde mi?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>%1 ses parçası bulunamadı. %2 numaralı parça kullanılıyor.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>%1 ses parçası bulunamadı. %2 numaralı parça (%3) kullanılıyor.</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5628,9 +5778,9 @@ Diskteki hiçbir dosya silinmez.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>Anki'nin yinelenen olarak işaretlediği %n kelime atlandı (aynı İfade)</numerusform>
+            <numerusform>Anki'de zaten bulunan %n kelime atlandı</numerusform>
         </translation>
     </message>
     <message>
@@ -5930,20 +6080,20 @@ Diskteki hiçbir dosya silinmez.</translation>
         <translation>Anki kartları silinse, askıya alınsa veya hariç tutulan bir desteye taşınsa da kelimeler bilinen kalır. Yeniden oluştur (Bilinen Kelimeleri Yönet'te) onları unutur.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>Bilinen kelimeleri yönet…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>Kelime Düzenleyici'den yerel bilinen kelimeler listenize eklediğiniz kelimeleri görüntüleyin, kaldırın, dışa aktarın veya sıfırlayın.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>Bilinen Kelimelerin Kana Yazımlarını Bilinen Say</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>Bir altyazı kelimeyi kanayla yazdığında (ör. うなずく) ve kanjili sözlük biçimi (頷く) koleksiyonunuzda veya bilinen listenizde zaten varsa, ikinci bir kart oluşturmak yerine onu atlayın. Kanji yazımlar bu şekilde asla birleştirilmez.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>Bilinen kelimeleri yönet…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>Kelime Düzenleyici'den yerel bilinen kelimeler listenize eklediğiniz kelimeleri görüntüleyin, kaldırın, dışa aktarın veya sıfırlayın.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6170,6 +6320,10 @@ Diskteki hiçbir dosya silinmez.</translation>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>Sıklık kaynağı içe aktarılamadı.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>Bu sıklık kaynağı zaten yüklü.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6708,6 +6862,14 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Bilinen Kelimeleri Yönet</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>Yükleniyor…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>Bilinen kelimeler listesi açılamadı.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>Yerel Bilinen Kelimeler</translation>
     </message>
@@ -6776,6 +6938,10 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Sizin eklediğiniz: %1 · Anki Miner'ın topladığı: %2 · Anki'den: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>Bilinen kelimeler listesi değiştirilemedi.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>jpdb inceleme dışa aktarımı</translation>
     </message>
@@ -6822,18 +6988,18 @@ Hiçbir dizin dosyası silinmez.</translation>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
-        <translation>Algılandı: %1 — tüm kayıtlar içe aktarılır.
+Words found: %2. Continue?</source>
+        <translation>Algılandı: %1 — her kayıt içe aktarılır.
 
-Eklenecek kelimeler: %2. Devam edilsin mi?</translation>
+Bulunan kelime: %2. Devam edilsin mi?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
+Words found: %3. Continue?</source>
         <translation>Algılandı: %1 — %2 kayıt, %3 tanesi bilinen sayılıyor.
 
-Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
+Bulunan kelime: %3. Devam edilsin mi?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7200,6 +7366,10 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <translation>Ses Düzeyi</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>Ayarlar bir indirme veya içe aktarma ile meşgul. Bitince yeniden deneyin.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner güncellendi</translation>
     </message>
@@ -7308,10 +7478,6 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <translation>Discord'a katıl</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>Ayarlar bir indirme veya içe aktarma ile meşgul. Bitince yeniden deneyin.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>Masaüstü kısayolu oluşturulamadı.</translation>
     </message>
@@ -7368,8 +7534,20 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <translation>Sözlüklerinizin hiçbiri güncelleme yayımlamıyor.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>Sözlükler güncel (%1 tanesi denetlenemedi).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>Sözlük güncellemeleri denetlenemedi. İnternet bağlantınızı denetleyin.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>Sözlük güncellemeleri denetlenemedi. Daha sonra yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>%1 denetlenemedi. Diğerleri güncel.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>%1 sözlük denetlenemedi. Diğerleri güncel.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7460,6 +7638,10 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <translation>JMdict hazır (%1 kayıt)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>JMdict sözlüğü hazırlanamadı.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>%1 sürümü kullanılabilir.</translation>
     </message>
@@ -7548,10 +7730,6 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <translation>Medya çıkarılıyor: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>ses çıkarma başarısız</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>Ses yok: %1</translation>
     </message>
@@ -7559,9 +7737,21 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <source>No screenshot: %1</source>
         <translation>Ekran görüntüsü yok: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>%n kelimenin sesi veya resmi alınamadı: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>%n kelimenin sesi veya resmi alınamadı.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>medya çıkarma başarısız — günlüğe bakın</translation>
+        <source>Cards without audio: %1</source>
+        <translation>Sesi olmayan kartlar: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7800,10 +7990,6 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <translation>Toplama Dili</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Dil</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>Geçiş yapmak sözlükleri, filtreleri, desteyi ve kart alanlarını o dilin kendi ayarlarıyla değiştirir. Arayüz dili ayrıdır (Ayarlar → Genel).</translation>
     </message>
@@ -7874,6 +8060,54 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <translation>AnkiConnect'e bağlanılamıyor. Anki çalışıyor mu?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Anki eşitleniyor. Bitmesini bekleyip yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki meşgul ve yanıt vermedi. Bitmesini bekleyip yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>'%1' destesi Anki'de yok. Ayarlar → Kartlar ve Anki altında var olan bir deste seçin.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Henüz not türü seçilmedi. Ayarlar → Kartlar ve Anki altında bir tane seçin.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>'%1' not türü Anki'de yok. Ayarlar → Kartlar ve Anki altında bir tane seçin.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>Kart alanları not türünüze uymuyor. Ayarlar → Kartlar ve Anki altında düzeltin.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>Bu dosyada video görüntüsü yok.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>Bu video dosyası okunamıyor.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Toplama için bir sözlük gerekir. Ayarlar → Sözlükler altında bir tane ekleyin.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>Uygulama güncellemesinden sonra yeniden içe aktarılması gerekiyor: %1. Ayarlar'da Diğer → Tümünü yeniden içe aktar'ı kullanın.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>Başarısız: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Ayarları aç</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>Toplama başarısız.</translation>
     </message>
@@ -7896,10 +8130,6 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
     <message>
         <source>Waiting for your word review</source>
         <translation>Kelimeleri gözden geçirmeniz bekleniyor</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>Başarısız: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8036,6 +8266,14 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <translation>mokuro yüklü değil. Manga OCR kurulumu bölümünden yükleyin.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>Ekran kartının belleği yetmedi. Mümkün olduğunda GPU kullan seçeneğinin işaretini kaldırıp yeniden çalıştırın.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>OCR modelleri indirilemedi. Bağlantınızı denetleyin.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>Manga</translation>
     </message>
@@ -8165,20 +8403,20 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
         <translation>Bu klasör artık yok.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>Manga klasörüne yazılamıyor.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro, .mokuro dosyalarını ciltlerin yanına yazar; %1 için izinleri denetleyin.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>O klasörde manga cildi bulunamadı.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>Bir cilt, sayfa görüntülerinden (.jpg, .png, .webp, .avif) oluşan bir klasör veya bir .cbz/.zip arşividir. Bir seri klasörü her cilt için bunlardan birini içerir.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>Manga klasörüne yazılamıyor.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro, .mokuro dosyalarını ciltlerin yanına yazar; %1 için izinleri denetleyin.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8341,6 +8579,10 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>Perde kaynağı içe aktarılamadı.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>Bu perde kaynağı zaten yüklü.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8663,6 +8905,14 @@ Hiçbir dizin dosyası silinmez.</translation>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>'%2' oynatma listesinden %1 video eklendi.</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1 gizli veya silinmiş.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>Şu videolar gizli veya silinmiş: %1.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9493,6 +9743,10 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Ayarlar → Kartlar ve Anki bölümünde Resim alanı eşlenmemiş; bu yüzden destenin resimleri kopyalanmayacak.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>Ayarları aç</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>Başlatılıyor…</translation>
     </message>
@@ -10024,6 +10278,10 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Sayfaların hiçbiri getirilemedi.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>%2 sayfadan %1 tanesi getirilemedi.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>Getirildi: %1.</translation>
     </message>
@@ -10036,8 +10294,16 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Sayfaya ulaşılamadı. Adresi ve bağlantınızı kontrol edin.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>Site sayfayı göndermedi.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>Bu sayfa yok. Adresi denetleyin.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>Site şu anda yanıt vermiyor. Daha sonra yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>Site sayfayı göndermedi. Metni tarayıcınızdan kopyalayıp buraya yapıştırın.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10052,8 +10318,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Bu bir web adresi değil.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>Bu sayfada makale metni bulunamadı. Metnini JavaScript ile çizen sayfalar okunamaz.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>Bu sayfada makale metni bulunamadı. Metni tarayıcınızdan kopyalayıp buraya yapıştırın.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10460,6 +10726,10 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>İptal</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>Yeniden dene</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>Kurulumu yeniden dene</translation>
     </message>
@@ -10478,6 +10748,10 @@ Hiçbir dizin dosyası silinmez.</translation>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>Kaynak ayarları meşgul veya kaydedilemedi. Etkin görevin bitmesini bekleyip yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>Toplama dili veya bir kaynak klasörü değişti. İndirmeyi yeniden başlatın.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10598,16 +10872,20 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>İçe aktarıldı ancak etkinleştirilmedi. Yeniden denemek için İndir'e basın.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>%1 yüklendi, %2 başarısız.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>Hiçbir kaynak yüklenmedi.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>Kaynaklar yüklendi.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>Sözlük yüklendi. Yüklenemeyen: %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>Sözlük yüklenmedi. %1 Yeniden denemek için İndir'e basın.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>Yüklenemedi: %1. %2 Yeniden denemek için İndir'e basın.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10654,6 +10932,22 @@ Hiçbir dizin dosyası silinmez.</translation>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>Kart oluşturulmadı. Tüm kelimeler zaten biliniyor.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>Kart oluşturulmadı. Hiç kelime bulunamadı.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>Kart oluşturulmadı. Sözlüklerinizde yeni kelimelerin hiçbiri için kayıt yok.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>Kart oluşturulmadı. Filtreleriniz tüm yeni kelimeleri çıkardı.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>Kart oluşturulmadı. Anki kartları kabul etmedi.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10811,6 +11105,10 @@ Hiçbir dizin dosyası silinmez.</translation>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10860,6 +11158,10 @@ Hiçbir dizin dosyası silinmez.</translation>
     <message>
         <source>Export words…</source>
         <translation>Kelimeleri dışa aktar…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>Geri alma, toplama bitince kullanılabilir.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11202,40 +11504,40 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Sözlükler klasörü taranamadı: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>Sözlük zinciri yüklenemedi: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>Sözlükleriniz yüklenemedi. Ayarlar → Sözlükler altında yeniden içe aktarın.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>Sözlük zinciri yüklendi: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>Kullanılamayan sağlayıcılar atlanıyor: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>'%1' sözlüğü yüklenemedi. Ayarlar → Sözlükler altında yeniden içe aktarın.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>Ayarlar → Sözlükler bölümünden bir sözlük ekleyene kadar kartlarda tanım olmayacak.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Toplama için bir sözlük gerekir. Ayarlar → Sözlükler altında bir tane ekleyin.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>'%1' perde vurgusu kaynağı kullanılamıyor; atlandı</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>'%1' perde vurgusu kaynağı yüklenemedi. Ayarlar → Perde Vurgusu altında yeniden içe aktarın.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>Perde vurgusu verileri yüklendi: %1 kaynak, %2 kayıt</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>Perde vurgusu verileri yüklenemedi: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Perde vurgusu verileri yüklenemedi. Ayarlar → Perde Vurgusu altında yeniden içe aktarın.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>Sıklık verileri yüklendi: %1 kaynak, %2 kayıt</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>Sıklık verileri yüklenemedi: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>Sıklık verileri yüklenemedi. Ayarlar → Sıklık altında yeniden içe aktarın.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11246,8 +11548,8 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Paket kimliği olmayan ses paketi kaydı atlanıyor</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>'%1' ses paketi kullanılamıyor; atlandı</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>'%1' ses paketi yüklenemedi. Ayarlar → Kelime Sesi altında yeniden içe aktarın.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11430,8 +11732,28 @@ Bir uygulama yükseltmesinden sonra çalışmayı bırakan kaynak, geri yüklene
         <translation>İndiriliyor…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>yt-dlp güncellenemedi. Bağlantınızı denetleyip yeniden deneyin.</translation>
+        <source>No internet connection.</source>
+        <translation>İnternet bağlantısı yok.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub istekleri sınırlıyor. Bir saat sonra yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>Yeni sürüm hâlâ yayımlanıyor. Daha sonra yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>Bu sistem için yt-dlp derlemesi yok. yt-dlp'yi yükleyip PATH'e ekleyin.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub kullanılabilir bir yanıt vermedi. Daha sonra yeniden deneyin.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>yt-dlp güncellenemedi.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11536,6 +11858,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Tüm ayarlar varsayılanlarına sıfırlansın mı?
 
 Yüklü kaynaklarınız ve temanız korunur.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>Ayarlar sıfırlanamadı.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -11920,6 +12246,18 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Altyazı oluşturma</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>Altyazı oluşturulmadı — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Bu dosyadaki ses okunamadı.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Bu dosyanın ses parçası yok.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Girdi</translation>
     </message>
@@ -11928,12 +12266,20 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Dil:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>Transkripsiyon hazır değil. Kurulumu tamamlamak için Ayarlar → Transkripsiyon ve Hizalama bölümünü açın.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>Mod:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>Video veya ses dosyası:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>Video veya ses klasörü:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>Transkripsiyon hazır değil. Kurulumu tamamlamak için Ayarlar → Transkripsiyon ve Hizalama bölümünü açın.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -11952,16 +12298,8 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Seçilen klasördeki her video veya ses dosyasını transkribe edin.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>Video veya ses dosyası:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Bu alan bir video veya ses dosyası alır.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>Video veya ses klasörü:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12000,12 +12338,20 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Çıktı klasörüne yazılamıyor.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Bu çıktı klasörü artık yok.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>%1 transkripsiyon modeli hazır değil.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>Transkripsiyon ayarlarını aç</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Ekran kartı kullanılamadı. Transkripsiyon işlemcide yapılıyor; bu daha yavaştır.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12038,8 +12384,8 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Atlandı, zaten var</translation>
+        <source>already exists</source>
+        <translation>zaten var</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12054,8 +12400,12 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Tamamlandı</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Konuşma algılanmadı</translation>
+        <source>no speech detected</source>
+        <translation>konuşma algılanmadı</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 dosyasında ses parçası yok.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12220,6 +12570,10 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Altyazı klasörü:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>Hizalama referansı:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>Mod:</translation>
     </message>
@@ -12246,10 +12600,6 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>Bu alan bir altyazı dosyası alır.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>Hizalama referansı:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12336,6 +12686,10 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Çıktı klasörüne yazılamıyor.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Bu çıktı klasörü artık yok.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>Altyazıların zamanlamasını düzeltmeden önce bir video dosyası seçin.</translation>
     </message>
@@ -12364,12 +12718,20 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Bu altyazı klasörü artık yok.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>O klasörde video bulunamadı.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>%2 video dosyasından %1 tanesi eşleşti.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>Eşleşmeyen video dosyaları: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Altyazı bulunamayanlar: %1 ve %2 tane daha.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Altyazı bulunamadı: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12386,8 +12748,8 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Atlandı, zaten var</translation>
+        <source>already exists</source>
+        <translation>zaten var</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12398,15 +12760,23 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Zamanlama düzeltildi: %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>güvenilir hizalama yok</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>Zamanlama düzeltme başarısız (%1): %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>Bu altyazı videoyla eşleştirilemedi. Başka bir bölüme veya kurguya ait olabilir.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>Bu videonun ses parçası yok.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>Altyazı dosyasında satır yok.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>referans altyazıda diyalog satırı yok</translation>
@@ -12422,10 +12792,6 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>%1 sonucu reddedildi: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>güvenilir hizalama yok</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12590,10 +12956,6 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Vulkan modeli</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>Modeli indir</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>Seçili Whisper modelinin ağırlıklarını Anki Miner'ın ASR modelleri klasörüne indirin. Altyazı oluşturmanın çalışabilmesi için gereklidir.</translation>
     </message>
@@ -12684,6 +13046,14 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>Konuşmadan metne özelliğini kur (yaklaşık %1 MB)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>Modeli indir</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>Modeli indir (yaklaşık %1 MB)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -12984,6 +13354,10 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Parça çıkarma</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>Hiçbir şey kaydedilmedi. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Video</translation>
     </message>
@@ -13178,6 +13552,10 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Çıktı klasörüne yazılamıyor.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Bu çıktı klasörü artık yok.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>Videodan parçalar kaydediliyor: %1/%2</translation>
     </message>
@@ -13256,16 +13634,16 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Bir temayı canlı uygulamak için önizlemesine tıklayın; &lt;b&gt;Geri al&lt;/b&gt; bunu geri alır. Sağ üstteki seçiciye eklemek için temaları yıldızlayın.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>Temalar klasörünü aç</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>Geri al</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>Bu sekme açıldığında etkin olan temayı geri yükleyin.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>Temalar klasörünü aç</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13348,6 +13726,10 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
     <message>
         <source>Update now</source>
         <translation>Şimdi güncelle</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Yeniden dene</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13478,6 +13860,10 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Video OCR</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>Altyazı kaydedilmedi — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>Dosyadaki altyazılar okunuyor: %1/%2</translation>
     </message>
@@ -13506,6 +13892,18 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Mod:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>Video dosyası:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>Okunacak kaynak:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>Video klasörü:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>Tek dosya</translation>
     </message>
@@ -13522,36 +13920,24 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Bir klasördeki her videoyu aynı bölgeyle okuyun.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>Video dosyası:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>Bu alan bir video veya görüntü altyazı dosyası (.sup, .idx, .sub) alır.</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>Okunacak kaynak:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>Görüntüye çizilmiş metni ya da videonun görüntü altyazı parçalarından birini okuyun.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>Video klasörü:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>Altyazı bölgesi</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>Bölgeyi ayarla…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>Diyaloğun göründüğü yerin çevresine bir kutu çizin. Bir klasördeki her video için tek bir bölge kullanılır.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>Bölgeyi ayarla…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13658,6 +14044,10 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Çıktı klasörüne yazılamıyor.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Bu çıktı klasörü artık yok.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>Altyazıları okumadan önce bir video seçin.</translation>
     </message>
@@ -13680,8 +14070,8 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Atlandı, zaten var</translation>
+        <source>already exists</source>
+        <translation>zaten var</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13696,8 +14086,12 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Tamamlandı</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>Bölgede altyazı bulunamadı</translation>
+        <source>no subtitles found in this track</source>
+        <translation>bu parçada altyazı bulunamadı</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>bölgede altyazı bulunamadı; altyazı görünen bir karede bölgeyi yeniden ayarlayın</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13722,8 +14116,8 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         <translation>Bu taramadan sonra ayarlar değişti; uygulamadan önce yeniden tarayın.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Deste adları Anki'den alınamadı — tüm desteler taranıyor.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Deste adları Anki'den alınamadı — Anki çalışıyor mu?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13832,19 +14226,23 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>%n klip atlandı — okunamadı (günlüğe bakın).</numerusform>
+            <numerusform>%n klip atlandı — okunamadı.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>Ses Düzeyi</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>Hatalarla tamamlandı.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>Hatalarla tamamlandı — günlüğe bakın. %n klip değiştirilemedi; yeniden denemek için tekrar tarayın.</numerusform>
+            <numerusform>%n klip değiştirilemedi; yeniden denemek için tekrar tarayın.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14252,8 +14650,8 @@ Uzun bir kaydı sırayla ilerlemek için buna göre sıralayın — ardından ka
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>Bu çalıştırma yerel transkripsiyon gerektiriyor, ancak %1 modeli yüklü değil. Modeli Ayarlar -&gt; Transkripsiyon ve Hizalama bölümünden yükleyin veya Altyazılar ayarını Yalnızca hazır altyazılar yapın.</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>Bu çalıştırma yerel transkripsiyon gerektiriyor, ancak %1 modeli yüklü değil. Ayarlar → Transkripsiyon ve Hizalama altında yükleyin veya Altyazılar'ı Yalnızca hazır altyazılar olarak ayarlayın.</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14480,16 +14878,16 @@ Uzun bir kaydı sırayla ilerlemek için buna göre sıralayın — ardından ka
         <translation>yt-dlp indiriliyor…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp indirilemedi.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Yeniden dene</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>YouTube, Bilibili veya başka bir siteden video ya da oynatma listesi bağlantılarını satır başına bir tane yapıştırın, ardından Topla'ya tıklayın</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>Toplamadan önce kelimeleri gözden geçir</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>Hangi kelimelerin kart alacağını her video için bir kez seçin.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14512,6 +14910,14 @@ Uzun bir kaydı sırayla ilerlemek için buna göre sıralayın — ardından ka
         <translation>Otomatik, varsa videonun kendi altyazılarını kullanır, yoksa videoyu transkribe eder. Her zaman transkribe et, altyazıları yok sayar. Yalnızca hazır altyazılar, altyazısı olmayan videoyu atlar.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Toplamadan önce kelimeleri gözden geçir</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>Hangi kelimelerin kart alacağını her video için bir kez seçin.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>Bazı satırlar geçerli URL değil.</translation>
     </message>
@@ -14522,6 +14928,10 @@ Uzun bir kaydı sırayla ilerlemek için buna göre sıralayın — ardından ka
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>Videoların hiçbiri toplanamıyor. Etkinlik Günlüğü nedenini belirtiyor.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>Zaten sırada. Yeniden toplamak için sırayı temizleyin.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

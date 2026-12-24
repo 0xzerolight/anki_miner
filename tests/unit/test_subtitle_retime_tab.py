@@ -27,6 +27,7 @@ from anki_miner.gui.controllers.task_registry import TaskOutcome, TaskRegistry
 from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
 from anki_miner.models import TerminalOutcome
 from anki_miner.services.retime_reference import ReferenceOverride
+from anki_miner.services.subtitle_retimer import no_audio_reason, no_fit_reason, no_lines_reason
 from anki_miner.utils.file_pairing import FilePair
 from tests.unit._tool_tab_harness import FakeToolWorker as _FakeWorker
 from tests.unit._tool_tab_harness import capture_slots as _capture_signal_slots
@@ -283,7 +284,7 @@ def test_folder_mode_sidecars_are_not_counted_as_videos(qtbot, tmp_path):
     assert result[0] == [(v1, s1)]
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 1" in log_text
-    assert "Unmatched" not in log_text
+    assert "No subtitle found" not in log_text
 
 
 def test_pairing_summary_survives_log_clear_on_start(qtbot, tmp_path):
@@ -359,8 +360,28 @@ def test_folder_mode_unmatched_logs_warning(qtbot, tmp_path):
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 2" in log_text
     # Independent assertion against the unmatched-warning message text.
-    assert "Unmatched video files: 1." in log_text
+    assert "No subtitle found for: ep02.mp4." in log_text
     assert tab.issue_banner().current_issue() is None
+
+
+def test_folder_mode_empty_video_folder_does_not_blame_the_subtitles(qtbot, tmp_path):
+    video_folder = tmp_path / "videos"
+    sub_folder = tmp_path / "subs"
+    video_folder.mkdir()
+    sub_folder.mkdir()
+    (sub_folder / "ep01.srt").write_text("1\n")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.video_folder_selector.set_path(str(video_folder))
+    tab.subtitle_folder_selector.set_path(str(sub_folder))
+
+    result: list[list[tuple[Path, Path]]] = []
+    tab._collect_folder_pairs_async(result.append)
+    qtbot.waitUntil(lambda: bool(result), timeout=3000)
+
+    assert result == [[]]
+    assert tab.issue_banner().current_issue().summary == "No videos were found in that folder."
+    assert "Matched" not in tab.log_widget.text_edit.toPlainText()
 
 
 def test_folder_mode_no_pairs_warns(qtbot, tmp_path):
@@ -516,6 +537,34 @@ def test_pair_preview_omits_appledouble_sidecars(qtbot, tmp_path):
     assert not any("._" in t for t in items)
 
 
+@pytest.mark.parametrize(
+    ("total", "summary"),
+    [
+        (1, "This subtitle could not be matched to the video. It may be for another episode or cut."),
+        (2, "Some files could not be retimed."),
+    ],
+)
+def test_a_misfit_is_explained_in_the_banner(qtbot, tmp_path, total, summary):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab._total_pairs = total
+    message = f"Retiming failed for ep01.mkv: {no_fit_reason()}\nffsubsync: rejected"
+
+    tab.log_widget.append_error(message)
+
+    issue = tab.issue_banner().current_issue()
+    assert (issue.summary, issue.details) == (summary, message)
+
+
+@pytest.mark.parametrize("reason", [no_audio_reason(), no_lines_reason()])
+def test_a_pair_with_nothing_to_align_is_named_in_the_banner(qtbot, tmp_path, reason):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab._total_pairs = 1
+
+    tab.log_widget.append_error(f"Retiming failed for Silent.mkv: {reason}")
+
+    assert tab.issue_banner().current_issue().summary == reason
+
+
 def test_pair_preview_clears_on_scan_error(qtbot, tmp_path):
     """A failed background scan must not leave a previous successful scan's
     pairs on screen looking current — the preview clears and hides."""
@@ -534,6 +583,55 @@ def test_pair_preview_clears_on_scan_error(qtbot, tmp_path):
 
     assert tab.pair_preview.count() == 0
     assert tab.pair_preview_label.isHidden()
+
+
+def test_pair_preview_follows_a_mining_language_switch(qtbot, tmp_path):
+    from dataclasses import replace
+
+    config = replace(_make_config(tmp_path), language="ja")
+    tab = _make_tab(config, qtbot)
+    folder = tmp_path / "show"
+    folder.mkdir()
+    for name in ("EP01.mkv", "EP01.ja.srt", "EP01.ko.srt"):
+        (folder / name).touch()
+    tab._on_folder_mode()
+    tab.video_folder_selector.set_path(str(folder))
+    tab.subtitle_folder_selector.set_path(str(folder))
+    qtbot.waitUntil(lambda: tab.pair_preview.count() == 1, timeout=3000)
+    assert "EP01.ja.srt" in tab.pair_preview.item(0).text()
+
+    with patch(_COMPUTE_AVAILABLE, return_value=True):
+        tab.update_config(replace(config, language="ko"))
+        qtbot.waitUntil(lambda: "EP01.ko.srt" in tab.pair_preview.item(0).text(), timeout=3000)
+
+
+def test_pair_preview_drops_a_listing_made_for_the_old_language(qtbot, tmp_path):
+    from dataclasses import replace
+
+    config = replace(_make_config(tmp_path), language="ja")
+    tab = _make_tab(config, qtbot)
+    folder = tmp_path / "show"
+    folder.mkdir()
+    for name in ("EP01.mkv", "EP01.ja.srt", "EP01.ko.srt"):
+        (folder / name).touch()
+    tab._on_folder_mode()
+    held: list[tuple] = []
+    with (
+        patch(
+            "anki_miner.gui.widgets.subtitle_retime_tab.run_off_thread",
+            side_effect=lambda *args, **kwargs: held.append(args),
+        ),
+        patch.object(tab, "_refresh_engine_state"),
+    ):
+        tab.video_folder_selector.set_path(str(folder))
+        tab.subtitle_folder_selector.set_path(str(folder))
+        tab.update_config(replace(config, language="ko"))
+    assert len(held) == 2
+    # The new language's listing lands first, the old one's last.
+    for _owner, scan, on_done, _on_error in reversed(held):
+        on_done(scan())
+
+    assert "EP01.ko.srt" in tab.pair_preview.item(0).text()
 
 
 def test_pair_preview_hidden_in_single_file_mode(qtbot, tmp_path):
@@ -749,11 +847,11 @@ def test_file_skipped_advances_progress(qtbot, tmp_path):
     assert tab.progress_widget.progress_bar.value() == 0
 
     for slot in skipped_slots:
-        slot(0, video1.with_suffix(".srt"), "Skipped, exists")
+        slot(0, video1.with_suffix(".srt"), "already exists")
     assert tab.progress_widget.progress_bar.value() == 50
 
     for slot in skipped_slots:
-        slot(1, video2.with_suffix(".srt"), "Skipped, exists")
+        slot(1, video2.with_suffix(".srt"), "already exists")
     assert tab.progress_widget.progress_bar.value() == 100
 
 
@@ -789,8 +887,8 @@ def test_all_skipped_run_names_the_remedy(qtbot, tmp_path):
         qtbot.waitUntil(lambda: fake_worker._started, timeout=3000)
 
     for slot in skipped_slots:
-        slot(0, sub1, "Skipped, exists")
-        slot(1, sub2, "Skipped, exists")
+        slot(0, sub1, "already exists")
+        slot(1, sub2, "already exists")
     for slot in finished_slots:
         slot(TerminalOutcome.SUCCESS)
 
@@ -835,8 +933,8 @@ def test_all_skipped_run_publishes_failed_outcome(qtbot, tmp_path):
         qtbot.waitUntil(lambda: fake_worker._started, timeout=3000)
 
     for slot in skipped_slots:
-        slot(0, sub1, "Skipped, exists")
-        slot(1, sub2, "Skipped, exists")
+        slot(0, sub1, "already exists")
+        slot(1, sub2, "already exists")
     for slot in finished_slots:
         slot(TerminalOutcome.SUCCESS)
 
@@ -879,8 +977,8 @@ def test_cancelled_all_skipped_run_publishes_cancelled_outcome(qtbot, tmp_path):
         qtbot.waitUntil(lambda: fake_worker._started, timeout=3000)
 
     for slot in skipped_slots:
-        slot(0, sub1, "Skipped, exists")
-        slot(1, sub2, "Skipped, exists")
+        slot(0, sub1, "already exists")
+        slot(1, sub2, "already exists")
     tab._on_cancel()
     for slot in finished_slots:
         slot(TerminalOutcome.CANCELLED)
@@ -924,7 +1022,7 @@ def test_partially_skipped_run_reports_both_counts(qtbot, tmp_path):
     for slot in done_slots:
         slot(0, sub1, None)
     for slot in skipped_slots:
-        slot(1, sub2, "Skipped, exists")
+        slot(1, sub2, "already exists")
     for slot in finished_slots:
         slot(TerminalOutcome.SUCCESS)
 
@@ -1085,6 +1183,7 @@ def test_update_config_recomputes_alass_cache(qtbot, tmp_path):
         assert which.call_count == 1
 
         # alass now appears on PATH; a config refresh must flip the cached bool.
+        tab.show()
         which.return_value = "/usr/bin/alass"
         tab.update_config(dataclasses.replace(config, alass_location="/x"))
         assert tab._availability_worker.wait(3000)

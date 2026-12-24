@@ -34,6 +34,7 @@ from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
     FfmpegNotFoundError,
+    RateLimitedError,
     VideoTooLongError,
     YouTubeFetchError,
     YouTubeTimeoutError,
@@ -52,9 +53,9 @@ _NO_FFMPEG = "ffmpeg was not found. Install ffmpeg, or set its location in Anki 
 _CANCELLED = "The run was cancelled."
 #: probing, downloading, then transcribing or aligning when the run does either
 _STAGES = 3
-#: What running again later can get past: a login wall that lifts, a slow network,
+#: What running again later can get past: a login wall or a rate limit that lifts, a slow network,
 #: and a browser that lets go of its cookie database (``_transient``).
-_TRANSIENT = (BotDetectionError, YouTubeTimeoutError)
+_TRANSIENT = (BotDetectionError, RateLimitedError, YouTubeTimeoutError)
 
 
 def _transient(exc: YouTubeFetchError) -> bool:

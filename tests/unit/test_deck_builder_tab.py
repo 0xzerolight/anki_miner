@@ -165,6 +165,20 @@ def test_coverage_change_persists(tab):
     assert tab.config.deck_builder_coverage_pct == 77.5
 
 
+def test_an_unsettled_count_survives_a_settings_update(tab):
+    before = tab.config
+    seen = []
+    tab.run_options_changed.connect(seen.append)
+    tab.top_n_spinbox.setValue(42)
+    assert seen == []
+
+    tab.update_config(replace(before, theme="nord"))
+    assert tab.top_n_spinbox.value() == 42
+
+    tab.top_n_spinbox.editingFinished.emit()
+    assert [(config.deck_builder_top_n, config.theme) for config in seen] == [(42, "nord")]
+
+
 def test_skip_known_change_persists(tab):
     original = tab.skip_known_checkbox.isChecked()
     tab.skip_known_checkbox.setChecked(not original)
@@ -356,6 +370,7 @@ class _FakeWorker(QObject):
     item_pairs_progress = pyqtSignal(str, int, int)
     item_completed = pyqtSignal(str, int)
     item_failed = pyqtSignal(str, str, int)
+    item_interrupted = pyqtSignal(str, int)
     queue_finished = pyqtSignal(int, object, object)
     error = pyqtSignal(str)
     finished = pyqtSignal()
@@ -746,6 +761,18 @@ def test_receipt_records_counts_and_logs_closing_line(ready_tab, workers, regist
     assert ready_tab._run_state == "idle"
 
 
+def test_a_build_reaches_the_window_s_card_counter(ready_tab, workers):
+    """The status bar's count and Analytics hear of a run through the processing result alone."""
+    ready_tab.build_button.click()
+    worker = workers[0]
+
+    worker.item_completed.emit("id", 2)
+    worker.end(total_cards=2)
+
+    (call,) = ready_tab.presenter.show_processing_result.call_args_list
+    assert call.args[0].cards_created == 2
+
+
 def test_cancelled_build_with_cards_logs_the_created_count(ready_tab, workers):
     """Finding 3: an interrupted item emits neither item_completed nor
     item_failed, but ``queue_finished`` still carries the real card count."""
@@ -762,6 +789,19 @@ def test_cancelled_build_with_cards_logs_the_created_count(ready_tab, workers):
     ready_tab.presenter.show_info.assert_any_call(
         "Created 2 cards in deck 'My Show'; the candidate words cover ~80.0% of tokens."
     )
+
+
+def test_cancelled_build_counts_its_cards_in_the_receipt(ready_tab, workers):
+    ready_tab.build_button.click()
+    worker = workers[0]
+
+    ready_tab.cancel_button.click()
+    worker.item_interrupted.emit("id", 124)
+    worker.end(total_cards=124)
+
+    receipt = ready_tab._receipt_widget.receipt
+    assert receipt.outcome is TerminalOutcome.CANCELLED
+    assert (receipt.items_completed, receipt.items_failed, receipt.notes_added) == (0, 0, 124)
 
 
 def test_cancelled_build_with_no_cards_logs_nothing_extra(ready_tab, workers):
@@ -785,10 +825,15 @@ def test_a_build_writes_no_not_mined_block(ready_tab, workers):
     ready_tab.build_button.click()
 
     worker.item_completed.emit("id", 2)
-    worker.end(total_cards=2, not_mined=NotMinedReport.from_drops({"a": NotMinedReason.KNOWN}))
+    report = NotMinedReport.from_drops(
+        {"a": NotMinedReason.KNOWN, "b": NotMinedReason.ANKI_FAILED}, refusals={"b": "empty note"}
+    )
+    worker.end(total_cards=2, not_mined=report)
 
     assert ready_tab._receipt_widget.receipt.not_mined is None
     assert "Not mined:" not in ready_tab.log_widget.full_text()
+    # A card Anki refused is a real loss, so it is still named.
+    ready_tab.presenter.show_warning.assert_called_once_with("Anki did not confirm the card (1): b — empty note")
 
 
 def test_item_pairs_progress_moves_the_bar_and_the_published_count(ready_tab, workers, registry):

@@ -91,6 +91,13 @@ _LISTED_READINGS: dict[str, set[str]] = {
     "空く": {"すく", "あく"},
     "開く": {"あく", "ひらく"},
     "体": {"からだ", "たい", "てい"},
+    "町": {"まち", "ちょう"},
+    "今日": {"きょう", "こんにち"},
+    "隙": {"すき", "ひま"},
+    "下手": {"へた", "したて", "しもて"},
+    "初": {"はつ", "しょ", "うい"},
+    "一": {"いち", "いっ", "ひと"},
+    "分": {"ふん", "ぷん", "ぶ", "ぶん"},
 }
 
 
@@ -466,3 +473,78 @@ class TestWhatTime:
 
     def test_itsu_is_untouched(self) -> None:
         assert _kana("何時から始まる", "何時") == ["イツ"]
+
+
+@needs_tagger
+class TestTodayBesideANoun:
+    """今日 is きょう wherever it stands as a word; こんにち stays in 今日的 and 今日性."""
+
+    @pytest.mark.parametrize(
+        "sentence",
+        ["今日学校へ行った", "今日会社で寝た", "今日 先生が来た", "今日英語を習う", "今日一限だけ出た", "今日は休みだ"],
+    )
+    def test_kyou_on_the_card_and_in_the_sentence(self, sentence: str) -> None:
+        word = _words(sentence)["今日"]
+        assert word.expression_reading == "きょう"
+        assert "今日[きょう]" in word.sentence_furigana
+
+    @pytest.mark.parametrize("sentence", ["今日的な課題", "今日性がある"])
+    def test_konnichi_before_a_suffix(self, sentence: str) -> None:
+        assert _kana(sentence, "今日") == ["コンニチ"]
+
+    @pytest.mark.parametrize(
+        ("sentence", "surface", "kana"),
+        [
+            ("皆が横を見た隙に私は逃げた", "隙", "スキ"),
+            ("隙がない", "隙", "スキ"),
+            ("俺は下手をすればクビだ", "下手", "ヘタ"),
+            ("歌が下手だ", "下手", "ヘタ"),
+        ],
+    )
+    def test_an_opening_and_a_blunder(self, sentence: str, surface: str, kana: str) -> None:
+        assert _kana(sentence, surface) == [kana]
+
+
+@needs_tagger
+class TestPiecesOfAJoinedWord:
+    """初|対面, 一|組 and 一|分 are read as the joined word is: the join adds up the pieces' readings."""
+
+    @pytest.mark.parametrize(
+        ("sentence", "surface", "kana"),
+        [
+            ("初対面なのに失礼だ", "初", "ショ"),
+            ("初の試みだ", "初", "ハツ"),
+            ("一組の恋人が歩く", "一", "ヒト"),
+            ("箸を一組買った", "一", "ヒト"),
+            ("もう一組来た", "一", "ヒト"),
+            ("もう一組織作る", "一", "イチ"),
+            ("一組の生徒だ", "一", "イチ"),
+            ("一年一組だ", "一", "イチ"),
+            ("転校生を一組に入れる", "一", "イチ"),
+            ("一人で行く", "一", None),
+        ],
+    )
+    def test_the_first_piece(self, sentence: str, surface: str, kana: str | None) -> None:
+        assert set(_kana(sentence, surface)) == ({kana} if kana else set())
+
+    @pytest.mark.parametrize(
+        ("sentence", "kana"),
+        [
+            ("一分だけくれ", ["イッ", "プン"]),
+            ("一分で戻る", ["イッ", "プン"]),
+            ("一分一秒が惜しい", ["イッ", "イチ", "プン"]),
+            ("十一分の一の量だ", ["イチ", "イチ", "フン"]),
+            ("一分咲きの桜", ["イチ", "ブ"]),
+            ("一分の隙もなかった", ["イチ", "ブ"]),
+            ("一分一厘違わない", ["イチ", "イチ", "ブン"]),
+            ("第一分隊が来た", ["イチ"]),
+            ("別の一分野だ", ["イチ"]),
+            ("武士の一分だ", ["イチ", "ブン"]),
+        ],
+    )
+    def test_one_minute(self, sentence: str, kana: list[str]) -> None:
+        assert _kana(sentence, "一") + _kana(sentence, "分") == kana
+
+    @pytest.mark.parametrize(("sentence", "kana"), [("三分待とう", "プン"), ("三分咲きの桜", "フン")])
+    def test_three_minutes(self, sentence: str, kana: str) -> None:
+        assert _kana(sentence, "分") == [kana]

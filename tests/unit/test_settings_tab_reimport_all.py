@@ -581,7 +581,7 @@ def test_reimport_all_refresh_failure_warns_and_restores_controls(
 # ---------------------------------------------------------------------------
 
 
-def test_trigger_reimport_all_dispatches_both_slot_kinds(tab_for_reimport_all, monkeypatch, stubbed_workers):
+def test_trigger_reimport_all_dispatches_both_slot_kinds(tab_for_reimport_all, monkeypatch, stubbed_workers, qtbot):
     """The prompt hook (trigger_reimport_all) drives the same reimport_all flow,
     covering BOTH a yomitan source.zip slot and the legacy JMdict slot."""
     tab = tab_for_reimport_all
@@ -600,6 +600,7 @@ def test_trigger_reimport_all_dispatches_both_slot_kinds(tab_for_reimport_all, m
     capture_infos(monkeypatch)
 
     tab.trigger_reimport_all()
+    qtbot.waitUntil(lambda: bool(stubbed_workers["instances"]))
     # Drive both chained workers to completion so the sequence runs end to end.
     _complete_in_flight_worker(stubbed_workers, idx=0)
     _complete_in_flight_worker(stubbed_workers, idx=1)
@@ -629,9 +630,32 @@ def test_trigger_reimport_all_chains_next_family_after_batch_releases(
         tab.trigger_reimport_all(kind="frequency", on_complete=lambda: events.append("frequency"))
 
     tab.trigger_reimport_all(frozenset({"dict-a"}), kind="dictionary", on_complete=after_dictionary)
+    qtbot.waitUntil(lambda: bool(stubbed_workers["instances"]))
     _complete_in_flight_worker(stubbed_workers)
     qtbot.waitUntil(lambda: events == ["dictionary", "frequency"])
 
     # The frequency family ran its own scan and reported on it.
     assert [title for title, _body in summaries][0] == "Reimport All"
     assert len(summaries) == 2, summaries
+
+
+def test_trigger_reimport_all_waits_for_the_first_scan_of_a_page_it_opens(
+    tab_for_reimport_all, monkeypatch, stubbed_workers, qtbot
+):
+    """On a shown window, opening a never-visited page starts that page's first
+    registry scan, whose token refused the batch the prompt had just asked for."""
+    tab = tab_for_reimport_all
+    _make_dict_on_disk(tab.config.dicts_root, "dict-a", fmt="yomitan", source_name="Dict A")
+    tab.dictionary_panel.set_chain((ChainEntry(kind="indexed", dict_id="dict-a", enabled=True),))
+    monkeypatch.setattr(tab._anki_probe, "ensure_name_lists", lambda: None)
+    capture_infos(monkeypatch)
+    tab.show()
+    assert not tab.dictionary_panel._scanned
+    done: list[str] = []
+
+    tab.trigger_reimport_all(frozenset({"dict-a"}), kind="dictionary", on_complete=lambda: done.append("dictionary"))
+
+    qtbot.waitUntil(lambda: bool(done or stubbed_workers["instances"]))
+    stubbed_workers["yomitan_factory"].assert_called_once()
+    _complete_in_flight_worker(stubbed_workers)
+    qtbot.waitUntil(lambda: done == ["dictionary"])

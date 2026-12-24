@@ -84,9 +84,18 @@ QLabel#small {
     min-height: 16px;
 }
 
+/* No inset on the leading side, and no automatic indent: a label with a
+   stylesheet box is otherwise pushed in by half an 'x', a different amount per
+   font size, so headings, labels and hints in one card start at three edges. */
 QLabel#field-label {
-    padding: ${spacing-xxs}px ${spacing-xs}px;
+    padding: ${spacing-xxs}px ${spacing-xs}px ${spacing-xxs}px 0;
+    qproperty-indent: 0;
     border-radius: ${border-radius-small}px;
+}
+
+/* A FormPanel row label starts on the same edge as the panel's headings. */
+QLabel#field-label[column="true"] {
+    padding: ${spacing-xxs}px 0;
 }
 
 /* ---- Japanese content (D45-B) -------------------------------------------
@@ -117,9 +126,11 @@ QLabel#field-label {
 
    No `min-height` (D40): a pixel floor is generous at 100% text and below the
    glyphs at 150%, so the height is one line of text plus this padding, and it
-   tracks the UI text scale by construction. */
+   tracks the UI text scale by construction. 5px, not the fields' 4px: Qt adds
+   1px of its own above and below a field's text, and a button beside a field
+   must come out as tall as it. */
 QPushButton {
-    padding: ${spacing-xxs}px ${spacing-sm}px;
+    padding: 5px ${spacing-sm}px;
     border-radius: ${border-radius-default}px;
     font-weight: 500;
     border: 1px solid;
@@ -160,6 +171,11 @@ QPushButton#iconButton {
     border-radius: ${border-radius-default}px;
 }
 
+/* Theme gallery: a family's name, over the themes in it. */
+QLabel#theme-family {
+    font-weight: 600;
+}
+
 /* Theme gallery: the favorite star on a card and on a family header. Geometry
  * (box size + glyph font-size) is set in Python, from theme_gallery._star_geometry
  * (a data_row_height() read off the star's own anchor widget), so it tracks
@@ -191,11 +207,43 @@ QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {
    Placeholder text is coloured there too, via `placeholder-text-color`; Qt has
    no `::placeholder` pseudo-element and no way to italicise placeholders. */
 
+/* Qt adds its own 3px inside a spin box, so the same padding drew it taller
+   than every field and combo beside it and set its text a pixel low. */
+QSpinBox, QDoubleSpinBox {
+    padding-top: 2px;
+    padding-bottom: 3px;
+}
+
 /* Spin box buttons */
 QSpinBox::up-button, QDoubleSpinBox::up-button,
 QSpinBox::down-button, QDoubleSpinBox::down-button {
     width: ${spacing-md}px;
     border: none;
+    right: ${spacing-xxs}px;
+}
+
+/* The combo box's chevron (D17), one up and one down, so a number box no longer
+   reads as a text box. */
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    width: 10px;
+    height: 10px;
+    image: url("${glyph-chevron-up}");
+}
+
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+    width: 10px;
+    height: 10px;
+    image: url("${glyph-chevron}");
+}
+
+QSpinBox::up-arrow:disabled, QSpinBox::up-arrow:off,
+QDoubleSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:off {
+    image: url("${glyph-chevron-up-disabled}");
+}
+
+QSpinBox::down-arrow:disabled, QSpinBox::down-arrow:off,
+QDoubleSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:off {
+    image: url("${glyph-chevron-disabled}");
 }
 
 /* ============== GROUP BOX STYLES ============== */
@@ -266,8 +314,15 @@ AnimatedTabBar#subtab-bar::tab {
     font-size: ${font-size-body-sm}px;
 }
 
+/* The selected tab's bottom padding gives back what its underline border takes,
+   so its label sits on the same line as its neighbours'. */
 QTabBar::tab:selected {
     font-weight: 600;
+    padding-bottom: 3px;
+}
+
+AnimatedTabBar#subtab-bar::tab:selected {
+    padding-bottom: 4px;
 }
 
 /* ============== TEXT EDIT / LOG STYLES ============== */
@@ -281,6 +336,10 @@ QPlainTextEdit {
     border: 1px solid;
     padding: ${spacing-sm}px;
     font-size: ${font-size-body-sm}px;
+}
+
+QTextEdit#curator-definition {
+    padding: 0;
 }
 
 /* The activity log is machine output: fixed pitch so timestamps and levels line
@@ -319,6 +378,7 @@ QProgressBar::chunk {
  * back to the platform's selection colour and looked nothing like the table
  * beside them. */
 
+QTableView,
 QTableWidget,
 QListWidget,
 QTreeWidget {
@@ -327,11 +387,18 @@ QTreeWidget {
     gridline-color: transparent;
 }
 
+/* The selected row's fill already marks the current item; Qt's own focus rect
+   draws a second, bevelled box inside it. */
+QListWidget {
+    outline: none;
+}
+
 /* Vertical padding is the smallest step and horizontal is one above it: a row
    only has to separate itself from the row above, while a column has to be
    readable as a column. It must stay in step with ``qt_helpers.CELL_PADDING_Y``,
    which is what sizes the row — when the two disagree the taller one wins and
    the shorter one clips. */
+QTableView::item,
 QTableWidget::item,
 QListWidget::item,
 QTreeWidget::item {
@@ -339,6 +406,7 @@ QTreeWidget::item {
     border: none;
 }
 
+QTableView::item:selected,
 QTableWidget::item:selected,
 QListWidget::item:selected,
 QTreeWidget::item:selected {
@@ -358,8 +426,20 @@ QHeaderView::section:vertical {
     min-width: 30px;
 }
 
+/* 11px is where a cell's text starts: its padding plus Qt's own 3px. */
 QHeaderView::section:horizontal {
     border-right: 1px solid;
+    padding: ${spacing-xs}px 11px;
+}
+
+/* Above the title's line, so it never covers the end of a right-aligned one. */
+QHeaderView::up-arrow,
+QHeaderView::down-arrow {
+    width: 8px;
+    height: 8px;
+    subcontrol-origin: border;
+    subcontrol-position: top center;
+    top: 2px;
 }
 
 QHeaderView::section:horizontal:last {
@@ -470,7 +550,7 @@ QMenu::separator {
 
 QComboBox::drop-down {
     border: none;
-    width: ${spacing-md}px;
+    width: ${spacing-xl}px;
 }
 
 /* D17: a chevron, so a combo no longer reads as a text box. The file is drawn
@@ -485,11 +565,32 @@ QComboBox::down-arrow:disabled {
     image: url("${glyph-chevron-disabled}");
 }
 
+/* A button that opens a menu carries the combo box's chevron, not Qt's small
+   native triangle, which also vanished in right-to-left languages. The margin is
+   the same on both sides because Qt does not mirror it. On the accent fill the
+   chevron takes the colour that sits there. */
+QPushButton::menu-indicator {
+    width: ${spacing-sm}px;
+    height: ${spacing-sm}px;
+    margin: 0 ${spacing-xxs}px;
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    image: url("${glyph-chevron}");
+}
+
+QPushButton#primary::menu-indicator {
+    image: url("${glyph-chevron-on-primary}");
+}
+
+QPushButton::menu-indicator:disabled {
+    image: url("${glyph-chevron-disabled}");
+}
+
+/* The popup window already draws a frame; a second one here showed inside it. */
 QComboBox QAbstractItemView {
-    border: 1px solid;
-    border-radius: ${border-radius-default}px;
+    border: none;
     selection-background-color: transparent;
-    padding: ${spacing-xxs}px;
+    padding: 0 ${spacing-xxs}px;
 }
 
 QComboBox QAbstractItemView::item {
@@ -519,8 +620,16 @@ QRadioButton {
 QRadioButton::indicator {
     width: 18px;
     height: 18px;
-    border-radius: 9px;
+    /* Half of the whole box, the 2px border included; 9px drew a rounded square. */
+    border-radius: 11px;
     border: 2px solid;
+}
+
+/* The chosen one is a ring around a dot, in the same 22px as an empty circle. */
+QRadioButton::indicator:checked {
+    width: 10px;
+    height: 10px;
+    border-width: 6px;
 }
 
 /* ============== FRAME STYLES ============== */
@@ -578,11 +687,19 @@ QLabel#status-badge {
     font-weight: 600;
 }
 
+/* A queue row's secondary facts, quieter than its title and state. */
+QLabel#queue-row-aside,
+QLabel#queue-row-result {
+    font-size: ${font-size-caption}px;
+    color: ${color-text-muted};
+}
+
 /* Section header */
 QLabel#section-header {
     font-size: ${font-size-h3}px;
     font-weight: 600;
-    padding: ${spacing-xs}px 0;
+    padding: 0;
+    qproperty-indent: 0;
 }
 
 /* Stat card */
@@ -590,6 +707,12 @@ QFrame#stat-card {
     border: 1px solid;
     border-radius: ${border-radius-large}px;
     padding: ${spacing-md}px;
+}
+
+/* Inside a card the card is the box; a second frame per number only repeats it. */
+QFrame#card QFrame#stat-card {
+    border: none;
+    padding: ${spacing-xs}px;
 }
 
 QLabel#stat-value {
@@ -619,6 +742,16 @@ QFrame#screen-issue-banner {
     background-color: ${color-badge-warning-bg};
     border: 1px solid ${color-warning};
     border-radius: ${border-radius-default}px;
+}
+
+QFrame#screen-issue-banner[pageInset="true"] {
+    margin: ${spacing-md}px ${spacing-md}px 0 ${spacing-md}px;
+}
+
+/* The main window's own banner shares its slot with the update banner, so it
+   takes that one's margin. After the rule above, which matches it as well. */
+QFrame#screen-issue-banner[wholeWindow="true"] {
+    margin: ${spacing-xxs}px ${spacing-xs}px;
 }
 
 QFrame#screen-issue-banner QLabel#screen-issue-summary {
@@ -671,10 +804,6 @@ QLabel#status-indicator {
     font-weight: 500;
 }
 
-QFrame#status-separator {
-    max-width: 1px;
-}
-
 QProgressBar#queue-progress {
     border: none;
     border-radius: 2px;
@@ -711,7 +840,10 @@ QListWidget#settings-nav::item:disabled {
 }
 
 /* Validation status labels */
+/* `qproperty-indent: 0` here and on the two rules below: with the default (-1) Qt
+   insets a padded label's text by half an "x", 3px off the control above it. */
 QLabel#validation-status {
+    qproperty-indent: 0;
     font-size: ${font-size-caption}px;
     font-weight: 500;
     padding: ${spacing-xxs}px 0;
@@ -721,6 +853,7 @@ QLabel#validation-status {
    at the same x as the control it explains (E04). Dimming comes from the themed
    `color: ${color-text-muted}` rule further down; `opacity` was inert. */
 QLabel#helper-text {
+    qproperty-indent: 0;
     font-size: ${font-size-caption}px;
     padding: 2px 0;
     border-radius: ${border-radius-small}px;
@@ -733,6 +866,7 @@ QLabel#helper-text {
    above it came out, so padding here would fight that and leave the line off
    its own label. */
 QLabel#row-detail {
+    qproperty-indent: 0;
     font-size: ${font-size-small}px;
     font-style: italic;
     margin-top: ${spacing-xxs}px;
@@ -741,9 +875,8 @@ QLabel#row-detail {
 /* Output-location value: a value, so body text in the normal colour (E04). */
 QLabel#output-location-value {
     font-size: ${font-size-body}px;
-    padding: 2px ${spacing-xs}px;
-    border-radius: ${border-radius-small}px;
-    margin-top: ${spacing-xxs}px;
+    padding: 2px 0;
+    qproperty-indent: 0;
 }
 
 /* Read-only command display (copyable shell command in setup guidance) */
@@ -772,18 +905,28 @@ QScrollArea > QWidget {
     background-color: ${color-background};
 }
 
-/* System Health's row list and the Word Curator's side column. The two rules
-   above paint any scroll area in `background`, which inside a dialog painted in
-   `surface` reads as an unrounded inset slab in the wrong colour -- plainly so
-   in dark mode. Each screen is one surface, so its scroller, viewport and
-   content defer to the dialog behind them. Id selectors, so they outrank the
-   rules above whatever the order. */
+/* The gutter a scroll bar sits in is such a child as well, and it must show the
+   surface the scroller is on, not a strip of window background. */
+QScrollArea > QWidget#qt_scrollarea_vcontainer,
+QScrollArea > QWidget#qt_scrollarea_hcontainer {
+    background-color: transparent;
+}
+
+/* System Health's row list, the Word Curator's side column and the track
+   pickers' list. The two rules above paint any scroll area in `background`,
+   which inside a dialog painted in `surface` reads as an unrounded inset slab
+   in the wrong colour -- plainly so in dark mode. Each screen is one surface,
+   so its scroller, viewport and content defer to the dialog behind them. Id
+   selectors, so they outrank the rules above whatever the order. */
 QScrollArea#health-scroll,
 QWidget#health-scroll-viewport,
 QWidget#health-list,
 QFrame#health-row,
 QScrollArea#curator-side-scroll,
-QWidget#curator-side-scroll-viewport {
+QWidget#curator-side-scroll-viewport,
+QScrollArea#track-picker-scroll,
+QWidget#track-picker-scroll-viewport,
+QWidget#track-picker-list {
     background-color: transparent;
 }
 
@@ -920,6 +1063,15 @@ QPushButton#ghost:checked:hover {
     background-color: ${color-primary-hover};
 }
 
+/* Activity sits right beside the screen's one primary button, so its open state
+   is a neutral fill: two accent buttons side by side read as two primaries. */
+QWidget#workflow-action-bar QPushButton#ghost:checked,
+QWidget#workflow-action-bar QPushButton#ghost:checked:hover {
+    background-color: ${color-surface-hover};
+    color: ${color-text};
+    border-color: ${color-border};
+}
+
 /* Unavailable (D17). A disabled control must weigh less than the enabled ones
    around it, so the quiet roles give up their fill: every unmarked button,
    secondary and danger keep an outline and grey text, and ghost keeps only the
@@ -934,7 +1086,7 @@ QPushButton#secondary:disabled,
 QPushButton#danger:disabled {
     background-color: transparent;
     color: ${color-text-disabled};
-    border-color: ${color-disabled};
+    border-color: ${color-border};
 }
 
 QPushButton#ghost:disabled {
@@ -1097,6 +1249,52 @@ QTextEdit#log-widget {
     background-color: ${color-surface};
 }
 
+/* --- Sliders --- */
+/* The video position and the OCR frame picker. Unstyled, the platform drew a
+   black bar and a hollow box, whatever the theme. Colours match the clip strip. */
+
+QSlider::groove:horizontal {
+    height: 4px;
+    border-radius: 2px;
+    background-color: ${color-border};
+}
+
+QSlider::sub-page:horizontal {
+    border-radius: 2px;
+    background-color: ${color-primary};
+}
+
+QSlider::handle:horizontal {
+    width: 14px;
+    height: 14px;
+    margin: -5px 0;
+    border-radius: 7px;
+    background-color: ${color-primary};
+}
+
+QSlider::handle:horizontal:disabled,
+QSlider::sub-page:horizontal:disabled {
+    background-color: ${color-disabled};
+}
+
+/* CC over the video: on is a quiet outline, off is grey text. */
+QToolButton#subtitles_toggle {
+    padding: 2px ${spacing-xs}px;
+    border: 1px solid transparent;
+    border-radius: ${border-radius-default}px;
+    background-color: transparent;
+    color: ${color-text-muted};
+}
+
+QToolButton#subtitles_toggle:checked {
+    border-color: ${color-border};
+    color: ${color-text};
+}
+
+QToolButton#subtitles_toggle:hover {
+    background-color: ${color-surface-hover};
+}
+
 /* --- Progress Bar --- */
 
 QProgressBar {
@@ -1111,6 +1309,7 @@ QProgressBar::chunk {
 /* --- Data views: tables, lists and trees --- */
 /* One selection and one hover, whichever kind of view the pointer is over. */
 
+QTableView,
 QTableWidget,
 QListWidget,
 QTreeWidget {
@@ -1119,12 +1318,14 @@ QTreeWidget {
     border-color: ${color-border};
 }
 
+QTableView::item:hover,
 QTableWidget::item:hover,
 QListWidget::item:hover,
 QTreeWidget::item:hover {
     background-color: ${color-surface-hover};
 }
 
+QTableView::item:selected,
 QTableWidget::item:selected,
 QListWidget::item:selected,
 QTreeWidget::item:selected {
@@ -1132,6 +1333,7 @@ QTreeWidget::item:selected {
     color: ${color-table-selected-text};
 }
 
+QTableView::item:alternate,
 QTableWidget::item:alternate,
 QListWidget::item:alternate,
 QTreeWidget::item:alternate {
@@ -1139,12 +1341,14 @@ QTreeWidget::item:alternate {
     color: ${color-text};
 }
 
+QTableView::item:alternate:hover,
 QTableWidget::item:alternate:hover,
 QListWidget::item:alternate:hover,
 QTreeWidget::item:alternate:hover {
     background-color: ${color-surface-hover};
 }
 
+QTableView::item:alternate:selected,
 QTableWidget::item:alternate:selected,
 QListWidget::item:alternate:selected,
 QTreeWidget::item:alternate:selected {
@@ -1155,6 +1359,12 @@ QTreeWidget::item:alternate:selected {
 QHeaderView::section {
     background-color: ${color-background};
     color: ${color-text};
+    border-color: ${color-border};
+}
+
+/* Named again for the horizontal section: its structural `border-right` is the
+   more specific rule and takes the colour back to Qt's default, black. */
+QHeaderView::section:horizontal {
     border-color: ${color-border};
 }
 
@@ -1261,7 +1471,10 @@ QToolButton#github_star_button,
 QToolButton#discord_button {
     color: ${color-text};
     background-color: transparent;
-    padding: ${spacing-xxs}px ${spacing-xs}px;
+    /* Built to the QMenuBar::item height (a tool button adds 1px of its own on
+       each side), so these labels share the menus' text line. */
+    border: none;
+    padding: 7px ${spacing-xs}px;
 }
 
 QToolButton#report_issue_button:hover,
@@ -1277,6 +1490,19 @@ QComboBox QAbstractItemView {
     background-color: ${color-surface};
     color: ${color-text};
     border-color: ${color-border};
+}
+
+/* Fusion paints a combo's popup rows as menu items of the combo itself, so these
+   two rules, not the QAbstractItemView::item ones, colour them. Both are needed:
+   with only the selected one, its text shifts sideways to make room for the tick. */
+QComboBox::item {
+    background-color: ${color-surface};
+    color: ${color-text};
+}
+
+QComboBox::item:selected {
+    background-color: ${color-table-selected-bg};
+    color: ${color-table-selected-text};
 }
 
 QComboBox QAbstractItemView::item:hover {
@@ -1296,12 +1522,12 @@ QCheckBox, QRadioButton {
 
 QCheckBox::indicator, QRadioButton::indicator, QGroupBox::indicator {
     background-color: ${color-input-bg};
-    border-color: ${color-border-subtle};
+    border-color: ${color-text-muted};
 }
 
 /* Hovering an unchecked box is not a state change; only checking it is. */
 QCheckBox::indicator:hover, QRadioButton::indicator:hover, QGroupBox::indicator:hover {
-    border-color: ${color-border};
+    border-color: ${color-text};
 }
 
 QCheckBox::indicator:checked, QRadioButton::indicator:checked, QGroupBox::indicator:checked {
@@ -1309,9 +1535,13 @@ QCheckBox::indicator:checked, QRadioButton::indicator:checked, QGroupBox::indica
     border-color: ${color-primary};
 }
 
+QRadioButton::indicator:checked {
+    background-color: ${color-text-on-primary};
+}
+
 /* D17: a ticked box carries a tick, drawn in the colour that sits on the accent,
    so a grid of boxes no longer reads as colour swatches. Radio buttons keep the
-   filled dot. */
+   dot. */
 QCheckBox::indicator:checked, QGroupBox::indicator:checked {
     image: url("${glyph-check}");
 }
@@ -1340,11 +1570,46 @@ QCheckBox:disabled, QRadioButton:disabled {
 
 QCheckBox::indicator:disabled, QRadioButton::indicator:disabled, QGroupBox::indicator:disabled {
     background-color: ${color-input-disabled-bg};
-    border-color: ${color-disabled};
+    border-color: ${color-border};
 }
 
 QCheckBox::indicator:checked:disabled, QRadioButton::indicator:checked:disabled,
 QGroupBox::indicator:checked:disabled, QCheckBox::indicator:indeterminate:disabled {
+    background-color: ${color-disabled};
+    border-color: ${color-disabled};
+}
+
+/* The check box a list or table row carries is drawn by the view, not by a
+   QCheckBox, so it needs the same look said again; without it the platform drew
+   a box in the row's own colour and an unticked row looked like it had none.
+   14px over all, the platform's own size: the view measures a row for that and
+   cuts the text short beside a bigger box. */
+QAbstractItemView::indicator {
+    width: 12px;
+    height: 12px;
+    border: 1px solid ${color-text-muted};
+    border-radius: ${border-radius-small}px;
+    background-color: ${color-input-bg};
+}
+
+QAbstractItemView::indicator:checked {
+    background-color: ${color-primary};
+    border-color: ${color-primary};
+    image: url("${glyph-check}");
+}
+
+QAbstractItemView::indicator:indeterminate {
+    background-color: ${color-primary};
+    border-color: ${color-primary};
+    image: url("${glyph-partial}");
+}
+
+QAbstractItemView::indicator:disabled {
+    background-color: ${color-input-disabled-bg};
+    border-color: ${color-border};
+}
+
+QAbstractItemView::indicator:checked:disabled {
     background-color: ${color-disabled};
     border-color: ${color-disabled};
 }
@@ -1375,7 +1640,6 @@ QProgressBar#workflow-progress {
 /* Log header */
 QWidget#log-header {
     background-color: ${color-surface-alt};
-    border-bottom: 1px solid ${color-border};
 }
 
 /* Status badges */
@@ -1420,6 +1684,11 @@ QFrame#stat-card {
     border-color: ${color-border};
 }
 
+/* The Mining History bars: data, so the secondary text colour, not the accent. */
+QWidget#history-chart {
+    qproperty-barColour: ${color-text-muted};
+}
+
 /* A statistic is information, not an action: it reads as text. */
 QLabel#stat-value {
     color: ${color-text};
@@ -1451,14 +1720,10 @@ QLabel#progress-stats {
 
 /* --- Special States --- */
 
+/* Colour only, never a thicker border: the field would grow and push the rows
+   under it down (the same rule as the focus ring). */
 QLineEdit[error="true"] {
     border-color: ${color-error};
-    border-width: 2px;
-}
-
-QLineEdit[success="true"] {
-    border-color: ${color-success};
-    border-width: 2px;
 }
 
 QLineEdit[warning="true"] {
@@ -1554,6 +1819,31 @@ QWidget#status-bar {
     border-top: 1px solid ${color-border};
 }
 
+/* Nothing to report: the idle word is as quiet as the card count. */
+QLabel#status-operation[level="idle"] {
+    color: ${color-text-muted};
+}
+
+/* The running-task menu's chevron, the one the combo boxes use. Qt's own menu
+   arrow sat on the baseline after the clock and read as a comma. */
+QToolButton#status-tasks {
+    border: none;
+    padding: 2px ${spacing-lg}px 2px 0;
+}
+
+QToolButton#status-tasks:hover {
+    background-color: ${color-surface-hover};
+}
+
+QToolButton#status-tasks::menu-indicator {
+    width: ${spacing-sm}px;
+    height: ${spacing-sm}px;
+    subcontrol-origin: padding;
+    subcontrol-position: center right;
+    right: ${spacing-xxs}px;
+    image: url("${glyph-chevron}");
+}
+
 QLabel#status-operation[level="info"] {
     color: ${color-info};
 }
@@ -1584,10 +1874,6 @@ QLabel#status-indicator[status="error"] {
     color: ${color-badge-error-text};
 }
 
-QFrame#status-separator {
-    background-color: ${color-border};
-}
-
 /* --- Settings Tab --- */
 
 QListWidget#settings-nav {
@@ -1606,7 +1892,7 @@ QListWidget#settings-nav::item:hover {
    the structural rule already reserved, so selecting a row recolours a box
    rather than adding one and nothing shifts. */
 QListWidget#settings-nav::item:selected {
-    color: ${color-primary};
+    color: ${color-text};
     background-color: ${color-surface-hover};
     border-left-color: ${color-border-focus};
 }
@@ -1706,6 +1992,7 @@ QGroupBox::indicator:focus {
    every log and preview. */
 QTextEdit:focus[keyboardFocus="true"],
 QPlainTextEdit:focus[keyboardFocus="true"],
+QTableView:focus[keyboardFocus="true"],
 QTableWidget:focus[keyboardFocus="true"],
 QListWidget:focus[keyboardFocus="true"],
 QTreeWidget:focus[keyboardFocus="true"] {

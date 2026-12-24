@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from PyQt6.QtGui import QShowEvent
 
 import anki_miner.config.config as config_module
 from anki_miner import __version__
@@ -659,6 +660,7 @@ class TestComposedWindowSwitch:
         settings_tab.update_config(window.config)
         GUIConfigManager.ACTIVE_PROFILE_ID = "a"
         Theme.initialize(active="light", favorites=("light",), user_dir=None, state_listener=None)
+        settings_tab.ui_panel.showEvent(QShowEvent())  # the gallery is built on the first show
         before = window.config
         saves.clear()  # drop the setup writes; count only the switch's
 

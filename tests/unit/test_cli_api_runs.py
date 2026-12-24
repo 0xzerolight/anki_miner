@@ -91,6 +91,7 @@ def services(test_config):
         patch.object(runs, "binary_available", return_value=True),
         patch.object(runs, "get_media_duration_seconds", return_value=1.0) as duration,
         patch.object(runs, "get_primary_video_codec", return_value=None),
+        patch.object(runs, "has_video_stream", return_value=True) as has_picture,
         patch.object(runs, "create_episode_processor", return_value=processor) as factory,
         patch.object(runs, "check_audio") as check_audio,
     ):
@@ -98,6 +99,7 @@ def services(test_config):
         ns.processor = processor
         ns.factory = factory
         ns.duration = duration
+        ns.has_picture = has_picture
         ns.check_card_target = check_card_target
         ns.anki_cls = anki_cls
         ns.check_audio = check_audio
@@ -242,6 +244,23 @@ def test_unreadable_video_fails_that_run_only(services, tmp_path, video) -> None
     assert verdicts[0]["file"] is None
 
 
+def test_a_video_without_a_picture_fails_its_run(services, tmp_path, video) -> None:
+    services.has_picture.return_value = False
+    [verdict] = runs.mine_runs(_run_file(tmp_path, video), threading.Event())
+    assert verdict["error"] == "VIDEO_UNREADABLE" and "no picture" in verdict["message"]
+    services.processor.process_episode.assert_not_called()
+
+
+def test_a_video_without_a_picture_mines_when_no_picture_field_is_mapped(
+    services, tmp_path, video, test_config
+) -> None:
+    services.has_picture.return_value = False
+    config = replace(test_config, anki_fields={**test_config.anki_fields, "picture": ""})
+    with patch.object(runs.settings, "resolve_run_config", return_value=config):
+        [verdict] = runs.mine_runs(_run_file(tmp_path, video), threading.Event())
+    assert verdict["error"] is None
+
+
 def test_unreadable_subtitle_fails_that_run_without_a_file(services, tmp_path, video) -> None:
     services.processor.subtitle_parser.parse_raw_entries.side_effect = SubtitleParseError("No suitable formats")
     [verdict] = runs.mine_runs(_run_file(tmp_path, video), threading.Event())
@@ -251,7 +270,7 @@ def test_unreadable_subtitle_fails_that_run_without_a_file(services, tmp_path, v
 def test_an_unreadable_secondary_subtitle_fails_that_run_without_a_file(services, tmp_path, video) -> None:
     (tmp_path / "en.srt").write_bytes(b"\x00\xff")
     services.processor._load_secondary_entries.side_effect = SubtitleParseError(
-        "Secondary subtitle file en.srt: No suitable formats"
+        "The translation file en.srt could not be read. Check the file format."
     )
     job = _run_file(tmp_path, video, secondary_subtitle_file=str(tmp_path / "en.srt"))
     [verdict] = runs.mine_runs(job, threading.Event())

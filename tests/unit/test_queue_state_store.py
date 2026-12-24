@@ -70,6 +70,20 @@ class TestRoundTrip:
             17,
         )
 
+    def test_a_full_queue_of_long_non_latin_names_comes_back(self, _home, tmp_path):
+        """What ``save`` writes, ``load`` must accept: JSON spends six bytes on each such letter."""
+        folder = tmp_path / ("п" * 60)
+        rows = []
+        for index in range(store.MAX_ITEMS):
+            path = folder / f"{index:03d} {'ж' * 110}.srt"
+            source = store.reading_source(ReadingSourceRef(kind="subtitle", path=path, title=path.stem))
+            assert source is not None
+            rows.append(QueueItemSnapshot(item_id=f"{index}:{path.name}", source=source, title=path.name))
+        store.save(QueueSnapshot(key=KEY, items=tuple(rows)))
+        loaded = store.load(KEY)
+        assert loaded is not None
+        assert loaded.items == tuple(rows)
+
     def test_saving_an_empty_queue_removes_the_file(self, _home, tmp_path):
         store.save(QueueSnapshot(key=KEY, items=(_item(0, tmp_path),)))
         assert store.snapshot_path(KEY).exists()

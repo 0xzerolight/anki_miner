@@ -79,6 +79,37 @@ def test_palette_converted_to_rgb(tmp_path: Path) -> None:
         assert img.mode == "RGB"
 
 
+def _sideways_photo(path: Path) -> Path:
+    """A portrait photo as phones store it: landscape pixels and an EXIF tag that turns them."""
+    exif = Image.Exif()
+    exif[0x0112] = 6  # Orientation: rotate 90 degrees clockwise to show
+    Image.new("RGB", (80, 40)).save(path, "JPEG", exif=exif)
+    return path
+
+
+def test_a_phone_photo_is_turned_upright(tmp_path: Path) -> None:
+    out = prepare_card_image(ImageRef(_sideways_photo(tmp_path / "photo.jpg")), tmp_path / "out")
+    with Image.open(out) as img:
+        assert img.size == (40, 80)
+
+
+@pytest.mark.parametrize("exif", [b"Exif\x00\x00garbagegarbage", b"Exif\x00\x00II*\x00"], ids=["junk", "cut short"])
+def test_a_damaged_exif_block_costs_the_turn_not_the_picture(tmp_path: Path, exif: bytes) -> None:
+    src = tmp_path / "photo.png"
+    Image.new("RGB", (80, 40)).save(src, exif=exif)
+    out = prepare_card_image(ImageRef(src), tmp_path / "out")
+    with Image.open(out) as img:
+        assert img.size == (80, 40)
+
+
+def test_a_text_block_crop_stays_in_raw_pixels(tmp_path: Path) -> None:
+    """mokuro's boxes are in the stored pixels, so a boxed page is never turned."""
+    src = _sideways_photo(tmp_path / "page.jpg")
+    out = prepare_card_image(ImageRef(src), tmp_path / "out", block_box=(0, 0, 80, 40))
+    with Image.open(out) as img:
+        assert img.size == (80, 40)
+
+
 def test_deterministic_name_same_ref(tmp_path: Path) -> None:
     src = _make_image(tmp_path / "d.png", (40, 40))
     ref = ImageRef(src)

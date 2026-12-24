@@ -52,6 +52,7 @@ def test_the_wiktionary_code_counts_as_the_active_language(tmp_path: Path, monke
 
 
 def test_the_receipt_names_the_declared_language():
-    note = DictionaryImportFlow._import_notes(None, {"source_language": "en", "source_language_mismatch": True})
+    flow = DictionaryImportFlow.__new__(DictionaryImportFlow)  # the notes read only the meta, no panel
+    note = flow._import_notes({"source_language": "en", "source_language_mismatch": True})
     assert "en" in note
-    assert DictionaryImportFlow._import_notes(None, {"source_language": "ja", "source_language_mismatch": False}) == ""
+    assert flow._import_notes({"source_language": "ja", "source_language_mismatch": False}) == ""

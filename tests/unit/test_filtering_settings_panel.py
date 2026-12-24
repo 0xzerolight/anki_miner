@@ -83,6 +83,22 @@ def test_max_frequency_warning_shown_only_when_cutoff_without_source(qtbot):
     assert not panel.max_frequency_warning.isHidden()
 
 
+def test_frequency_warning_follows_a_band_the_user_sets_or_clears(qtbot):
+    """The auto-save never reloads the panel, so the edit itself must update the warning."""
+    panel = FilteringSettingsPanel()
+    qtbot.addWidget(panel)
+    panel.load_from_config(replace(create_default_config(), min_frequency_rank=0, max_frequency_rank=0))
+    assert panel.max_frequency_warning.isHidden()
+
+    panel.max_frequency_spinbox.setValue(10000)
+    assert not panel.max_frequency_warning.isHidden()
+    assert not panel.max_frequency_warning_action.isHidden()
+
+    panel.max_frequency_spinbox.setValue(0)
+    assert panel.max_frequency_warning.isHidden()
+    assert panel.max_frequency_warning_action.isHidden()
+
+
 def test_frequency_warning_action_opens_frequency_settings(qtbot):
     from dataclasses import replace
 

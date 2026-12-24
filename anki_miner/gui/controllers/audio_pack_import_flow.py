@@ -228,6 +228,7 @@ class AudioPackImportFlow(PanelImportFlowBase):
         # A newly added pack is stamped for the language it is added under;
         # the reimport paths replay the slot's own stamp instead.
         add_language = language_kwarg(config_language(config))
+        already_installed = QCoreApplication.translate("AudioPackImportFlow", "This audio pack is already installed.")
 
         def make_worker(job: tuple[Path, str]) -> ImportWorker:
             pack_dir, _format = job
@@ -256,6 +257,25 @@ class AudioPackImportFlow(PanelImportFlowBase):
                 new_chain = self._chain_with_new_packs_inserted(imported)
                 self._adopt_new_chain(trace_id, new_chain)
 
+            # A cancelled import that added nothing is the user changing their mind: say nothing.
+            if result.cancelled and not result.successes and not result.failures:
+                return
+
+            if result.failures and not result.successes:
+                if len(packs) == 1 and errors[0][1] == already_installed:
+                    self._report_import_issue(already_installed)
+                elif len(packs) == 1:
+                    self._report_import_issue(
+                        QCoreApplication.translate("AudioPackImportFlow", "The audio pack could not be imported."),
+                        result.failures[0][1],
+                    )
+                else:
+                    self._report_import_issue(
+                        QCoreApplication.translate("AudioPackImportFlow", "Nothing was imported."),
+                        "\n".join(f"{name}: {message}" for name, message in errors),
+                    )
+                return
+
             if len(result.successes) == 1 and not result.failures and not result.cancelled:
                 # Single pack — no summary needed; the registry refresh is feedback enough.
                 return
@@ -268,7 +288,7 @@ class AudioPackImportFlow(PanelImportFlowBase):
                             QCoreApplication.translate("AudioPackImportFlow", "Imported %1 audio pack(s):"),
                             len(imported),
                         ),
-                        [f"  • {pid}" for pid in imported],
+                        [f"  • {meta.get('source_name') or pid}" for _job, pid, meta in result.successes],
                     ),
                     (
                         QCoreApplication.translate("AudioPackImportFlow", "Failed:"),
@@ -315,6 +335,7 @@ class AudioPackImportFlow(PanelImportFlowBase):
             trace_id=trace_id,
             on_finished=on_finished,
             on_finished_error=on_finished_error,
+            already_installed=already_installed,
         )
 
     def add_android_db(self) -> None:
@@ -357,7 +378,7 @@ class AudioPackImportFlow(PanelImportFlowBase):
                 QCoreApplication.translate("AudioPackImportFlow", "Android Audio Database Added"),
                 tr_format(
                     QCoreApplication.translate("AudioPackImportFlow", "Registered %1 (%2 entries)."),
-                    pack_id,
+                    meta.get("source_name") or pack_id,
                     f"{meta.get('entry_count', 0):,}",
                 ),
             )
@@ -378,6 +399,9 @@ class AudioPackImportFlow(PanelImportFlowBase):
             join_noun="Android audio database import worker",
             failure_summary=QCoreApplication.translate(
                 "AudioPackImportFlow", "The Android audio database could not be added."
+            ),
+            already_installed=QCoreApplication.translate(
+                "AudioPackImportFlow", "This Android audio database is already installed."
             ),
             refusal_message=QCoreApplication.translate(
                 "AudioPackImportFlow", "Another import is still finishing. Wait for it to finish and try again."
@@ -482,12 +506,15 @@ class AudioPackImportFlow(PanelImportFlowBase):
         the rebuilt slot live.
         """
 
-        def on_success(imported_id: str, _meta: dict) -> None:
+        def on_success(imported_id: str, meta: dict) -> None:
             self._adopt_rebuilt_index(trace_id)
             QMessageBox.information(
                 self._parent,
                 reimported_title,
-                tr_format(QCoreApplication.translate("AudioPackImportFlow", "Re-imported %1."), imported_id),
+                tr_format(
+                    QCoreApplication.translate("AudioPackImportFlow", "Re-imported %1."),
+                    meta.get("source_name") or imported_id,
+                ),
             )
 
         def on_success_error(exc: Exception) -> None:

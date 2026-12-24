@@ -309,6 +309,7 @@ class AnkiSettingsPanel(FormPanel):
     """
 
     ANCHOR_NAMESPACE = "anki"
+    FIELD_CH = 45
 
     test_connection_requested = pyqtSignal()
     name_lists_requested = pyqtSignal()
@@ -316,6 +317,8 @@ class AnkiSettingsPanel(FormPanel):
 
     def __init__(self, parent=None):
         """Initialize the Anki settings panel."""
+        # Before super(): a font change while the panel is built reads it.
+        self._card_type_inputs: dict[str, QLineEdit] = {}
         super().__init__(self.tr("Cards & Anki"), parent=parent)
         # Snapshot of the anki_fields mapping last loaded via set_card_fields.
         # get_card_fields() folds its owned inputs over this so keys the panel
@@ -330,12 +333,30 @@ class AnkiSettingsPanel(FormPanel):
         self._capabilities: frozenset[str] = frozenset({"note_presets", *CAPABILITY_FIELD_KEYS})
         self._setup_fields()
 
+    def _apply_field_cap(self) -> None:
+        super()._apply_field_cap()
+        # The marker names sit in the disclosure's own form, outside the shared rows.
+        for field in self._card_type_inputs.values():
+            field.setMaximumWidth(self.FIELD_CH * field.fontMetrics().horizontalAdvance("0"))
+
     def _setup_fields(self) -> None:
         """Set up the panel fields."""
         # Every capability contributor extends this list; Stage 2B adds the
         # non-ja rows to the same one. A second assignment would drop these
         # pairs, so this is the only place it is bound.
         self._language_gate_pairs: list[tuple[QWidget, str]] = []
+
+        # The one status line (C03): the most important problem, or nothing.
+        # "3 deck(s) loaded" and "Loading…" are gone -- a line that only ever
+        # confirms things trains the eye to skip the line that matters.
+        # Above the two names it reports on: it says "pick one below".
+        self._status_parts: dict[str, str] = {"connection": "", "deck": "", "notetype": ""}
+        self.anki_status = QLabel()
+        self.anki_status.setObjectName("validation-status")
+        self.anki_status.setProperty("status", "error")
+        self.anki_status.setWordWrap(True)
+        self.anki_status.setVisible(False)
+        self.add_widget(self.anki_status)
 
         # Deck and note type first: they are what a user comes here to set
         # (C03). Strict combos: these two names must match Anki exactly, and the
@@ -375,7 +396,7 @@ class AnkiSettingsPanel(FormPanel):
         )
         self.anki_tags_helper.setObjectName("helper-text")
         self.anki_tags_helper.setWordWrap(True)
-        self.add_widget(self.anki_tags_helper)
+        self.add_field_hint(self.anki_tags_helper)
 
         # One connection row (C03). Refresh replaces Test Connection and the two
         # list Refresh buttons: it re-tests AnkiConnect and reloads both lists,
@@ -432,17 +453,6 @@ class AnkiSettingsPanel(FormPanel):
             ),
         )
 
-        # The one status line (C03): the most important problem, or nothing.
-        # "3 deck(s) loaded" and "Loading…" are gone -- a line that only ever
-        # confirms things trains the eye to skip the line that matters.
-        self._status_parts: dict[str, str] = {"connection": "", "deck": "", "notetype": ""}
-        self.anki_status = QLabel()
-        self.anki_status.setObjectName("validation-status")
-        self.anki_status.setProperty("status", "error")
-        self.anki_status.setWordWrap(True)
-        self.anki_status.setVisible(False)
-        self.add_widget(self.anki_status)
-
         # AnkiConnect URL last: almost nobody changes it.
         self.ankiconnect_url_input = QLineEdit()
         self.ankiconnect_url_input.setPlaceholderText("http://127.0.0.1:8765")
@@ -458,7 +468,7 @@ class AnkiSettingsPanel(FormPanel):
         )
         self.ankiconnect_key_helper.setObjectName("helper-text")
         self.ankiconnect_key_helper.setWordWrap(True)
-        self.add_widget(self.ankiconnect_key_helper)
+        self.add_field_hint(self.ankiconnect_key_helper)
         # Every problem on either line described the previous address.
         self.ankiconnect_url_input.textChanged.connect(lambda _text: self._clear_status_parts())
         self.ankiconnect_url_input.textChanged.connect(lambda _text: self.set_fill_status(None, ""))
@@ -545,7 +555,7 @@ class AnkiSettingsPanel(FormPanel):
         self.add_field(
             self.tr("Expression Audio Field"),
             self.expression_audio_field_input,
-            helper=self.tr("Word pronunciation audio; blank disables. Configure sources under Audio settings."),
+            helper=self.tr("Word pronunciation audio; blank disables. Sources are in Settings → Word Audio."),
         )
 
         # Expression Furigana field
@@ -696,8 +706,8 @@ class AnkiSettingsPanel(FormPanel):
             self.tr("Translation Field"),
             self.sentence_translation_field_input,
             helper=self.tr(
-                "Stores the secondary-language subtitle line for the sentence "
-                "(Video -> Single, with secondary subtitles enabled under Sentences). Blank = skip."
+                "Stores the translation line from the second subtitle. "
+                "Turn it on in Settings → Sentences. Blank = skip."
             ),
         )
 
@@ -751,7 +761,7 @@ class AnkiSettingsPanel(FormPanel):
         self.card_type_click_input = QLineEdit(_CARD_TYPE_MARKER_DEFAULTS["click"])
         self.card_type_sentence_input = QLineEdit(_CARD_TYPE_MARKER_DEFAULTS["sentence"])
         self.card_type_audio_input = QLineEdit(_CARD_TYPE_MARKER_DEFAULTS["audio"])
-        self._card_type_inputs: dict[str, QLineEdit] = {
+        self._card_type_inputs = {
             "word_and_sentence": self.card_type_word_and_sentence_input,
             "click": self.card_type_click_input,
             "sentence": self.card_type_sentence_input,
@@ -1207,8 +1217,8 @@ class AnkiSettingsPanel(FormPanel):
             combo.blockSignals(False)
 
     def get_ankiconnect_url(self) -> str:
-        """Return the AnkiConnect URL."""
-        return self.ankiconnect_url_input.text().strip()
+        """Return the AnkiConnect URL; an empty box means the default address it shows in grey."""
+        return self.ankiconnect_url_input.text().strip() or self.ankiconnect_url_input.placeholderText()
 
     def set_ankiconnect_url(self, value: str) -> None:
         """Set the AnkiConnect URL field."""

@@ -37,7 +37,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from anki_miner.exceptions import OperationCancelled, SetupError
+from anki_miner.exceptions import AlreadyInstalledError, OperationCancelled, SetupError
 from anki_miner.services._sqlite_index import (
     language_identity,
     read_slot_language,
@@ -49,6 +49,8 @@ from anki_miner.services.frequency import mode_probe, storage
 from anki_miner.services.frequency.csv_parse import (
     _extract_word_rank,
     _header_frequency_mode,
+    _header_value_column,
+    _int_cell,
     _is_frequency_header,
     _is_word_first_header,
     _normalize_freq_rank_raw,
@@ -497,10 +499,17 @@ def _import_csv(
 
             import csv as _csv
 
-            reader = _csv.reader(f, delimiter=delimiter)
+            reader: Iterable[list[str]]
+            if delimiter == ",":
+                reader = _csv.reader(f, delimiter=delimiter)
+            else:
+                # Line by line: corpus word lists carry a bare " as a word, which
+                # would otherwise open a quoted cell over all the lines after it.
+                reader = (row for line in f for row in _csv.reader([line], delimiter=delimiter))
             first_row = True
             word_first = False
             header_mode = ""
+            value_column: int | None = None
             for row in reader:
                 if cancel_check is not None and cancel_check():
                     raise OperationCancelled("Import cancelled")
@@ -512,9 +521,13 @@ def _import_csv(
                     if _is_frequency_header(row):
                         word_first = _is_word_first_header(row)
                         header_mode = _header_frequency_mode(row)
+                        if not declared_mode:
+                            value_column = _header_value_column(row)
                         continue
 
                 word, rank = _extract_word_rank(row, word_first=word_first)
+                if value_column is not None:
+                    rank = _int_cell(row, value_column)
                 if not word or rank is None:
                     _skip("no_word_rank", row)
                     continue
@@ -810,7 +823,7 @@ def _finalize(
                 before_promote=before_promote,
             )
         except FileExistsError as exc:
-            raise SetupError(f"Frequency source '{source_id}' already exists") from exc
+            raise AlreadyInstalledError(f"Frequency source '{source_id}' already exists") from exc
     finally:
         # On success the staging dir was moved away; clean up on any failure
         # so a partial import does not orphan a .staging-* dir in dest_root.

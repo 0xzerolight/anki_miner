@@ -61,6 +61,8 @@ class BookSyncWorker(FileQueueWorker):
 
     #: A finished book's :class:`~anki_miner.services.book_sync.report.BookSyncReport`.
     book_report = pyqtSignal(object)
+    #: The graphics card could not be used, so the run transcribes on the processor (at most once per run).
+    gpu_fallback = pyqtSignal()
 
     def __init__(
         self,
@@ -106,7 +108,7 @@ class BookSyncWorker(FileQueueWorker):
         if len(self._jobs) == 1:
             # One book: every file depends on it, so a load failure fails the run.
             self._start_book(0, raise_on_failure=True)
-        session = Ct2ModelSession()
+        session = Ct2ModelSession(on_gpu_fallback=self.gpu_fallback.emit)
         self._ct2_model_session = session
         try:
             super()._process_queue()
@@ -136,6 +138,7 @@ class BookSyncWorker(FileQueueWorker):
             return  # A cancel is a run-level outcome, never a book that failed to load.
         except Exception as exc:  # noqa: BLE001 — a shelf moves on to its next book; one book re-raises
             if raise_on_failure:
+                self.fatal_exception = exc  # the tab blames the book, not the audio
                 raise
             logger.warning(
                 "booksync_worker: could not load %s: %s: %s", self._jobs[job_idx].book, type(exc).__name__, exc
@@ -171,7 +174,7 @@ class BookSyncWorker(FileQueueWorker):
                 )
                 return
         if self._book is None:
-            self.file_skipped.emit(idx, audio_path, self.tr("Its book could not be loaded"))
+            self.file_skipped.emit(idx, audio_path, self.tr("its book could not be loaded"))
             return
         out_dir = self._output_dir if self._output_dir is not None else audio_path.parent
         if self._output_dir is not None and job.out_subdir is not None:
@@ -179,7 +182,7 @@ class BookSyncWorker(FileQueueWorker):
         out_srt = resolve_output_path(out_dir, audio_path.stem + ".srt")
         if out_srt.exists() and not self._overwrite:
             logger.debug("booksync_worker: skipped %s (exists)", out_srt)
-            msg = self.tr("Skipped, exists")
+            msg = self.tr("already exists")
             self.file_progress.emit(idx, 100, msg)
             self.file_skipped.emit(idx, out_srt, msg)
             return
@@ -247,6 +250,7 @@ class BookSyncWorker(FileQueueWorker):
     def _emit_result(self, idx: int, audio_path: Path, result: BookSyncResult) -> None:
         name = audio_path.name
         status = result.status
+        self.item_status = status
         if status is BookSyncStatus.SUCCESS:
             self._speech_seconds += result.speech_seconds
             self._matched_seconds += result.matched_seconds
@@ -263,7 +267,7 @@ class BookSyncWorker(FileQueueWorker):
         elif status is BookSyncStatus.CANCELLED:
             pass  # run-level outcome; the tab's status label already says Cancelled
         elif status is BookSyncStatus.NO_SPEECH:
-            self.file_skipped.emit(idx, audio_path, self.tr("No speech detected"))
+            self.file_skipped.emit(idx, audio_path, self.tr("no speech detected"))
         elif status is BookSyncStatus.NO_MATCH:
             self.file_finished.emit(idx, None, tr_format(self.tr("Nothing in %1 matched the book"), name))
         elif status is BookSyncStatus.EXTRACTION_FAILED:

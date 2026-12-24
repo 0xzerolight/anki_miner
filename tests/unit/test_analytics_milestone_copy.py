@@ -57,7 +57,7 @@ def test_milestone_text_states_a_fact(tab: AnalyticsTab, kind, threshold, expect
 
 
 def test_milestone_row_shows_the_fact_and_its_progress(tab: AnalyticsTab) -> None:
-    """The row renders one factual label plus the unchanged progress readout."""
+    """The row renders the fact, the count beside it, and a bar with nothing printed on it."""
     milestone = Milestone(
         kind=MilestoneKind.SESSIONS,
         threshold=25,
@@ -68,13 +68,13 @@ def test_milestone_row_shows_the_fact_and_its_progress(tab: AnalyticsTab) -> Non
     row = tab._create_milestone_widget(milestone)
 
     labels = [w.text() for w in row.findChildren(QLabel)]
-    assert labels == ["25 mining sessions completed"]
+    assert labels == ["25 mining sessions completed", "7 / 25"]
 
     bar = row.findChild(QProgressBar)
     assert bar is not None
     assert bar.maximum() == 25
     assert bar.value() == 7
-    assert bar.format() == "7/25"
+    assert not bar.isTextVisible()
 
 
 def test_update_milestones_renders_one_row_per_milestone(tab: AnalyticsTab) -> None:
@@ -90,7 +90,7 @@ def test_update_milestones_renders_one_row_per_milestone(tab: AnalyticsTab) -> N
         widget = item.widget() if item is not None else None
         assert widget is not None
         rendered.extend(label.text() for label in widget.findChildren(QLabel))
-    assert rendered == ["50 cards created", "Reached", "3 series mined"]
+    assert rendered == ["50 cards created", "Reached", "3 series mined", "1 / 3"]
 
 
 def test_every_milestone_source_is_extracted_for_translation() -> None:

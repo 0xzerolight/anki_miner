@@ -35,7 +35,7 @@ import logging
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QUrl, pyqtSignal
 from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -116,6 +116,12 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
     #: Mine was pressed and is waiting for its links to be checked (see
     #: _start_pending_run_when_checked). Holds the queue the way a run does.
     _mine_pending: bool = False
+    #: A link of the current Mine could not be read or mined; see _on_add_flow_error.
+    _link_failed: bool = False
+    #: Whether a video this Mine queued was skipped because the queue holds it already.
+    _link_skipped: bool = False
+    #: The issue last shown for a Mine with nothing to mine; see _retire_nothing_to_mine_issue.
+    _nothing_to_mine_issue: ScreenIssue | None = None
 
     TASK_ID = "queue.youtube"
     TASK_OWNER = CapabilityTarget("video", "youtube")
@@ -194,6 +200,8 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
             missing=self.tr("yt-dlp is not installed, so YouTube mining cannot run."),
             download_action=self.tr("Download yt-dlp"),
             downloading=self.tr("Downloading yt-dlp…"),
+            failed=self.tr("yt-dlp could not be downloaded."),
+            retry_action=self.tr("Try again"),
         )
         # Probed on first show, not here: resolving re-hashes the managed binary
         # and this tab is constructed long before anyone looks at it.
@@ -218,8 +226,8 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
                 recompute_buttons=self._on_add_flow_changed,
                 run_active=self._queue_locked,
                 log_info=self.log_widget.append_info,
-                log_warning=self.log_widget.append_warning,
-                log_error=self.log_widget.append_error,
+                log_warning=self._on_add_flow_skip,
+                log_error=self._on_add_flow_error,
             ),
             parent=self,
         )
@@ -278,6 +286,29 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         self.url_edit.textChanged.connect(self._refresh_mine_button)
         queue_layout.addWidget(self.url_edit)
 
+        # Subtitle source, persisted like any other setting (persist_run_options
+        # below). Changing it re-decides every already-probed row
+        # (PlaylistAddController.set_subtitle_source).
+        source_row = QHBoxLayout()
+        source_row.setSpacing(SPACING.xs)
+        self.subtitle_source_label = QLabel(self.tr("Subtitles:"))
+        source_row.addWidget(self.subtitle_source_label)
+        self.subtitle_source_combo = QComboBox()
+        self.subtitle_source_combo.addItem(self.tr("Auto"), "auto")
+        self.subtitle_source_combo.addItem(self.tr("Always transcribe"), "transcribe")
+        self.subtitle_source_combo.addItem(self.tr("Captions only"), "captions")
+        self.subtitle_source_combo.setToolTip(
+            self.tr(
+                "Auto uses the video's own captions when they exist and transcribes the video "
+                "when they do not. Always transcribe ignores the captions. "
+                "Captions only skips a video that has none."
+            )
+        )
+        self.subtitle_source_combo.currentIndexChanged.connect(self._on_subtitle_source_changed)
+        source_row.addWidget(self.subtitle_source_combo)
+        source_row.addStretch(1)
+        queue_layout.addLayout(source_row)
+
         # Filters, search, counter and the selection actions (D28).
         self.queue_controls = QueueControlsBar()
         queue_layout.addWidget(self.queue_controls)
@@ -303,29 +334,6 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         self.review_words_checkbox = QCheckBox(self.tr("Review words before mining"))
         self._bind_review_words_checkbox()
         self.review_words_checkbox.setToolTip(self.tr("Pick which words get cards, once per video."))
-
-        # Subtitle source, persisted like any other setting (persist_run_options
-        # below). Changing it re-decides every already-probed row
-        # (PlaylistAddController.set_subtitle_source).
-        source_row = QHBoxLayout()
-        source_row.setSpacing(SPACING.xs)
-        self.subtitle_source_label = QLabel(self.tr("Subtitles:"))
-        source_row.addWidget(self.subtitle_source_label)
-        self.subtitle_source_combo = QComboBox()
-        self.subtitle_source_combo.addItem(self.tr("Auto"), "auto")
-        self.subtitle_source_combo.addItem(self.tr("Always transcribe"), "transcribe")
-        self.subtitle_source_combo.addItem(self.tr("Captions only"), "captions")
-        self.subtitle_source_combo.setToolTip(
-            self.tr(
-                "Auto uses the video's own captions when they exist and transcribes the video "
-                "when they do not. Always transcribe ignores the captions. "
-                "Captions only skips a video that has none."
-            )
-        )
-        self.subtitle_source_combo.currentIndexChanged.connect(self._on_subtitle_source_changed)
-        source_row.addWidget(self.subtitle_source_combo)
-        source_row.addStretch(1)
-        queue_layout.addLayout(source_row)
 
         # Mine / Clear / Cancel; Clear sits in the queue's tools row (A01).
         self._build_queue_actions()
@@ -363,6 +371,7 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         if self._queue_locked():
             return
         self.clear_screen_issue()
+        self._link_failed = self._link_skipped = False
         if self._ytdlp_known_missing():
             # Every probe would fail the same way; refuse before queueing any.
             self._render_ytdlp_issue()
@@ -379,6 +388,7 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
             self._add_flow.add_urls(urls)
         if not self._add_flow.is_busy and not self._has_rows_to_mine():
             # Everything pasted was already queued and finished: nothing to wait for.
+            self._explain_nothing_to_mine()
             return
         self._mine_pending = True
         self.progress_widget.reset()
@@ -389,6 +399,16 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
     def _has_rows_to_mine(self) -> bool:
         """Whether a row is READY, or still being checked and may become so."""
         return any(i.status in (YouTubeItemStatus.READY, YouTubeItemStatus.PROBING) for i in self._queue.all_items())
+
+    def _on_add_flow_error(self, message: str) -> None:
+        """Add-flow callback: log a link or video that cannot be mined, and remember it."""
+        self._link_failed = True
+        self.log_widget.append_error(message)
+
+    def _on_add_flow_skip(self, message: str) -> None:
+        """Add-flow callback: log videos the queue already holds, and remember it."""
+        self._link_skipped = True
+        self.log_widget.append_warning(message)
 
     def _on_add_flow_changed(self) -> None:
         """Add-flow callback: re-derive the buttons, then start a waiting Mine if it can."""
@@ -409,11 +429,28 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         self.progress_widget.reset()
         self._recompute_buttons()
         if not any(i.status is YouTubeItemStatus.READY for i in self._queue.all_items()):
-            self.show_screen_issue(
-                ScreenIssue(summary=self.tr("None of the videos can be mined. The Activity Log says why."))
-            )
+            self._explain_nothing_to_mine()
             return
         self._start_run()
+
+    def _explain_nothing_to_mine(self) -> None:
+        """Say why a Mine started no run; silent when the user backed out of the playlist question."""
+        if self._link_failed:
+            summary = self.tr("None of the videos can be mined. The Activity Log says why.")
+        elif self._link_skipped:
+            summary = self.tr("Already in the queue. Clear the queue to mine it again.")
+        else:
+            return
+        self._nothing_to_mine_issue = ScreenIssue(summary=summary)
+        self.show_screen_issue(self._nothing_to_mine_issue)
+
+    def _retire_nothing_to_mine_issue(self) -> None:
+        """Drop the banner of a Mine with nothing to mine; any other issue stays up."""
+        banner = self.issue_banner()
+        issue = self._nothing_to_mine_issue
+        if issue is not None and banner is not None and banner.current_issue() is issue:
+            self.clear_screen_issue()
+        self._nothing_to_mine_issue = None
 
     def _on_stop_all_clicked(self) -> None:
         """Cancel a Mine still checking its links, or the run itself.
@@ -535,8 +572,11 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         mime = event.mimeData()
         if mime is None:
             return []
-        candidates = [url.toString() for url in urls_from_event(event)]
-        if mime.hasText():
+        # Encoded, as the browser wrote it: Qt's default form decodes %20 and
+        # non-ASCII, which breaks the link and never matches the text copy.
+        candidates = [url.toString(QUrl.ComponentFormattingOption.FullyEncoded) for url in urls_from_event(event)]
+        # hasText() is also true for a drag with URLs alone, whose text() is that decoded form.
+        if mime.hasFormat("text/plain"):
             candidates.extend(mime.text().splitlines())
         found: list[str] = []
         for candidate in candidates:
@@ -734,6 +774,8 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         checking its links counts as owning the queue.
         """
         super()._recompute_buttons()
+        if any(i.status is YouTubeItemStatus.READY for i in self._queue.all_items()):
+            self._retire_nothing_to_mine_issue()
         idle = not self._queue_locked()
         self.subtitle_source_combo.setEnabled(idle)
         self.subtitle_source_label.setEnabled(idle)
@@ -798,6 +840,12 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         """Invalidate pending playlist work (late-resolve generation bump +
         entry-probe cancel) — that state lives on the add-flow controller."""
         self._add_flow.invalidate_pending()
+
+    def _drop_item(self, item: YouTubeQueueItem) -> None:
+        """Remove the row; the banner about the queue's videos goes with the last one."""
+        super()._drop_item(item)
+        if not self._queue.all_items():
+            self._retire_nothing_to_mine_issue()
 
     def _drop_probed_row(self, item: YouTubeQueueItem) -> None:
         """Add-flow seam: a probed link turned out to be a playlist; its parts replace it.

@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-from anki_miner.exceptions import OperationCancelled, SetupError
+from anki_miner.exceptions import AlreadyInstalledError, OperationCancelled, SetupError
 from anki_miner.services._sqlite_index import (
     language_identity,
     read_slot_language,
@@ -372,7 +372,7 @@ def _finalize(
                 before_promote=before_promote,
             )
         except FileExistsError as exc:
-            raise SetupError(f"Pitch source '{source_id}' already exists") from exc
+            raise AlreadyInstalledError(f"Pitch source '{source_id}' already exists") from exc
     finally:
         # On success the staging dir was moved away; clean up on any failure
         # so a partial import does not orphan a .staging-* dir in dest_root.

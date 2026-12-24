@@ -7,6 +7,7 @@ from unittest.mock import MagicMock
 import pytest
 from PyQt6.QtWidgets import QWidget
 
+from anki_miner.exceptions import DownloadFailed, SetupError
 from anki_miner.gui import restart
 from anki_miner.gui.capabilities import CapabilityTarget
 from anki_miner.gui.controllers.app_update_controller import AppUpdateController
@@ -123,16 +124,34 @@ def test_a_staged_update_finishes_the_task_and_offers_restart(rig, tmp_path):
     assert banner._download_btn.text() == "Restart now"
 
 
-def test_a_failure_finishes_failed_and_falls_back_to_the_browser(rig):
+@pytest.mark.parametrize(
+    ("failure", "message"),
+    [
+        (DownloadFailed("No internet connection."), "The update could not be downloaded. No internet connection."),
+        (
+            OSError(28, "No space left on device", "/tmp/x"),
+            "The update could not be installed: No space left on device",
+        ),
+        (SetupError("This install cannot update itself."), "This install cannot update itself."),
+    ],
+)
+def test_a_failure_says_why_and_can_be_retried(rig, failure, message):
     window, banner, _, registry = rig
 
     banner._download_btn.click()
     _, on_result, on_finished = window.background_tasks.callbacks
-    on_result(OSError("disk full"))
+    on_result(failure)
     on_finished()
+    window.background_tasks.app_update_worker = None
 
     assert registry.snapshot(TASK_ID).outcome is TaskOutcome.FAILED
-    assert banner._download_btn.text() == "Download installer"
+    assert banner._label.text() == message
+    assert banner._download_btn.text() == "Try again"
+
+    banner._download_btn.click()
+
+    assert banner._download_btn.text() == "Cancel"
+    assert registry.snapshot(TASK_ID).is_running
 
 
 def test_cancel_stops_the_worker_and_returns_to_the_offer(rig):
@@ -230,4 +249,4 @@ def test_a_vanished_installer_keeps_the_app_open(rig, tmp_path):
 
     assert window.closed == 0
     assert not restart.restart_requested()
-    assert banner._download_btn.text() == "Download installer"
+    assert banner._download_btn.text() == "Try again"

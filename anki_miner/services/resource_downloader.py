@@ -12,6 +12,7 @@ fetcher, this function RAISES on failure (the worker catches per item).
 """
 
 import contextlib
+import errno
 import hashlib
 import logging
 import os
@@ -22,6 +23,7 @@ from pathlib import Path
 from typing import BinaryIO, cast
 
 import requests
+from urllib3.exceptions import ReadTimeoutError
 
 from anki_miner.exceptions import DownloadFailed, OperationCancelled, SetupError
 from anki_miner.interfaces.progress import DownloadProgressFn
@@ -37,6 +39,7 @@ from anki_miner.services.download_resume import (
     parse_content_range,
     strong_validator,
 )
+from anki_miner.utils.failure_text import NO_INTERNET, disk_full_message, is_offline
 from anki_miner.utils.logging_ext import log_summary
 
 logger = logging.getLogger(__name__)
@@ -81,6 +84,10 @@ _IDENTITY_HEADERS = {"Accept-Encoding": "identity"}
 # by discarding 580 MB is precisely the bug D16-C exists to fix.
 _RESTART_CLEAN_STATUSES = frozenset({200, 206, 412, 416})
 
+# Request timeout and rate limit: 4xx answers that are temporary and say nothing
+# about the artifact. Not worth an immediate retry, but the partial stays.
+_TEMPORARY_CLIENT_STATUSES = frozenset({408, 429})
+
 # Transient-failure retry policy (Issue #100: the reporter's JMdict download
 # failed once on a flaky network and the wizard left them with no dictionary).
 _MAX_ATTEMPTS = 3
@@ -109,6 +116,46 @@ def _is_retryable(exc: Exception) -> bool:
             requests.exceptions.ChunkedEncodingError,
         ),
     )
+
+
+def _keeps_partial(exc: Exception) -> bool:
+    """Whether the bytes already on disk are still good after *exc* ended the download."""
+    if _is_retryable(exc):
+        return True
+    return (
+        isinstance(exc, requests.HTTPError)
+        and exc.response is not None
+        and exc.response.status_code in _TEMPORARY_CLIENT_STATUSES
+    )
+
+
+def _is_read_timeout(exc: requests.RequestException) -> bool:
+    """Whether the server went quiet; requests wraps a timeout inside the body in a ConnectionError."""
+    return isinstance(exc, requests.ReadTimeout) or (
+        isinstance(exc, requests.ConnectionError) and bool(exc.args) and isinstance(exc.args[0], ReadTimeoutError)
+    )
+
+
+def _failure_message(exc: requests.RequestException | OSError, folder: Path) -> str:
+    """One plain sentence for the failure that ended a download into *folder*; the log has the raw text."""
+    if exc.errno in (errno.ENOSPC, errno.EDQUOT):
+        return disk_full_message(folder)
+    if isinstance(exc, requests.HTTPError) and exc.response is not None:
+        status = exc.response.status_code
+        if status in (404, 410):
+            return f"The file is no longer there ({status})."
+        if status >= 500:
+            return f"The server had an error ({status})."
+        return f"The server refused the download ({status})."
+    if isinstance(exc, requests.exceptions.SSLError):
+        return "The server could not be reached securely."
+    if isinstance(exc, requests.exceptions.ChunkedEncodingError):
+        return "The connection dropped during the download."
+    if isinstance(exc, (requests.ConnectionError, requests.Timeout)):
+        return NO_INTERNET if is_offline(str(exc)) else "The server did not answer."
+    if isinstance(exc, requests.RequestException):
+        return "The download failed."
+    return f"The file could not be saved: {exc.strerror or exc}."
 
 
 def _new_session() -> requests.Session:
@@ -194,7 +241,8 @@ def download_to_temp(
             assets (e.g. multi-hundred-MB CUDA wheels) pass a higher value.
         read_timeout_seconds: Optional per-call read timeout. ``None`` keeps the
             shared 60-second default; cancellation-sensitive callers may pass a
-            shorter interval so stalled reads return to their cancel check.
+            shorter interval so stalled reads return to their cancel check. The
+            wait doubles, up to the default, each time the server exceeds it.
         resume_key: Stable, collision-free identifier for THIS artifact (D16-C).
             With one, the partial body survives cancellation, a transport drop
             and quitting the app, and the next call continues it — but only when
@@ -217,7 +265,7 @@ def download_to_temp(
     """
     if max_bytes is None:
         max_bytes = MAX_DOWNLOAD_BYTES
-    timeout = _TIMEOUT if read_timeout_seconds is None else (_TIMEOUT[0], read_timeout_seconds)
+    timeout: tuple[float, float] = _TIMEOUT if read_timeout_seconds is None else (_TIMEOUT[0], read_timeout_seconds)
 
     dest_dir.mkdir(parents=True, exist_ok=True)
 
@@ -225,21 +273,38 @@ def download_to_temp(
     if resume_key is not None:
         state = ResumeState(default_resume_root() if resume_root is None else resume_root, resume_key)
 
-    last_exc: Exception | None = None
+    def fetch() -> Path:
+        """One attempt; a read timeout under the shared limit asks again with twice the wait.
+
+        The caller's short read timeout is there for Cancel, but it is also all
+        the time the server gets to answer, so running into it is not a failed
+        attempt.
+        """
+        nonlocal timeout
+        while True:
+            try:
+                return _download_once(
+                    url,
+                    dest_dir=dest_dir,
+                    progress=progress,
+                    cancelled_check=cancelled_check,
+                    max_bytes=max_bytes,
+                    timeout=timeout,
+                    state=state,
+                )
+            except requests.RequestException as exc:
+                if timeout[1] >= _TIMEOUT[1] or not _is_read_timeout(exc):
+                    raise
+                timeout = (timeout[0], min(timeout[1] * 2, _TIMEOUT[1]))
+                if cancelled_check is not None and cancelled_check():
+                    raise OperationCancelled("Download cancelled") from exc
+
     started_at = time.monotonic()
     for attempt in range(1, _MAX_ATTEMPTS + 1):
         if cancelled_check is not None and cancelled_check():
             raise OperationCancelled("Download cancelled")
         try:
-            part = _download_once(
-                url,
-                dest_dir=dest_dir,
-                progress=progress,
-                cancelled_check=cancelled_check,
-                max_bytes=max_bytes,
-                timeout=timeout,
-                state=state,
-            )
+            part = fetch()
             # The receipt a support thread needs: which URL actually
             # answered, where the bytes landed, how big they were, and how many
             # attempts it took. A silent success left the retry lines from a
@@ -266,7 +331,6 @@ def download_to_temp(
             raise
         except (requests.RequestException, OSError) as exc:
             if attempt < _MAX_ATTEMPTS and _is_retryable(exc):
-                last_exc = exc
                 logger.debug(
                     "resource download attempt %d/%d failed for %s: %s: %s",
                     attempt,
@@ -294,20 +358,22 @@ def download_to_temp(
                 exc=type(exc).__name__,
                 detail=str(exc),
             )
+            # The bytes were going to the durable partial when there is one.
+            folder = state.part_path.parent if state is not None and state.part_path.exists() else dest_dir
             # A transport failure we have run out of attempts for still leaves
             # trustworthy bytes behind: the next launch offers to resume them.
             # A permanent HTTP failure does not.
-            if state is not None and not _is_retryable(exc):
+            if state is not None and not _keeps_partial(exc):
                 state.discard()
             # DownloadFailed, not a bare SetupError: this is the "the bytes
             # never arrived" arm, and a caller may legitimately treat an outage
             # differently from bytes that arrived wrong (the size-cap and
             # truncation raises above stay plain SetupError for that reason).
             # It IS a SetupError, so no existing handler changes.
-            raise DownloadFailed(f"Failed to download {url}: {exc}") from exc
+            raise DownloadFailed(_failure_message(exc, folder)) from exc
 
     # Unreachable: the final attempt either returned or raised above.
-    raise DownloadFailed(f"Failed to download {url}: {last_exc}")
+    raise DownloadFailed("The download failed.")
 
 
 def _part_size(part: Path) -> int:

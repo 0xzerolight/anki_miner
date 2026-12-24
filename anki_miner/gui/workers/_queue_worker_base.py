@@ -40,6 +40,9 @@ answer:
   So eligibility is decided by explicit classification, never by "the error
   looked temporary" — see :func:`result_retry_eligible` and
   :meth:`SequentialQueueWorker._exception_retryable`.
+* **A closed Anki stops the run.** An item that still finds Anki closed on its
+  last attempt raises :class:`AnkiClosedError` instead of failing, because every
+  later item would fail the same way.
 * **Boundary-only pause (D29-A).** Pause, Finish-current and Resume are consumed
   between items, never inside ffmpeg, SQLite, media extraction or curation. That
   half lives on :class:`RunBoundaryControls`, which the batch queue worker also
@@ -54,30 +57,37 @@ import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
-from typing import TYPE_CHECKING, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 from PyQt6.QtCore import Qt, pyqtSignal
 
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import AnkiConnectionError, AnkiMinerException, OperationCancelled, SetupError
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
+    DownloadTimeoutError,
     DubAudioUnavailableError,
     NoJapaneseSubtitlesError,
+    RateLimitedError,
     TranscriptionFailedError,
     TranscriptionProducedNothingError,
     VideoTooLongError,
     YouTubeFetchError,
     YtdlpNotFoundError,
 )
+from anki_miner.gui.utils.run_failure import ANKI_UNREACHABLE_MARKER
 from anki_miner.gui.workers.base_worker import ProcessorOwningWorker
 from anki_miner.models import AnkiWriteState, MiningOutcome, classify_result
+from anki_miner.models.processing import result_error_text
 from anki_miner.services.anki_service import is_transient_anki_transport_error
 from anki_miner.utils.logging_ext import capped, log_summary
 
 if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
+    from anki_miner.interfaces.presenter import PresenterProtocol
     from anki_miner.orchestration import EpisodeProcessor
 
 logger = logging.getLogger(__name__)
@@ -132,14 +142,40 @@ def _emit_active_queue_warning(idx: int, item_description: str, error_message: s
         worker.item_warning.emit(idx, item_description, error_message)
 
 
-#: Fetch failures that are *deterministic*: a second download costs another full
-#: transfer and fails identically. Each is a :class:`YouTubeFetchError` subclass,
+class QueueRunPresenter:
+    """The tab's presenter, with a run's warnings also sent to the running queue's log.
+
+    A queue screen does not wire the presenter's signals into its Activity Log
+    (the Reading sub-tabs share one presenter), so a warning would only flash in
+    the status bar. Errors are not relayed: the item's own "Failed" line carries
+    them.
+    """
+
+    def __init__(self, presenter: PresenterProtocol) -> None:
+        self._presenter = presenter
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._presenter, name)
+
+    def show_warning(self, message: str) -> None:
+        """Show the warning as before, and log it on the queue this thread runs."""
+        self._presenter.show_warning(message)
+        worker = getattr(_active_queue_run, "worker", None)
+        if worker is not None:
+            worker.log_run_warning(message)
+
+
+#: Fetch failures not worth an automatic repeat: a second download costs another
+#: full transfer and, but for a timeout or a rate limit, fails identically. Each is a :class:`YouTubeFetchError` subclass,
 #: so they must be excluded explicitly before the generic clause below lets a
 #: fetch error retry.
 _DETERMINISTIC_FETCH_ERRORS: tuple[type[BaseException], ...] = (
     NoJapaneseSubtitlesError,
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
+    DownloadTimeoutError,
+    RateLimitedError,
     VideoTooLongError,
     YtdlpNotFoundError,
     DubAudioUnavailableError,
@@ -156,9 +192,30 @@ def queue_preflight_error(
     try:
         card_target_check()
         offline_dictionary_check()
+    except OperationCancelled:
+        raise
     except SetupError as exc:
         return str(exc)
     return None
+
+
+def exception_text(exc: BaseException) -> str:
+    """What the user reads about *exc*: the app's own errors are already sentences.
+
+    An unexpected one keeps its type name, which a bug report needs.
+    """
+    if isinstance(exc, AnkiMinerException) and str(exc):
+        return str(exc)
+    return f"{type(exc).__name__}: {exc}"
+
+
+class AnkiClosedError(Exception):
+    """Anki stayed closed through every attempt: the run stops, its remaining items stay ready."""
+
+
+def is_anki_closed_text(text: str) -> bool:
+    """Whether a failure's text is AnkiConnect refusing the connection (not a busy or erroring Anki)."""
+    return ANKI_UNREACHABLE_MARKER in text
 
 
 def result_retry_eligible(result: object) -> bool:
@@ -443,6 +500,8 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
         self._retry_delay_s = RETRY_DELAY_S
         # Live only for the duration of one item's attempt cycle.
         self._item_curation: _MemoizedCuration | None = None
+        # Pipeline warnings already logged for the current item.
+        self._item_warnings: set[str] = set()
         # Queue position the loop is on, so the run()-level catch-all can name
         # the item a crash died on instead of only the worker class.
         self._current_idx: int | None = None
@@ -518,6 +577,8 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
         try:
             try:
                 self._run_queue()
+            except OperationCancelled:  # Cancel ended the wait for Anki's sync, before any item
+                self.queue_finished.emit()
             except Exception as exc:  # noqa: BLE001 - QThread.run exception boundary
                 logger.exception(
                     "%s run failed: idx=%s items=%d",
@@ -525,7 +586,7 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
                     self._current_idx if self._current_idx is not None else "-",
                     len(self._items),
                 )
-                self.error.emit(f"{type(exc).__name__}: {exc}")
+                self.error.emit(exception_text(exc))
                 self.queue_finished.emit()
         finally:
             # In the finally so a refused, cancelled, or crashed run still
@@ -581,16 +642,21 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
                     len(self._config.dictionary_chain),
                     self._config.dicts_root,
                 )
-                self.error.emit(f"{type(exc).__name__}: {exc}")
+                self.error.emit(exception_text(exc))
                 self.queue_finished.emit()
                 return
+        self._processor.waits_for_anki_after_review = True
         if self.is_cancelled:
             self.queue_finished.emit()
             return
-        preflight_error = queue_preflight_error(
-            self._processor._preflight_card_target,
-            self._processor.check_offline_dictionary,
-        )
+        try:
+            preflight_error = queue_preflight_error(
+                partial(self._processor._preflight_card_target, lambda: self.is_cancelled),
+                self._processor.check_offline_dictionary,
+            )
+        except AnkiConnectionError as exc:
+            # A closed or busy Anki is a refusal like any other, not a crash.
+            preflight_error = str(exc)
         if preflight_error is not None:
             self._log_refusal("queue_preflight", preflight_error)
             self.error.emit(preflight_error)
@@ -604,10 +670,17 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
                 break
             if not self._try_claim_item(item):
                 continue  # removed from the GUI mid-run; no signals for it
-            if self._run_item(idx, item):
-                # Subclass requested an early return (YouTube mid-fetch cancel)
-                # that suppresses queue_finished entirely.
-                return
+            try:
+                if self._run_item(idx, item):
+                    # Subclass requested an early return (YouTube mid-fetch cancel)
+                    # that suppresses queue_finished entirely.
+                    return
+            except AnkiClosedError as exc:
+                # No item_finished: the tab's end-of-run sweep returns this item
+                # to READY, and the items after it were never claimed.
+                self._log_refusal("anki_closed", str(exc))
+                self.error.emit(str(exc))
+                break
         self.queue_finished.emit()
 
     # ------------------------------------------------------------------
@@ -684,6 +757,13 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
             return None
         return self._item_curation or self._curation_callback
 
+    def log_run_warning(self, message: str) -> None:
+        """Send one pipeline warning to the tab's log, once per item: a retry repeats it."""
+        if message in self._item_warnings:
+            return
+        self._item_warnings.add(message)
+        self.item_warning.emit(self._current_idx if self._current_idx is not None else -1, "", message)
+
     def _attempt_cycle(
         self,
         idx: int,
@@ -697,9 +777,14 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
 
         Returns:
             The last outcome and how many attempts were actually made.
+
+        Raises:
+            AnkiClosedError: Anki was closed on the last attempt too, and this
+                item wrote no note.
         """
         memo = _MemoizedCuration(self._curation_callback) if self._curation_callback is not None else None
         self._item_curation = memo
+        self._item_warnings.clear()
         try:
             outcome = AttemptOutcome()
             attempt = 0
@@ -720,6 +805,9 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
                 if outcome.abort_queue or not outcome.failed or not outcome.retryable:
                     return outcome, attempt
                 if attempt == MAX_ATTEMPTS or self.is_cancelled:
+                    failure = outcome.error or result_error_text(outcome.result)
+                    if not self.is_cancelled and is_anki_closed_text(failure):
+                        raise AnkiClosedError(failure)
                     return outcome, attempt
                 if memo is not None and memo.is_terminal:
                     # The user cancelled the curator for this item. Repeating it
@@ -762,10 +850,10 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
         Args:
             exc: The exception the attempt raised.
             message: Display text, when the caller has a better one than the
-                ``Type: text`` default (reading's crafted ``SetupError`` copy).
+                :func:`exception_text` default.
         """
         return AttemptOutcome(
-            error=message if message is not None else f"{type(exc).__name__}: {exc}",
+            error=message if message is not None else exception_text(exc),
             retryable=self._exception_retryable(exc),
         )
 

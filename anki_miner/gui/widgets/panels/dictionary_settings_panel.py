@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (
 
 from anki_miner.config import ChainEntry
 from anki_miner.config.paths import ANKI_MINER_HOME
+from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.widgets.base import ScreenIssue
 from anki_miner.gui.widgets.enhanced import FileSelector, ModernButton
 from anki_miner.gui.widgets.panels.chain_priority_list import ChainRowSpec, ChainSourceRow
@@ -111,8 +112,6 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
 
     def set_dicts_root(self, dicts_root: Path) -> None:
         """Update the dicts root (e.g. after a config save) and invalidate caches."""
-        self._dicts_root = dicts_root
-        self._view = None
         # Keep the storage-folder selector in sync when config is reloaded
         # externally (e.g. after Reset to Defaults or a programmatic
         # update_config call). Guarded because _setup_fields runs after
@@ -120,6 +119,13 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
         if hasattr(self, "dicts_root_selector"):
             self.dicts_root_selector.set_path(str(dicts_root))
             self._sync_reset_visibility()
+        if dicts_root == self._dicts_root:
+            # _load_config hands over the same root on nearly every reload, and
+            # a rescan flashes "Loading…" and disables Add for nothing. Whatever
+            # installs a dictionary outside this panel repaints it itself.
+            return
+        self._dicts_root = dicts_root
+        self._view = None
         # Root changed → cached scan is stale; rescan off-thread (no-op before
         # first show, where _scanned is still False).
         self._scan_and_render_async()
@@ -231,8 +237,9 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
         updates_layout = QHBoxLayout(updates_row)
         updates_layout.setContentsMargins(0, 0, 0, 0)
         updates_layout.addWidget(self.auto_update_checkbox)
-        updates_layout.addStretch(1)
+        updates_layout.addSpacing(SPACING.xs)
         updates_layout.addWidget(self.update_now_button)
+        updates_layout.addStretch(1)
         self.add_field(
             "",
             updates_row,
@@ -316,7 +323,7 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
         meta = view.get(entry.dict_id) if (view is not None and entry.dict_id) else None
         display = meta.source_name if meta else (entry.dict_id or "(missing)")
         warning = ""
-        metadata: tuple[str, ...]
+        metadata: tuple[str, ...] = ()
         if meta is not None:
             # Zero entries is a fact about an installed dictionary; unknown
             # metadata is the absence of one, so it stays off the row.
@@ -324,7 +331,7 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
                 _FORMAT_LABELS.get(meta.format, meta.format),
                 tr_format(self.tr("%1 entries"), f"{meta.entry_count:,}"),
             )
-        else:
+        elif view is not None:
             metadata = (self.tr("not installed"),)
             warning = self.tr("⚠ missing — add again")
         stale = meta is not None and not meta.schema_ok

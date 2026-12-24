@@ -217,11 +217,12 @@ def open_yomitan_meta_banks(
 
         meta_files = sorted(tmp_path.glob("term_meta_bank_*.json"))
         if not meta_files:
-            raise SetupError(
-                f"Zip contains no {kind} data (term_meta_bank_*.json missing). "
-                "This is likely a definition-only dictionary; import it via "
-                "Settings → Dictionary → Add Dictionary instead."
-            )
+            if any(tmp_path.glob("term_bank_*.json")):
+                raise SetupError(
+                    f"This file has no {kind} data. It looks like a dictionary: "
+                    "add it with “Add dictionary…” in Settings → Dictionaries."
+                )
+            raise SetupError("Zip contains no term_meta_bank_*.json files")
 
         banks = YomitanMetaBanks(
             index=YomitanMetaIndex(title=title, revision=revision, frequency_mode=frequency_mode),

@@ -17,6 +17,12 @@ from anki_miner.services.known_words_import import (
     KnownWordsImportError,
     KnownWordsImportResult,
 )
+from tests.unit._known_words_harness import run_db_jobs_inline
+
+
+@pytest.fixture(autouse=True)
+def _inline_db_jobs(monkeypatch):
+    run_db_jobs_inline(monkeypatch)
 
 
 def _db_with_user_words(tmp_path, user=("ラーメン", "カレー"), anki=("食べる",)):
@@ -133,6 +139,7 @@ class TestSearch:
         dlg = KnownWordsManagerDialog(db)
         qtbot.addWidget(dlg)
         dlg.search_input.setText("カレー")
+        qtbot.waitUntil(lambda: not dlg._search_timer.isActive(), timeout=5000)
         assert _shown(dlg) == ["カレー"]
 
 
@@ -296,6 +303,17 @@ class TestApplyImport:
         assert (added, already) == (1, 0)
         assert db.word_count() == 1
 
+    def test_entries_are_stored_the_way_subtitle_text_is_normalized(self, qtbot, tmp_path):
+        """No card front keeps 𠮟 (U+20B9F) or half-width kana, so a row in that spelling matched nothing."""
+        db = _db_with_user_words(tmp_path, user=("叱る",), anki=())
+        dlg = KnownWordsManagerDialog(db)
+        qtbot.addWidget(dlg)
+
+        added, already = dlg.apply_import(_import_result({"\U00020b9fる", "ｺｰﾋｰ"}))
+
+        assert (added, already) == (1, 1)
+        assert db.get_words_by_source("user") == {"叱る", "コーヒー"}
+
     def test_anki_to_user_upgrade_counts_as_added(self, qtbot, tmp_path):
         # A word cached from Anki was NOT in the user list — importing it is an
         # upgrade (survives cache rebuild) and must be reported as added.
@@ -441,6 +459,22 @@ class TestImportSlot:
         assert "boom" in issue.details
         assert db.get_words_by_source("user") == set()
         assert dlg.import_button.isEnabled() is True
+
+    def test_a_new_import_clears_the_last_failure(
+        self, qtbot, tmp_path, monkeypatch, capture_off_thread, message_boxes
+    ):
+        db = _db_with_user_words(tmp_path, user=(), anki=())
+        dlg = KnownWordsManagerDialog(db)
+        qtbot.addWidget(dlg)
+        _start_import(dlg, monkeypatch)
+        capture_off_thread["on_done"](KnownWordsImportError("unrecognized"))
+        assert dlg.issue_banner().current_issue() is not None
+
+        _start_import(dlg, monkeypatch)
+        capture_off_thread["on_done"](_import_result({"寿司"}))
+
+        assert db.get_words_by_source("user") == {"寿司"}
+        assert dlg.issue_banner().current_issue() is None
 
     def test_cancelled_picker_is_noop(self, qtbot, tmp_path, monkeypatch, capture_off_thread, message_boxes):
         db = _db_with_user_words(tmp_path, user=(), anki=())
@@ -721,3 +755,125 @@ class TestKindleAndLuteImport:
         summary = dlg.issue_banner().current_issue().summary
         assert language_display_name("de") in summary
         assert "Japanese, Spanish" in summary
+
+
+class TestDatabaseWorkRunsOffTheGuiThread:
+    """The list can hold 100k words: opening, importing, removing and resetting never block the window."""
+
+    @pytest.fixture(autouse=True)
+    def _inline_db_jobs(self):
+        """The real worker, not this file's inline one."""
+
+    @staticmethod
+    def _open(qtbot, db):
+        dlg = KnownWordsManagerDialog(db)
+        qtbot.addWidget(dlg)
+        return dlg
+
+    @staticmethod
+    def _settle(qtbot, dlg):
+        qtbot.waitUntil(lambda: not dlg._db_jobs, timeout=5000)
+
+    def test_it_opens_loading_with_the_actions_off(self, qtbot, tmp_path):
+        dlg = self._open(qtbot, _db_with_user_words(tmp_path))
+
+        assert dlg.count_label.text() == "Loading…"
+        actions = (dlg.import_button, dlg.export_button, dlg.reset_button)
+        assert not any(button.isEnabled() for button in actions)
+
+        self._settle(qtbot, dlg)
+        assert _shown(dlg) == sorted({"ラーメン", "カレー", "食べる"})
+        assert dlg.count_label.text() == "Added by you: 2 · Mined by Anki Miner: 0 · From Anki: 1"
+        assert all(button.isEnabled() for button in actions)
+        assert not dlg.remove_button.isEnabled()
+
+    def test_every_write_runs_on_a_worker_and_shows_its_result(self, qtbot, tmp_path, monkeypatch, message_boxes):
+        db = _db_with_user_words(tmp_path)
+        threads: list[int] = []
+
+        def spied(real):
+            return lambda *args, **kwargs: threads.append(threading.get_ident()) or real(*args, **kwargs)
+
+        for name in ("initialize", "list_rows", "add_words", "remove_words", "clear_user"):
+            monkeypatch.setattr(db, name, spied(getattr(db, name)))
+        dlg = self._open(qtbot, db)
+        self._settle(qtbot, dlg)
+
+        _select(dlg, "カレー")
+        dlg._on_remove()
+        assert not dlg.reset_button.isEnabled()
+        self._settle(qtbot, dlg)
+        assert _shown(dlg) == sorted({"ラーメン", "食べる"})
+
+        dlg._on_import_parsed(dlg._dialog_generation, _import_result({"寿司", "ラーメン"}))
+        self._settle(qtbot, dlg)
+        qtbot.waitUntil(lambda: bool(message_boxes["infos"]), timeout=5000)
+        assert message_boxes["infos"] == [("Import Complete", "Added to your list: 1. Already in it: 1.")]
+        assert _shown(dlg) == sorted({"寿司", "ラーメン", "食べる"})
+
+        dlg._on_reset()
+        self._settle(qtbot, dlg)
+        assert _shown(dlg) == ["食べる"]
+        assert threads
+        assert threading.get_ident() not in threads
+
+    def test_a_refresh_waits_for_the_write_in_flight(self, qtbot, tmp_path, monkeypatch):
+        db = _db_with_user_words(tmp_path)
+        dlg = self._open(qtbot, db)
+        self._settle(qtbot, dlg)
+        release = threading.Event()
+        clear_user = db.clear_user
+        monkeypatch.setattr(db, "clear_user", lambda: release.wait(5) and clear_user())
+        monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+
+        dlg._on_reset()
+        dlg._refresh()  # a finished Rebuild asks for this
+        assert len(dlg._db_jobs) == 2
+        release.set()
+
+        self._settle(qtbot, dlg)
+        assert _shown(dlg) == ["食べる"]
+
+    def test_closing_while_a_write_runs_finishes_it_silently(self, qtbot, tmp_path, monkeypatch, message_boxes):
+        db = _db_with_user_words(tmp_path, user=(), anki=())
+        dlg = self._open(qtbot, db)
+        self._settle(qtbot, dlg)
+        dlg.show()
+        release = threading.Event()
+        add_words = db.add_words
+        monkeypatch.setattr(db, "add_words", lambda *a, **k: release.wait(5) and add_words(*a, **k))
+
+        dlg._on_import_parsed(dlg._dialog_generation, _import_result({"寿司"}))
+        dlg.accept()
+        release.set()
+
+        self._settle(qtbot, dlg)
+        assert db.get_words_by_source("user") == {"寿司"}
+        assert message_boxes["infos"] == []
+        assert _shown(dlg) == []
+
+    def test_a_list_that_cannot_be_read_says_so(self, qtbot, tmp_path, monkeypatch):
+        db = _db_with_user_words(tmp_path)
+        monkeypatch.setattr(db, "list_rows", MagicMock(side_effect=OSError("disk gone")))
+        dlg = self._open(qtbot, db)
+        self._settle(qtbot, dlg)
+
+        issue = dlg.issue_banner().current_issue()
+        assert issue.summary == "The known words list could not be opened."
+        assert "disk gone" in issue.details
+        assert dlg.count_label.text() == ""
+        assert not dlg.import_button.isEnabled()
+
+    def test_a_failed_write_keeps_the_rows_and_says_so(self, qtbot, tmp_path, monkeypatch):
+        db = _db_with_user_words(tmp_path)
+        dlg = self._open(qtbot, db)
+        self._settle(qtbot, dlg)
+        monkeypatch.setattr(db, "remove_words", MagicMock(side_effect=OSError("database is locked")))
+
+        _select(dlg, "カレー")
+        dlg._on_remove()
+        self._settle(qtbot, dlg)
+
+        assert dlg.issue_banner().current_issue().summary == "The known words list could not be changed."
+        assert "カレー" in _shown(dlg)
+        assert dlg.remove_button.isEnabled()

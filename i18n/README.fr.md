@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Téléchargez la version adaptée à votre plateforme depuis la [dernière versi
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (autre) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Sans captures AVIF ni suppression des silences pour les sous-titres générés.
+¹ Sans captures AVIF, OCR vidéo ni suppression des silences pour les sous-titres générés.
 
 <details>
 <summary><strong>Notes de premier lancement (versions non signées)</strong></summary>
@@ -152,9 +152,9 @@ Pour une configuration de développement complète, consultez [CONTRIBUTING.md](
 
 - **Vidéo** - extraire une seule paire vidéo/sous-titres, un dossier de traitement par lot, des URL YouTube ou Bilibili, ou une série entière dans un seul paquet classé par fréquence.
 - **Livres audio** - extraire des livres audio, podcasts, radio, chansons (paires audio + sous-titres/transcription).
-- **Lecture** - extraire des mangas (mokuro), des romans (`.epub`, `.txt` ; un seul livre ou un dossier entier), des fichiers de sous-titres autonomes, ou du texte collé.
+- **Lecture** - extraire des mangas (mokuro), des romans (`.epub`, `.txt`, `.pdf` ; un seul livre ou un dossier entier), des fichiers de sous-titres autonomes, du texte collé ou des articles web, ou un paquet de phrases déjà présent dans Anki.
 - **Statistiques** - historique d'extraction, classements de difficulté, jalons.
-- **Utilitaires** - générer des sous-titres (Whisper local), re-synchroniser les sous-titres (ffsubsync/alass), condenser les médias en audio dialogue uniquement, télécharger vidéo/audio/sous-titres depuis tout site pris en charge par yt-dlp, copier la partie utile d'un paquet préfait dans un nouveau, compléter les champs des cartes existantes, appliquer l'OCR aux images de pages de manga pour créer des fichiers .mokuro (mokuro), et caler un livre audio sur le texte de son livre (Synchro livre audio).
+- **Utilitaires** - générer des sous-titres (Whisper local), re-synchroniser les sous-titres (ffsubsync/alass), condenser les médias en audio dialogue uniquement, télécharger vidéo/audio/sous-titres depuis tout site pris en charge par yt-dlp, copier la partie utile d'un paquet préfait dans un nouveau, compléter les champs des cartes existantes, appliquer l'OCR aux images de pages de manga pour créer des fichiers .mokuro (mokuro), caler un livre audio sur le texte de son livre (Synchro livre audio), lire les sous-titres incrustés (OCR vidéo), enregistrer les pistes d'une vidéo, vérifier ce que vous connaissez déjà (Lisibilité), et égaliser le volume des cartes.
 - **Paramètres** - tout ce qui est configurable.
 
 ## Autres fonctionnalités
@@ -163,7 +163,7 @@ Pour une configuration de développement complète, consultez [CONTRIBUTING.md](
 - Curateur de mots - passez en revue chaque mot candidat avant la création des cartes, avec sa scène, sa page de manga et son entrée de dictionnaire côte à côte.
 - Annuler une exécution - supprimez les notes qu'une exécution vient de créer, directement depuis sa boîte de dialogue de résultats.
 - Filtrage étendu : i+1, plage de rang de fréquence, liste noire, regex, ensembles de mots, et plus encore.
-- Import de dictionnaires Yomitan hors ligne - définitions, accent de hauteur, fréquence - chaînés par priorité.
+- Import de dictionnaires hors ligne (Yomitan, StarDict, CSV) - définitions, accent de hauteur, fréquence - chaînés par priorité.
 - Plusieurs listes de fréquence chaînées par priorité.
 - Audio de mot sur les cartes depuis des packs audio locaux, JapanesePod101, Google TTS ou Microsoft Edge TTS.
 - Audio de phrase sur les cartes de Lecture depuis Google Translate TTS, ou Naver Papago pour le japonais et le coréen (désactivé par défaut).

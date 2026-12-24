@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from anki_miner.config import PitchSourceEntry
+from anki_miner.exceptions import AnkiConnectionError
 from anki_miner.gui.widgets.backfill_tab import CardBackfillTab
 from anki_miner.gui.workers import backfill_worker as backfill_worker_module
 from anki_miner.gui.workers.backfill_worker import BackfillApplyWorker, BackfillScanWorker
@@ -245,7 +246,7 @@ class TestBackfillScanWorker:
         worker.wait(5000)
         qtbot.waitUntil(lambda: tab.worker_thread is None, timeout=5000)
 
-        warning = "Pitch accent source 'primary' unavailable; skipped"
+        warning = "Pitch accent source 'primary' could not be loaded. Reimport it in Settings → Pitch Accent."
         assert tab._plan is not None
         planned = {change.field_key for note in tab._plan.notes for change in note.changes}
         assert planned == {"expression_furigana", "pitch_text"}
@@ -376,7 +377,7 @@ class TestBackfillApplyWorker:
         plan = _PLAN
         result = BackfillResult(notes_updated=1, fields_filled=2, tagged=1, skipped_stale=0)
 
-        def fake_apply(anki, plan, *, tag, progress, is_cancelled):
+        def fake_apply(anki, plan, *, tag, progress, is_cancelled, on_updated):
             worker.cancel()
             return result
 
@@ -408,7 +409,7 @@ class TestBackfillApplyWorker:
         tab = CardBackfillTab(test_config)
         qtbot.addWidget(tab)
 
-        def fake_apply(anki, plan, *, tag, progress, is_cancelled):
+        def fake_apply(anki, plan, *, tag, progress, is_cancelled, on_updated):
             worker.cancel()
             raise RuntimeError("failed after cancel")
 
@@ -470,8 +471,22 @@ class TestBackfillApplyWorker:
             worker.wait(5000)
         assert "boom" in blocker.args[0]
 
+    def test_a_failure_keeps_the_confirmed_count(self, qtbot, test_config):
+        def fake_apply(*_args, on_updated, **_kwargs):
+            on_updated(120)
+            raise AnkiConnectionError("Anki closed")
+
+        with (
+            patch(f"{_WORKER_MOD}.AnkiService"),
+            patch(f"{_WORKER_MOD}.apply_backfill", side_effect=fake_apply),
+        ):
+            worker = BackfillApplyWorker(test_config, _PLAN)
+            worker.run()
+
+        assert worker.notes_updated == 120
+
     def test_progress_signal_forwarded(self, qtbot, test_config):
-        def fake_apply(anki, plan, *, tag, progress, is_cancelled):
+        def fake_apply(anki, plan, *, tag, progress, is_cancelled, on_updated):
             progress(1, 2)
             return _RESULT
 

@@ -78,7 +78,7 @@ class AboutDialog(EnhancedDialog):
         name.setObjectName("heading1")
 
         ver = QLabel(tr_format(self.tr("Version %1"), version))
-        ver.setObjectName("caption")
+        ver.setObjectName("row-meta")
 
         text_layout.addWidget(name)
         text_layout.addWidget(ver)

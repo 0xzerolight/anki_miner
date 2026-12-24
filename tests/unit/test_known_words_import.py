@@ -232,6 +232,19 @@ class TestGenericFallback:
         result = parse_known_words_file(_write(tmp_path, "words.txt", text))
         assert result.words == frozenset({"食べる"})
 
+    @pytest.mark.parametrize(
+        ("first_line", "stray"),
+        [("犬\tdog", '食べる\t"to eat'), ("犬", '"食べる')],
+    )
+    def test_an_unclosed_quote_in_a_large_list_affects_only_its_line(self, tmp_path, first_line, stray):
+        # The rest of the file is longer than csv's 131072-character field limit.
+        rest = "\n".join(f"語{i}\tgloss {i}" for i in range(10_000))
+        text = f"{first_line}\n{stray}\n{rest}\n"
+        result = parse_known_words_file(_write(tmp_path, "words.txt", text))
+        assert result.format_key == "generic"
+        assert result.total_entries == 10_002
+        assert {"犬", "語0", "語9999"} <= result.words
+
 
 class TestErrors:
     def test_missing_file_is_unreadable(self, tmp_path):

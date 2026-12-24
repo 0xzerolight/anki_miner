@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QFrame,
+    QHBoxLayout,
     QLabel,
     QMessageBox,
     QScrollArea,
@@ -50,6 +51,7 @@ from anki_miner.gui.widgets._anki_plan_tab_base import _AnkiPlanTabBase, _PlanTa
 from anki_miner.gui.widgets.base import (
     PageWidth,
     ScreenIssue,
+    cap_row_field,
     configure_card_layout,
     install_workflow_shell,
     page_filler,
@@ -117,7 +119,7 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
             cancelling=self.tr("Cancelling…"),
             cancelled=self.tr("Cancelled."),
             settings_changed=self.tr("Settings changed since this scan; re-scan before applying."),
-            couldnt_fetch_decks=self.tr("Couldn't fetch deck names from Anki — scanning all decks."),
+            couldnt_fetch_decks=self.tr("Couldn't fetch deck names from Anki — is Anki running?"),
             worker_failed=self.tr("Card Backfill could not finish."),
         )
         # The Expression column is mined content, so its face follows the mining
@@ -168,6 +170,7 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
         container = QWidget()
         layout = QVBoxLayout(container)
         layout.setSpacing(SPACING.sm)
+        layout.setContentsMargins(SPACING.md, SPACING.md, SPACING.md, SPACING.md)
         self._language_gate_pairs: list[tuple[QWidget, str]] = []
 
         # E07: cards like every other tool, and no page heading repeating the
@@ -189,7 +192,11 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
         self.deck_combo.setAccessibleName(self.tr("Deck"))
         self.deck_combo.addItem(self.tr("All decks"))
         self.deck_combo.currentIndexChanged.connect(self._drop_plan_for_changed_options)
-        deck_layout.addWidget(self.deck_combo)
+        combo_row = QHBoxLayout()
+        combo_row.addWidget(self.deck_combo, stretch=1)
+        cap_row_field(self.deck_combo, 0)
+        combo_row.addStretch()
+        deck_layout.addLayout(combo_row)
         layout.addWidget(self.deck_card)
 
         self.fields_card = QFrame()
@@ -246,6 +253,7 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
         # tests/unit/test_run_option_persistence.py::test_overwrite_is_never_persisted.
         self.overwrite_checkbox = QCheckBox(self.tr("Overwrite existing values"))
         self.overwrite_checkbox.toggled.connect(self._drop_plan_for_changed_options)
+        fields_layout.addSpacing(SPACING.md)  # it changes how the fields above are filled; it is not one
         fields_layout.addWidget(self.overwrite_checkbox)
         layout.addWidget(self.fields_card)
 
@@ -690,7 +698,7 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
                 )
             )
         if plan.absent_fields:
-            # Distinct from unavailable_fields (resource not loaded): the field
+            # Distinct from unavailable_fields (no source set up): the field
             # name itself is not on the note type, so the mapping is stale and
             # no amount of installing dictionaries will help.
             parts.append(
@@ -700,7 +708,9 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
             )
         if plan.unavailable_fields:
             parts.append(
-                self.tr("Skipped (resource not loaded): {fields}.").format(fields=", ".join(plan.unavailable_fields))
+                self.tr("Skipped, no source set up in Settings: {fields}.").format(
+                    fields=", ".join(plan.unavailable_fields)
+                )
             )
         if plan.skipped_no_identity:
             parts.append(self.tr("%n note(s) skipped — empty Expression field.", "", plan.skipped_no_identity))
@@ -778,7 +788,7 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
         if result.skipped_stale:
             parts.append(self.tr("%n skipped — changed or deleted since the scan.", "", result.skipped_stale))
         if result.tagged < result.notes_updated:
-            parts.append(self.tr("Tagging failed for some notes (see log)."))
+            parts.append(self.tr("Tagging failed for some notes."))
         if result.failed:
             parts.append(
                 self.tr("%n note update(s) were not confirmed by Anki; scan again to retry.", "", result.failed)
@@ -813,7 +823,10 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
 
     def _on_worker_error(self, message: str) -> None:
         logger.warning("Card Backfill worker failed: error=%s", message)
+        summary: str | None = None
+        if isinstance(self.worker_thread, BackfillApplyWorker) and (updated := self.worker_thread.notes_updated):
+            summary = self.tr("Card Backfill could not finish. %n note(s) were already updated.", "", updated)
         self._run_failed = True
         self._set_running(False)
         self._set_run_line("")
-        self.show_screen_issue(ScreenIssue(summary=self._strings.worker_failed, details=message))
+        self._show_worker_failure(message, summary)

@@ -10,16 +10,17 @@ from __future__ import annotations
 import pytest
 
 from anki_miner.exceptions import YtdlpNotFoundError
-from anki_miner.services.audio_condenser import EncoderUnavailableError
+from anki_miner.services.audio_condenser import CondenseStatus, EncoderUnavailableError
 from tests.unit._tool_tab_harness import FakeToolWorker, capture_slots
 from tests.unit.test_tool_tab_contract import _CONDENSE, _DOWNLOAD, _RETIME, _make_tab, _start_single_run
 
 
-def _fail_one(spec, qtbot, tmp_path, *, fatal=None, total=None):
+def _fail_one(spec, qtbot, tmp_path, *, fatal=None, status=None, total=None):
     tab = _make_tab(spec, qtbot, tmp_path)
     worker = FakeToolWorker()
     if fatal is not None:
         worker.fatal_exception = fatal
+    worker.item_status = status
     finished = capture_slots(worker.file_finished)
     _start_single_run(spec, tab, tmp_path, worker, qtbot)
     if total is not None:
@@ -54,6 +55,25 @@ def test_a_known_ffmpeg_fault_gets_its_own_sentence_and_no_repair(qtbot, tmp_pat
         "This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build."
     )
     assert issue.action_text == ""
+
+
+def test_a_known_outcome_of_a_one_file_run_is_named(qtbot, tmp_path):
+    _tab, issue = _fail_one(_CONDENSE, qtbot, tmp_path, status=CondenseStatus.NO_SOURCE)
+
+    assert issue.summary == "No subtitles found for this file. Choose a subtitle file."
+    assert issue.details == "exit status 1: something low-level"
+
+
+def test_a_known_outcome_is_not_named_across_several_files(qtbot, tmp_path):
+    _tab, issue = _fail_one(_CONDENSE, qtbot, tmp_path, status=CondenseStatus.NO_SOURCE, total=3)
+
+    assert issue.summary == "Some files could not be condensed."
+
+
+def test_an_unexplained_ffmpeg_failure_keeps_the_general_sentence(qtbot, tmp_path):
+    _tab, issue = _fail_one(_CONDENSE, qtbot, tmp_path, status=CondenseStatus.CONDENSE_FAILED)
+
+    assert issue.summary == "This file could not be condensed."
 
 
 def test_retime_offers_alass_only_while_it_is_missing(qtbot, tmp_path):

@@ -125,18 +125,22 @@ def transcribe_media(
     sentence ends (MS-21, CT2 path only).
 
     With ``use_cache`` a transcript saved by an earlier run on the same file,
-    model and language is returned without extracting or transcribing
+    model and language is returned without extracting or transcribing, unless
+    it was made without silence removal and that can run now
     (``on_cache_hit`` fires, then ``progress_cb(1.0)``), and a fresh non-empty
     transcript is saved (F-12, :mod:`~anki_miner.services.asr.transcript_cache`).
     """
+    from anki_miner.services.asr import transcriber
+
     language = model_manager.decode_language(config.asr_model, language)
 
+    speech_mask = use_cache and transcriber.vad_available(config.onnx_pack_root)
     key = transcript_cache.cache_key(media_path, model=config.asr_model, language=language) if use_cache else None
     if key is not None:
         # A hit returns at once, past every later check: a run cancelled before it got here stops here.
         if _is_cancelled(cancel_event):
             return LongAudioResult(LongAudioStatus.CANCELLED, [])
-        cached = transcript_cache.load_transcript(key)
+        cached = transcript_cache.load_transcript(key, speech_mask=speech_mask)
         if cached is not None:
             log_summary(logger, "Transcript reused", file=media_path, segments=len(cached))
             if on_cache_hit is not None:
@@ -145,7 +149,6 @@ def transcribe_media(
                 progress_cb(1.0)
             return LongAudioResult(LongAudioStatus.OK, cached)
 
-    from anki_miner.services.asr import transcriber
     from anki_miner.services.media_extractor import wav_to_float32
 
     duration = (probe_duration or _default_probe(config))(media_path)
@@ -161,6 +164,9 @@ def transcribe_media(
         transcribe_kwargs["language"] = language
     if sentence_rules is not None:  # MS-21; omitted when absent, same reason
         transcribe_kwargs["sentence_rules"] = sentence_rules
+
+    if windowed:
+        transcribe_kwargs["whole_file"] = False
 
     reported = 0.0  # last fraction handed to progress_cb
 
@@ -270,5 +276,5 @@ def transcribe_media(
         segments=len(segments),
     )
     if key is not None and segments:
-        transcript_cache.store_transcript(key, segments)
+        transcript_cache.store_transcript(key, segments, speech_mask=speech_mask)
     return LongAudioResult(LongAudioStatus.OK, segments)

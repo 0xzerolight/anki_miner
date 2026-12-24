@@ -153,28 +153,49 @@ def inspect_deck(
     *,
     is_cancelled: Callable[[], bool] | None = None,
 ) -> DeckInspection:
-    """Probe the source deck's models and field names for the pickers."""
-    note_ids = anki_service.find_notes(f'deck:"{_escape_anki_search(source_deck)}"')
-    model_counts: Counter[str] = Counter()
+    """Probe the source deck's models and field names for the pickers.
+
+    Reads one group of notes, then asks Anki which notes the models seen there
+    own, and reads on only among the notes of models not seen yet. Every model
+    is still counted in full and its first note still names its fields.
+    """
+    deck_query = f'deck:"{_escape_anki_search(source_deck)}"'
+    note_ids = anki_service.find_notes(deck_query)
+    ids_by_model: dict[str, set[int]] = {}
     fields_by_model: dict[str, tuple[str, ...]] = {}
     samples: list[dict[str, str]] = []
-    for chunk in _chunks(note_ids, _NOTES_CHUNK):
-        if is_cancelled and is_cancelled():
-            break
-        for note in anki_service.notes_info(list(chunk)):
+    remaining = note_ids
+    while remaining and not (is_cancelled and is_cancelled()):
+        new_models: list[str] = []
+        for note_id, note in zip(
+            remaining[:_NOTES_CHUNK], anki_service.notes_info(remaining[:_NOTES_CHUNK]), strict=False
+        ):
             fields = note.get("fields")
             model = note.get("modelName")
             if not isinstance(fields, dict) or not fields or not isinstance(model, str):
                 continue
-            model_counts[model] += 1
-            if len(samples) < _INSPECT_SAMPLES:
-                samples.append(
-                    {name: (entry.get("value") or "") for name, entry in fields.items() if isinstance(entry, dict)}
-                )
             if model not in fields_by_model:
                 # notesInfo preserves field order; first note of a model is
                 # representative for the whole model.
                 fields_by_model[model] = tuple(fields)
+                ids_by_model[model] = set()
+                new_models.append(model)
+            ids_by_model[model].add(note_id)
+            if len(samples) < _INSPECT_SAMPLES:
+                samples.append(
+                    {name: (entry.get("value") or "") for name, entry in fields.items() if isinstance(entry, dict)}
+                )
+        remaining = remaining[_NOTES_CHUNK:]
+        if not remaining:
+            break
+        for model in new_models:
+            if is_cancelled and is_cancelled():
+                break
+            owned = set(anki_service.find_notes(f'{deck_query} note:"{_escape_anki_search(model)}"'))
+            ids_by_model[model] |= owned.intersection(remaining)
+            remaining = [note_id for note_id in remaining if note_id not in owned]
+    # Models are held in order of first appearance, which settles equal counts.
+    model_counts = Counter({model: len(ids) for model, ids in ids_by_model.items()})
     models = tuple(model for model, _ in model_counts.most_common())
     union: list[str] = []
     for model in models:
@@ -483,6 +504,7 @@ def apply_deck_filter(
     *,
     progress: Callable[[int, int], None] | None = None,
     is_cancelled: Callable[[], bool] | None = None,
+    on_copied: Callable[[int], None] | None = None,
 ) -> DeckFilterResult:
     """Create the target deck and copy the plan's kept notes into it.
 
@@ -493,7 +515,8 @@ def apply_deck_filter(
     is true). Cancellation is honored between chunks; committed chunks stay,
     and a cancelled or failed Apply drops the plan so a retry rescans. The
     vocab cache is invalidated in a ``finally`` — earlier chunks' notes exist
-    even if a later one raises.
+    even if a later one raises. ``on_copied`` gets the running count of copied
+    notes after each chunk, so a caller still has it when a later one raises.
     """
     log_summary(
         logger,
@@ -522,6 +545,8 @@ def apply_deck_filter(
             note_ids = anki_service.add_notes_raw(notes)
             created += sum(1 for nid in note_ids if nid is not None)
             not_created += sum(1 for nid in note_ids if nid is None)
+            if on_copied:
+                on_copied(created)
             done += len(chunk)
             if progress:
                 progress(done, len(plan.kept))

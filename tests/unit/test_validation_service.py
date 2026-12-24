@@ -1117,7 +1117,7 @@ class TestOptionalResourceWarnings:
 
         ok, message = _check("good-dict", enabled=False)
         assert ok is False
-        assert "No offline dictionary is enabled" in message
+        assert message == "Mining needs a dictionary. Add one in Settings → Dictionaries."
 
         ok, message = _check("absent-dict")
         assert ok is False
@@ -1131,6 +1131,27 @@ class TestOptionalResourceWarnings:
         ok, message = _check("empty-dict")
         assert ok is False
         assert "no entries" in message
+
+    def test_a_stale_dictionary_is_reported_beside_a_usable_one(self, test_config, tmp_path):
+        """The pre-run gate refuses the whole run on one stale slot, so a usable
+        sibling must not hide it."""
+        from dataclasses import replace
+
+        from anki_miner.config import ChainEntry
+        from anki_miner.services.resource_staleness import stale_resource_reimport_error
+
+        dicts_root = tmp_path / "dicts"
+        self._stage_dict(dicts_root, "good-dict")
+        self._stage_dict(dicts_root, "stale-dict", schema_version=1)
+        chain = (
+            ChainEntry(kind="indexed", dict_id="good-dict", enabled=True),
+            ChainEntry(kind="indexed", dict_id="stale-dict", enabled=True),
+        )
+        config = replace(test_config, dictionary_chain=chain, dicts_root=dicts_root)
+        gate_message = stale_resource_reimport_error(config, families=frozenset({"dictionary"}))
+        assert gate_message is not None
+
+        assert ValidationService(config).check_offline_dictionary() == (False, gate_message)
 
     def test_a_missing_recommended_dictionary_says_download_not_import(self, test_config, tmp_path):
         """B11: a fresh install is told to download, not to "import again"."""

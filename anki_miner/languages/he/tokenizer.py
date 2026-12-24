@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import re
 
+from anki_miner.languages.he.proclitics import HE_SINGLES, HE_STACKS
 from anki_miner.languages.he.script import GERESH, GERSHAYIM, HE_MARK_CLASS, MAQAF, he_fold, is_he_mark
 from anki_miner.languages.he.stopwords import HE_FUNCTION_WORDS
 from anki_miner.languages.token import LanguageToken
@@ -33,6 +34,12 @@ _JOINER = "[\"'" + GERSHAYIM + GERESH + "\\-" + MAQAF + "]"
 _TRAILER = "[" + GERESH + "']?"
 
 TOKEN_RE = re.compile(_LETTER + "+(?:" + _JOINER + _LETTER + "+)*" + _TRAILER + "|\\d+(?:[.,:]\\d+)*|[^\\s\\w]")
+
+#: The joiners a writer also uses as quotation marks.
+_QUOTES = ('"', GERSHAYIM, "'")
+#: Stands in for a real quotation mark while the line is matched: one character, in no word.
+_SPLIT = "\N{LEFT DOUBLE QUOTATION MARK}"
+_PROCLITICS = frozenset((*HE_SINGLES, *HE_STACKS))
 
 _ASCII_LETTERS = frozenset("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
 _NUMBER_RE = re.compile(r"\d+(?:[.,:]\d+)*\Z")
@@ -59,12 +66,63 @@ def _pos2(surface: str, folded: str) -> str:
     return ""
 
 
+def _in_word(line: str, index: int) -> bool:
+    return 0 <= index < len(line) and (line[index].isalpha() or is_he_mark(line[index]))
+
+
+def _run(line: str, index: int, step: int) -> str:
+    """The word characters from *index* on, walking by *step*, folded."""
+    end = index
+    while _in_word(line, end):
+        end += step
+    return he_fold(line[index:end] if step > 0 else line[end + 1 : index + 1])
+
+
+def _quotes_after_proclitic(line: str, index: int) -> bool:
+    """True when the mark at *index* opens a quotation behind a proclitic (``ha"chaver" shelkha``).
+
+    An abbreviation's mark stands before its last letter (``tsaha"l``). Its inflected forms
+    (``ma"kim``) carry more letters, and those have no closing quotation mark after them.
+    """
+    if _run(line, index - 1, -1) not in _PROCLITICS or len(_run(line, index + 1, 1)) < 2:
+        return False
+    closing = line.find(line[index], index + 1)
+    return closing > 0 and not _in_word(line, closing + 1) and not line[closing - 1].isspace()
+
+
+def _split_quotes(line: str) -> str:
+    """*line* with the quotation marks ``TOKEN_RE`` would take for abbreviation marks replaced, one for one."""
+    chars = list(line)
+    for quote in _QUOTES:
+        opened = False
+        for index, char in enumerate(line):
+            if char != quote:
+                continue
+            letter_after = _in_word(line, index + 1)
+            if opened:
+                if not letter_after:
+                    chars[index] = _SPLIT
+                    opened = False
+            elif not _in_word(line, index - 1):
+                opened = letter_after
+            elif letter_after and _quotes_after_proclitic(line, index):
+                chars[index] = _SPLIT
+                opened = True
+    return "".join(chars)
+
+
 def to_duck_tokens(line: str) -> list[LanguageToken]:
     """Tokenise one normalised Hebrew line. Surfaces are verbatim slices."""
     tokens: list[LanguageToken] = []
-    for match in TOKEN_RE.finditer(line):
-        surface = match.group()
+    matched = _split_quotes(line)
+    for match in TOKEN_RE.finditer(matched):
+        start, end = match.span()
+        surface = line[start:end]
         folded = he_fold(surface)
+        if folded in _PROCLITICS and matched[end : end + 1] == _SPLIT != line[end]:
+            # The proclitic of a quoted word: a prefix on its own, never a card.
+            tokens.append(LanguageToken(surface, "WORD", "stopword", folded, ""))
+            continue
         pos1 = _pos1(surface)
         # LanguageToken takes pos1 POSITIONALLY; a keyword-only call is a TypeError.
         tokens.append(LanguageToken(surface, pos1, _pos2(surface, folded) if pos1 == "WORD" else "", folded, ""))

@@ -171,7 +171,7 @@ def test_measures_each_file_in_order(qapp, tmp_path):
     assert second.known_pct == 100.0
     assert cap["finished"] == [(0, files[0], None), (1, files[1], None)]
     assert cap["queue"] == [TerminalOutcome.SUCCESS]
-    services.anki_service.get_existing_vocabulary.assert_called_once_with(allow_degraded=False)
+    services.anki_service.get_existing_vocabulary.assert_called_once_with()
 
 
 def test_anki_unreachable_fails_the_run_with_a_typed_fault(qapp, tmp_path):

@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 #: keeps the installer from ever calling the pack satisfied by a pip install.
 FA_DATA_COMPONENT = "hazm_data"
 
-FA_PACK_HINT = "Persian mining needs the Persian data pack. Download it in Settings -> Mining Language."
+FA_PACK_HINT = "Persian mining needs the Persian data pack. Download it in Settings → Mining Language."
 
 
 def data_root() -> Path | None:

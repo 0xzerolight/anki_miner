@@ -96,6 +96,10 @@ class DownloadWorker(FileQueueWorker):
             self.file_progress.emit(idx, 100, msg)
             self.file_skipped.emit(idx, result.filepath, msg)
         elif result.status is DownloadStatus.CANCELLED:
-            self.file_finished.emit(idx, None, self.tr("Cancelled"))
+            # Nothing: a cancel is a run-level outcome, and the tab's status
+            # line already says "Cancelled". A per-item error string logged an
+            # ERROR line, which raises "This URL could not be downloaded.",
+            # and counted the URL as failed.
+            pass
         else:  # pragma: no cover - exhaustiveness guard
             raise ValueError(f"Unsupported download status: {result.status!r}")

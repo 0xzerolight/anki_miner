@@ -35,6 +35,7 @@ from PyQt6.QtWidgets import (
     QWizardPage,
 )
 
+from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.ankiconnect_help import (
     ANKICONNECT_ADDON_CODE,
     anki_launch_command,
@@ -62,13 +63,14 @@ from anki_miner.services.note_presets import (
     NoteTypeFill,
     fill_note_type_fields,
 )
+from anki_miner.services.resource_catalog import ResourceSpec, specs_for_variant
 from anki_miner.utils.i18n import tr_format
 
 if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
     from anki_miner.gui.controllers.task_registry import TaskRegistry
     from anki_miner.gui.widgets.dialogs.resource_download_dialog import ResourceDownloadSession
-    from anki_miner.services.resource_catalog import ResourceSpec
+    from anki_miner.gui.workers.resource_download_worker import ResourceDownloadSummary
     from anki_miner.services.validation_service import ValidationService
 
     from .setup_wizard import SetupWizard
@@ -136,8 +138,13 @@ def _add_page_header(layout: QVBoxLayout, title: str, subtitle: str) -> tuple[QL
     QWizard's own header band draws the title in its own fonts, which ignore
     the stylesheet. The pages leave ``setTitle`` empty, which removes the band,
     and use the ``heading2`` / ``dialog-subtitle`` pair EnhancedDialog uses.
-    An empty subtitle starts hidden.
+    An empty subtitle starts hidden. The page takes EnhancedDialog's margins too,
+    so the wizard is framed like every other dialog.
     """
+    layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.md)
+    layout.setSpacing(SPACING.sm)
+    header = QVBoxLayout()
+    header.setSpacing(SPACING.xxs)
     title_label = QLabel(title)
     title_label.setObjectName("heading2")
     title_label.setWordWrap(True)
@@ -145,8 +152,9 @@ def _add_page_header(layout: QVBoxLayout, title: str, subtitle: str) -> tuple[QL
     subtitle_label.setObjectName("dialog-subtitle")
     subtitle_label.setWordWrap(True)
     subtitle_label.setVisible(bool(subtitle))
-    layout.addWidget(title_label)
-    layout.addWidget(subtitle_label)
+    header.addWidget(title_label)
+    header.addWidget(subtitle_label)
+    layout.addLayout(header)
     return title_label, subtitle_label
 
 
@@ -547,6 +555,7 @@ class AnkiConnectPage(_WizardSection):
         self.steps = QWidget()
         steps_layout = QVBoxLayout(self.steps)
         steps_layout.setContentsMargins(0, 0, 0, 0)
+        steps_layout.setSpacing(SPACING.xs)
 
         first_row = QHBoxLayout()
         self.step1_label = QLabel(f"1. {open_step}")
@@ -896,7 +905,17 @@ class NoteTypePage(_WizardSection):
         self._notetypes_loaded = False
         # The note type the wizard was opened on: only its mapping is the user's
         # own on a re-run. One they pick here still takes its preset.
-        self._opened_note_type = wizard.working_config().anki_note_type
+        opened = wizard.working_config()
+        self._opened_note_type = opened.anki_note_type
+        self._opened_language = config_language(opened)
+        # Everything a look at another note type rewrites (sanitise, fill).
+        self._opened_mapping: dict[str, Any] = {
+            "anki_fields": opened.anki_fields,
+            "card_type": opened.card_type,
+            "card_type_marker_fields": opened.card_type_marker_fields,
+            "pitch_category_format": opened.pitch_category_format,
+            "bold_target_in_sentence": opened.bold_target_in_sentence,
+        }
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -1005,8 +1024,20 @@ class NoteTypePage(_WizardSection):
 
     def _write_notetype_to_config(self) -> None:
         name = self.current_note_type()
-        if name and name != self._wizard.working_config().anki_note_type:
-            self._wizard.update_working_config(replace(self._wizard.working_config(), anki_note_type=name))
+        config = self._wizard.working_config()
+        if not name or name == config.anki_note_type:
+            return
+        changes: dict[str, Any] = {"anki_note_type": name}
+        # Back on the opened note type after another one: its own mapping comes
+        # back with it, now and not when its fields arrive, because every close
+        # path persists the working config.
+        if (
+            config.first_run_setup_done
+            and name == self._opened_note_type
+            and config_language(config) == self._opened_language
+        ):
+            changes.update(self._opened_mapping)
+        self._wizard.update_working_config(replace(config, **changes))
 
     def stage_current_edits(self) -> None:
         """Stage editor state without fetching note-type fields."""
@@ -1288,6 +1319,7 @@ class NoteTypePage(_WizardSection):
         # close path persists the working config. First runs, a note type picked
         # here and a mapping that does not work yet still fill (D8/D13).
         if config.first_run_setup_done and note_type == self._opened_note_type and self.isComplete():
+            self.mapping_summary.setText("")
             self._update_guidance()
             self._show_field_problem()
             self.completeChanged.emit()
@@ -1380,6 +1412,7 @@ class AnkiPage(QWizardPage):
         self.pickers = QWidget()
         pickers_layout = QVBoxLayout(self.pickers)
         pickers_layout.setContentsMargins(0, 0, 0, 0)
+        pickers_layout.setSpacing(SPACING.md)
         self.deck_section = DeckPage(wizard)
         self.notetype_section = NoteTypePage(wizard)
         pickers_layout.addWidget(self.deck_section)
@@ -1516,6 +1549,7 @@ class ResourcesPage(_LiveCheckPage):
         self._download_language: str | None = None
         #: How the last run ended, for the Ready page: "", "failed" or "cancelled".
         self._download_ending = ""
+        self._refusal = ""
         #: The registry's latest detailed line for the running download.
         self._progress_text = ""
         self._registry: TaskRegistry | None = None
@@ -1602,8 +1636,7 @@ class ResourcesPage(_LiveCheckPage):
         with no checklist it is a silent default, and the other list stays one
         Add away in Settings → Frequency.
         """
-        variant = self._wizard.working_config().script_variant
-        return [spec for spec in self._specs if not spec.variant or spec.variant == variant]
+        return specs_for_variant(self._specs, self._wizard.working_config().script_variant)
 
     def _rebuild_catalog_rows(self) -> None:
         """Describe the active language's catalogue, never a hand-listed one.
@@ -1630,6 +1663,7 @@ class ResourcesPage(_LiveCheckPage):
             # A finished run for the outgoing language describes nothing on screen now.
             self._session = None
             self._download_ending = ""
+            self._refusal = ""
             self._set_status("")
         specs = self.selected_specs()
         if specs:
@@ -1823,6 +1857,7 @@ class ResourcesPage(_LiveCheckPage):
 
         if self._download_running or self._download_waiting:
             return
+        self._refusal = ""
         self._set_status("")
         specs = self.selected_specs()
         if not specs:
@@ -1845,6 +1880,7 @@ class ResourcesPage(_LiveCheckPage):
             release_resources=self._wizard._release_resources,
             task_registry=registry,
             adopt_worker=self._wizard.register_worker,
+            blocked=self._on_download_refused,
             specs=specs,
             show_window=False,
         )
@@ -1862,6 +1898,12 @@ class ResourcesPage(_LiveCheckPage):
             registry.snapshot_changed.connect(self._on_registry_snapshot)
         self._render_progress()
         self.completeChanged.emit()
+        self.download_state_changed.emit()
+
+    def _on_download_refused(self, message: str) -> None:
+        """Mining or the prewarm holds the indexed resources: say so here and on the Ready page."""
+        self._refusal = message
+        self._set_status(_html_text(message))
         self.download_state_changed.emit()
 
     def _waiting_text(self) -> str:
@@ -1991,11 +2033,7 @@ class ResourcesPage(_LiveCheckPage):
                 status = self.tr("Imported, but not switched on. Press Download to try again.")
             elif summary.failed:
                 self._download_ending = "failed"
-                status = (
-                    tr_format(self.tr("%1 installed, %2 failed."), len(summary.succeeded), len(summary.failed))
-                    if summary.succeeded
-                    else self.tr("No resources were installed.")
-                )
+                status = _html_text(self._failure_line(summary))
             else:
                 self._download_ending = ""
                 status = self.tr("Resources installed.")
@@ -2006,6 +2044,19 @@ class ResourcesPage(_LiveCheckPage):
         self.completeChanged.emit()
         self.download_state_changed.emit()
         self.download_finished.emit()
+
+    def _failure_line(self, summary: ResourceDownloadSummary) -> str:
+        """What did not install, why, and what to do; a missing dictionary outranks the extras."""
+        names = ", ".join(r.display_name for r in summary.failed)
+        if any(r.kind == "dict" for r in summary.succeeded):
+            return tr_format(self.tr("Dictionary installed. Could not install %1."), names)
+        dictionary = next((r for r in summary.failed if r.kind == "dict"), None)
+        reason = (dictionary or summary.failed[0]).detail.strip()
+        if not reason.endswith((".", "!", "?")):
+            reason += "."
+        if dictionary is not None:
+            return tr_format(self.tr("The dictionary was not installed. %1 Press Download to try again."), reason)
+        return tr_format(self.tr("Could not install %1. %2 Press Download to try again."), names, reason)
 
     def ready_page_dictionary_line(self) -> str:
         """The Ready page's rich-text line while the dictionary is missing or the download runs (D9).
@@ -2025,13 +2076,13 @@ class ResourcesPage(_LiveCheckPage):
             return _html_text(self.tr("Downloads: still running…"))
         if self._download_waiting:
             return _html_text(self._waiting_text())
-        if self._download_ending == "failed":
+        if self._download_ending == "failed" and not self._refusal:
             failed = self.tr("Dictionary: download failed.")
             retry = self.tr("Retry")
             return f'{_html_text(failed)} <a href="download">{_html_text(retry)}</a>'
-        missing = self.tr("Dictionary: not downloaded yet (required)")
+        line = self._refusal or self.tr("Dictionary: not downloaded yet (required)")
         download = self.tr("Download")
-        return f'{_html_text(missing)} <a href="download">{_html_text(download)}</a>'
+        return f'{_html_text(line)} <a href="download">{_html_text(download)}</a>'
 
 
 #: The final page's required checks, in the order they are reported. Optional

@@ -18,7 +18,13 @@ import pytest
 
 from anki_miner.exceptions.subtitle import AlassNotFoundError
 from anki_miner.services.retime_reference import RetimeReference
-from anki_miner.services.subtitle_retimer import TMP_SUBDIR_NAME, retime_subtitle
+from anki_miner.services.subtitle_retimer import (
+    TMP_SUBDIR_NAME,
+    no_audio_reason,
+    no_fit_reason,
+    no_lines_reason,
+    retime_subtitle,
+)
 from anki_miner.services.sync_engines import SyncResult
 from anki_miner.utils.file_pairing import FilePairMatcher
 
@@ -26,6 +32,7 @@ _FFS = "anki_miner.services.subtitle_retimer.sync_with_ffsubsync"
 _ALASS = "anki_miner.services.subtitle_retimer.sync_with_alass"
 _REF = "anki_miner.services.subtitle_retimer.resolve_reference"
 _DUR = "anki_miner.services.subtitle_retimer.get_media_duration_seconds"
+_NO_AUDIO = "anki_miner.services.subtitle_retimer.has_no_audio"
 _FFPROBE = "anki_miner.services.subtitle_retimer.resolve_ffprobe"
 
 
@@ -83,7 +90,12 @@ def cfg() -> MagicMock:
 @pytest.fixture(autouse=True)
 def quiet_probes():
     """No reference resolution and no ffprobe duration probe by default."""
-    with patch(_REF, return_value=None), patch(_DUR, return_value=None), patch(_FFPROBE, return_value="ffprobe"):
+    with (
+        patch(_REF, return_value=None),
+        patch(_DUR, return_value=None),
+        patch(_FFPROBE, return_value="ffprobe"),
+        patch(_NO_AUDIO, return_value=False),
+    ):
         yield
 
 
@@ -183,7 +195,7 @@ class TestEngineChain:
             outcome = retime_subtitle(cfg, video, in_sub, out_sub)
 
         assert not outcome
-        assert outcome.reason == "no trustworthy alignment"
+        assert outcome.reason == no_fit_reason()
         assert not out_sub.exists()
         assert in_sub.read_bytes() == before
         assert len(outcome.attempts) == 4
@@ -209,7 +221,7 @@ class TestEngineChain:
             outcome = retime_subtitle(cfg, video, in_sub, out_sub)
 
         assert not outcome
-        assert outcome.reason == "no trustworthy alignment"
+        assert outcome.reason == no_fit_reason()
         assert not out_sub.exists()
         assert in_sub.read_bytes() == before
         assert len(outcome.attempts) == 4
@@ -319,6 +331,36 @@ class TestCleaningRoundTrip:
         assert outcome.engine == "alass"
         assert _cue_starts(out_sub) == [s + 1000 for s in starts]
 
+    def test_song_lines_in_the_gap_do_not_reject_a_split_fit(self, cfg, video, tmp_path):
+        """The shift changes during the opening: the song lines the engine never saw
+        take their neighbours' shifts and cross, which says nothing about the fit."""
+        dialogue = [2000 + i * 4000 for i in range(15)] + [160_000 + i * 4000 for i in range(15)]
+        songs = [60_000 + i * 3000 for i in range(30)]
+        subs = pysubs2.SSAFile()
+        subs.styles["OP"] = pysubs2.SSAStyle()
+        for style, starts in (("Default", dialogue), ("OP", songs)):
+            subs.events += [
+                pysubs2.SSAEvent(start=s, end=s + 1000, text=f"せりふ {i}", style=style) for i, s in enumerate(starts)
+            ]
+        in_sub = tmp_path / "jp01.ass"
+        subs.save(str(in_sub), encoding="utf-8")
+        out_sub = tmp_path / "jp01_retimed.ass"
+
+        def _split(config, reference, sub, out, **kwargs):
+            synced = pysubs2.load(str(sub))
+            assert len(synced.events) == len(dialogue)
+            for event in synced.events[15:]:
+                event.start -= 10_000
+                event.end -= 10_000
+            synced.save(str(out), encoding="utf-8")
+            return SyncResult(ok=True, engine="ffsubsync")
+
+        with patch(_FFS, side_effect=_split), patch(_ALASS, side_effect=_fake_engine(-10_000, engine="alass")):
+            outcome = retime_subtitle(cfg, video, in_sub, out_sub)
+
+        assert outcome.attempts == ("ffsubsync: accepted",)
+        assert _cue_starts(out_sub)[:30] == dialogue[:15] + [s - 10_000 for s in dialogue[15:]]
+
     def test_a_short_file_keeps_a_line_ffsubsync_clipped_to_ten_seconds(self, cfg, video, tmp_path):
         """Too few cues to clean: the engine's output is still mapped back, not committed."""
         in_sub = tmp_path / "jp01.srt"
@@ -343,6 +385,39 @@ class TestCleaningRoundTrip:
         long_cue = pysubs2.load(str(out_sub)).events[2]
         assert long_cue.start == _starts(5)[2] + 3000
         assert long_cue.end - long_cue.start == 14_000
+
+
+class TestNothingToAlign:
+    def test_a_video_without_audio_fails_without_running_an_engine(self, cfg, video, in_sub, out_sub):
+        with patch(_NO_AUDIO, return_value=True), patch(_FFS) as ffs, patch(_ALASS) as alass:
+            outcome = retime_subtitle(cfg, video, in_sub, out_sub)
+
+        assert not outcome and outcome.reason == no_audio_reason()
+        ffs.assert_not_called()
+        alass.assert_not_called()
+        assert not (out_sub.parent / TMP_SUBDIR_NAME).exists()
+
+    def test_an_embedded_reference_needs_no_audio(self, cfg, video, in_sub, out_sub, tmp_path):
+        reference = RetimeReference(
+            path=_write_sub(tmp_path / "ref.srt", _starts()), kind="subtitle", temp=None, label="track 1"
+        )
+        with (
+            patch(_NO_AUDIO, return_value=True),
+            patch(_REF, return_value=reference),
+            patch(_FFS, side_effect=_fake_engine(1500)),
+            patch(_ALASS, side_effect=_fake_engine(1500)),
+        ):
+            assert retime_subtitle(cfg, video, in_sub, out_sub)
+
+    def test_an_empty_subtitle_fails_without_running_an_engine(self, cfg, video, out_sub, tmp_path):
+        empty = tmp_path / "empty.srt"
+        empty.touch()
+        with patch(_FFS) as ffs, patch(_ALASS) as alass:
+            outcome = retime_subtitle(cfg, video, empty, out_sub)
+
+        assert not outcome and outcome.reason == no_lines_reason()
+        ffs.assert_not_called()
+        alass.assert_not_called()
 
 
 class TestCommit:
@@ -416,6 +491,22 @@ class TestTempFileLocation:
             # Engines infer the output format from the suffix, so it must
             # stay a real subtitle extension even while hidden from pairing.
             assert p.suffix in FilePairMatcher.SUBTITLE_EXTENSIONS
+
+    @pytest.mark.parametrize("own_reference", [False, True])
+    def test_an_output_name_near_the_name_limit_is_retimed(self, cfg, video, tmp_path, own_reference):
+        """The working files' own suffixes must not push a legal long name past NAME_MAX."""
+        in_sub = _write_sub(tmp_path / ("あ" * 80 + ".srt"), _starts())
+        out_sub = tmp_path / ("あ" * 80 + "_retimed.srt")
+        reference = _write_sub(tmp_path / "en.srt", _starts()) if own_reference else None
+
+        with (
+            patch(_FFS, side_effect=_fake_engine(1500, engine="ffsubsync")),
+            patch(_ALASS, side_effect=_fake_engine(ok=False, engine="alass")),
+        ):
+            outcome = retime_subtitle(cfg, video, in_sub, out_sub, reference_subtitle=reference)
+
+        assert outcome.attempts == ("ffsubsync: accepted",)
+        assert _cue_starts(out_sub) == [s + 1500 for s in _starts()]
 
     def test_tmp_dir_removed_when_empty_after_run(self, cfg, video, in_sub, out_sub):
         with patch(_FFS, side_effect=_fake_engine(1500, engine="ffsubsync")), patch(_ALASS):

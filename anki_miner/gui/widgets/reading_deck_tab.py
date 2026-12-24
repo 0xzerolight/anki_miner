@@ -44,7 +44,12 @@ from PyQt6.QtWidgets import (
 
 from anki_miner.gui.capabilities import CapabilityTarget
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils.qt_helpers import call_on_popup_open, install_no_scroll_on_inputs, urls_from_event
+from anki_miner.gui.utils.qt_helpers import (
+    call_on_popup_open,
+    install_no_scroll_on_inputs,
+    reveal_settings,
+    urls_from_event,
+)
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets._reading_mining_base import _ReadingMiningTabBase
 from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, cap_row_field, configure_card_layout, field_label_width
@@ -60,7 +65,7 @@ from anki_miner.models.reading_queue import ReadingQueueItem
 from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.deck_filter import DeckInspection, inspect_deck
 from anki_miner.services.reading.anki_deck_source import suggest_field_map
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
@@ -127,6 +132,8 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         self._deck_fetch_failed = False
         self._inspect_worker: SingleCallWorker | None = None
         self._inspect_generation = 0
+        # The picked deck could not be read; the next good deck list retries it.
+        self._inspect_failed = False
         # None until the picked deck has been read (an empty deck reads as 0).
         self._note_count: int | None = None
         self._deck_fetch_issue: ScreenIssue | None = None
@@ -198,7 +205,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
                 "Each new card reuses that card's audio and picture. The deck itself is not changed."
             )
         )
-        note.setObjectName("caption")
+        note.setObjectName("helper-text")
         note.setWordWrap(True)
         card_layout.addWidget(note)
 
@@ -251,7 +258,13 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         self.status_label = QLabel("")
         self.status_label.setObjectName("caption")
         self.status_label.setWordWrap(True)
-        card_layout.addWidget(self.status_label)
+        self.status_label.hide()
+        # Under the deck picker it describes, not under the label column.
+        status_row = QHBoxLayout()
+        status_row.setSpacing(0)
+        status_row.addSpacing(label_width + deck_row.spacing())
+        status_row.addWidget(self.status_label, 1)
+        card_layout.addLayout(status_row)
 
         # A17: the four source rows appear once the deck has been read, already
         # filled by auto-detect (the override combos stay a locked design).
@@ -286,6 +299,11 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         card.setLayout(card_layout)
         card.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         return card
+
+    def _set_status(self, text: str) -> None:
+        """Say ``text`` under the deck picker; with nothing to say the line goes away."""
+        self.status_label.setText(text)
+        self.status_label.setVisible(bool(text))
 
     def _field_combos(self) -> tuple[QComboBox, ...]:
         return (self.sentence_combo, self.audio_combo, self.picture_combo, self.translation_combo)
@@ -357,6 +375,8 @@ class ReadingDeckTab(_ReadingMiningTabBase):
                 self.clear_screen_issue()
             self._deck_fetch_issue = None
         if names == listed:
+            if self._inspect_failed:
+                self._on_deck_changed(self.deck_combo.currentIndex())
             return
         picked = self._selected_deck()
         # Refill without firing _on_deck_changed, so a deck that is still
@@ -370,9 +390,10 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             self.deck_combo.setCurrentIndex(max(index, 0))
         finally:
             self.deck_combo.blockSignals(False)
-        if picked and index < 0:
-            # The picked deck is gone (renamed or deleted in Anki).
-            self._on_deck_changed(0)
+        if picked and (index < 0 or self._inspect_failed):
+            # The picked deck is gone (renamed or deleted in Anki), or Anki is
+            # back after a failed read of it.
+            self._on_deck_changed(max(index, 0))
 
     def _on_deck_fetch_error(self, message: str) -> None:
         logger.warning("Anki Deck deck fetch failed: error=%s", message)
@@ -393,6 +414,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             assert self._inspect_worker is not None
             self._inspect_worker.cancel()
         self._inspect_worker = None
+        self._inspect_failed = False
         self._note_count = None
         for combo in self._field_combos():
             while combo.count() > 1:
@@ -403,7 +425,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         self._recompute_buttons()
         deck = self._selected_deck()
         if deck is None:
-            self.status_label.setText("")
+            self._set_status("")
             return
         try:
             service = AnkiService(self.config)
@@ -412,7 +434,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             return
         generation = self._inspect_generation
         contains_target_script = get_profile(config_language(self.config)).script.contains_target_script
-        self.status_label.setText(self.tr("Reading the deck…"))
+        self._set_status(self.tr("Reading the deck…"))
 
         def work(is_cancelled: Callable[[], bool]) -> tuple[DeckInspection, DeckFieldMap]:
             inspection = inspect_deck(service, deck, is_cancelled=is_cancelled)
@@ -444,16 +466,17 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         self.fields_widget.setVisible(bool(inspection.field_names))
         self._note_count = inspection.note_count
         if inspection.note_count == 0:
-            self.status_label.setText(self.tr("The selected deck has no notes."))
+            self._set_status(self.tr("The selected deck has no notes."))
         else:
-            self.status_label.setText(self.tr("%n note(s) in the deck.", "", inspection.note_count))
+            self._set_status(self.tr("%n note(s) in the deck.", "", inspection.note_count))
         self._recompute_buttons()
 
     def _on_inspect_error(self, generation: int, message: str) -> None:
         if generation != self._inspect_generation:
             return
         logger.warning("Anki Deck inspect failed: error=%s", message)
-        self.status_label.setText(message)
+        self._inspect_failed = True
+        self._set_status(message)
 
     # ------------------------------------------------------------------
     # Run lifecycle
@@ -490,19 +513,31 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             self._report_refusal(self.tr("Pick a deck and its sentence field first."))
             return
         # Phase 3' copies deck media only into a mapped field; say so now rather
-        # than let the run drop it quietly.
+        # than let the run drop it quietly. The run still goes ahead.
+        not_copied: list[str] = []
         if fields.audio and not self.config.anki_fields.get("audio"):
-            self.log_widget.append_warning(
+            not_copied.append(
                 self.tr(
                     "No sentence-audio field is mapped in Settings → Cards & Anki, "
                     "so the deck's audio won't be copied."
                 )
             )
         if fields.picture and not self.config.anki_fields.get("picture"):
-            self.log_widget.append_warning(
+            not_copied.append(
                 self.tr(
                     "No Picture field is mapped in Settings → Cards & Anki, so the deck's pictures won't be copied."
                 )
+            )
+        if not_copied:
+            for sentence in not_copied:
+                self.log_widget.append_warning(sentence)
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=" ".join(not_copied),
+                    action_id="reading.deck.field_mapping",
+                    action_text=self.tr("Open Settings"),
+                ),
+                action=lambda: reveal_settings(self, "anki"),
             )
         ref = ReadingSourceRef(kind="deck", title=deck, deck_fields=fields)
         item = ReadingQueueItem(source=ref, title=deck, kind=ref.kind)
@@ -576,7 +611,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             self.log_widget.append_info(self.tr("Cancelled."))
         else:
             message = str(error) if error is not None else result_error_text(result)
-            self.log_widget.append_error(tr_format(self.tr("Failed: %1."), message))
+            self.log_widget.append_error(tr_format(stop_once(self.tr("Failed: %1."), message), message))
 
         done = sum(1 for i in self._run_items if i.status in (ReadyItemStatus.COMPLETED, ReadyItemStatus.ERROR))
         self.overall_progress_widget.set_composed(done, len(self._run_items))
@@ -647,7 +682,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         refusal = self._drop_refusal()
         if self.status_label.text() != refusal:
             self._status_before_drag = self.status_label.text()
-        self.status_label.setText(refusal)
+        self._set_status(refusal)
 
     def dragEnterEvent(self, event: QDragEnterEvent | None) -> None:  # noqa: N802 - Qt override
         """Accept a file drag only to say why it cannot land here."""
@@ -659,7 +694,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
     def dragLeaveEvent(self, event: QDragLeaveEvent | None) -> None:  # noqa: N802 - Qt override
         """Put the status line back when the drag moves off the screen."""
         if self.status_label.text() == self._drop_refusal():
-            self.status_label.setText(self._status_before_drag)
+            self._set_status(self._status_before_drag)
         if event is not None:
             event.accept()
 

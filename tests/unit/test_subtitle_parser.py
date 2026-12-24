@@ -122,12 +122,12 @@ class TestParseSubtitleFile:
                 "anki_miner.services.subtitle_parser.pysubs2.load",
                 side_effect=Exception("parse error"),
             ),
-            pytest.raises(SubtitleParseError, match="Failed to parse"),
+            pytest.raises(SubtitleParseError, match="could not be read"),
         ):
             service.parse_subtitle_file(bad_file)
 
-    def test_parse_failure_names_the_file_and_the_original_exception(self, test_config, tmp_path, caplog):
-        """The wrapped message must locate the file and keep the original type."""
+    def test_parse_failure_names_the_file_and_logs_the_original_exception(self, test_config, tmp_path, caplog):
+        """The user gets the file name; the log gets the path and the original exception."""
         with patch("anki_miner.services.subtitle_parser.get_shared_tagger"):
             service = SubtitleParserService(test_config)
 
@@ -145,13 +145,13 @@ class TestParseSubtitleFile:
         ):
             service.parse_subtitle_file(bad_file)
 
-        assert str(bad_file) in str(exc_info.value)
-        assert "ValueError" in str(exc_info.value)
+        assert str(exc_info.value) == "bad.ass could not be read. Check the file format."
         records = [r for r in caplog.records if r.name == logger_name and "Subtitle parse failed" in r.getMessage()]
         assert len(records) == 1
         assert records[0].levelname == "WARNING"
         assert records[0].exc_info is not None
         assert f"file={bad_file}" in records[0].getMessage()
+        assert "ValueError: parse error" in records[0].getMessage()
 
     def test_utf8_subtitle_leaves_a_decode_receipt(self, test_config, tmp_path, caplog):
         """A file that decodes as UTF-8 on the first try still records the decision."""
@@ -4433,6 +4433,33 @@ class TestPerCallSubtitleOffset:
         assert words[0].start_time == pytest.approx(0.0)
         assert words[0].end_time == pytest.approx(1.0)
         assert words[0].duration == pytest.approx(1.0)
+
+    def test_a_line_the_offset_moves_before_zero_is_not_mined(self, test_config, tmp_path):
+        """A line that ends at or before 0 has no video to cut: no word, on a fresh parse or a cached one.
+        The line list keeps it, so lists read at two offsets still pair up."""
+        sub_file, mock_subs = self._fixture(tmp_path)
+
+        with (
+            patch("anki_miner.services.subtitle_parser.pysubs2.load", return_value=mock_subs),
+            patch("anki_miner.services.subtitle_parser.get_shared_tagger", return_value=self._tagger()),
+        ):
+            service = SubtitleParserService(test_config)
+            for _ in ("fresh", "cached"):
+                words, index = service.parse_subtitle_file_with_index(sub_file, subtitle_offset=-3.0)
+                assert words == [] and index == []
+            assert len(service.parse_subtitle_file(sub_file, subtitle_offset=0.0)) == 1
+            assert service.count_lemmas(sub_file) == {"食べる": 1}
+            assert service.parse_raw_entries(sub_file, -3.0) == [(0.0, 0.0, "食べる")]
+
+    def test_a_line_at_zero_is_mined_when_there_is_no_offset(self, test_config, tmp_path):
+        sub_file, _ = self._fixture(tmp_path)
+        mock_subs = self._make_mock_subs([("食べる", 0, 0)])
+
+        with (
+            patch("anki_miner.services.subtitle_parser.pysubs2.load", return_value=mock_subs),
+            patch("anki_miner.services.subtitle_parser.get_shared_tagger", return_value=self._tagger()),
+        ):
+            assert len(SubtitleParserService(test_config).parse_subtitle_file(sub_file, 0.0)) == 1
 
 
 # ---------------------------------------------------------------------------

@@ -9,7 +9,7 @@ import logging
 from collections import OrderedDict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from functools import partial
+from functools import cached_property, partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from anki_miner.gui.widgets.subtitle_player_widget import SubtitlePlayerWidget
     from anki_miner.models.reading import ImageRef, ReadingUnit
 
-from PyQt6.QtCore import QByteArray, QItemSelectionModel, QModelIndex, QPoint, QSize, Qt, QTimer, QUrl
+from PyQt6.QtCore import QByteArray, QItemSelectionModel, QModelIndex, QPoint, QSize, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import (
     QAction,
     QCloseEvent,
@@ -29,6 +29,7 @@ from PyQt6.QtGui import (
     QImage,
     QPalette,
     QPixmap,
+    QResizeEvent,
     QShowEvent,
 )
 from PyQt6.QtWidgets import (
@@ -97,7 +98,7 @@ from anki_miner.models import SentenceEdit, TokenizedWord
 from anki_miner.services.cue_merge import auto_line_expansion, merge_budget_seconds
 from anki_miner.services.dictionary.preview_html import PREVIEW_CSS, to_preview_html
 from anki_miner.services.media_extractor import resolve_screenshot_time
-from anki_miner.services.secondary_subtitles import match_secondary_line
+from anki_miner.services.secondary_subtitles import SecondaryCues
 from anki_miner.services.word_filter import MergedLineWindow, find_cue_index, merge_cue_window
 from anki_miner.utils.audio_track_detector import JAPANESE_LANGUAGE_CODES, TitleLanguage
 from anki_miner.utils.i18n import tr_format
@@ -129,6 +130,11 @@ POSITION_COLUMN = 11
 #: saw a whole column of "-". Gated like Audio: force-hidden, and left out of
 #: the header menu, so an empty column can neither show nor be "lost".
 _EMPTY_GATED_COLUMNS = (3, 5, 7)
+
+#: The two prose columns, and the least width one gets before the table scrolls
+#: sideways: a dozen characters of a Japanese line.
+_PROSE_COLUMNS = (4, TRANSLATION_COLUMN)
+_PROSE_MIN_WIDTH = 200
 
 #: "Form in text": the raw surface as it appeared.
 _FORM_COLUMN = 2
@@ -273,7 +279,7 @@ class CurationMediaContext:
     # subtitle_entries, plus the offset the run was started with. Empty on
     # every path but Video -> Single with the feature on. Feeds the player's
     # second strip and the Translation column; the card text comes from the
-    # processor, which runs the same match_secondary_line over the same cues.
+    # processor, which runs the same SecondaryCues.match over the same cues.
     secondary_entries: list[tuple[float, float, str]] = dataclasses.field(default_factory=list)
     secondary_offset: float = 0.0
     #: Season curation (batch tab): resolves another episode's video to its own
@@ -290,6 +296,11 @@ class CurationMediaContext:
     #: the page a manga card keeps. Carried for the same reason as
     #: ``audio_padding``: the dialog is built without a config.
     crop_manga_to_text: bool = False
+
+    @cached_property
+    def secondary_cues(self) -> SecondaryCues:
+        """``secondary_entries`` sorted once for the Translation column's per-row lookups."""
+        return SecondaryCues(self.secondary_entries)
 
 
 def auto_translation_of(processor: object | None, video: Path | None) -> list[tuple[float, float, str]]:
@@ -320,6 +331,16 @@ def with_auto_translation(
     if context is None or chosen is not None or not entries:
         return context
     return dataclasses.replace(context, secondary_entries=list(entries), secondary_offset=0.0)
+
+
+class _WordTable(QTableWidget):
+    """The word table, saying when its view changes size (see ``_fit_prose_columns``)."""
+
+    view_resized = pyqtSignal()
+
+    def resizeEvent(self, e: QResizeEvent | None) -> None:  # noqa: N802 - Qt override
+        super().resizeEvent(e)
+        self.view_resized.emit()
 
 
 class WordCurationDialog(ScreenIssueHost, QDialog):
@@ -461,8 +482,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         }
         # Season curation: sentence picks whose automatic merge could not be
         # re-derived because their episode's cues had not loaded yet, by
-        # original word index. The episode's landing restamps them; a new pick
-        # or an explicit +line/Reset drops the index.
+        # original word index. The episode's landing restamps them (an edited
+        # word waits until its edit is reset); a new pick or an explicit
+        # +line/Reset drops the index.
         self._unstamped_picks: set[int] = set()
         # Per-word screenshot frames the user picked off the player, keyed by
         # original word index exactly like _clip_overrides. Stamped onto the
@@ -524,6 +546,14 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         self._focus_timer.timeout.connect(self._on_focus_timer_fired)
         self._pending_word: TokenizedWord | None = None
         self._pending_index: int | None = None
+
+        # What _refresh_summary last counted. A row move changes neither, and
+        # sorting only reorders, so _on_row_focus_changed reads them as they are.
+        self._visible_count = 0
+        self._included_count = 0
+        #: Each word's Audio cell by original index, refilled by every populate;
+        #: a cell moves with its row when the table is sorted.
+        self._audio_cells: list[QTableWidgetItem] = []
 
         # Debounce search keystrokes so a fast typist doesn't run setRowHidden
         # N times for N characters typed.  150 ms keeps typing latency invisible.
@@ -656,6 +686,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             self._main_splitter.setStretchFactor(0, _MAIN_SPLIT_STRETCH[0])
             self._main_splitter.setStretchFactor(1, _MAIN_SPLIT_STRETCH[1])
             self._main_splitter.setChildrenCollapsible(False)
+            self._main_splitter.setHandleWidth(SPACING.md)
             layout.addWidget(self._main_splitter, 1)
         else:
             layout.addWidget(left_pane, 1)
@@ -792,8 +823,14 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         vbox.setSpacing(SPACING.sm)
 
         # Table
-        self.table = QTableWidget()
+        self.table = _WordTable()
         self.table.setColumnCount(12)
+        # Coalesced: one populate resizes every content-sized column in turn.
+        self._prose_timer = QTimer(self)
+        self._prose_timer.setSingleShot(True)
+        self._prose_timer.setInterval(0)
+        self._prose_timer.timeout.connect(self._fit_prose_columns)
+        self.table.view_resized.connect(self._prose_timer.start)
         self.table.setHorizontalHeaderLabels(
             [
                 "",
@@ -900,6 +937,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             header_view.setSectionsMovable(True)
             header_view.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             header_view.customContextMenuRequested.connect(self._on_header_context_menu)
+            header_view.sectionResized.connect(self._on_section_resized)
 
         self._apply_data_surface()
         install_copy_rows(self.table)
@@ -1167,6 +1205,8 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         if splitter is getattr(self, "_main_splitter", None):
             splitter.setStretchFactor(0, _MAIN_SPLIT_STRETCH[0])
             splitter.setStretchFactor(1, _MAIN_SPLIT_STRETCH[1])
+            # restoreState carries the handle width too, from before the gutter.
+            splitter.setHandleWidth(SPACING.md)
         elif splitter is getattr(self, "_side_splitter", None):
             for index, stretch in enumerate(self._side_stretch):
                 splitter.setStretchFactor(index, stretch)
@@ -1233,12 +1273,39 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             6,
             7,
             8,
-            TRANSLATION_COLUMN,
             AUDIO_COLUMN,
             POSITION_COLUMN,
-        ):  # mined form, surface, reading, rank, count, signals, translation, audio, position
+        ):  # mined form, surface, reading, rank, count, signals, audio, position
             header_view.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
-        header_view.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)  # sentence
+        for column in _PROSE_COLUMNS:  # sentence, translation
+            header_view.setSectionResizeMode(column, QHeaderView.ResizeMode.Fixed)
+        self._fit_prose_columns()
+
+    def _fit_prose_columns(self) -> None:
+        """Share what the other columns leave between Sentence and Translation.
+
+        Not Stretch: a stretched section falls to a few characters as soon as
+        the table is wider than its view, and a content-sized Translation made
+        it wider in every run with a second track.
+        """
+        header_view = self.table.horizontalHeader()
+        viewport = self.table.viewport()
+        if header_view is None or viewport is None:
+            return
+        shown = [column for column in _PROSE_COLUMNS if not header_view.isSectionHidden(column)]
+        if not shown:
+            return
+        others = sum(
+            header_view.sectionSize(column) for column in range(header_view.count()) if column not in _PROSE_COLUMNS
+        )
+        width = max((viewport.width() - others) // len(shown), _PROSE_MIN_WIDTH)
+        for column in shown:
+            header_view.resizeSection(column, width)
+
+    def _on_section_resized(self, column: int, old: int, new: int) -> None:
+        # A prose column going to or from zero was hidden or shown.
+        if column not in _PROSE_COLUMNS or not (old and new):
+            self._prose_timer.start()
 
     def _column_menu_actions(self) -> dict[int, QAction]:
         """One checkable action per hideable column, keyed by LOGICAL index.
@@ -1440,6 +1507,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
 
         if self._show_dict:
             self.definition_view = QTextBrowser()
+            self.definition_view.setObjectName("curator-definition")
             self.definition_view.setReadOnly(True)
             self.definition_view.setOpenExternalLinks(False)
             # F-10: the pane's own links pick a dictionary; nothing in it navigates.
@@ -1452,6 +1520,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             document = self.definition_view.document()
             if document is not None:
                 document.setDefaultStyleSheet(PREVIEW_CSS)
+                # The inset is the text's, not the frame's: padding on the view
+                # moved its scroll bar in from the edge along with the text.
+                document.setDocumentMargin(SPACING.sm)
             panes.append(("dict", self.definition_view, 2, 4 * row))
 
         self._side_key = "+".join(name for name, _, _, _ in panes)
@@ -1594,6 +1665,15 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         range_finished = getattr(self.player_widget, "range_finished", None)
         if range_finished is not None:
             range_finished.connect(lambda: self.clip_editor.set_playing(False))
+        # Without libmpv there is nothing to play and no playhead to read; the
+        # slider still trims. getattr for the same bare-QWidget test stubs.
+        if not getattr(self.player_widget, "backend_available", True):
+            for button in (
+                self.clip_editor.play_button,
+                self.clip_editor.start_here_button,
+                self.clip_editor.end_here_button,
+            ):
+                button.setEnabled(False)
         # Nothing focused yet; the first row-focus seeds it.
         self.clip_editor.clear_word()
 
@@ -1650,9 +1730,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             self.expand_prev_button.clicked.connect(lambda: self._on_expand_line(-1))
             self.expand_next_button.clicked.connect(lambda: self._on_expand_line(1))
             self.expand_reset_button.clicked.connect(self._on_expand_reset)
-            for button in (self.expand_prev_button, self.expand_next_button, self.expand_reset_button):
-                button.setEnabled(False)
-                actions_row.addWidget(button)
+            for expand_button in (self.expand_prev_button, self.expand_next_button, self.expand_reset_button):
+                expand_button.setEnabled(False)
+                actions_row.addWidget(expand_button)
             self.expand_reset_button.hide()  # A08: shown only while there is an expansion to undo
         # Screenshot frame pick. Gated on an actual picture — an animated
         # screenshot's window comes from the audio clip, and a preview-disabled
@@ -1674,9 +1754,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             self.frame_reset_button.setToolTip(self.tr("Restore this word's default screenshot frame."))
             self.use_frame_button.clicked.connect(self._on_use_current_frame)
             self.frame_reset_button.clicked.connect(self._on_frame_reset)
-            for button in (self.use_frame_button, self.frame_reset_button):
-                button.setEnabled(False)
-                actions_row.addWidget(button)
+            for frame_button in (self.use_frame_button, self.frame_reset_button):
+                frame_button.setEnabled(False)
+                actions_row.addWidget(frame_button)
             self.frame_reset_button.hide()  # A08: shown only while a frame is picked
         if actions_row.count():
             actions_row.addStretch(1)
@@ -1746,6 +1826,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """
         word, idx = self._pending_word, self._pending_index
         if word is None or idx is None or not hasattr(self, "clip_editor") or not hasattr(self, "player_widget"):
+            return
+        if not self.clip_editor.start_here_button.isEnabled():
+            # The keys are gated as the clicks are: no playhead without libmpv.
             return
         if idx != self._clip_index:
             # Inside the row-focus debounce: the strip (whose clip_changed
@@ -2349,13 +2432,17 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         resets the vertical header's resize mode to Interactive, which drops the
         shared Fixed row height.
         """
-        configure_data_view(self.table)
+        configure_data_view(self.table, number_columns=(5, 6, 7, 8, POSITION_COLUMN))
+        audio_header = self.table.horizontalHeaderItem(AUDIO_COLUMN)
+        if audio_header is not None:
+            audio_header.setTextAlignment(Qt.AlignmentFlag.AlignCenter)  # over its centred marks
 
     def _populate_table(self) -> None:
         """Fill the table with words, all checked by default."""
         self.table.setSortingEnabled(False)
         self.table.blockSignals(True)
         self.table.setRowCount(len(self._words))
+        self._audio_cells = []
 
         for row, word in enumerate(self._words):
             # Checkbox column
@@ -2410,11 +2497,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
                 self.table.setItem(row, column, self._make_readonly_item(text, tooltip=tooltip, copy_text=copy_text))
 
             text, sort_value, tooltip = self._audio_cell_value(word.expression_audio_available)
-            self.table.setItem(
-                row,
-                AUDIO_COLUMN,
-                self._make_readonly_item(text, role=CellRole.STATE, sort_value=sort_value, tooltip=tooltip),
-            )
+            audio_cell = self._make_readonly_item(text, role=CellRole.STATE, sort_value=sort_value, tooltip=tooltip)
+            self.table.setItem(row, AUDIO_COLUMN, audio_cell)
+            self._audio_cells.append(audio_cell)
 
             # Its own tooltip name: the loops above bind ``tooltip`` as a plain
             # str, and only a season row carries one here.
@@ -2557,11 +2642,22 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             return ("✗", 1.0, self.tr("No pronunciation audio found"))
         return ("-", float("inf"), self.tr("Not checked yet"))
 
+    def _audio_state(self, idx: int) -> bool | None:
+        """The Audio cell's state for ``idx``: unknown once an edit mines another word.
+
+        The probe and the prefetch both checked the original word.
+        """
+        word = self._words[idx]
+        edit = self._sentence_edits.get(idx)
+        if edit is not None and edit.mined_form != word.mined_form:
+            return None
+        return word.expression_audio_available
+
     def _translation_cell_values(self, idx: int) -> tuple[tuple[int, str, str, str], ...]:
         """``(column, text, tooltip, copy_text)`` for the Translation column.
 
         Computed from the media context's secondary cues with the same
-        ``match_secondary_line`` the processor stamps onto the card, over the
+        ``SecondaryCues.match`` the processor stamps onto the card, over the
         window the row currently shows: the chosen sentence variant, widened
         by any active line expansion. Reads the chosen variant off ``_chosen``
         rather than taking it as an argument because ``_apply_expansion``
@@ -2583,7 +2679,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             return ((TRANSLATION_COLUMN, "", "", ""),)
         window = self._expanded_window(chosen, idx)
         start, end = (window.start, window.end) if window is not None else (chosen.start_time, chosen.end_time)
-        text = match_secondary_line(active.secondary_entries, start, end, offset=active.secondary_offset)
+        text = active.secondary_cues.match(start, end, offset=active.secondary_offset)
         return ((TRANSLATION_COLUMN, self._sentence_display(text, 1), text, text),)
 
     def _pick_cell_values(self, word: TokenizedWord, chosen: TokenizedWord) -> tuple[tuple[int, str, str, str], ...]:
@@ -2712,7 +2808,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         MUST NOT read or write checkbox state; checkbox changes are handled by
         _on_item_changed (itemChanged signal) and kept independent.
         """
-        self._refresh_summary()
+        self._refresh_summary_text()
 
         word, original_index = self._focused_word()
         if word is None or original_index is None:
@@ -2843,6 +2939,12 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """Drop the edit and repaint the row from the pick (widened by any expansion)."""
         if self._sentence_edits.pop(idx, None) is None:
             return
+        if idx in self._unstamped_picks:
+            # The pick's episode may have landed while the edit held its merge back.
+            chosen = self._chosen[idx]
+            self._restamp_auto_expansion(chosen, idx)
+            if idx == self._clip_index:
+                self._seed_clip_editor(chosen, idx)
         self._apply_pick_to_row(idx, self._shown_line(idx))
         self._refresh_definition(self._chosen.get(idx, self._words[idx]), idx)
         self._refresh_expansion_buttons()
@@ -3229,7 +3331,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """Repaint one row's Audio cell from the background prefetch (GUI thread).
 
         ``index`` is the ORIGINAL word index (the col-0 ``UserRole``), not a
-        visual row: the table is sortable, so the row moves. The word itself is
+        visual row: the table is sortable, so the row moves. The cell comes from
+        ``_audio_cells``, not a search down the table: there is one answer per
+        word, and a novel has thousands. The word itself is
         stamped too, so a later repaint of the row cannot disagree with the cell.
 
         Connected across threads to the prefetch worker, therefore delivered
@@ -3246,13 +3350,8 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         if self._closing or not (0 <= index < len(self._words)):
             return
         self._words[index].expression_audio_available = found
-        row = self._visual_row_for_index(index)
-        if row is None:
-            return
-        item = self.table.item(row, AUDIO_COLUMN)
-        if item is not None:
-            text, sort_value, tooltip = self._audio_cell_value(found)
-            update_table_item(item, text, sort_value=sort_value, tooltip=tooltip)
+        text, sort_value, tooltip = self._audio_cell_value(self._audio_state(index))
+        update_table_item(self._audio_cells[index], text, sort_value=sort_value, tooltip=tooltip)
 
     def _write_pick_cells(self, row: int, idx: int, chosen: TokenizedWord) -> None:
         """Write every pick-dependent cell of visual ``row`` from ``chosen``.
@@ -3276,13 +3375,19 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             item = self.table.item(row, column)
             if item is not None:
                 update_table_item(item, text, tooltip=tooltip, copy_text=copy_text)
+        audio_item = self.table.item(row, AUDIO_COLUMN)
+        if audio_item is not None:
+            text, sort_value, audio_tooltip = self._audio_cell_value(self._audio_state(idx))
+            update_table_item(audio_item, text, sort_value=sort_value, tooltip=audio_tooltip)
         # A candidate variant inherits the primary's rank, so this is a
         # no-op for a sentence pick; an edited row's token has none yet.
         for column, text, sort_value in self._rank_cell_values(chosen):
             item = self.table.item(row, column)
             if item is not None:
                 update_table_item(item, text, sort_value=sort_value)
-        for column, text, sort_value, episode in self._position_cell_values(word, chosen):
+        # The unstamped token of an edit falls back to the picked line, not the
+        # word's first occurrence: the pick is what was edited.
+        for column, text, sort_value, episode in self._position_cell_values(self._chosen.get(idx, word), chosen):
             item = self.table.item(row, column)
             if item is not None:
                 update_table_item(item, text, sort_value=sort_value, tooltip=episode)
@@ -3364,11 +3469,16 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """
         if self._closing:
             return
-        if self._show_player and hasattr(self, "player_widget") and self._ensure_player_source(video_file):
-            self.player_widget.seek_seconds(start_time if frame_time is None else frame_time)
-            self.player_widget.pause()
-            # Parked on the card's frame, but Play hears the line from its start.
-            self.player_widget.set_play_from(start_time)
+        if self._show_player and hasattr(self, "player_widget"):
+            if self._ensure_player_source(video_file):
+                self.player_widget.seek_seconds(start_time if frame_time is None else frame_time)
+                self.player_widget.pause()
+                # Parked on the card's frame, but Play hears the line from its start.
+                self.player_widget.set_play_from(start_time)
+            else:
+                # The episode the cursor left must not play on until the swap
+                # lands: the play/pause key is gated off until then.
+                self.player_widget.pause()
         if self._show_image:
             self._focused_unit_index = int(start_time)
             if self._clip_audio is not None:
@@ -3440,8 +3550,11 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
                 self._has_translations = True
                 self._apply_translation_column_gate()
             self._repaint_translation_cells(video_file)
+            # Not an edited pick: the edit was written against the unmerged line.
             for pick in [
-                i for i in self._unstamped_picks if self._chosen.get(i, self._words[i]).video_file == video_file
+                i
+                for i in self._unstamped_picks
+                if i not in self._sentence_edits and self._chosen.get(i, self._words[i]).video_file == video_file
             ]:
                 self._restamp_auto_expansion(self._chosen[pick], pick)
             self._repaint_expanded_rows(video_file)
@@ -3544,7 +3657,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             for idx in targets:
                 visual = rows.get(idx)
                 if visual is not None:
-                    self._write_pick_cells(visual, idx, self._shown_line(idx))
+                    self._write_pick_cells(visual, idx, self._sentence_edits.get(idx) or self._shown_line(idx))
         finally:
             if sorting:
                 self.table.setSortingEnabled(True)
@@ -4096,16 +4209,28 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
     def _refresh_summary(self) -> None:
         """Re-derive everything on screen that describes the current state.
 
-        Called after every selection, sort, filter and checkbox change, because
-        the bulk-button labels and the counter are the only places the user can
-        read what a bulk action is about to do.
+        Called after every sort, filter and checkbox change, because the
+        bulk-button labels and the counter are the only places the user can read
+        what a bulk action is about to do. A cursor or highlight move takes
+        :meth:`_refresh_summary_text` alone: recounting a whole novel's words on
+        each arrow key lags.
         """
+        self._visible_count = len(self._visible_rows())
+        self._included_count = sum(
+            1
+            for row in range(self.table.rowCount())
+            if (item := self.table.item(row, 0)) and item.checkState() == Qt.CheckState.Checked
+        )
+        self._refresh_summary_text()
+
+    def _refresh_summary_text(self) -> None:
+        """Restate the position and the highlight against the counts already taken."""
         self._refresh_bulk_labels()
         self._update_word_count()
 
     def _refresh_bulk_labels(self) -> None:
         """Put each bulk verb's own live count on its own button."""
-        visible = len(self._visible_rows())
+        visible = self._visible_count
         highlighted = len(self._highlighted_rows())
         for button, text in (
             (self.select_all_button, tr_format(self.tr("Include visible (%1)"), visible)),
@@ -4151,19 +4276,17 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
 
     def _update_word_count(self) -> None:
         """Update the counter line: position, included total, filtered total."""
-        included = sum(
-            1
-            for row in range(self.table.rowCount())
-            if (item := self.table.item(row, 0)) and item.checkState() == Qt.CheckState.Checked
-        )
+        included = self._included_count
         total = len(self._words)
-        visible = self._visible_rows()
-        shown = len(visible)
+        shown = self._visible_count
         current = self.table.currentRow()
-        if current in visible:
+        if current >= 0 and not self.table.isRowHidden(current):
+            position = current + 1
+            if shown != self.table.rowCount():
+                position = sum(not self.table.isRowHidden(row) for row in range(position))
             text = tr_format(
                 self.tr("Word %1 of %2 · %3 included · %4 shown of %5"),
-                visible.index(current) + 1,
+                position,
                 shown,
                 included,
                 shown,

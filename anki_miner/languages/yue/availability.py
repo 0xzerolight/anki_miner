@@ -19,11 +19,11 @@ YUE_REQUIRED_PACKAGES: tuple[str, ...] = ("pycantonese", "rustling")
 #: A frozen bundle has no pip, so naming a package is dead advice -- this names
 #: the download button directly instead.
 YUE_FROZEN_PACK_REASON = (
-    "Cantonese mining needs the Cantonese language pack. Download it in Settings -> Mining Language."
+    "Cantonese mining needs the Cantonese language pack. Download it in Settings → Mining Language."
 )
 
 #: The sentence naming the in-app download for a pip build.
-YUE_PACK_DOWNLOAD_HINT = "or download the Cantonese pack in Settings -> Mining Language."
+YUE_PACK_DOWNLOAD_HINT = "or download the Cantonese pack in Settings → Mining Language."
 
 
 def yue_missing_required_reason() -> str | None:

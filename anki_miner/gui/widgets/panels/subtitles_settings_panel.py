@@ -62,12 +62,6 @@ _MODEL_OPTIONS: list[tuple[str, str]] = [
     ("small", "small"),
 ]
 
-#: Approximate download size per Whisper model, in MB, for the one-button setup
-#: label (C11). faster-whisper's CTranslate2 weights on Hugging Face
-#: (Systran/faster-whisper-<name>): large-v3's model.bin is about 3.09 GB,
-#: small's about 484 MB.
-_MODEL_APPROX_MB: dict[str, int] = {"large-v3": 3090, "small": 480}
-
 # Ordered (display_label, config_value) pairs for the ASR device dropdown that
 # are offered on every platform (CT2 backend: auto/cuda/cpu). Labels are
 # translated where the combo is filled; only "Auto" has words to translate.
@@ -278,7 +272,6 @@ class SubtitlesSettingsPanel(FormPanel):
         """
         label = QLabel(text)
         label.setObjectName("helper-text")
-        label.setWordWrap(True)
         self.add_field("", label)
         return label
 
@@ -315,8 +308,9 @@ class SubtitlesSettingsPanel(FormPanel):
         engine_row = QHBoxLayout(engine_container)
         engine_row.setContentsMargins(0, 0, 0, 0)
         engine_row.addWidget(self.download_engine_button)
+        # Before the status label, whose empty box would push it off the column.
+        engine_row.addWidget(self._engine_guidance_label, 1)
         engine_row.addWidget(self.engine_status_label)
-        engine_row.addWidget(self._engine_guidance_label)
         engine_row.addStretch()
         self.add_field(
             self.tr("Transcription engine"),
@@ -382,8 +376,9 @@ class SubtitlesSettingsPanel(FormPanel):
         cuda_row = QHBoxLayout(cuda_container)
         cuda_row.setContentsMargins(0, 0, 0, 0)
         cuda_row.addWidget(self.download_cuda_button)
+        # Before the status label, whose empty box would push it off the column.
+        cuda_row.addWidget(self._cuda_guidance_label, 1)
         cuda_row.addWidget(self.cuda_status_label)
-        cuda_row.addWidget(self._cuda_guidance_label)
         cuda_row.addStretch()
         self.add_field(
             self.tr("GPU acceleration"),
@@ -432,7 +427,7 @@ class SubtitlesSettingsPanel(FormPanel):
                 anchor_text=lambda: (vulkan_button.text(), vulkan_button.toolTip()),
             )
 
-        self.download_model_button = ModernButton(self.tr("Download model"), variant="secondary")
+        self.download_model_button = ModernButton(self._model_button_text(), variant="secondary")
         self.download_model_button.setToolTip(
             self.tr(
                 "Download the selected Whisper model weights into Anki Miner's ASR models folder. "
@@ -511,8 +506,9 @@ class SubtitlesSettingsPanel(FormPanel):
         vad_row = QHBoxLayout(vad_container)
         vad_row.setContentsMargins(0, 0, 0, 0)
         vad_row.addWidget(self.download_vad_button)
+        # Before the status label, whose empty box would push it off the column.
+        vad_row.addWidget(self._vad_guidance_label, 1)
         vad_row.addWidget(self.vad_status_label)
-        vad_row.addWidget(self._vad_guidance_label)
         vad_row.addStretch()
         self.add_field(
             self.tr("Silence removal"),
@@ -742,13 +738,18 @@ class SubtitlesSettingsPanel(FormPanel):
         self.download_alass_button.setEnabled(False)
         self.alass_download_requested.emit()
 
-    def notify_alass_download_finished(self) -> None:
+    def notify_alass_download_finished(self, ok: bool = True) -> None:
         """Clear the in-flight guard and refresh the alass button after a download.
 
-        Re-probes the managed-binary presence (off-thread) so the label/button
-        reflect the new on-disk state.
+        On success, re-probes the managed-binary presence (off-thread) so the
+        label/button reflect the new on-disk state. On failure only the button is
+        restored: a re-probe would overwrite the error (the same rule as
+        ``notify_asr_download_finished``).
         """
         self._alass_download_active = False
+        if not ok:
+            self.download_alass_button.setEnabled(True)
+            return
         self._refresh_state_async(self.get_model(), self._models_root, self._cuda_libs_root)
 
     def set_alass_status(self, text: str) -> None:
@@ -810,15 +811,20 @@ class SubtitlesSettingsPanel(FormPanel):
         """Set the GPU-pack status label text (shown next to the Download button)."""
         self.set_status_text(self.cuda_status_label, text, status=self._install_status_kind(text))
 
-    def notify_cuda_pack_download_finished(self, cuda_libs_root) -> None:
+    def notify_cuda_pack_download_finished(self, cuda_libs_root, ok: bool = True) -> None:
         """Clear the in-flight guard and refresh the GPU-pack button after a download.
 
-        Wired to the download worker's finish callback (success or failure).
-        Re-probes the install flag (off-thread) so the label/button reflect the
-        new on-disk state.
+        Wired to the download worker's finish callback (success or failure). On
+        success, re-probes the install flag (off-thread) so the label/button
+        reflect the new on-disk state. On failure only the button is restored: a
+        re-probe would overwrite the error (the same rule as
+        ``notify_asr_download_finished``).
         """
         self._cuda_pack_active = False
         self._cuda_libs_root = cuda_libs_root
+        if not ok:
+            self.download_cuda_button.setEnabled(True)
+            return
         self._refresh_state_async(self.get_model(), self._models_root, cuda_libs_root)
 
     def _apply_cuda_pack_state(self, cuda_libs_root, device_count: int, installed: bool) -> None:
@@ -1282,9 +1288,16 @@ class SubtitlesSettingsPanel(FormPanel):
 
     def _setup_button_text(self) -> str:
         """ "Set up speech-to-text (about N MB)": engine plus the model still missing."""
-        model_mb = 0 if self._model_downloaded_cache else _MODEL_APPROX_MB.get(self.get_model(), 0)
+        model_mb = 0 if self._model_downloaded_cache else model_manager.MODEL_APPROX_MB.get(self.get_model(), 0)
         total = asr_pack_installer.PACK.approx_download_mb + model_mb
         return tr_format(self.tr("Set up speech-to-text (about %1 MB)"), str(total))
+
+    def _model_button_text(self) -> str:
+        """ "Download model (about N MB)" for the selected model."""
+        size = model_manager.MODEL_APPROX_MB.get(self.get_model())
+        if size is None:
+            return self.tr("Download model")
+        return tr_format(self.tr("Download model (about %1 MB)"), size)
 
     def _refresh_setup_button_text(self) -> None:
         self.download_engine_button.setText(self._setup_button_text())
@@ -1297,6 +1310,7 @@ class SubtitlesSettingsPanel(FormPanel):
         can re-probe the install state. The probe is off-thread and coalesces.
         """
         self._refresh_setup_button_text()
+        self.download_model_button.setText(self._model_button_text())
         self._refresh_state_async(self.get_model(), self._models_root, self._cuda_libs_root)
 
     def _on_asr_pack_download_clicked(self) -> None:
@@ -1366,15 +1380,21 @@ class SubtitlesSettingsPanel(FormPanel):
         """Set the VAD-pack status label text (shown next to the Download button)."""
         self.set_status_text(self.vad_status_label, text, status=self._install_status_kind(text))
 
-    def notify_vad_pack_download_finished(self, onnx_pack_root) -> None:
+    def notify_vad_pack_download_finished(self, onnx_pack_root, ok: bool = True) -> None:
         """Clear the in-flight guard and refresh the VAD-pack button after a download.
 
-        Wired to the download worker's finish callback (success or failure).
-        Re-probes onnxruntime importability + the install flag (off-thread) so the
-        label/button reflect the new on-disk state.
+        Wired to the download worker's finish callback (success or failure). On
+        success, re-probes onnxruntime importability + the install flag
+        (off-thread) so the label/button reflect the new on-disk state. On failure
+        only the button is restored: a re-probe would overwrite the error (the
+        same rule as ``notify_asr_download_finished``). The Video OCR setup leaves
+        ``ok`` alone: it can install this pack and still fail on its models.
         """
         self._vad_pack_active = False
         self._onnx_pack_root = onnx_pack_root
+        if not ok:
+            self.download_vad_button.setEnabled(True)
+            return
         self._refresh_state_async(self.get_model(), self._models_root, self._cuda_libs_root)
 
     def _apply_vad_pack_state(self, onnxruntime_importable: bool, installed: bool) -> None:
@@ -1446,6 +1466,7 @@ class SubtitlesSettingsPanel(FormPanel):
         finally:
             self.model_combo.blockSignals(False)
         self._refresh_setup_button_text()
+        self.download_model_button.setText(self._model_button_text())
         # Persisted-device hygiene: a value not offered on this platform (e.g. a
         # config carrying "vulkan" opened on macOS, or any unknown value) must
         # not silently round-trip. Fall back to "auto" so get_device()/contribute()
@@ -1458,6 +1479,9 @@ class SubtitlesSettingsPanel(FormPanel):
         self._bin_root = config.bin_root
         self._alass_location = config.alass_location
         self._onnx_pack_root = config.onnx_pack_root
+        # Before the probe: a model change while it runs queues a second one
+        # with these roots.
+        self._cuda_libs_root = config.cuda_libs_root
         # One unified off-thread probe drives every status label + button state.
         if self._suppress_optional_startup:
             self._show_checking_status()

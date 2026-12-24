@@ -21,6 +21,7 @@ monkeypatch its seam functions. The underscore stays and the module path is a st
 test surface; do not rename it.
 """
 
+import contextlib
 import importlib.util
 import logging
 import os
@@ -86,6 +87,31 @@ def get_download_fn():
     import faster_whisper  # noqa: PLC0415  (intentional function-local import)
 
     return faster_whisper.download_model
+
+
+def download_connection_errors() -> tuple[type[Exception], ...]:
+    """What the function above raises when the connection fails (function-local imports).
+
+    huggingface_hub reports an unreachable Hub as ``LocalEntryNotFoundError``
+    and lets its HTTP client's own errors through mid-transfer: httpx since
+    1.0, requests before that.
+    """
+    import requests  # noqa: PLC0415
+
+    errors: list[type[Exception]] = [
+        requests.ConnectionError,
+        requests.Timeout,
+        requests.exceptions.ChunkedEncodingError,
+    ]
+    with contextlib.suppress(ImportError):
+        import httpx  # noqa: PLC0415
+
+        errors.append(httpx.TransportError)
+    with contextlib.suppress(ImportError):
+        from huggingface_hub.errors import LocalEntryNotFoundError  # noqa: PLC0415
+
+        errors.append(LocalEntryNotFoundError)
+    return tuple(errors)
 
 
 # Per-process memo: the reason the first CT2 CUDA attempt failed, or None while

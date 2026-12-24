@@ -12,6 +12,7 @@ start_validation() and check_for_updates().  Three behaviours are pinned:
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -487,14 +488,9 @@ class TestCancelJmdictMigration:
         assert controller.jmdict_migration_worker is worker
 
 
-@pytest.mark.parametrize("stale_field", ["root", "version"])
-def test_jmdict_migration_holds_root_token_uses_no_clobber_and_drops_stale_result(
-    controller,
-    test_config,
-    tmp_path,
-    monkeypatch,
-    stale_field,
-):
+@pytest.fixture
+def jmdict_migration(controller, test_config, tmp_path, monkeypatch):
+    """A started JMdict migration over a fake worker, with everything it forwards."""
     from anki_miner.config import ChainEntry
 
     xml = tmp_path / "JMdict_e"
@@ -507,38 +503,50 @@ def test_jmdict_migration_holds_root_token_uses_no_clobber_and_drops_stale_resul
         dictionary_chain=(ChainEntry(kind="indexed", dict_id="jmdict-english", enabled=True),),
     )
     controller._window.config = config
-    token = object()
     panel = MagicMock()
-    panel.hold_mutation.return_value = token
+    panel.hold_mutation.return_value = object()
     controller.set_dictionary_mutation_panel(panel)
     worker = MagicMock()
-    worker.import_finished = MagicMock()
-    worker.failed = MagicMock()
-    worker.finished = MagicMock()
-    worker.start = MagicMock()
-    worker.deleteLater = MagicMock()
     worker.isRunning.return_value = True
     factory = MagicMock(return_value=worker)
     monkeypatch.setattr("anki_miner.gui.workers.import_worker.ImportWorker.for_jmdict", factory)
-    forwarded: list[tuple[str, dict]] = []
-    controller.jmdict_migration_finished.connect(lambda dict_id, meta: forwarded.append((dict_id, meta)))
+    forwarded: list[tuple] = []
+    controller.jmdict_migration_finished.connect(lambda dict_id, meta: forwarded.append(("finished", dict_id, meta)))
+    controller.jmdict_migration_unfinished.connect(lambda error: forwarded.append(("unfinished", error)))
 
     assert controller.maybe_migrate_jmdict(config) is True
+    return SimpleNamespace(config=config, panel=panel, worker=worker, factory=factory, forwarded=forwarded)
 
-    panel.hold_mutation.assert_called_once_with("jmdict-migration")
-    factory.assert_called_once_with(xml, config.dicts_root, overwrite=False)
-    worker.start.assert_called_once()
 
-    controller._window.config = (
-        replace(config, dicts_root=tmp_path / "other-dicts")
-        if stale_field == "root"
-        else replace(config, config_version=42)
-    )
-    worker.import_finished.connect.call_args.args[0]("jmdict-english", {"entry_count": 2})
-    assert forwarded == []
+def test_jmdict_migration_holds_root_token_uses_no_clobber_and_drops_stale_result(
+    controller, jmdict_migration, tmp_path
+):
+    m = jmdict_migration
+    m.panel.hold_mutation.assert_called_once_with("jmdict-migration")
+    m.factory.assert_called_once_with(m.config.jmdict_path, m.config.dicts_root, overwrite=False)
+    m.worker.start.assert_called_once()
 
-    worker.finished.connect.call_args.args[0]()
-    panel.release.assert_called_once_with(token)
+    controller._window.config = replace(m.config, dicts_root=tmp_path / "other-dicts")
+    m.worker.import_finished.connect.call_args.args[0]("jmdict-english", {"entry_count": 2})
+    assert m.forwarded == [("unfinished", "")]
+
+    m.worker.finished.connect.call_args.args[0]()
+    m.panel.release.assert_called_once_with(m.panel.hold_mutation.return_value)
+
+
+def test_jmdict_migration_result_survives_a_setting_saved_meanwhile(controller, jmdict_migration):
+    """Any save bumps config_version; the finished index is still the one in use."""
+    m = jmdict_migration
+    controller._window.config = replace(m.config, config_version=42)
+    m.worker.import_finished.connect.call_args.args[0]("jmdict-english", {"entry_count": 2})
+    assert m.forwarded == [("finished", "jmdict-english", {"entry_count": 2})]
+
+
+def test_jmdict_migration_reports_a_failed_and_a_cancelled_end(jmdict_migration):
+    m = jmdict_migration
+    m.worker.failed.connect.call_args.args[0]("no element found")
+    m.worker.cancelled.connect.call_args.args[0]()
+    assert m.forwarded == [("unfinished", "no element found"), ("unfinished", "")]
 
 
 class TestStartYtdlpUpdate:

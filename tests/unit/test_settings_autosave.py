@@ -14,9 +14,10 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QMessageBox
 
-from anki_miner.config import AnkiMinerConfig, ChainEntry
+from anki_miner.config import AnkiMinerConfig, ChainEntry, FreqEntry
 from anki_miner.gui.utils.config_commit import ConfigCommitError, ConfigCommitResult
 from anki_miner.gui.widgets.settings_tab import SettingsTab
 from anki_miner.gui.workers.import_worker import ImportWorker
@@ -631,3 +632,44 @@ class TestAutoUpdateDictionaries:
     def test_a_reload_shows_the_saved_value(self, tab, test_config):
         tab.update_config(replace(test_config, auto_update_dictionaries=False))
         assert tab.dictionary_panel.auto_update_checkbox.isChecked() is False
+
+
+def test_a_frequency_source_change_updates_the_ignored_range_warning(test_config, qtbot):
+    """Word Filters stops saying the range is ignored once the list it asks for is added."""
+    widget: SettingsTab | None = None
+
+    def commit(config: AnkiMinerConfig) -> None:
+        assert widget is not None
+        widget.update_config(config)
+
+    widget = _build_tab(replace(test_config, max_frequency_rank=10000, frequency_chain=()), qtbot, commit)
+    try:
+        warning = widget.filtering_panel.max_frequency_warning
+        assert not warning.isHidden()
+
+        widget._persist_frequency_chain_change((FreqEntry(source_id="jpdb", enabled=True),))
+        assert warning.isHidden()
+
+        assert widget._commit_frequency_removal(()).persisted
+        assert not warning.isHidden()
+    finally:
+        _teardown_tab(widget, qtbot)
+
+
+def test_close_flush_saves_a_rank_typed_without_leaving_the_box(test_config, qtbot):
+    """The rank boxes report a typed number only on Enter or focus-out, which a close never sends."""
+    committed: list[AnkiMinerConfig] = []
+    widget = _build_tab(replace(test_config, max_frequency_rank=0), qtbot, committed.append)
+    try:
+        widget._debounce_timer.setInterval(60_000)
+        editor = widget.filtering_panel.max_frequency_spinbox.lineEdit()
+        editor.selectAll()
+        QTest.keyClicks(editor, "10000")
+        # The debounce passed while the caret was still in the box.
+        widget._on_debounce_timeout()
+
+        widget.flush_pending_settings()
+
+        assert committed[-1].max_frequency_rank == 10000
+    finally:
+        _teardown_tab(widget, qtbot)

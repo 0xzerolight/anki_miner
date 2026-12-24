@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Pobierz plik dla swojej platformy z [najnowszego wydania](https://github.com/0xz
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (inne) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Bez zrzutów ekranu AVIF i bez usuwania ciszy w generowanych napisach.
+¹ Bez zrzutów ekranu AVIF, bez OCR wideo i bez usuwania ciszy w generowanych napisach.
 
 <details>
 <summary><strong>Uwagi do pierwszego uruchomienia (niepodpisane kompilacje)</strong></summary>
@@ -152,9 +152,9 @@ Pełną konfigurację środowiska programistycznego opisuje [CONTRIBUTING.md](..
 
 - **Wideo** - zbieranie z pojedynczej pary wideo/napisy, folderu wsadowego, adresów URL YouTube lub Bilibili albo z całej serii do jednej talii uporządkowanej według frekwencji.
 - **Audiobooki** - zbieranie z audiobooków, podcastów, radia i piosenek (pary audio + napisy/transkrypcja).
-- **Czytanie** - zbieranie z mangi (mokuro), powieści (`.epub`, `.txt`; jedna książka lub cały folder), samodzielnych plików napisów lub wklejonego tekstu.
+- **Czytanie** - zbieranie z mangi (mokuro), powieści (`.epub`, `.txt`, `.pdf`; jedna książka lub cały folder), samodzielnych plików napisów, wklejonego tekstu lub artykułów z sieci albo talii zdań, która jest już w Anki.
 - **Analityka** - historia zbierania, rankingi trudności, kamienie milowe.
-- **Przybornik** - generowanie napisów (lokalny Whisper), korekta czasu napisów (ffsubsync/alass), kondensowanie mediów do audio z samymi dialogami, pobieranie wideo/audio/napisów z każdej witryny obsługiwanej przez yt-dlp, kopiowanie wartej nauki części gotowej talii do nowej, uzupełnianie pól w istniejących kartach, OCR obrazów stron mangi do plików .mokuro (mokuro) oraz synchronizacja audiobooka z tekstem książki (Synchr. audiobooka).
+- **Przybornik** - generowanie napisów (lokalny Whisper), korekta czasu napisów (ffsubsync/alass), kondensowanie mediów do audio z samymi dialogami, pobieranie wideo/audio/napisów z każdej witryny obsługiwanej przez yt-dlp, kopiowanie wartej nauki części gotowej talii do nowej, uzupełnianie pól w istniejących kartach, OCR obrazów stron mangi do plików .mokuro (mokuro), synchronizacja audiobooka z tekstem książki (Synchr. audiobooka), odczyt wypalonych napisów (OCR wideo), zapisywanie ścieżek z wideo, sprawdzanie, ile już znasz (Czytelność), oraz wyrównywanie głośności kart.
 - **Ustawienia** - wszystko, co można skonfigurować.
 
 ## Inne funkcje
@@ -163,7 +163,7 @@ Pełną konfigurację środowiska programistycznego opisuje [CONTRIBUTING.md](..
 - Kurator słów - przegląd każdego kandydata przed utworzeniem kart, ze sceną, stroną mangi i hasłem słownikowym obok siebie.
 - Cofnięcie przebiegu - usunięcie notatek utworzonych przez przebieg prosto z okna jego wyników.
 - Rozbudowane filtrowanie: i+1, zakres pozycji frekwencji, czarna lista, wyrażenia regularne, zbiory słów i inne.
-- Import słowników Yomitan offline - definicje, akcent toniczny, frekwencja - połączone w łańcuch według priorytetu.
+- Import słowników offline (Yomitan, StarDict, CSV) - definicje, akcent toniczny, frekwencja - połączone w łańcuch według priorytetu.
 - Wiele list frekwencji połączonych w łańcuch według priorytetu.
 - Audio słów na kartach z lokalnych pakietów audio, JapanesePod101, Google TTS lub Microsoft Edge TTS.
 - Audio zdań na kartach z Czytania z Google Translate TTS albo Naver Papago dla japońskiego i koreańskiego (domyślnie wyłączone).

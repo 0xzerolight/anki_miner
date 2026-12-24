@@ -26,9 +26,12 @@ import pytest
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.services.ytdlp_invocation import (
     COOKIE_TAGS,
+    UNAVAILABLE_MESSAGES,
     classify_error_tail,
     cookie_args,
     cookie_failure_message,
+    login_with_cookies_message,
+    rate_limit_message,
     ytdlp_supports_js_runtimes,
     ytdlp_supports_remote_components,
 )
@@ -106,18 +109,93 @@ class TestNonCookieClassification:
         "stderr",
         [
             "ERROR: Video unavailable",
-            "ERROR: [youtube] abc123: Private video. Sign in if you've been granted access",
+            "ERROR: unable to download video data: HTTP Error 403: Forbidden",
+            # A lookup yt-dlp repeated is not why it failed in the end.
+            "WARNING: [youtube] Failed to resolve 'www.youtube.com'. Retrying (1/3)...\n"
             "ERROR: unable to download video data: HTTP Error 403: Forbidden",
             "",
         ],
     )
     def test_unrecognized_returns_none(self, stderr: str) -> None:
-        """Unknown failures must stay unclassified so callers show the raw tail.
-
-        Note the private-video case: it contains "sign in" but not "confirm", so
-        it must not be mistaken for the bot wall and sent to the cookies remedy.
-        """
+        """Unknown failures must stay unclassified so callers show the raw tail."""
         assert classify_error_tail(stderr.lower()) is None
+
+    @pytest.mark.parametrize(
+        ("stderr", "site"),
+        [
+            (
+                "ERROR: [youtube] abc123: Video unavailable. This content isn't available, try again later. The current "
+                "session has been rate-limited by YouTube for up to an hour. It is recommended to use `-t sleep`",
+                "YouTube",
+            ),
+            (
+                "[youtube] abc123: Downloading webpage\n"
+                "ERROR: Unable to download video subtitles for 'ja': HTTP Error 429: Too Many Requests",
+                "YouTube",
+            ),
+            ("ERROR: [vimeo] 1: Unable to download webpage: HTTP Error 429: Too Many Requests", "The site"),
+        ],
+    )
+    def test_rate_limit(self, stderr: str, site: str) -> None:
+        assert classify_error_tail(stderr.lower()) == "rate_limited"
+        assert rate_limit_message(stderr.lower()) == (
+            f"{site} is limiting your downloads. Wait up to an hour, then retry."
+        )
+
+    @pytest.mark.parametrize(
+        ("stderr", "expected"),
+        [
+            # Contains "sign in" but not "confirm": not the bot wall.
+            (
+                "ERROR: [youtube] abc123: Private video. Sign in if you've been granted access to this video. "
+                "Use --cookies-from-browser or --cookies for the authentication.",
+                "private",
+            ),
+            (
+                "ERROR: [youtube] abc123: Join this channel to get access to members-only content like this video, "
+                "and other exclusive perks.",
+                "members_only",
+            ),
+            ("ERROR: [youtube] abc123: Video unavailable. This video has been removed by the uploader", "removed"),
+            (
+                "ERROR: [youtube] abc123: Video unavailable. This video is no longer available because the YouTube "
+                "account associated with this video has been terminated.",
+                "removed",
+            ),
+            (
+                "ERROR: [youtube] abc123: The uploader has not made this video available in your country\n"
+                "You might want to use a VPN or a proxy server (with --proxy) to workaround.",
+                "geo_blocked",
+            ),
+            (
+                "ERROR: [youtube] abc123: Unable to download API page: HTTPSConnection(host='www.youtube.com', "
+                "port=443): Failed to resolve 'www.youtube.com' ([Errno -3] Temporary failure in name resolution)",
+                "offline",
+            ),
+        ],
+    )
+    def test_everyday_reasons_classify(self, stderr: str, expected: str) -> None:
+        assert classify_error_tail(stderr.lower()) == expected
+        assert expected in UNAVAILABLE_MESSAGES
+
+
+class TestLoginWithCookiesMessage:
+    """A login wall despite cookies must not say to set cookies."""
+
+    def test_browser(self) -> None:
+        config = AnkiMinerConfig(youtube_cookies_from_browser="firefox")
+        assert login_with_cookies_message(config, "YouTube", "YouTube") == (
+            "YouTube still asks for a login with the cookies from Firefox. Log in to YouTube in Firefox, then retry."
+        )
+
+    def test_the_file_wins_over_the_browser(self) -> None:
+        config = AnkiMinerConfig(youtube_cookies_from_browser="firefox", youtube_cookies_file=Path("/c.txt"))
+        assert login_with_cookies_message(config, "The site", "it") == (
+            "The site still asks for a login with your cookies.txt. Export a new one, then retry."
+        )
+
+    def test_no_cookies(self) -> None:
+        assert login_with_cookies_message(AnkiMinerConfig(), "YouTube", "YouTube") is None
 
 
 class TestCookieFailureMessage:
@@ -213,6 +291,20 @@ class TestCapabilityProbeLogging:
             ytdlp_supports_remote_components.cache_clear()
         assert "flag=--remote-components" in caplog.text
         assert "TimeoutExpired" in caplog.text
+
+    def test_a_probe_that_timed_out_is_asked_again(self) -> None:
+        """One slow --help must not switch the flag off for the rest of the session."""
+        help_text = MagicMock(returncode=0, stdout="--js-runtimes RUNTIMES\n", stderr="")
+        ytdlp_supports_js_runtimes.cache_clear()
+        try:
+            slow = subprocess.TimeoutExpired(cmd="yt-dlp", timeout=30)
+            with patch("subprocess.run", side_effect=[slow, help_text]) as run:
+                assert ytdlp_supports_js_runtimes("/slow/yt-dlp") is False
+                assert ytdlp_supports_js_runtimes("/slow/yt-dlp") is True
+                assert ytdlp_supports_js_runtimes("/slow/yt-dlp") is True  # an answer is kept
+            assert run.call_count == 2
+        finally:
+            ytdlp_supports_js_runtimes.cache_clear()
 
     def test_success_records_both_capabilities(self, caplog: pytest.LogCaptureFixture) -> None:
         help_text = MagicMock(returncode=0, stdout="--js-runtimes RUNTIMES\n--paths TYPES\n", stderr="")

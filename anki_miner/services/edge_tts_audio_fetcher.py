@@ -41,6 +41,7 @@ from websockets.typing import Origin
 
 from anki_miner.services.audio_fetch_common import (
     MAX_AUDIO_BYTES,
+    SourceBreaker,
     first_candidate_hit,
     is_mp3,
     log_fetch_outcome,
@@ -48,7 +49,7 @@ from anki_miner.services.audio_fetch_common import (
     scrub_url_secrets,
 )
 from anki_miner.utils.atomic_io import atomic_write_path
-from anki_miner.utils.file_utils import safe_filename
+from anki_miner.utils.file_utils import safe_stem
 from anki_miner.utils.text_utils import is_kana_only
 
 logger = logging.getLogger(__name__)
@@ -240,6 +241,7 @@ def synthesize_edge_to_cache(
     source: str = "edgetts",
     word: str,
     reading: str = "",
+    breaker: SourceBreaker | None = None,
 ) -> Path | None:
     """Speak *text* with *voice* and atomically cache it at *mp3_path*.
 
@@ -255,12 +257,25 @@ def synthesize_edge_to_cache(
         mp3_path.parent.mkdir(parents=True, exist_ok=True)
         if mp3_path.exists() and mp3_path.stat().st_size > 0:
             return mp3_path
+        if breaker is not None and breaker.stopped:
+            return None
         if cancelled_check is not None and cancelled_check():
             return None
         time.sleep(delay)
         if cancelled_check is not None and cancelled_check():
             return None
-        body = _synthesize(voice, text)
+        try:
+            body = _synthesize(voice, text)
+        except OSError:  # refused, unresolved, TLS or timed out: nobody answered
+            if breaker is not None:
+                breaker.failed()
+            raise
+        except Exception:
+            if breaker is not None:
+                breaker.answered()
+            raise
+        if breaker is not None:
+            breaker.answered()
         if not body:
             failure_counts["non_audio"] += 1
             log_fetch_outcome(logger, source, word, reading, EDGE_TTS_ENDPOINT, bytes_=0, reason="empty_body")
@@ -330,6 +345,7 @@ class EdgeTtsAudioFetcher:
         self._voice = voice
         self._speakable = speakable
         self._failure_counts = new_failure_counts()
+        self.breaker = SourceBreaker("Microsoft Edge")
 
     def _speakable_text(self, mined_form: str, reading: str) -> str | None:
         """The text to synthesise for this pair, or None when the pair is skipped."""
@@ -344,7 +360,7 @@ class EdgeTtsAudioFetcher:
         # The stem doubles as the Anki media filename. The voice names the
         # language and the speaker, so no stem collides with another voice's
         # file or with the Google leg's, and no language code is needed here.
-        return self._cache_dir / f"{safe_filename(f'edgetts_{self._voice}_{mined_form}_{reading}')}.mp3"
+        return self._cache_dir / f"{safe_stem(f'edgetts_{self._voice}_{mined_form}_{reading}')}.mp3"
 
     def fetch(
         self,
@@ -367,6 +383,7 @@ class EdgeTtsAudioFetcher:
             cancelled_check=cancelled_check,
             word=mined_form,
             reading=reading,
+            breaker=self.breaker,
         )
 
     def fetch_candidates(

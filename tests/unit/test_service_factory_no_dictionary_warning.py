@@ -11,7 +11,7 @@ from anki_miner.config import AnkiMinerConfig, ChainEntry
 from anki_miner.gui.utils import service_factory
 from anki_miner.gui.utils.service_factory import ServiceLoadResult, build_definition_service
 
-NO_DICT_SNIPPET = "Cards will have no definitions"
+NO_DICT_SNIPPET = "Mining needs a dictionary"
 
 
 class _FakeProvider:
@@ -58,7 +58,7 @@ def test_built_but_unavailable_provider_warns_no_dictionary(test_config):
     config = _chain_config(test_config, ChainEntry(kind="indexed", dict_id="broken", enabled=True))
     broken = _FakeProvider("broken", available=False)
     load_result = _build(config, [broken])
-    # PRESENCE assertion: "Skipping unavailable provider(s)" co-emits here.
+    # PRESENCE assertion: the per-dictionary warning co-emits here.
     assert any(NO_DICT_SNIPPET in w for w in load_result.warnings)
 
 
@@ -81,3 +81,9 @@ def test_zero_enabled_entries_warns_no_dictionary(test_config):
 def test_no_dictionary_warning_helper_is_actionable():
     text = service_factory._no_dictionary_warning()
     assert "Settings" in text and "Dictionaries" in text
+
+
+def test_a_mining_run_drops_only_the_no_dictionary_warning():
+    # The run refuses to start for the same reason and says so itself.
+    load_result = ServiceLoadResult(warnings=["Frequency list X", service_factory._no_dictionary_warning()])
+    assert service_factory.mining_warnings(load_result) == ["Frequency list X"]

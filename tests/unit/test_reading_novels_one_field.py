@@ -87,7 +87,7 @@ def test_a_dropped_subtitle_names_the_right_tab(tab, tmp_path):
     event = MagicMock()
     with patch(_URLS, return_value=[_url(subtitle)]):
         tab.dropEvent(event)
-    assert "Subtitle files are mined in Reading → Subtitle Files." in tab.log_widget.text_edit.toPlainText()
+    assert tab.issue_banner().current_issue().summary == "Subtitle files are mined in Reading → Subtitle Files."
 
 
 def test_a_pdf_book_is_mined(tab, tmp_path):

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
+import pysubs2
 import pytest
 
 from anki_miner.services.sync_engines import _ffsubsync_child
@@ -109,6 +110,36 @@ class TestSupervisedParent:
         assert result.engine == "ffsubsync"
         assert result.offset_seconds == 1.5
         assert result.framerate_scale == 1.0
+
+    @pytest.mark.parametrize(
+        ("shifts", "scale", "reported"),
+        [
+            ([0] * 5 + [-10_000] * 10, 1.0, None),
+            ([-10_000] * 15, 1.0, -10.0),
+            ([-10_000] * 15, 0.96, -10.0),
+        ],
+    )
+    def test_split_offset_is_reported_only_when_every_line_moved_by_it(self, cfg, paths, shifts, scale, reported):
+        """Split mode's offset is the median of the per-line shifts, not one shift."""
+        reference, in_sub, out = paths
+        starts = [20_000 + i * 3000 for i in range(15)]
+
+        def _write(path: Path, times: list[int]) -> None:
+            subs = pysubs2.SSAFile()
+            subs.events = [pysubs2.SSAEvent(start=t, end=t + 1000, text=f"line {i}") for i, t in enumerate(times)]
+            subs.save(str(path), encoding="utf-8")
+
+        _write(in_sub, starts)
+
+        def _run(command: Any, **kwargs: Any) -> SupervisedResult:
+            _write(out, [round(t * scale) + shift for t, shift in zip(starts, shifts, strict=True)])
+            return _supervised(_verdict_line(offset=-10.0, scale=scale))
+
+        with patch(_RESOLVE_FFMPEG, return_value="ffmpeg"), patch(_RUN_SUPERVISED, side_effect=_run):
+            result = sync_with_ffsubsync(cfg, reference, in_sub, out)
+
+        assert result.ok
+        assert result.offset_seconds == reported
 
     def test_child_argv_matches_the_ffsubsync_cli_contract(self, cfg, paths):
         """The child parses this argv with ffsubsync's own parser — pin it there."""

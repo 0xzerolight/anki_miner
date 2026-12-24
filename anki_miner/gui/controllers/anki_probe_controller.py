@@ -74,6 +74,9 @@ class AnkiProbeController:
         # note-type dropdowns in the Anki panel.
         self._name_decks_worker: SingleCallWorker | None = None
         self._name_notetypes_worker: SingleCallWorker | None = None
+        # Name-list workers still blocked on an address the user has since
+        # replaced: held until they finish, so close still joins them.
+        self._superseded_name_workers: list[SingleCallWorker] = []
         # "Did real lists come back?", NOT "did we ask?". AnkiConnect returns []
         # for an unreachable Anki as well as for an empty collection, so a latch
         # set on the attempt remembers a failure as done and the "Could not load
@@ -101,6 +104,7 @@ class AnkiProbeController:
             self._fetch_decks_worker,
             self._name_decks_worker,
             self._name_notetypes_worker,
+            *self._superseded_name_workers,
         )
 
     def shutdown(self) -> None:
@@ -125,7 +129,18 @@ class AnkiProbeController:
         """
         if getattr(self, attr, None) is worker:
             setattr(self, attr, None)
+        if worker in self._superseded_name_workers:
+            self._superseded_name_workers.remove(worker)
         worker.deleteLater()
+
+    def _supersede_name_workers(self) -> None:
+        """Step aside from name-list workers still waiting on the previous address."""
+        for worker in (self._name_decks_worker, self._name_notetypes_worker):
+            if worker is not None and still_running(worker):
+                worker.cancel()
+                self._superseded_name_workers.append(worker)
+        self._name_decks_worker = None
+        self._name_notetypes_worker = None
 
     @staticmethod
     def _alive(widget: QWidget) -> bool:
@@ -166,8 +181,6 @@ class AnkiProbeController:
             return
 
         ankiconnect_url = self._anki_panel.get_ankiconnect_url().strip()
-        if not ankiconnect_url:
-            return
         # Patch the live config with the user's in-flight input values so the
         # service hits the URL/note type currently shown in the form, not
         # whatever was last saved to disk.
@@ -230,6 +243,7 @@ class AnkiProbeController:
             return
         self._anki_panel.set_fetch_fields_button_enabled(True)
         if note_type != self._anki_panel.get_note_type().strip():
+            self._anki_panel.set_fill_status(None, "")
             return
         if ankiconnect_url is not None and ankiconnect_url != self._anki_panel.get_ankiconnect_url().strip():
             return
@@ -287,6 +301,7 @@ class AnkiProbeController:
             return
         self._anki_panel.set_fetch_fields_button_enabled(True)
         if note_type is not None and note_type != self._anki_panel.get_note_type().strip():
+            self._anki_panel.set_fill_status(None, "")
             return
         if ankiconnect_url is not None and ankiconnect_url != self._anki_panel.get_ankiconnect_url().strip():
             return
@@ -324,8 +339,6 @@ class AnkiProbeController:
             return
 
         ankiconnect_url = self._anki_panel.get_ankiconnect_url().strip()
-        if not ankiconnect_url:
-            return
         config = self._get_config()
         probe_config = replace(config, ankiconnect_url=ankiconnect_url)
 
@@ -418,8 +431,6 @@ class AnkiProbeController:
         as it does for an f-string.
         """
         ankiconnect_url = self._anki_panel.get_ankiconnect_url().strip()
-        if not ankiconnect_url:
-            return
         config = self._get_config()
         probe_config = replace(config, ankiconnect_url=ankiconnect_url)
 
@@ -450,8 +461,10 @@ class AnkiProbeController:
         # asked, not the one the panel happens to show when the answer lands.
         # A different address also drops the latches: they were earned against
         # the previous Anki, and an empty answer from this one must not inherit
-        # them, or ensure_name_lists() would never ask again.
+        # them, or ensure_name_lists() would never ask again. Nor may a fetch
+        # still waiting on that Anki stand in for this one: its answer is dropped.
         if ankiconnect_url != self._names_endpoint:
+            self._supersede_name_workers()
             self._decks_loaded = False
             self._notetypes_loaded = False
         self._names_endpoint = ankiconnect_url
@@ -544,7 +557,10 @@ class AnkiProbeController:
         self._notetypes_loaded = True
         self._anki_panel.set_available_note_types(names)
         selected = self._anki_panel.get_note_type()
-        if selected not in names:
+        if not selected:
+            # Nothing chosen yet (a fresh install): naming '' reads as a glitch.
+            self._set_notetype_status(False, QCoreApplication.translate("AnkiSettingsPanel", "Select a note type…"))
+        elif selected not in names:
             self._set_notetype_status(
                 False,
                 tr_format(

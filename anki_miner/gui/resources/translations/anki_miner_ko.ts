@@ -540,6 +540,10 @@ Anki에서 삭제하시겠습니까? 복습 기록도 함께 삭제됩니다. �
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>노트 유형 선택…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>양사 필드</translation>
     </message>
@@ -740,10 +744,6 @@ Anki에서 삭제하시겠습니까? 복습 기록도 함께 삭제됩니다. �
         <translation>새 카드를 추가할 덱입니다.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>노트 유형 선택…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>노트 유형</translation>
     </message>
@@ -868,8 +868,8 @@ Anki에서 삭제하시겠습니까? 복습 기록도 함께 삭제됩니다. �
         <translation>표현 오디오 필드</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>단어 발음 오디오입니다. 비워 두면 사용하지 않습니다. 소스는 오디오 설정에서 구성하세요.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>단어 발음 오디오입니다. 비워 두면 사용하지 않습니다. 소스는 설정 → 단어 오디오에 있습니다.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -980,8 +980,8 @@ Anki에서 삭제하시겠습니까? 복습 기록도 함께 삭제됩니다. �
         <translation>번역 필드</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>문장에 해당하는 보조 언어 자막 줄을 저장합니다(동영상 -&gt; 단일, 문장에서 보조 자막을 사용하도록 설정한 경우). 비워 두면 건너뜁니다.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>두 번째 자막의 번역 줄을 저장합니다. 설정 → 문장에서 켜세요. 비워 두면 건너뜁니다.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1140,6 +1140,14 @@ Continue anyway?</source>
         <translation>Anki Miner v%1 다운로드 중</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>업데이트를 다운로드할 수 없습니다. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>업데이트를 설치할 수 없습니다: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>실행 중인 작업을 완료하거나 취소한 후 다시 시작하여 업데이트하세요.</translation>
     </message>
@@ -1232,8 +1240,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 지원 형식: AJT(index.json + media/), NHK16(entries.json + audio/), Forvo(화자별 하위 폴더), JPod 레거시({reading} - {expression} 파일 이름).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>이 오디오 팩은 이미 설치되어 있습니다.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>팩 %1/%2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>오디오 팩을 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>가져온 항목이 없습니다.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1248,10 +1268,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
         <translation>남은 팩을 처리하기 전에 취소되었습니다.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>가져온 항목이 없습니다.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>오디오 팩 추가됨</translation>
     </message>
@@ -1262,10 +1278,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>Cancelling…</source>
         <translation>취소하는 중…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>오디오 팩을 가져올 수 없습니다.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1294,6 +1306,10 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Android 오디오 데이터베이스를 추가할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>이 Android 오디오 데이터베이스는 이미 설치되어 있습니다.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1966,6 +1982,10 @@ No index files are deleted.</source>
         <translation>시리즈 마이닝 중 %1/%2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>일부 에피소드를 마이닝할 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>폴더를 찾을 수 없음: %1</translation>
     </message>
@@ -2070,6 +2090,22 @@ No index files are deleted.</source>
         <translation>오디오북 싱크</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>작성된 자막 없음 — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>이 오디오에는 책과 일치하는 내용이 없습니다.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>이 파일의 오디오를 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>책을 열 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>오디오북</translation>
     </message>
@@ -2080,6 +2116,10 @@ No index files are deleted.</source>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>오디오북을 전사하고 책의 문장을 그에 맞춰 타이밍을 정하여 각 오디오 파일 옆에 .srt를 작성합니다. 폴더는 파일 이름 순서대로 한 권의 책으로 읽습니다.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>EPUB 또는 텍스트 파일:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2100,10 +2140,6 @@ No index files are deleted.</source>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>폴더의 모든 오디오 파일을 파일 이름 순서대로 각각 .srt 하나로 만듭니다. 책 폴더(각각 EPUB과 오디오 포함)를 담은 폴더를 고르면 모든 책을 차례로 싱크합니다.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>EPUB 또는 텍스트 파일:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2214,6 +2250,10 @@ No index files are deleted.</source>
         <translation>출력 폴더에 쓸 수 없습니다.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>해당 출력 폴더가 더 이상 존재하지 않습니다.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>전사 모델이 준비되지 않았습니다: %1</translation>
     </message>
@@ -2228,6 +2268,10 @@ No index files are deleted.</source>
     <message>
         <source>Books: %1 — %2</source>
         <translation>책: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>그래픽 카드를 사용할 수 없습니다. 더 느린 CPU로 전사합니다.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2248,12 +2292,12 @@ No index files are deleted.</source>
         <translation>%1을(를) 불러올 수 없습니다: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>해당 책을 불러올 수 없습니다</translation>
+        <source>its book could not be loaded</source>
+        <translation>책을 불러올 수 없음</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>건너뜀, 이미 있음</translation>
+        <source>already exists</source>
+        <translation>이미 있음</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2280,7 +2324,7 @@ No index files are deleted.</source>
         <translation>문장 %1개 타이밍 지정, 사이의 %2개는 오디오 없음</translation>
     </message>
     <message>
-        <source>No speech detected</source>
+        <source>no speech detected</source>
         <translation>음성이 감지되지 않음</translation>
     </message>
     <message>
@@ -2878,12 +2922,12 @@ No index files are deleted.</source>
         <translation>자막이 없을 때 로컬 Whisper 모델로 오디오에서 자막을 생성합니다.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>리소스 저장 폴더 이동</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>사전 저장 폴더 변경</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>사전과 기타 색인된 리소스의 저장 위치를 옮기거나, 디스크에서 복원하거나, 모두 다시 가져옵니다.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>사전을 저장할 위치를 선택합니다. 이미 설치된 사전은 이동되지 않습니다. 디스크에서 복원과 모두 다시 가져오기도 같은 페이지에 있습니다.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2950,8 +2994,8 @@ No index files are deleted.</source>
         <translation>장면에서 정지 화면을 캡처해 카드에 넣습니다. 만화 그림을 말풍선에 맞춰 자르기를 켜면 페이지 전체 대신 말풍선과 그 주변 그림을 보여 줍니다.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>움직이는 클립(GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>움직이는 클립(AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2986,8 +3030,8 @@ No index files are deleted.</source>
         <translation>카드 스타일 / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>기본 제공 카드 스타일이나 직접 작성한 CSS를 적용합니다.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>정의에는 각 사전의 고유 스타일을 포함한 스타일이 자동으로 적용됩니다. 이전 카드의 스타일을 새로 고치려면 유틸리티 → 카드 보충에서 스타일을 사용하세요.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3038,6 +3082,14 @@ No index files are deleted.</source>
         <translation>AnkiConnect 주소를 설정합니다. 새로 고침은 실행 중인 Anki와의 연결을 다시 확인합니다. AnkiConnect에 API 키가 설정되어 있으면 주소에 추가하세요: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner는 모든 요청에 키를 보내며 로그에는 절대 기록하지 않습니다.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Anki Miner와 함께 Anki 열기</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Anki Miner를 열 때 Anki가 실행 중이 아니면 Anki를 시작합니다.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>마이닝 후 Anki 동기화</translation>
     </message>
@@ -3054,12 +3106,36 @@ No index files are deleted.</source>
         <translation>자동으로 채우기는 노트 유형의 필드를 읽어 모든 매핑을 채웁니다. Lapis, Kiku, Senren(일본어 전용)과 Anki Miner Note는 인식되어 모두 채워집니다.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>카드 유형 선택</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>JP Mining Note처럼 표시 필드가 있는 노트 유형에서 각 단어를 어떤 카드로 만들지 선택합니다: 단어 + 문장, 클릭, 문장, 오디오.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>등장 순서대로 카드 만들기</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>단어가 미디어에 등장하는 순서대로 Anki에 카드를 추가합니다.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>문장에서 마이닝한 단어 굵게 표시</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>카드의 문장 필드에서 마이닝한 단어를 굵게 표시합니다.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>자막 줄에 걸친 전체 문장 마이닝</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>인접한 자막 줄을 이어 붙여 카드에 문장 조각 대신 전체 문장이 들어가도록 합니다.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3138,8 +3214,8 @@ No index files are deleted.</source>
         <translation>오디오북을 EPUB와 싱크</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>오디오북을 전사하고 책의 문장에 타이밍을 맞춰 오디오북 탭, 읽기 → 자막 파일 또는 리더에서 쓸 수 있는 .srt를 만듭니다. 같은 오디오를 다시 실행하면 다시 전사하지 않고 저장된 전사본을 재사용합니다.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>오디오북을 전사하고 책의 문장을 그에 맞춰 타이밍을 정하여, 오디오북 탭, 읽기 → 자막 파일 또는 리더 앱에서 사용할 수 있는 .srt를 작성합니다. 같은 오디오로 다시 실행하면 새로 전사하지 않고 저장된 전사본을 재사용합니다.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3340,8 +3416,8 @@ No index files are deleted.</source>
         <translation>이 검사 이후 설정이 변경되었습니다. 적용하기 전에 다시 검사하세요.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Anki에서 덱 이름을 가져올 수 없어 모든 덱을 검사합니다.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Anki에서 덱 이름을 가져올 수 없습니다. Anki가 실행 중인가요?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3536,8 +3612,8 @@ No index files are deleted.</source>
         <translation>노트 유형에 없는 필드: {fields}. 설정 → 카드 및 Anki에서 수정하세요.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>건너뜀(리소스가 로드되지 않음): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>설정에 소스가 없어 건너뜀: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3586,8 +3662,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>일부 노트에 태그를 추가하지 못했습니다(로그 참조).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>일부 노트에 태그를 추가하지 못했습니다.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3599,6 +3675,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
         <translation>
             <numerusform>미디어 파일 %n개를 Anki에 추가할 수 없습니다. 다시 검사하여 재시도하세요.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>카드 보충을 완료할 수 없습니다. 노트 %n개는 이미 업데이트되었습니다.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3732,6 +3814,30 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>이 ffmpeg 빌드로는 선택한 형식으로 쓸 수 없습니다. 다른 형식을 선택하거나 다른 ffmpeg 빌드를 설치하세요.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>이 파일의 자막을 찾을 수 없습니다. 자막 파일을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>선택한 자막 트랙이 이 파일에 없습니다.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>이 파일에는 이미지 자막만 있어 압축할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>이 파일에 든 자막을 읽을 수 없습니다. 자막 파일을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>이 파일의 자막에서 대사를 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>이 파일에는 오디오 트랙이 없습니다.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>입력</translation>
     </message>
@@ -3742,22 +3848,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>동영상이나 오디오 파일을 말하는 대사만 남도록 압축합니다.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>미디어 파일:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>자막 파일:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>미디어 폴더:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>자막 폴더:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3780,6 +3870,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>선택한 폴더의 모든 미디어 파일을 압축합니다.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>미디어 파일:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>이 입력란에는 동영상 또는 오디오 파일을 지정해야 합니다.</translation>
     </message>
@@ -3800,6 +3894,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>압축할 오디오 트랙 또는 내장 자막 트랙을 선택합니다.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>자막 파일:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>선택 사항 — 자동으로 찾음</translation>
     </message>
@@ -3808,16 +3906,32 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>이 입력란에는 자막 파일을 지정해야 합니다.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>미디어 폴더:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>자막 폴더:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>선택 사항입니다. 설정하면 에피소드 번호로 미디어와 자막을 짝짓고, 그렇지 않으면 파일마다 자동 감지합니다.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>옵션</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>여백:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>자막 오프셋:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>형식:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>옵션</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3828,20 +3942,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>병합하기 전에 각 대사 줄 앞뒤에 남겨 둘 무음 길이입니다.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>자막 오프셋:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> 초</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>자막 타이밍 조정(양수 = 늦게, 음수 = 빠르게)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>형식:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3944,12 +4050,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>병합된 파일이 이미 있습니다. 이름을 바꾸거나 덮어쓰기를 선택하세요.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>해당 폴더에서 미디어 파일을 찾을 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>여러 미디어 파일이 같은 출력 파일에 쓰게 됩니다.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>출력 폴더에 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>해당 출력 폴더가 더 이상 존재하지 않습니다.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -3972,10 +4086,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>해당 자막 폴더가 더 이상 존재하지 않습니다.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>해당 폴더에서 미디어 파일을 찾을 수 없습니다.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>해당 미디어 폴더를 검사할 수 없습니다.</translation>
     </message>
@@ -3984,8 +4094,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>미디어 파일 %2개 중 %1개가 짝지어졌습니다.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>짝이 없는 미디어 파일: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>자막을 찾을 수 없음: %1 외 %2개.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>자막을 찾을 수 없음: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4014,8 +4128,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>병합 중: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>건너뜀, 이미 있음</translation>
+        <source>already exists</source>
+        <translation>이미 있음</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4056,6 +4170,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>대사 줄을 찾을 수 없음: %1</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1에 오디오 트랙이 없습니다.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4140,10 +4258,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>취소</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>시즌 폴더</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>동영상 폴더:</translation>
     </message>
@@ -4164,6 +4278,18 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>번역 오프셋:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>덱 이름:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>단어 선택:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>시즌 폴더</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> 초</translation>
     </message>
@@ -4178,14 +4304,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Deck Settings</source>
         <translation>덱 설정</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>덱 이름:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>단어 선택:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4354,12 +4472,16 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>원본 덱:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>덱 선택…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>단어 필드:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>새 덱:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>덱 선택…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4372,10 +4494,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>(none — generate)</source>
         <translation>(없음 — 생성)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>새 덱:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4570,9 +4688,15 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>노트 %n개가 Anki에서 거부되었습니다(로그 참조).</numerusform>
+            <numerusform>Anki에서 노트 %n개를 받아들이지 않았습니다.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>덱 필터를 완료할 수 없습니다. 노트 %n개는 이미 복사되었습니다.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4650,12 +4774,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>사전 (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>이 사전은 이미 설치되어 있습니다.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>사전 %1/%2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>사전을 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>가져온 항목이 없습니다.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4676,10 +4808,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>남은 사전을 처리하기 전에 취소되었습니다.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>가져온 항목이 없습니다.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5050,6 +5178,14 @@ No files on disk are deleted.</source>
         <translation>yt-dlp 다운로드 중…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp를 다운로드할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>다시 시도하기</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>진행률</translation>
     </message>
@@ -5164,6 +5300,14 @@ No files on disk are deleted.</source>
         <translation>화질:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>사용자 지정 형식:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>오디오 언어:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>최고 화질</translation>
     </message>
@@ -5196,10 +5340,6 @@ No files on disk are deleted.</source>
         <translation>사용자 지정 형식…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>사용자 지정 형식:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>yt-dlp 형식 문자열(예: bv*[height&lt;=480]+ba)</translation>
     </message>
@@ -5222,10 +5362,6 @@ No files on disk are deleted.</source>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>이름으로 자막 언어를 선택합니다.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>오디오 언어:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5353,10 +5489,6 @@ No files on disk are deleted.</source>
         <source>Already downloaded</source>
         <translation>이미 다운로드됨</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>취소됨</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5398,6 +5530,10 @@ No files on disk are deleted.</source>
         <translation>문장 오디오 TTS에서 오디오가 아닌 응답을 반환함(요청 제한 가능성) — 이번 실행에서는 문장 오디오를 건너뛰고 다음 실행 때 다시 시도합니다</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>응답 없음: %1. 이번 실행의 나머지 동안 건너뛰고 다음 실행 때 다시 시도합니다.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>단어 오디오 가져오는 중</translation>
     </message>
@@ -5436,6 +5572,14 @@ No files on disk are deleted.</source>
     <message>
         <source>hanja-containing</source>
         <translation>한자 포함</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Anki 동기화가 끝나기를 기다리는 중…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki가 실행 중이 아닙니다. 계속하려면 Anki를 여세요.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5510,12 +5654,6 @@ No files on disk are deleted.</source>
         <translation>이해도: 단어의 %1%를 이미 알고 있음</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>이번 실행의 단어 %n개를 모두 이미 알고 있음 — 새 카드가 생성되지 않았습니다</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>화이트리스트: 단어 %n개 강제 포함</numerusform>
@@ -5524,6 +5662,10 @@ No files on disk are deleted.</source>
     <message>
         <source>Including words already known</source>
         <translation>이미 아는 단어 포함</translation>
+    </message>
+    <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>아는 단어 목록을 읽을 수 없습니다. 아는 단어로 표시한 단어가 이번 실행에 나타날 수 있습니다.</translation>
     </message>
     <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
@@ -5536,6 +5678,14 @@ No files on disk are deleted.</source>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>처음 %2개 단어 중 사전에 항목이 있는 단어는 %1%뿐입니다. 이 파일이 마이닝 중인 언어로 되어 있나요?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>%1 오디오 트랙을 찾을 수 없습니다. 트랙 %2 사용 중.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>%1 오디오 트랙을 찾을 수 없습니다. 트랙 %2(%3) 사용 중.</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5628,9 +5778,9 @@ No files on disk are deleted.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>Anki에서 중복(같은 표현)으로 표시한 단어 %n개를 건너뛰었습니다</numerusform>
+            <numerusform>이미 Anki에 있는 단어 %n개를 건너뜀</numerusform>
         </translation>
     </message>
     <message>
@@ -5930,20 +6080,20 @@ No files on disk are deleted.</source>
         <translation>Anki 카드가 삭제되거나 보류되거나 제외된 덱으로 옮겨져도 단어는 아는 단어로 유지됩니다. 아는 단어 관리에서 다시 빌드하면 이 단어들을 잊습니다.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>아는 단어 관리…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>단어 큐레이터에서 로컬 아는 단어 목록에 추가한 단어를 보고, 제거하고, 내보내거나 초기화합니다.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>아는 단어의 가나 표기도 아는 단어로 취급</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>자막에서 단어를 가나로 썼고(예: うなずく) 한자 사전형(頷く)이 이미 컬렉션이나 아는 단어 목록에 있으면, 두 번째 카드를 만들지 않고 건너뜁니다. 한자 표기는 이런 식으로 합치지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>아는 단어 관리…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>단어 큐레이터에서 로컬 아는 단어 목록에 추가한 단어를 보고, 제거하고, 내보내거나 초기화합니다.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6170,6 +6320,10 @@ No files on disk are deleted.</source>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>빈도 소스를 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>이 빈도 소스는 이미 설치되어 있습니다.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6708,6 +6862,14 @@ No index files are deleted.</source>
         <translation>아는 단어 관리</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>불러오는 중…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>아는 단어 목록을 열 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>로컬 아는 단어</translation>
     </message>
@@ -6776,6 +6938,10 @@ No index files are deleted.</source>
         <translation>직접 추가: %1 · Anki Miner로 마이닝: %2 · Anki에서: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>아는 단어 목록을 변경할 수 없습니다.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>jpdb 복습 내보내기</translation>
     </message>
@@ -6822,18 +6988,18 @@ No index files are deleted.</source>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
+Words found: %2. Continue?</source>
         <translation>감지됨: %1 — 모든 항목을 가져옵니다.
 
-추가할 단어: %2. 계속하시겠습니까?</translation>
+찾은 단어: %2. 계속하시겠습니까?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
+Words found: %3. Continue?</source>
         <translation>감지됨: %1 — 항목 %2개 중 %3개가 아는 단어로 인정됩니다.
 
-추가할 단어: %3. 계속하시겠습니까?</translation>
+찾은 단어: %3. 계속하시겠습니까?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7200,6 +7366,10 @@ Words to add: %3. Continue?</source>
         <translation>볼륨</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>다운로드 또는 가져오기 때문에 설정을 사용할 수 없습니다. 작업이 끝나면 다시 시도하세요.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner 업데이트됨</translation>
     </message>
@@ -7308,10 +7478,6 @@ Words to add: %3. Continue?</source>
         <translation>Discord 참여</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>다운로드 또는 가져오기 때문에 설정을 사용할 수 없습니다. 작업이 끝나면 다시 시도하세요.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>바탕 화면 바로 가기를 만들 수 없습니다.</translation>
     </message>
@@ -7368,8 +7534,20 @@ Words to add: %3. Continue?</source>
         <translation>업데이트를 제공하는 사전이 없습니다.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>사전이 최신 상태입니다(%1개는 확인할 수 없음).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>사전 업데이트를 확인할 수 없습니다. 인터넷 연결을 확인하세요.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>사전 업데이트를 확인할 수 없습니다. 나중에 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>%1을(를) 확인할 수 없습니다. 나머지는 최신 상태입니다.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>사전 %1개를 확인할 수 없습니다. 나머지는 최신 상태입니다.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7460,6 +7638,10 @@ Words to add: %3. Continue?</source>
         <translation>JMdict 준비됨(항목 %1개)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>JMdict 사전을 준비할 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>버전 %1 업데이트를 사용할 수 있습니다.</translation>
     </message>
@@ -7548,10 +7730,6 @@ Words to add: %3. Continue?</source>
         <translation>미디어 추출 중: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>오디오 추출 실패</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>오디오 없음: %1</translation>
     </message>
@@ -7559,9 +7737,21 @@ Words to add: %3. Continue?</source>
         <source>No screenshot: %1</source>
         <translation>스크린샷 없음: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>단어 %n개의 오디오 또는 그림을 추출하지 못했습니다: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>단어 %n개의 오디오 또는 그림을 추출하지 못했습니다.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>미디어 추출 실패 — 로그 확인</translation>
+        <source>Cards without audio: %1</source>
+        <translation>오디오 없는 카드: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7800,10 +7990,6 @@ Words to add: %3. Continue?</source>
         <translation>마이닝 언어</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>언어</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>전환하면 사전, 필터, 덱, 카드 필드가 해당 언어의 설정으로 바뀝니다. 인터페이스 언어는 별도입니다(설정 → 일반).</translation>
     </message>
@@ -7874,6 +8060,54 @@ Words to add: %3. Continue?</source>
         <translation>AnkiConnect에 연결할 수 없습니다. Anki가 실행 중입니까?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Anki가 동기화 중입니다. 끝날 때까지 기다린 후 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki가 사용 중이어서 응답하지 않았습니다. 작업이 끝날 때까지 기다린 후 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>Anki에 '%1' 덱이 없습니다. 설정 → 카드 및 Anki에서 기존 덱을 선택하세요.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>아직 노트 유형을 선택하지 않았습니다. 설정 → 카드 및 Anki에서 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Anki에 '%1' 노트 유형이 없습니다. 설정 → 카드 및 Anki에서 선택하세요.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>카드 필드가 노트 유형과 맞지 않습니다. 설정 → 카드 및 Anki에서 수정하세요.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>이 파일에는 영상 화면이 없습니다.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>이 동영상 파일을 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>마이닝하려면 사전이 필요합니다. 설정 → 사전에서 추가하세요.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>앱 업데이트 후 다시 가져와야 하는 항목: %1. 설정에서 더 보기 → 모두 다시 가져오기를 사용하세요.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>실패: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>설정 열기</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>마이닝에 실패했습니다.</translation>
     </message>
@@ -7896,10 +8130,6 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Waiting for your word review</source>
         <translation>단어 검토 대기 중</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>실패: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8036,6 +8266,14 @@ Words to add: %3. Continue?</source>
         <translation>mokuro가 설치되어 있지 않습니다. 만화 OCR 설정 섹션에서 설치하세요.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>그래픽 카드의 메모리가 부족합니다. '가능하면 GPU 사용'을 선택 해제하고 다시 실행하세요.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>OCR 모델을 다운로드할 수 없습니다. 인터넷 연결을 확인하세요.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>만화</translation>
     </message>
@@ -8165,20 +8403,20 @@ Words to add: %3. Continue?</source>
         <translation>해당 폴더가 더 이상 존재하지 않습니다.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>만화 폴더에 쓸 수 없습니다.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro는 .mokuro 파일을 각 권 옆에 씁니다. 다음 경로의 권한을 확인하세요: %1.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>해당 폴더에서 만화 권을 찾을 수 없습니다.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>권은 페이지 이미지(.jpg, .png, .webp, .avif) 폴더 또는 .cbz/.zip 압축 파일입니다. 시리즈 폴더에는 권마다 이 중 하나가 들어 있습니다.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>만화 폴더에 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro는 .mokuro 파일을 각 권 옆에 씁니다. 다음 경로의 권한을 확인하세요: %1.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8341,6 +8579,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>피치 소스를 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>이 피치 소스는 이미 설치되어 있습니다.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8663,6 +8905,14 @@ No index files are deleted.</source>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>재생 목록 '%2'에서 동영상 %1개를 추가했습니다.</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1: 비공개이거나 삭제된 동영상입니다.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>%1: 모두 비공개이거나 삭제된 동영상입니다.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9493,6 +9743,10 @@ No index files are deleted.</source>
         <translation>설정 → 카드 및 Anki에 Picture 필드가 매핑되어 있지 않아 덱의 그림이 복사되지 않습니다.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>설정 열기</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>시작하는 중…</translation>
     </message>
@@ -10024,6 +10278,10 @@ No index files are deleted.</source>
         <translation>어떤 페이지도 받아올 수 없습니다.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>페이지 %2개 중 %1개를 받아올 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>%1을(를) 받아왔습니다.</translation>
     </message>
@@ -10036,8 +10294,16 @@ No index files are deleted.</source>
         <translation>페이지에 연결할 수 없습니다. 주소와 인터넷 연결을 확인하세요.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>사이트가 페이지를 보내지 않았습니다.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>이 페이지는 존재하지 않습니다. 주소를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>지금 사이트가 응답하지 않습니다. 나중에 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>사이트에서 페이지를 보내지 않았습니다. 브라우저에서 텍스트를 복사하여 여기에 붙여 넣으세요.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10052,8 +10318,8 @@ No index files are deleted.</source>
         <translation>웹 주소가 아닙니다.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>이 페이지에서 기사 본문을 찾지 못했습니다. JavaScript로 텍스트를 그리는 페이지는 읽을 수 없습니다.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>이 페이지에서 기사 본문을 찾을 수 없습니다. 브라우저에서 텍스트를 복사하여 여기에 붙여 넣으세요.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10460,6 +10726,10 @@ No index files are deleted.</source>
         <translation>취소</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>다시 시도하기</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>설정 다시 시도</translation>
     </message>
@@ -10478,6 +10748,10 @@ No index files are deleted.</source>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>리소스 설정이 사용 중이거나 저장할 수 없습니다. 진행 중인 작업이 끝날 때까지 기다린 후 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>마이닝 언어 또는 리소스 폴더가 변경되었습니다. 다운로드를 다시 시작하세요.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10598,16 +10872,20 @@ No index files are deleted.</source>
         <translation>가져왔지만 켜지지 않았습니다. 다시 시도하려면 다운로드를 누르세요.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>%1개 설치됨, %2개 실패.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>설치된 리소스가 없습니다.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>리소스가 설치되었습니다.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>사전이 설치되었습니다. 설치할 수 없는 항목: %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>사전이 설치되지 않았습니다. %1 다시 시도하려면 다운로드를 누르세요.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>%1을(를) 설치할 수 없습니다. %2 다시 시도하려면 다운로드를 누르세요.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10654,6 +10932,22 @@ No index files are deleted.</source>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>카드가 생성되지 않았습니다. 모든 단어를 이미 알고 있습니다.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>카드가 생성되지 않았습니다. 단어를 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>카드가 생성되지 않았습니다. 사전에 항목이 있는 새 단어가 없습니다.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>카드가 생성되지 않았습니다. 필터가 새 단어를 모두 제거했습니다.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>카드가 생성되지 않았습니다. Anki에서 카드를 받아들이지 않았습니다.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10811,6 +11105,10 @@ No index files are deleted.</source>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10860,6 +11158,10 @@ No index files are deleted.</source>
     <message>
         <source>Export words…</source>
         <translation>단어 내보내기…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>실행 취소는 마이닝이 끝나면 사용할 수 있습니다.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11202,40 +11504,40 @@ No index files are deleted.</source>
         <translation>사전 폴더를 검사할 수 없습니다: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>사전 체인을 불러올 수 없습니다: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>사전을 불러올 수 없습니다. 설정 → 사전에서 다시 가져오세요.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>사전 체인 불러옴: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>사용할 수 없는 제공자 건너뜀: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>'%1' 사전을 불러올 수 없습니다. 설정 → 사전에서 다시 가져오세요.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>설정 → 사전에서 사전을 추가할 때까지 카드에 정의가 들어가지 않습니다.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>마이닝하려면 사전이 필요합니다. 설정 → 사전에서 추가하세요.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>피치 악센트 소스 '%1' 항목을 사용할 수 없어 건너뜀</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>'%1' 피치 악센트 소스를 불러올 수 없습니다. 설정 → 피치 악센트에서 다시 가져오세요.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>피치 악센트 데이터 불러옴: 소스 %1개, 항목 %2개</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>피치 악센트 데이터를 불러올 수 없습니다: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>피치 악센트 데이터를 불러올 수 없습니다. 설정 → 피치 악센트에서 다시 가져오세요.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>빈도 데이터 불러옴: 소스 %1개, 항목 %2개</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>빈도 데이터를 불러올 수 없습니다: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>빈도 데이터를 불러올 수 없습니다. 설정 → 빈도에서 다시 가져오세요.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11246,8 +11548,8 @@ No index files are deleted.</source>
         <translation>팩 ID가 없는 오디오 팩 항목 건너뜀</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>오디오 팩 '%1' 항목을 사용할 수 없어 건너뜀</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>'%1' 오디오 팩을 불러올 수 없습니다. 설정 → 단어 오디오에서 다시 가져오세요.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11430,8 +11732,28 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
         <translation>다운로드 중…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>yt-dlp를 업데이트할 수 없습니다. 연결을 확인하고 다시 시도하세요.</translation>
+        <source>No internet connection.</source>
+        <translation>인터넷에 연결되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub에서 요청을 제한하고 있습니다. 한 시간 후에 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>새 버전이 아직 게시되는 중입니다. 나중에 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>이 시스템용 yt-dlp 빌드가 없습니다. yt-dlp를 설치하고 PATH에 추가하세요.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub에서 올바른 응답을 받지 못했습니다. 나중에 다시 시도하세요.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>yt-dlp를 업데이트할 수 없습니다.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11536,6 +11858,10 @@ Your installed resources and your theme are kept.</source>
         <translation>모든 설정을 기본값으로 재설정하시겠습니까?
 
 설치된 리소스와 테마는 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>설정을 재설정할 수 없습니다.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -11920,6 +12246,18 @@ Your installed resources and your theme are kept.</source>
         <translation>자막 생성</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>생성된 자막 없음 — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>이 파일의 오디오를 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>이 파일에는 오디오 트랙이 없습니다.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>입력</translation>
     </message>
@@ -11928,12 +12266,20 @@ Your installed resources and your theme are kept.</source>
         <translation>언어:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>전사가 준비되지 않았습니다. 설정 → 전사 및 정렬을 열어 설정을 완료하세요.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>모드:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>동영상 또는 오디오 파일:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>동영상 또는 오디오 폴더:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>전사가 준비되지 않았습니다. 설정 → 전사 및 정렬을 열어 설정을 완료하세요.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -11952,16 +12298,8 @@ Your installed resources and your theme are kept.</source>
         <translation>선택한 폴더의 모든 동영상 또는 오디오 파일을 전사합니다.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>동영상 또는 오디오 파일:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>이 입력란에는 동영상 또는 오디오 파일을 지정해야 합니다.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>동영상 또는 오디오 폴더:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12000,12 +12338,20 @@ Your installed resources and your theme are kept.</source>
         <translation>출력 폴더에 쓸 수 없습니다.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>해당 출력 폴더가 더 이상 존재하지 않습니다.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>전사 모델이 준비되지 않았습니다: %1</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>전사 설정 열기</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>그래픽 카드를 사용할 수 없습니다. 더 느린 CPU로 전사합니다.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12038,8 +12384,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>건너뜀, 이미 있음</translation>
+        <source>already exists</source>
+        <translation>이미 있음</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12054,8 +12400,12 @@ Your installed resources and your theme are kept.</source>
         <translation>완료</translation>
     </message>
     <message>
-        <source>No speech detected</source>
+        <source>no speech detected</source>
         <translation>음성이 감지되지 않음</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1에 오디오 트랙이 없습니다.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12220,6 +12570,10 @@ Your installed resources and your theme are kept.</source>
         <translation>자막 폴더:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>정렬 기준:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>모드:</translation>
     </message>
@@ -12246,10 +12600,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>이 입력란에는 자막 파일을 지정해야 합니다.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>정렬 기준:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12336,6 +12686,10 @@ Your installed resources and your theme are kept.</source>
         <translation>출력 폴더에 쓸 수 없습니다.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>해당 출력 폴더가 더 이상 존재하지 않습니다.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>자막 타이밍을 조정하기 전에 동영상 파일을 선택하세요.</translation>
     </message>
@@ -12364,12 +12718,20 @@ Your installed resources and your theme are kept.</source>
         <translation>해당 자막 폴더가 더 이상 존재하지 않습니다.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>해당 폴더에서 동영상을 찾을 수 없습니다.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>동영상 파일 %2개 중 %1개가 일치합니다.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>일치하지 않는 동영상 파일: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>자막을 찾을 수 없음: %1 외 %2개.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>자막을 찾을 수 없음: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12386,8 +12748,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>건너뜀, 이미 있음</translation>
+        <source>already exists</source>
+        <translation>이미 있음</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12398,15 +12760,23 @@ Your installed resources and your theme are kept.</source>
         <translation>타이밍 조정 완료: %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>신뢰할 수 있는 정렬 없음</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>타이밍 조정 실패(%1): %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>이 자막을 동영상에 맞출 수 없습니다. 다른 에피소드나 다른 편집본의 자막일 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>이 동영상에는 오디오 트랙이 없습니다.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>자막 파일에 줄이 없습니다.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>기준 자막에 대사 줄이 없음</translation>
@@ -12422,10 +12792,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>%1 결과 거부됨: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>신뢰할 수 있는 정렬 없음</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12590,10 +12956,6 @@ Your installed resources and your theme are kept.</source>
         <translation>Vulkan 모델</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>모델 다운로드</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>선택한 Whisper 모델 가중치를 Anki Miner의 ASR 모델 폴더에 다운로드합니다. 자막을 생성하려면 먼저 필요합니다.</translation>
     </message>
@@ -12684,6 +13046,14 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>음성 인식 설정(약 %1MB)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>모델 다운로드</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>모델 다운로드(약 %1MB)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -12984,6 +13354,10 @@ Your installed resources and your theme are kept.</source>
         <translation>트랙 추출</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>저장된 항목이 없습니다. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>동영상</translation>
     </message>
@@ -13178,6 +13552,10 @@ Your installed resources and your theme are kept.</source>
         <translation>출력 폴더에 쓸 수 없습니다.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>해당 출력 폴더가 더 이상 존재하지 않습니다.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>동영상에서 트랙 저장 중 %1/%2</translation>
     </message>
@@ -13256,16 +13634,16 @@ Your installed resources and your theme are kept.</source>
         <translation>테마 미리 보기를 클릭하면 바로 적용되며, &lt;b&gt;되돌리기&lt;/b&gt;로 취소할 수 있습니다. 별표를 누른 테마는 오른쪽 위 선택기에 추가됩니다.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>테마 폴더 열기</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>되돌리기</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>이 탭을 열었을 때 활성 상태였던 테마로 복원합니다.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>테마 폴더 열기</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13348,6 +13726,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Update now</source>
         <translation>지금 업데이트</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>다시 시도하기</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13478,6 +13860,10 @@ Your installed resources and your theme are kept.</source>
         <translation>동영상 OCR</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>저장된 자막 없음 — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>파일에서 자막 읽는 중 %1/%2</translation>
     </message>
@@ -13506,6 +13892,18 @@ Your installed resources and your theme are kept.</source>
         <translation>모드:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>동영상 파일:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>읽을 대상:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>동영상 폴더:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>단일 파일</translation>
     </message>
@@ -13522,36 +13920,24 @@ Your installed resources and your theme are kept.</source>
         <translation>같은 영역으로 폴더의 모든 동영상을 읽습니다.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>동영상 파일:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>이 필드에는 동영상 또는 이미지 자막 파일(.sup, .idx, .sub)을 넣습니다.</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>읽을 대상:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>화면에 그려진 텍스트 또는 동영상의 이미지 자막 트랙 중 하나를 읽습니다.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>동영상 폴더:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>자막 영역</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>영역 설정…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>대사가 나타나는 위치에 상자를 그리세요. 폴더의 모든 동영상에 하나의 영역이 사용됩니다.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>영역 설정…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13658,6 +14044,10 @@ Your installed resources and your theme are kept.</source>
         <translation>출력 폴더에 쓸 수 없습니다.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>해당 출력 폴더가 더 이상 존재하지 않습니다.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>자막을 읽기 전에 동영상을 선택하세요.</translation>
     </message>
@@ -13680,8 +14070,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>건너뜀, 이미 있음</translation>
+        <source>already exists</source>
+        <translation>이미 있음</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13696,8 +14086,12 @@ Your installed resources and your theme are kept.</source>
         <translation>완료</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>영역에서 자막을 찾을 수 없음</translation>
+        <source>no subtitles found in this track</source>
+        <translation>이 트랙에서 자막을 찾을 수 없음</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>영역에서 자막을 찾을 수 없음. 자막이 보이는 프레임에서 영역을 다시 설정하세요</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13722,8 +14116,8 @@ Your installed resources and your theme are kept.</source>
         <translation>이 검사 이후 설정이 변경되었습니다. 적용하기 전에 다시 검사하세요.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Anki에서 덱 이름을 가져올 수 없어 모든 덱을 검사합니다.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Anki에서 덱 이름을 가져올 수 없습니다. Anki가 실행 중인가요?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13832,19 +14226,23 @@ Your installed resources and your theme are kept.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>클립 %n개를 건너뜀 — 읽을 수 없습니다(로그 참조).</numerusform>
+            <numerusform>클립 %n개를 건너뜀 — 읽을 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>볼륨</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>오류와 함께 완료되었습니다.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>오류와 함께 완료됨 — 로그 확인. 클립 %n개를 교체할 수 없습니다. 다시 검사하여 재시도하세요.</numerusform>
+            <numerusform>클립 %n개를 교체할 수 없습니다. 다시 검사하여 재시도하세요.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14252,8 +14650,8 @@ Sort by it to work through a long recording in order — then highlight the rows
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>이번 실행에는 로컬 전사가 필요하지만 %1 모델이 설치되어 있지 않습니다. 설정 -&gt; 전사 및 정렬에서 설치하거나, 자막 설정을 '캡션만'으로 바꾸세요.</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>이번 실행에는 로컬 전사가 필요하지만 %1 모델이 설치되어 있지 않습니다. 설정 → 전사 및 정렬에서 설치하거나 자막을 캡션만으로 설정하세요.</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14480,16 +14878,16 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>yt-dlp 다운로드 중…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>yt-dlp를 다운로드할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>다시 시도하기</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>YouTube, Bilibili 또는 다른 사이트의 동영상이나 재생 목록 링크를 한 줄에 하나씩 붙여 넣은 다음 마이닝을 클릭하세요</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>마이닝 전에 단어 검토</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>동영상마다 한 번씩 카드를 만들 단어를 선택합니다.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14512,6 +14910,14 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>자동은 동영상 자체 캡션이 있으면 사용하고 없으면 동영상을 전사합니다. 항상 전사는 캡션을 무시합니다. 캡션만은 캡션이 없는 동영상을 건너뜁니다.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>마이닝 전에 단어 검토</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>동영상마다 한 번씩 카드를 만들 단어를 선택합니다.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>일부 줄이 올바른 URL이 아닙니다.</translation>
     </message>
@@ -14522,6 +14928,10 @@ Sort by it to work through a long recording in order — then highlight the rows
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>마이닝할 수 있는 동영상이 없습니다. 활동 로그에 이유가 표시됩니다.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>이미 대기열에 있습니다. 다시 마이닝하려면 대기열을 지우세요.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

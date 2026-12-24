@@ -161,7 +161,7 @@ class ReadabilityTab(_ToolTabBase):
         keeps the config it captured at construction.
         """
         self.config = config
-        self._refresh_engine_state()
+        self._queue_engine_check()
 
     # ------------------------------------------------------------------
     # UI construction
@@ -203,7 +203,6 @@ class ReadabilityTab(_ToolTabBase):
                 "Download its language pack in Settings → Mining Language."
             )
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)
@@ -297,7 +296,7 @@ class ReadabilityTab(_ToolTabBase):
         if header is not None:
             header.setSortIndicator(0, Qt.SortOrder.AscendingOrder)
         self.files_table.setSortingEnabled(True)
-        configure_data_view(self.files_table)
+        configure_data_view(self.files_table, number_columns=_NUMBER_COLUMNS)
         install_copy_rows(self.files_table)
         header_h = header.sizeHint().height() if header is not None else 0
         self.files_table.setMinimumHeight(
@@ -366,7 +365,7 @@ class ReadabilityTab(_ToolTabBase):
             return
 
         # A fresh attempt supersedes the complaint about the last one (D24).
-        self.clear_screen_issue()
+        self._clear_last_attempt()
         # And the last report: a refusal must not leave it under its banner.
         # A cancelled run keeps what it measured until the next attempt.
         self._clear_report()

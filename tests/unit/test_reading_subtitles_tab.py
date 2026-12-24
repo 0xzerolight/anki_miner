@@ -173,17 +173,22 @@ class TestMidRunSkip:
         assert [p.name for p in tab.listed_paths()] == ["Ep01.srt"]
         worker.try_skip_item.assert_not_called()
 
-    def test_remove_after_item_finished_is_removable(self, tab, tmp_path):
+    @pytest.mark.parametrize("status", [ReadyItemStatus.COMPLETED, ReadyItemStatus.ERROR])
+    @pytest.mark.parametrize("clear", [False, True])
+    def test_a_finished_row_is_removable_mid_run(self, tab, tmp_path, status, clear):
         _mine(tab, [_sub_file(tmp_path, "Ep01.srt"), _sub_file(tmp_path, "Ep02.srt")])
-        worker = tab.worker_thread
-        tab._on_item_started(0)
-        item1 = tab._run_items[0]
-        tab._on_item_finished(0, object(), None, 1)  # Ep01 done -> row freed
+        # Like the real worker, which never releases a claim.
+        tab.worker_thread.try_skip_item.return_value = False
+        item1, item2 = tab._run_items
+        item1.status = status
+        item2.status = tab._status_processing
 
-        tab.file_list.setCurrentRow(0)
-        tab._on_remove_selected_clicked()
+        if clear:
+            tab._on_clear_clicked()
+        else:
+            tab.file_list.setCurrentRow(0)
+            tab._on_remove_selected_clicked()
 
-        worker.try_skip_item.assert_called_once_with(item1)
         assert [p.name for p in tab.listed_paths()] == ["Ep02.srt"]
 
     def test_clear_during_run_preserves_in_flight_and_skips_rest(self, tab, tmp_path):
@@ -253,15 +258,16 @@ class TestDragDrop:
         with patch(_URLS, return_value=[_url(str(vol))]):
             tab.dropEvent(event)
         assert tab.listed_paths() == []
-        assert "Manga tab" in tab.log_widget.text_edit.toPlainText()
+        assert tab.issue_banner().current_issue().summary == "Manga is mined in the Manga tab."
 
-    def test_novel_drop_hints(self, tab, tmp_path):
-        book = tmp_path / "book.epub"
+    @pytest.mark.parametrize("name", ["book.epub", "book.pdf"])
+    def test_novel_drop_hints(self, tab, tmp_path, name):
+        book = tmp_path / name
         event = MagicMock()
         with patch(_URLS, return_value=[_url(str(book))]):
             tab.dropEvent(event)
         assert tab.listed_paths() == []
-        assert "Novels tab" in tab.log_widget.text_edit.toPlainText()
+        assert tab.issue_banner().current_issue().summary == "Novels are mined in the Novels tab."
 
     def test_drag_enter_accepts_subtitle(self, tab, tmp_path):
         event = MagicMock()
@@ -269,9 +275,10 @@ class TestDragDrop:
             tab.dragEnterEvent(event)
         event.acceptProposedAction.assert_called_once()
 
-    def test_drag_enter_accepts_foreign_kinds_for_hinting(self, tab, tmp_path):
+    @pytest.mark.parametrize("name", ["book.epub", "book.pdf"])
+    def test_drag_enter_accepts_foreign_kinds_for_hinting(self, tab, tmp_path, name):
         event = MagicMock()
-        with patch(_URLS, return_value=[_url(str(tmp_path / "book.epub"))]):
+        with patch(_URLS, return_value=[_url(str(tmp_path / name))]):
             tab.dragEnterEvent(event)
         event.acceptProposedAction.assert_called_once()
 
@@ -493,6 +500,19 @@ class TestQueueRecovery:
         assert tab.file_list.item(0).data(Qt.ItemDataRole.UserRole).status is ReadyItemStatus.COMPLETED
         assert tab.issue_banner().current_issue() is None
 
+    def test_a_mined_file_that_is_gone_does_not_block_new_ones(self, tab, tmp_path):
+        queue_cls = tab._queue_worker_cls
+        done_path = _sub_file(tmp_path, "done.srt")
+        _mine(tab, [done_path])
+        queue_cls.call_args.kwargs["items"][0].status = ReadyItemStatus.COMPLETED
+        tab._on_worker_finished()
+        done_path.unlink()
+
+        _mine(tab, [_sub_file(tmp_path, "new.srt")])
+
+        assert tab.issue_banner().current_issue() is None
+        assert [item.title for item in queue_cls.call_args.kwargs["items"]] == ["new"]
+
     def test_mine_reruns_a_row_that_failed_this_session(self, tab, tmp_path):
         queue_cls = tab._queue_worker_cls
         failed_path = _sub_file(tmp_path, "failed.srt")
@@ -576,6 +596,13 @@ class TestItemSlots:
         _mine(tab, [_sub_file(tmp_path)])
         tab._on_item_finished(0, None, "boom", 1)
         assert "boom" in tab.log_widget.text_edit.toPlainText()
+
+    def test_view_details_names_the_file_behind_each_error(self, tab, tmp_path):
+        _mine(tab, [_sub_file(tmp_path, "Ep01.srt"), _sub_file(tmp_path, "Ep02.srt")])
+        tab._on_item_finished(0, None, "boom", 1)
+        tab._on_item_finished(1, None, "bang", 1)
+        tab._on_worker_finished()
+        assert tab._receipt_widget.receipt.aggregate_result().errors == ["Ep01: boom", "Ep02: bang"]
 
     def test_item_finished_cancel_logs_info_not_success(self, tab, tmp_path):
         from anki_miner.models import CANCELLED_ERROR

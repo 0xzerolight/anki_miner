@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Transfira o ficheiro para a sua plataforma a partir da [versão mais recente](ht
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (outras) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Sem capturas de ecrã AVIF nem remoção de silêncios nas legendas geradas.
+¹ Sem capturas de ecrã AVIF, OCR de vídeo nem remoção de silêncios nas legendas geradas.
 
 <details>
 <summary><strong>Notas para a primeira execução (versões não assinadas)</strong></summary>
@@ -152,9 +152,9 @@ Para a configuração completa de desenvolvimento, consulte [CONTRIBUTING.md](..
 
 - **Vídeo** - minere um único par vídeo/legendas, uma pasta em lote, URLs do YouTube ou do Bilibili, ou uma série inteira para um único baralho ordenado por frequência.
 - **Audiolivros** - minere audiolivros, podcasts, rádio e canções (pares de áudio + legendas/transcrição).
-- **Leitura** - minere manga (mokuro), romances (`.epub`, `.txt`; um só livro ou uma pasta inteira), ficheiros de legendas avulsos ou texto colado.
+- **Leitura** - minere manga (mokuro), romances (`.epub`, `.txt`, `.pdf`; um só livro ou uma pasta inteira), ficheiros de legendas avulsos, texto colado ou artigos da Web, ou um baralho de frases que já esteja no Anki.
 - **Análises** - histórico de mineração, classificações de dificuldade, marcos.
-- **Utilitários** - gere legendas (Whisper local), retemporize legendas (ffsubsync/alass), condense multimédia em áudio só com diálogo, transfira vídeo/áudio/legendas de qualquer site suportado pelo yt-dlp, copie para um novo baralho a parte de um baralho pré-feito que vale a pena aprender, complete campos de cartões existentes, aplique OCR a imagens de páginas de manga para ficheiros .mokuro (mokuro) e sincronize um audiolivro com o texto do livro (Sinc. audiolivro).
+- **Utilitários** - gere legendas (Whisper local), retemporize legendas (ffsubsync/alass), condense multimédia em áudio só com diálogo, transfira vídeo/áudio/legendas de qualquer site suportado pelo yt-dlp, copie para um novo baralho a parte de um baralho pré-feito que vale a pena aprender, complete campos de cartões existentes, aplique OCR a imagens de páginas de manga para ficheiros .mokuro (mokuro), sincronize um audiolivro com o texto do livro (Sinc. audiolivro), leia legendas incrustadas (OCR de vídeo), guarde as faixas de um vídeo, verifique quanto já sabe (Legibilidade) e uniformize o volume dos cartões.
 - **Definições** - tudo o que é configurável.
 
 ## Outras funcionalidades
@@ -163,7 +163,7 @@ Para a configuração completa de desenvolvimento, consulte [CONTRIBUTING.md](..
 - Curador de palavras - reveja cada palavra candidata antes de os cartões serem criados, com a respetiva cena, página de manga e entrada do dicionário lado a lado.
 - Anular uma execução - elimine as notas que uma execução acabou de criar, diretamente na janela de resultados.
 - Filtragem extensa: i+1, intervalo de posições de frequência, lista negra, regex, conjuntos de palavras e muito mais.
-- Importação offline de dicionários Yomitan - definições, acento tonal, frequência - encadeados por prioridade.
+- Importação offline de dicionários (Yomitan, StarDict, CSV) - definições, acento tonal, frequência - encadeados por prioridade.
 - Várias listas de frequência encadeadas por prioridade.
 - Áudio da palavra nos cartões a partir de pacotes de áudio locais, JapanesePod101, Google TTS ou Microsoft Edge TTS.
 - Áudio da frase nos cartões de Leitura a partir do TTS do Google Tradutor, ou do Naver Papago para japonês e coreano (desativado por predefinição).

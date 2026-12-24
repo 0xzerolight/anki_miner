@@ -116,6 +116,7 @@ def test_glyph_buttons_have_nonempty_accessible_names(translated_qapp, qtbot, tm
     dismiss = banner._dismiss_btn
     # "light" is always among the shipped themes, so the gallery always has a
     # card (and a star) for it regardless of the (empty) tmp_path themes root.
+    ui.show()  # the gallery is built on the first show
     star = ui.gallery.star("light")
 
     # The move arrows are per row now, so a chain has to exist before there is

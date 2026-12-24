@@ -28,7 +28,13 @@ from anki_miner.exceptions import OperationCancelled
 from anki_miner.languages._spaced.form_of import form_targets, is_lemma_row
 from anki_miner.services._sqlite_index import open_readonly as open_readonly
 from anki_miner.services._sqlite_index import read_meta as read_meta
-from anki_miner.utils.text_utils import _is_kana_only, _is_kanji, is_hiragana_only, katakana_to_hiragana
+from anki_miner.utils.text_utils import (
+    _is_kana_only,
+    _is_kanji,
+    is_hiragana_only,
+    is_katakana_only,
+    katakana_to_hiragana,
+)
 
 if TYPE_CHECKING:
     from anki_miner.languages.profile import DictKeyFolding
@@ -388,6 +394,13 @@ def _homograph_keep_mask(word: str, rows: list[tuple[str, str]], lemma: str | No
       kana front (accepted). Same-script kanji-vs-kanji ordering (汁 vs 知る)
       is out of scope.
 
+      A katakana query also keeps a term in Latin letters: JMdict lists some
+      loanwords only that way (アウト under ＯＵＴ, ワイシャツ under Ｙシャツ).
+      Unless the tagger's lemma is another script, the word is that loanword
+      and the kanji rows are its homographs (オン is ＯＮ, not 恩), so they go.
+      No lemma means the same: callers pass one only when it differs from the
+      front, and オン's lemma is オン.
+
     Rules A and A′ always keep the rows they matched on, so neither can empty a
     word. Any other case (kanji query with no term-exact row — reading matches
     against a kanji query are impossible) leaves the set intact.
@@ -399,7 +412,13 @@ def _homograph_keep_mask(word: str, rows: list[tuple[str, str]], lemma: str | No
     if any(term_exact):
         return _with_same_content(rows, term_exact)
     if _is_kana_only(word):
-        return [any(_is_kanji(c) for c in term) for term, _ in rows]
+        kanji = [any(_is_kanji(c) for c in term) for term, _ in rows]
+        if not is_katakana_only(word):
+            return kanji
+        latin = [not has_kanji and not _is_kana_only(term) for (term, _), has_kanji in zip(rows, kanji, strict=True)]
+        if any(latin) and (not lemma or is_katakana_only(lemma)):
+            return latin
+        return [a or b for a, b in zip(kanji, latin, strict=True)]
     return [True] * len(rows)
 
 
@@ -1331,7 +1350,9 @@ def term_rows(
 
     Keys that declare ``term_rows_match_reading`` (see :func:`_term_rows_match_reading`) also get the
     rows whose reading equals the folded term, after its term matches and each row once: the
-    ``term = ? OR reading = ?`` of ``_LOOKUP_SQL``.
+    ``term = ? OR reading = ?`` of ``_LOOKUP_SQL``. When a form row is spelt as the term (its reading,
+    or its key when it has none), the form rows spelt otherwise are left out: wty-ro-en keys ``păștile``
+    as ``pastile``, which is another word.
 
     ``keys`` folds the term key; ``None`` is the Japanese pair (see :func:`_folders`).
     """
@@ -1368,7 +1389,8 @@ def _term_or_reading_rows(
     fold_reading: Callable[[str | None], str | None],
 ) -> dict[str, list[tuple[str, str]]]:
     """:func:`term_rows` for keys that declare the reading column: term matches first, then reading matches."""
-    by_term: dict[str, list[tuple[str, str]]] = {}
+    #: Each term match with whether it is a form row spelt as the term; ``None`` for a lemma row.
+    by_term: dict[str, list[tuple[tuple[str, str], bool | None]]] = {}
     by_reading: dict[str, list[tuple[str, str]]] = {}
     canonical_terms = list(requested_by_term)
     # Two binds per term (term IN + reading IN), so _BIND_CHUNK terms stay under sqlite's 999 cap.
@@ -1393,14 +1415,19 @@ def _term_or_reading_rows(
         for term, reading, content, tags in rows:
             row = (content, tags or "")
             term_hits = requested_by_term[term] if term in in_chunk else []
+            spelt = None if is_lemma_row(row[1]) else (reading or term) == term
             for requested in term_hits:
-                by_term.setdefault(requested, []).append(row)
+                by_term.setdefault(requested, []).append((row, spelt))
             for requested in requested_by_reading.get(reading, []) if reading is not None else []:
                 if requested not in term_hits:
                     by_reading.setdefault(requested, []).append(row)
-    return {
-        requested: by_term.get(requested, []) + by_reading.get(requested, []) for requested in {**by_term, **by_reading}
-    }
+    found: dict[str, list[tuple[str, str]]] = {}
+    for requested in {**by_term, **by_reading}:
+        hits = by_term.get(requested, [])
+        exact = any(spelt for _row, spelt in hits)
+        found[requested] = [row for row, spelt in hits if not exact or spelt is not False]
+        found[requested] += by_reading.get(requested, [])
+    return found
 
 
 def terms_readings(conn: sqlite3.Connection, terms: list[str]) -> dict[str, list[str]]:

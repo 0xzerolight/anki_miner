@@ -141,6 +141,7 @@ class BatchProcessingTab(FolderSeriesScreenBase):
         self.queue_panel = QueuePanel(queue=self.batch_queue)
         self.queue_panel.secondary_subtitle_enabled = self.config.secondary_subtitle_enabled
         self.queue_panel.process_requested.connect(self._process_queue)
+        self.queue_panel.retry_requested.connect(self._retry_rows)
         self.queue_panel.queue_controls.pause_requested.connect(self._on_pause_requested)
         self.queue_panel.queue_controls.resume_requested.connect(self._on_resume_requested)
         self.queue_panel.empty_changed.connect(self._on_queue_empty_changed)
@@ -578,7 +579,10 @@ class BatchProcessingTab(FolderSeriesScreenBase):
             # construction) leaves the buttons stranded in the running state.
             worker.finished.connect(self._restore_buttons)
             worker.finished.connect(self._on_run_thread_finished)
+            for boundary in (worker.item_started, worker.item_completed, worker.item_failed, worker.finished):
+                boundary.connect(self._save_queue_state)
 
+            self._save_queue_state()
             worker.start()
         except Exception as exc:  # noqa: BLE001 - the run never began; surface and recover
             logger.exception("BatchProcessingTab failed to start the queue worker")
@@ -617,7 +621,18 @@ class BatchProcessingTab(FolderSeriesScreenBase):
         # QueueItem when its folders validated. The queue is NOT rebuilt here --
         # doing so would mint new identities and lose the episode receipts that
         # stop a retry re-mining pairs already in Anki (D28, D30).
-        self._run_selection = self.queue_panel.runnable_items(include=folded)
+        self._mine_items(self.queue_panel.runnable_items(include=folded))
+
+    def _retry_rows(self, rows: list) -> None:
+        """Mine the failed rows Retry selected just reset, and nothing else."""
+        if self._is_processing:
+            return
+        self.clear_screen_issue()
+        self._mine_items(self.queue_panel.runnable_items(rows=rows))
+
+    def _mine_items(self, items: list[QueueItem]) -> None:
+        """Lock the queue and start a run over *items*, or say there is nothing to mine."""
+        self._run_selection = items
 
         if not self._run_selection:
             self.show_screen_issue(ScreenIssue(summary=self._empty_run_summary()))
@@ -878,7 +893,9 @@ class BatchProcessingTab(FolderSeriesScreenBase):
         self.overall_progress_widget.set_composed(self._items_done, self._items_total)
         self._publish_task_count(current=self._items_done, total=self._items_total or None, detail="")
 
-    def _on_queue_finished(self, total_cards: int, whitelist: object = None, not_mined: object = None) -> None:
+    def _on_queue_finished(
+        self, total_cards: int, whitelist: object = None, not_mined: object = None, zero_cards_reason: object = None
+    ) -> None:
         """Called when entire queue finishes.
 
         The run's summary is no longer a modal box raised from here. It is the
@@ -894,12 +911,19 @@ class BatchProcessingTab(FolderSeriesScreenBase):
                 run's coverage arrives here instead of per item.
             not_mined: The worker's ``NotMinedReport`` folded the same way,
                 or None when no pair reported one.
+            zero_cards_reason: Why no pair made a card, when they all agree.
         """
         self._record_receipt_whitelist(whitelist)
         self._record_receipt_not_mined(not_mined)
+        self._record_receipt_zero_cards_reason(zero_cards_reason)
         self._restore_buttons()
 
         self._show_terminal_progress(self.overall_progress_widget, total_cards)
+
+        # One cause behind every failure is worth the banner; several are in the Activity Log.
+        reasons = getattr(self.worker_thread, "failure_reasons", None)
+        if isinstance(reasons, set) and len(reasons) == 1 and not self._run_failed:
+            self._show_run_failure(next(iter(reasons)), self.tr("Some episodes could not be mined."))
 
         # Update queue stats
         self.queue_panel.update_stats()

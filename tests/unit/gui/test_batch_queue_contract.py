@@ -82,6 +82,22 @@ def test_hidden_rows_are_never_reached_by_a_selection_action(panel, tmp_path):
     assert panel.selected_widgets() == [first]
 
 
+def test_filtering_refreshes_the_selection_once(panel, tmp_path, monkeypatch):
+    rows = [_add(panel, name, tmp_path) for name in ("keep", "b", "c", "d")]
+    panel.list_widget.selectAll()
+    calls = []
+    set_selected = rows[0].set_selected
+    monkeypatch.setattr(rows[0], "set_selected", lambda value: (calls.append(value), set_selected(value)))
+
+    panel._on_search_changed("keep")
+
+    assert calls == [True]
+    assert [w.is_selected() for w in rows] == [True, False, False, False]
+    # The signal is live again afterwards.
+    panel.list_widget.item(0).setSelected(False)
+    assert rows[0].is_selected() is False
+
+
 def test_reorder_moves_the_model_not_just_the_view(panel, tmp_path):
     first = _add(panel, "a", tmp_path)
     second = _add(panel, "b", tmp_path)
@@ -411,3 +427,22 @@ def test_a_series_whose_folder_is_gone_is_skipped_not_mined(qtbot, test_config, 
     issue = tab.issue_banner().current_issue()
     assert issue is not None
     assert "A-video" in issue.summary and "skipped" in issue.summary
+
+
+def test_retry_selected_mines_the_failed_rows_it_reset(qtbot, test_config, tmp_path, monkeypatch):
+    """The button says "and mine them again": only the failed rows run, finished ones stay finished."""
+    tab = _batch_tab(qtbot, test_config)
+    failed = _queue_series(tab, tmp_path, "failed")
+    done = _queue_series(tab, tmp_path, "done")
+    panel = tab.queue_panel
+    failed.status = QueueItemStatus.ERROR
+    panel.set_item_status(failed.id, "error")
+    done.status = QueueItemStatus.COMPLETED
+    panel.set_item_status(done.id, "complete")
+    runs = _capture_run(tab, monkeypatch)
+    panel.list_widget.selectAll()
+
+    panel.queue_controls.retry_button.click()
+
+    assert runs == [[failed]]
+    assert done.status is QueueItemStatus.COMPLETED

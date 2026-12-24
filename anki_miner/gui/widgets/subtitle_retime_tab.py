@@ -25,6 +25,7 @@ Worker contract:
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 import shutil
 from collections.abc import Callable
@@ -50,7 +51,14 @@ from anki_miner.gui.constants import RETIME_SUBTITLE_EXTENSIONS, RETIME_SUBTITLE
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets._tool_tab_base import _ToolTabBase, _ToolTabStrings
-from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, configure_card_layout, field_label_width
+from anki_miner.gui.widgets.base import (
+    PageWidth,
+    ScreenIssue,
+    cap_row_field,
+    configure_card_layout,
+    field_label,
+    field_label_width,
+)
 from anki_miner.gui.widgets.dialogs import RetimeReferenceDialog, build_reference_choices
 from anki_miner.gui.widgets.enhanced import FileSelector, ModernButton, SectionHeader, accepts_suffixes
 from anki_miner.gui.workers.subtitle_retime_worker import SubtitleRetimeWorker
@@ -112,7 +120,7 @@ class SubtitleRetimeTab(_ToolTabBase):
         self._reference_override: ReferenceOverride | None = None
         # alass availability is cached per-config: probing it (resolve_alass +
         # shutil.which / Path.exists) is a PATH scan we must not repeat on every
-        # _alass_available() read. Recomputed only here and in update_config().
+        # _alass_available() read. Recomputed only here and after a config change.
         self._alass_is_available: bool = False
         # Built here (not in the base) so each literal stays in this tab's
         # tr-context — see _ToolTabBase for the rationale.
@@ -151,6 +159,21 @@ class SubtitleRetimeTab(_ToolTabBase):
     def _item_total(self) -> int:
         return self._total_pairs
 
+    def _run_problem_issue(self, message: str) -> tuple[ScreenIssue, Callable[[], None] | None]:
+        """The retimer's own reason for a one-file run is the summary; what each engine said stays the Details."""
+        from anki_miner.services.subtitle_retimer import (  # the worker's lazy import
+            no_audio_reason,
+            no_fit_reason,
+            no_lines_reason,
+        )
+
+        issue, action = super()._run_problem_issue(message)
+        if self._item_total() == 1:
+            for reason in (no_fit_reason(), no_audio_reason(), no_lines_reason()):
+                if reason in message:
+                    issue = dataclasses.replace(issue, summary=reason)
+        return issue, action
+
     def _problem_repair(self) -> tuple[str, str, Callable[[], None]] | None:
         """Retiming falls back to ffsubsync alone without alass; offer alass then (E13)."""
         if self._alass_available():
@@ -172,11 +195,14 @@ class SubtitleRetimeTab(_ToolTabBase):
         so a path change in Settings is reflected in the availability guard.
         A run already in flight keeps the config it captured at construction.
         """
-        self.config = config
+        old_config, self.config = self.config, config
+        # The pairing prefers the mining language's subtitles.
+        if config_language(old_config) != config_language(config):
+            self._refresh_pair_preview()
         # A config change is exactly when alass can appear/disappear (in-app
         # download flips alass_location/bin_root, or the user edits the path),
-        # so recompute the cache BEFORE _refresh_engine_state reads it.
-        self._refresh_engine_state()
+        # so the cached verdict is due a recompute.
+        self._queue_engine_check()
 
     # ------------------------------------------------------------------
     # UI construction
@@ -225,6 +251,7 @@ class SubtitleRetimeTab(_ToolTabBase):
             self.tr("Subtitle File:"),
             self.tr("Video Folder:"),
             self.tr("Subtitle Folder:"),
+            self.tr("Align against:"),
         )
 
         self._build_mode_row(
@@ -234,6 +261,7 @@ class SubtitleRetimeTab(_ToolTabBase):
             folder_label=self.tr("Folder"),
             single_tip=self.tr("Retime one subtitle file against one video."),
             folder_tip=self.tr("Retime a folder of subtitles, paired to videos by episode number."),
+            label_width=path_label_width,
         )
 
         # Single-mode selectors
@@ -268,10 +296,11 @@ class SubtitleRetimeTab(_ToolTabBase):
         # of the two is used is an implementation detail the user only overrides
         # when auto-selection picks badly.
         self.track_row_widget = QWidget()
+        cap_row_field(self.track_row_widget, 0)
         track_row = QHBoxLayout(self.track_row_widget)
         track_row.setContentsMargins(0, 0, 0, 0)
         track_row.setSpacing(SPACING.xs)
-        track_row.addWidget(QLabel(self.tr("Align against:")))
+        track_row.addWidget(field_label(self.tr("Align against:"), path_label_width))
         self.reference_label = QLabel(self._auto_reference_text())
         self.reference_label.setObjectName("output-location-value")
         track_row.addWidget(self.reference_label, 1)
@@ -310,7 +339,6 @@ class SubtitleRetimeTab(_ToolTabBase):
         self.pair_preview.setObjectName("pair-preview")
         self.pair_preview.setSelectionMode(QListWidget.SelectionMode.NoSelection)
         self.pair_preview.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.pair_preview.setMaximumHeight(180)
         self.pair_preview.hide()
         layout.addWidget(self.pair_preview)
         self.video_folder_selector.path_changed.connect(lambda _p: self._refresh_pair_preview())
@@ -324,7 +352,7 @@ class SubtitleRetimeTab(_ToolTabBase):
 
         The scan (FilePairMatcher + a directory listing) runs off the GUI
         thread — it can stall on a network share — and its result is dropped
-        if the folder selection changed while it was in flight.
+        if the folder selection or the mining language changed while it was in flight.
         """
         if self.video_folder_selector.isHidden():
             self.pair_preview.hide()
@@ -363,10 +391,12 @@ class SubtitleRetimeTab(_ToolTabBase):
             return pairs, unmatched
 
         def _apply(result: object) -> None:
-            # Stale guard: the folder selection may have changed mid-scan.
+            # Stale guard: the folder selection or the language may have changed mid-scan.
             if self.video_folder_selector.path_or_none() != video_folder_str:
                 return
             if self.subtitle_folder_selector.path_or_none() != sub_folder_str:
+                return
+            if subtitle_language(config_language(self.config)) != language:
                 return
             pairs, unmatched = cast("tuple[list, list[str]]", result)
             self.pair_preview.clear()
@@ -380,6 +410,10 @@ class SubtitleRetimeTab(_ToolTabBase):
             self.pair_preview_label.setText(tr_format(self.tr("Matched pairs (%1):"), str(len(pairs))))
             self.pair_preview_label.show()
             self.pair_preview.show()
+            # As tall as its rows; past seven it scrolls.
+            rows = min(self.pair_preview.count(), 7)
+            row_height = max(self.pair_preview.sizeHintForRow(0), 0)
+            self.pair_preview.setFixedHeight(rows * row_height + 2 * self.pair_preview.frameWidth())
 
         def _on_error(_msg: str) -> None:
             # Stale guard, same as _apply. A failed scan must not leave a
@@ -387,6 +421,8 @@ class SubtitleRetimeTab(_ToolTabBase):
             if self.video_folder_selector.path_or_none() != video_folder_str:
                 return
             if self.subtitle_folder_selector.path_or_none() != sub_folder_str:
+                return
+            if subtitle_language(config_language(self.config)) != language:
                 return
             self.pair_preview.clear()
             self.pair_preview.hide()
@@ -474,7 +510,7 @@ class SubtitleRetimeTab(_ToolTabBase):
         """Probe whether the alass binary is reachable for the current config.
 
         Runs the PATH scan (resolve_alass + shutil.which / Path.exists). Called
-        only from ``__init__`` and ``update_config`` — readers use the cached
+        only from ``__init__`` and after a config change — readers use the cached
         ``self._alass_is_available`` via :meth:`_alass_available`.
         """
         resolved = resolve_alass(config)
@@ -651,7 +687,7 @@ class SubtitleRetimeTab(_ToolTabBase):
         # refusal ("Choose a video file first") and a problem the previous run
         # logged through `_ToolTabBase._on_log_problem`, which nothing else ever
         # cleared. After the reentrancy guard, before anything that re-raises.
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         # Clear the log before collecting: pair collection logs the pairing
         # summary ("Matched N of M") we must not wipe afterwards.
@@ -697,7 +733,11 @@ class SubtitleRetimeTab(_ToolTabBase):
         # Pre-run writable check. When out_dir is None every output lands
         # next to its source video, so check the first video's parent.
         check_dir = out_dir if out_dir is not None else pairs[0][0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.retime_button.setEnabled(True)
             return
 
@@ -804,6 +844,10 @@ class SubtitleRetimeTab(_ToolTabBase):
         def _apply(result: object) -> None:
             self._folder_scan_pending = False
             all_videos, file_pairs = cast("tuple[list[Path], list[FilePair]]", result)
+            if not all_videos:
+                self.show_screen_issue(ScreenIssue(summary=self.tr("No videos were found in that folder.")))
+                on_pairs([])
+                return
             total_videos = len(all_videos)
             n_matched = len(file_pairs)
 
@@ -813,13 +857,16 @@ class SubtitleRetimeTab(_ToolTabBase):
 
             if n_matched < total_videos:
                 matched_videos = {fp.video for fp in file_pairs}
-                unmatched = [v for v in all_videos if v not in matched_videos]
-                n_unmatched = len(unmatched)
+                names, more = self._capped_names([v for v in all_videos if v not in matched_videos])
                 # WARNING, not ERROR: this fires while collecting pairs, before
                 # the run. An ERROR here raises the run_problem banner, which
                 # never self-dismisses, so a run whose every matched pair
                 # succeeded still ended showing "Some files could not be retimed."
-                self.log_widget.append_warning(tr_format(self.tr("Unmatched video files: %1."), str(n_unmatched)))
+                self.log_widget.append_warning(
+                    tr_format(self.tr("No subtitle found for: %1 and %2 more."), names, more)
+                    if more
+                    else tr_format(self.tr("No subtitle found for: %1."), names)
+                )
 
             if not file_pairs:
                 self.show_screen_issue(

@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Descărcați fișierul pentru platforma dumneavoastră din [cea mai recentă ver
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (altele) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Fără capturi de ecran AVIF și fără eliminarea liniștii la subtitrările generate.
+¹ Fără capturi de ecran AVIF, fără OCR video și fără eliminarea liniștii la subtitrările generate.
 
 <details>
 <summary><strong>Note pentru prima rulare (versiuni nesemnate)</strong></summary>
@@ -152,9 +152,9 @@ Pentru configurarea completă a mediului de dezvoltare, consultați [CONTRIBUTIN
 
 - **Video** - extrageți dintr-o singură pereche video/subtitrare, dintr-un dosar în lot, din URL-uri YouTube sau Bilibili ori dintr-un serial întreg într-un singur pachet ordonat după frecvență.
 - **Cărți audio** - extrageți din cărți audio, podcasturi, radio, cântece (perechi audio + subtitrare/transcriere).
-- **Lectură** - extrageți din manga (mokuro), romane (`.epub`, `.txt`; o singură carte sau un dosar întreg), fișiere de subtitrare independente sau text lipit.
+- **Lectură** - extrageți din manga (mokuro), romane (`.epub`, `.txt`, `.pdf`; o singură carte sau un dosar întreg), fișiere de subtitrare independente, text lipit sau articole web ori un pachet de propoziții aflat deja în Anki.
 - **Statistici** - istoricul extragerilor, clasamente de dificultate, repere.
-- **Utilitare** - generați subtitrări (Whisper local), resincronizați subtitrări (ffsubsync/alass), condensați fișiere media în audio doar cu dialog, descărcați video/audio/subtitrări de pe orice site acceptat de yt-dlp, copiați partea care merită învățată dintr-un pachet gata făcut într-unul nou, completați câmpuri pe cardurile existente, aplicați OCR pe imaginile paginilor manga pentru a obține fișiere .mokuro (mokuro) și sincronizați o carte audio cu textul cărții (Sincronizare carte).
+- **Utilitare** - generați subtitrări (Whisper local), resincronizați subtitrări (ffsubsync/alass), condensați fișiere media în audio doar cu dialog, descărcați video/audio/subtitrări de pe orice site acceptat de yt-dlp, copiați partea care merită învățată dintr-un pachet gata făcut într-unul nou, completați câmpuri pe cardurile existente, aplicați OCR pe imaginile paginilor manga pentru a obține fișiere .mokuro (mokuro), sincronizați o carte audio cu textul cărții (Sincronizare carte), citiți subtitrările încorporate în imagine (OCR video), salvați pistele unui videoclip, verificați cât știți deja (Lizibilitate) și egalizați volumul audio al cardurilor.
 - **Setări** - tot ce se poate configura.
 
 ## Alte funcții
@@ -163,7 +163,7 @@ Pentru configurarea completă a mediului de dezvoltare, consultați [CONTRIBUTIN
 - Selector de cuvinte - revizuiți fiecare cuvânt candidat înainte de crearea cardurilor, cu scena, pagina de manga și intrarea din dicționar una lângă alta.
 - Anularea unei rulări - ștergeți notele create de o rulare direct din dialogul ei de rezultate.
 - Filtrare extinsă: i+1, interval de rang de frecvență, listă neagră, regex, seturi de cuvinte și altele.
-- Import offline de dicționare Yomitan - definiții, accent tonal, frecvență - înlănțuite după prioritate.
+- Import offline de dicționare (Yomitan, StarDict, CSV) - definiții, accent tonal, frecvență - înlănțuite după prioritate.
 - Mai multe liste de frecvență înlănțuite după prioritate.
 - Audio pentru cuvinte pe carduri din pachete audio locale, JapanesePod101, Google TTS sau Microsoft Edge TTS.
 - Audio pentru propoziții pe cardurile din Lectură, din Google Translate TTS sau Naver Papago pentru japoneză și coreeană (dezactivat implicit).

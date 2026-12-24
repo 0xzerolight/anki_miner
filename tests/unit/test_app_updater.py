@@ -34,8 +34,8 @@ def fake_download(monkeypatch):
     """Stand in for the network: write NEW_BYTES to a .part in dest_dir."""
     calls: list[dict] = []
 
-    def _download(url, *, dest_dir, progress=None, cancelled_check=None, max_bytes=None):
-        calls.append({"url": url, "dest_dir": dest_dir, "max_bytes": max_bytes})
+    def _download(url, *, dest_dir, progress=None, cancelled_check=None, max_bytes=None, resume_key=None):
+        calls.append({"url": url, "dest_dir": dest_dir, "max_bytes": max_bytes, "resume_key": resume_key})
         dest_dir.mkdir(parents=True, exist_ok=True)
         part = dest_dir / "tmpdownload.part"
         part.write_bytes(NEW_BYTES)
@@ -174,6 +174,32 @@ class TestStageAppImage:
             app_updater.stage_update(_info("appimage", sha=None))
 
         assert fake_download == []
+
+
+class TestResume:
+    def test_each_asset_continues_its_own_partial(self, appimage, fake_download):
+        app_updater.stage_update(_info("appimage"))
+
+        assert fake_download[0]["resume_key"] == f"app-update-{NEW_SHA[:16]}"
+
+    def test_only_the_offered_versions_partial_is_kept(self, tmp_path, monkeypatch):
+        root = tmp_path / "downloads"
+        root.mkdir()
+        monkeypatch.setattr(app_updater, "default_resume_root", lambda: root)
+        current = f"app-update-{NEW_SHA[:16]}"
+        for name in (f"{current}.part", f"{current}.json", "app-update-old.part", "resource-dict-jmdict.part"):
+            (root / name).write_bytes(b"x")
+
+        app_updater.drop_stale_partials(_info("appimage"))
+        assert {p.name for p in root.iterdir()} == {f"{current}.part", f"{current}.json", "resource-dict-jmdict.part"}
+
+        app_updater.drop_stale_partials(None)
+        assert {p.name for p in root.iterdir()} == {"resource-dict-jmdict.part"}
+
+    def test_no_kept_downloads_at_all(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(app_updater, "default_resume_root", lambda: tmp_path / "missing")
+
+        app_updater.drop_stale_partials(None)
 
 
 class TestStageWindows:

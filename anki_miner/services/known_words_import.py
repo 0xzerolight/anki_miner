@@ -309,16 +309,18 @@ def _kindle_language(value: Any) -> str:
 
 
 def _parse_delimited_or_text(text: str, language: str | None = None) -> KnownWordsImportResult:
-    rows = list(csv.reader(text.splitlines()))
-    header = tuple(cell.strip().lower() for cell in rows[0]) if rows else ()
+    lines = text.splitlines()
+    # The header alone names the format. A plain list never goes through the
+    # whole-file reader, where one unclosed quote swallows every later line.
+    header = tuple(cell.strip().lower() for cell in _csv_header(lines, ","))
 
     if header[:4] == _MIGAKU_CSV_HEADER:
-        entries = [row for row in rows[1:] if row and _clean(row[0])]
+        entries = [row for row in list(csv.reader(lines))[1:] if row and _clean(row[0])]
         words = {row[0].strip() for row in entries if len(row) >= 4 and row[3].strip().upper() == "KNOWN"}
         return _result("migaku_csv", words, len(entries))
 
     if header[:1] == (_ANKIMORPHS_LEMMA_HEADER,):
-        entries = [row for row in rows[1:] if row and _clean(row[0])]
+        entries = [row for row in list(csv.reader(lines))[1:] if row and _clean(row[0])]
         # Lemma column only: verbs/adjectives mine as lemma and nouns mine as
         # surface == lemma, so inflected surfaces could never match a card front.
         words = {row[0].strip() for row in entries}
@@ -326,7 +328,7 @@ def _parse_delimited_or_text(text: str, language: str | None = None) -> KnownWor
 
     if header[:3] == KNOWN_WORDS_COLUMNS:
         # Manage Known Words' own CSV export: the word column, without its header.
-        entries = [row for row in rows[1:] if row and _clean(row[0])]
+        entries = [row for row in list(csv.reader(lines))[1:] if row and _clean(row[0])]
         words = {row[0].strip() for row in entries}
         return _result("anki_miner_csv", words, len(entries))
 
@@ -334,6 +336,11 @@ def _parse_delimited_or_text(text: str, language: str | None = None) -> KnownWor
     if terms is not None:
         return terms
     return _parse_generic(text)
+
+
+def _csv_header(lines: list[str], delimiter: str) -> list[str]:
+    """The cells of the first line; empty for an empty file."""
+    return next(csv.reader(lines[:1], delimiter=delimiter), [])
 
 
 def _parse_term_status_table(text: str, language: str | None) -> KnownWordsImportResult | None:
@@ -350,8 +357,7 @@ def _parse_term_status_table(text: str, language: str | None) -> KnownWordsImpor
     if not lines:
         return None
     delimiter = "\t" if "\t" in lines[0] else ","
-    rows = list(csv.reader(lines, delimiter=delimiter))
-    header = [cell.strip().lower() for cell in rows[0]]
+    header = [cell.strip().lower() for cell in _csv_header(lines, delimiter)]
     term_at = _first_index(header, _TERM_HEADERS)
     status_at = _first_index(header, _STATUS_HEADERS)
     if term_at is None or status_at is None:
@@ -360,7 +366,7 @@ def _parse_term_status_table(text: str, language: str | None) -> KnownWordsImpor
     needed = max(term_at, status_at)
     entries: list[list[str]] = []
     skipped_malformed = 0
-    for row in rows[1:]:
+    for row in list(csv.reader(lines, delimiter=delimiter))[1:]:
         if not row:
             continue
         if len(row) <= needed or not _clean(row[term_at]):

@@ -17,6 +17,8 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from PyQt6.QtCore import pyqtSignal
+
 from anki_miner.gui.workers.file_queue_worker import UNMEASURED, FileQueueWorker
 from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.services.asr.subtitle_generation import (
@@ -64,6 +66,9 @@ class SubtitleGenWorker(FileQueueWorker):
         parent: Optional parent QObject.
     """
 
+    #: The graphics card could not be used, so the run transcribes on the processor (at most once per run).
+    gpu_fallback = pyqtSignal()
+
     def __init__(
         self,
         config,
@@ -92,7 +97,7 @@ class SubtitleGenWorker(FileQueueWorker):
     def _process_queue(self) -> None:
         from anki_miner.services.asr.transcriber import Ct2ModelSession
 
-        session = Ct2ModelSession()
+        session = Ct2ModelSession(on_gpu_fallback=self.gpu_fallback.emit)
         self._ct2_model_session = session
         try:
             super()._process_queue()
@@ -114,7 +119,7 @@ class SubtitleGenWorker(FileQueueWorker):
         # Skip-if-exists logic.
         if out_srt.exists() and not self._overwrite:
             logger.debug("subtitle_gen_worker: skipped %s (exists)", out_srt)
-            msg = self.tr("Skipped, exists")
+            msg = self.tr("already exists")
             self.file_progress.emit(idx, 100, msg)
             self.file_skipped.emit(idx, out_srt, msg)
             return
@@ -164,6 +169,7 @@ class SubtitleGenWorker(FileQueueWorker):
         """Map a :class:`SubtitleGenResult` status code to translated worker signals."""
         name = video_path.name
         status = result.status
+        self.item_status = status
 
         if status is SubtitleGenStatus.SUCCESS:
             # Force 100% on success.
@@ -179,6 +185,8 @@ class SubtitleGenWorker(FileQueueWorker):
             # A skip, not a failure: extraction, the WAV load and transcription
             # all succeeded — the track was silent or music-only. The base
             # prints the file name itself, so the reason must not repeat it.
-            self.file_skipped.emit(idx, video_path, self.tr("No speech detected"))
+            self.file_skipped.emit(idx, video_path, self.tr("no speech detected"))
+        elif status is SubtitleGenStatus.NO_AUDIO:
+            self.file_finished.emit(idx, None, tr_format(self.tr("%1 has no audio track."), name))
         elif status is SubtitleGenStatus.EXTRACTION_FAILED:
             self.file_finished.emit(idx, None, tr_format(self.tr("Audio extraction failed for %1"), name))

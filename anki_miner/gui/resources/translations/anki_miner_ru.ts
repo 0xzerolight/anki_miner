@@ -544,6 +544,10 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>Выберите тип заметки…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>Поле счётного слова</translation>
     </message>
@@ -744,10 +748,6 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>Целевая колода для новых карточек.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>Выберите тип заметки…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>Тип заметки</translation>
     </message>
@@ -872,8 +872,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>Поле аудио выражения</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>Аудио произношения слова; пустое значение отключает его. Источники настраиваются в разделе «Аудио».</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>Аудио произношения слова; пустое поле отключает его. Источники — в разделе Настройки → Аудио слов.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -984,8 +984,8 @@ Delete them from Anki? Their review history is deleted with them. This cannot be
         <translation>Поле перевода</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>Хранит строку субтитров перевода для предложения (Видео -&gt; Один, при включённых субтитрах перевода в разделе «Предложения»). Пусто = пропустить.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>Хранит строку перевода из вторых субтитров. Включается в разделе Настройки → Предложения. Пусто = пропустить.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1144,6 +1144,14 @@ Continue anyway?</source>
         <translation>Загрузка Anki Miner v%1</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>Не удалось загрузить обновление. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>Не удалось установить обновление: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>Завершите или отмените выполняемую задачу, а затем перезапустите приложение, чтобы обновить его.</translation>
     </message>
@@ -1236,8 +1244,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 Поддерживаемые форматы: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (подпапки по дикторам), JPod legacy (имена файлов вида {reading} - {expression}).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>Этот аудиопакет уже установлен.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>Пакет %1 из %2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>Не удалось импортировать пакет аудио.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Ничего не импортировано.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1252,10 +1272,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
         <translation>Отменено до обработки оставшихся пакетов.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>Ничего не импортировано.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>Аудиопакеты добавлены</translation>
     </message>
@@ -1266,10 +1282,6 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>Cancelling…</source>
         <translation>Отмена…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>Не удалось импортировать пакет аудио.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1298,6 +1310,10 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Не удалось добавить базу данных аудио Android.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>Эта аудиобаза Android уже установлена.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1970,6 +1986,10 @@ No index files are deleted.</source>
         <translation>Майнинг сериала %1 из %2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>Не удалось выполнить майнинг некоторых эпизодов.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>Папка не найдена: %1</translation>
     </message>
@@ -2082,6 +2102,22 @@ No index files are deleted.</source>
         <translation>Синхронизация аудиокниги</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>Субтитры не записаны — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>Ничего в этом аудио не совпало с книгой.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Не удалось прочитать аудио в этом файле.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>Не удалось открыть книгу.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>Аудиокнига</translation>
     </message>
@@ -2092,6 +2128,10 @@ No index files are deleted.</source>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>Транскрибирует аудиокнигу и синхронизирует с ней предложения самой книги, записывая файл .srt рядом с каждым аудиофайлом. Папка читается как одна книга в порядке имён файлов.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>EPUB-файл или текстовый файл:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2112,10 +2152,6 @@ No index files are deleted.</source>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>Все аудиофайлы в папке по порядку имён, по одному .srt на каждый. Папка с папками книг (в каждой своя EPUB и аудио) синхронизирует все книги по очереди.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>EPUB-файл или текстовый файл:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2226,6 +2262,10 @@ No index files are deleted.</source>
         <translation>В папку вывода нельзя записывать.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Эта папка вывода больше не существует.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Модель транскрипции %1 не готова.</translation>
     </message>
@@ -2240,6 +2280,10 @@ No index files are deleted.</source>
     <message>
         <source>Books: %1 — %2</source>
         <translation>Книги: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Не удалось использовать видеокарту. Транскрипция идёт на процессоре, это медленнее.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2260,12 +2304,12 @@ No index files are deleted.</source>
         <translation>Книгу %1 не удалось загрузить: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>Не удалось загрузить его книгу</translation>
+        <source>its book could not be loaded</source>
+        <translation>не удалось загрузить книгу для этого файла</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже существует</translation>
+        <source>already exists</source>
+        <translation>уже существует</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2292,8 +2336,8 @@ No index files are deleted.</source>
         <translation>Синхронизировано предложений: %1, без звука между ними: %2</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Речь не обнаружена</translation>
+        <source>no speech detected</source>
+        <translation>речь не обнаружена</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2890,12 +2934,12 @@ No index files are deleted.</source>
         <translation>Создавайте субтитры из аудио с помощью локальной модели Whisper, когда их нет.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>Переместить папку хранения ресурсов</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>Изменить папку хранения словарей</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>Перенесите место хранения словарей и других индексированных ресурсов, восстановите их с диска или переимпортируйте всё.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>Выберите, где хранить словари. Уже установленные словари не переносятся. «Восстановить с диска» и «Повторно импортировать все» находятся на той же странице.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2962,8 +3006,8 @@ No index files are deleted.</source>
         <translation>Сохраняйте кадр из сцены на карточку. «Обрезать изображения манги до облачка реплики» показывает облачко и рисунок вокруг него, а не всю страницу.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>Анимированные клипы (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>Анимированные клипы (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2998,8 +3042,8 @@ No index files are deleted.</source>
         <translation>Стилизация карточек / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>Применить встроенный стиль карточек или собственный CSS.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>Определения оформляются автоматически, включая собственный стиль каждого словаря. Чтобы обновить оформление старых карточек, используйте «Стилизация» в разделе Утилиты → Дозаполнение.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3050,6 +3094,14 @@ No index files are deleted.</source>
         <translation>Укажите адрес AnkiConnect; «Обновить» заново проверяет подключение к запущенному Anki. Если в AnkiConnect настроен ключ API, добавьте его к адресу: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner отправляет его с каждым запросом и никогда не записывает в журнал.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Открывать Anki вместе с Anki Miner</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Запускайте Anki при открытии Anki Miner, если он ещё не запущен.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>Синхронизировать Anki после майнинга</translation>
     </message>
@@ -3066,12 +3118,36 @@ No index files are deleted.</source>
         <translation>«Заполнить автоматически» читает поля вашего типа заметки и заполняет все сопоставления. Lapis, Kiku и Senren (только для японского), а также Anki Miner Note распознаются и заполняются полностью.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>Выбрать тип карточки</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>Для типов заметок с полями-маркерами, например JP Mining Note, выберите, какой карточкой станет каждое слово: слово и предложение, клик, предложение или аудио.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>Создавать карточки в порядке появления</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>Добавляйте карточки в Anki в том порядке, в котором слова встречаются в материале.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>Выделяйте намайненное слово в предложении жирным</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>Заключайте намайненное слово в жирное начертание в полях предложения на ваших карточках.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>Майнить полные предложения из нескольких строк субтитров</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>Объединяйте соседние строки субтитров, чтобы на карточке было всё предложение, а не фрагмент.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3150,8 +3226,8 @@ No index files are deleted.</source>
         <translation>Синхронизация аудиокниги с её EPUB</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>Транскрибируйте аудиокнигу и синхронизируйте с ней предложения самой книги, получая .srt для вкладки Аудиокниги, раздела Чтение → Файлы субтитров или читалки. Повторный запуск на том же аудио использует сохранённую транскрипцию вместо новой.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>Транскрибируйте аудиокнигу и привяжите к ней по времени предложения самой книги: получится .srt для вкладки «Аудиокниги», раздела Чтение → Файлы субтитров или читалки. При повторном запуске с тем же аудио используется сохранённая транскрипция, заново она не выполняется.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3352,8 +3428,8 @@ No index files are deleted.</source>
         <translation>Настройки изменились после этого сканирования; выполните повторное сканирование перед применением.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Не удалось получить названия колод из Anki — сканируются все колоды.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Не удалось получить имена колод из Anki — Anki запущен?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3560,8 +3636,8 @@ No index files are deleted.</source>
         <translation>Этих полей нет в типе заметки: {fields}. Исправьте это в разделе Настройки → Карточки и Anki.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>Пропущено (ресурс не загружен): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>Пропущено, в настройках нет источника: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3624,8 +3700,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>Не удалось присвоить тег некоторым заметкам (см. журнал).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>Не удалось добавить теги к некоторым заметкам.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3641,6 +3717,14 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
             <numerusform>Не удалось добавить в Anki %n медиафайл; отсканируйте снова, чтобы повторить.</numerusform>
             <numerusform>Не удалось добавить в Anki %n медиафайла; отсканируйте снова, чтобы повторить.</numerusform>
             <numerusform>Не удалось добавить в Anki %n медиафайлов; отсканируйте снова, чтобы повторить.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>Не удалось завершить дозаполнение карточек. Уже обновлена %n заметка.</numerusform>
+            <numerusform>Не удалось завершить дозаполнение карточек. Уже обновлены %n заметки.</numerusform>
+            <numerusform>Не удалось завершить дозаполнение карточек. Уже обновлено %n заметок.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3780,6 +3864,30 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Эта сборка ffmpeg не умеет записывать выбранный формат. Выберите другой формат или установите другую сборку ffmpeg.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>Для этого файла не найдены субтитры. Выберите файл субтитров.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>Выбранной дорожки субтитров нет в этом файле.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>В этом файле только графические субтитры, по ним нельзя сжать аудио.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>Не удалось прочитать субтитры внутри этого файла. Выберите файл субтитров.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>В субтитрах для этого файла не найдены диалоги.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>В этом файле нет аудиодорожки.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Ввод</translation>
     </message>
@@ -3790,22 +3898,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>Сжать видео- или аудиофайл до одной только произносимой речи.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>Медиафайл:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>Файл субтитров:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>Папка с медиа:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>Папка с субтитрами:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3828,6 +3920,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Сжать каждый медиафайл в выбранной папке.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>Медиафайл:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Это поле принимает видео- или аудиофайл.</translation>
     </message>
@@ -3848,6 +3944,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Выберите, какую аудиодорожку или дорожку встроенных субтитров сжимать.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>Файл субтитров:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>Необязательно — находится автоматически</translation>
     </message>
@@ -3856,16 +3956,32 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Это поле принимает файл субтитров.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>Папка с медиа:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>Папка с субтитрами:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>Необязательно. Если задано, медиа сопоставляется с субтитрами по номеру эпизода; иначе каждый файл определяется автоматически.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>Параметры</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>Отступ:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>Смещение субтитров:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Формат:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Параметры</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3876,20 +3992,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Тишина, сохраняемая с каждой стороны каждой строки диалога перед объединением.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>Смещение субтитров:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> секунд</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>Скорректировать тайминг субтитров (положительное = позже, отрицательное = раньше)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>Формат:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3992,12 +4100,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Такой объединённый файл уже существует. Переименуйте его или включите «Перезаписывать».</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>В этой папке не найдено медиафайлов.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>Несколько медиафайлов будут записаны в один и тот же выходной файл.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>В папку вывода нельзя записывать.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Эта папка вывода больше не существует.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -4020,10 +4136,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Эта папка с субтитрами больше не существует.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>В этой папке не найдено медиафайлов.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>Не удалось просканировать эту папку с медиафайлами.</translation>
     </message>
@@ -4032,8 +4144,12 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Сопоставлено %1 из %2 медиафайлов.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>Несопоставленные медиафайлы: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Не найдены субтитры для: %1 и ещё %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Не найдены субтитры для: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4062,8 +4178,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Объединение: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже существует</translation>
+        <source>already exists</source>
+        <translation>уже существует</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4104,6 +4220,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>Не найдено строк диалога в %1</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 не содержит аудиодорожки.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4188,10 +4308,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Отмена</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>Папки сезона</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>Папка с видео:</translation>
     </message>
@@ -4212,6 +4328,18 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Смещение перевода:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>Название колоды:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>Выбор слов:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>Папки сезона</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> секунд</translation>
     </message>
@@ -4226,14 +4354,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Deck Settings</source>
         <translation>Настройки колоды</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>Название колоды:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>Выбор слов:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4404,12 +4524,16 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Исходная колода:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>Выберите колоду…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>Поле слова:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>Новая колода:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>Выберите колоду…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4422,10 +4546,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>(none — generate)</source>
         <translation>(нет — сгенерировать)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>Новая колода:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4632,11 +4752,19 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>Anki не принял %n заметку (см. журнал).</numerusform>
-            <numerusform>Anki не принял %n заметки (см. журнал).</numerusform>
-            <numerusform>Anki не принял %n заметок (см. журнал).</numerusform>
+            <numerusform>%n заметка не принята Anki.</numerusform>
+            <numerusform>%n заметки не приняты Anki.</numerusform>
+            <numerusform>%n заметок не принято Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>Не удалось завершить фильтрацию колоды. Уже скопирована %n заметка.</numerusform>
+            <numerusform>Не удалось завершить фильтрацию колоды. Уже скопированы %n заметки.</numerusform>
+            <numerusform>Не удалось завершить фильтрацию колоды. Уже скопировано %n заметок.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4714,12 +4842,20 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
         <translation>Словари (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>Этот словарь уже установлен.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>Словарь %1 из %2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>Не удалось импортировать словарь.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Ничего не импортировано.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4740,10 +4876,6 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>Отменено до обработки остальных словарей.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>Ничего не импортировано.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5114,6 +5246,14 @@ No files on disk are deleted.</source>
         <translation>Загрузка yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>Не удалось загрузить yt-dlp.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Попробовать снова</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>Прогресс</translation>
     </message>
@@ -5234,6 +5374,14 @@ No files on disk are deleted.</source>
         <translation>Качество:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>Свой формат:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>Язык аудио:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>Наилучшее доступное</translation>
     </message>
@@ -5266,10 +5414,6 @@ No files on disk are deleted.</source>
         <translation>Свой формат…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>Свой формат:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>Строка формата yt-dlp, например bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5292,10 +5436,6 @@ No files on disk are deleted.</source>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>Выберите языки субтитров по названию.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>Язык аудио:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5423,10 +5563,6 @@ No files on disk are deleted.</source>
         <source>Already downloaded</source>
         <translation>Уже скачано</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>Отменено</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5468,6 +5604,10 @@ No files on disk are deleted.</source>
         <translation>TTS для аудио предложений вернул неаудиоответы (вероятно, из-за ограничения частоты) — аудио предложений пропущено в этом запуске, будет повторено в следующем</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 не отвечает. До конца этого запуска пропускается; при следующем запуске будет новая попытка.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>Получение аудио выражения</translation>
     </message>
@@ -5506,6 +5646,14 @@ No files on disk are deleted.</source>
     <message>
         <source>hanja-containing</source>
         <translation>с ханчей</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>Ожидание завершения синхронизации Anki…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki не запущен. Откройте Anki, чтобы продолжить.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5588,14 +5736,6 @@ No files on disk are deleted.</source>
         <translation>Понимание: %1% слов уже известно</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>%n слово из этого запуска уже известно — новые карточки не созданы</numerusform>
-            <numerusform>Все %n слова из этого запуска уже известны — новые карточки не созданы</numerusform>
-            <numerusform>Все %n слов из этого запуска уже известны — новые карточки не созданы</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>Белый список: принудительно включено %n слово</numerusform>
@@ -5608,6 +5748,10 @@ No files on disk are deleted.</source>
         <translation>Включая уже известные слова</translation>
     </message>
     <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>Не удалось прочитать список известных слов. В этом запуске могут появиться слова, отмеченные вами как известные.</translation>
+    </message>
+    <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
         <translation>БД известных слов синхронизирована: %1 новых слов (всего %2)</translation>
     </message>
@@ -5618,6 +5762,14 @@ No files on disk are deleted.</source>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>Только у %1% из первых %2 слов есть статья в ваших словарях. Этот файл точно на языке, который вы майните?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>Не найдена аудиодорожка на языке %1. Используется дорожка %2.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>Не найдена аудиодорожка на языке %1. Используется дорожка %2 (%3).</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5716,11 +5868,11 @@ No files on disk are deleted.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>Пропущено %n слово, которое Anki отметил как дубликат (одинаковый Expression)</numerusform>
-            <numerusform>Пропущены %n слова, которые Anki отметил как дубликаты (одинаковый Expression)</numerusform>
-            <numerusform>Пропущено %n слов, которые Anki отметил как дубликаты (одинаковый Expression)</numerusform>
+            <numerusform>Пропущено %n слово: уже есть в Anki</numerusform>
+            <numerusform>Пропущено %n слова: уже есть в Anki</numerusform>
+            <numerusform>Пропущено %n слов: уже есть в Anki</numerusform>
         </translation>
     </message>
     <message>
@@ -6024,20 +6176,20 @@ No files on disk are deleted.</source>
         <translation>Слова остаются известными после того, как их карточки Anki удалены, приостановлены или перемещены в исключённую колоду. «Перестроить БД известных слов» (в окне «Управление известными словами») забывает их.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>Управление известными словами…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>Просмотр, удаление, экспорт или сброс слов, добавленных вами в локальный список известных слов из Куратора слов.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>Считать кана-написания известных слов известными</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>Если субтитры записывают слово каной (например, うなずく), а словарная форма с иероглифами (頷く) уже есть в вашей коллекции или списке известных слов, слово будет пропущено вместо создания второй карточки. Написания с иероглифами таким образом никогда не объединяются.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>Управление известными словами…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>Просмотр, удаление, экспорт или сброс слов, добавленных вами в локальный список известных слов из Куратора слов.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6264,6 +6416,10 @@ No files on disk are deleted.</source>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>Не удалось импортировать источник частотности.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>Этот источник частотности уже установлен.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6802,6 +6958,14 @@ No index files are deleted.</source>
         <translation>Управление известными словами</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>Загрузка…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>Не удалось открыть список известных слов.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>Локальные известные слова</translation>
     </message>
@@ -6870,6 +7034,10 @@ No index files are deleted.</source>
         <translation>Добавлено вами: %1 · Намайнено Anki Miner: %2 · Из Anki: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>Не удалось изменить список известных слов.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>экспорт повторений jpdb</translation>
     </message>
@@ -6916,18 +7084,18 @@ No index files are deleted.</source>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
-        <translation>Обнаружено: %1 — импортируется каждая запись.
+Words found: %2. Continue?</source>
+        <translation>Обнаружено: %1 — импортируются все записи.
 
-Слов будет добавлено: %2. Продолжить?</translation>
+Найдено слов: %2. Продолжить?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
-        <translation>Обнаружено: %1 — записей: %2, считаются известными: %3.
+Words found: %3. Continue?</source>
+        <translation>Обнаружено: %1 — записей: %2, из них считаются известными: %3.
 
-Слов будет добавлено: %3. Продолжить?</translation>
+Найдено слов: %3. Продолжить?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7296,6 +7464,10 @@ Words to add: %3. Continue?</source>
         <translation>Громкость</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>Настройки заняты загрузкой или импортом. Попробуйте снова, когда они завершатся.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner обновлён</translation>
     </message>
@@ -7404,10 +7576,6 @@ Words to add: %3. Continue?</source>
         <translation>Присоединиться к Discord</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>Настройки заняты загрузкой или импортом. Попробуйте снова, когда они завершатся.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>Не удалось создать ярлык на рабочем столе.</translation>
     </message>
@@ -7464,8 +7632,20 @@ Words to add: %3. Continue?</source>
         <translation>Ни один из ваших словарей не публикует обновления.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>Словари актуальны (не удалось проверить: %1).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>Не удалось проверить обновления словарей. Проверьте подключение к интернету.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>Не удалось проверить обновления словарей. Попробуйте позже.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>Не удалось проверить: %1. Остальные словари актуальны.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>Не удалось проверить словарей: %1. Остальные актуальны.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7556,6 +7736,10 @@ Words to add: %3. Continue?</source>
         <translation>JMdict готов (записей: %1)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>Не удалось подготовить словарь JMdict.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>Доступна версия %1.</translation>
     </message>
@@ -7644,10 +7828,6 @@ Words to add: %3. Continue?</source>
         <translation>Извлечение медиа: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>не удалось извлечь аудио</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>Нет аудио: %1</translation>
     </message>
@@ -7655,9 +7835,25 @@ Words to add: %3. Continue?</source>
         <source>No screenshot: %1</source>
         <translation>Нет скриншота: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>Не удалось получить аудио или изображение для %n слова: %1</numerusform>
+            <numerusform>Не удалось получить аудио или изображение для %n слов: %1</numerusform>
+            <numerusform>Не удалось получить аудио или изображение для %n слов: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>Не удалось получить аудио или изображение для %n слова.</numerusform>
+            <numerusform>Не удалось получить аудио или изображение для %n слов.</numerusform>
+            <numerusform>Не удалось получить аудио или изображение для %n слов.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>не удалось извлечь медиа — см. журнал</translation>
+        <source>Cards without audio: %1</source>
+        <translation>Карточки без аудио: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7896,10 +8092,6 @@ Words to add: %3. Continue?</source>
         <translation>Язык майнинга</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Язык</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>При переключении словари, фильтры, колода и поля карточек заменяются собственными настройками этого языка. Язык интерфейса задаётся отдельно (Настройки → Общие).</translation>
     </message>
@@ -7970,6 +8162,54 @@ Words to add: %3. Continue?</source>
         <translation>Не удаётся подключиться к AnkiConnect. Anki запущен?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Идёт синхронизация Anki. Дождитесь её завершения и попробуйте снова.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki занят и не ответил. Дождитесь, пока он освободится, и попробуйте снова.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>Колоды «%1» нет в Anki. Выберите существующую колоду в разделе Настройки → Карточки и Anki.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Тип заметки ещё не выбран. Выберите его в разделе Настройки → Карточки и Anki.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Типа заметки «%1» нет в Anki. Выберите другой в разделе Настройки → Карточки и Anki.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>Поля карточки не подходят к вашему типу заметки. Исправьте их в разделе Настройки → Карточки и Anki.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>В этом файле нет видеоизображения.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>Этот видеофайл не читается.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Для майнинга нужен словарь. Добавьте его в разделе Настройки → Словари.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>После обновления приложения нужен повторный импорт: %1. В настройках нажмите Ещё → Повторно импортировать все.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>Сбой: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Открыть настройки</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>Сбой майнинга.</translation>
     </message>
@@ -7992,10 +8232,6 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Waiting for your word review</source>
         <translation>Ожидается ваша проверка слов</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>Сбой: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8138,6 +8374,14 @@ Words to add: %3. Continue?</source>
         <translation>mokuro не установлен. Установите его в разделе настройки OCR манги.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>Видеокарте не хватило памяти. Снимите флажок «Использовать GPU, если доступен» и запустите снова.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>Не удалось загрузить модели OCR. Проверьте подключение.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>Манга</translation>
     </message>
@@ -8267,20 +8511,20 @@ Words to add: %3. Continue?</source>
         <translation>Эта папка больше не существует.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>Папка манги недоступна для записи.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro записывает файлы .mokuro рядом с томами; проверьте права доступа к %1.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>В той папке не найдено томов манги.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>Том — это папка с изображениями страниц (.jpg, .png, .webp, .avif) или архив .cbz/.zip. Папка серии содержит по одному такому элементу на каждый том.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>Папка манги недоступна для записи.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro записывает файлы .mokuro рядом с томами; проверьте права доступа к %1.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8443,6 +8687,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>Не удалось импортировать источник тонального ударения.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>Этот источник тонального ударения уже установлен.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8765,6 +9013,14 @@ No index files are deleted.</source>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>Добавлено %1 видео из плейлиста «%2».</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1 — закрытое или удалённое видео.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>%1 — закрытые или удалённые видео.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9609,6 +9865,10 @@ No index files are deleted.</source>
         <translation>В разделе Настройки → Карточки и Anki не сопоставлено поле изображения, поэтому изображения колоды не будут скопированы.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>Открыть настройки</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>Запуск…</translation>
     </message>
@@ -10140,6 +10400,10 @@ No index files are deleted.</source>
         <translation>Не удалось загрузить ни одну страницу.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>Не удалось загрузить страниц: %1 из %2.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>Загружено: %1.</translation>
     </message>
@@ -10152,8 +10416,16 @@ No index files are deleted.</source>
         <translation>Страница недоступна. Проверьте адрес и подключение.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>Сайт не отдал страницу.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>Такой страницы не существует. Проверьте адрес.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>Сайт сейчас не отвечает. Попробуйте позже.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>Сайт не отправил страницу. Скопируйте текст в браузере и вставьте его сюда.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10168,8 +10440,8 @@ No index files are deleted.</source>
         <translation>Это не веб-адрес.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>На этой странице не найден текст статьи. Страницы, которые выводят текст через JavaScript, прочитать нельзя.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>На этой странице не найден текст статьи. Скопируйте текст в браузере и вставьте его сюда.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10578,6 +10850,10 @@ No index files are deleted.</source>
         <translation>Отмена</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>Попробовать снова</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>Повторить настройку</translation>
     </message>
@@ -10596,6 +10872,10 @@ No index files are deleted.</source>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>Настройки ресурсов заняты или не могут быть сохранены. Дождитесь завершения активной задачи и попробуйте снова.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>Язык майнинга или папка ресурсов изменились. Запустите загрузку заново.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10716,16 +10996,20 @@ No index files are deleted.</source>
         <translation>Импортирован, но не включён. Нажмите «Загрузить», чтобы попробовать снова.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>Установлено: %1, не удалось: %2.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>Ни один ресурс не был установлен.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>Ресурсы установлены.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>Словарь установлен. Не удалось установить: %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>Словарь не установлен. %1 Нажмите «Загрузить», чтобы попробовать снова.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>Не удалось установить: %1. %2 Нажмите «Загрузить», чтобы попробовать снова.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10772,6 +11056,22 @@ No index files are deleted.</source>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>Карточки не созданы. Каждое слово уже известно.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>Карточки не созданы. Слова не найдены.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>Карточки не созданы. В ваших словарях нет статьи ни для одного нового слова.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>Карточки не созданы. Ваши фильтры убрали все новые слова.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>Карточки не созданы. Anki их не принял.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10929,6 +11229,10 @@ No index files are deleted.</source>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10978,6 +11282,10 @@ No index files are deleted.</source>
     <message>
         <source>Export words…</source>
         <translation>Экспорт слов…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>Отмена станет доступна после завершения майнинга.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11324,40 +11632,40 @@ No index files are deleted.</source>
         <translation>Не удалось просканировать папку словарей: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>Не удалось загрузить цепочку словарей: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>Не удалось загрузить ваши словари. Импортируйте их повторно в разделе Настройки → Словари.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>Цепочка словарей загружена: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>Пропускаются недоступные поставщики словарей: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>Не удалось загрузить словарь «%1». Импортируйте его повторно в разделе Настройки → Словари.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>Определения на карточках не появятся, пока вы не добавите словарь в разделе Настройки → Словари.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Для майнинга нужен словарь. Добавьте его в разделе Настройки → Словари.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>Источник тонального ударения «%1» недоступен; пропущен</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Не удалось загрузить источник тонального ударения «%1». Импортируйте его повторно в разделе Настройки → Тональное ударение.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>Данные тонального ударения загружены: %1 источников, %2 записей</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>Не удалось загрузить данные тонального ударения: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Не удалось загрузить данные тонального ударения. Импортируйте их повторно в разделе Настройки → Тональное ударение.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>Данные частотности загружены: %1 источников, %2 записей</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>Не удалось загрузить данные частотности: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>Не удалось загрузить данные частотности. Импортируйте их повторно в разделе Настройки → Частотность.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11368,8 +11676,8 @@ No index files are deleted.</source>
         <translation>Пропускается запись аудиопакета без ID пакета</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>Аудиопакет «%1» недоступен; пропущен</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>Не удалось загрузить аудиопакет «%1». Импортируйте его повторно в разделе Настройки → Аудио слов.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11552,8 +11860,28 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
         <translation>Загрузка…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>Не удалось обновить yt-dlp. Проверьте подключение и попробуйте снова.</translation>
+        <source>No internet connection.</source>
+        <translation>Нет подключения к интернету.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub ограничивает число запросов. Попробуйте снова через час.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>Новая версия ещё публикуется. Попробуйте позже.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>Для этой системы нет сборки yt-dlp. Установите yt-dlp и добавьте его в PATH.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub не дал пригодного ответа. Попробуйте позже.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>Не удалось обновить yt-dlp.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11658,6 +11986,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Сбросить все настройки к значениям по умолчанию?
 
 Ваши установленные ресурсы и тема сохраняются.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>Не удалось сбросить настройки.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -12052,6 +12384,18 @@ Your installed resources and your theme are kept.</source>
         <translation>Генерация субтитров</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>Субтитры не созданы — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Не удалось прочитать аудио в этом файле.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>В этом файле нет аудиодорожки.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Ввод</translation>
     </message>
@@ -12060,12 +12404,20 @@ Your installed resources and your theme are kept.</source>
         <translation>Язык:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>Транскрипция не готова. Откройте Настройки → Транскрипция и выравнивание, чтобы завершить настройку.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>Режим:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>Видео- или аудиофайл:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>Папка с видео или аудио:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>Транскрипция не готова. Откройте Настройки → Транскрипция и выравнивание, чтобы завершить настройку.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -12084,16 +12436,8 @@ Your installed resources and your theme are kept.</source>
         <translation>Транскрибировать все видео- и аудиофайлы в выбранной папке.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>Видео- или аудиофайл:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Это поле принимает видео- или аудиофайл.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>Папка с видео или аудио:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12132,12 +12476,20 @@ Your installed resources and your theme are kept.</source>
         <translation>В папку вывода нельзя записывать.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Эта папка вывода больше не существует.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Модель транскрипции %1 не готова.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>Открыть настройки транскрипции</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Не удалось использовать видеокарту. Транскрипция идёт на процессоре, это медленнее.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12170,8 +12522,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже существует</translation>
+        <source>already exists</source>
+        <translation>уже существует</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12186,8 +12538,12 @@ Your installed resources and your theme are kept.</source>
         <translation>Готово</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Речь не обнаружена</translation>
+        <source>no speech detected</source>
+        <translation>речь не обнаружена</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 не содержит аудиодорожки.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12358,6 +12714,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Папка с субтитрами:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>Выравнивать по:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>Режим:</translation>
     </message>
@@ -12384,10 +12744,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>Это поле принимает файл субтитров.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>Выравнивать по:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12474,6 +12830,10 @@ Your installed resources and your theme are kept.</source>
         <translation>В папку вывода нельзя записывать.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Эта папка вывода больше не существует.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>Выберите видеофайл перед переназначением тайминга субтитров.</translation>
     </message>
@@ -12502,12 +12862,20 @@ Your installed resources and your theme are kept.</source>
         <translation>Эта папка с субтитрами больше не существует.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>В этой папке не найдено видео.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>Сопоставлено %1 из %2 видеофайлов.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>Несопоставленные видеофайлы: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Не найдены субтитры для: %1 и ещё %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Не найдены субтитры для: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12524,8 +12892,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже существует</translation>
+        <source>already exists</source>
+        <translation>уже существует</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12536,15 +12904,23 @@ Your installed resources and your theme are kept.</source>
         <translation>Синхронизировано с помощью %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>нет надёжного выравнивания</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>Синхронизация не удалась для %1: %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>Не удалось сопоставить эти субтитры с видео. Возможно, они для другого эпизода или другой версии.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>В этом видео нет аудиодорожки.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>В файле субтитров нет строк.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>в опорных субтитрах нет строк диалога</translation>
@@ -12560,10 +12936,6 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>Результат %1 отклонён: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>нет надёжного выравнивания</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12728,10 +13100,6 @@ Your installed resources and your theme are kept.</source>
         <translation>Модель Vulkan</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>Загрузить модель</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>Загрузить веса выбранной модели Whisper в папку моделей ASR приложения Anki Miner. Требуется перед запуском генерации субтитров.</translation>
     </message>
@@ -12822,6 +13190,14 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>Установить распознавание речи (около %1 МБ)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>Загрузить модель</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>Загрузить модель (около %1 МБ)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -13126,6 +13502,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Извлечение дорожек</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>Ничего не сохранено. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Видео</translation>
     </message>
@@ -13322,6 +13702,10 @@ Your installed resources and your theme are kept.</source>
         <translation>В папку вывода нельзя записывать.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Эта папка вывода больше не существует.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>Сохранение дорожек: видео %1 из %2</translation>
     </message>
@@ -13400,16 +13784,16 @@ Your installed resources and your theme are kept.</source>
         <translation>Нажмите на превью темы, чтобы применить её сразу; &lt;b&gt;Вернуть&lt;/b&gt; отменяет применение. Отмечайте темы звёздочкой, чтобы добавить их в селектор в правом верхнем углу.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>Открыть папку с темами</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>Вернуть</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>Восстановить тему, которая была активна при открытии этой вкладки.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>Открыть папку с темами</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13492,6 +13876,10 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Update now</source>
         <translation>Обновить сейчас</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Попробовать снова</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13628,6 +14016,10 @@ Your installed resources and your theme are kept.</source>
         <translation>OCR видео</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>Субтитры не сохранены — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>Распознавание субтитров в файле %1 из %2</translation>
     </message>
@@ -13656,6 +14048,18 @@ Your installed resources and your theme are kept.</source>
         <translation>Режим:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>Видеофайл:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>Читать из:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>Папка с видео:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>Один файл</translation>
     </message>
@@ -13672,36 +14076,24 @@ Your installed resources and your theme are kept.</source>
         <translation>Распознать все видео в папке, используя одну и ту же область.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>Видеофайл:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>Это поле принимает видео или графический файл субтитров (.sup, .idx, .sub).</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>Читать из:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>Распознавать текст, нарисованный на изображении, или одну из графических дорожек субтитров видео.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>Папка с видео:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>Область субтитров</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>Задать область…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>Обведите рамкой место, где появляются диалоги. Для всех видео в папке используется одна область.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>Задать область…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13808,6 +14200,10 @@ Your installed resources and your theme are kept.</source>
         <translation>В папку вывода нельзя записывать.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Эта папка вывода больше не существует.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>Выберите видео перед распознаванием субтитров.</translation>
     </message>
@@ -13830,8 +14226,8 @@ Your installed resources and your theme are kept.</source>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Пропущено, уже существует</translation>
+        <source>already exists</source>
+        <translation>уже существует</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13846,8 +14242,12 @@ Your installed resources and your theme are kept.</source>
         <translation>Готово</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>В области не найдено субтитров</translation>
+        <source>no subtitles found in this track</source>
+        <translation>в этой дорожке не найдены субтитры</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>в области не найдены субтитры; задайте её заново на кадре, где видны субтитры</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13872,8 +14272,8 @@ Your installed resources and your theme are kept.</source>
         <translation>Настройки изменились после этого сканирования; выполните повторное сканирование перед применением.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Не удалось получить названия колод из Anki — сканируются все колоды.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Не удалось получить имена колод из Anki — Anki запущен?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13992,23 +14392,27 @@ Your installed resources and your theme are kept.</source>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>Пропущен %n клип — не удалось прочитать (см. журнал).</numerusform>
-            <numerusform>Пропущено %n клипа — не удалось прочитать (см. журнал).</numerusform>
-            <numerusform>Пропущено %n клипов — не удалось прочитать (см. журнал).</numerusform>
+            <numerusform>Пропущен %n клип — не удалось прочитать.</numerusform>
+            <numerusform>Пропущено %n клипа — не удалось прочитать.</numerusform>
+            <numerusform>Пропущено %n клипов — не удалось прочитать.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>Громкость</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>Завершено с ошибками.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>Завершено с ошибками — см. журнал. Не удалось заменить %n клип; отсканируйте снова, чтобы повторить.</numerusform>
-            <numerusform>Завершено с ошибками — см. журнал. Не удалось заменить %n клипа; отсканируйте снова, чтобы повторить.</numerusform>
-            <numerusform>Завершено с ошибками — см. журнал. Не удалось заменить %n клипов; отсканируйте снова, чтобы повторить.</numerusform>
+            <numerusform>Не удалось заменить %n клип; отсканируйте снова, чтобы повторить.</numerusform>
+            <numerusform>Не удалось заменить %n клипа; отсканируйте снова, чтобы повторить.</numerusform>
+            <numerusform>Не удалось заменить %n клипов; отсканируйте снова, чтобы повторить.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14420,8 +14824,8 @@ Sort by it to work through a long recording in order — then highlight the rows
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>Для этого запуска требуется локальная расшифровка, но модель %1 не установлена. Установите её в разделе Настройки -&gt; Транскрипция и выравнивание, либо задайте для параметра «Субтитры» значение «Только субтитры».</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>Для этого запуска требуется локальная транскрипция, но модель %1 не установлена. Установите её в разделе Настройки → Транскрипция и выравнивание или выберите для параметра «Субтитры» значение «Только субтитры».</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14648,16 +15052,16 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>Загрузка yt-dlp…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>Не удалось загрузить yt-dlp.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Попробовать снова</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>Вставьте ссылки на видео или плейлисты с YouTube, Bilibili или другого сайта, по одной в строке, затем нажмите «Майнить»</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>Просмотреть слова перед майнингом</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>Выберите, какие слова получат карточки — один раз для каждого видео.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14680,6 +15084,14 @@ Sort by it to work through a long recording in order — then highlight the rows
         <translation>«Авто» использует собственные субтитры видео, если они есть, и расшифровывает видео, если их нет. «Всегда расшифровывать» игнорирует субтитры. «Только субтитры» пропускает видео, у которого их нет.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Просмотреть слова перед майнингом</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>Выберите, какие слова получат карточки — один раз для каждого видео.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>Некоторые строки не являются корректными ссылками.</translation>
     </message>
@@ -14690,6 +15102,10 @@ Sort by it to work through a long recording in order — then highlight the rows
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>Ни одно из видео нельзя майнить. Причина указана в журнале активности.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>Уже в очереди. Очистите очередь, чтобы майнить снова.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

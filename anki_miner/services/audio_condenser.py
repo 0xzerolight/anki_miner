@@ -53,6 +53,7 @@ from anki_miner.services.subtitle_cleaner import midpoint_in_ranges, mining_even
 from anki_miner.utils.atomic_io import atomic_write_path
 from anki_miner.utils.audio_track_detector import (
     get_media_duration_seconds,
+    has_no_audio,
     list_subtitle_streams,
     primary_subtitle_key,
 )
@@ -292,13 +293,21 @@ def write_condensed_lrc(events: list[Event], path: str | Path) -> None:
     """Write condensed *events* to *path* as LRC.
 
     Standard condensed-audio LRC shape: one ``[mm:ss.xx]text`` line per cue
-    followed by a bare ``[mm:ss.xx]`` end-tag line. Timestamps are
-    centisecond-resolution; minutes may exceed 59 (there is no hours field).
+    followed by a bare ``[mm:ss.xx]`` end-tag line. An end tag blanks whatever
+    line is showing, so lines that overlap share one, where the last of them
+    ends. Timestamps are centisecond-resolution; minutes may exceed 59 (there
+    is no hours field).
     """
     lines: list[str] = []
-    for start, end, text in events:
+    showing_until: int | None = None
+    for start, end, text in sorted(events, key=lambda event: event[0]):
+        if showing_until is not None and start >= showing_until:
+            lines.append(f"[{_format_lrc_timestamp(showing_until)}]")
+            showing_until = None
         lines.append(f"[{_format_lrc_timestamp(start)}]{text}")
-        lines.append(f"[{_format_lrc_timestamp(end)}]")
+        showing_until = end if showing_until is None else max(showing_until, end)
+    if showing_until is not None:
+        lines.append(f"[{_format_lrc_timestamp(showing_until)}]")
     with atomic_write_path(Path(path)) as staged:
         staged.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -994,6 +1003,8 @@ class CondenseStatus(Enum):
     EXTRACT_FAILED = auto()
     #: The subtitle parsed to zero keep-periods (empty / all-comment / all filtered).
     NO_DIALOGUE = auto()
+    #: The file has no audio stream.
+    NO_AUDIO = auto()
     #: The ffmpeg condense pass returned False for a non-cancel reason.
     CONDENSE_FAILED = auto()
     #: A cancel landed during embedded extraction or the condense pass.
@@ -1065,9 +1076,10 @@ def condense_one(
 
     Steps (see :class:`CondenseWorker` docstring for the product rationale):
 
-    1. Resolve a subtitle source by priority — explicit *external_sub* → on-disk
-       sibling → embedded text track (JP-tagged first). A miss returns the matching
-       failure :class:`CondenseResult` without invoking ffmpeg.
+    1. Resolve a subtitle source by priority — explicit *external_sub* →
+       embedded *subtitle_track_override* → on-disk sibling → embedded text track
+       (JP-tagged first). A miss returns the matching failure
+       :class:`CondenseResult` without invoking ffmpeg.
     2. Load → shift (once, by *offset_ms*) → filter → build padded keep-periods.
        Zero periods → :attr:`CondenseStatus.NO_DIALOGUE`.
     3. Run the single-pass ffmpeg condense (progress forwarded via *progress_cb*).
@@ -1123,6 +1135,8 @@ def condense_one(
         if not ok:
             if _is_cancelled(cancel_event):
                 return CondenseResult(CondenseStatus.CANCELLED)
+            if has_no_audio(media, resolve_ffprobe(config)):
+                return CondenseResult(CondenseStatus.NO_AUDIO)
             return CondenseResult(
                 CondenseStatus.CONDENSE_FAILED,
                 failure_reason=step_failure.summary() if step_failure is not None else None,
@@ -1170,7 +1184,11 @@ def _resolve_subtitle_source(
     if external_sub is not None:
         return external_sub, None, None
 
-    # 2. Sibling external sub (condenser priority, incl. .vtt): named for the
+    # 2. Embedded track the user picked: a sibling beats only the automatic choice.
+    if subtitle_track_override is not None:
+        return _resolve_embedded_subtitle(service, config, media, subtitle_track_override, cancel_event)
+
+    # 3. Sibling external sub (condenser priority, incl. .vtt): named for the
     #    media, the same episode, or the only one beside it; never another language.
     sibling = find_sibling_subtitle(
         media, priority=_CONDENSER_SUBTITLE_PRIORITY, language=subtitle_language(config_language(config))
@@ -1178,8 +1196,8 @@ def _resolve_subtitle_source(
     if sibling is not None:
         return sibling, None, None
 
-    # 3. Embedded text subtitle track.
-    return _resolve_embedded_subtitle(service, config, media, subtitle_track_override, cancel_event)
+    # 4. Embedded text subtitle track.
+    return _resolve_embedded_subtitle(service, config, media, None, cancel_event)
 
 
 def _resolve_embedded_subtitle(

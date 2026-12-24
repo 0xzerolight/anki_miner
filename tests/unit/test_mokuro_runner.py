@@ -178,6 +178,28 @@ def test_spawn_oserror_without_returncode_is_a_failure(monkeypatch, tmp_path, co
         mr.MokuroRunnerService(config).process_volume(vol, mr.MokuroOptions())
 
 
+@pytest.mark.parametrize(
+    ("line", "cause"),
+    [
+        ("torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB.", "gpu_memory"),
+        (
+            "requests.exceptions.ConnectionError: HTTPSConnectionPool(host='github.com', port=443): "
+            "Max retries exceeded with url: /x/comictextdetector.pt",
+            "model_download",
+        ),
+        ("OSError: We couldn't connect to 'https://huggingface.co' to load the files", "model_download"),
+        ("Traceback: boom", None),
+    ],
+)
+def test_the_failure_message_gives_away_its_cause(monkeypatch, tmp_path, config, line, cause):
+    vol = _volume(tmp_path)
+    lines = ["2026-09-07 | ERROR | mokuro.run:run:142 - Error while processing /m/vol1", line]
+    monkeypatch.setattr(mr, "run_supervised", _fake_run(lines))
+    with pytest.raises(MokuroError) as caught:
+        mr.MokuroRunnerService(config).process_volume(vol, mr.MokuroOptions())
+    assert mr.failure_cause(str(caught.value)) == cause
+
+
 def test_progress_only_filter():
     assert mr.is_progress_only("Processing pages...:  12%|█▏        | 3/25 [00:05<00:40]")
     assert not mr.is_progress_only("2026 | INFO | mokuro.run:run:128 - Processing 1/1: /m")

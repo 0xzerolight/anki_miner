@@ -42,6 +42,8 @@ from anki_miner.services.dictionary.card_style_block import (
     attach_card_style_block,
     refresh_style_block,
 )
+from anki_miner.services.dictionary.providers.indexed_provider import IndexedDictProvider
+from anki_miner.services.dictionary.storage import SCHEMA_VERSION, DictRow, bulk_insert, create_index, write_meta
 from anki_miner.services.morphology import SyntheticToken
 from anki_miner.services.pitch_accent.render import render_pitch_graph_field
 from anki_miner.services.tagger import get_shared_tagger
@@ -143,8 +145,8 @@ class FakeFrequencyService:
     def is_available(self) -> bool:
         return self.available
 
-    def lookup_all(self, term, reading):
-        return self.table.get((term, reading), [])
+    def lookup_all_many(self, pairs):
+        return [self.table.get(pair, []) for pair in pairs]
 
 
 class FakeDefinitionService:
@@ -171,10 +173,19 @@ class FakeDefinitionService:
         fallback_context=None,
         *,
         is_cancelled=None,
+        lemma_context=None,
     ):
         return [self.defs.get(word) for word, _reading in pairs]
 
-    def get_glossaries_batch(self, pairs, progress_callback=None, fallback_context=None, *, is_cancelled=None):
+    def get_glossaries_batch(
+        self,
+        pairs,
+        progress_callback=None,
+        fallback_context=None,
+        *,
+        is_cancelled=None,
+        lemma_context=None,
+    ):
         # The real service's miss-only ladder, reduced to its first candidate.
         self.glossary_calls.append((list(pairs), fallback_context))
         ladder = fallback_context or {}
@@ -682,6 +693,32 @@ class TestScanFrequency:
         plan = scan_backfill(anki, backfill_config, _services(freq=freq), _options({"frequency"}))
         assert "JPDB" in _changes_by_key(plan, 1)["frequency"]
 
+    def test_a_chunk_is_two_lookups_and_the_retry_covers_only_the_misses(self, backfill_config):
+        calls: list[list[tuple[str, str]]] = []
+
+        class RecordingFrequency(FakeFrequencyService):
+            def lookup_all_many(self, pairs):
+                calls.append(list(pairs))
+                return super().lookup_all_many(pairs)
+
+        anki = FakeAnkiService(
+            {
+                1: _note(1, word="猫", ExpressionReading="ねこ", Frequency=""),
+                2: _note(2, word="犬", ExpressionReading="いぬ", Frequency="<ul>old</ul>"),
+                3: _note(3, word="食べた", ExpressionReading="たべた", Frequency=""),
+                4: _note(4, word="鳥", ExpressionReading="とり", Frequency=""),
+            }
+        )
+        freq = RecordingFrequency({("猫", "ねこ"): [("JPDB", 42, None)], ("食べる", "たべた"): [("JPDB", 9, None)]})
+        plan = scan_backfill(anki, backfill_config, _services(freq=freq), _options({"frequency"}))
+        assert calls == [
+            [("猫", "ねこ"), ("食べた", "たべた"), ("鳥", "とり")],
+            [("食べる", "たべた")],
+        ]
+        assert "42" in _changes_by_key(plan, 1)["frequency"]
+        assert "9" in _changes_by_key(plan, 3)["frequency"]
+        assert [note.note_id for note in plan.notes] == [1, 3]
+
     def test_different_kanji_lemma_is_not_used_as_frequency_fallback(
         self,
         backfill_config,
@@ -693,11 +730,9 @@ class TestScanFrequency:
             return [SyntheticToken(text, "動詞", "*", "掛ける", "カケル")]
 
         class RecordingFrequency(FakeFrequencyService):
-            def lookup_all(self, term, reading):
-                calls.append((term, reading))
-                if term == "掛ける":
-                    return [("wrong homograph", 7, None)]
-                return []
+            def lookup_all_many(self, pairs):
+                calls.extend(pairs)
+                return [[("wrong homograph", 7, None)] if term == "掛ける" else [] for term, _reading in pairs]
 
         monkeypatch.setattr(
             "anki_miner.services.card_backfiller.get_shared_tagger",
@@ -1044,6 +1079,34 @@ class TestScanDefinitionGlossary:
         assert "<div>eat</div>" in _changes_by_key(plan, 1)["glossary"]
         assert defs.glossary_calls == [([("食べた", "たべた")], {"食べた": ("食べる", None)})]
 
+    def test_kana_front_keeps_the_entry_of_its_own_word(self, backfill_config, monkeypatch, tmp_path):
+        # Phase 4 hands the lookup each kana front's lemma (とこ -> 所). Without
+        # it an overwrite trades 'place' for the higher-scored 床 'bed'.
+        monkeypatch.setattr("anki_miner.services.card_backfiller.get_shared_tagger", get_shared_tagger)
+        db = tmp_path / "toko.sqlite"
+        create_index(db)
+        bulk_insert(
+            db,
+            [
+                DictRow(term="床", reading="とこ", content='<li class="gloss-item">bed</li>', score=200, sequence=1),
+                DictRow(term="所", reading="とこ", content='<li class="gloss-item">place</li>', score=100, sequence=2),
+            ],
+        )
+        write_meta(db, {"schema_version": str(SCHEMA_VERSION), "source_name": "D"})
+        provider = IndexedDictProvider("d-id", db, display_name="D")
+        service = DefinitionService(backfill_config, [provider])
+        anki = FakeAnkiService({1: _note(1, word="とこ", ExpressionReading="とこ", definition="old", Glossary="old")})
+
+        plan = scan_backfill(
+            anki, backfill_config, _services(defs=service), _options({"definition", "glossary"}, overwrite=True)
+        )
+        provider.close()
+
+        changes = _changes_by_key(plan, 1)
+        for key in ("definition", "glossary"):
+            assert "place" in changes[key]
+            assert "bed" not in changes[key]
+
     def test_yue_definition_stacks_every_dictionary_like_phase_4(self, backfill_config, monkeypatch):
         # A yue card mining stacked (蚊: CEDICT 'mosquito' + CC-Canto 'dollar')
         # must not be overwritten with the first hit's Mandarin-only sense. The
@@ -1162,6 +1225,60 @@ class TestScanReadingFurigana:
 
 
 class TestScanFillPolicy:
+    def test_fill_mode_looks_up_only_what_a_note_is_missing(self, backfill_config):
+        class SpyDefinitions(FakeDefinitionService):
+            def __init__(self, **tables):
+                super().__init__(**tables)
+                self.asked: dict[str, list[str]] = {"definition": [], "glossary": []}
+
+            def get_definitions_batch(self, pairs, *args, **kwargs):
+                self.asked["definition"] += [word for word, _reading in pairs]
+                return super().get_definitions_batch(pairs, *args, **kwargs)
+
+            def get_glossaries_batch(self, pairs, *args, **kwargs):
+                self.asked["glossary"] += [word for word, _reading in pairs]
+                return super().get_glossaries_batch(pairs, *args, **kwargs)
+
+        class SpyPitch(FakePitchService):
+            asked: list[str] = []
+
+            def lookup_detailed(self, word, *args, **kwargs):
+                self.asked.append(word)
+                return super().lookup_detailed(word, *args, **kwargs)
+
+        words = {1: "猫", 2: "犬", 3: "鳥", 4: "魚"}
+        filled = {"definition": "old", "Glossary": "old", "PitchGraph": _SVG_GRAPH, "PitchText": "old"}
+        gaps = {1: {}, 2: {"definition": ""}, 3: {"Glossary": ""}, 4: {"definition": "", "PitchText": ""}}
+        anki = FakeAnkiService(
+            {
+                nid: _note(nid, word=word, ExpressionReading="よみ", **{**filled, **gaps[nid]})
+                for nid, word in words.items()
+            }
+        )
+        table = {word: f"new {word}" for word in words.values()}
+        defs = SpyDefinitions(defs=table, glossaries=table)
+        pitch = SpyPitch({(word, "よみ"): "0" for word in words.values()})
+        ticks: list[tuple[int, int]] = []
+
+        plan = scan_backfill(
+            anki,
+            backfill_config,
+            _services(pitch=pitch, defs=defs),
+            _options({"definition", "glossary", "pitch_graph", "pitch_text"}),
+            progress=lambda done, total: ticks.append((done, total)),
+        )
+
+        assert {note.note_id: {c.field_key for c in note.changes} for note in plan.notes} == {
+            2: {"definition"},
+            3: {"glossary"},
+            4: {"definition", "pitch_text"},
+        }
+        assert _changes_by_key(plan, 3)["glossary"] == "new 鳥"
+        assert defs.asked == {"definition": ["犬", "魚"], "glossary": ["鳥"]}
+        assert pitch.asked == ["魚"]
+        assert plan.scanned == 4
+        assert ticks == [(1, 4), (2, 4), (3, 4), (4, 4)]
+
     def test_filled_target_skipped_without_overwrite(self, backfill_config):
         anki = FakeAnkiService({1: _note(1, word="猫", ExpressionReading="ねこ", Frequency="<ul><li>old</li></ul>")})
         freq = FakeFrequencyService({("猫", "ねこ"): [("JPDB", 42, None)]})
@@ -1495,7 +1612,9 @@ class TestApplyBackfill:
     def test_custom_tag_passed_through(self):
         anki = RecordingAnkiService({1: _note(1, Frequency="")})
         plan = _plan([_note_plan(1, [("frequency", "Frequency", "", "a")])])
-        apply_backfill(anki, plan, tag="custom::tag")
+        updated: list[int] = []
+        apply_backfill(anki, plan, tag="custom::tag", on_updated=updated.append)
+        assert updated == [1]
         assert anki.tag_calls == [([1], "custom::tag")]
 
     def test_tag_failure_logged_not_fatal(self):
@@ -1877,6 +1996,12 @@ class TestScanProfileCardFields:
         defs = FakeDefinitionService(defs={"银行": "bank; CL:家[jia1]"})
         plan = scan_backfill(anki, zh_backfill_config, _services(defs=defs), _options({"measure_word"}))
         assert _changes_by_key(plan, 1)["measure_word"] == "家"
+
+    def test_measure_word_still_reads_the_gloss_of_a_card_whose_definition_is_filled(self, zh_backfill_config):
+        anki = _zh_anki(_note(1, word="银行", MeasureWord="", definition="kept"))
+        defs = FakeDefinitionService(defs={"银行": "bank; CL:家[jia1]"})
+        plan = scan_backfill(anki, zh_backfill_config, _services(defs=defs), _options({"measure_word", "definition"}))
+        assert _changes_by_key(plan, 1) == {"measure_word": "家"}
 
     def test_measure_word_reads_the_definition_the_field_receives(self, zh_backfill_config):
         gloss = (

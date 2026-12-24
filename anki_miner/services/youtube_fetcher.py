@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import glob
 import json
 import logging
 import re
@@ -19,9 +20,12 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
+    DownloadTimeoutError,
     DubAudioUnavailableError,
     FfmpegNotFoundError,
     NoSourceSubtitlesError,
+    RateLimitedError,
     VideoTooLongError,
     YouTubeFetchError,
     YouTubeTimeoutError,
@@ -29,6 +33,8 @@ from anki_miner.exceptions.youtube import (
 )
 from anki_miner.models.youtube import FetchedMedia, PlaylistEntry, PlaylistInfo, SubMode, SubtitleSource, VideoInfo
 from anki_miner.services import ytdlp_invocation
+from anki_miner.utils.failure_text import disk_full_message
+from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.logging_ext import capped, log_summary
 from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
 from anki_miner.utils.subprocess_log import STDERR_TAIL_LINES, log_command
@@ -45,20 +51,34 @@ logger = logging.getLogger(__name__)
 # Constants / helpers
 # ---------------------------------------------------------------------------
 
-_VIDEO_EXTS = {".mp4", ".webm", ".mkv"}
+# Beyond the local files the app mines: YouTube's webm, and what a direct media
+# link can point at (yt-dlp keeps the link's own extension).
+_VIDEO_EXTS = FilePairMatcher.VIDEO_EXTENSIONS | {".webm", ".flv", ".ts"}
+# Subtitle formats the parser reads that a yt-dlp site serves, best first.
+_SUBTITLE_EXTS = ("srt", "vtt", "ass", "ssa")
 _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
-# Any id another site hands back, held to what is safe as a file-name stem and
-# a glob pattern (_resolve_outputs globs f"{video_id}*"). Bilibili's is
-# "BV12N4y1M7rh", or "BV12N4y1M7rh_p2" for part 2 of a multi-part video.
-_SITE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+# Any id another site hands back. It names the downloaded files (_resolve_outputs
+# globs for it), so the characters yt-dlp's sanitize_filename replaces are out,
+# path separators among them. Bilibili's is "BV12N4y1M7rh", or "BV12N4y1M7rh_p2"
+# for part 2 of a multi-part video; a direct media link's is its file name.
+_SITE_VIDEO_ID_RE = re.compile(r'[^"*:<>?|/\\\x00-\x1f\x7f]{1,64}')
 _PLAYLIST_UNAVAILABLE_TITLES = {"[Private video]", "[Deleted video]"}
 
-_YTDLP_FETCH_TIMEOUT_S = 3 * 60 * 60
+_FETCH_TIMEOUT_HOURS = 3
+_YTDLP_FETCH_TIMEOUT_S = _FETCH_TIMEOUT_HOURS * 60 * 60
+
+# yt-dlp's own lines naming the subtitle it is about to fetch, and each file it opens.
+_SUBTITLE_LINE = "[info] Writing video subtitles to: "
+_DESTINATION_LINE = "[download] Destination: "
 
 # Max video height (px) fetched from YouTube; the format selector caps both the
 # video and best-fallback streams. Was the hidden `config.youtube_max_height`
 # knob (ARC-004: inlined, never surfaced in any panel).
 YOUTUBE_MAX_HEIGHT = 720
+
+
+def _probe_timeout_message(site: str, timeout_s: float) -> str:
+    return f"{site} did not answer within {timeout_s:.0f} seconds. Check your connection, then retry."
 
 
 def _log_probe_tail(label: str, reason: str, stderr: str | None) -> None:
@@ -210,7 +230,9 @@ class YouTubeFetcherService:
         if isinstance(proc.error, FileNotFoundError):
             raise YtdlpNotFoundError(ytdlp_invocation.YTDLP_MISSING_HINT) from proc.error
         if proc.state is SupervisedState.TIMED_OUT:
-            raise YouTubeTimeoutError(f"yt-dlp metadata probe timed out after {timeout_s}s")
+            raise YouTubeTimeoutError(
+                _probe_timeout_message("YouTube" if is_youtube_host(url) else "The site", timeout_s)
+            )
 
         if proc.state is SupervisedState.FAILED:
             if proc.returncode is None and proc.error is not None:
@@ -245,7 +267,7 @@ class YouTubeFetcherService:
             # the fetch would leave several video files. YouTube is untouched.
             raise YouTubeFetchError("This link is not a single video, so it cannot be mined.")
         id_re = _VIDEO_ID_RE if youtube else _SITE_VIDEO_ID_RE
-        if not isinstance(video_id, str) or not id_re.match(video_id):
+        if not isinstance(video_id, str) or not id_re.fullmatch(video_id):
             raise YouTubeFetchError(f"Unexpected video id format: {video_id!r}")
 
         # Live streams report ``duration: null``, and yt-dlp drops the key when
@@ -265,7 +287,12 @@ class YouTubeFetcherService:
         captions = self._captions()
         subs = data.get("subtitles") or {}
         auto_captions = data.get("automatic_captions") or {}
-        has_manual_ja = any(subs.get(code) for code in captions.accepted_codes)
+        manual_tracks = [subs.get(code) or [] for code in captions.accepted_codes]
+        if not youtube:
+            # YouTube converts every track to srt; another site may serve only a
+            # format the parser cannot read (ndr.de: ttml), which is no subtitle.
+            manual_tracks = [[fmt for fmt in track if fmt.get("ext") in _SUBTITLE_EXTS] for track in manual_tracks]
+        has_manual_ja = any(manual_tracks)
         has_auto_ja = self._has_native_auto_ja(data, captions=captions)
         # Auto-dub relaxation: machine-translated ja captions are normally
         # rejected because they do not match the audio — but when YouTube also
@@ -308,9 +335,9 @@ class YouTubeFetcherService:
 
         **Over-cap detection contract**
 
-        Private, deleted, or otherwise unavailable entries are silently dropped
-        from ``PlaylistInfo.entries`` while this method parses the yt-dlp
-        output.  That means ``len(entries) == limit`` does not unambiguously signal
+        Private, deleted, or otherwise unavailable entries are dropped from
+        ``PlaylistInfo.entries`` while this method parses the yt-dlp output
+        (``unavailable_count`` counts the private and deleted ones).  That means ``len(entries) == limit`` does not unambiguously signal
         "exactly at cap" — one of the fetched slots may have been an unusable
         entry, leaving fewer usable ones in the list.
 
@@ -379,7 +406,7 @@ class YouTubeFetcherService:
         if isinstance(proc.error, FileNotFoundError):
             raise YtdlpNotFoundError(ytdlp_invocation.YTDLP_MISSING_HINT) from proc.error
         if proc.state is SupervisedState.TIMED_OUT:
-            raise YouTubeTimeoutError(f"yt-dlp playlist probe timed out after {timeout_s}s")
+            raise YouTubeTimeoutError(_probe_timeout_message("YouTube", timeout_s))
 
         if proc.state is SupervisedState.FAILED:
             if proc.returncode is None and proc.error is not None:
@@ -416,6 +443,7 @@ class YouTubeFetcherService:
         total_count: int | None = int(raw_count) if raw_count is not None else None
 
         entries: list[PlaylistEntry] = []
+        unavailable = 0
         for raw in raw_entries:
             if raw is None:
                 logger.debug("playlist probe: skipping null entry")
@@ -440,6 +468,7 @@ class YouTubeFetcherService:
 
             if entry_title in _PLAYLIST_UNAVAILABLE_TITLES:
                 logger.debug("playlist probe: skipping unavailable entry: %r", entry_title)
+                unavailable += 1
                 continue
 
             raw_duration = raw.get("duration")
@@ -458,16 +487,18 @@ class YouTubeFetcherService:
             raise YouTubeFetchError("Playlist contains no accessible videos.")
 
         logger.info(
-            "youtube playlist probe ok: id=%s title=%r entries=%s",
+            "youtube playlist probe ok: id=%s title=%r entries=%s unavailable=%s",
             playlist_id,
             title,
             len(entries),
+            unavailable,
         )
         return PlaylistInfo(
             playlist_id=playlist_id,
             title=title,
             entries=tuple(entries),
             total_count=total_count,
+            unavailable_count=unavailable,
         )
 
     @staticmethod
@@ -606,7 +637,7 @@ class YouTubeFetcherService:
             BotDetectionError / CookieDatabaseLockedError: well-known yt-dlp
                 failure modes detected in the tail of stderr.
             NoJapaneseSubtitlesError: yt-dlp succeeded but wrote no subtitle.
-            YouTubeTimeoutError: yt-dlp ran past the download deadline.
+            DownloadTimeoutError: yt-dlp ran past the download deadline.
             YouTubeFetchError: any other non-zero exit, cancellation, or
                 missing/zero-byte output file.
         """
@@ -623,18 +654,26 @@ class YouTubeFetcherService:
 
         tail: collections.deque[str] = collections.deque(maxlen=50)
         postprocessing_seen = False
+        subtitle_path: str | None = None
+        in_subtitle = False
 
         def handle_line(line: str) -> None:
-            nonlocal postprocessing_seen
+            nonlocal postprocessing_seen, subtitle_path, in_subtitle
             # A pure progress line is not a diagnostic; keeping it would evict
             # the yt-dlp error this tail exists to carry. See is_progress_only.
             if not ytdlp_invocation.is_progress_only(line):
                 tail.append(line)
+            # yt-dlp counts every file from 0 to 100% and fetches the subtitle
+            # first; its share says nothing about the video, so it shows none.
+            if line.startswith(_SUBTITLE_LINE):
+                subtitle_path = line.removeprefix(_SUBTITLE_LINE).strip()
+            elif line.startswith(_DESTINATION_LINE):
+                in_subtitle = line.removeprefix(_DESTINATION_LINE).strip() == subtitle_path
             m = ytdlp_invocation.PROGRESS_RE.search(line)
             if m is not None:
                 if progress_cb is not None:
                     downloaded_s, total_s = m.group(1), m.group(2)
-                    if total_s == "NA":
+                    if total_s == "NA" or in_subtitle:
                         progress_cb(QCoreApplication.translate("YouTubeFetcher", "Downloading video"), None)
                     else:
                         try:
@@ -675,11 +714,11 @@ class YouTubeFetcherService:
         if process_result.state is SupervisedState.CANCELLED:
             raise YouTubeFetchError("Cancelled by user")
         if process_result.state is SupervisedState.TIMED_OUT:
-            raise YouTubeTimeoutError(f"yt-dlp download timed out after {_YTDLP_FETCH_TIMEOUT_S}s")
+            raise DownloadTimeoutError(f"The download did not finish within {_FETCH_TIMEOUT_HOURS} hours.")
         if process_result.state is SupervisedState.FAILED:
             if process_result.returncode is None and process_result.error is not None:
                 raise YouTubeFetchError(f"yt-dlp process failed: {process_result.error}") from process_result.error
-            self._raise_for_error(tail, sub_mode)
+            self._raise_for_error(tail, sub_mode, workspace)
 
         self._log_success_tail(tail)
 
@@ -750,7 +789,7 @@ class YouTubeFetcherService:
         # languages not already present, so passing both flags needs no second
         # invocation. That preference is per language code, though: with several
         # codes in --sub-lang a video can leave a manual file under one and an auto
-        # file under another, and nothing on disk tells the two apart, so
+        # file under another, and their names do not tell the two apart, so
         # _resolve_outputs ranks them by the profile's code order either way.
         #
         # The auto flag is gated on fallback_allowed rather than passed
@@ -765,6 +804,9 @@ class YouTubeFetcherService:
             cmd.append("--write-sub")
             if fallback_allowed:
                 cmd.append("--write-auto-sub")
+                # The one record of which of the two a written file is: see
+                # _is_auto_track, which reads it and deletes it.
+                cmd.append("--write-info-json")
         elif sub_mode in ("auto_only", "auto_dub"):
             cmd.append("--write-auto-sub")
         elif sub_mode == "transcribe":
@@ -791,8 +833,9 @@ class YouTubeFetcherService:
                     # predates that and paid an ffmpeg postprocessor to reach the
                     # same bytes. vtt stays as a middle tier because pysubs2 parses
                     # it natively, so a fall-through still yields a usable subtitle.
+                    # ass/ssa are what bilibili.tv and others serve instead.
                     "--sub-format",
-                    "srt/vtt/best",
+                    "/".join((*_SUBTITLE_EXTS, "best")),
                 ]
             )
 
@@ -867,14 +910,15 @@ class YouTubeFetcherService:
         self,
         tail: collections.deque[str],
         sub_mode: SubMode | None,
+        workspace: Path | None = None,
     ) -> YouTubeFetchError | None:
         """Return a typed error for a recognized yt-dlp failure, else None.
 
         Shared by every yt-dlp call site in this service — the two probes and
         the fetch — so a login wall, a cookie-source failure or a stale
         extractor reads the same whether it surfaces while checking a URL or
-        while downloading it. Probes pass ``sub_mode=None``; the one branch that
-        needs a mode guards on it explicitly.
+        while downloading it. Probes pass ``sub_mode=None`` and no workspace; the
+        branches that need them guard on it explicitly.
 
         Returning (rather than raising) lets each caller keep its own wording
         for the unrecognized case, which differs: a probe says "probe failed",
@@ -894,7 +938,10 @@ class YouTubeFetcherService:
         )
 
         if classification == "bot":
-            return BotDetectionError("YouTube requires login — set a cookies source in Settings → YouTube, then retry.")
+            return BotDetectionError(
+                ytdlp_invocation.login_with_cookies_message(self._config, "YouTube", "YouTube")
+                or "YouTube requires login — set a cookies source in Settings → YouTube, then retry."
+            )
 
         if classification in ytdlp_invocation.COOKIE_TAGS:
             return CookieDatabaseLockedError(
@@ -906,6 +953,15 @@ class YouTubeFetcherService:
                 ),
                 tag=str(classification),
             )
+
+        if classification == "disk_full" and workspace is not None:
+            return DiskFullError(disk_full_message(workspace.parent))
+
+        if classification == "rate_limited":
+            return RateLimitedError(ytdlp_invocation.rate_limit_message(joined_lower))
+
+        if classification in ytdlp_invocation.UNAVAILABLE_MESSAGES:
+            return YouTubeFetchError(ytdlp_invocation.UNAVAILABLE_MESSAGES[classification])
 
         # Extractor-freshness failures. YouTube keeps rolling out DRM and SABR-only
         # streaming experiments per client, and an older yt-dlp then finds no usable
@@ -940,7 +996,7 @@ class YouTubeFetcherService:
 
         return None
 
-    def _raise_for_error(self, tail: collections.deque[str], sub_mode: SubMode) -> None:
+    def _raise_for_error(self, tail: collections.deque[str], sub_mode: SubMode, workspace: Path) -> None:
         """Raise the fetch-side failure for a non-zero yt-dlp exit.
 
         The tail is logged here rather than left to the exception: a typed
@@ -949,7 +1005,7 @@ class YouTubeFetcherService:
         reach the log at all.
         """
         self._log_failure_tail(tail)
-        error = self._classified_error(tail, sub_mode)
+        error = self._classified_error(tail, sub_mode, workspace)
         if error is not None:
             raise error
         raise YouTubeFetchError("yt-dlp could not download this video — see the log for what it reported.")
@@ -978,7 +1034,7 @@ class YouTubeFetcherService:
         from anki_miner.languages.registry import config_language, get_profile
 
         captions = self._captions()
-        candidates = list(workspace.glob(f"{video_id}*"))
+        candidates = list(workspace.glob(f"{glob.escape(video_id)}*"))
         video_candidates: list[Path] = []
         by_code: dict[str, list[Path]] = {}
         for c in candidates:
@@ -986,13 +1042,13 @@ class YouTubeFetcherService:
             # "<id>.ja.vtt" too: the tier list falls through to vtt on a source that
             # serves no srt — and pysubs2 parses vtt natively, so refusing it threw
             # away a perfectly usable subtitle and reported "expected output files
-            # are missing" instead.
+            # are missing" instead. The same goes for ass and ssa.
             #
             # No "ja-orig" handling here on purpose: yt-dlp matches --sub-lang with a
             # regex fullmatch, so "ja" can never select the "ja-orig" track and such a
             # file can never be written.
             code = next(
-                (code for code in captions.codes if c.name.endswith(f".{code}.srt") or c.name.endswith(f".{code}.vtt")),
+                (code for code in captions.codes if c.name.endswith(tuple(f".{code}.{ext}" for ext in _SUBTITLE_EXTS))),
                 None,
             )
             if code is not None:
@@ -1010,7 +1066,9 @@ class YouTubeFetcherService:
         # both scripts legitimately leaves one file per code. The codes order is
         # the preference list, so take the earliest code that was written and
         # judge ambiguity within it alone.
-        subtitle_candidates = next((by_code[code] for code in captions.codes if code in by_code), [])
+        picked_code = next((code for code in captions.codes if code in by_code), None)
+        subtitle_candidates = by_code[picked_code] if picked_code is not None else []
+        picked_auto = sub_mode != "manual_only" or self._is_auto_track(workspace, video_id, picked_code)
 
         # Prefer srt when both survive — one fetch writes a single subtitle per
         # code, so a second one is a leftover from an earlier run in a reused
@@ -1056,12 +1114,29 @@ class YouTubeFetcherService:
         self._assert_nonempty(video_file, "video")
         self._assert_nonempty(subtitle_file, "subtitle")
 
-        sub_source: Literal["manual", "auto"] = "manual" if sub_mode == "manual_only" else "auto"
+        sub_source: Literal["manual", "auto"] = "auto" if picked_auto else "manual"
         return FetchedMedia(
             video_file=video_file,
             subtitle_file=subtitle_file,
             sub_source=sub_source,
         )
+
+    @staticmethod
+    def _is_auto_track(workspace: Path, video_id: str, code: str | None) -> bool:
+        """Whether a ``manual_only`` fetch filled *code* from the auto-captions.
+
+        yt-dlp takes the auto track for a code with no manual one, so a video
+        whose manual track is only ``en-GB`` also leaves an auto ``en`` file,
+        which ranks first. The record is deleted once read: it can hold the
+        site's cookies, and the workspace may be the caller's.
+        """
+        record = workspace / f"{video_id}.info.json"
+        try:
+            manual = json.loads(record.read_text(encoding="utf-8")).get("subtitles") or {}
+            record.unlink()
+        except OSError:  # none is written unless auto-captions were allowed too
+            return False
+        return code not in manual
 
     @staticmethod
     def _assert_nonempty(path: Path, label: str) -> None:

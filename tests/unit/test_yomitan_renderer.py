@@ -310,6 +310,24 @@ class TestDataAttributes:
         assert "data-sc--bad" not in out
         assert 'data-sc-good="v"' in out
 
+    @pytest.mark.parametrize(
+        ("key", "attribute"),
+        [
+            ("使い分け", "data-sc使い分け"),
+            ("補足ロゴ", "data-sc補足ロゴ"),
+            # Yomitan sets dataset["sc" + key]; only an ASCII capital gets a hyphen.
+            ("用例囲みG", "data-sc用例囲み-g"),
+        ],
+    )
+    def test_data_japanese_key_named_as_in_yomitan(self, key, attribute):
+        node = {"tag": "span", "content": "x", "data": {key: "v"}}
+        assert structured_content_to_html(node) == f'<span class="gloss-sc-span" {attribute}="v">x</span>'
+
+    @pytest.mark.parametrize("key", ["分 け", "分\u3000け", "分=け", "分>け", '分"け', "分/け"])
+    def test_data_japanese_key_with_unsafe_character_dropped(self, key):
+        node = {"tag": "span", "content": "x", "data": {key: "v"}}
+        assert structured_content_to_html(node) == '<span class="gloss-sc-span">x</span>'
+
     def test_jitendex_example_sentence_hook_verbatim(self):
         # The exact attribute the Jitendex "custom styles" wiki CSS targets.
         node = {"tag": "div", "content": "例文", "data": {"content": "example-sentence"}}

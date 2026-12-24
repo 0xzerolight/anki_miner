@@ -273,6 +273,9 @@ class ScreenIssueHost:
         """
         banner = ScreenIssueBanner()
         banner.screen_name = type(self).__name__
+        # A full-bleed host has no margins to lend the banner; it takes the
+        # page's own instead (common.qss), so it lines up with the cards.
+        banner.setProperty("pageInset", layout.contentsMargins().left() == 0)
         layout.insertWidget(index, banner)
         self._screen_issue_banner = banner
         return banner

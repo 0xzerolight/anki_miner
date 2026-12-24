@@ -11,7 +11,6 @@ sync by hand across two files.
 
 from __future__ import annotations
 
-import functools
 import logging
 import re
 import shutil
@@ -20,6 +19,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from anki_miner.config import AnkiMinerConfig
+from anki_miner.utils.failure_text import NO_INTERNET, is_offline
 from anki_miner.utils.ffmpeg_resolver import resolve_ffmpeg
 from anki_miner.utils.logging_ext import log_summary
 from anki_miner.utils.subprocess_utils import no_window_kwargs
@@ -69,7 +69,8 @@ POSTPROCESS_MARKERS = (
 # JS runtimes yt-dlp can solve YouTube's n-challenge with. "deno" is omitted: it is
 # yt-dlp's built-in default, so when the user has deno nothing needs doing. Ordered
 # by preference for the failing case (node is the common Windows setup). Issue #64.
-JS_RUNTIMES = ("node", "bun", "quickjs")
+# Each maps yt-dlp's name for the runtime to the program it starts.
+JS_RUNTIMES = {"node": "node", "bun": "bun", "quickjs": "qjs"}
 
 
 def tail_lines(lines: Sequence[str], n: int = 20) -> str:
@@ -77,35 +78,57 @@ def tail_lines(lines: Sequence[str], n: int = 20) -> str:
     return "\n".join(list(lines)[-n:])
 
 
-# Keyed on the resolved yt-dlp path (unbounded cache), NOT a 1-entry cache: the
-# resolved path changes after a self-update download, and a 1-entry cache keyed
-# on nothing would then report the OLD binary's capabilities for the NEW one.
-@functools.cache
-def ytdlp_supports_js_runtimes(ytdlp_path: str) -> bool:
-    """True if the yt-dlp at *ytdlp_path* recognizes ``--js-runtimes``.
+def last_error_line(lines: Sequence[str]) -> str | None:
+    """The last ``ERROR:`` line yt-dlp printed, without that prefix; None when it printed none."""
+    for line in reversed(lines):
+        if line.startswith("ERROR:") and (text := line.removeprefix("ERROR:").strip()):
+            return text
+    return None
 
-    Cached per resolved path. Guards against older yt-dlp that lacks the flag —
-    passing an unknown option would break all YouTube mining. Any failure (yt-dlp
-    missing, timeout) returns False -> behave as before, with a WARNING naming
-    the flag that was therefore never passed.
+
+class _FlagProbe:
+    """Whether the yt-dlp at a path recognizes one flag, asked once per path.
+
+    Keyed on the resolved yt-dlp path, NOT a 1-entry cache: the resolved path
+    changes after a self-update download, and a 1-entry cache keyed on nothing
+    would then report the OLD binary's capabilities for the NEW one.
+
+    A probe that could not run (yt-dlp missing, timeout) answers False for that
+    call only -> behave as before, with a WARNING naming the flag that was
+    therefore never passed. It is not kept: one slow ``--help`` would otherwise
+    drop the flag for the rest of the session.
     """
-    return _probe_flag(ytdlp_path, "--js-runtimes")
+
+    def __init__(self, flag: str) -> None:
+        self._flag = flag
+        self._answers: dict[str, bool] = {}
+
+    def __call__(self, ytdlp_path: str) -> bool:
+        known = self._answers.get(ytdlp_path)
+        if known is not None:
+            return known
+        answer = _probe_flag(ytdlp_path, self._flag)
+        if answer is None:
+            return False
+        self._answers[ytdlp_path] = answer
+        return answer
+
+    def cache_clear(self) -> None:
+        """Forget every answer: the binary at a known path was replaced."""
+        self._answers.clear()
 
 
-@functools.cache
-def ytdlp_supports_remote_components(ytdlp_path: str) -> bool:
-    """True if the yt-dlp at *ytdlp_path* recognizes ``--remote-components``.
+#: Guards against an older yt-dlp that lacks the flag: passing an unknown option
+#: would break all YouTube mining.
+ytdlp_supports_js_runtimes = _FlagProbe("--js-runtimes")
 
-    Cached per resolved path (see ``ytdlp_supports_js_runtimes`` for why the
-    path is the cache key). Probed separately from ``--js-runtimes`` so an older
-    yt-dlp that knows one flag but not the other still degrades safely. Any
-    failure (yt-dlp missing, timeout) returns False -> behave as before. Issue #64.
-    """
-    return _probe_flag(ytdlp_path, "--remote-components")
+#: Probed separately from ``--js-runtimes`` so an older yt-dlp that knows one
+#: flag but not the other still degrades safely. Issue #64.
+ytdlp_supports_remote_components = _FlagProbe("--remote-components")
 
 
-def _probe_flag(ytdlp_path: str, flag: str) -> bool:
-    """Run ``yt-dlp --help`` once and report whether it lists *flag*.
+def _probe_flag(ytdlp_path: str, flag: str) -> bool | None:
+    """Run ``yt-dlp --help`` once and report whether it lists *flag*; None when it could not run.
 
     Not cached itself: the two public probes carry the caches (their
     ``cache_clear`` is a pinned test seam), and each keeps its own so an older
@@ -137,7 +160,7 @@ def _probe_flag(ytdlp_path: str, flag: str) -> bool:
             path=ytdlp_path,
             exc=f"{type(exc).__name__}: {exc}",
         )
-        return False
+        return None
     help_text = proc.stdout or ""
     log_summary(
         logger,
@@ -190,8 +213,8 @@ def js_runtime_args(config: AnkiMinerConfig, executable: str) -> list[str]:
     """
     if not ytdlp_supports_js_runtimes(executable):
         return []
-    for runtime in JS_RUNTIMES:
-        if shutil.which(runtime):
+    for runtime, program in JS_RUNTIMES.items():
+        if shutil.which(program):
             return ["--js-runtimes", runtime]
     return []
 
@@ -277,13 +300,35 @@ _COOKIE_MARKERS: tuple[tuple[tuple[str, ...], str], ...] = (
 COOKIE_TAGS: frozenset[str] = frozenset(tag for _markers, tag in _COOKIE_MARKERS)
 
 
+#: Why a video cannot be had, for :data:`UNAVAILABLE_MESSAGES`. YouTube's own
+#: words, which yt-dlp prints after "ERROR: [youtube] <id>:" (_video.py:4048-4075);
+#: the last is yt-dlp's (extractor/common.py:1257).
+_UNAVAILABLE_MARKERS: tuple[tuple[str, str], ...] = (
+    ("private video", "private"),
+    ("members-only content", "members_only"),
+    ("this video has been removed", "removed"),
+    ("this video is no longer available", "removed"),
+    ("in your country", "geo_blocked"),
+    ("due to geo restriction", "geo_blocked"),
+)
+
+#: Tag from :func:`classify_error_tail` -> the whole message.
+UNAVAILABLE_MESSAGES: dict[str, str] = {
+    "private": "This video is private.",
+    "removed": "This video was removed.",
+    "members_only": "This video is for channel members only.",
+    "geo_blocked": "This video is not available in your country.",
+    "offline": NO_INTERNET,
+}
+
+
 def classify_error_tail(joined_lower: str) -> str | None:
     """Classify a well-known yt-dlp failure signature from lower-cased stderr tail.
 
     Returns ``"bot"`` (login/bot-check wall), one of the three cookie-source
     tags in :data:`_COOKIE_MARKERS` (``"cookie_locked"`` / ``"cookie_decrypt"`` /
     ``"cookie_missing"`` — pass any of them to :func:`cookie_failure_message`),
-    ``"format_missing"`` (no matching format), or ``None`` when nothing
+    ``"disk_full"``, ``"rate_limited"`` (see :func:`rate_limit_message`), a key of :data:`UNAVAILABLE_MESSAGES`, ``"format_missing"`` (no matching format), or ``None`` when nothing
     recognizable matched. Each caller maps the classification to its own
     exception type; a caller with additional, service-specific failure
     signatures (e.g. youtube_fetcher's extractor-freshness markers) layers its
@@ -294,9 +339,47 @@ def classify_error_tail(joined_lower: str) -> str | None:
     for markers, tag in _COOKIE_MARKERS:
         if all(marker in joined_lower for marker in markers):
             return tag
+    # yt_dlp/downloader/http.py:277, strerror(ENOSPC) after "unable to write data:".
+    if "no space left on device" in joined_lower:
+        return "disk_full"
+    # Only what yt-dlp gave up on: it also warns about a request it then repeats.
+    errors = "\n".join(line for line in joined_lower.splitlines() if line.startswith("error:"))
+    # The sentence is yt-dlp's own (extractor/youtube/_video.py:4072); the status is
+    # what a throttled request, usually the subtitle one, ends in.
+    if "rate-limited by youtube" in joined_lower or "http error 429" in errors:
+        return "rate_limited"
+    for marker, tag in _UNAVAILABLE_MARKERS:
+        if marker in errors:
+            return tag
+    if is_offline(errors):
+        return "offline"
     if "requested format is not available" in joined_lower:
         return "format_missing"
     return None
+
+
+def login_with_cookies_message(config: AnkiMinerConfig, site: str, site_again: str) -> str | None:
+    """The login wall's remedy when cookies are already set; None when none are.
+
+    Names the source :func:`cookie_args` passed, so the file comes first here too.
+    *site* starts the sentence and *site_again* names it a second time.
+    """
+    if config.youtube_cookies_file:
+        return f"{site} still asks for a login with your cookies.txt. Export a new one, then retry."
+    if config.youtube_cookies_from_browser:
+        # yt-dlp's value is "browser[+keyring][:profile]", in lower case.
+        browser = re.split(r"[+:]", config.youtube_cookies_from_browser)[0].capitalize()
+        return (
+            f"{site} still asks for a login with the cookies from {browser}. "
+            f"Log in to {site_again} in {browser}, then retry."
+        )
+    return None
+
+
+def rate_limit_message(joined_lower: str) -> str:
+    """The message for a ``"rate_limited"`` tail; names YouTube only when the tail does."""
+    site = "YouTube" if "youtube" in joined_lower else "The site"
+    return f"{site} is limiting your downloads. Wait up to an hour, then retry."
 
 
 def cookie_failure_message(tag: str, browser: str | None, joined_lower: str, *, platform: str) -> str:

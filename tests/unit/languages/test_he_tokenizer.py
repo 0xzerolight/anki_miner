@@ -101,6 +101,61 @@ def test_only_a_word_token_can_carry_a_subtype():
 
 
 # --------------------------------------------------------------------------
+# Quotation marks against abbreviation marks
+# --------------------------------------------------------------------------
+
+_SHALOM = BY_ID["he06"]["tokens"][4][0]
+_YELED = BY_ID["he01"]["tokens"][0][0][1:]  # ha-yeled without its article
+_HA = BY_ID["he01"]["tokens"][0][0][0]
+_LEVI = BY_ID["he05"]["tokens"][1][0]
+_DR = BY_ID["he05"]["tokens"][0][0]
+_PROF = BY_ID["he05"]["tokens"][4][0]
+_TSAHAL = BY_ID["he06"]["tokens"][0][0]
+#: mem-kaf + quote + -im, "squad commanders": proclitic letters before an abbreviation's mark.
+_MAKIM = '\N{HEBREW LETTER MEM}"\N{HEBREW LETTER KAF}\N{HEBREW LETTER YOD}\N{HEBREW LETTER FINAL MEM}'
+
+
+def _words(line):
+    return [t.surface for t in to_duck_tokens(line) if t.feature.pos1 == "WORD" and t.feature.pos2 != "stopword"]
+
+
+@pytest.mark.parametrize("mark", ['"', "\N{HEBREW PUNCTUATION GERSHAYIM}", "'"])
+def test_a_quoted_word_or_phrase_behind_a_proclitic_loses_the_quotes(mark):
+    assert _words(f"{_HA}{mark}{_YELED}{mark} {_LEVI}") == [_YELED, _LEVI]
+    assert _words(f"{_HA}{mark}{_YELED} {_LEVI}{mark}.") == [_YELED, _LEVI]
+
+
+def test_the_split_proclitic_is_a_stopword_and_every_character_is_kept():
+    line = f'{_HA}"{_YELED}"'
+    tokens = to_duck_tokens(line)
+    assert [t.surface for t in tokens] == [_HA, '"', _YELED, '"']
+    assert [t.feature.pos2 for t in tokens] == ["stopword", "", "", ""]
+
+
+def test_a_word_or_phrase_in_single_quotes_loses_the_closing_quote():
+    assert _words(f"'{_SHALOM}'") == [_SHALOM]
+    assert _words(f"'{_SHALOM} {_LEVI}', {_YELED}") == [_SHALOM, _LEVI, _YELED]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        f"{_DR} {_LEVI}",
+        f"{_PROF} {_LEVI}",
+        f'"{_TSAHAL}" {_LEVI}',
+        f'{_HA}{_TSAHAL} "{_LEVI}"',
+        f'"{_MAKIM}" {_LEVI}',
+        f'"{_LEVI} {_MAKIM}"',
+        f'{_MAKIM} {_LEVI} "{_SHALOM}"',
+        f'"{_PROF} {_LEVI}"',
+    ],
+)
+def test_an_abbreviation_keeps_its_mark_inside_and_beside_quotes(line):
+    expected = [part.strip('"') for part in line.split(" ")]
+    assert _words(line) == expected
+
+
+# --------------------------------------------------------------------------
 # The tagger entry point
 # --------------------------------------------------------------------------
 

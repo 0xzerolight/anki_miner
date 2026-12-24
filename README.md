@@ -102,7 +102,7 @@ Grab the download for your platform from the [latest release](https://github.com
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (other) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Excludes AVIF screenshots and silence removal for generated subtitles.
+¹ Excludes AVIF screenshots, Video OCR, and silence removal for generated subtitles.
 
 <details>
 <summary><strong>First-run notes (unsigned builds)</strong></summary>
@@ -150,9 +150,9 @@ For full development setup, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - **Video** - mine a single video/subtitle pair, a batch folder, YouTube or Bilibili URLs, or a whole series into one frequency-ranked deck.
 - **Audiobooks** - mine audiobooks, podcasts, radio, songs (audio + subtitle/transcript pairs).
-- **Reading** - mine manga (mokuro), novels (`.epub`, `.txt`; single book or a whole folder), standalone subtitle files, or pasted text.
+- **Reading** - mine manga (mokuro), novels (`.epub`, `.txt`, `.pdf`; single book or a whole folder), standalone subtitle files, pasted text or web articles, or a sentence deck already in Anki.
 - **Analytics** - mining history, difficulty rankings, milestones.
-- **Utilities** - generate subtitles (local Whisper), retime subtitles (ffsubsync/alass), condense media to dialogue-only audio, download video/audio/subtitles from any site yt-dlp supports, copy the worth-learning part of a premade deck into a new one, backfill fields on existing cards, OCR manga page images into .mokuro files (mokuro), and time an audiobook to its book's text (Audiobook Sync).
+- **Utilities** - generate subtitles (local Whisper), retime subtitles (ffsubsync/alass), condense media to dialogue-only audio, download video/audio/subtitles from any site yt-dlp supports, copy the worth-learning part of a premade deck into a new one, backfill fields on existing cards, OCR manga page images into .mokuro files (mokuro), time an audiobook to its book's text (Audiobook Sync), read burned-in subtitles (Video OCR), save a video's tracks, check how much you already know (Readability), and even out card volume.
 - **Settings** - everything configurable.
 
 ## Other Features
@@ -161,7 +161,7 @@ For full development setup, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - Word Curator - review every candidate word before cards are made, with its scene, manga page, and dictionary entry side by side.
 - Undo a run - delete the notes a run just created, straight from its results dialog.
 - Extensive filtering: i+1, frequency rank range, blacklist, regex, wordsets, and more.
-- Offline Yomitan dictionary import - definitions, pitch accent, frequency - chained by priority.
+- Offline dictionary import (Yomitan, StarDict, CSV) - definitions, pitch accent, frequency - chained by priority.
 - Multiple frequency lists chained by priority.
 - Word audio on cards from local audio packs, JapanesePod101, Google TTS, or Microsoft Edge TTS.
 - Sentence audio on Reading cards from Google Translate TTS, or Naver Papago for Japanese and Korean (off by default).

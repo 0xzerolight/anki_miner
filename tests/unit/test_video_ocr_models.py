@@ -80,7 +80,7 @@ def test_installed_models_are_not_downloaded_again(monkeypatch, tmp_path, fake_s
 
 def test_checksum_mismatch_promotes_nothing(monkeypatch, tmp_path, fake_specs):
     _patch_download(monkeypatch, payload=b"tampered-bytes")
-    with pytest.raises(SetupError, match="checksum"):
+    with pytest.raises(SetupError, match="was damaged and was not installed"):
         mi.install_models(tmp_path)
     assert not mi.is_installed(tmp_path)
     assert list(tmp_path.glob("*.part")) == []

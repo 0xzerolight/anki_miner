@@ -26,14 +26,14 @@ from pathlib import Path
 from PyQt6.QtCore import QCoreApplication, pyqtSignal
 
 from anki_miner.config import AnkiMinerConfig
-from anki_miner.exceptions import AnkiConnectionError
+from anki_miner.exceptions import AnkiBusyError, AnkiConnectionError
 from anki_miner.gui.workers.batch_queue_worker import BatchQueueWorkerThread
 from anki_miner.interfaces.presenter import PresenterProtocol
 from anki_miner.interfaces.progress import ProgressCallback
 from anki_miner.models.batch_queue import BatchQueue
 from anki_miner.models.deck_build import DeckBuildRequest, DeckCorpus, DeckSelectionMode
 from anki_miner.models.word import TokenizedWord
-from anki_miner.orchestration.episode_processor import EpisodeProcessor
+from anki_miner.orchestration.episode_processor import EpisodeProcessor, wait_for_anki_sync
 from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.corpus_aggregator import aggregate, rank_select, row_lemmas
 from anki_miner.services.stats_service import StatsService
@@ -154,6 +154,13 @@ class DeckBuilderWorker(BatchQueueWorkerThread):
         # gate has passed, so a stale run creates nothing; a failure here ends
         # the run in run()'s handler (logged, error, then queue_finished).
         anki = AnkiService(self.config)
+        try:
+            self._ensure_deck(anki)
+        except AnkiBusyError:
+            wait_for_anki_sync(anki, self.presenter, lambda: self.is_cancelled)
+            self._ensure_deck(anki)
+
+    def _ensure_deck(self, anki: AnkiService) -> None:
         # A collection always holds a deck, so an empty answer is a failed
         # probe: the deck may exist, and the build must never remove it.
         names = anki.get_deck_names()

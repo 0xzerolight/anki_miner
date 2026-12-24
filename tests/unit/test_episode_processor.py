@@ -13,11 +13,12 @@ from unittest.mock import MagicMock, call, patch
 import pytest
 import requests
 
-from anki_miner.exceptions import AnkiConnectionError, SetupError, SubtitleParseError
+from anki_miner.exceptions import AnkiBusyError, AnkiConnectionError, SetupError, SubtitleParseError
 from anki_miner.exceptions.youtube import (
     TranscriptionFailedError,
     TranscriptionProducedNothingError,
 )
+from anki_miner.gui.utils.run_failure import known_run_failure
 from anki_miner.models import (
     AnkiWriteState,
     CardPayload,
@@ -447,7 +448,7 @@ class TestProcessEpisode:
         proc.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass")
 
         warnings = [c.args[0] for c in presenter.show_warning.call_args_list]
-        assert any("Skipped 1" in w and "duplicate" in w.lower() for w in warnings)
+        assert any("Skipped 1" in w and "already in anki" in w.lower() for w in warnings)
 
     def test_media_store_failures_surfaced_as_warning(self, test_config, mock_services, tmp_path):
         """A non-zero last_media_store_failures from card creation is reported."""
@@ -565,6 +566,47 @@ class TestProcessEpisode:
         assert result.cards_created == 0
         assert len(result.errors) > 0
         mock_services["definition_service"].get_definitions_batch.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ("has_picture", "message"),
+        [(False, "This file has no video picture."), (None, "This video file cannot be read.")],
+    )
+    def test_a_file_without_a_picture_stops_before_the_review(
+        self, processor, mock_services, tmp_path, has_picture, message
+    ):
+        words = [_make_word()]
+        mock_services["subtitle_parser"].parse_subtitle_file_with_index.return_value = (words, [])
+        mock_services["anki_service"].get_existing_vocabulary.return_value = set()
+        mock_services["word_filter"].filter_unknown.return_value = words
+        mock_services["media_extractor"].has_picture.return_value = has_picture
+        reviewed: list[list] = []
+
+        result = processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass", curation_callback=reviewed.append)
+
+        assert result.errors == [message]
+        assert reviewed == []
+        mock_services["media_extractor"].extract_media_batch.assert_not_called()
+        known = known_run_failure(message)
+        assert known is not None and known.summary == message
+
+    @pytest.mark.parametrize("skipped", ["no picture field", "audiobook"])
+    def test_a_file_without_a_picture_mines_when_no_picture_is_cut(self, skipped, test_config, mock_services, tmp_path):
+        config = test_config
+        if skipped == "no picture field":
+            config = replace(test_config, anki_fields={**test_config.anki_fields, "picture": ""})
+        processor = build_processor(config=config, presenter=NullPresenter(), **mock_services)
+        word = _make_word()
+        mock_services["subtitle_parser"].parse_subtitle_file.return_value = [word]
+        mock_services["anki_service"].get_existing_vocabulary.return_value = set()
+        mock_services["word_filter"].filter_unknown.return_value = [word]
+        mock_services["media_extractor"].has_picture.return_value = False
+        mock_services["media_extractor"].extract_media_batch.return_value = [(word, _make_media("w"))]
+        mock_services["definition_service"].get_definitions_batch.return_value = ["1. to eat"]
+        mock_services["anki_service"].create_cards_batch.return_value = [1]
+
+        result = processor.process_episode(tmp_path / "v.m4b", tmp_path / "s.ass", audio_only=skipped == "audiobook")
+
+        assert result.cards_created == 1
 
     def test_unmapped_picture_and_audio_skip_media_generation(self, test_config, mock_services, tmp_path):
         fields = dict(test_config.anki_fields)
@@ -948,6 +990,88 @@ class TestProcessEpisode:
         assert result.card_ids == []
         assert result.cards_created == 0
         assert result.success is False
+
+
+class TestWaitForAnkiAfterReview:
+    """I1-017: a closed Anki after the word review is waited out, so the choices survive."""
+
+    @staticmethod
+    def _closed() -> AnkiConnectionError:
+        exc = AnkiConnectionError("Cannot connect to AnkiConnect. Is Anki running?")
+        exc.__cause__ = requests.exceptions.ConnectionError("refused")
+        return exc
+
+    @pytest.fixture
+    def processor(self, test_config, mock_services):
+        return build_processor(config=test_config, **mock_services, presenter=NullPresenter())
+
+    @pytest.fixture
+    def run(self, processor, mock_services, tmp_path, monkeypatch):
+        monkeypatch.setattr("anki_miner.orchestration.episode_processor._ANKI_WAIT_POLL_S", 0)
+        words = [_make_word("食べる")]
+        anki = mock_services["anki_service"]
+        mock_services["subtitle_parser"].parse_subtitle_file.return_value = words
+        mock_services["subtitle_parser"].parse_subtitle_file_with_index.return_value = (words, [])
+        mock_services["subtitle_parser"].count_fronts.return_value = {}
+        anki.get_existing_vocabulary.return_value = set()
+        mock_services["word_filter"].filter_unknown.return_value = words
+        mock_services["media_extractor"].extract_media_batch.return_value = [(words[0], _make_media("taberu"))]
+        mock_services["definition_service"].get_definitions_batch.return_value = ["1. to eat"]
+        processor.waits_for_anki_after_review = True
+
+        def _run(**kwargs):
+            return processor.process_episode(tmp_path / "ep01.mkv", tmp_path / "ep01.ass", **kwargs)
+
+        return _run
+
+    def test_waits_until_anki_answers_then_creates_the_cards(self, run, mock_services):
+        anki = mock_services["anki_service"]
+        anki.create_cards_batch.side_effect = [self._closed(), [1]]
+        anki.collection_answers.side_effect = [False, False, True]
+        reviews: list = []
+
+        result = run(curation_callback=lambda words: reviews.append(words) or words)
+
+        assert result.success is True
+        assert result.cards_created == 1
+        assert len(reviews) == 1
+        assert anki.collection_answers.call_count == 3
+
+    def test_cancel_ends_the_wait(self, run, mock_services):
+        anki = mock_services["anki_service"]
+        cancel = threading.Event()
+        anki.create_cards_batch.side_effect = self._closed()
+        anki.collection_answers.side_effect = lambda: cancel.set()
+
+        result = run(curation_callback=lambda words: words, cancel_event=cancel)
+
+        assert result.errors == [CANCELLED_ERROR]
+        assert anki.create_cards_batch.call_count == 1
+
+    def test_a_drop_while_cards_are_written_is_never_repeated(self, run, mock_services):
+        anki = mock_services["anki_service"]
+
+        def _drop(*_args):
+            anki.anki_write_state = AnkiWriteState.NOTE_WRITE_UNCERTAIN
+            raise self._closed()
+
+        anki.create_cards_batch.side_effect = _drop
+
+        result = run(curation_callback=lambda words: words)
+
+        assert result.success is False
+        anki.collection_answers.assert_not_called()
+
+    @pytest.mark.parametrize("headless", [True, False])
+    def test_no_wait_without_a_review_or_on_the_command_line(self, run, processor, mock_services, headless):
+        anki = mock_services["anki_service"]
+        anki.create_cards_batch.side_effect = self._closed()
+        processor.waits_for_anki_after_review = not headless
+
+        result = run(curation_callback=(lambda words: words) if headless else None)
+
+        assert result.success is False
+        anki.collection_answers.assert_not_called()
 
 
 class TestOptionalServices:
@@ -5397,6 +5521,94 @@ class TestPreflightCardTarget:
 
         mock_services["definition_service"].has_usable_offline_provider.assert_called_once_with()
 
+    def test_run_waits_for_a_syncing_anki_then_mines(self, test_config, mock_services, tmp_path):
+        anki = mock_services["anki_service"]
+        anki.verify_card_target.side_effect = [AnkiBusyError("busy"), None]
+        anki.wait_until_free.side_effect = lambda limit_s, cancelled, on_wait: on_wait()
+        mock_services["subtitle_parser"].parse_subtitle_file.return_value = []
+        presenter = MagicMock()
+        processor = build_processor(config=test_config, presenter=presenter, **mock_services)
+
+        assert processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass").success is True
+        presenter.show_info.assert_any_call("Waiting for Anki to finish syncing…")
+
+    @pytest.mark.parametrize("youtube", [False, True])
+    def test_cancel_during_the_sync_wait_is_a_cancelled_run(self, youtube, test_config, mock_services, tmp_path):
+        anki = mock_services["anki_service"]
+        anki.verify_card_target.side_effect = AnkiBusyError("busy")
+        cancel = threading.Event()
+        anki.wait_until_free.side_effect = lambda *_args, **_kwargs: cancel.set()
+        fetcher = MagicMock()
+        processor = self._make_youtube_processor(test_config, mock_services, fetcher)
+
+        if youtube:
+            result = processor.process_youtube_url(
+                url="https://youtu.be/abc",
+                video_id="abc",
+                workspace=tmp_path,
+                sub_mode="manual_only",
+                cancel_event=cancel,
+            )
+        else:
+            result = processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass", cancel_event=cancel)
+
+        assert result.errors == [CANCELLED_ERROR]
+        fetcher.fetch_video.assert_not_called()
+        mock_services["subtitle_parser"].parse_subtitle_file.assert_not_called()
+
+    def test_anki_still_syncing_at_the_limit_fails_with_the_busy_message(self, processor, mock_services, tmp_path):
+        mock_services["anki_service"].verify_card_target.side_effect = AnkiBusyError("busy")
+        mock_services["anki_service"].wait_until_free.side_effect = AnkiBusyError("still busy")
+
+        with pytest.raises(AnkiBusyError, match="still busy"):
+            processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass")
+
+    @pytest.mark.parametrize("youtube", [False, True])
+    def test_missing_ffmpeg_stops_the_run_before_any_work(self, youtube, test_config, mock_services, tmp_path):
+        mock_services["media_extractor"].ffmpeg_available.return_value = False
+        fetcher = MagicMock()
+        processor = self._make_youtube_processor(test_config, mock_services, fetcher)
+
+        with pytest.raises(SetupError, match="ffmpeg was not found"):
+            if youtube:
+                processor.process_youtube_url(
+                    url="https://youtu.be/abc",
+                    video_id="abc",
+                    workspace=tmp_path,
+                    sub_mode="manual_only",
+                    cancel_event=threading.Event(),
+                )
+            else:
+                processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass")
+
+        fetcher.fetch_video.assert_not_called()
+        mock_services["subtitle_parser"].parse_subtitle_file.assert_not_called()
+
+    @pytest.mark.parametrize("unchecked", ["no media fields", "api"])
+    def test_a_run_that_cuts_nothing_ignores_missing_ffmpeg(self, unchecked, test_config, mock_services, tmp_path):
+        mock_services["media_extractor"].ffmpeg_available.return_value = False
+        mock_services["subtitle_parser"].parse_subtitle_file.return_value = []
+        config = test_config
+        if unchecked == "no media fields":
+            fields = {**test_config.anki_fields, "picture": "", "audio": ""}
+            config = replace(test_config, anki_fields=fields)
+        processor = build_processor(config=config, presenter=NullPresenter(), **mock_services)
+        processor.preflight_ffmpeg = unchecked != "api"
+
+        assert processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass").success is True
+
+    def test_reading_run_ignores_missing_ffmpeg(self, test_config, mock_services):
+        mock_services["media_extractor"].ffmpeg_available.return_value = False
+        mock_services["subtitle_parser"].parse_text_units.return_value = ([], {}, {})
+        processor = build_processor(config=test_config, presenter=NullPresenter(), **mock_services)
+
+        assert (
+            processor.process_reading(
+                ReadingDocument(title="Book", kind="book", series="Books", episode="Book")
+            ).success
+            is True
+        )
+
     # --- process_youtube_url pre-flight tests ---
 
     def _make_youtube_processor(self, test_config, mock_services, mock_fetcher):
@@ -7300,8 +7512,7 @@ class TestSecondarySubtitles:
         """The user picked the file deliberately: fail like a primary would, before any card."""
         result, _parser, _second = self._run(test_config, mock_services, tmp_path, second_raises=True)
         assert result.success is False
-        assert any("bad translation track" in e for e in result.errors)
-        assert any("ep01.en.srt" in e for e in result.errors)
+        assert result.errors == ["The translation file ep01.en.srt could not be read. Check the file format."]
         mock_services["anki_service"].create_cards_batch.assert_not_called()
 
 
@@ -7533,6 +7744,33 @@ def test_phase3_records_cut_failures_per_word(test_config, mock_services, tmp_pa
     processor._phase3_extract(ctx, tmp_path / "v.mkv", [a, b], None, tmp_path)
     # test_config maps picture and audio; "a" lost its screenshot, "b" was dropped entirely.
     assert processor.last_media_missing == {a.mined_form: ["picture"], b.mined_form: ["picture", "audio"]}
+
+
+def test_a_dropped_word_names_only_the_cut_that_failed(test_config, mock_services, tmp_path):
+    """A word dropped for its picture is not told its audio clip failed too."""
+    import time
+
+    from anki_miner.orchestration.episode_processor import _EpisodeContext
+    from anki_miner.services.media_extractor import MediaExtractorService
+
+    word = make_word("猫")
+    extractor = MediaExtractorService(test_config)
+    processor = build_processor(test_config, **{**mock_services, "media_extractor": extractor})
+    ctx = _EpisodeContext(
+        start_time=time.time(),
+        video_file_str=str(tmp_path / "v.mkv"),
+        subtitle_file_str=str(tmp_path / "s.ass"),
+        episode_name="ep01",
+        series_name="TestSeries",
+        source_label="TestSeries — ep01",
+    )
+    clip = tmp_path / "a.opus"
+    clip.write_bytes(b"audio")
+    cut = MediaData(audio_path=clip, audio_filename=clip.name)
+    with patch.object(extractor, "extract_media", return_value=cut):
+        assert processor._phase3_extract(ctx, tmp_path / "v.mkv", [word], None, tmp_path) == []
+    assert processor.last_word_drops == {word.mined_form: "media_failed"}
+    assert processor.last_media_missing == {word.mined_form: ["picture"]}
 
 
 def test_phase3_records_dropped_words_unless_cancelled(test_config, mock_services, tmp_path):

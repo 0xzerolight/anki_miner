@@ -542,6 +542,10 @@ Eliminarle da Anki? Insieme a loro viene eliminata anche la cronologia dei ripas
 </context><context>
     <name>AnkiSettingsPanel</name>
     <message>
+        <source>Select a note type…</source>
+        <translation>Selezionare un tipo di nota…</translation>
+    </message>
+    <message>
         <source>Measure Word Field</source>
         <translation>Campo classificatore</translation>
     </message>
@@ -742,10 +746,6 @@ Eliminarle da Anki? Insieme a loro viene eliminata anche la cronologia dei ripas
         <translation>Mazzo di destinazione per le nuove carte.</translation>
     </message>
     <message>
-        <source>Select a note type…</source>
-        <translation>Selezionare un tipo di nota…</translation>
-    </message>
-    <message>
         <source>Note Type</source>
         <translation>Tipo di nota</translation>
     </message>
@@ -870,8 +870,8 @@ Eliminarle da Anki? Insieme a loro viene eliminata anche la cronologia dei ripas
         <translation>Campo audio espressione</translation>
     </message>
     <message>
-        <source>Word pronunciation audio; blank disables. Configure sources under Audio settings.</source>
-        <translation>Audio di pronuncia delle parole; vuoto per disattivare. Configurare le fonti in Impostazioni audio.</translation>
+        <source>Word pronunciation audio; blank disables. Sources are in Settings → Word Audio.</source>
+        <translation>Audio di pronuncia della parola; vuoto = disattivato. Le fonti si trovano in Impostazioni → Audio delle parole.</translation>
     </message>
     <message>
         <source>Expression Furigana Field</source>
@@ -982,8 +982,8 @@ Eliminarle da Anki? Insieme a loro viene eliminata anche la cronologia dei ripas
         <translation>Campo traduzione</translation>
     </message>
     <message>
-        <source>Stores the secondary-language subtitle line for the sentence (Video -&gt; Single, with secondary subtitles enabled under Sentences). Blank = skip.</source>
-        <translation>Memorizza la riga di sottotitoli in lingua secondaria della frase (Video -&gt; Singolo, con i sottotitoli secondari abilitati in Frasi). Vuoto = salta.</translation>
+        <source>Stores the translation line from the second subtitle. Turn it on in Settings → Sentences. Blank = skip.</source>
+        <translation>Memorizza la riga di traduzione dal secondo sottotitolo. Attivarla in Impostazioni → Frasi. Vuoto = salta.</translation>
     </message>
     <message>
         <source>Language Field</source>
@@ -1142,6 +1142,14 @@ Continuare comunque?</translation>
         <translation>Download di Anki Miner v%1 in corso</translation>
     </message>
     <message>
+        <source>The update could not be downloaded. %1</source>
+        <translation>Impossibile scaricare l'aggiornamento. %1</translation>
+    </message>
+    <message>
+        <source>The update could not be installed: %1</source>
+        <translation>Impossibile installare l'aggiornamento: %1</translation>
+    </message>
+    <message>
         <source>Finish or cancel the running task, then restart to update.</source>
         <translation>Completare o annullare l'attività in corso, quindi riavviare per aggiornare.</translation>
     </message>
@@ -1234,8 +1242,20 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
 Formati supportati: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (sottocartelle per parlante), JPod legacy (stem in formato {reading} - {expression}).</translation>
     </message>
     <message>
+        <source>This audio pack is already installed.</source>
+        <translation>Questo pacchetto audio è già installato.</translation>
+    </message>
+    <message>
         <source>Pack %1 of %2: %3</source>
         <translation>Pacchetto %1 di %2: %3</translation>
+    </message>
+    <message>
+        <source>The audio pack could not be imported.</source>
+        <translation>Impossibile importare il pacchetto audio.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Non è stato importato nulla.</translation>
     </message>
     <message>
         <source>Imported %1 audio pack(s):</source>
@@ -1250,10 +1270,6 @@ Formati supportati: AJT (index.json + media/), NHK16 (entries.json + audio/), Fo
         <translation>Annullato prima dei pacchetti restanti.</translation>
     </message>
     <message>
-        <source>Nothing was imported.</source>
-        <translation>Non è stato importato nulla.</translation>
-    </message>
-    <message>
         <source>Audio Packs Added</source>
         <translation>Pacchetti audio aggiunti</translation>
     </message>
@@ -1264,10 +1280,6 @@ Formati supportati: AJT (index.json + media/), NHK16 (entries.json + audio/), Fo
     <message>
         <source>Cancelling…</source>
         <translation>Annullamento…</translation>
-    </message>
-    <message>
-        <source>The audio pack could not be imported.</source>
-        <translation>Impossibile importare il pacchetto audio.</translation>
     </message>
     <message>
         <source>The import stopped before it finished. Try again.</source>
@@ -1296,6 +1308,10 @@ Formati supportati: AJT (index.json + media/), NHK16 (entries.json + audio/), Fo
     <message>
         <source>The Android audio database could not be added.</source>
         <translation>Impossibile aggiungere il database audio Android.</translation>
+    </message>
+    <message>
+        <source>This Android audio database is already installed.</source>
+        <translation>Questo database audio Android è già installato.</translation>
     </message>
     <message>
         <source>Another import is still finishing. Wait for it to finish and try again.</source>
@@ -1968,6 +1984,10 @@ Nessun file indice viene eliminato.</translation>
         <translation>Mining della serie %1 di %2: %3</translation>
     </message>
     <message>
+        <source>Some episodes could not be mined.</source>
+        <translation>Non è stato possibile fare il mining di alcuni episodi.</translation>
+    </message>
+    <message>
         <source>Folder not found: %1</source>
         <translation>Cartella non trovata: %1</translation>
     </message>
@@ -2076,6 +2096,22 @@ Nessun file indice viene eliminato.</translation>
         <translation>Sincronizzazione dell'audiolibro</translation>
     </message>
     <message>
+        <source>No subtitles written — %1: %2.</source>
+        <translation>Nessun sottotitolo scritto — %1: %2.</translation>
+    </message>
+    <message>
+        <source>Nothing in this audio matched the book.</source>
+        <translation>Niente in questo audio corrisponde al libro.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Impossibile leggere l'audio di questo file.</translation>
+    </message>
+    <message>
+        <source>The book could not be opened.</source>
+        <translation>Impossibile aprire il libro.</translation>
+    </message>
+    <message>
         <source>Audiobook</source>
         <translation>Audiolibro</translation>
     </message>
@@ -2086,6 +2122,10 @@ Nessun file indice viene eliminato.</translation>
     <message>
         <source>Transcribes the audiobook and times the book's own sentences to it, writing an .srt beside each audio file. A folder is read as one book in file-name order.</source>
         <translation>Trascrive l'audiolibro e sincronizza con esso le frasi del libro, scrivendo un .srt accanto a ciascun file audio. Una cartella viene letta come un unico libro in ordine di nome file.</translation>
+    </message>
+    <message>
+        <source>EPUB or Text File:</source>
+        <translation>File EPUB o di testo:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -2106,10 +2146,6 @@ Nessun file indice viene eliminato.</translation>
     <message>
         <source>Every audio file in the folder, in file-name order, one .srt each. A folder of book folders (each with its EPUB and audio) syncs every book in turn.</source>
         <translation>Ogni file audio della cartella, in ordine di nome, con un .srt ciascuno. Una cartella di cartelle di libri (ognuna con il suo EPUB e il suo audio) sincronizza un libro dopo l'altro.</translation>
-    </message>
-    <message>
-        <source>EPUB or Text File:</source>
-        <translation>File EPUB o di testo:</translation>
     </message>
     <message>
         <source>Audio File:</source>
@@ -2220,6 +2256,10 @@ Nessun file indice viene eliminato.</translation>
         <translation>La cartella di output non è scrivibile.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Quella cartella di output non esiste più.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Il modello di trascrizione %1 non è pronto.</translation>
     </message>
@@ -2234,6 +2274,10 @@ Nessun file indice viene eliminato.</translation>
     <message>
         <source>Books: %1 — %2</source>
         <translation>Libri: %1 — %2</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Impossibile usare la scheda grafica. La trascrizione avviene sul processore, più lentamente.</translation>
     </message>
     <message>
         <source>%1: sentences %2%, audio %3% — grade %4</source>
@@ -2254,12 +2298,12 @@ Nessun file indice viene eliminato.</translation>
         <translation>Impossibile caricare %1: %2</translation>
     </message>
     <message>
-        <source>Its book could not be loaded</source>
-        <translation>Impossibile caricare il libro corrispondente</translation>
+        <source>its book could not be loaded</source>
+        <translation>impossibile caricare il suo libro</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Saltato, esistente</translation>
+        <source>already exists</source>
+        <translation>esiste già</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -2286,8 +2330,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>%1 frasi sincronizzate, %2 nel mezzo prive di audio</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Nessun parlato rilevato</translation>
+        <source>no speech detected</source>
+        <translation>nessun parlato rilevato</translation>
     </message>
     <message>
         <source>Nothing in %1 matched the book</source>
@@ -2884,12 +2928,12 @@ Nessun file indice viene eliminato.</translation>
         <translation>Genera sottotitoli dall'audio con un modello Whisper locale quando non ne esistono.</translation>
     </message>
     <message>
-        <source>Move the resource storage folder</source>
-        <translation>Sposta la cartella di archiviazione delle risorse</translation>
+        <source>Change the dictionary storage folder</source>
+        <translation>Cambia la cartella di archiviazione dei dizionari</translation>
     </message>
     <message>
-        <source>Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.</source>
-        <translation>Sposta la posizione in cui sono archiviati i dizionari e le altre risorse indicizzate, ripristinali da disco, oppure reimporta tutto.</translation>
+        <source>Choose where dictionaries are stored. Dictionaries already installed are not moved. Restore from Disk and Reimport All are on the same page.</source>
+        <translation>Scegli dove archiviare i dizionari. I dizionari già installati non vengono spostati. Ripristina da disco e Reimporta tutto si trovano nella stessa pagina.</translation>
     </message>
     <message>
         <source>Speed up subtitle generation (GPU)</source>
@@ -2956,8 +3000,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>Cattura un fotogramma della scena da mettere sulla carta. Ritaglia le immagini manga sul fumetto mostra il fumetto e il disegno intorno invece dell'intera pagina.</translation>
     </message>
     <message>
-        <source>Animated clips (GIF/WebP)</source>
-        <translation>Clip animate (GIF/WebP)</translation>
+        <source>Animated clips (AVIF/WebP)</source>
+        <translation>Clip animate (AVIF/WebP)</translation>
     </message>
     <message>
         <source>Use a short animated clip instead of a still screenshot.</source>
@@ -2992,8 +3036,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>Stile delle carte / CSS</translation>
     </message>
     <message>
-        <source>Apply a built-in card style or your own CSS.</source>
-        <translation>Applica uno stile di carta predefinito o un CSS personalizzato.</translation>
+        <source>Definitions are styled automatically, including each dictionary's own style. To refresh the styling on older cards, use Styling in Utilities → Card Backfill.</source>
+        <translation>Le definizioni ricevono lo stile automaticamente, compreso quello proprio di ogni dizionario. Per aggiornare lo stile delle carte più vecchie, usa Stile in Utilità → Completamento.</translation>
     </message>
     <message>
         <source>Furigana / readings</source>
@@ -3044,6 +3088,14 @@ Nessun file indice viene eliminato.</translation>
         <translation>Imposta l'indirizzo di AnkiConnect; Aggiorna ricontrolla la connessione ad Anki in esecuzione. Se AnkiConnect è configurato con una chiave API, aggiungila all'indirizzo: http://127.0.0.1:8765/?key=YOUR_KEY. Anki Miner la invia con ogni richiesta e non la scrive mai nel registro.</translation>
     </message>
     <message>
+        <source>Open Anki with Anki Miner</source>
+        <translation>Apri Anki insieme ad Anki Miner</translation>
+    </message>
+    <message>
+        <source>Start Anki when Anki Miner opens, if it isn't already running.</source>
+        <translation>Avvia Anki all'apertura di Anki Miner, se non è già in esecuzione.</translation>
+    </message>
+    <message>
         <source>Sync Anki after mining</source>
         <translation>Sincronizza Anki dopo il mining</translation>
     </message>
@@ -3060,12 +3112,36 @@ Nessun file indice viene eliminato.</translation>
         <translation>Compila automaticamente legge i campi del tipo di nota e compila ogni mappatura. Lapis, Kiku e Senren (solo giapponese) e Anki Miner Note vengono riconosciuti e compilati completamente.</translation>
     </message>
     <message>
+        <source>Choose the card type</source>
+        <translation>Scegli il tipo di carta</translation>
+    </message>
+    <message>
+        <source>For note types with marker fields, such as JP Mining Note, choose which card each word becomes: word and sentence, click, sentence or audio.</source>
+        <translation>Per i tipi di nota con campi marcatore, come JP Mining Note, scegli quale carta diventa ogni parola: parola e frase, clic, frase o audio.</translation>
+    </message>
+    <message>
+        <source>Create cards in order of appearance</source>
+        <translation>Crea le carte in ordine di comparsa</translation>
+    </message>
+    <message>
+        <source>Add cards to Anki in the order their words appear in the media.</source>
+        <translation>Aggiungi le carte ad Anki nell'ordine in cui le loro parole compaiono nel contenuto multimediale.</translation>
+    </message>
+    <message>
         <source>Bold the mined word in the sentence</source>
         <translation>Metti in grassetto la parola estratta nella frase</translation>
     </message>
     <message>
         <source>Wrap the mined word in bold inside the sentence fields on your cards.</source>
         <translation>Racchiudi in grassetto la parola estratta nei campi frase delle tue carte.</translation>
+    </message>
+    <message>
+        <source>Mine full sentences across subtitle lines</source>
+        <translation>Estrai frasi complete tra le righe dei sottotitoli</translation>
+    </message>
+    <message>
+        <source>Join neighbouring subtitle lines, so the card has the whole sentence instead of a fragment.</source>
+        <translation>Unisci le righe di sottotitoli vicine, così la carta contiene la frase intera invece di un frammento.</translation>
     </message>
     <message>
         <source>Themes, dark mode &amp; zoom</source>
@@ -3144,8 +3220,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>Sincronizza un audiolibro con il suo EPUB</translation>
     </message>
     <message>
-        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
-        <translation>Trascrivi un audiolibro e allinea ad esso i tempi delle frasi del libro stesso, scrivendo un .srt che la scheda Audiolibri, Lettura → File dei sottotitoli o un lettore possono usare. Una seconda esecuzione sullo stesso audio riutilizza la trascrizione salvata invece di trascrivere di nuovo.</translation>
+        <source>Transcribe an audiobook and time the book's own sentences to it, writing an .srt the Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio reuses the saved transcript instead of transcribing again.</source>
+        <translation>Trascrivi un audiolibro e sincronizza con esso le frasi del libro, scrivendo un .srt utilizzabile dalla scheda Audiolibri, da Lettura → File dei sottotitoli o da un lettore. Una seconda esecuzione sullo stesso audio riutilizza la trascrizione salvata invece di trascrivere di nuovo.</translation>
     </message>
     <message>
         <source>Sync a shelf of audiobooks in one run</source>
@@ -3346,8 +3422,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>Le impostazioni sono cambiate dopo questa scansione; esegui una nuova scansione prima di applicare.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Impossibile recuperare i nomi dei mazzi da Anki — scansione di tutti i mazzi.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Impossibile recuperare i nomi dei mazzi da Anki — Anki è in esecuzione?</translation>
     </message>
     <message>
         <source>Card Backfill could not finish.</source>
@@ -3548,8 +3624,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>Questi campi non sono presenti nel tipo di nota: {fields}. Correggili in Impostazioni → Carte e Anki.</translation>
     </message>
     <message>
-        <source>Skipped (resource not loaded): {fields}.</source>
-        <translation>Ignorati (risorsa non caricata): {fields}.</translation>
+        <source>Skipped, no source set up in Settings: {fields}.</source>
+        <translation>Saltati, nessuna fonte configurata in Impostazioni: {fields}.</translation>
     </message>
     <message numerus="yes">
         <source>%n note(s) skipped — empty Expression field.</source>
@@ -3605,8 +3681,8 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         </translation>
     </message>
     <message>
-        <source>Tagging failed for some notes (see log).</source>
-        <translation>Applicazione del tag non riuscita per alcune note (vedere il registro).</translation>
+        <source>Tagging failed for some notes.</source>
+        <translation>Etichettatura non riuscita per alcune note.</translation>
     </message>
     <message numerus="yes">
         <source>%n note update(s) were not confirmed by Anki; scan again to retry.</source>
@@ -3620,6 +3696,13 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>
             <numerusform>Non è stato possibile aggiungere %n file multimediale ad Anki; ripetere la scansione per riprovare.</numerusform>
             <numerusform>Non è stato possibile aggiungere %n file multimediali ad Anki; ripetere la scansione per riprovare.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Card Backfill could not finish. %n note(s) were already updated.</source>
+        <translation>
+            <numerusform>Il completamento non è riuscito a terminare. %n nota era già stata aggiornata.</numerusform>
+            <numerusform>Il completamento non è riuscito a terminare. %n note erano già state aggiornate.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -3756,6 +3839,30 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Questa build di ffmpeg non può scrivere il formato scelto. Scegliere un altro formato o installare una build di ffmpeg diversa.</translation>
     </message>
     <message>
+        <source>No subtitles found for this file. Choose a subtitle file.</source>
+        <translation>Nessun sottotitolo trovato per questo file. Scegliere un file di sottotitoli.</translation>
+    </message>
+    <message>
+        <source>The chosen subtitle track is not in this file.</source>
+        <translation>La traccia dei sottotitoli scelta non è in questo file.</translation>
+    </message>
+    <message>
+        <source>This file only has image subtitles, which can't be condensed.</source>
+        <translation>Questo file ha solo sottotitoli in immagine, che non possono essere condensati.</translation>
+    </message>
+    <message>
+        <source>The subtitles inside this file could not be read. Choose a subtitle file.</source>
+        <translation>Impossibile leggere i sottotitoli contenuti in questo file. Scegliere un file di sottotitoli.</translation>
+    </message>
+    <message>
+        <source>No dialogue found in the subtitles for this file.</source>
+        <translation>Nessun dialogo trovato nei sottotitoli di questo file.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Questo file non ha una traccia audio.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Ingresso</translation>
     </message>
@@ -3766,22 +3873,6 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
     <message>
         <source>Condense a video or audio file down to just its spoken dialogue.</source>
         <translation>Condensa un file video o audio fino ai soli dialoghi parlati.</translation>
-    </message>
-    <message>
-        <source>Media File:</source>
-        <translation>File multimediale:</translation>
-    </message>
-    <message>
-        <source>Subtitle File:</source>
-        <translation>File dei sottotitoli:</translation>
-    </message>
-    <message>
-        <source>Media Folder:</source>
-        <translation>Cartella multimediale:</translation>
-    </message>
-    <message>
-        <source>Subtitle Folder:</source>
-        <translation>Cartella dei sottotitoli:</translation>
     </message>
     <message>
         <source>Mode:</source>
@@ -3804,6 +3895,10 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Condensa ogni file multimediale in una cartella selezionata.</translation>
     </message>
     <message>
+        <source>Media File:</source>
+        <translation>File multimediale:</translation>
+    </message>
+    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Questo campo accetta un file video o audio.</translation>
     </message>
@@ -3824,6 +3919,10 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Scegliere quale traccia audio o traccia di sottotitoli incorporata condensare.</translation>
     </message>
     <message>
+        <source>Subtitle File:</source>
+        <translation>File dei sottotitoli:</translation>
+    </message>
+    <message>
         <source>Optional — found automatically</source>
         <translation>Facoltativo — trovato automaticamente</translation>
     </message>
@@ -3832,16 +3931,32 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Questo campo accetta un file di sottotitoli.</translation>
     </message>
     <message>
+        <source>Media Folder:</source>
+        <translation>Cartella multimediale:</translation>
+    </message>
+    <message>
+        <source>Subtitle Folder:</source>
+        <translation>Cartella dei sottotitoli:</translation>
+    </message>
+    <message>
         <source>Optional. When set, media is paired to subtitles by episode number; otherwise each file auto-detects.</source>
         <translation>Facoltativa. Se impostata, i file multimediali vengono abbinati ai sottotitoli in base al numero di episodio; altrimenti ogni file viene rilevato automaticamente.</translation>
     </message>
     <message>
-        <source>Options</source>
-        <translation>Opzioni</translation>
-    </message>
-    <message>
         <source>Padding:</source>
         <translation>Riempimento:</translation>
+    </message>
+    <message>
+        <source>Subtitle offset:</source>
+        <translation>Scostamento sottotitoli:</translation>
+    </message>
+    <message>
+        <source>Format:</source>
+        <translation>Formato:</translation>
+    </message>
+    <message>
+        <source>Options</source>
+        <translation>Opzioni</translation>
     </message>
     <message>
         <source> ms</source>
@@ -3852,20 +3967,12 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Silenzio mantenuto su ciascun lato di ogni riga di dialogo prima dell'unione.</translation>
     </message>
     <message>
-        <source>Subtitle offset:</source>
-        <translation>Scostamento sottotitoli:</translation>
-    </message>
-    <message>
         <source> seconds</source>
         <translation> secondi</translation>
     </message>
     <message>
         <source>Adjust subtitle timing (positive = later, negative = earlier)</source>
         <translation>Regola la sincronizzazione dei sottotitoli (positivo = più tardi, negativo = più presto)</translation>
-    </message>
-    <message>
-        <source>Format:</source>
-        <translation>Formato:</translation>
     </message>
     <message>
         <source>Also write condensed subtitles (SRT + LRC)</source>
@@ -3968,12 +4075,20 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Questo file unito esiste già. Rinominalo oppure abilita Sovrascrivi.</translation>
     </message>
     <message>
+        <source>No media files were found in that folder.</source>
+        <translation>Nessun file multimediale trovato in quella cartella.</translation>
+    </message>
+    <message>
         <source>Multiple media files would write to the same output file.</source>
         <translation>Più file multimediali scriverebbero sullo stesso file di output.</translation>
     </message>
     <message>
         <source>Output folder is not writable.</source>
         <translation>La cartella di output non è scrivibile.</translation>
+    </message>
+    <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Quella cartella di output non esiste più.</translation>
     </message>
     <message>
         <source>Choose a media file before condensing.</source>
@@ -3996,10 +4111,6 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Quella cartella dei sottotitoli non esiste più.</translation>
     </message>
     <message>
-        <source>No media files were found in that folder.</source>
-        <translation>Nessun file multimediale trovato in quella cartella.</translation>
-    </message>
-    <message>
         <source>That media folder could not be scanned.</source>
         <translation>Impossibile analizzare quella cartella multimediale.</translation>
     </message>
@@ -4008,8 +4119,12 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Abbinati %1 di %2 file multimediali.</translation>
     </message>
     <message>
-        <source>Unmatched media files: %1.</source>
-        <translation>File multimediali non abbinati: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Nessun sottotitolo trovato per: %1 e altri %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Nessun sottotitolo trovato per: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any media file in those folders.</source>
@@ -4038,8 +4153,8 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Unione: %1%</translation>
     </message>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Saltato, esistente</translation>
+        <source>already exists</source>
+        <translation>esiste già</translation>
     </message>
     <message>
         <source>Condensing: %1%</source>
@@ -4080,6 +4195,10 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
     <message>
         <source>No dialogue lines found in %1</source>
         <translation>Nessuna riga di dialogo trovata in %1</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 non ha una traccia audio.</translation>
     </message>
     <message>
         <source>Condensing failed for %1</source>
@@ -4164,10 +4283,6 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Annulla</translation>
     </message>
     <message>
-        <source>Season folders</source>
-        <translation>Cartelle della stagione</translation>
-    </message>
-    <message>
         <source>Video Folder:</source>
         <translation>Cartella video:</translation>
     </message>
@@ -4188,6 +4303,18 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Scostamento traduzione:</translation>
     </message>
     <message>
+        <source>Deck Name:</source>
+        <translation>Nome mazzo:</translation>
+    </message>
+    <message>
+        <source>Word Selection:</source>
+        <translation>Selezione parole:</translation>
+    </message>
+    <message>
+        <source>Season folders</source>
+        <translation>Cartelle della stagione</translation>
+    </message>
+    <message>
         <source> seconds</source>
         <translation> secondi</translation>
     </message>
@@ -4202,14 +4329,6 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
     <message>
         <source>Deck Settings</source>
         <translation>Impostazioni mazzo</translation>
-    </message>
-    <message>
-        <source>Deck Name:</source>
-        <translation>Nome mazzo:</translation>
-    </message>
-    <message>
-        <source>Word Selection:</source>
-        <translation>Selezione parole:</translation>
     </message>
     <message>
         <source>Enter deck name…</source>
@@ -4379,12 +4498,16 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Mazzo di origine:</translation>
     </message>
     <message>
-        <source>Select a deck…</source>
-        <translation>Selezionare un mazzo…</translation>
-    </message>
-    <message>
         <source>Word field:</source>
         <translation>Campo parola:</translation>
+    </message>
+    <message>
+        <source>New deck:</source>
+        <translation>Nuovo mazzo:</translation>
+    </message>
+    <message>
+        <source>Select a deck…</source>
+        <translation>Selezionare un mazzo…</translation>
     </message>
     <message>
         <source>(first field)</source>
@@ -4397,10 +4520,6 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
     <message>
         <source>(none — generate)</source>
         <translation>(nessuno — genera)</translation>
-    </message>
-    <message>
-        <source>New deck:</source>
-        <translation>Nuovo mazzo:</translation>
     </message>
     <message>
         <source>Name for the filtered deck</source>
@@ -4601,10 +4720,17 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n note(s) were not accepted by Anki (see log).</source>
+        <source>%n note(s) were not accepted by Anki.</source>
         <translation>
-            <numerusform>%n nota non è stata accettata da Anki (vedere il registro).</numerusform>
-            <numerusform>%n note non sono state accettate da Anki (vedere il registro).</numerusform>
+            <numerusform>%n nota non è stata accettata da Anki.</numerusform>
+            <numerusform>%n note non sono state accettate da Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Deck Filter could not finish. %n note(s) were already copied.</source>
+        <translation>
+            <numerusform>Il filtro mazzo non è riuscito a terminare. %n nota era già stata copiata.</numerusform>
+            <numerusform>Il filtro mazzo non è riuscito a terminare. %n note erano già state copiate.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4682,12 +4808,20 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
         <translation>Dizionari (*.zip *.ifo *.tar.gz *.tgz *.tar.bz2 *.tar.xz *.csv *.tsv)</translation>
     </message>
     <message>
+        <source>This dictionary is already installed.</source>
+        <translation>Questo dizionario è già installato.</translation>
+    </message>
+    <message>
         <source>Dictionary %1 of %2: %3</source>
         <translation>Dizionario %1 di %2: %3</translation>
     </message>
     <message>
         <source>The dictionary could not be imported.</source>
         <translation>Impossibile importare il dizionario.</translation>
+    </message>
+    <message>
+        <source>Nothing was imported.</source>
+        <translation>Non è stato importato nulla.</translation>
     </message>
     <message>
         <source>Dictionary added</source>
@@ -4708,10 +4842,6 @@ Verranno modificate %n note (%1) e verrà loro assegnato il tag %2. Continuare?<
     <message>
         <source>Cancelled before remaining dictionaries.</source>
         <translation>Annullato prima dei dizionari rimanenti.</translation>
-    </message>
-    <message>
-        <source>Nothing was imported.</source>
-        <translation>Non è stato importato nulla.</translation>
     </message>
     <message>
         <source>Dictionaries added</source>
@@ -5082,6 +5212,14 @@ Nessun file sul disco viene eliminato.</translation>
         <translation>Download di yt-dlp in corso…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>Impossibile scaricare yt-dlp.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Riprova</translation>
+    </message>
+    <message>
         <source>Progress</source>
         <translation>Avanzamento</translation>
     </message>
@@ -5199,6 +5337,14 @@ Nessun file sul disco viene eliminato.</translation>
         <translation>Qualità:</translation>
     </message>
     <message>
+        <source>Custom format:</source>
+        <translation>Formato personalizzato:</translation>
+    </message>
+    <message>
+        <source>Audio language:</source>
+        <translation>Lingua audio:</translation>
+    </message>
+    <message>
         <source>Best available</source>
         <translation>Migliore disponibile</translation>
     </message>
@@ -5231,10 +5377,6 @@ Nessun file sul disco viene eliminato.</translation>
         <translation>Formato personalizzato…</translation>
     </message>
     <message>
-        <source>Custom format:</source>
-        <translation>Formato personalizzato:</translation>
-    </message>
-    <message>
         <source>yt-dlp format string, e.g. bv*[height&lt;=480]+ba</source>
         <translation>Stringa di formato yt-dlp, ad es. bv*[height&lt;=480]+ba</translation>
     </message>
@@ -5257,10 +5399,6 @@ Nessun file sul disco viene eliminato.</translation>
     <message>
         <source>Pick subtitle languages by name.</source>
         <translation>Scegli le lingue dei sottotitoli per nome.</translation>
-    </message>
-    <message>
-        <source>Audio language:</source>
-        <translation>Lingua audio:</translation>
     </message>
     <message>
         <source>Preferred audio track on videos that carry several. A video without this language still downloads, with its default audio.</source>
@@ -5388,10 +5526,6 @@ Nessun file sul disco viene eliminato.</translation>
         <source>Already downloaded</source>
         <translation>Già scaricato</translation>
     </message>
-    <message>
-        <source>Cancelled</source>
-        <translation>Annullato</translation>
-    </message>
 </context><context>
     <name>EnhancedDialog</name>
     <message>
@@ -5433,6 +5567,10 @@ Nessun file sul disco viene eliminato.</translation>
         <translation>Il TTS audio delle frasi ha restituito risposte non audio (probabile limitazione di frequenza) — audio delle frasi saltato in questa esecuzione, riprovato alla prossima</translation>
     </message>
     <message>
+        <source>%1 is not answering. It is skipped for the rest of this run; the next run tries it again.</source>
+        <translation>%1 non risponde. Questa fonte viene saltata per il resto di questa esecuzione; la prossima esecuzione riproverà.</translation>
+    </message>
+    <message>
         <source>Fetching expression audio</source>
         <translation>Recupero dell'audio dell'espressione</translation>
     </message>
@@ -5471,6 +5609,14 @@ Nessun file sul disco viene eliminato.</translation>
     <message>
         <source>hanja-containing</source>
         <translation>con hanja</translation>
+    </message>
+    <message>
+        <source>Waiting for Anki to finish syncing…</source>
+        <translation>In attesa che Anki termini la sincronizzazione…</translation>
+    </message>
+    <message>
+        <source>Anki is not running. Open Anki to continue.</source>
+        <translation>Anki non è in esecuzione. Aprire Anki per continuare.</translation>
     </message>
     <message>
         <source>This document contains no %1 text</source>
@@ -5549,13 +5695,6 @@ Nessun file sul disco viene eliminato.</translation>
         <translation>Comprensione: %1% delle parole già conosciute</translation>
     </message>
     <message numerus="yes">
-        <source>All %n word(s) from this run are already known — no new cards created</source>
-        <translation>
-            <numerusform>%n parola di questa esecuzione è già conosciuta — nessuna nuova carta creata</numerusform>
-            <numerusform>Tutte le %n parole di questa esecuzione sono già conosciute — nessuna nuova carta creata</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
         <source>Whitelist: force-included %n word(s)</source>
         <translation>
             <numerusform>Elenco consentito: %n parola forzata all'inclusione</numerusform>
@@ -5565,6 +5704,10 @@ Nessun file sul disco viene eliminato.</translation>
     <message>
         <source>Including words already known</source>
         <translation>Incluse le parole già conosciute</translation>
+    </message>
+    <message>
+        <source>Your known-words list could not be read. Words you marked as known may appear in this run.</source>
+        <translation>Impossibile leggere l'elenco delle parole conosciute. Le parole segnate come conosciute potrebbero comparire in questa esecuzione.</translation>
     </message>
     <message>
         <source>Known word DB synced: %1 new words (%2 total)</source>
@@ -5577,6 +5720,14 @@ Nessun file sul disco viene eliminato.</translation>
     <message>
         <source>Only %1% of the first %2 words have an entry in your dictionaries. Is this file in the language you are mining?</source>
         <translation>Solo il %1% delle prime %2 parole ha una voce nei tuoi dizionari. Questo file è nella lingua da cui stai estraendo?</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2.</source>
+        <translation>Nessuna traccia audio in %1 trovata. Si usa la traccia %2.</translation>
+    </message>
+    <message>
+        <source>No %1 audio track found. Using track %2 (%3).</source>
+        <translation>Nessuna traccia audio in %1 trovata. Si usa la traccia %2 (%3).</translation>
     </message>
     <message>
         <source>Frequency cutoff ignored — no ranked frequency source is loaded (Settings → Frequency).</source>
@@ -5672,10 +5823,10 @@ Nessun file sul disco viene eliminato.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Skipped %n word(s) Anki flagged as duplicates (same Expression)</source>
+        <source>Skipped %n word(s) already in Anki</source>
         <translation>
-            <numerusform>Saltata %n parola segnalata da Anki come duplicato (stessa Expression)</numerusform>
-            <numerusform>Saltate %n parole segnalate da Anki come duplicati (stessa Expression)</numerusform>
+            <numerusform>Saltata %n parola già in Anki</numerusform>
+            <numerusform>Saltate %n parole già in Anki</numerusform>
         </translation>
     </message>
     <message>
@@ -5977,20 +6128,20 @@ Nessun file sul disco viene eliminato.</translation>
         <translation>Le parole restano conosciute dopo che le loro carte Anki vengono eliminate, sospese o spostate in un mazzo escluso. Ricostruisci (in Gestisci parole conosciute) le dimentica.</translation>
     </message>
     <message>
-        <source>Manage Known Words…</source>
-        <translation>Gestisci parole conosciute…</translation>
-    </message>
-    <message>
-        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
-        <translation>Visualizza, rimuovi, esporta o reimposta le parole aggiunte al tuo elenco locale di parole conosciute dal Curatore di parole.</translation>
-    </message>
-    <message>
         <source>Treat Kana Spellings of Known Words as Known</source>
         <translation>Considera come conosciute le grafie in kana delle parole conosciute</translation>
     </message>
     <message>
         <source>When a subtitle spells a word in kana (e.g. うなずく) and the kanji dictionary form (頷く) is already in your collection or known list, skip it instead of creating a second card. Kanji spellings are never merged this way.</source>
         <translation>Se un sottotitolo scrive una parola in kana (es. うなずく) e la forma con kanji del dizionario (頷く) è già presente nella collezione o nell'elenco delle parole conosciute, la parola viene saltata invece di creare una seconda carta. Le grafie in kanji non vengono mai unite in questo modo.</translation>
+    </message>
+    <message>
+        <source>Manage Known Words…</source>
+        <translation>Gestisci parole conosciute…</translation>
+    </message>
+    <message>
+        <source>View, remove, export, or reset the words you added to your local known words list from the Word Curator.</source>
+        <translation>Visualizza, rimuovi, esporta o reimposta le parole aggiunte al tuo elenco locale di parole conosciute dal Curatore di parole.</translation>
     </message>
     <message>
         <source>Excluded Decks</source>
@@ -6217,6 +6368,10 @@ Nessun file sul disco viene eliminato.</translation>
     <message>
         <source>The frequency source could not be imported.</source>
         <translation>Impossibile importare la fonte di frequenza.</translation>
+    </message>
+    <message>
+        <source>This frequency source is already installed.</source>
+        <translation>Questa fonte di frequenza è già installata.</translation>
     </message>
     <message>
         <source>Frequency Source Added</source>
@@ -6755,6 +6910,14 @@ Nessun file indice viene eliminato.</translation>
         <translation>Gestisci parole conosciute</translation>
     </message>
     <message>
+        <source>Loading…</source>
+        <translation>Caricamento…</translation>
+    </message>
+    <message>
+        <source>The known words list could not be opened.</source>
+        <translation>Impossibile aprire l'elenco di parole conosciute.</translation>
+    </message>
+    <message>
         <source>Local Known Words</source>
         <translation>Parole conosciute locali</translation>
     </message>
@@ -6823,6 +6986,10 @@ Nessun file indice viene eliminato.</translation>
         <translation>Aggiunta da te: %1 · Estratta da Anki Miner: %2 · Da Anki: %3</translation>
     </message>
     <message>
+        <source>The known words list could not be changed.</source>
+        <translation>Impossibile modificare l'elenco di parole conosciute.</translation>
+    </message>
+    <message>
         <source>jpdb review export</source>
         <translation>esportazione ripassi jpdb</translation>
     </message>
@@ -6869,18 +7036,18 @@ Nessun file indice viene eliminato.</translation>
     <message>
         <source>Detected: %1 — every entry is imported.
 
-Words to add: %2. Continue?</source>
+Words found: %2. Continue?</source>
         <translation>Rilevato: %1 — ogni voce viene importata.
 
-Parole da aggiungere: %2. Continuare?</translation>
+Parole trovate: %2. Continuare?</translation>
     </message>
     <message>
         <source>Detected: %1 — %2 entries, %3 qualify as known.
 
-Words to add: %3. Continue?</source>
+Words found: %3. Continue?</source>
         <translation>Rilevato: %1 — %2 voci, %3 risultano conosciute.
 
-Parole da aggiungere: %3. Continuare?</translation>
+Parole trovate: %3. Continuare?</translation>
     </message>
     <message>
         <source>Import Complete</source>
@@ -7248,6 +7415,10 @@ Parole da aggiungere: %3. Continuare?</translation>
         <translation>Volume audio</translation>
     </message>
     <message>
+        <source>Settings are busy with a download or import. Try again when it finishes.</source>
+        <translation>Le impostazioni sono occupate da un download o un'importazione. Riprovare al termine.</translation>
+    </message>
+    <message>
         <source>Anki Miner updated</source>
         <translation>Anki Miner aggiornato</translation>
     </message>
@@ -7356,10 +7527,6 @@ Parole da aggiungere: %3. Continuare?</translation>
         <translation>Unisciti a Discord</translation>
     </message>
     <message>
-        <source>Settings are busy with a download or import. Try again when it finishes.</source>
-        <translation>Le impostazioni sono occupate da un download o un'importazione. Riprovare al termine.</translation>
-    </message>
-    <message>
         <source>The desktop shortcut could not be created.</source>
         <translation>Impossibile creare il collegamento sul desktop.</translation>
     </message>
@@ -7416,8 +7583,20 @@ Parole da aggiungere: %3. Continuare?</translation>
         <translation>Nessuno dei dizionari pubblica aggiornamenti.</translation>
     </message>
     <message>
-        <source>Dictionaries are up to date (%1 could not be checked).</source>
-        <translation>I dizionari sono aggiornati (non è stato possibile controllarne %1).</translation>
+        <source>Could not check for dictionary updates. Check your internet connection.</source>
+        <translation>Impossibile controllare gli aggiornamenti dei dizionari. Verificare la connessione a Internet.</translation>
+    </message>
+    <message>
+        <source>Could not check for dictionary updates. Try again later.</source>
+        <translation>Impossibile controllare gli aggiornamenti dei dizionari. Riprovare più tardi.</translation>
+    </message>
+    <message>
+        <source>Could not check %1. The others are up to date.</source>
+        <translation>Impossibile controllare %1. Gli altri sono aggiornati.</translation>
+    </message>
+    <message>
+        <source>Could not check %1 dictionaries. The others are up to date.</source>
+        <translation>Impossibile controllare %1 dizionari. Gli altri sono aggiornati.</translation>
     </message>
     <message>
         <source>Dictionaries are up to date.</source>
@@ -7508,6 +7687,10 @@ Parole da aggiungere: %3. Continuare?</translation>
         <translation>JMdict pronto (%1 voci)</translation>
     </message>
     <message>
+        <source>The JMdict dictionary could not be prepared.</source>
+        <translation>Impossibile preparare il dizionario JMdict.</translation>
+    </message>
+    <message>
         <source>Version %1 is available.</source>
         <translation>La versione %1 è disponibile.</translation>
     </message>
@@ -7596,10 +7779,6 @@ Parole da aggiungere: %3. Continuare?</translation>
         <translation>Estrazione dei contenuti multimediali: %1</translation>
     </message>
     <message>
-        <source>audio extraction failed</source>
-        <translation>estrazione audio non riuscita</translation>
-    </message>
-    <message>
         <source>No audio: %1</source>
         <translation>Nessun audio: %1</translation>
     </message>
@@ -7607,9 +7786,23 @@ Parole da aggiungere: %3. Continuare?</translation>
         <source>No screenshot: %1</source>
         <translation>Nessuna schermata: %1</translation>
     </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s): %1</source>
+        <translation>
+            <numerusform>Audio o immagine non riusciti per %n parola: %1</numerusform>
+            <numerusform>Audio o immagine non riusciti per %n parole: %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Audio or picture failed for %n word(s).</source>
+        <translation>
+            <numerusform>Audio o immagine non riusciti per %n parola.</numerusform>
+            <numerusform>Audio o immagine non riusciti per %n parole.</numerusform>
+        </translation>
+    </message>
     <message>
-        <source>media extraction failed — see log</source>
-        <translation>estrazione dei contenuti multimediali non riuscita — vedi il registro</translation>
+        <source>Cards without audio: %1</source>
+        <translation>Carte senza audio: %1</translation>
     </message>
 </context><context>
     <name>MediaSettingsPanel</name>
@@ -7848,10 +8041,6 @@ Parole da aggiungere: %3. Continuare?</translation>
         <translation>Lingua di mining</translation>
     </message>
     <message>
-        <source>Language</source>
-        <translation>Lingua</translation>
-    </message>
-    <message>
         <source>Switching swaps dictionaries, filters, deck and card fields to that language's own settings. The interface language is separate (Settings → General).</source>
         <translation>Il passaggio a un'altra lingua sostituisce dizionari, filtri, mazzo e campi delle carte con le impostazioni specifiche di quella lingua. La lingua dell'interfaccia è separata (Impostazioni → Generale).</translation>
     </message>
@@ -7922,6 +8111,54 @@ Parole da aggiungere: %3. Continuare?</translation>
         <translation>Impossibile connettersi ad AnkiConnect. Anki è in esecuzione?</translation>
     </message>
     <message>
+        <source>Anki is syncing. Wait for it to finish, then try again.</source>
+        <translation>Anki si sta sincronizzando. Attendere che finisca, poi riprovare.</translation>
+    </message>
+    <message>
+        <source>Anki is busy and did not answer. Wait for it to finish, then try again.</source>
+        <translation>Anki è occupato e non ha risposto. Attendere che finisca, poi riprovare.</translation>
+    </message>
+    <message>
+        <source>Deck '%1' is not in Anki. Pick an existing deck in Settings → Cards &amp; Anki.</source>
+        <translation>Il mazzo '%1' non è in Anki. Scegliere un mazzo esistente in Impostazioni → Carte e Anki.</translation>
+    </message>
+    <message>
+        <source>No note type is chosen yet. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Nessun tipo di nota ancora scelto. Sceglierne uno in Impostazioni → Carte e Anki.</translation>
+    </message>
+    <message>
+        <source>Note type '%1' is not in Anki. Pick one in Settings → Cards &amp; Anki.</source>
+        <translation>Il tipo di nota '%1' non è in Anki. Sceglierne uno in Impostazioni → Carte e Anki.</translation>
+    </message>
+    <message>
+        <source>The card fields don't fit your note type. Fix them in Settings → Cards &amp; Anki.</source>
+        <translation>I campi della carta non corrispondono al tipo di nota. Correggerli in Impostazioni → Carte e Anki.</translation>
+    </message>
+    <message>
+        <source>This file has no video picture.</source>
+        <translation>Questo file non contiene immagini video.</translation>
+    </message>
+    <message>
+        <source>This video file cannot be read.</source>
+        <translation>Impossibile leggere questo file video.</translation>
+    </message>
+    <message>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Il mining richiede un dizionario. Aggiungerne uno in Impostazioni → Dizionari.</translation>
+    </message>
+    <message>
+        <source>%1 must be reimported after the app update. In Settings, use More → Reimport All.</source>
+        <translation>%1: reimportazione necessaria dopo l'aggiornamento dell'app. In Impostazioni usare Altro → Reimporta tutto.</translation>
+    </message>
+    <message>
+        <source>Failed: %1 — %2</source>
+        <translation>Non riuscito: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Apri le impostazioni</translation>
+    </message>
+    <message>
         <source>Mining failed.</source>
         <translation>Mining non riuscito.</translation>
     </message>
@@ -7944,10 +8181,6 @@ Parole da aggiungere: %3. Continuare?</translation>
     <message>
         <source>Waiting for your word review</source>
         <translation>In attesa della revisione delle parole</translation>
-    </message>
-    <message>
-        <source>Failed: %1 — %2</source>
-        <translation>Non riuscito: %1 — %2</translation>
     </message>
 </context><context>
     <name>ModernButton</name>
@@ -8087,6 +8320,14 @@ Parole da aggiungere: %3. Continuare?</translation>
         <translation>mokuro non è installato. Installarlo nella sezione Configurazione OCR manga.</translation>
     </message>
     <message>
+        <source>The graphics card ran out of memory. Untick Use GPU when available and run again.</source>
+        <translation>La scheda grafica ha esaurito la memoria. Deselezionare Usa la GPU quando disponibile ed eseguire di nuovo.</translation>
+    </message>
+    <message>
+        <source>The OCR models could not be downloaded. Check your connection.</source>
+        <translation>Impossibile scaricare i modelli OCR. Verificare la connessione.</translation>
+    </message>
+    <message>
         <source>Manga</source>
         <translation>Manga</translation>
     </message>
@@ -8216,20 +8457,20 @@ Parole da aggiungere: %3. Continuare?</translation>
         <translation>Quella cartella non esiste più.</translation>
     </message>
     <message>
-        <source>Manga folder is not writable.</source>
-        <translation>La cartella manga non è scrivibile.</translation>
-    </message>
-    <message>
-        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
-        <translation>mokuro scrive i suoi file .mokuro accanto ai volumi; controllare i permessi di %1.</translation>
-    </message>
-    <message>
         <source>No manga volumes found in that folder.</source>
         <translation>Nessun volume manga trovato in quella cartella.</translation>
     </message>
     <message>
         <source>A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip archive. A series folder holds one of those per volume.</source>
         <translation>Un volume è una cartella di immagini di pagina (.jpg, .png, .webp, .avif) oppure un archivio .cbz/.zip. Una cartella di serie ne contiene uno per ogni volume.</translation>
+    </message>
+    <message>
+        <source>Manga folder is not writable.</source>
+        <translation>La cartella manga non è scrivibile.</translation>
+    </message>
+    <message>
+        <source>mokuro writes its .mokuro files beside the volumes; check permissions for %1.</source>
+        <translation>mokuro scrive i suoi file .mokuro accanto ai volumi; controllare i permessi di %1.</translation>
     </message>
     <message>
         <source>That folder could not be scanned.</source>
@@ -8392,6 +8633,10 @@ Parole da aggiungere: %3. Continuare?</translation>
     <message>
         <source>The pitch source could not be imported.</source>
         <translation>Impossibile importare la fonte di accento tonale.</translation>
+    </message>
+    <message>
+        <source>This pitch source is already installed.</source>
+        <translation>Questa fonte di accento tonale è già installata.</translation>
     </message>
     <message>
         <source>Pitch Source Added</source>
@@ -8714,6 +8959,14 @@ Nessun file indice viene eliminato.</translation>
     <message>
         <source>Added %1 videos from playlist '%2'.</source>
         <translation>Aggiunti %1 video dalla playlist '%2'.</translation>
+    </message>
+    <message>
+        <source>%1 is private or deleted.</source>
+        <translation>%1: video privato o eliminato.</translation>
+    </message>
+    <message>
+        <source>%1 are private or deleted.</source>
+        <translation>%1: video privati o eliminati.</translation>
     </message>
 </context><context>
     <name>PlaylistPickerDialog</name>
@@ -9551,6 +9804,10 @@ Nessun file indice viene eliminato.</translation>
         <translation>Nessun campo immagine è mappato in Impostazioni → Carte e Anki, quindi le immagini del mazzo non verranno copiate.</translation>
     </message>
     <message>
+        <source>Open Settings</source>
+        <translation>Apri le impostazioni</translation>
+    </message>
+    <message>
         <source>Starting…</source>
         <translation>Avvio…</translation>
     </message>
@@ -10082,6 +10339,10 @@ Nessun file indice viene eliminato.</translation>
         <translation>Non è stato possibile scaricare nessuna delle pagine.</translation>
     </message>
     <message>
+        <source>%1 of %2 pages could not be fetched.</source>
+        <translation>Impossibile recuperare %1 pagine su %2.</translation>
+    </message>
+    <message>
         <source>Fetched %1.</source>
         <translation>Scaricato: %1.</translation>
     </message>
@@ -10094,8 +10355,16 @@ Nessun file indice viene eliminato.</translation>
         <translation>Impossibile raggiungere la pagina. Controlla l'indirizzo e la connessione.</translation>
     </message>
     <message>
-        <source>The site did not send the page.</source>
-        <translation>Il sito non ha inviato la pagina.</translation>
+        <source>This page does not exist. Check the address.</source>
+        <translation>Questa pagina non esiste. Verificare l'indirizzo.</translation>
+    </message>
+    <message>
+        <source>The site is not answering right now. Try again later.</source>
+        <translation>Il sito al momento non risponde. Riprovare più tardi.</translation>
+    </message>
+    <message>
+        <source>The site did not send the page. Copy the text from your browser and paste it here.</source>
+        <translation>Il sito non ha inviato la pagina. Copiare il testo dal browser e incollarlo qui.</translation>
     </message>
     <message>
         <source>This address is not a web page.</source>
@@ -10110,8 +10379,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>Questo non è un indirizzo web.</translation>
     </message>
     <message>
-        <source>No article text found on this page. Pages that draw their text with JavaScript cannot be read.</source>
-        <translation>Nessun testo di articolo trovato in questa pagina. Le pagine che generano il testo con JavaScript non possono essere lette.</translation>
+        <source>No article text found on this page. Copy the text from your browser and paste it here.</source>
+        <translation>Nessun testo di articolo trovato in questa pagina. Copiare il testo dal browser e incollarlo qui.</translation>
     </message>
     <message>
         <source>Paste some text first.</source>
@@ -10519,6 +10788,10 @@ Nessun file indice viene eliminato.</translation>
         <translation>Annulla</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation>Riprova</translation>
+    </message>
+    <message>
         <source>Retry setup</source>
         <translation>Riprova configurazione</translation>
     </message>
@@ -10537,6 +10810,10 @@ Nessun file indice viene eliminato.</translation>
     <message>
         <source>Resource settings are busy or could not be saved. Wait for the active task and try again.</source>
         <translation>Le impostazioni delle risorse sono occupate o non è stato possibile salvarle. Attendere il termine dell'attività in corso e riprovare.</translation>
+    </message>
+    <message>
+        <source>The mining language or a resource folder has changed. Start the download again.</source>
+        <translation>La lingua di mining o una cartella delle risorse è cambiata. Avviare di nuovo il download.</translation>
     </message>
     <message>
         <source>Another task is using the indexed resources — try again when it finishes.</source>
@@ -10657,16 +10934,20 @@ Nessun file indice viene eliminato.</translation>
         <translation>Importato, ma non attivato. Premere Download per riprovare.</translation>
     </message>
     <message>
-        <source>%1 installed, %2 failed.</source>
-        <translation>%1 installate, %2 non riuscite.</translation>
-    </message>
-    <message>
-        <source>No resources were installed.</source>
-        <translation>Nessuna risorsa è stata installata.</translation>
-    </message>
-    <message>
         <source>Resources installed.</source>
         <translation>Risorse installate.</translation>
+    </message>
+    <message>
+        <source>Dictionary installed. Could not install %1.</source>
+        <translation>Dizionario installato. Impossibile installare %1.</translation>
+    </message>
+    <message>
+        <source>The dictionary was not installed. %1 Press Download to try again.</source>
+        <translation>Il dizionario non è stato installato. %1 Premere Download per riprovare.</translation>
+    </message>
+    <message>
+        <source>Could not install %1. %2 Press Download to try again.</source>
+        <translation>Impossibile installare %1. %2 Premere Download per riprovare.</translation>
     </message>
     <message>
         <source>Dictionary: none installed. Add one in Settings → Dictionaries after setup.</source>
@@ -10713,6 +10994,22 @@ Nessun file indice viene eliminato.</translation>
     <message>
         <source>No cards created. Every word is already known.</source>
         <translation>Nessuna carta creata. Tutte le parole sono già conosciute.</translation>
+    </message>
+    <message>
+        <source>No cards created. No words were found.</source>
+        <translation>Nessuna carta creata. Non sono state trovate parole.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your dictionaries have no entry for any new word.</source>
+        <translation>Nessuna carta creata. I dizionari non hanno voci per nessuna nuova parola.</translation>
+    </message>
+    <message>
+        <source>No cards created. Your filters removed every new word.</source>
+        <translation>Nessuna carta creata. I filtri hanno rimosso tutte le nuove parole.</translation>
+    </message>
+    <message>
+        <source>No cards created. Anki did not accept them.</source>
+        <translation>Nessuna carta creata. Anki non le ha accettate.</translation>
     </message>
     <message>
         <source>Copied</source>
@@ -10870,6 +11167,10 @@ Nessun file indice viene eliminato.</translation>
         <source>%1 (%2): %3</source>
         <translation>%1 (%2): %3</translation>
     </message>
+    <message>
+        <source>%1 (%2): %3 — %4</source>
+        <translation>%1 (%2): %3 — %4</translation>
+    </message>
 </context><context>
     <name>ResultsDialog</name>
     <message>
@@ -10919,6 +11220,10 @@ Nessun file indice viene eliminato.</translation>
     <message>
         <source>Export words…</source>
         <translation>Esporta parole…</translation>
+    </message>
+    <message>
+        <source>Undo is available when mining finishes.</source>
+        <translation>L'annullamento è disponibile al termine del mining.</translation>
     </message>
     <message>
         <source>Close</source>
@@ -11263,40 +11568,40 @@ Nessun file indice viene eliminato.</translation>
         <translation>Impossibile analizzare la cartella dei dizionari: %1</translation>
     </message>
     <message>
-        <source>Couldn't load dictionary chain: %1</source>
-        <translation>Impossibile caricare la catena dei dizionari: %1</translation>
+        <source>Your dictionaries could not be loaded. Reimport them in Settings → Dictionaries.</source>
+        <translation>Impossibile caricare i dizionari. Reimportarli in Impostazioni → Dizionari.</translation>
     </message>
     <message>
         <source>Dictionary chain loaded: %1</source>
         <translation>Catena dei dizionari caricata: %1</translation>
     </message>
     <message>
-        <source>Skipping unavailable provider(s): %1</source>
-        <translation>Fornitori non disponibili ignorati: %1</translation>
+        <source>Dictionary '%1' could not be loaded. Reimport it in Settings → Dictionaries.</source>
+        <translation>Impossibile caricare il dizionario '%1'. Reimportarlo in Impostazioni → Dizionari.</translation>
     </message>
     <message>
-        <source>Cards will have no definitions until you add a dictionary in Settings → Dictionaries.</source>
-        <translation>Le carte non avranno definizioni finché non aggiungi un dizionario in Impostazioni → Dizionari.</translation>
+        <source>Mining needs a dictionary. Add one in Settings → Dictionaries.</source>
+        <translation>Il mining richiede un dizionario. Aggiungerne uno in Impostazioni → Dizionari.</translation>
     </message>
     <message>
-        <source>Pitch accent source '%1' unavailable; skipped</source>
-        <translation>Fonte di accento tonale '%1' non disponibile; ignorata</translation>
+        <source>Pitch accent source '%1' could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Impossibile caricare la fonte di accento tonale '%1'. Reimportarla in Impostazioni → Accento tonale.</translation>
     </message>
     <message>
         <source>Pitch accent data loaded: %1 source(s), %2 entries</source>
         <translation>Dati di accento tonale caricati: %1 fonti, %2 voci</translation>
     </message>
     <message>
-        <source>Couldn't load pitch accent data: %1</source>
-        <translation>Impossibile caricare i dati di accento tonale: %1</translation>
+        <source>Pitch accent data could not be loaded. Reimport it in Settings → Pitch Accent.</source>
+        <translation>Impossibile caricare i dati di accento tonale. Reimportarli in Impostazioni → Accento tonale.</translation>
     </message>
     <message>
         <source>Frequency data loaded: %1 source(s), %2 entries</source>
         <translation>Dati di frequenza caricati: %1 fonti, %2 voci</translation>
     </message>
     <message>
-        <source>Couldn't load frequency data: %1</source>
-        <translation>Impossibile caricare i dati di frequenza: %1</translation>
+        <source>Frequency data could not be loaded. Reimport it in Settings → Frequency.</source>
+        <translation>Impossibile caricare i dati di frequenza. Reimportarli in Impostazioni → Frequenza.</translation>
     </message>
     <message>
         <source>Skipping %1 audio entry with no URL</source>
@@ -11307,8 +11612,8 @@ Nessun file indice viene eliminato.</translation>
         <translation>Voce di pacchetto audio ignorata: nessun ID pacchetto</translation>
     </message>
     <message>
-        <source>Audio pack '%1' unavailable; skipped</source>
-        <translation>Pacchetto audio '%1' non disponibile; ignorato</translation>
+        <source>Audio pack '%1' could not be loaded. Reimport it in Settings → Word Audio.</source>
+        <translation>Impossibile caricare il pacchetto audio '%1'. Reimportarlo in Impostazioni → Audio delle parole.</translation>
     </message>
     <message>
         <source>Name wordsets loaded: %1 set(s) enabled</source>
@@ -11491,8 +11796,28 @@ Una fonte che ha smesso di funzionare dopo un aggiornamento dell'app viene ripar
         <translation>Download in corso…</translation>
     </message>
     <message>
-        <source>yt-dlp could not be updated. Check your connection and try again.</source>
-        <translation>Impossibile aggiornare yt-dlp. Controllare la connessione e riprovare.</translation>
+        <source>No internet connection.</source>
+        <translation>Nessuna connessione a Internet.</translation>
+    </message>
+    <message>
+        <source>GitHub is limiting requests. Try again in an hour.</source>
+        <translation>GitHub sta limitando le richieste. Riprovare tra un'ora.</translation>
+    </message>
+    <message>
+        <source>The new version is still being published. Try again later.</source>
+        <translation>La nuova versione è ancora in fase di pubblicazione. Riprovare più tardi.</translation>
+    </message>
+    <message>
+        <source>There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH.</source>
+        <translation>Non esiste una build di yt-dlp per questo sistema. Installare yt-dlp e aggiungerlo al PATH.</translation>
+    </message>
+    <message>
+        <source>GitHub did not give a usable answer. Try again later.</source>
+        <translation>GitHub non ha dato una risposta utilizzabile. Riprovare più tardi.</translation>
+    </message>
+    <message>
+        <source>yt-dlp could not be updated.</source>
+        <translation>Impossibile aggiornare yt-dlp.</translation>
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
@@ -11597,6 +11922,10 @@ Your installed resources and your theme are kept.</source>
         <translation>Ripristinare tutte le impostazioni ai valori predefiniti?
 
 Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
+    </message>
+    <message>
+        <source>Settings could not be reset.</source>
+        <translation>Impossibile reimpostare le impostazioni.</translation>
     </message>
     <message>
         <source>✓ Reset to defaults</source>
@@ -11986,6 +12315,18 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Generazione dei sottotitoli</translation>
     </message>
     <message>
+        <source>No subtitles generated — %1: %2.</source>
+        <translation>Nessun sottotitolo generato — %1: %2.</translation>
+    </message>
+    <message>
+        <source>The audio in this file could not be read.</source>
+        <translation>Impossibile leggere l'audio di questo file.</translation>
+    </message>
+    <message>
+        <source>This file has no audio track.</source>
+        <translation>Questo file non ha una traccia audio.</translation>
+    </message>
+    <message>
         <source>Input</source>
         <translation>Ingresso</translation>
     </message>
@@ -11994,12 +12335,20 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Lingua:</translation>
     </message>
     <message>
-        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
-        <translation>La trascrizione non è pronta. Aprire Impostazioni → Trascrizione e allineamento per completare la configurazione.</translation>
-    </message>
-    <message>
         <source>Mode:</source>
         <translation>Modalità:</translation>
+    </message>
+    <message>
+        <source>Video or Audio File:</source>
+        <translation>File video o audio:</translation>
+    </message>
+    <message>
+        <source>Video or Audio Folder:</source>
+        <translation>Cartella video o audio:</translation>
+    </message>
+    <message>
+        <source>Transcription is not ready. Open Settings → Transcription &amp; Alignment to finish setup.</source>
+        <translation>La trascrizione non è pronta. Aprire Impostazioni → Trascrizione e allineamento per completare la configurazione.</translation>
     </message>
     <message>
         <source>Single File</source>
@@ -12018,16 +12367,8 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Trascrivi ogni file video o audio in una cartella selezionata.</translation>
     </message>
     <message>
-        <source>Video or Audio File:</source>
-        <translation>File video o audio:</translation>
-    </message>
-    <message>
         <source>This field takes a video or audio file.</source>
         <translation>Questo campo accetta un file video o audio.</translation>
-    </message>
-    <message>
-        <source>Video or Audio Folder:</source>
-        <translation>Cartella video o audio:</translation>
     </message>
     <message>
         <source>Output</source>
@@ -12066,12 +12407,20 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>La cartella di output non è scrivibile.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Quella cartella di output non esiste più.</translation>
+    </message>
+    <message>
         <source>The transcription model %1 is not ready.</source>
         <translation>Il modello di trascrizione %1 non è pronto.</translation>
     </message>
     <message>
         <source>Open Transcription Settings</source>
         <translation>Apri impostazioni di trascrizione</translation>
+    </message>
+    <message>
+        <source>The graphics card could not be used. Transcribing on the processor, which is slower.</source>
+        <translation>Impossibile usare la scheda grafica. La trascrizione avviene sul processore, più lentamente.</translation>
     </message>
     <message>
         <source>Choose a video or audio file before generating subtitles.</source>
@@ -12104,8 +12453,8 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
 </context><context>
     <name>SubtitleGenWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Ignorato, già esistente</translation>
+        <source>already exists</source>
+        <translation>esiste già</translation>
     </message>
     <message>
         <source>Extracting audio: %1</source>
@@ -12120,8 +12469,12 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Completato</translation>
     </message>
     <message>
-        <source>No speech detected</source>
-        <translation>Nessun parlato rilevato</translation>
+        <source>no speech detected</source>
+        <translation>nessun parlato rilevato</translation>
+    </message>
+    <message>
+        <source>%1 has no audio track.</source>
+        <translation>%1 non ha una traccia audio.</translation>
     </message>
     <message>
         <source>Audio extraction failed for %1</source>
@@ -12289,6 +12642,10 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Cartella dei sottotitoli:</translation>
     </message>
     <message>
+        <source>Align against:</source>
+        <translation>Allinea con:</translation>
+    </message>
+    <message>
         <source>Mode:</source>
         <translation>Modalità:</translation>
     </message>
@@ -12315,10 +12672,6 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
     <message>
         <source>This field takes a subtitle file.</source>
         <translation>Questo campo accetta un file di sottotitoli.</translation>
-    </message>
-    <message>
-        <source>Align against:</source>
-        <translation>Allinea con:</translation>
     </message>
     <message>
         <source>Change…</source>
@@ -12405,6 +12758,10 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>La cartella di output non è scrivibile.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Quella cartella di output non esiste più.</translation>
+    </message>
+    <message>
         <source>Choose a video file before retiming subtitles.</source>
         <translation>Scegliere un file video prima di ritemporizzare i sottotitoli.</translation>
     </message>
@@ -12433,12 +12790,20 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Quella cartella di sottotitoli non esiste più.</translation>
     </message>
     <message>
+        <source>No videos were found in that folder.</source>
+        <translation>Nessun video trovato in quella cartella.</translation>
+    </message>
+    <message>
         <source>Matched %1 of %2 video files.</source>
         <translation>Abbinati %1 di %2 file video.</translation>
     </message>
     <message>
-        <source>Unmatched video files: %1.</source>
-        <translation>File video non abbinati: %1.</translation>
+        <source>No subtitle found for: %1 and %2 more.</source>
+        <translation>Nessun sottotitolo trovato per: %1 e altri %2.</translation>
+    </message>
+    <message>
+        <source>No subtitle found for: %1.</source>
+        <translation>Nessun sottotitolo trovato per: %1.</translation>
     </message>
     <message>
         <source>No subtitle file could be matched to any video file in those folders.</source>
@@ -12455,8 +12820,8 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
 </context><context>
     <name>SubtitleRetimeWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Saltato, esistente</translation>
+        <source>already exists</source>
+        <translation>esiste già</translation>
     </message>
     <message>
         <source>Done</source>
@@ -12467,15 +12832,23 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Risincronizzato con %1</translation>
     </message>
     <message>
-        <source>no trustworthy alignment</source>
-        <translation>nessun allineamento affidabile</translation>
-    </message>
-    <message>
         <source>Retiming failed for %1: %2</source>
         <translation>Risincronizzazione non riuscita per %1: %2</translation>
     </message>
 </context><context>
     <name>SubtitleRetimer</name>
+    <message>
+        <source>This subtitle could not be matched to the video. It may be for another episode or cut.</source>
+        <translation>Impossibile abbinare questi sottotitoli al video. Potrebbero essere di un altro episodio o di un altro montaggio.</translation>
+    </message>
+    <message>
+        <source>This video has no audio track.</source>
+        <translation>Questo video non ha una traccia audio.</translation>
+    </message>
+    <message>
+        <source>The subtitle file has no lines.</source>
+        <translation>Il file di sottotitoli non contiene righe.</translation>
+    </message>
     <message>
         <source>the reference subtitle has no dialogue lines</source>
         <translation>il sottotitolo di riferimento non ha righe di dialogo</translation>
@@ -12491,10 +12864,6 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
     <message>
         <source>%1 result rejected: %2</source>
         <translation>Risultato %1 rifiutato: %2</translation>
-    </message>
-    <message>
-        <source>no trustworthy alignment</source>
-        <translation>nessun allineamento affidabile</translation>
     </message>
     <message>
         <source>Retimed with %1 (offset %2).</source>
@@ -12659,10 +13028,6 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Modello Vulkan</translation>
     </message>
     <message>
-        <source>Download model</source>
-        <translation>Scarica modello</translation>
-    </message>
-    <message>
         <source>Download the selected Whisper model weights into Anki Miner's ASR models folder. Required before subtitle generation can run.</source>
         <translation>Scarica i pesi del modello Whisper selezionato nella cartella dei modelli ASR di Anki Miner. Necessario prima di poter avviare la generazione dei sottotitoli.</translation>
     </message>
@@ -12753,6 +13118,14 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
     <message>
         <source>Set up speech-to-text (about %1 MB)</source>
         <translation>Configura il riconoscimento vocale (circa %1 MB)</translation>
+    </message>
+    <message>
+        <source>Download model</source>
+        <translation>Scarica modello</translation>
+    </message>
+    <message>
+        <source>Download model (about %1 MB)</source>
+        <translation>Scarica modello (circa %1 MB)</translation>
     </message>
     <message>
         <source>Silence removal is available.</source>
@@ -13055,6 +13428,10 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Estrazione delle tracce</translation>
     </message>
     <message>
+        <source>Nothing saved. %1.</source>
+        <translation>Niente salvato. %1.</translation>
+    </message>
+    <message>
         <source>Video</source>
         <translation>Video</translation>
     </message>
@@ -13250,6 +13627,10 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>La cartella di output non è scrivibile.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Quella cartella di output non esiste più.</translation>
+    </message>
+    <message>
         <source>Saving tracks from video %1 of %2</source>
         <translation>Salvataggio delle tracce dal video %1 di %2</translation>
     </message>
@@ -13328,16 +13709,16 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Fare clic su un'anteprima di tema per applicarlo dal vivo; &lt;b&gt;Ripristina&lt;/b&gt; lo annulla. Contrassegnare con una stella i temi per aggiungerli al selettore in alto a destra.</translation>
     </message>
     <message>
-        <source>Open themes folder</source>
-        <translation>Apri cartella dei temi</translation>
-    </message>
-    <message>
         <source>Revert</source>
         <translation>Ripristina</translation>
     </message>
     <message>
         <source>Restore the theme that was active when this tab was opened.</source>
         <translation>Ripristina il tema attivo all'apertura di questa scheda.</translation>
+    </message>
+    <message>
+        <source>Open themes folder</source>
+        <translation>Apri cartella dei temi</translation>
     </message>
     <message>
         <source>Open %1; drop theme JSON files here to install on next launch.</source>
@@ -13420,6 +13801,10 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
     <message>
         <source>Update now</source>
         <translation>Aggiorna ora</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Riprova</translation>
     </message>
     <message>
         <source>View release</source>
@@ -13553,6 +13938,10 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>OCR video</translation>
     </message>
     <message>
+        <source>No subtitles saved — %1: %2.</source>
+        <translation>Nessun sottotitolo salvato — %1: %2.</translation>
+    </message>
+    <message>
         <source>Reading subtitles in file %1 of %2</source>
         <translation>Lettura dei sottotitoli nel file %1 di %2</translation>
     </message>
@@ -13581,6 +13970,18 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Modalità:</translation>
     </message>
     <message>
+        <source>Video File:</source>
+        <translation>File video:</translation>
+    </message>
+    <message>
+        <source>Read from:</source>
+        <translation>Leggi da:</translation>
+    </message>
+    <message>
+        <source>Video Folder:</source>
+        <translation>Cartella video:</translation>
+    </message>
+    <message>
         <source>Single File</source>
         <translation>File singolo</translation>
     </message>
@@ -13597,36 +13998,24 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Leggi ogni video di una cartella con la stessa area.</translation>
     </message>
     <message>
-        <source>Video File:</source>
-        <translation>File video:</translation>
-    </message>
-    <message>
         <source>This field takes a video or an image subtitle file (.sup, .idx, .sub).</source>
         <translation>Questo campo accetta un video o un file di sottotitoli in immagine (.sup, .idx, .sub).</translation>
-    </message>
-    <message>
-        <source>Read from:</source>
-        <translation>Leggi da:</translation>
     </message>
     <message>
         <source>Read text drawn into the picture, or one of the video's image subtitle tracks.</source>
         <translation>Leggi il testo impresso nell'immagine, oppure una delle tracce di sottotitoli in immagine del video.</translation>
     </message>
     <message>
-        <source>Video Folder:</source>
-        <translation>Cartella video:</translation>
-    </message>
-    <message>
         <source>Subtitle region</source>
         <translation>Area dei sottotitoli</translation>
     </message>
     <message>
-        <source>Set region…</source>
-        <translation>Imposta area…</translation>
-    </message>
-    <message>
         <source>Draw a box around where the dialogue appears. One region is used for every video in a folder.</source>
         <translation>Disegna un rettangolo attorno al punto in cui compaiono i dialoghi. Per tutti i video di una cartella si usa un'unica area.</translation>
+    </message>
+    <message>
+        <source>Set region…</source>
+        <translation>Imposta area…</translation>
     </message>
     <message>
         <source>OCR engine</source>
@@ -13733,6 +14122,10 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>La cartella di output non è scrivibile.</translation>
     </message>
     <message>
+        <source>That output folder no longer exists.</source>
+        <translation>Quella cartella di output non esiste più.</translation>
+    </message>
+    <message>
         <source>Choose a video before reading subtitles.</source>
         <translation>Scegliere un video prima di leggere i sottotitoli.</translation>
     </message>
@@ -13755,8 +14148,8 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
 </context><context>
     <name>VideoOcrWorker</name>
     <message>
-        <source>Skipped, exists</source>
-        <translation>Saltato, esistente</translation>
+        <source>already exists</source>
+        <translation>esiste già</translation>
     </message>
     <message>
         <source>Reading subtitles: %1 / %2</source>
@@ -13771,8 +14164,12 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Completato</translation>
     </message>
     <message>
-        <source>No subtitles found in the region</source>
-        <translation>Nessun sottotitolo trovato nell'area</translation>
+        <source>no subtitles found in this track</source>
+        <translation>nessun sottotitolo trovato in questa traccia</translation>
+    </message>
+    <message>
+        <source>no subtitles found in the region; set it again on a frame that shows a subtitle</source>
+        <translation>nessun sottotitolo trovato nell'area; reimpostarla su un fotogramma che mostra un sottotitolo</translation>
     </message>
     <message>
         <source>Could not read the video %1</source>
@@ -13797,8 +14194,8 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         <translation>Le impostazioni sono cambiate dopo questa scansione; esegui una nuova scansione prima di applicare.</translation>
     </message>
     <message>
-        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
-        <translation>Impossibile recuperare i nomi dei mazzi da Anki — scansione di tutti i mazzi.</translation>
+        <source>Couldn't fetch deck names from Anki — is Anki running?</source>
+        <translation>Impossibile recuperare i nomi dei mazzi da Anki — Anki è in esecuzione?</translation>
     </message>
     <message>
         <source>Volume could not finish.</source>
@@ -13912,21 +14309,25 @@ Le tue risorse installate e il tuo tema vengono mantenuti.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <source>%n clip(s) skipped — could not be read.</source>
         <translation>
-            <numerusform>%n clip saltata — impossibile leggerla (vedere il registro).</numerusform>
-            <numerusform>%n clip saltate — impossibile leggerle (vedere il registro).</numerusform>
+            <numerusform>%n clip saltata — impossibile leggerla.</numerusform>
+            <numerusform>%n clip saltate — impossibile leggerle.</numerusform>
         </translation>
     </message>
     <message>
         <source>Volume</source>
         <translation>Volume audio</translation>
     </message>
+    <message>
+        <source>Finished with errors.</source>
+        <translation>Terminato con errori.</translation>
+    </message>
     <message numerus="yes">
-        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <source>%n clip(s) could not be replaced; scan again to retry.</source>
         <translation>
-            <numerusform>Terminato con errori — vedere il registro. Non è stato possibile sostituire %n clip; ripetere la scansione per riprovare.</numerusform>
-            <numerusform>Terminato con errori — vedere il registro. Non è stato possibile sostituire %n clip; ripetere la scansione per riprovare.</numerusform>
+            <numerusform>%n clip non è stata sostituita; ripetere la scansione per riprovare.</numerusform>
+            <numerusform>%n clip non sono state sostituite; ripetere la scansione per riprovare.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -14336,8 +14737,8 @@ Ordina in base a questa colonna per affrontare in ordine una registrazione lunga
 </context><context>
     <name>YouTubeQueueWorker</name>
     <message>
-        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings -&gt; Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
-        <translation>Questa esecuzione richiede la trascrizione locale, ma il modello %1 non è installato. Installarlo in Impostazioni -&gt; Trascrizione e allineamento, oppure impostare Sottotitoli su Solo didascalie.</translation>
+        <source>This run needs local transcription, but the model %1 is not installed. Install it in Settings → Transcription &amp; Alignment, or set Subtitles to Captions only.</source>
+        <translation>Questa esecuzione richiede la trascrizione locale, ma il modello %1 non è installato. Installarlo in Impostazioni → Trascrizione e allineamento, oppure impostare Sottotitoli su Solo didascalie.</translation>
     </message>
     <message>
         <source>%1 · %2%</source>
@@ -14564,16 +14965,16 @@ Ordina in base a questa colonna per affrontare in ordine una registrazione lunga
         <translation>Download di yt-dlp in corso…</translation>
     </message>
     <message>
+        <source>yt-dlp could not be downloaded.</source>
+        <translation>Impossibile scaricare yt-dlp.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Riprova</translation>
+    </message>
+    <message>
         <source>Paste video or playlist links from YouTube, Bilibili or another site, one per line, then click Mine</source>
         <translation>Incollare link di video o playlist da YouTube, Bilibili o un altro sito, uno per riga, poi fare clic su Estrai</translation>
-    </message>
-    <message>
-        <source>Review words before mining</source>
-        <translation>Rivedi le parole prima del mining</translation>
-    </message>
-    <message>
-        <source>Pick which words get cards, once per video.</source>
-        <translation>Scegli quali parole ricevono una carta, una volta per video.</translation>
     </message>
     <message>
         <source>Subtitles:</source>
@@ -14596,6 +14997,14 @@ Ordina in base a questa colonna per affrontare in ordine una registrazione lunga
         <translation>Auto usa le didascalie proprie del video quando esistono e trascrive il video quando non esistono. Trascrivi sempre ignora le didascalie. Solo didascalie salta un video che non ne ha.</translation>
     </message>
     <message>
+        <source>Review words before mining</source>
+        <translation>Rivedi le parole prima del mining</translation>
+    </message>
+    <message>
+        <source>Pick which words get cards, once per video.</source>
+        <translation>Scegli quali parole ricevono una carta, una volta per video.</translation>
+    </message>
+    <message>
         <source>Some lines are not valid URLs.</source>
         <translation>Alcune righe non sono URL validi.</translation>
     </message>
@@ -14606,6 +15015,10 @@ Ordina in base a questa colonna per affrontare in ordine una registrazione lunga
     <message>
         <source>None of the videos can be mined. The Activity Log says why.</source>
         <translation>Nessuno dei video può essere estratto. Il Registro attività indica il motivo.</translation>
+    </message>
+    <message>
+        <source>Already in the queue. Clear the queue to mine it again.</source>
+        <translation>Già in coda. Svuotare la coda per estrarlo di nuovo.</translation>
     </message>
     <message>
         <source>Interrupted when Anki Miner closed</source>

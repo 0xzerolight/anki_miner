@@ -43,8 +43,10 @@ from anki_miner.gui.constants import SUBTITLE_OFFSET_MAX, SUBTITLE_OFFSET_MIN
 from anki_miner.gui.controllers.run_receipt import RunReceiptAccumulator
 from anki_miner.gui.presenters import GUIProgressCallback
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils import result_copy
+from anki_miner.gui.utils import queue_state_store, result_copy
 from anki_miner.gui.utils.keyboard_shortcuts import primary_action_shortcut
+from anki_miner.gui.utils.qt_helpers import reveal_settings
+from anki_miner.gui.utils.run_failure import known_run_failure
 from anki_miner.gui.utils.run_off_thread import join_or_retain, run_off_thread, still_running
 from anki_miner.gui.utils.run_options import RunOptionsMixin
 from anki_miner.gui.widgets.base import (
@@ -64,7 +66,7 @@ from anki_miner.gui.workers.expression_audio_prefetch import (
     run_expression_audio_prefetch,
 )
 from anki_miner.languages.registry import audio_title_language, config_language, get_profile
-from anki_miner.models.processing import NOT_MINED_FAILURES
+from anki_miner.models.processing import NOT_MINED_FAILURES, ProcessingResult
 from anki_miner.services.subtitle_parser import SubtitleParserService
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import log_summary
@@ -104,11 +106,6 @@ _LEAKED_RUN_CLOSE_JOIN_MS = 2000
 # means a member is stuck in a socket read, and phase 3 then re-enters the same
 # fetcher alongside it (the log line says exactly that).
 _CURATION_PREFETCH_JOIN_MS = 3000
-
-#: The start of the English sentence ``services/_ankiconnect.py`` raises when
-#: AnkiConnect cannot be reached. Matched so the banner can say it in the
-#: user's language instead of "Mining failed." (A04).
-ANKI_UNREACHABLE_MARKER = "Cannot connect to AnkiConnect"
 
 
 class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidget):
@@ -252,7 +249,10 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         lack a ``log_widget`` should not wire the progress callback through this
         base, or should override this method.
         """
-        self.log_widget.append_error(tr_format(self.tr("Failed: %1 — %2"), item, error))  # type: ignore[attr-defined]
+        message = (
+            tr_format(QCoreApplication.translate("MiningTabBase", "Failed: %1 — %2"), item, error) if item else error
+        )
+        self.log_widget.append_error(message)  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------
     # Inline run receipts (D20, D23)
@@ -339,17 +339,30 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         """Explain a failed run in this screen's banner (A04).
 
         The summary is a plain translated sentence; the raw error goes under
-        Details, as the ``ScreenIssue`` contract requires. A closed Anki gets its
-        own sentence because it is the most common first-run failure and the fix
-        is in the sentence.
+        Details, as the ``ScreenIssue`` contract requires. A setup failure the
+        user can fix gets its own sentence (:func:`known_run_failure`), and a
+        button to the Settings page that holds the fix.
 
         Args:
             details: The raw error text the run produced.
             summary: The screen's own summary for other failures; empty means
                 the shared "Mining failed.".
         """
-        if ANKI_UNREACHABLE_MARKER in details:
-            summary = QCoreApplication.translate("MiningTabBase", "Cannot connect to AnkiConnect. Is Anki running?")
+        known = known_run_failure(details)
+        if known is not None and known.settings_page:
+            page = known.settings_page
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=known.summary,
+                    details=details,
+                    action_id=f"settings.{page}",
+                    action_text=QCoreApplication.translate("MiningTabBase", "Open Settings"),
+                ),
+                action=lambda: reveal_settings(self, page),
+            )
+            return
+        if known is not None:
+            summary = known.summary
         elif not summary:
             summary = QCoreApplication.translate("MiningTabBase", "Mining failed.")
         self.show_screen_issue(ScreenIssue(summary=summary, details=details))
@@ -391,15 +404,25 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         )
         self._receipt_widget.clear()
 
-    def _record_receipt_result(self, result: object | None, error: object = None) -> None:
-        """Record one item from the ``(result, error)`` pair its worker emitted."""
+    def _record_receipt_result(self, result: object | None, error: object = None, *, name: str = "") -> None:
+        """Record one item from the ``(result, error)`` pair its worker emitted.
+
+        ``name`` is the queue item's title, shown with its errors in View details.
+        """
         if self._receipt_accumulator is not None:
-            self._receipt_accumulator.record_result(result, error)
+            self._receipt_accumulator.record_result(result, error, name=name)
 
     def _record_receipt_counts(self, *, notes_added: int, failed: bool, interrupted: bool = False) -> None:
-        """Record one item that reported counts but no result object."""
+        """Record one item that reported counts but no result object.
+
+        The window counts the session's cards, and marks Analytics out of date,
+        from the presenter's processing result, so the count is sent as one.
+        """
         if self._receipt_accumulator is not None:
             self._receipt_accumulator.record_counts(notes_added=notes_added, failed=failed, interrupted=interrupted)
+        show = getattr(getattr(self, "presenter", None), "show_processing_result", None)
+        if callable(show):
+            show(ProcessingResult(total_words_found=0, new_words_found=0, cards_created=notes_added))
 
     def _record_receipt_whitelist(self, coverage: object) -> None:
         """Fold a run-level whitelist coverage a counts-only worker reported."""
@@ -411,10 +434,36 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         if self._receipt_accumulator is not None:
             self._receipt_accumulator.record_not_mined(report)
 
+    def _record_receipt_zero_cards_reason(self, reason: object) -> None:
+        """Note why a counts-only worker's run made no card."""
+        if self._receipt_accumulator is not None:
+            self._receipt_accumulator.record_zero_cards_reason(reason)
+
     def _mark_receipt_failed(self) -> None:
         """Note a run-level fatal (a preflight refusal, a worker exception)."""
         if self._receipt_accumulator is not None:
             self._receipt_accumulator.mark_failed()
+
+    def _save_queue_state(self, *_args: object) -> None:
+        """Save this screen's queue mid-session, so a crash does not lose it (D16-C).
+
+        Connected after the slots that settle row status, so a finished row is
+        saved as finished. Nothing on a screen without a durable queue. Nothing
+        once the app is closing either: ``closeEvent`` has already saved the
+        running row as interrupted, and the cancel that follows would replace it
+        with a ready one.
+        """
+        if not getattr(self, "QUEUE_STATE_KEY", None):
+            return
+        closing = getattr(self.window(), "is_shutting_down", None)
+        if callable(closing) and closing():
+            return
+        try:
+            snapshot = self.queue_snapshot()  # type: ignore[attr-defined]
+        except Exception:  # noqa: BLE001 — bucket A: the saved queue keeps its last state.
+            logger.exception("Could not read the queue on %s", type(self).__name__)
+            return
+        queue_state_store.save(snapshot)
 
     def _on_run_thread_finished(self) -> None:
         """Seal the receipt when the run's own worker thread actually ends.

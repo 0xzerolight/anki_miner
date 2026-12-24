@@ -172,6 +172,13 @@ WTY_RO = [
     _lemma("noaptea", "adv"),
     _form_of("noaptea", None, "noapte", "noapte"),
     _lemma("noapte", "n fem"),
+    # ``pastile`` is itself a spelling; ``păștile`` only shares its key.
+    _form_of("pastile", "păștile", "pașcă"),
+    _form_of("pastile", "păștile", "pască"),
+    _form_of("pastile", None, "pastilă"),
+    _lemma("pașcă", "n fem"),
+    _lemma("pască", "n fem"),
+    _lemma("pastilă", "n fem"),
 ]
 
 
@@ -362,6 +369,16 @@ def test_a_form_kaikki_files_as_a_headword_fronts_its_lemma(monkeypatch, forms, 
 )
 def test_a_lemma_no_word_files_takes_the_target_of_its_class(monkeypatch, forms, surface, pos1, lemma, front):
     assert _front(monkeypatch, forms, surface, pos1, lemma) == front
+
+
+@pytest.mark.parametrize("lemma", ["pastu", "pastil"])
+def test_a_row_spelt_as_the_surface_outranks_its_diacritic_look_alikes(monkeypatch, forms, lemma):
+    """``două pastile``: the ``păștile`` rows share the key ``pastile`` but are another word."""
+    assert _front(monkeypatch, forms, "pastile", "NOUN", lemma) == ("pastilă", "NOUN")
+
+
+def test_a_surface_typed_without_diacritics_still_reads_every_row_of_its_key(forms):
+    assert len(forms(["lasa"])["lasa"]) == 3
 
 
 def test_two_targets_of_the_token_s_class_keep_the_token(monkeypatch, forms):

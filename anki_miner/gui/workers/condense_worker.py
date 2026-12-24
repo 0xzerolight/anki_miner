@@ -30,26 +30,12 @@ from anki_miner.services.audio_condenser import (
     merge_condensed,
 )
 from anki_miner.services.audio_tagger import TrackMetadata
-from anki_miner.utils.file_pairing import output_path_identity, resolve_output_paths
+from anki_miner.utils.file_pairing import CONDENSED_SUFFIX, output_path_identity, resolve_output_paths
 from anki_miner.utils.file_utils import bounded_output_name
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.robust_fs import robust_rmtree
 
 logger = logging.getLogger(__name__)
-
-_CONDENSED_SUFFIX = "_condensed"
-#: The audio formats Condense writes (the tab's Format choices).
-CONDENSE_OUTPUT_EXTENSIONS: frozenset[str] = frozenset({".mp3", ".opus", ".flac"})
-
-
-def is_condensed_output(path: Path) -> bool:
-    """Whether *path* is a per-file output of an earlier Condense run (``<stem>_condensed.<fmt>``).
-
-    Every output format is also an accepted input, so a folder scan over a
-    folder an earlier run wrote into "Next to source" must skip these, or the
-    next run condenses its own outputs again.
-    """
-    return path.stem.endswith(_CONDENSED_SUFFIX) and path.suffix.lower() in CONDENSE_OUTPUT_EXTENSIONS
 
 
 @dataclass
@@ -85,7 +71,7 @@ def plan_condense_outputs(
     requests_by_dir: dict[Path, list[tuple[int, str]]] = {}
     for index, item in enumerate(items):
         out_dir = (output_dir if output_dir is not None else item.media.parent).resolve()
-        name = bounded_output_name(item.media.stem, _CONDENSED_SUFFIX + extension, out_dir)
+        name = bounded_output_name(item.media.stem, CONDENSED_SUFFIX + extension, out_dir)
         requests_by_dir.setdefault(out_dir, []).append((index, name))
 
     outputs_by_index: dict[int, Path] = {}
@@ -127,7 +113,7 @@ def plan_merge_part_paths(count: int, staging_dir: Path) -> list[Path]:
     lossless parts, so the merged timeline is exactly the parts' summed
     lengths (lossy parts carry encoder delay and padding into a join).
     """
-    return [staging_dir / f"{index:04d}{_CONDENSED_SUFFIX}.flac" for index in range(count)]
+    return [staging_dir / f"{index:04d}{CONDENSED_SUFFIX}.flac" for index in range(count)]
 
 
 class CondenseWorker(FileQueueWorker):
@@ -324,7 +310,7 @@ class CondenseWorker(FileQueueWorker):
         # Skip-if-exists keyed on the audio file only (D11).
         if out_audio.exists() and not self._overwrite:
             logger.debug("condense_worker: skipped %s (exists)", out_audio)
-            msg = self.tr("Skipped, exists")
+            msg = self.tr("already exists")
             self._emit(self.file_progress, idx, 100, msg)
             self._emit(self.file_skipped, idx, out_audio, msg)
             return
@@ -393,6 +379,7 @@ class CondenseWorker(FileQueueWorker):
         """Map a :class:`CondenseResult` status code to translated worker signals."""
         name = item.media.name
         status = result.status
+        self.item_status = status
 
         if status is CondenseStatus.SUCCESS:
             if result.sidecar_error and result.tag_error:
@@ -449,6 +436,8 @@ class CondenseWorker(FileQueueWorker):
             )
         elif status is CondenseStatus.NO_DIALOGUE:
             self._emit(self.file_finished, idx, None, tr_format(self.tr("No dialogue lines found in %1"), name))
+        elif status is CondenseStatus.NO_AUDIO:
+            self._emit(self.file_finished, idx, None, tr_format(self.tr("%1 has no audio track."), name))
         elif status is CondenseStatus.CONDENSE_FAILED:
             # CONDENSE_FAILED covers a launch failure, a nonzero exit and a
             # timeout alike, so the bare name is not actionable — carry ffmpeg's

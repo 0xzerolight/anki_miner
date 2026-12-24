@@ -6,14 +6,14 @@ import pytest
 
 pytest.importorskip("PyQt6.QtWidgets")
 
-from PyQt6.QtWidgets import QApplication, QMessageBox
+from PyQt6.QtWidgets import QApplication, QLabel, QMessageBox, QTextEdit
 
 from anki_miner.gui.controllers.run_receipt import RunReceipt
 from anki_miner.gui.utils.progress_telemetry import ActiveDuration
 from anki_miner.gui.widgets.dialogs.results_dialog import ResultsDialog
 from anki_miner.gui.widgets.enhanced import StatCard
 from anki_miner.gui.widgets.inline_receipt import InlineReceipt
-from anki_miner.models import ProcessingResult
+from anki_miner.models import CANCELLED_ERROR, ProcessingResult
 from anki_miner.models.processing import TerminalOutcome
 
 
@@ -139,3 +139,23 @@ def test_no_tile_label_is_cut_off_at_the_minimum_size(qtbot):
             assert label.width() >= label.sizeHint().width(), label.text()
     finally:
         app.removeTranslator(translator)
+
+
+def test_undo_is_disabled_with_a_reason_while_mining(qtbot):
+    dialog = ResultsDialog(_result(2), undo_callback=None)
+    qtbot.addWidget(dialog)
+
+    assert dialog._undo_button.isEnabled() is False
+    assert dialog._undo_button.toolTip() == "Undo is available when mining finishes."
+
+
+@pytest.mark.parametrize(("errors", "shown"), [([], None), (["ep2: disk full"], "ep2: disk full")])
+def test_a_cancel_is_not_listed_as_an_error(qtbot, errors, shown):
+    result = _result()
+    result.errors = [*errors, CANCELLED_ERROR]
+    dialog = ResultsDialog(result)
+    qtbot.addWidget(dialog)
+
+    boxes = dialog.findChildren(QTextEdit)
+    assert [box.toPlainText() for box in boxes] == ([shown] if shown else [])
+    assert any(label.text() == "Errors Occurred" for label in dialog.findChildren(QLabel)) is bool(shown)

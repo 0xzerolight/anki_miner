@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("PyQt6.QtWidgets")
 
-from PyQt6.QtWidgets import QHBoxLayout, QLabel
+from PyQt6.QtWidgets import QGridLayout, QLabel
 
 from anki_miner.models.deck_build import DeckCorpus
 
@@ -30,16 +30,23 @@ def _corpus() -> DeckCorpus:
     )
 
 
-def _row_labels(tab) -> list[str]:
+def _results_grid(tab) -> QGridLayout:
     layout = tab._results_section.layout()
-    labels: list[str] = []
-    for index in range(layout.count()):
-        row = layout.itemAt(index).layout()
-        if isinstance(row, QHBoxLayout):
-            first = row.itemAt(0).widget()
-            if isinstance(first, QLabel):
-                labels.append(first.text())
-    return labels
+    return next(
+        grid for index in range(layout.count()) if isinstance(grid := layout.itemAt(index).layout(), QGridLayout)
+    )
+
+
+def _cell(grid: QGridLayout, row: int, column: int) -> QLabel:
+    label = grid.itemAtPosition(row, column).widget()
+    assert isinstance(label, QLabel)
+    return label
+
+
+def _row_labels(tab) -> list[str]:
+    """The captions in reading order: down each pair, then the next pair."""
+    grid = _results_grid(tab)
+    return [_cell(grid, row, column).text() for column in (0, 3, 6) for row in (0, 1)]
 
 
 def test_the_results_card_waits_for_a_preview(tab):
@@ -72,8 +79,8 @@ def test_the_decisions_come_first_and_the_words_are_plain(tab):
 
 
 def test_values_sit_beside_their_labels(tab):
-    layout = tab._results_section.layout()
-    for index in range(layout.count()):
-        row = layout.itemAt(index).layout()
-        if isinstance(row, QHBoxLayout) and row.count() >= 2:
-            assert row.stretch(1) == 0
+    """The width left over goes past the last value, never between a caption and its number."""
+    grid = _results_grid(tab)
+    for column in range(8):
+        assert grid.columnStretch(column) == 0
+    assert _cell(grid, 0, 1) is tab._result_labels["card_count"]

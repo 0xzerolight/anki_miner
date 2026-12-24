@@ -100,6 +100,8 @@ class UpdateCheck:
     checked: int
     updates: tuple[ResourceUpdate, ...] = ()
     failures: tuple[tuple[UpdatableResource, str], ...] = ()
+    #: Every publisher failed before it answered: the connection, not the publishers.
+    offline: bool = False
 
     @property
     def reached(self) -> bool:
@@ -263,6 +265,7 @@ def check_for_updates(
     """
     updates: list[ResourceUpdate] = []
     failures: list[tuple[UpdatableResource, str]] = []
+    unanswered = 0
     for resource in resources:
         if cancelled():
             break
@@ -291,9 +294,15 @@ def check_for_updates(
                 exc,
             )
             failures.append((resource, str(exc) or type(exc).__name__))
+            unanswered += isinstance(exc, (requests.ConnectionError, requests.Timeout))
             continue
         updates.append(update)
-    return UpdateCheck(checked=len(resources), updates=tuple(updates), failures=tuple(failures))
+    return UpdateCheck(
+        checked=len(resources),
+        updates=tuple(updates),
+        failures=tuple(failures),
+        offline=bool(resources) and unanswered == len(resources),
+    )
 
 
 def update_check_due(stamp: Path, *, now: float | None = None) -> bool:

@@ -949,6 +949,48 @@ def test_a_matter_typed_document_in_the_middle_is_kept(tmp_path: Path) -> None:
     assert "Un capítulo mal etiquetado." in _texts(doc)
 
 
+_NOTICES = [
+    "お断り作品の電子書籍化に際し、一部の漢字が略字体で、ルビおよび記号等が異なった表記になっている場合があります。",
+    "本作品は縦書きでレイアウトされています。リーディングシステムにより、表示の差が認められることがあります。",
+    "本書（電子版）の著作権は、株式会社例に帰属しています。複製・転載することはできません。",
+]
+
+
+def _novel(*pages: str) -> dict[str, str]:
+    """A Japanese book of ``pages`` in spine order, none of them marked as front matter."""
+    ids = [f"p{n}" for n in range(len(pages))]
+    files = {f"OEBPS/{i}.xhtml": _xhtml(f"<p>{page}</p>") for i, page in zip(ids, pages, strict=True)}
+    manifest = [(i, f"{i}.xhtml", "application/xhtml+xml", "") for i in ids]
+    files["OEBPS/content.opf"] = _opf(manifest, [(i, None) for i in ids], title="本")
+    return files
+
+
+@pytest.mark.parametrize("notice", _NOTICES)
+def test_the_e_book_notice_before_the_story_is_skipped_and_said(tmp_path: Path, notice: str) -> None:
+    doc = load(
+        _ref(_build_epub(tmp_path, _novel("題名", "著者", notice, "猫が寝ている。", "犬が走る。", "鳥が鳴く。")))
+    )
+
+    assert _texts(doc) == ["題名", "著者", "猫が寝ている。", "犬が走る。", "鳥が鳴く。"]
+    assert doc.warnings == ["Skipped the e-book notice page before the story."]
+
+
+@pytest.mark.parametrize(
+    "pages",
+    [
+        pytest.param(("猫が寝ている。", "画面に電子書籍が表示された。", "犬が走る。"), id="one-topic"),
+        pytest.param(("猫が寝ている。", _NOTICES[1] + "犬が走った。" * 100, "犬が走る。"), id="long-page"),
+        pytest.param((*["猫が寝ている。"] * 8, _NOTICES[1]), id="not-an-opening-page"),
+        pytest.param((_NOTICES[1],), id="only-page"),
+    ],
+)
+def test_a_page_that_is_not_clearly_the_notice_is_mined(tmp_path: Path, pages: tuple[str, ...]) -> None:
+    doc = load(_ref(_build_epub(tmp_path, _novel(*pages))))
+
+    assert "".join(_texts(doc)) == "".join(pages)
+    assert doc.warnings == []
+
+
 def test_a_one_document_book_is_never_skipped(tmp_path: Path) -> None:
     files = {
         "OEBPS/content.opf": _opf([("c1", "c1.xhtml", "application/xhtml+xml", "")], [("c1", None)]),
@@ -1160,3 +1202,18 @@ def test_chapter_labels_follow_fragments_and_carry_over_unlisted_files(tmp_path:
         ("第三章", "帰宅"),
         ("第三章", "家に帰った。"),
     ]
+
+
+def test_a_mathml_formulas_tex_source_is_not_text(tmp_path: Path) -> None:
+    formula = (
+        '<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mi>m</mi></mrow>'
+        '<annotation encoding="application/x-tex">{\\displaystyle E=m}</annotation></semantics></math>'
+    )
+    files = {
+        "OEBPS/content.opf": _opf([("a", "a.xhtml", "application/xhtml+xml", "")], [("a", None)]),
+        "OEBPS/a.xhtml": _xhtml(f"<p>式は{formula}である。</p>"),
+    }
+
+    doc = load(_ref(_build_epub(tmp_path, files)))
+
+    assert [u.text for u in doc.units] == ["式はE=mである。"]

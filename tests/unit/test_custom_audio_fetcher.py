@@ -146,6 +146,12 @@ class TestAudioExtensionForMediaType:
         assert audio_extension_for_media_type("audio/flac") == ".flac"
         assert audio_extension_for_media_type("audio/aac") == ".aac"
 
+    def test_common_aac_and_m4a_aliases(self):
+        # audio/x-m4a is nginx's stock type for .m4a, audio/x-aac Apache's for .aac.
+        assert audio_extension_for_media_type("audio/x-m4a") == ".m4a"
+        assert audio_extension_for_media_type("audio/m4a") == ".m4a"
+        assert audio_extension_for_media_type("audio/x-aac") == ".aac"
+
     def test_charset_suffix_and_case_normalized(self):
         assert audio_extension_for_media_type("audio/MPEG; charset=binary") == ".mp3"
 
@@ -529,3 +535,20 @@ class TestCustomHasCached:
         fetcher.has_cached("食べる", "たべる")
 
         fetcher._session.get.assert_not_called()
+
+
+@pytest.mark.parametrize("kind", ["custom", "custom_json"])
+def test_a_dead_custom_server_is_asked_three_times_and_named_by_host(tmp_path, kind):
+    fetcher = CustomAudioFetcher(
+        url_template="http://localhost:5050/?term={term}&key=SECRET",
+        kind=kind,
+        cache_dir=tmp_path,
+        file_prefix="custom_x",
+        delay=0,
+    )
+    fetcher._session = MagicMock()
+    fetcher._session.get.side_effect = requests.exceptions.ConnectionError("refused")
+    for word in "一二三四五":
+        assert fetcher.fetch(word, "よみ") is None
+    assert fetcher._session.get.call_count == 3
+    assert fetcher.breaker.name == "localhost:5050"

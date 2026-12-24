@@ -82,7 +82,11 @@ from anki_miner.services.reading.sentence_splitter import split_sentences
 from anki_miner.services.stats_service import StatsService
 from anki_miner.services.validation_service import ValidationService
 from anki_miner.services.word_pool import MinePassStats
-from anki_miner.utils.audio_track_detector import get_media_duration_seconds, get_primary_video_codec
+from anki_miner.utils.audio_track_detector import (
+    get_media_duration_seconds,
+    get_primary_video_codec,
+    has_video_stream,
+)
 from anki_miner.utils.ffmpeg_resolver import binary_available, resolve_ffmpeg, resolve_ffprobe
 
 if TYPE_CHECKING:
@@ -246,6 +250,7 @@ def _mine(
         run_temp_root=folder / MEDIA,
         extra_whitelist=frozenset(request.word for request in episode.words),
     )
+    processor.preflight_ffmpeg = False  # _services checked it, unless this kind needs none
     try:
         if prepared and episode.video_file is not None and not dry:
             processor.media_extractor.prepared_media = prepared
@@ -513,7 +518,7 @@ def _duplicates_in_anki(config: AnkiMinerConfig, words: list[TokenizedWord], can
     anki.set_cancelled_check(cancelled)
     try:
         return anki.duplicate_fronts([CardPayload(word=w, media=MediaData(), definition="") for w in words])
-    except AnkiConnectionError as exc:  # also a refusal that is not a duplicate (a missing deck or note type)
+    except AnkiConnectionError as exc:
         logger.warning("Dry run: Anki's duplicate check failed, so no word is reported duplicate: %s", exc)
         return set()
 
@@ -601,6 +606,11 @@ def _mine_one(
     if kind is not Kind.DRY_RUN:  # a dry run cuts nothing from the video or audio
         if episode.video_file is not None:
             check_video(config, episode.video_file)
+            if (
+                config.anki_fields.get("picture")
+                and has_video_stream(episode.video_file, resolve_ffprobe(config)) is False
+            ):
+                raise ApiError(VIDEO_UNREADABLE, f"The video has no picture: {episode.video_file}")
         elif episode.audio_file is not None:
             check_audio(config, episode.audio_file)
     if isinstance(episode.reading_file, Path) and not episode.reading_file.exists():

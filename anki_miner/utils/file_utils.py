@@ -11,6 +11,9 @@ _DEFAULT_COMPONENT_BYTES = 255
 #: Digest characters kept when a truncated stem needs a collision marker.
 _TRUNCATED_HASH_CHARS = 12
 
+# Room for the longest extension a cached clip gets (".miss", ".opus", ".webm").
+_MAX_STEM_BYTES = _DEFAULT_COMPONENT_BYTES - 5
+
 # Listings junk dropped from both directory walks and archive namelists so the
 # two paths filter identically (see is_junk_path). __MACOSX and $RECYCLE.BIN are
 # directory components; .DS_Store and Thumbs.db are files.
@@ -75,6 +78,19 @@ def bounded_output_name(stem: str, fixed: str, directory: Path) -> str:
     if stem_budget < 0:
         raise ValueError("Output name suffix exceeds the filesystem component limit")
     return _truncate_utf8(stem, stem_budget) + marker + fixed
+
+
+def safe_stem(stem: str) -> str:
+    """Like :func:`safe_filename`, for a stem that still gets an extension.
+
+    A shortened stem leaves room for the extension and carries a hash of the
+    full text, so two long texts that share a prefix keep separate files.
+    """
+    safe = safe_filename(stem)
+    if len(safe.encode("utf-8")) <= _MAX_STEM_BYTES:
+        return safe
+    digest = hashlib.sha256(stem.encode("utf-8")).hexdigest()[:_TRUNCATED_HASH_CHARS]
+    return f"{_truncate_utf8(safe, _MAX_STEM_BYTES - len(digest) - 1)}-{digest}"
 
 
 def ensure_directory(path: Path) -> Path:

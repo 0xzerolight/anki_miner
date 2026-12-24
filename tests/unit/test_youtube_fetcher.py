@@ -24,9 +24,11 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
     DubAudioUnavailableError,
     FfmpegNotFoundError,
     NoJapaneseSubtitlesError,
+    RateLimitedError,
     VideoTooLongError,
     YouTubeFetchError,
     YtdlpNotFoundError,
@@ -546,6 +548,22 @@ class TestProbeOtherSites:
         with pytest.raises(YouTubeFetchError, match="Unexpected video id format"):
             self._probe(service, _make_metadata(id="../x", extractor_key="Generic"))
 
+    @pytest.mark.parametrize("name", ["clip two", "クリップ", "clip[1]", "Show.S01E01"])
+    def test_a_direct_link_file_name_is_mined_under_its_own_name(
+        self, service: YouTubeFetcherService, tmp_path: Path, name: str
+    ) -> None:
+        # yt-dlp's id for a direct media link is the file name in the URL.
+        info, _ = self._probe(service, _make_metadata(id=name, extractor_key="Generic"))
+        assert info.video_id == name
+        (tmp_path / f"{name}.mkv").write_bytes(b"video")
+        media = service._resolve_outputs(tmp_path, info.video_id, "transcribe")
+        assert media.video_file == tmp_path / f"{name}.mkv"
+
+    @pytest.mark.parametrize("name", ["a:b", "what?", "a*b", 'say "hi"', "a|b", "a\\b", "a\nb"])
+    def test_an_id_ytdlp_would_rename_on_disk_is_refused(self, service: YouTubeFetcherService, name: str) -> None:
+        with pytest.raises(YouTubeFetchError, match="Unexpected video id format"):
+            self._probe(service, _make_metadata(id=name, extractor_key="Generic"))
+
     def test_login_warning_sets_the_flag(self, service: YouTubeFetcherService) -> None:
         info, _ = self._probe(
             service,
@@ -754,6 +772,28 @@ class TestProbeClassifiesLikeFetch:
                 return_value=_fake_run(1, "", stderr=stderr),
             ),
             pytest.raises(BotDetectionError),
+        ):
+            service.probe_metadata("https://youtu.be/abc123")
+
+    def test_a_login_wall_with_cookies_set_does_not_ask_for_cookies(self, yt_config: AnkiMinerConfig) -> None:
+        stderr = "ERROR: [youtube] abc123: Sign in to confirm you're not a bot."
+        with (
+            patch(
+                "anki_miner.services.youtube_fetcher.run_supervised",
+                return_value=_fake_run(1, "", stderr=stderr),
+            ),
+            pytest.raises(BotDetectionError, match="Log in to YouTube in Chrome, then retry"),
+        ):
+            self._service_with_chrome_cookies(yt_config).probe_metadata("https://youtu.be/abc123")
+
+    def test_a_private_video_answers_in_one_line(self, service: YouTubeFetcherService) -> None:
+        stderr = "ERROR: [youtube] abc123: Private video. Sign in if you've been granted access to this video."
+        with (
+            patch(
+                "anki_miner.services.youtube_fetcher.run_supervised",
+                return_value=_fake_run(1, "", stderr=stderr),
+            ),
+            pytest.raises(YouTubeFetchError, match="^This video is private.$"),
         ):
             service.probe_metadata("https://youtu.be/abc123")
 
@@ -1072,8 +1112,8 @@ class TestFetchVideoCommand:
         assert "--write-auto-sub" not in cmd
         assert "--sub-lang" in cmd and cmd[cmd.index("--sub-lang") + 1] == "ja"
         # srt first: YouTube serves it directly, so no ffmpeg postprocessor is
-        # needed to reach SubRip. vtt stays as the fall-through tier.
-        assert cmd[cmd.index("--sub-format") + 1] == "srt/vtt/best"
+        # needed to reach SubRip. The rest are fall-through tiers for other sites.
+        assert cmd[cmd.index("--sub-format") + 1] == "srt/vtt/ass/ssa/best"
         assert "--convert-subs" not in cmd
 
     def test_manual_only_with_fallback_allowed_adds_both_flags(
@@ -1369,11 +1409,11 @@ class TestBuildFetchCmdAutoDub:
         yt-dlp' would mislead — and must be typed as a deterministic failure."""
         tail = collections.deque(["ERROR: Requested format is not available"])
         with pytest.raises(DubAudioUnavailableError, match="dub audio track") as excinfo:
-            service._raise_for_error(tail, "auto_dub")
+            service._raise_for_error(tail, "auto_dub", Path())
         assert issubclass(DubAudioUnavailableError, YouTubeFetchError)
         assert "dub audio track" in str(excinfo.value)
         with pytest.raises(YouTubeFetchError, match="no downloadable format"):
-            service._raise_for_error(tail, "auto_only")
+            service._raise_for_error(tail, "auto_only", Path())
 
 
 class TestTranscribeMode:
@@ -1587,6 +1627,33 @@ class TestFetchVideoProgress:
             )
         assert calls == [("Downloading video", 0.5)]
 
+    def test_the_subtitle_file_is_not_a_share_of_the_video(
+        self, service: YouTubeFetcherService, tmp_path: Path
+    ) -> None:
+        """yt-dlp reports each file on its own, and writes the subtitle before the video."""
+        _make_happy_outputs(tmp_path)
+        lines = [
+            f"[info] Writing video subtitles to: {tmp_path}/abc123.ja.srt",
+            f"[download] Destination: {tmp_path}/abc123.ja.srt",
+            "[ankimine_dl] 1024 1024",
+            f"[download] Destination: {tmp_path}/abc123.f136.mp4",
+            "[ankimine_dl] 256 1024",
+        ]
+        calls: list[tuple[str, float | None]] = []
+
+        with (
+            patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("subprocess.Popen", return_value=_FakePopen(lines, returncode=0)),
+        ):
+            service.fetch_video(
+                "https://youtu.be/abc123",
+                "abc123",
+                tmp_path,
+                "manual_only",
+                progress_cb=lambda label, frac: calls.append((label, frac)),
+            )
+        assert calls == [("Downloading video", None), ("Downloading video", 0.25)]
+
     def test_postprocess_detection_fires_once(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
         _make_happy_outputs(tmp_path)
         lines = [
@@ -1684,6 +1751,29 @@ class TestFetchVideoErrors:
             patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
             patch("subprocess.Popen", return_value=_FakePopen(lines, returncode=1)),
             pytest.raises(CookieDatabaseLockedError),
+        ):
+            service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
+
+    def test_a_full_disk_names_the_folder(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
+        lines = ["", "ERROR: unable to write data: [Errno 28] No space left on device"]
+        workspace = tmp_path / "run-1"
+        with (
+            patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("subprocess.Popen", return_value=_FakePopen(lines, returncode=1)),
+            pytest.raises(DiskFullError) as exc,
+        ):
+            service.fetch_video("https://youtu.be/abc123", "abc123", workspace, "manual_only")
+        assert str(exc.value) == f"The disk that holds {tmp_path} is full. Free some space, then try again."
+
+    def test_a_rate_limit_is_typed(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
+        lines = [
+            "[youtube] abc123: Downloading webpage",
+            "ERROR: Unable to download video subtitles for 'ja': HTTP Error 429: Too Many Requests",
+        ]
+        with (
+            patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("subprocess.Popen", return_value=_FakePopen(lines, returncode=1)),
+            pytest.raises(RateLimitedError, match="^YouTube is limiting your downloads. Wait up to an hour"),
         ):
             service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
 
@@ -1851,7 +1941,7 @@ def test_ytdlp_hang_killed_by_deadline(service: YouTubeFetcherService, tmp_path:
         patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
         patch("anki_miner.services.youtube_fetcher.run_supervised", side_effect=timed_out, create=True),
         patch("subprocess.Popen", side_effect=AssertionError("legacy Popen path used")),
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not finish within 3 hours"),
     ):
         service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
 
@@ -2120,7 +2210,7 @@ def test_probe_metadata_timeout_wrapped(service: YouTubeFetcherService) -> None:
             "anki_miner.services.youtube_fetcher.run_supervised",
             return_value=timed_out,
         ),
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not answer within"),
     ):
         service.probe_metadata("https://youtu.be/abc123")
 
@@ -2129,7 +2219,7 @@ def test_probe_metadata_uses_supervisor_timeout(service: YouTubeFetcherService) 
     timed_out = SupervisedResult(SupervisedState.TIMED_OUT, None, "", "")
     with (
         patch("anki_miner.services.youtube_fetcher.run_supervised", return_value=timed_out) as supervised,
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not answer within"),
     ):
         service.probe_metadata("https://youtu.be/abc123", timeout_s=0.1)
     assert supervised.call_args.kwargs["timeout_s"] == 0.1
@@ -2148,7 +2238,7 @@ def test_probe_timeout_terminates_helper_tree(
     assert _REAL_KILLPG is not None
     with (
         patch("anki_miner.utils.process_supervisor.os.killpg", side_effect=_REAL_KILLPG),
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not answer within"),
     ):
         if probe == "metadata":
             service.probe_metadata("https://youtu.be/abc123", timeout_s=1.0)
@@ -2175,7 +2265,7 @@ def _assert_windows_probe_timeout_terminates_helper_tree(
     service = YouTubeFetcherService(replace(yt_config, ytdlp_location=helper))
     started = time.monotonic()
 
-    with pytest.raises(YouTubeFetchError, match="timed out"):
+    with pytest.raises(YouTubeFetchError, match="did not answer within"):
         if probe == "metadata":
             service.probe_metadata("https://youtu.be/abc123", timeout_s=2.0)
         else:
@@ -2387,8 +2477,8 @@ class TestJsRuntimeArgs:
         ffmpeg.write_text("#!/bin/sh\n")
         svc = YouTubeFetcherService(replace(yt_config, youtube_ffmpeg_location=ffmpeg))
         _make_happy_outputs(tmp_path)
-        # Only quickjs available (no node, no bun).
-        monkeypatch.setattr("anki_miner.services.youtube_fetcher.shutil.which", _which_factory({"quickjs"}))
+        # Only quickjs available (no node, no bun); its program is called qjs.
+        monkeypatch.setattr("anki_miner.services.youtube_fetcher.shutil.which", _which_factory({"qjs"}))
         captured: dict[str, Any] = {}
 
         def fake_popen(cmd: list[str], **kwargs: Any) -> _FakePopen:
@@ -2788,6 +2878,7 @@ class TestProbePlaylist:
             info = service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50)
         assert len(info.entries) == 1
         assert info.entries[0].video_id == "bbbbbbbbbbb"
+        assert info.unavailable_count == 1
 
     def test_deleted_video_entry_skipped(self, service: YouTubeFetcherService) -> None:
         entries = [
@@ -2801,6 +2892,7 @@ class TestProbePlaylist:
             info = service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50)
         assert len(info.entries) == 1
         assert info.entries[0].video_id == "bbbbbbbbbbb"
+        assert info.unavailable_count == 1
 
     def test_null_entry_skipped(self, service: YouTubeFetcherService) -> None:
         entries: list[Any] = [
@@ -2911,7 +3003,7 @@ class TestProbePlaylist:
                 "anki_miner.services.youtube_fetcher.run_supervised",
                 return_value=timed_out,
             ),
-            pytest.raises(YouTubeFetchError, match="timed out"),
+            pytest.raises(YouTubeFetchError, match="did not answer within"),
         ):
             service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50)
 
@@ -2919,7 +3011,7 @@ class TestProbePlaylist:
         timed_out = SupervisedResult(SupervisedState.TIMED_OUT, None, "", "")
         with (
             patch("anki_miner.services.youtube_fetcher.run_supervised", return_value=timed_out) as supervised,
-            pytest.raises(YouTubeFetchError, match="timed out"),
+            pytest.raises(YouTubeFetchError, match="did not answer within"),
         ):
             service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50, timeout_s=0.1)
         assert supervised.call_args.kwargs["timeout_s"] == 0.1
@@ -3325,16 +3417,81 @@ class TestYtdlpEvidenceLogging:
 
 
 def test_timeouts_are_typed(service: YouTubeFetcherService, tmp_path: Path) -> None:
-    from anki_miner.exceptions.youtube import YouTubeTimeoutError
+    from anki_miner.exceptions.youtube import DownloadTimeoutError, YouTubeTimeoutError
 
     timed_out = SupervisedResult(SupervisedState.TIMED_OUT, None, "", "")
     with patch("anki_miner.services.youtube_fetcher.run_supervised", return_value=timed_out):
-        with pytest.raises(YouTubeTimeoutError, match="timed out"):
+        with pytest.raises(YouTubeTimeoutError, match="^YouTube did not answer within 60 seconds."):
             service.probe_metadata("https://youtu.be/abc123")
-        with pytest.raises(YouTubeTimeoutError, match="timed out"):
+        with pytest.raises(YouTubeTimeoutError, match="^The site did not answer within 60 seconds."):
+            service.probe_metadata("https://www.bilibili.com/video/BV12N4y1M7rh")
+        with pytest.raises(YouTubeTimeoutError, match="^YouTube did not answer within 120 seconds."):
             service.probe_playlist("https://www.youtube.com/playlist?list=PLtest", limit=5)
         with (
             patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
-            pytest.raises(YouTubeTimeoutError, match="timed out"),
+            pytest.raises(DownloadTimeoutError, match="did not finish within 3 hours"),
         ):
             service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
+
+
+class TestSubtitleFormatsOfOtherSites:
+    """bilibili.tv serves .ass, ndr.de only .ttml: the probe and the fetch must agree on what can be mined."""
+
+    def _info(self, service: YouTubeFetcherService, exts: list[str]) -> VideoInfo:
+        payload = _make_metadata(extractor_key="BiliIntl", subtitles={"ja": [{"ext": ext} for ext in exts]})
+        with patch(
+            "anki_miner.services.youtube_fetcher.run_supervised", return_value=_fake_run(0, json.dumps(payload))
+        ):
+            return service.probe_metadata("https://www.bilibili.tv/en/video/1")
+
+    @pytest.mark.parametrize("ext", ["srt", "vtt", "ass", "ssa"])
+    def test_a_readable_track_counts(self, service: YouTubeFetcherService, ext: str) -> None:
+        assert self._info(service, ["ttml", ext]).has_manual_ja_subs is True
+
+    def test_an_unreadable_track_does_not_count(self, service: YouTubeFetcherService) -> None:
+        assert self._info(service, ["ttml"]).has_manual_ja_subs is False
+
+    @pytest.mark.parametrize("ext", ["ass", "ssa"])
+    def test_a_downloaded_ass_track_is_used(self, service: YouTubeFetcherService, tmp_path: Path, ext: str) -> None:
+        _touch(tmp_path / "abc123.mp4", b"v")
+        _touch(tmp_path / f"abc123.ja.{ext}", b"[Script Info]\n")
+        result = service._resolve_outputs(tmp_path, "abc123", "manual_only")
+        assert result.subtitle_file == tmp_path / f"abc123.ja.{ext}"
+
+
+class TestAutoTrackPickedInManualMode:
+    """A manual track under en-GB only: the auto track under ``en`` ranks first and is the one mined."""
+
+    @pytest.mark.parametrize(("manual", "source"), [("en-GB", "auto"), ("en", "manual")])
+    def test_sub_source_names_the_picked_track(
+        self, yt_config: AnkiMinerConfig, tmp_path: Path, manual: str, source: str
+    ) -> None:
+        service = YouTubeFetcherService(replace(yt_config, language="en"))
+        _touch(tmp_path / "abc123.mp4", b"v")
+        _touch(tmp_path / "abc123.en.srt", b"1\n")
+        _touch(tmp_path / "abc123.en-GB.srt", b"1\n")
+        record = tmp_path / "abc123.info.json"
+        record.write_text(json.dumps({"subtitles": {manual: [{}]}, "automatic_captions": {"en": [{}]}}), "utf-8")
+
+        result = service._resolve_outputs(tmp_path, "abc123", "manual_only")
+
+        assert result.subtitle_file == tmp_path / "abc123.en.srt"
+        assert result.sub_source == source
+        assert not record.exists()  # it can hold the site's cookies
+
+    def test_the_record_is_asked_for_only_when_both_kinds_are(
+        self, service: YouTubeFetcherService, tmp_path: Path
+    ) -> None:
+        url = "https://youtu.be/abc123"
+        both = service._build_fetch_cmd(url, tmp_path, "manual_only", fallback_allowed=True)
+        assert "--write-info-json" in both
+        assert "--write-info-json" not in service._build_fetch_cmd(url, tmp_path, "manual_only")
+        assert "--write-info-json" not in service._build_fetch_cmd(url, tmp_path, "auto_only", fallback_allowed=True)
+
+
+@pytest.mark.parametrize("ext", ["mov", "m4v", "avi", "flv", "ts"])
+def test_a_direct_link_keeps_its_container(service: YouTubeFetcherService, tmp_path: Path, ext: str) -> None:
+    """yt-dlp keeps a direct link's extension; the app mines these files locally."""
+    _touch(tmp_path / f"lecture.{ext}", b"v")
+    result = service._resolve_outputs(tmp_path, "lecture", "transcribe")
+    assert result.video_file == tmp_path / f"lecture.{ext}"

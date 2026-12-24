@@ -443,8 +443,8 @@ def test_worker_keeps_existing_exact_nfc_nfd_output_twins(qapp, tmp_path, supply
     worker.wait(2000)
 
     assert sorted(cap["skipped"]) == [
-        (0, output_paths[0], "Skipped, exists"),
-        (1, output_paths[1], "Skipped, exists"),
+        (0, output_paths[0], "already exists"),
+        (1, output_paths[1], "already exists"),
     ]
     assert cap["finished"] == []
     assert service.condense_calls == []
@@ -470,11 +470,11 @@ def test_skip_if_exists_no_overwrite(qapp, tmp_path):
     worker.run()
     worker.wait(2000)
 
-    assert cap["skipped"] == [(0, existing, "Skipped, exists")]
+    assert cap["skipped"] == [(0, existing, "already exists")]
     assert cap["finished"] == []
     assert cap["queue_finished"] == [True]
     assert service.condense_calls == []
-    assert any("Skipped" in p[2] for p in cap["progress"] if p[0] == 0 and p[1] == 100)
+    assert any("already exists" in p[2] for p in cap["progress"] if p[0] == 0 and p[1] == 100)
 
 
 def test_overwrite_condenses_existing(qapp, tmp_path):

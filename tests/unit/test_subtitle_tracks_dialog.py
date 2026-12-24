@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PyQt6.QtWidgets import QLabel, QRadioButton
+from PyQt6.QtWidgets import QDialogButtonBox, QLabel, QRadioButton
 
 from anki_miner.gui.widgets.dialogs.subtitle_tracks_dialog import (
     SubtitleTracksDialog,
@@ -299,7 +299,8 @@ def test_title_tag_appended(qtbot) -> None:
     radios = _radios(dialog)
 
     # radios[1] is the jp track (sub_index=0)
-    assert "Signs & Songs" in radios[1].text()
+    # Doubled, so Qt draws the "&" instead of reading it as a shortcut marker.
+    assert "Signs && Songs" in radios[1].text()
 
 
 # ---------------------------------------------------------------------------
@@ -323,3 +324,38 @@ def test_format_track_label_missing_language_and_codec() -> None:
         SubtitleStream(index=0, sub_index=0, codec_name=None, language_tag=None, title=None, is_text=True)
     )
     assert label == "Track 1 — und · ?"
+
+
+# ---------------------------------------------------------------------------
+# Long track lists
+# ---------------------------------------------------------------------------
+
+
+def test_many_tracks_scroll_and_keep_the_buttons_on_screen(qtbot) -> None:
+    streams = [_stream(i, language="eng", title=f"Dub {i} " + "long title " * 8) for i in range(40)]
+    dialog = SubtitleTracksDialog(streams, current_override=39, auto_detected=None)
+    qtbot.addWidget(dialog)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    dialog.resize(dialog.width(), 600)
+
+    assert dialog.height() == 600
+    buttons = dialog.findChild(QDialogButtonBox)
+    assert dialog.rect().contains(buttons.geometry())
+    # The chosen track is on view, not somewhere below the fold.
+    chosen = _radios(dialog)[-1]
+    assert chosen.isChecked()
+    shown = chosen.visibleRegion().boundingRect()
+    assert shown.height() > 0
+    assert shown.left() == 0, "the radio itself must not be scrolled out sideways"
+
+
+def test_a_few_tracks_need_no_scrolling(qtbot) -> None:
+    streams = [_stream(i, language="eng", title="Signs and Songs") for i in range(8)]
+    dialog = SubtitleTracksDialog(streams, current_override=None, auto_detected=streams[0])
+    qtbot.addWidget(dialog)
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+
+    for radio in _radios(dialog):
+        assert radio.visibleRegion().boundingRect().size() == radio.size()

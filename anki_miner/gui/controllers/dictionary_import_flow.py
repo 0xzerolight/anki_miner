@@ -96,9 +96,17 @@ class DictionaryImportFlow(PanelImportFlowBase):
 
         Empty when the import was clean; otherwise a blank-line-separated block
         appended to the success dialog so a drastically-reduced or media-lossy
-        import is visible to the user (plan 4.7/4.8) rather than silent. Full
-        per-file media warnings are also logged.
+        import is visible to the user (plan 4.7/4.8) rather than silent.
         """
+        notes = self._import_note_lines(meta)
+        return ("\n\n" + "\n".join(notes)) if notes else ""
+
+    def _batch_item(self, name: str, meta: dict) -> str:
+        """One batch-summary line, with its import notes indented under it."""
+        return "\n".join([f"  • {name}", *(f"      {note}" for note in self._import_note_lines(meta))])
+
+    def _import_note_lines(self, meta: dict) -> list[str]:
+        """The notes themselves; full per-file media warnings are also logged."""
         notes: list[str] = []
         skipped = meta.get("skipped_malformed", 0)
         if skipped:
@@ -128,7 +136,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                     str(meta.get("source_language", "")),
                 )
             )
-        return ("\n\n" + "\n".join(notes)) if notes else ""
+        return notes
 
     def _with_dict_at_top(self, dict_id: str) -> tuple[ChainEntry, ...]:
         """Return the current chain with ``dict_id`` placed (or moved) to the top."""
@@ -168,6 +176,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
             return
 
         jobs = [Path(path) for path in zip_path_strs]
+        already_installed = QCoreApplication.translate("DictionaryImportFlow", "This dictionary is already installed.")
 
         def make_worker(zip_path: Path) -> ImportWorker:
             config = self._get_config()
@@ -196,15 +205,23 @@ class DictionaryImportFlow(PanelImportFlowBase):
                 new_chain = self._with_dicts_at_top(imported)
                 self._adopt_new_chain(trace_id, new_chain)
 
-            if len(jobs) == 1 and result.cancelled and not result.successes and not result.failures:
+            if result.cancelled and not result.successes and not result.failures:
                 return
 
             # A failed single pick keeps the pre-batch contract: a banner, not a
             # success box with a "Failed:" section buried in it.
             if len(jobs) == 1 and result.failures and not result.successes:
-                self._report_import_issue(
+                self._report_add_failure(
                     QCoreApplication.translate("DictionaryImportFlow", "The dictionary could not be imported."),
                     result.failures[0][1],
+                    already_installed,
+                )
+                return
+
+            if result.failures and not result.successes:
+                self._report_import_issue(
+                    QCoreApplication.translate("DictionaryImportFlow", "Nothing was imported."),
+                    "\n".join(f"{job.name}: {message}" for job, message in result.failures),
                 )
                 return
 
@@ -215,7 +232,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                     QCoreApplication.translate("DictionaryImportFlow", "Dictionary added"),
                     tr_format(
                         QCoreApplication.translate("DictionaryImportFlow", "Imported %1 (%2 entries)"),
-                        dict_id,
+                        meta.get("source_name") or dict_id,
                         f"{meta.get('entry_count', 0):,}",
                     )
                     + self._import_notes(meta),
@@ -229,7 +246,10 @@ class DictionaryImportFlow(PanelImportFlowBase):
                             QCoreApplication.translate("DictionaryImportFlow", "Imported %1 dictionaries:"),
                             len(imported),
                         ),
-                        [f"  • {dict_id}" for dict_id in imported],
+                        [
+                            self._batch_item(meta.get("source_name") or dict_id, meta)
+                            for _job, dict_id, meta in result.successes
+                        ],
                     ),
                     (
                         QCoreApplication.translate("DictionaryImportFlow", "Failed:"),
@@ -273,6 +293,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
             trace_id=trace_id,
             on_finished=on_finished,
             on_finished_error=on_finished_error,
+            already_installed=already_installed,
         )
 
     def _catalog_slot_base_matches(self, slot_id: str, zip_path: Path) -> bool:
@@ -456,7 +477,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
             self._set_import_buttons_enabled(True)
             raise
 
-        def on_success(dict_id: str, meta: dict) -> None:
+        def on_success(_dict_id: str, meta: dict) -> None:
             # Clears the row's stale flag and rebuilds cached DefinitionService
             # instances over the freshly rebuilt SQLite index.
             self._adopt_rebuilt_index(trace_id)
@@ -465,7 +486,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                 QCoreApplication.translate("DictionaryImportFlow", "Dictionary re-imported"),
                 tr_format(
                     QCoreApplication.translate("DictionaryImportFlow", "Re-imported %1 (%2 entries)"),
-                    dict_id,
+                    display_name,
                     f"{meta.get('entry_count', 0):,}",
                 )
                 + self._import_notes(meta),
@@ -685,7 +706,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
             self._notify_config_changed()
             _log_import_persist(trace_id, "done")
 
-            reimported = [job[2] for job, _dict_id, _meta in result.successes]
+            reimported = [self._batch_item(job[2], meta) for job, _dict_id, meta in result.successes]
             errors = [(job[2], message) for job, message in result.failures]
 
             summary = format_batch_summary(
@@ -695,7 +716,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                             QCoreApplication.translate("DictionaryImportFlow", "Reimported dictionaries (%1):"),
                             len(reimported),
                         ),
-                        [f"  • {n}" for n in reimported],
+                        reimported,
                     ),
                     (
                         QCoreApplication.translate(

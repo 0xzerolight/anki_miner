@@ -1,6 +1,6 @@
 """Data models for processing results and validation."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -211,16 +211,22 @@ class NotMinedReport:
 
     reasons: Mapping[NotMinedReason, frozenset[str]] = field(default_factory=dict)
     mined: frozenset[str] = frozenset()
+    #: Anki's own words for refusing an ``ANKI_FAILED`` front, where it gave any.
+    refusals: Mapping[str, str] = field(default_factory=dict)
 
     @classmethod
     def from_drops(
-        cls, drops: Mapping[str, NotMinedReason], *, mined: frozenset[str] = frozenset()
+        cls,
+        drops: Mapping[str, NotMinedReason],
+        *,
+        mined: frozenset[str] = frozenset(),
+        refusals: Mapping[str, str] | None = None,
     ) -> "NotMinedReport":
         """Group one item's ``{front: reason}`` record by reason."""
         grouped: dict[NotMinedReason, set[str]] = {}
         for front, reason in drops.items():
             grouped.setdefault(reason, set()).add(front)
-        return cls({reason: frozenset(fronts) for reason, fronts in grouped.items()}, mined)
+        return cls({reason: frozenset(fronts) for reason, fronts in grouped.items()}, mined, refusals or {})
 
     def forms(self, reason: NotMinedReason) -> frozenset[str]:
         """The fronts to list under ``reason``: never a mined one; known outranks the rest."""
@@ -240,7 +246,24 @@ class NotMinedReport:
         return NotMinedReport(
             {key: self.reasons.get(key, frozenset()) | other.reasons.get(key, frozenset()) for key in keys},
             self.mined | other.mined,
+            {**self.refusals, **other.refusals},
         )
+
+
+class ZeroCardsReason(Enum):
+    """Why a run that succeeded still made no card (the receipt's line)."""
+
+    NO_WORDS = "no_words"
+    ALL_KNOWN = "all_known"
+    NO_DEFINITION = "no_definition"
+    FILTERED = "filtered"
+    ANKI_REFUSED = "anki_refused"
+
+
+def shared_zero_cards_reason(reasons: Iterable[ZeroCardsReason | None]) -> ZeroCardsReason | None:
+    """The one reason every item gives; None when they differ or any has none."""
+    unique = set(reasons)
+    return unique.pop() if len(unique) == 1 else None
 
 
 @dataclass
@@ -279,6 +302,9 @@ class ProcessingResult:
     #: it returns and folded over a run by ``RunReceiptAccumulator``; None from
     #: anything that never ran the pipeline.
     not_mined: NotMinedReport | None = None
+    #: Why this item made no card, when the pipeline knows. Read only for a
+    #: success with 0 cards; None when the user picked no words.
+    zero_cards_reason: ZeroCardsReason | None = None
 
     @property
     def success(self) -> bool:

@@ -265,7 +265,8 @@ class ThemeGalleryWidget(QWidget):
     favorite_toggled = pyqtSignal(str)
     family_favorites_toggled = pyqtSignal(tuple)
 
-    def __init__(self, parent: QWidget | None = None, *, show_stars: bool = True) -> None:
+    def __init__(self, parent: QWidget | None = None, *, show_stars: bool = True, populate: bool = True) -> None:
+        """``populate=False`` leaves the grid empty until the host's first :meth:`refresh`."""
         super().__init__(parent)
         self._show_stars = show_stars
         self._cards: dict[str, ThemeCard] = {}
@@ -285,7 +286,8 @@ class ThemeGalleryWidget(QWidget):
         # still work -- the page's viewport decides what paints.
         outer.addWidget(self._content)
 
-        self.refresh()
+        if populate:
+            self.refresh()
 
     # -- public API -----------------------------------------------------
 
@@ -414,11 +416,13 @@ class ThemeGalleryWidget(QWidget):
     def _build_family_header(self, family: str, entries: list[ThemeGroupEntry]) -> QWidget:
         header = QWidget(self._content)
         row = QHBoxLayout(header)
-        row.setContentsMargins(0, 0, 0, 0)
+        # The left edge of the thumbnails and names under it: a card's margin
+        # plus its 2px ring.
+        row.setContentsMargins(SPACING.xxs + 2, 0, 0, 0)
         row.setSpacing(SPACING.xxs)
 
         title = QLabel(family, header)
-        title.setObjectName("caption")
+        title.setObjectName("theme-family")
         row.addWidget(title)
 
         if self._show_stars:

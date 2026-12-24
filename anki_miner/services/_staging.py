@@ -28,7 +28,7 @@ from typing import Callable, TypeVar
 
 import psutil
 
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import AlreadyInstalledError, SetupError
 from anki_miner.services._sqlite_index import (
     StoreFamily,
     prove_owned_slot,
@@ -393,9 +393,9 @@ def claim_managed_slot(
             "Frequency source"), used verbatim in both error messages.
 
     Raises:
-        SetupError: The slot id is invalid, it already exists and
-            ``overwrite`` is false, or it exists but isn't a slot this app
-            manages.
+        AlreadyInstalledError: The slot already exists and ``overwrite`` is false.
+        SetupError: The slot id is invalid, or it exists but isn't a slot
+            this app manages.
     """
     try:
         final = resolve_managed_slot(dest_root, slot_id)
@@ -403,7 +403,7 @@ def claim_managed_slot(
         raise SetupError(str(exc)) from exc
     if os.path.lexists(final):
         if not overwrite:
-            raise SetupError(f"{noun} '{slot_id}' already exists")
+            raise AlreadyInstalledError(f"{noun} '{slot_id}' already exists")
         if not prove_owned_slot(final.parent, slot_id, family):
             raise SetupError(
                 f"{noun} '{slot_id}' exists but is not an Anki Miner-managed {noun.lower()}; "

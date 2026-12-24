@@ -52,9 +52,9 @@ import contextlib
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QCoreApplication, QSignalBlocker, Qt
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import QBoxLayout, QListWidget, QListWidgetItem
 
@@ -70,8 +70,9 @@ from anki_miner.gui.widgets.enhanced import ModernButton
 from anki_miner.gui.widgets.log_widget import LogWidget
 from anki_miner.gui.widgets.progress_widget import ProgressWidget
 from anki_miner.gui.widgets.queue_controls_bar import QueueControlsBar
+from anki_miner.gui.workers._queue_worker_base import QueueRunPresenter
 from anki_miner.models import MiningOutcome, classify_result, result_error_text
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 if TYPE_CHECKING:
     from PyQt6.QtWidgets import QCheckBox, QLabel, QWidget
@@ -206,6 +207,8 @@ class _QueueMiningTabBase(MiningTabBase):
         self._processor: EpisodeProcessor | None = processor
         self._presenter = presenter
         self._stats_service = stats_service
+        # The enabled word lists as they were when that processor was built.
+        self._word_list_state: tuple[tuple[int, int, int] | None, ...] = ()
 
         # Active queue worker. Public name preserved for ``MainWindow.closeEvent``
         # which looks up ``getattr(tab, "worker_thread")``.
@@ -262,6 +265,17 @@ class _QueueMiningTabBase(MiningTabBase):
         self._retry_announced = None
         self._reset_run_state(len(items))
 
+        # A processor reads the word lists once, when it is built. They are text
+        # files edited outside the app, so no config change announces an edit:
+        # drop a processor built from older ones and let this run build its own
+        # (the parser keeps whitelist-joined tokens per file, so reloading the
+        # lists alone would not do).
+        word_list_state = self._read_word_list_state()
+        if self._processor is not None and word_list_state != self._word_list_state:
+            self._processor.close()
+            self._processor = None
+        self._word_list_state = word_list_state
+
         # Processor may be None because (a) Settings → Remove dictionary released
         # its sqlite handles, or (b) app.py deferred the eager build for a faster
         # first paint. Either way it is rebuilt lazily. When it must be rebuilt we
@@ -278,7 +292,7 @@ class _QueueMiningTabBase(MiningTabBase):
                 return False
 
             def processor_factory() -> EpisodeProcessor:
-                return self._create_processor(presenter)
+                return self._create_processor(cast("PresenterProtocol", QueueRunPresenter(presenter)))
 
         else:
             # The cached processor's AnkiService keeps the collection vocabulary
@@ -287,6 +301,14 @@ class _QueueMiningTabBase(MiningTabBase):
             # the last run are seen; queue items inside one run still share the
             # cache (BA-021).
             self._processor.anki_service.invalidate_existing_vocabulary_cache()
+            # The same goes for the dictionary images sent in earlier runs: Anki
+            # may have another profile open now, or have deleted unused media.
+            self._processor.anki_service.forget_sent_dict_media()
+            # A stopped audio source stays stopped for one run; duck-typed like close().
+            for fetcher in (self._processor.expression_audio_fetcher, self._processor.sentence_audio_fetcher):
+                start_run = getattr(fetcher, "start_run", None)
+                if callable(start_run):
+                    start_run()
 
         # Snapshot BEFORE constructing the worker so all idx-based signal handlers
         # resolve against a frozen list that survives mid-run removals.
@@ -313,6 +335,9 @@ class _QueueMiningTabBase(MiningTabBase):
         # QThread.finished fires on every run() exit (success, cancel, exception),
         # so run-end cleanup converges here rather than only on the success path.
         worker.finished.connect(self._on_worker_finished)
+        # Last on each signal: the slots above settle the row's status first.
+        for boundary in (worker.item_started, worker.item_finished, worker.finished):
+            boundary.connect(self._save_queue_state)
         self._worker_config_generation = self._config_generation
         self.worker_thread = worker
 
@@ -326,8 +351,27 @@ class _QueueMiningTabBase(MiningTabBase):
         # Published before the thread starts, so the first queued item slot
         # already has a handle to report its position through.
         self._begin_task(items)
+        self._save_queue_state()
         worker.start()
         return True
+
+    def _read_word_list_state(self) -> tuple[tuple[int, int, int] | None, ...]:
+        """Stat fingerprint of each enabled word list file, None for one that cannot be read."""
+        config = self.config
+        state: list[tuple[int, int, int] | None] = []
+        for enabled, path in (
+            (config.use_blacklist, config.blacklist_path),
+            (config.use_whitelist, config.whitelist_path),
+        ):
+            if not enabled or path is None:
+                continue
+            try:
+                info = path.stat()
+            except OSError:
+                state.append(None)
+            else:
+                state.append((info.st_mtime_ns, info.st_ctime_ns, info.st_size))
+        return tuple(state)
 
     def _run_log_fields(self, items: list[Any]) -> dict[str, object]:
         """Options and subjects to put on this run's ``Run start`` line.
@@ -394,7 +438,7 @@ class _QueueMiningTabBase(MiningTabBase):
         logger.error("Run fatal: screen=%s message=%s", self._run_log_id(), message)
 
     def _on_item_warning(self, idx: int, item_description: str, error_message: str) -> None:
-        """Keep a recoverable per-word loss in Activity without failing the item."""
+        """Keep a run's warnings and per-word losses in Activity without failing the item."""
         del idx
         if item_description and error_message:
             message = f"{item_description}: {error_message}"
@@ -1032,7 +1076,7 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
         cards = int(getattr(result, "cards_created", 0) or 0)
         outcome = MiningOutcome.FAILED if error is not None else classify_result(result)
         label = self._item_finished_label(item)
-        self._record_receipt_result(result, error)
+        self._record_receipt_result(result, error, name=self._item_started_label(item))
         if outcome is MiningOutcome.SUCCESS:
             item.status = self._status_completed
             item.cards_created = cards
@@ -1053,12 +1097,20 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
         else:
             # The model's default is untranslated (it has no tr context); the
             # row and the log are UI, so the fallback is translated here.
-            message = str(error) if error is not None else result_error_text(result, default=self.tr("Mining failed"))
+            message = (
+                str(error)
+                if error is not None
+                else result_error_text(
+                    result, default=QCoreApplication.translate("_ListQueueMiningTabBase", "Mining failed")
+                )
+            )
             item.status = self._status_error
             item.cards_created = cards
             item.error_message = message
             self._run_failed_count = getattr(self, "_run_failed_count", 0) + 1
-            self.log_widget.append_error(tr_format(self._queue_list_strings.failed_item, label, message, attempts))
+            self.log_widget.append_error(
+                tr_format(stop_once(self._queue_list_strings.failed_item, message), label, message, attempts)
+            )
 
         self._refresh_row(item)
         self._items_done = getattr(self, "_items_done", 0) + 1
@@ -1235,13 +1287,20 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
     def _apply_queue_view(self) -> None:
         """Hide the rows the filter and search exclude, and drop them from the selection."""
         needle = self._queue_search.strip().casefold()
-        for item, list_item in self._list_items.items():
-            visible = self._row_visible(item, needle)
-            if not visible and list_item.isSelected():
-                list_item.setSelected(False)
-            list_item.setHidden(not visible)
+        deselected = False
+        # One selection refresh after the loop, not one per dropped row.
+        with QSignalBlocker(self.list_widget):
+            for item, list_item in self._list_items.items():
+                visible = self._row_visible(item, needle)
+                if not visible and list_item.isSelected():
+                    list_item.setSelected(False)
+                    deselected = True
+                list_item.setHidden(not visible)
         self._refresh_queue_counts()
-        self._refresh_selection_actions()
+        if deselected:
+            self._on_queue_selection_changed()
+        else:
+            self._refresh_selection_actions()
 
     def _row_visible(self, item: Any, needle: str) -> bool:
         """Whether *item* survives both the active chip and the search text."""

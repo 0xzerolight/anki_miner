@@ -344,7 +344,7 @@ class _MetricRowDelegate(QStyledItemDelegate):
         return QSize(hint.width(), max(hint.height(), data_row_height(view)))
 
 
-def configure_data_view(view: QAbstractItemView) -> None:
+def configure_data_view(view: QAbstractItemView, *, number_columns: Iterable[int] = ()) -> None:
     """Apply the shared data-surface baseline to a table, list or tree.
 
     Applies only what every data view should share: per-pixel scrolling, a row
@@ -361,8 +361,12 @@ def configure_data_view(view: QAbstractItemView) -> None:
     it; a live text-scale change does, so re-call it from the screen's
     ``changeEvent`` if the screen outlives one.
 
+    A table's column titles sit over their cells: at the start, and at the end
+    for ``number_columns``, whose cells :class:`CellRole` aligns that way.
+
     Args:
         view: The table, list or tree to configure.
+        number_columns: The columns of a ``QTableWidget`` that hold numbers.
     """
     view.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
     view.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
@@ -379,6 +383,14 @@ def configure_data_view(view: QAbstractItemView) -> None:
             rows.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
             rows.setMinimumSectionSize(row_height)
             rows.setDefaultSectionSize(row_height)
+        header = view.horizontalHeader()
+        if header is not None:
+            header.setDefaultAlignment(_ALIGNMENT[CellRole.TEXT])
+        if isinstance(view, QTableWidget):
+            for column in number_columns:
+                title = view.horizontalHeaderItem(column)
+                if title is not None:
+                    title.setTextAlignment(_ALIGNMENT[CellRole.NUMBER])
     else:
         view.setItemDelegate(_MetricRowDelegate(view))
 
@@ -559,7 +571,8 @@ def install_copy_rows(
     session history and the difficulty ranking are all things people paste into
     a spreadsheet or a message. Rows are copied in view order, tab-separated, in
     the cell's full :data:`COPY_ROLE` value rather than the elided display text.
-    An empty selection copies nothing rather than silently taking everything.
+    An empty selection copies nothing rather than silently taking everything,
+    and a table row that is hidden is left out even while selected.
 
     A view whose rows are custom widgets has no cell text to serialize and must
     supply ``row_text``.
@@ -579,6 +592,9 @@ def install_copy_rows(
         if selection is None or clipboard is None:
             return
         rows = sorted({index.row() for index in selection.selectedIndexes()})
+        if isinstance(view, QTableView):
+            # A row a search hides stays selected, and a Shift+Click range spans it.
+            rows = [row for row in rows if not view.isRowHidden(row)]
         if not rows:
             return
         clipboard.setText("\n".join(serialize(row) for row in rows))
