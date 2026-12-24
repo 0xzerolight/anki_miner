@@ -116,6 +116,10 @@ class FileQueueWorker(CancellableWorker):
         #: ``file_finished`` is emitted, so the tab reading it from the slot sees
         #: it; lets a tab name a typed fault in its own words (E13).
         self.fatal_exception: BaseException | None = None
+        #: The service status of the last item that returned one. Set before that
+        #: item's ``file_finished`` is emitted; a one-item run's tab reads it to
+        #: say why the item failed. Meaningless across several items.
+        self.item_status: object = None
         #: Set while items run on pool threads: :meth:`_emit` queues signals
         #: here for the worker thread to emit.
         self._outbox: queue.SimpleQueue[Any] | None = None

@@ -330,6 +330,8 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         """
         fatal = getattr(self.worker_thread, "fatal_exception", None)
         summary = self._typed_problem_summary(fatal) if isinstance(fatal, BaseException) else None
+        if summary is None and self._item_total() == 1:
+            summary = self._item_status_summary(getattr(self.worker_thread, "item_status", None))
         if summary is None:
             single = self._item_total() == 1 and bool(self._strings.run_problem_single)
             summary = self._strings.run_problem_single if single else self._strings.run_problem
@@ -341,6 +343,10 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
 
     def _typed_problem_summary(self, exc: BaseException) -> str | None:
         """A translated sentence for a typed fault this tool knows, else ``None``."""
+        return None
+
+    def _item_status_summary(self, status: object) -> str | None:
+        """A translated sentence for why a one-item run's item failed, else ``None``."""
         return None
 
     def _problem_repair(self) -> tuple[str, str, Callable[[], None]] | None:

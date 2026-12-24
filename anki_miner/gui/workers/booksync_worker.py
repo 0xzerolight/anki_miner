@@ -247,6 +247,7 @@ class BookSyncWorker(FileQueueWorker):
     def _emit_result(self, idx: int, audio_path: Path, result: BookSyncResult) -> None:
         name = audio_path.name
         status = result.status
+        self.item_status = status
         if status is BookSyncStatus.SUCCESS:
             self._speech_seconds += result.speech_seconds
             self._matched_seconds += result.matched_seconds

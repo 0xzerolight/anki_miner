@@ -159,6 +159,7 @@ def test_status_mapping(qapp, tmp_path, status, channel, fragment):
         cap = _run(w)
     assert len(cap[channel]) == 1
     assert fragment.lower() in " ".join(str(a) for a in cap[channel][0]).lower()
+    assert w.item_status is status
 
 
 def test_cancelled_status_emits_nothing_per_file(qapp, tmp_path):

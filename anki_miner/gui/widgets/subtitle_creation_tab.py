@@ -44,6 +44,7 @@ from anki_miner.gui.workers.subtitle_gen_worker import SubtitleGenWorker
 from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.services.asr import _engine
 from anki_miner.services.asr.model_availability import usable_model_installed
+from anki_miner.services.asr.subtitle_generation import SubtitleGenStatus
 from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.i18n import tr_format
 
@@ -125,6 +126,11 @@ class SubtitleCreationTab(_ToolTabBase):
 
     def _item_total(self) -> int:
         return self._total_files
+
+    def _item_status_summary(self, status: object) -> str | None:
+        if status is SubtitleGenStatus.EXTRACTION_FAILED:
+            return self.tr("The audio in this file could not be read.")
+        return None
 
     # ------------------------------------------------------------------
     # Config refresh

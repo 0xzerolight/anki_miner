@@ -71,7 +71,7 @@ from anki_miner.gui.workers.condense_worker import (
     plan_condense_outputs,
 )
 from anki_miner.languages.registry import audio_title_language, config_language, get_profile, subtitle_language
-from anki_miner.services.audio_condenser import EncoderUnavailableError
+from anki_miner.services.audio_condenser import CondenseStatus, EncoderUnavailableError
 from anki_miner.services.audio_tagger import TrackMetadata, prefill_track_metadata
 from anki_miner.utils import list_audio_streams
 from anki_miner.utils.audio_track_detector import list_subtitle_streams, matches_language_tag, pick_audio_stream
@@ -221,6 +221,19 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             return self.tr(
                 "This ffmpeg build cannot write the chosen format. Pick another format, or install a different ffmpeg build."
             )
+        return None
+
+    def _item_status_summary(self, status: object) -> str | None:
+        if status is CondenseStatus.NO_SOURCE:
+            return self.tr("No subtitles found for this file. Choose a subtitle file.")
+        if status is CondenseStatus.SUBTITLE_TRACK_NOT_FOUND:
+            return self.tr("The chosen subtitle track is not in this file.")
+        if status is CondenseStatus.BITMAP_ONLY:
+            return self.tr("This file only has image subtitles, which can't be condensed.")
+        if status is CondenseStatus.EXTRACT_FAILED:
+            return self.tr("The subtitles inside this file could not be read. Choose a subtitle file.")
+        if status is CondenseStatus.NO_DIALOGUE:
+            return self.tr("No dialogue found in the subtitles for this file.")
         return None
 
     def _offset_ms(self) -> int:

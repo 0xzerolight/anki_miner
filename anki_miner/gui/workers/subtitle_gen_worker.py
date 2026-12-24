@@ -164,6 +164,7 @@ class SubtitleGenWorker(FileQueueWorker):
         """Map a :class:`SubtitleGenResult` status code to translated worker signals."""
         name = video_path.name
         status = result.status
+        self.item_status = status
 
         if status is SubtitleGenStatus.SUCCESS:
             # Force 100% on success.

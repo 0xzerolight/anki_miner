@@ -379,6 +379,7 @@ class CondenseWorker(FileQueueWorker):
         """Map a :class:`CondenseResult` status code to translated worker signals."""
         name = item.media.name
         status = result.status
+        self.item_status = status
 
         if status is CondenseStatus.SUCCESS:
             if result.sidecar_error and result.tag_error:

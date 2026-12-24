@@ -46,6 +46,7 @@ from anki_miner.models import TerminalOutcome
 from anki_miner.services.asr import _engine
 from anki_miner.services.asr.model_availability import usable_model_installed
 from anki_miner.services.book_sync.library import BookJob, FolderScan, SkipReason, scan_book_folder
+from anki_miner.services.book_sync.pipeline import BookSyncStatus
 from anki_miner.services.book_sync.report import BookSyncReport
 from anki_miner.utils.i18n import tr_format
 
@@ -122,6 +123,13 @@ class BookSyncTab(_ToolTabBase):
 
     def _item_total(self) -> int:
         return self._total_files
+
+    def _item_status_summary(self, status: object) -> str | None:
+        if status is BookSyncStatus.NO_MATCH:
+            return self.tr("Nothing in this audio matched the book.")
+        if status is BookSyncStatus.EXTRACTION_FAILED:
+            return self.tr("The audio in this file could not be read.")
+        return None
 
     # ------------------------------------------------------------------
     # Config refresh
