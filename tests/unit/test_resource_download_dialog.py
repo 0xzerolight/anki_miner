@@ -1306,3 +1306,19 @@ def test_revealing_a_finished_hidden_run_shows_its_result(parent, monkeypatch, t
     session.reveal()
 
     assert session.window is not None and session.window.isVisible()
+
+
+def test_the_result_list_is_shown_whole(qtbot):
+    """The window keeps its downloading size otherwise, and the last lines are cut off with nothing to scroll."""
+    window = mod.ResourceDownloadWindow(None, [])
+    qtbot.addWidget(window)
+    window.show_activity("Installing", "1 MB", 0.5)
+    window.show()
+    qtbot.waitExposed(window)
+    lines = [f"✓ OpenSubtitles 2018 frequency (a language with a long name, {i}) — 31,209 entries" for i in range(4)]
+
+    window.show_result("Resources Installed", lines, can_retry=False)
+    window.layout().activate()
+
+    label = window.results_label
+    assert label.height() >= label.heightForWidth(label.width())

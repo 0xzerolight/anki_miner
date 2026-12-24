@@ -62,6 +62,7 @@ from anki_miner.services.note_presets import (
     NoteTypeFill,
     fill_note_type_fields,
 )
+from anki_miner.services.resource_catalog import ResourceSpec, specs_for_variant
 from anki_miner.utils.i18n import tr_format
 
 if TYPE_CHECKING:
@@ -69,7 +70,6 @@ if TYPE_CHECKING:
     from anki_miner.gui.controllers.task_registry import TaskRegistry
     from anki_miner.gui.widgets.dialogs.resource_download_dialog import ResourceDownloadSession
     from anki_miner.gui.workers.resource_download_worker import ResourceDownloadSummary
-    from anki_miner.services.resource_catalog import ResourceSpec
     from anki_miner.services.validation_service import ValidationService
 
     from .setup_wizard import SetupWizard
@@ -1627,8 +1627,7 @@ class ResourcesPage(_LiveCheckPage):
         with no checklist it is a silent default, and the other list stays one
         Add away in Settings → Frequency.
         """
-        variant = self._wizard.working_config().script_variant
-        return [spec for spec in self._specs if not spec.variant or spec.variant == variant]
+        return specs_for_variant(self._specs, self._wizard.working_config().script_variant)
 
     def _rebuild_catalog_rows(self) -> None:
         """Describe the active language's catalogue, never a hand-listed one.

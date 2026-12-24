@@ -421,6 +421,8 @@ class ResourceDownloadWindow(EnhancedDialog):
         # One accent per footer (D41), and Try again comes first.
         self.retry_button.set_variant("secondary" if can_try_again else "primary")
         self.close_button.show()
+        # A window does not grow for wrapped text by itself, and nothing here scrolls.
+        self.resize(self.width(), max(self.height(), self.heightForWidth(self.width())))
 
     # --- close semantics ------------------------------------------------
 

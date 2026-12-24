@@ -14,6 +14,7 @@ Two layers, and both matter:
 from __future__ import annotations
 
 import pytest
+from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QTextDocument
 
 from anki_miner.services.dictionary.preview_html import (
@@ -314,3 +315,31 @@ class TestTransformContract:
 
     def test_no_entries_is_an_empty_body(self):
         assert to_preview_html([]) == ""
+
+
+def test_a_grammar_line_opening_with_an_arabic_headword_reads_left_to_right(qapp):
+    """Qt takes a line's direction from its first strong letter, which scrambled the English after it."""
+    grammar = "ذَهَبَ • (ḏahaba) I (non-past يَذْهَبُ (yaḏhabu))"
+    example = "أُرِيدُ أَنْ أَنْصَرِفَ."
+    doc = QTextDocument()
+    doc.setDefaultStyleSheet(PREVIEW_CSS)
+    doc.setHtml(
+        to_preview_html(
+            [
+                (
+                    "wty-ar-en",
+                    envelope(
+                        f'<div class="gloss-sc-div" data-sc-content="Grammar-content">{grammar}</div>'
+                        f'<div class="gloss-sc-div" data-sc-content="example-sentence-a">{example}</div>'
+                    ),
+                )
+            ]
+        )
+    )
+    directions = {}
+    block = doc.begin()
+    while block.isValid():
+        directions[block.text()] = block.textDirection()
+        block = block.next()
+    assert directions[grammar] == Qt.LayoutDirection.LeftToRight
+    assert directions[example] == Qt.LayoutDirection.RightToLeft

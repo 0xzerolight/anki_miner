@@ -84,7 +84,7 @@ from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.models import ProcessingResult, ValidationResult
 from anki_miner.services import ShortcutResult, ShortcutService, ValidationService
 from anki_miner.services.anki_service import AnkiService
-from anki_miner.services.resource_catalog import ResourceSpec
+from anki_miner.services.resource_catalog import ResourceSpec, specs_for_variant
 from anki_miner.services.validation_service import YTDLP_BUSY_MESSAGE
 from anki_miner.utils.bundled_binary import frozen_state
 from anki_miner.utils.i18n import tr_format
@@ -1503,7 +1503,11 @@ class MainWindow(ScreenIssueHost, QMainWindow):
 
     def _download_recommended_resources(self) -> None:
         """Tools-menu handler: the whole recommended set for the mining language."""
-        self._start_recommended_download(get_profile(config_language(self.config)).catalog)
+        self._start_recommended_download(self._recommended_specs())
+
+    def _recommended_specs(self) -> list[ResourceSpec]:
+        """The mining language's catalogue, minus the other regional variety."""
+        return specs_for_variant(get_profile(config_language(self.config)).catalog, self.config.script_variant)
 
     def download_resource_family(self, kind: str) -> None:
         """C09: an empty Dictionaries / Frequency / Pitch Accent page downloads its own family only.
@@ -1511,7 +1515,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         Same activation and mutation handshakes as the Tools run; a kind the
         catalogue does not have starts nothing (the page shows no button then).
         """
-        specs = [spec for spec in get_profile(config_language(self.config)).catalog if spec.kind == kind]
+        specs = [spec for spec in self._recommended_specs() if spec.kind == kind]
         if specs:
             self._start_recommended_download(specs, kind)
 
