@@ -156,6 +156,11 @@ _GLOSS_LIST_RE = re.compile(
 )
 _GLOSS_ITEM_RE = re.compile(r'<li(?: class="gloss-sc-li")?[^>]*>(.*?)</li>', re.DOTALL)
 
+# A wty grammar line opens with the headword and goes on in English. Qt takes a line's
+# direction from its first strong letter, so an Arabic headword turned the whole line
+# right to left; on the card it inherits the page's left to right.
+_GRAMMAR_ATTR = 'data-sc-content="Grammar-content"'
+
 # Marker for "this document has already been adapted", so a re-render of cached
 # entries cannot double-pad the chips.
 _ADAPTED = ' data-am-preview=""'
@@ -201,6 +206,7 @@ def adapt_entry(entry_html: str) -> str:
         return entry_html
     adapted = _inline_glossaries(entry_html)
     adapted = _pad_chips(adapted)
+    adapted = adapted.replace(_GRAMMAR_ATTR, f'dir="ltr" {_GRAMMAR_ATTR}')
     return adapted.replace('<div class="yomitan-glossary">', f'<div class="yomitan-glossary"{_ADAPTED}>', 1)
 
 
