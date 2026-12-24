@@ -273,7 +273,7 @@ class TestTagger:
 
     def test_building_without_the_pack_names_the_download(self, monkeypatch):
         monkeypatch.setattr("anki_miner.languages.fa.availability.data_root", lambda: None)
-        with pytest.raises(ImportError, match="Settings -> Mining Language"):
+        with pytest.raises(ImportError, match="Settings → Mining Language"):
             fa_tokenizer.build_tagger()
 
     def test_building_with_the_pack_arms_the_normaliser(self, monkeypatch):

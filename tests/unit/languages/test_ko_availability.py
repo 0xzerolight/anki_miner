@@ -64,7 +64,7 @@ class TestMissingRequiredReason:
 
         reason = availability.ko_missing_required_reason()
 
-        assert reason == ("Korean mining needs the Korean language pack. Download it in Settings -> Mining Language.")
+        assert reason == ("Korean mining needs the Korean language pack. Download it in Settings → Mining Language.")
         assert "pip install" not in (reason or "")
 
     def test_a_frozen_build_with_only_the_model_missing_still_names_the_pack(
@@ -75,7 +75,7 @@ class TestMissingRequiredReason:
 
         reason = availability.ko_missing_required_reason()
 
-        assert reason == ("Korean mining needs the Korean language pack. Download it in Settings -> Mining Language.")
+        assert reason == ("Korean mining needs the Korean language pack. Download it in Settings → Mining Language.")
 
     def test_a_pip_build_is_unaffected_by_the_frozen_tier(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delattr(sys, "frozen", raising=False)
@@ -93,12 +93,12 @@ class TestMissingRequiredReason:
 
         reason = availability.ko_missing_required_reason() or ""
 
-        assert "Settings -> Mining Language" in reason
+        assert "Settings → Mining Language" in reason
 
     def test_the_download_hint_names_the_current_settings_path(self) -> None:
         # No stale "Filtering ->" segment - Mining Language moved out from under it.
         assert "Filtering" not in availability.KO_MODEL_DOWNLOAD_HINT
-        assert "Settings -> Mining Language" in availability.KO_MODEL_DOWNLOAD_HINT
+        assert "Settings → Mining Language" in availability.KO_MODEL_DOWNLOAD_HINT
 
 
 def test_the_profile_wires_the_required_only_probe() -> None:

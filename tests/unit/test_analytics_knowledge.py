@@ -48,7 +48,7 @@ def test_read_known_forms_uses_the_active_languages_db(tmp_path, test_config, mo
     es_db = KnownWordDB(tmp_path / "known_words.es.db", language="es")
     es_db.initialize()
     es_db.add_words({"gato"}, source="user")
-    monkeypatch.setattr(AnkiService, "get_existing_vocabulary", lambda self, *, allow_degraded=True: {"perro"})
+    monkeypatch.setattr(AnkiService, "get_existing_vocabulary", lambda self: {"perro"})
 
     known, fold = analytics_tab_module._read_known_forms(config)
 
@@ -61,9 +61,7 @@ def test_read_known_forms_follows_known_from_reviewed_cards(tmp_path, test_confi
     config = replace(
         test_config, language="es", known_words_db_path=tmp_path / "known_words.db", known_from_reviewed_cards=True
     )
-    monkeypatch.setattr(
-        AnkiService, "get_existing_vocabulary", lambda self, *, allow_degraded=True: {"perro", "caballo"}
-    )
+    monkeypatch.setattr(AnkiService, "get_existing_vocabulary", lambda self: {"perro", "caballo"})
     monkeypatch.setattr(AnkiService, "get_reviewed_vocabulary", lambda self: {"perro"})
 
     known, _fold = analytics_tab_module._read_known_forms(config)

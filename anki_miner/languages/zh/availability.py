@@ -23,13 +23,13 @@ ZH_OPTIONAL_PACKAGES: tuple[str, ...] = ("opencc",)
 
 #: A frozen bundle has no pip, so naming a package is dead advice — this names
 #: the download button directly instead.
-ZH_FROZEN_PACK_REASON = "Chinese mining needs the Chinese language pack. Download it in Settings -> Mining Language."
+ZH_FROZEN_PACK_REASON = "Chinese mining needs the Chinese language pack. Download it in Settings → Mining Language."
 
 #: The sentence naming the in-app download for a pip build. Carried by the
 #: required-tier message only - the one the availability gate puts on screen.
 #: The full-stack line has no product caller, so pointing it at a button would
 #: reach nobody.
-ZH_PACK_DOWNLOAD_HINT = "or download the Chinese pack in Settings -> Mining Language."
+ZH_PACK_DOWNLOAD_HINT = "or download the Chinese pack in Settings → Mining Language."
 
 
 def _reason(missing: list[str], *, pack_hint: bool) -> str | None:

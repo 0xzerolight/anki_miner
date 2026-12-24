@@ -54,12 +54,13 @@ import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Generic, TypeVar
 
 from PyQt6.QtCore import Qt, pyqtSignal
 
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import OperationCancelled, SetupError
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
@@ -162,6 +163,8 @@ def queue_preflight_error(
     try:
         card_target_check()
         offline_dictionary_check()
+    except OperationCancelled:
+        raise
     except SetupError as exc:
         return str(exc)
     return None
@@ -524,6 +527,8 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
         try:
             try:
                 self._run_queue()
+            except OperationCancelled:  # Cancel ended the wait for Anki's sync, before any item
+                self.queue_finished.emit()
             except Exception as exc:  # noqa: BLE001 - QThread.run exception boundary
                 logger.exception(
                     "%s run failed: idx=%s items=%d",
@@ -594,7 +599,7 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
             self.queue_finished.emit()
             return
         preflight_error = queue_preflight_error(
-            self._processor._preflight_card_target,
+            partial(self._processor._preflight_card_target, lambda: self.is_cancelled),
             self._processor.check_offline_dictionary,
         )
         if preflight_error is not None:

@@ -18,7 +18,7 @@ from typing import Any
 
 from anki_miner.languages import AVAILABLE_LANGUAGES
 from anki_miner.languages.profile import LanguageProfile, MinedFormPolicy
-from anki_miner.utils.audio_track_detector import TitleLanguage
+from anki_miner.utils.audio_track_detector import TitleLanguage, matches_language_tag
 from anki_miner.utils.file_pairing import SubtitleLanguage
 
 logger = logging.getLogger(__name__)
@@ -185,6 +185,15 @@ def bound_mined_form(profile: LanguageProfile, config: Any) -> MinedFormPolicy:
     """
     bind = getattr(profile.mined_form, "for_config", None)
     return profile.mined_form if bind is None else bind(config)
+
+
+def audio_track_language_name(language_tag: str) -> str:
+    """The English name of the mining language *language_tag* (``eng``, ``en-US``) belongs to, else the tag."""
+    for code in available_languages():
+        profile = get_profile(code)
+        if matches_language_tag(language_tag, profile.audio_track_codes):
+            return profile.english_name or language_tag
+    return language_tag
 
 
 def language_display_name(code: str) -> str:

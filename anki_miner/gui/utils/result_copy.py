@@ -274,17 +274,32 @@ def not_mined_label(reason: NotMinedReason) -> str:
 def not_mined_lines(report: NotMinedReport) -> list[tuple[NotMinedReason, str]]:
     """One line per reason that names a word, in pipeline order, every word listed.
 
-    No cap on purpose: the Activity Log's search box is the lookup.
+    Words Anki refused get one line per reason it gave, after those it gave none
+    for. No cap on purpose: the Activity Log's search box is the lookup.
     """
     lines: list[tuple[NotMinedReason, str]] = []
     for reason in NotMinedReason:
         forms = report.forms(reason)
+        refused: dict[str, set[str]] = {}
+        if reason is NotMinedReason.ANKI_FAILED:
+            for form in sorted(forms & report.refusals.keys()):
+                refused.setdefault(report.refusals[form], set()).add(form)
+            forms -= report.refusals.keys()
         if forms:
             text = tr_format(
                 QCoreApplication.translate("ResultCopy", "%1 (%2): %3"),
                 not_mined_label(reason),
                 len(forms),
                 ", ".join(sorted(forms)),
+            )
+            lines.append((reason, text))
+        for refusal, words in refused.items():
+            text = tr_format(
+                QCoreApplication.translate("ResultCopy", "%1 (%2): %3 — %4"),
+                not_mined_label(reason),
+                len(words),
+                ", ".join(sorted(words)),
+                refusal,
             )
             lines.append((reason, text))
     return lines

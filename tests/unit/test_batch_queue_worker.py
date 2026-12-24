@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from anki_miner.config import AnkiMinerConfig
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import AnkiBusyError, SetupError
 from anki_miner.gui.workers.batch_queue_worker import BatchQueueWorkerThread
 from anki_miner.models.batch_queue import BatchQueue, QueueItem, QueueItemStatus
 from anki_miner.models.processing import NotMinedReason, NotMinedReport, ProcessingResult, WhitelistCoverage
@@ -239,6 +239,9 @@ def test_all_pairs_failed_emits_item_failed(tmp_path):
     _item_id, msg = results["failed"][0]
     assert msg == "2 of 2 episodes failed, starting with ep1.mkv."
     assert results["finished"] == [0], "queue_finished should emit 0 total cards"
+    reason = _failed_result().errors[0]
+    worker.presenter.show_error.assert_called_once_with(f"ep1.mkv, ep2.mkv: {reason}")
+    assert worker.failure_reasons == {reason}
 
 
 def test_partial_failure_emits_item_failed_with_partial_cards(tmp_path):
@@ -1891,3 +1894,25 @@ def test_cancel_after_a_finished_pair_reports_its_cards_as_interrupted(tmp_path)
     assert results["completed"] == []
     assert results["failed"] == []
     assert interrupted == [(item.id, 2)]
+
+
+def test_cancel_while_waiting_for_anki_sync_ends_the_run_quietly(monkeypatch):
+    """Cancel during the start-of-run wait is a stopped run, not a failed one."""
+
+    def _busy(_service: AnkiService) -> None:
+        raise AnkiBusyError("busy")
+
+    queue = BatchQueue()
+    queue.add_item(Path("/tmp/video"), Path("/tmp/subs"), "Show")
+    worker = _make_worker_with_queue(queue)
+    monkeypatch.setattr(AnkiService, "verify_card_target", _busy)
+    monkeypatch.setattr(AnkiService, "wait_until_free", lambda *_args, **_kwargs: worker.cancel())
+    results = _wire_status_slots(worker, queue)
+    errors: list[str] = []
+    worker.error.connect(errors.append)
+
+    worker.run()
+
+    assert errors == []
+    assert results["finished"] == [0]
+    assert queue.get_all_items()[0].status is QueueItemStatus.PENDING

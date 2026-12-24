@@ -7,11 +7,14 @@ import logging
 from dataclasses import replace
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from anki_miner.languages.switching import switch_language
 from anki_miner.models import TokenizedWord
 from anki_miner.models.reading import ReadingDocument, ReadingUnit
 from anki_miner.orchestration.episode_processor import EpisodeProcessor
 from anki_miner.services.word_pool import fixed_selection
+from anki_miner.utils.audio_track_detector import AudioStream
 from tests.conftest import build_processor
 from tests.unit._processor_fixtures import make_word
 
@@ -143,6 +146,36 @@ def test_deck_builder_keeps_the_check(test_config):
     processor._warn_if_wrong_language(_words(40))
 
     assert _warnings(presenter) == [_message(0, 40)]
+
+
+# --- The audio track ------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("language", "tag", "message"),
+    [
+        ("ja", "eng", "No Japanese audio track found. Using track 1 (English)."),
+        ("es", "ja-JP", "No Spanish audio track found. Using track 1 (Japanese)."),
+        ("ja", "tlh", "No Japanese audio track found. Using track 1 (tlh)."),
+        ("ja", None, "No Japanese audio track found. Using track 1."),
+    ],
+)
+def test_another_languages_audio_track_is_named(language, tag, message, test_config, tmp_path):
+    processor, presenter, _definitions = _processor(switch_language(test_config, language), set())
+    processor.media_extractor.unmatched_audio_track.return_value = AudioStream(1, 0, tag, None, "aac", 2, True)
+
+    processor._warn_if_other_audio(tmp_path / "v.mkv", None)
+
+    assert _warnings(presenter) == [message]
+
+
+def test_a_matched_audio_track_is_not_mentioned(test_config, tmp_path):
+    processor, presenter, _definitions = _processor(test_config, set())
+    processor.media_extractor.unmatched_audio_track.return_value = None
+
+    processor._warn_if_other_audio(tmp_path / "v.mkv", None)
+
+    presenter.show_warning.assert_not_called()
 
 
 # --- Where the check runs ------------------------------------------------------

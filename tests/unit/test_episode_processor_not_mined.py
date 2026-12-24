@@ -16,7 +16,7 @@ from tests.unit._processor_fixtures import make_media, make_word
 _word = partial(make_word, pos="動詞")
 
 
-def _run(config, services, tmp_path, words, *, created=(), not_created=None, **kwargs):
+def _run(config, services, tmp_path, words, *, created=(), not_created=None, refusals=None, **kwargs):
     """One process_episode over ``words``; Anki confirms ``created`` and refuses ``not_created``."""
     parser = services["subtitle_parser"]
     parser.parse_subtitle_file.return_value = list(words)
@@ -28,6 +28,7 @@ def _run(config, services, tmp_path, words, *, created=(), not_created=None, **k
         anki.last_created_mined_forms = list(created)
         anki.last_created_lemmas = list(created)
         anki.last_not_created = dict(not_created or {})
+        anki.last_refusal_reasons = dict(refusals or {})
         return list(range(len(created)))
 
     anki.create_cards_batch.side_effect = _create
@@ -124,13 +125,22 @@ class TestNotMinedReport:
         anki.get_existing_vocabulary.return_value = set()
         mock_services["media_extractor"].extract_media_batch.return_value = _media_for([taberu])
         mock_services["definition_service"].get_definitions_batch.return_value = ["1. to eat"]
-        processor, first = _run(test_config, mock_services, tmp_path, [taberu], not_created={"食べる": "refused"})
+        processor, first = _run(
+            test_config,
+            mock_services,
+            tmp_path,
+            [taberu],
+            not_created={"食べる": "refused"},
+            refusals={"食べる": "empty note"},
+        )
         assert first.not_mined.forms(NotMinedReason.ANKI_FAILED) == {"食べる"}
+        assert first.not_mined.refusals == {"食べる": "empty note"}
 
         anki.get_existing_vocabulary.return_value = {"食べる"}
         second = processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass")
 
         assert second.not_mined.forms(NotMinedReason.ANKI_FAILED) == frozenset()
+        assert second.not_mined.refusals == {}
         assert second.not_mined.forms(NotMinedReason.KNOWN) == {"食べる"}
 
     def test_the_season_mine_pass_reports_only_what_happened_to_its_chosen_words(

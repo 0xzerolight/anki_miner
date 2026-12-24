@@ -184,9 +184,9 @@ def _read_known_forms(config: AnkiMinerConfig) -> tuple[set[str], Callable[[str]
     """The known set Readability measures against, and the fold its DB rows use.
 
     A mirror of ``ReadabilityWorker._process_queue``'s recipe: Anki's card
-    fronts with ``allow_degraded=False`` (an empty set on a timeout would read
-    as "nothing known"), plus the user list and, when it is on, the
-    known-words DB, through ``collect_knowledge_forms`` (F-01): with Word
+    fronts (a timeout raises: an empty set would read as "nothing known"),
+    plus the user list and, when it is on, the known-words DB, through
+    ``collect_knowledge_forms`` (F-01): with Word
     Filters → "Count a word as known only after its card has been reviewed"
     on, only reviewed cards count, and a failed review query falls back to
     every card. Read-only, like Readability.
@@ -195,7 +195,7 @@ def _read_known_forms(config: AnkiMinerConfig) -> tuple[set[str], Callable[[str]
         AnkiConnectionError: Anki is not reachable.
     """
     anki = AnkiService(config)
-    vocabulary = anki.get_existing_vocabulary(allow_degraded=False)
+    vocabulary = anki.get_existing_vocabulary()
     known_word_db = KnownWordDB(resolve_known_words_db_path(config), language=config_language(config))
     known = collect_knowledge_forms(known_word_db, config, vocabulary, anki.get_reviewed_vocabulary)
     return known, known_word_db.normalize_key

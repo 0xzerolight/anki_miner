@@ -913,6 +913,11 @@ class BatchProcessingTab(FolderSeriesScreenBase):
 
         self._show_terminal_progress(self.overall_progress_widget, total_cards)
 
+        # One cause behind every failure is worth the banner; several are in the Activity Log.
+        reasons = getattr(self.worker_thread, "failure_reasons", None)
+        if isinstance(reasons, set) and len(reasons) == 1 and not self._run_failed:
+            self._show_run_failure(next(iter(reasons)), self.tr("Some episodes could not be mined."))
+
         # Update queue stats
         self.queue_panel.update_stats()
 

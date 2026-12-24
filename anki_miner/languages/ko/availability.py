@@ -35,12 +35,12 @@ KO_REQUIRED_PACKAGES: tuple[str, ...] = ("kiwipiepy", "kiwipiepy_model")
 #: the missing package name is still meaningful. Shared with
 #: ``languages.ko.tokenizer`` so a pip-build refusal says the same thing about
 #: the same button wherever it surfaces.
-KO_MODEL_DOWNLOAD_HINT = "Download the Korean model in Settings -> Mining Language."
+KO_MODEL_DOWNLOAD_HINT = "Download the Korean model in Settings → Mining Language."
 
 #: A frozen bundle has no pip, so naming a package is dead advice — this names
 #: the download button directly instead. Shared with ``languages.ko.tokenizer``
 #: so a frozen refusal is worded identically everywhere it surfaces.
-KO_FROZEN_MODEL_REASON = "Korean mining needs the Korean language pack. Download it in Settings -> Mining Language."
+KO_FROZEN_MODEL_REASON = "Korean mining needs the Korean language pack. Download it in Settings → Mining Language."
 
 
 def _available(name: str) -> bool:
@@ -82,5 +82,5 @@ def ko_missing_required_reason() -> str | None:
     return (
         f"Korean mining needs {', '.join(missing)}. "
         'Install with: pip install "anki-miner[ko]" - or download the Korean pack '
-        "in Settings -> Mining Language."
+        "in Settings → Mining Language."
     )

@@ -21,9 +21,9 @@ from typing import TYPE_CHECKING, Any
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from anki_miner.config import AnkiMinerConfig
-from anki_miner.exceptions import AnkiMinerException, SetupError, SubtitleParseError
+from anki_miner.exceptions import AnkiBusyError, AnkiMinerException, OperationCancelled, SetupError, SubtitleParseError
 from anki_miner.interfaces import PresenterProtocol, ProgressCallback
-from anki_miner.languages.registry import config_language, get_profile
+from anki_miner.languages.registry import audio_track_language_name, config_language, get_profile
 from anki_miner.models import (
     CANCELLED_ERROR,
     AnkiWriteState,
@@ -46,7 +46,7 @@ from anki_miner.services import (
     WordFilterService,
 )
 from anki_miner.services.anki_note_builder import CARD_TAGS_KEY, has_tag_tokens, render_card_tags
-from anki_miner.services.anki_service import is_transient_anki_transport_error
+from anki_miner.services.anki_service import BUSY_WAIT_S, is_transient_anki_transport_error
 from anki_miner.services.cue_merge import auto_line_expansion, merge_budget_seconds
 from anki_miner.services.definition_service import preferred_dictionaries
 from anki_miner.services.dictionary.card_style_block import attach_card_style_block
@@ -76,6 +76,7 @@ from anki_miner.services.word_filter import (
 from anki_miner.services.word_list_service import active_whitelist
 from anki_miner.services.youtube_postfetch import StepReport, align_fetched, transcribe_fetched
 from anki_miner.utils import ensure_directory, katakana_to_hiragana
+from anki_miner.utils.audio_track_detector import AudioStream
 from anki_miner.utils.ffmpeg_resolver import resolve_ffprobe
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import capped, log_summary, suppressed
@@ -221,6 +222,37 @@ _LEADING_GROUP_RE = re.compile(r"^\s*\[[^\]\s]*\]\s*")
 _OFFLINE_DICTIONARY_REQUIRED_MESSAGE = (
     "No usable offline dictionary is installed. Use Tools → Download Recommended Resources or Settings → Dictionaries."
 )
+
+_FFMPEG_REQUIRED_MESSAGE = "ffmpeg was not found. Install it, then mine again."
+
+
+def wait_for_anki_sync(anki_service: AnkiService, presenter: PresenterProtocol, cancelled: Callable[[], bool]) -> None:
+    """Wait for a sync Anki is running, and say so while waiting (I1-015).
+
+    Raises:
+        OperationCancelled: *cancelled* reported true during the wait.
+        AnkiBusyError: Anki was still syncing after ``BUSY_WAIT_S``.
+    """
+    anki_service.wait_until_free(
+        BUSY_WAIT_S,
+        cancelled,
+        on_wait=lambda: presenter.show_info(
+            QCoreApplication.translate("EpisodeProcessor", "Waiting for Anki to finish syncing…")
+        ),
+    )
+    if cancelled():
+        raise OperationCancelled(CANCELLED_ERROR)
+
+
+def verify_card_target_when_free(
+    anki_service: AnkiService, presenter: PresenterProtocol, cancelled: Callable[[], bool]
+) -> None:
+    """``verify_card_target``, waiting first if Anki turns it away because it is syncing."""
+    try:
+        anki_service.verify_card_target()
+    except AnkiBusyError:
+        wait_for_anki_sync(anki_service, presenter, cancelled)
+        anki_service.verify_card_target()
 
 
 def require_usable_offline_provider(
@@ -543,6 +575,9 @@ class EpisodeProcessor:
     #: Builder sets False, because those are integrity gates (R2), not the
     #: optional filters a build ignores. Not a setting: the caller decides.
     bypass_skips_dictionary_gates: bool = True
+    #: Whether a run that cuts media first makes sure ffmpeg is there. The --api
+    #: sets False: it checks once per call, and its dry run cuts nothing.
+    preflight_ffmpeg: bool = True
 
     def __init__(
         self,
@@ -1037,6 +1072,8 @@ class EpisodeProcessor:
                 )
             )
         else:
+            # Never drop this line: Issue #20's reporter re-mined an episode and
+            # took the silent zero-card run for a broken card option.
             # Kept byte-identical to ``gui.utils.result_copy.nothing_new_to_mine``
             # (D47-B). Orchestration must not import the GUI, so the sentence is
             # duplicated rather than shared; ``test_result_copy`` fails if the two
@@ -1353,22 +1390,6 @@ class EpisodeProcessor:
         ctx.comprehension_percentage = comprehension
         ctx.known_share_assessed = True
 
-        # Surface the "everything was already known" case explicitly. Without
-        # this, users who enable a card-format option (bold target word, etc.)
-        # and re-mine the same episode see no visible change because every
-        # word was filtered out before card creation. The pipeline silently
-        # produces zero cards. Issue #20 (reopened): user mistook silent
-        # no-op for "bold isn't working".
-        if all_words and not unknown_words:
-            self.presenter.show_warning(
-                QCoreApplication.translate(
-                    "EpisodeProcessor",
-                    "All %n word(s) from this run are already known — no new cards created",
-                    "",
-                    len(all_words),
-                )
-            )
-
         # Issue #74: snapshot the full unknown-lemma set before optional
         # filters (frequency, word-list, script-type, wordset) shrink it.
         # The i+1 check must see ALL words the learner doesn't know, not
@@ -1499,6 +1520,7 @@ class EpisodeProcessor:
             # on failure we drop the user ignore list and fall back to Anki's
             # existing vocabulary, warning and continuing rather than bubbling the
             # sqlite3.OperationalError into process_episode's generic except.
+            # Only the first failure loses words the user marked, so only it is said.
             user_words: set[str] = set()
             if self.known_word_db and self.known_word_db.is_available():
                 try:
@@ -1507,6 +1529,13 @@ class EpisodeProcessor:
                     logger.warning(
                         "Could not read the user ignore list from known_words.db (%s); proceeding without it this run.",
                         e,
+                    )
+                    self.presenter.show_warning(
+                        QCoreApplication.translate(
+                            "EpisodeProcessor",
+                            "Your known-words list could not be read. "
+                            "Words you marked as known may appear in this run.",
+                        )
                     )
 
             if self.config.use_known_words_db and self.known_word_db and self.known_word_db.is_available():
@@ -1764,6 +1793,29 @@ class EpisodeProcessor:
                 len(sample),
             )
         )
+
+    def _warn_if_other_audio(self, video_file: Path, audio_track_override: int | None) -> None:
+        """Warn when the clips will come from a track not in the mining language (I1-012)."""
+        if not self.config.anki_fields.get("audio"):
+            return
+        track = self.media_extractor.unmatched_audio_track(video_file, audio_track_override)
+        if not isinstance(track, AudioStream):
+            return
+        language = self.profile.english_name
+        if track.language_tag in (None, "und"):
+            message = tr_format(
+                QCoreApplication.translate("EpisodeProcessor", "No %1 audio track found. Using track %2."),
+                language,
+                track.audio_index + 1,
+            )
+        else:
+            message = tr_format(
+                QCoreApplication.translate("EpisodeProcessor", "No %1 audio track found. Using track %2 (%3)."),
+                language,
+                track.audio_index + 1,
+                audio_track_language_name(track.language_tag),
+            )
+        self.presenter.show_warning(message)
 
     def _phase2_coverage_filters(
         self,
@@ -2652,7 +2704,7 @@ class EpisodeProcessor:
             self.presenter.show_warning(
                 QCoreApplication.translate(
                     "EpisodeProcessor",
-                    "Skipped %n word(s) Anki flagged as duplicates (same Expression)",
+                    "Skipped %n word(s) already in Anki",
                     "",
                     skipped_duplicates,
                 )
@@ -2815,6 +2867,7 @@ class EpisodeProcessor:
         self.anki_service.last_created_mined_forms = []
         self.anki_service.last_created_lemmas = []
         self.anki_service.last_not_created = {}
+        self.anki_service.last_refusal_reasons = {}
 
     def _run_pipeline(
         self,
@@ -2865,7 +2918,7 @@ class EpisodeProcessor:
         """Shared run skeleton for :meth:`process_episode` / :meth:`process_reading`.
 
         Owns ONLY the machinery both entry points share verbatim: the pre-flight
-        gates (staleness backstop, card-target verify, then offline dictionary),
+        gates (staleness backstop, card-target verify, offline dictionary, then ffmpeg),
         all *outside* the main try so a ``SetupError``/``AnkiConnectionError``
         propagates instead of collapsing into a "completed" result), the per-run
         temp folder, the partial-IDs reset, the per-run ``_external_cancel``
@@ -2912,8 +2965,12 @@ class EpisodeProcessor:
 
         self.check_resource_staleness()
         try:
-            self._preflight_card_target()
+            self._preflight_card_target(lambda: self.cancelled or (cancel_event is not None and cancel_event.is_set()))
             self.check_offline_dictionary()
+            if ctx.kind != "reading":
+                self._check_ffmpeg()
+        except OperationCancelled:
+            return self._cancelled_result_from_ctx(ctx)
         except AnkiMinerException:
             # SetupError (bad note type/field mapping, no offline dictionary) and
             # AnkiConnectionError (AnkiConnect unreachable) are the documented,
@@ -3360,8 +3417,12 @@ class EpisodeProcessor:
                 secondary_subtitle_file, 0.0, encodings=(), translation=True
             )
         except SubtitleParseError as exc:
-            # Two subtitle files are in play; the decoder's message names neither.
-            raise SubtitleParseError(f"Secondary subtitle file {secondary_subtitle_file.name}: {exc}") from exc
+            if isinstance(exc.__cause__, FileNotFoundError):
+                raise  # "not found" already names the file, and its format is not the problem
+            # Two subtitle files are in play: say which one.
+            raise SubtitleParseError(
+                f"The translation file {secondary_subtitle_file.name} could not be read. Check the file format."
+            ) from exc
         logger.info("secondary subtitle: %d cue(s) from %s", len(entries), secondary_subtitle_file.name)
         return entries
 
@@ -3522,8 +3583,8 @@ class EpisodeProcessor:
             ProcessingResult with statistics.
 
         Raises:
-            SetupError: note type / field mapping is misconfigured, or no usable
-                offline dictionary is installed.
+            SetupError: note type / field mapping is misconfigured, no usable
+                offline dictionary is installed, or ffmpeg is missing.
             AnkiConnectionError: AnkiConnect is unreachable.
         """
         # Cues: the closest match to _clean_line_text (annotation strip + regex
@@ -3689,6 +3750,10 @@ class EpisodeProcessor:
                     return self._cancelled_result_from_ctx(ctx)
                 translation_offset = 0.0
 
+            if fixed_subset is None:  # the season's pre-pass already said it
+                # Before the review, so a Cancel there costs no picks.
+                self._warn_if_other_audio(video_file, audio_track_override)
+
             if curation_callback is not None and fixed_subset is None:
                 # count_fronts reuses the phase-1 parse cache, so no second MeCab pass.
                 outcome = self._run_curation(
@@ -3806,8 +3871,11 @@ class EpisodeProcessor:
                 if state in _NOT_CREATED_REASONS:
                     drops[front] = _NOT_CREATED_REASONS[state]
         forms = getattr(self.anki_service, "last_created_mined_forms", None)
+        refusals = getattr(self.anki_service, "last_refusal_reasons", None)
         result.not_mined = NotMinedReport.from_drops(
-            drops, mined=frozenset(forms) if isinstance(forms, list) else frozenset()
+            drops,
+            mined=frozenset(forms) if isinstance(forms, list) else frozenset(),
+            refusals=refusals if isinstance(refusals, dict) else None,
         )
         return result
 
@@ -4384,15 +4452,23 @@ class EpisodeProcessor:
                 e,
             )
 
-    def _preflight_card_target(self) -> None:
-        """Fail fast on a misconfigured Anki target (Issue #52)."""
-        self.anki_service.verify_card_target()
+    def _preflight_card_target(self, cancelled: Callable[[], bool]) -> None:
+        """Fail fast on a misconfigured Anki target (Issue #52), waiting out a running sync."""
+        verify_card_target_when_free(self.anki_service, self.presenter, cancelled)
 
     def check_offline_dictionary(self) -> None:
         """Fail fast when standard filtering has no usable offline provider."""
         require_usable_offline_provider(
             self.config, self.definition_service, bypass_skips=self.bypass_skips_dictionary_gates
         )
+
+    def _check_ffmpeg(self) -> None:
+        """Fail before the parse and the word review when no picture or audio could be cut."""
+        fields = self.config.anki_fields
+        if not self.preflight_ffmpeg or not (fields.get("picture") or fields.get("audio")):
+            return
+        if not self.media_extractor.ffmpeg_available():
+            raise SetupError(_FFMPEG_REQUIRED_MESSAGE)
 
     def check_resource_staleness(self) -> None:
         """Raise SetupError if any enabled indexed slot needs reimport (4.0).
@@ -4558,8 +4634,8 @@ class EpisodeProcessor:
 
         Raises:
             RuntimeError: if no YouTubeFetcherService was injected.
-            SetupError: note type / field mapping is misconfigured, or no usable
-                offline dictionary is installed.
+            SetupError: note type / field mapping is misconfigured, no usable
+                offline dictionary is installed, or ffmpeg is missing.
             AnkiConnectionError: AnkiConnect is unreachable.
             Any fetcher exception propagates unchanged (no workspace cleanup
             happens here — the worker handles it).
@@ -4616,8 +4692,12 @@ class EpisodeProcessor:
             # The staleness backstop is likewise cheap and fails before the
             # download when an enabled index needs reimport.
             self.check_resource_staleness()
-            self._preflight_card_target()
+            try:
+                self._preflight_card_target(lambda: self.cancelled or cancel_event.is_set())
+            except OperationCancelled:
+                return self._make_cancelled_result(start_time)
             self.check_offline_dictionary()
+            self._check_ffmpeg()
 
             # The fetch stage consults cancel_event directly (fetch_video gets it
             # verbatim and the post-fetch check below polls it); the mining stage

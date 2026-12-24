@@ -246,6 +246,7 @@ def _mine(
         run_temp_root=folder / MEDIA,
         extra_whitelist=frozenset(request.word for request in episode.words),
     )
+    processor.preflight_ffmpeg = False  # _services checked it, unless this kind needs none
     try:
         if prepared and episode.video_file is not None and not dry:
             processor.media_extractor.prepared_media = prepared

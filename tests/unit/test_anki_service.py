@@ -618,26 +618,29 @@ class TestGetExistingVocabulary:
         ):
             service.get_existing_vocabulary()
 
-    def test_request_exception_returns_empty_set(self, test_config):
-        """Should return empty set on generic RequestException."""
+    def test_timeout_raises_the_busy_anki_message(self, test_config):
+        """I1-007: an empty set here would offer every known word for mining."""
         service = AnkiService(test_config)
 
-        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=requests.exceptions.Timeout()):
-            result = service.get_existing_vocabulary()
+        with (
+            patch("anki_miner.services._ankiconnect.requests.post", side_effect=requests.exceptions.Timeout()),
+            pytest.raises(AnkiConnectionError, match="did not answer") as raised,
+        ):
+            service.get_existing_vocabulary()
 
-        assert result == set()
+        assert is_transient_anki_transport_error(raised.value)
 
-    def test_value_error_returns_empty_set(self, test_config):
-        """Should return empty set on ValueError (e.g., bad JSON)."""
+    def test_unreadable_reply_raises(self, test_config):
         service = AnkiService(test_config)
 
-        bad_resp = MagicMock()
+        bad_resp = MagicMock(content=b"")
         bad_resp.json.side_effect = ValueError("No JSON")
 
-        with patch("anki_miner.services._ankiconnect.requests.post", return_value=bad_resp):
-            result = service.get_existing_vocabulary()
-
-        assert result == set()
+        with (
+            patch("anki_miner.services._ankiconnect.requests.post", return_value=bad_resp),
+            pytest.raises(AnkiConnectionError, match="unusable reply"),
+        ):
+            service.get_existing_vocabulary()
 
     def test_skips_empty_field_values(self, test_config):
         """Should skip notes where the word field value is empty."""
@@ -752,21 +755,6 @@ class TestGetExistingVocabulary:
 
         assert result == set()
         assert "No notes found in Anki collection" in caplog.text
-
-    def test_logs_warning_on_request_exception(self, test_config, caplog):
-        """Should log a warning when a RequestException is caught."""
-        service = AnkiService(test_config)
-
-        with (
-            patch(
-                "anki_miner.services._ankiconnect.requests.post", side_effect=requests.exceptions.Timeout("timed out")
-            ),
-            caplog.at_level(logging.WARNING),
-        ):
-            result = service.get_existing_vocabulary()
-
-        assert result == set()
-        assert "Failed to fetch existing vocabulary" in caplog.text
 
     def test_batches_large_note_collections(self, test_config):
         """Should batch notesInfo requests for large collections."""
@@ -920,40 +908,16 @@ class TestExpressionFieldDetection:
 
 
 class TestGetExistingVocabularySecondBatchTimeout:
-    """A Timeout on a LATER notesInfo batch (not the first) must degrade the
-    SAME way as a first-batch failure: empty set + warning, and the cache must
-    stay unpopulated so the next run re-queries.
+    """A Timeout on a LATER notesInfo batch raises like one on the first.
 
-    The whole method runs under one try/except, so a mid-pagination Timeout
-    discards the words already collected from earlier batches — the degraded
-    return is a fresh empty set, NOT a partial result. Pinning this guards
-    against a refactor that accidentally caches the partial set (which would
-    make later-batch words look unknown forever) or returns it as if complete.
+    The words already collected must reach neither the caller nor the session
+    cache: a partial set would make later-batch words look unknown forever.
     """
 
-    def _two_batch_find_resp(self):
-        """1500 note IDs -> two notesInfo batches (1000 + 500)."""
-        return _mock_response(result=list(range(1, 1501)))
-
-    def test_returns_empty_set_not_partial(self, test_config):
+    def test_raises_and_caches_nothing(self, test_config):
         service = AnkiService(test_config)
 
-        find_resp = self._two_batch_find_resp()
-        batch1_resp = _mock_response(result=[{"fields": {"word": {"value": f"語{i}"}}} for i in range(1000)])
-
-        with patch(
-            "anki_miner.services._ankiconnect.requests.post",
-            side_effect=_scripted_post([find_resp, batch1_resp, requests.exceptions.Timeout("batch 2 timed out")]),
-        ):
-            result = service.get_existing_vocabulary()
-
-        # Degraded to empty — the 1000 words from batch 1 are NOT returned.
-        assert result == set()
-
-    def test_logs_warning(self, test_config, caplog):
-        service = AnkiService(test_config)
-
-        find_resp = self._two_batch_find_resp()
+        find_resp = _mock_response(result=list(range(1, 1501)))  # two batches (1000 + 500)
         batch1_resp = _mock_response(result=[{"fields": {"word": {"value": f"語{i}"}}} for i in range(1000)])
 
         with (
@@ -961,23 +925,7 @@ class TestGetExistingVocabularySecondBatchTimeout:
                 "anki_miner.services._ankiconnect.requests.post",
                 side_effect=_scripted_post([find_resp, batch1_resp, requests.exceptions.Timeout("batch 2 timed out")]),
             ),
-            caplog.at_level(logging.WARNING),
-        ):
-            service.get_existing_vocabulary()
-
-        assert "Failed to fetch existing vocabulary" in caplog.text
-
-    def test_cache_stays_none_so_next_call_requeries(self, test_config):
-        """The degraded path returns before assigning the cache; a subsequent
-        call must hit AnkiConnect again rather than serve a cached empty set."""
-        service = AnkiService(test_config)
-
-        find_resp = self._two_batch_find_resp()
-        batch1_resp = _mock_response(result=[{"fields": {"word": {"value": f"語{i}"}}} for i in range(1000)])
-
-        with patch(
-            "anki_miner.services._ankiconnect.requests.post",
-            side_effect=_scripted_post([find_resp, batch1_resp, requests.exceptions.Timeout("batch 2 timed out")]),
+            pytest.raises(AnkiConnectionError),
         ):
             service.get_existing_vocabulary()
 
@@ -5410,12 +5358,33 @@ class TestRejectedNoteNamesTheWord:
             definition="d",
         )
 
+    @pytest.mark.parametrize("scan_admitted", [False, True])
+    def test_one_refused_card_is_left_out_and_the_rest_are_added(self, scan_admitted, test_config, make_tokenized_word):
+        """I1-014: a refusal at the check costs that card, as one at addNotes does."""
+        from dataclasses import replace
+
+        service = AnkiService(replace(test_config, excluded_decks=("Archive",)) if scan_admitted else test_config)
+        service._existing_vocab_cache = set()
+        items = [self._payload(make_tokenized_word, word) for word in ("犬", "猫", "鳥")]
+        ok = {"canAdd": True, "error": None}
+        reason = "cannot create note because it is empty"
+        probe = _mock_response(result=[ok, {"canAdd": False, "error": reason}, ok])
+        added = _mock_response(result=[100, 101])
+
+        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=[probe, added]) as mock_post:
+            assert service.create_cards_batch(items) == [100, 101]
+
+        assert len(mock_post.call_args_list[1][1]["json"]["params"]["notes"]) == 2
+        assert service.last_created_mined_forms == ["犬", "鳥"]
+        assert service.last_not_created == {"猫": "refused"}
+        assert service.last_refusal_reasons == {"猫": reason}
+        assert service.last_skipped_duplicates == 0
+
     def test_non_duplicate_rejection_names_the_word(self, test_config, make_tokenized_word):
         service = AnkiService(test_config)
-        items = [self._payload(make_tokenized_word, "犬"), self._payload(make_tokenized_word, "猫")]
+        items = [self._payload(make_tokenized_word, "猫")]
         probe = _mock_response(
             result=[
-                {"canAdd": True, "error": None},
                 {"canAdd": False, "error": "cannot create note because it is empty"},
             ]
         )
@@ -5434,10 +5403,9 @@ class TestRejectedNoteNamesTheWord:
         config = replace(test_config, excluded_decks=("Archive",))
         service = AnkiService(config)
         service._existing_vocab_cache = set()
-        items = [self._payload(make_tokenized_word, "犬"), self._payload(make_tokenized_word, "猫")]
+        items = [self._payload(make_tokenized_word, "猫")]
         probe = _mock_response(
             result=[
-                {"canAdd": True, "error": None},
                 {"canAdd": False, "error": "field mapping is wrong"},
             ]
         )
@@ -5457,9 +5425,9 @@ class TestRejectedNoteNamesTheWord:
         config = replace(test_config, excluded_decks=("Archive",))
         service = AnkiService(config)
         service._existing_vocab_cache = set()
-        items = [self._payload(make_tokenized_word, "犬"), self._payload(make_tokenized_word, "猫")]
+        items = [self._payload(make_tokenized_word, "猫")]
         unsupported = _mock_response(error="unsupported action")
-        addible = _mock_response(result=[True, False])
+        addible = _mock_response(result=[False])
 
         with (
             patch(

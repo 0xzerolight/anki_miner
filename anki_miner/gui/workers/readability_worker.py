@@ -64,8 +64,7 @@ class ReadabilityWorker(FileQueueWorker):
             if self.is_cancelled:
                 return
             try:
-                # Not degraded: an empty set on a timeout would read as "0% known".
-                vocabulary = services.anki_service.get_existing_vocabulary(allow_degraded=False)
+                vocabulary = services.anki_service.get_existing_vocabulary()
             except AnkiConnectionError as exc:
                 # Anki simply not running is expected: one WARNING line, not the
                 # traceback run() would write (report_failure's rule).

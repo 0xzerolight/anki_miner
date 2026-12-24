@@ -68,14 +68,14 @@ def spaced_missing_reason(
         if getattr(sys, "frozen", False):
             return (
                 f"{english_name} mining needs the {english_name} language pack. "
-                "Download it in Settings -> Mining Language."
+                "Download it in Settings → Mining Language."
             )
         if not runtime:
             return (
                 f'{english_name} mining needs spaCy. Install with: pip install "anki-miner[{code}]" - '
-                f"or download the {english_name} pack in Settings -> Mining Language."
+                f"or download the {english_name} pack in Settings → Mining Language."
             )
         needed = model_package if not model else ", ".join(missing)
-        return f"{english_name} mining needs {needed}. Download the {english_name} pack in Settings -> Mining Language."
+        return f"{english_name} mining needs {needed}. Download the {english_name} pack in Settings → Mining Language."
 
     return reason

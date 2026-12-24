@@ -60,7 +60,7 @@ class TestUnavailableReason:
 
         reason = availability.zh_missing_required_reason()
 
-        assert reason == ("Chinese mining needs the Chinese language pack. Download it in Settings -> Mining Language.")
+        assert reason == ("Chinese mining needs the Chinese language pack. Download it in Settings → Mining Language.")
         assert "pip install" not in (reason or "")
 
     def test_a_pip_build_is_unaffected_by_the_frozen_tier(self, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -77,7 +77,7 @@ class TestUnavailableReason:
 
         reason = availability.zh_missing_required_reason() or ""
 
-        assert "Settings -> Mining Language" in reason
+        assert "Settings → Mining Language" in reason
 
     def test_the_optional_tier_never_names_the_pack(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """The full-stack list is a report with no product caller; the button
@@ -88,7 +88,7 @@ class TestUnavailableReason:
         reason = availability.zh_unavailable_reason() or ""
 
         assert 'pip install "anki-miner[zh]"' in reason
-        assert "Settings -> Mining Language" not in reason
+        assert "Settings → Mining Language" not in reason
 
 
 def test_zh_modules_never_import_the_extra_at_module_level() -> None:

@@ -241,6 +241,16 @@ class TestNotMinedCopy:
         ).merged(NotMinedReport.from_drops({"a": NotMinedReason.I_PLUS_ONE}))
         assert result_copy.not_mined_lines(report) == [(NotMinedReason.KNOWN, "Already known (1): a")]
 
+    def test_refused_words_are_grouped_by_ankis_reason(self):
+        empty = "cannot create note because it is empty"
+        report = NotMinedReport.from_drops(
+            dict.fromkeys(("a", "b", "c"), NotMinedReason.ANKI_FAILED), refusals={"a": empty}
+        ).merged(NotMinedReport.from_drops({"d": NotMinedReason.ANKI_FAILED}, refusals={"d": empty}))
+        assert result_copy.not_mined_lines(report) == [
+            (NotMinedReason.ANKI_FAILED, "Anki did not confirm the card (2): b, c"),
+            (NotMinedReason.ANKI_FAILED, f"Anki did not confirm the card (2): a, d — {empty}"),
+        ]
+
     @pytest.mark.parametrize("reason", list(NotMinedReason))
     def test_every_reason_has_a_label_without_a_trailing_stop(self, reason):
         label = result_copy.not_mined_label(reason)

@@ -29,7 +29,7 @@ def test_without_the_pack_the_reason_names_the_download(monkeypatch):
     assert availability.data_root() is None
     reason = availability.fa_missing_reason()
     assert reason is not None
-    assert "Settings -> Mining Language" in reason
+    assert "Settings → Mining Language" in reason
 
 
 def test_with_the_pack_nothing_is_missing(monkeypatch, tmp_path):

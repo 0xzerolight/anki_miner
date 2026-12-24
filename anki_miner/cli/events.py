@@ -134,5 +134,6 @@ class EventProgress:
         pass
 
     def on_error(self, item_description: str, error_message: str) -> None:
-        """Emit a per-item error as an error message."""
-        self._sink.emit("message", level="error", text=f"{item_description}: {error_message}")
+        """Emit a per-item or whole-step error as an error message."""
+        text = f"{item_description}: {error_message}" if item_description else error_message
+        self._sink.emit("message", level="error", text=text)

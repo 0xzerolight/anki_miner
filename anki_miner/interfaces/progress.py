@@ -55,7 +55,8 @@ class ProgressCallback(Protocol):
         """Called when an item fails.
 
         Args:
-            item_description: Description of the failed item
+            item_description: Description of the failed item; empty when
+                the message covers a whole step
             error_message: Error message
         """
         ...
