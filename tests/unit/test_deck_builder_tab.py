@@ -356,6 +356,7 @@ class _FakeWorker(QObject):
     item_pairs_progress = pyqtSignal(str, int, int)
     item_completed = pyqtSignal(str, int)
     item_failed = pyqtSignal(str, str, int)
+    item_interrupted = pyqtSignal(str, int)
     queue_finished = pyqtSignal(int, object, object)
     error = pyqtSignal(str)
     finished = pyqtSignal()
@@ -762,6 +763,19 @@ def test_cancelled_build_with_cards_logs_the_created_count(ready_tab, workers):
     ready_tab.presenter.show_info.assert_any_call(
         "Created 2 cards in deck 'My Show'; the candidate words cover ~80.0% of tokens."
     )
+
+
+def test_cancelled_build_counts_its_cards_in_the_receipt(ready_tab, workers):
+    ready_tab.build_button.click()
+    worker = workers[0]
+
+    ready_tab.cancel_button.click()
+    worker.item_interrupted.emit("id", 124)
+    worker.end(total_cards=124)
+
+    receipt = ready_tab._receipt_widget.receipt
+    assert receipt.outcome is TerminalOutcome.CANCELLED
+    assert (receipt.items_completed, receipt.items_failed, receipt.notes_added) == (0, 0, 124)
 
 
 def test_cancelled_build_with_no_cards_logs_nothing_extra(ready_tab, workers):
