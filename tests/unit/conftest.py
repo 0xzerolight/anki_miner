@@ -60,6 +60,18 @@ def _word_is_the_first_field(request, monkeypatch):
     monkeypatch.setattr(AnkiService, "_note_type_first_field", lambda self: self.config.anki_fields["word"])
 
 
+@pytest.fixture(autouse=True)
+def _anki_media_folder_unknown(monkeypatch):
+    """Sending dictionary images first asks Anki where its media folder is (``getMediaDirPath``).
+
+    Stubbed for the tests that feed AnkiConnect a fixed reply list: the folder is
+    unknown, so every image is sent. ``TestDictMediaAlreadyInAnki`` restores it.
+    """
+    from anki_miner.services.anki_media_store import AnkiMediaStore
+
+    monkeypatch.setattr(AnkiMediaStore, "_ask_local_media_dir", lambda self: None)
+
+
 @pytest.fixture
 def patch_heavy_init(monkeypatch):
     """Return ``apply(config, *, stub_run_validation=True, stub_first_run_setup=True)``.

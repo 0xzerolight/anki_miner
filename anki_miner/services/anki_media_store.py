@@ -22,9 +22,11 @@ import hashlib
 import html
 import logging
 import re
+import unicodedata
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions import AnkiConnectionError
@@ -362,11 +364,48 @@ class AnkiMediaStore:
         # sanitize a name or choose a collision-safe suffix; later payloads must
         # reuse that exact answer instead of the logical src.
         self._dict_media_names: dict[str, str] = {}
+        # Anki's media folder, once asked; None when it is not one we can read.
+        self._local_media_dir: Path | None = None
+        self._media_dir_asked = False
 
     def forget_sent_dict_media(self) -> None:
         """Forget which dict-media files were shipped, so the next run ships its own."""
         self._dict_media_uploaded.clear()
         self._dict_media_names.clear()
+        self._local_media_dir = None
+        self._media_dir_asked = False
+
+    def _ask_local_media_dir(self) -> Path | None:
+        """Anki's ``collection.media`` when this machine can read it, asked once per run; else ``None``.
+
+        Only for an Anki on a loopback address: another computer's answer can
+        name a path that exists here too, holding this computer's collection.
+        """
+        if not self._media_dir_asked:
+            self._media_dir_asked = True
+            try:
+                if urlsplit(self.config.ankiconnect_url).hostname not in ("127.0.0.1", "localhost", "::1"):
+                    return None
+                answer = post_action(self.config.ankiconnect_url, "getMediaDirPath", timeout=15)
+                if isinstance(answer, str) and answer and Path(answer).is_dir():
+                    self._local_media_dir = Path(answer)
+            except (AnkiConnectionError, OSError, ValueError) as e:
+                logger.debug("Anki media folder unknown, sending every dictionary image: %s", e)
+        return self._local_media_dir
+
+    @staticmethod
+    def _already_in_anki(media_dir: Path | None, filename: str, action: dict) -> bool:
+        """Whether ``media_dir`` holds the action's exact bytes under ``filename``.
+
+        ``storeMediaFile`` with ``deleteExisting: false`` would then write nothing
+        and answer ``filename``. Anki turns a name into NFC, so any other one is sent.
+        """
+        if media_dir is None or not unicodedata.is_normalized("NFC", filename):
+            return False
+        try:
+            return (media_dir / filename).read_bytes() == base64.b64decode(action["params"]["data"])
+        except (OSError, ValueError):
+            return False
 
     def store_files(self, paths_by_filename: dict[str, Path]) -> dict[str, str]:
         """Upload files to Anki's media collection; return the confirmed names.
@@ -653,7 +692,9 @@ class AnkiMediaStore:
         """Upload the dict-media files the HTML references; return the confirmed names.
 
         The engine behind :meth:`upload_dict_media`, for callers that hold field
-        HTML rather than ``CardPayload`` objects (Card Backfill). Returns
+        HTML rather than ``CardPayload`` objects (Card Backfill). A file Anki's
+        media folder already holds is not sent again: AnkiConnect lists that
+        whole folder for every file it stores. Returns
         ``{logical src: name Anki confirmed}`` for every src stored this store's
         lifetime; a referenced src absent from it was not stored (missing on
         disk or rejected) and must not be written as-is.
@@ -690,6 +731,10 @@ class AnkiMediaStore:
                 # Anki's default is destructive. Preserve an existing
                 # different-bytes collection file and adopt the returned name.
                 action["params"]["deleteExisting"] = False
+                if self._already_in_anki(self._ask_local_media_dir(), src, action):
+                    self._dict_media_uploaded.add(src)
+                    self._dict_media_names[src] = src
+                    continue
                 items.append((src, action))
 
         # Shared with the screenshot/audio path: chunks bounded by action count
