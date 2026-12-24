@@ -498,6 +498,13 @@ def test_a_formulas_hidden_tex_source_is_dropped() -> None:
     assert _post_text(page) == [*_POST, "The walker's law is E=m, as everyone knows."]
 
 
+@pytest.mark.parametrize("tag", ["video", "audio"])
+def test_a_players_fallback_line_is_dropped(tag: str) -> None:
+    player = f'<{tag} controls><source src="a.mp4">Your browser does not support the {tag} tag.</{tag}>'
+
+    assert _post_text(f"<html><body><article>{player}{_POST_HTML}</article></body></html>") == _POST
+
+
 def test_source_label_with_only_a_site() -> None:
     assert WebArticle(url="u", title="", site="example.com", text="x").source_label == "example.com"
 

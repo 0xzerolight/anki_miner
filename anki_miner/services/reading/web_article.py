@@ -69,6 +69,8 @@ _DROP_TAGS = frozenset(
         "object",
         "embed",
         "canvas",
+        "video",
+        "audio",
     }
 )
 _DROP_ROLES = frozenset({"navigation", "banner", "contentinfo", "complementary", "search", "dialog"})
