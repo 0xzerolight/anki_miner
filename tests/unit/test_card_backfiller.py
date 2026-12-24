@@ -143,8 +143,8 @@ class FakeFrequencyService:
     def is_available(self) -> bool:
         return self.available
 
-    def lookup_all(self, term, reading):
-        return self.table.get((term, reading), [])
+    def lookup_all_many(self, pairs):
+        return [self.table.get(pair, []) for pair in pairs]
 
 
 class FakeDefinitionService:
@@ -682,6 +682,32 @@ class TestScanFrequency:
         plan = scan_backfill(anki, backfill_config, _services(freq=freq), _options({"frequency"}))
         assert "JPDB" in _changes_by_key(plan, 1)["frequency"]
 
+    def test_a_chunk_is_two_lookups_and_the_retry_covers_only_the_misses(self, backfill_config):
+        calls: list[list[tuple[str, str]]] = []
+
+        class RecordingFrequency(FakeFrequencyService):
+            def lookup_all_many(self, pairs):
+                calls.append(list(pairs))
+                return super().lookup_all_many(pairs)
+
+        anki = FakeAnkiService(
+            {
+                1: _note(1, word="猫", ExpressionReading="ねこ", Frequency=""),
+                2: _note(2, word="犬", ExpressionReading="いぬ", Frequency="<ul>old</ul>"),
+                3: _note(3, word="食べた", ExpressionReading="たべた", Frequency=""),
+                4: _note(4, word="鳥", ExpressionReading="とり", Frequency=""),
+            }
+        )
+        freq = RecordingFrequency({("猫", "ねこ"): [("JPDB", 42, None)], ("食べる", "たべた"): [("JPDB", 9, None)]})
+        plan = scan_backfill(anki, backfill_config, _services(freq=freq), _options({"frequency"}))
+        assert calls == [
+            [("猫", "ねこ"), ("食べた", "たべた"), ("鳥", "とり")],
+            [("食べる", "たべた")],
+        ]
+        assert "42" in _changes_by_key(plan, 1)["frequency"]
+        assert "9" in _changes_by_key(plan, 3)["frequency"]
+        assert [note.note_id for note in plan.notes] == [1, 3]
+
     def test_different_kanji_lemma_is_not_used_as_frequency_fallback(
         self,
         backfill_config,
@@ -693,11 +719,9 @@ class TestScanFrequency:
             return [SyntheticToken(text, "動詞", "*", "掛ける", "カケル")]
 
         class RecordingFrequency(FakeFrequencyService):
-            def lookup_all(self, term, reading):
-                calls.append((term, reading))
-                if term == "掛ける":
-                    return [("wrong homograph", 7, None)]
-                return []
+            def lookup_all_many(self, pairs):
+                calls.extend(pairs)
+                return [[("wrong homograph", 7, None)] if term == "掛ける" else [] for term, _reading in pairs]
 
         monkeypatch.setattr(
             "anki_miner.services.card_backfiller.get_shared_tagger",

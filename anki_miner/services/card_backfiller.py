@@ -74,7 +74,7 @@ from anki_miner.services.dictionary.card_style_block import (
     is_legacy_markup,
     refresh_style_block,
 )
-from anki_miner.services.frequency.multi_frequency_service import harmonic_rank
+from anki_miner.services.frequency.multi_frequency_service import FreqSources, harmonic_rank
 from anki_miner.services.frequency.render import render_frequency_html
 from anki_miner.services.morphology import extract_lemma
 from anki_miner.services.pitch_accent.render import (
@@ -630,6 +630,7 @@ def _scan_backfill_impl(
         contexts: list[_NoteContext | None] = [None] * len(identities)
         definitions: list[str | None] = []
         glossaries: list[str | None] = []
+        frequencies: list[FreqSources] = []
         if any(note_keys):
             # The chunk's attested readings as one batch, the prefetch-then-emit
             # shape mining uses — only for a profile whose reading tier asks for
@@ -661,6 +662,11 @@ def _scan_backfill_impl(
                 stacked_definition=profile.stacked_definition,
                 is_cancelled=is_cancelled,
             )
+            if selected & _FREQ_KEYS:
+                frequencies = _chunk_frequency_lookups(
+                    frequency_service,
+                    [ctx if keys & _FREQ_KEYS else None for ctx, keys in zip(contexts, note_keys, strict=True)],
+                )
 
         # Progress and cancellation are per NOTE, not per chunk. Every other
         # proposal is a local lookup, so a chunk-boundary tick was invisible;
@@ -683,7 +689,7 @@ def _scan_backfill_impl(
                     note_keys[idx],
                     options,
                     pitch_service=pitch_service,
-                    frequency_service=frequency_service,
+                    frequency_sources=frequencies[idx] if frequencies else [],
                     definition=definitions[idx],
                     glossary=glossaries[idx],
                     dict_css_entries=dict_css_entries,
@@ -1050,7 +1056,7 @@ def _compute_note_changes(
     options: BackfillOptions,
     *,
     pitch_service: Any,
-    frequency_service: Any,
+    frequency_sources: FreqSources,
     definition: str | None,
     glossary: str | None,
     dict_css_entries: list[tuple[str, str, str]],
@@ -1080,7 +1086,7 @@ def _compute_note_changes(
         proposals.update(_pitch_proposals(ctx, config, selected, pitch_service))
 
     if selected & _FREQ_KEYS:
-        proposals.update(_frequency_proposals(ctx, selected, frequency_service))
+        proposals.update(_frequency_proposals(selected, frequency_sources))
 
     if "definition" in selected and definition:
         proposals["definition"] = definition
@@ -1298,28 +1304,44 @@ def _pitch_proposals(
     return proposals
 
 
-def _frequency_proposals(
-    ctx: _NoteContext,
-    selected: frozenset[str],
+def _chunk_frequency_lookups(
     frequency_service: Any,
-) -> dict[str, str]:
-    """Frequency display/sort values (the _phase2 recipe).
+    contexts: Sequence[_NoteContext | None],
+) -> list[FreqSources]:
+    """Batch the chunk's per-source ranks (the _phase2 recipe); ``[]`` for a ``None`` context.
 
     Keyed on mined_form + hiragana reading with the WHOLE-RESULT miss-only
     lemma fallback (never per-source — Issues #19/#5; see the long rationale
-    in EpisodeProcessor._phase2_filter, mirrored here). A miss proposes NO sort
-    value at all, mirroring mining: the field never claims a rank the word
-    does not have.
+    in EpisodeProcessor._phase2_filter, mirrored here).
     """
-    sources = frequency_service.lookup_all(ctx.mined_form, ctx.reading)
-    if (
-        not sources
+    results: list[FreqSources] = [[] for _ in contexts]
+    wanted = [(idx, ctx) for idx, ctx in enumerate(contexts) if ctx is not None]
+    if not wanted:
+        return results
+    found = frequency_service.lookup_all_many([(ctx.mined_form, ctx.reading) for _idx, ctx in wanted])
+    for (idx, _ctx), sources in zip(wanted, found, strict=True):
+        results[idx] = sources
+    retry = [
+        (idx, ctx)
+        for idx, ctx in wanted
+        if not results[idx]
         and ctx.lemma
         and ctx.lemma != ctx.mined_form
         and _differs_by_okurigana_only(ctx.mined_form, ctx.lemma)
-    ):
-        sources = frequency_service.lookup_all(ctx.lemma, ctx.reading)
+    ]
+    if retry:
+        found = frequency_service.lookup_all_many([(ctx.lemma, ctx.reading) for _idx, ctx in retry])
+        for (idx, _ctx), sources in zip(retry, found, strict=True):
+            results[idx] = sources
+    return results
 
+
+def _frequency_proposals(selected: frozenset[str], sources: FreqSources) -> dict[str, str]:
+    """Frequency display/sort values from one note's per-source ranks.
+
+    A miss proposes NO sort value at all, mirroring mining: the field never
+    claims a rank the word does not have.
+    """
     proposals: dict[str, str] = {}
     if "frequency" in selected and sources:
         rendered = render_frequency_html(sources)
