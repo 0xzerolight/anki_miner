@@ -1497,6 +1497,7 @@ class EpisodeProcessor:
             # on failure we drop the user ignore list and fall back to Anki's
             # existing vocabulary, warning and continuing rather than bubbling the
             # sqlite3.OperationalError into process_episode's generic except.
+            # Only the first failure loses words the user marked, so only it is said.
             user_words: set[str] = set()
             if self.known_word_db and self.known_word_db.is_available():
                 try:
@@ -1505,6 +1506,13 @@ class EpisodeProcessor:
                     logger.warning(
                         "Could not read the user ignore list from known_words.db (%s); proceeding without it this run.",
                         e,
+                    )
+                    self.presenter.show_warning(
+                        QCoreApplication.translate(
+                            "EpisodeProcessor",
+                            "Your known-words list could not be read. "
+                            "Words you marked as known may appear in this run.",
+                        )
                     )
 
             if self.config.use_known_words_db and self.known_word_db and self.known_word_db.is_available():
