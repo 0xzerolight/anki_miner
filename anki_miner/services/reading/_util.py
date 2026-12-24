@@ -13,9 +13,11 @@ from __future__ import annotations
 
 import codecs
 import logging
+import lzma
 import re
 import unicodedata
 import zipfile
+import zlib
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -39,6 +41,19 @@ logger = logging.getLogger(__name__)
 # MB in practice; 64 MiB is far above any real volume while still bounding a
 # hostile multi-GB file (mirrors the Yomitan importer's capped index.json peek).
 MAX_MOKURO_JSON_BYTES = 64 * 1024 * 1024
+
+# What ZipFile raises for an archive or member it cannot read: a damaged
+# directory or data, an encrypted member (RuntimeError), a compression method
+# it does not have (NotImplementedError).
+_UNREADABLE_MEMBER_ERRORS = (
+    zipfile.BadZipFile,
+    RuntimeError,
+    NotImplementedError,
+    OSError,
+    EOFError,
+    zlib.error,
+    lzma.LZMAError,
+)
 
 # The message every reading source passes to raise_if_cancelled. One constant
 # so the five loaders (subtitle, mokuro, aozora, text, epub) can't drift from
@@ -82,7 +97,7 @@ def read_zip_member_text_capped(
     declared ``file_size`` is checked against ``cap`` before any bytes are
     read (CPython enforces the declared size/CRC at read time, so a lying
     header can't overshoot the gate). Every failure mode — missing/corrupt
-    archive, missing member, over-cap member, non-UTF-8 bytes — raises
+    archive, missing, encrypted or damaged member, over-cap member, non-UTF-8 bytes — raises
     :class:`SetupError` so callers get one exception type to wrap or skip.
     ``log_failures=False`` lets a hot-loop caller centralize and cap the same
     translated diagnostic without changing which exception is raised.
@@ -104,7 +119,7 @@ def read_zip_member_text_capped(
             if info.file_size > cap:
                 raise SetupError(f"{description} '{entry}' is too large to mine.")
             raw = zf.read(entry)
-    except (zipfile.BadZipFile, OSError) as e:
+    except _UNREADABLE_MEMBER_ERRORS as e:
         if log_failures:
             logger.debug(
                 "Reading archive text failed: archive=%s entry=%s error=%s detail=%s",
