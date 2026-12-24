@@ -180,13 +180,15 @@ class YouTubeSettingsPanel(FormPanel):
 
         self.ytdlp_status_label = QLabel("")
         self.ytdlp_status_label.setObjectName("validation-status")
+        # The "yt-dlp is N days old" warning is a full sentence: it wraps inside
+        # the row instead of pushing the page wider than the window.
+        self.ytdlp_status_label.setWordWrap(True)
 
         ytdlp_container = QWidget()
         ytdlp_row = QHBoxLayout(ytdlp_container)
         ytdlp_row.setContentsMargins(0, 0, 0, 0)
         ytdlp_row.addWidget(self.update_ytdlp_button)
-        ytdlp_row.addWidget(self.ytdlp_status_label)
-        ytdlp_row.addStretch()
+        ytdlp_row.addWidget(self.ytdlp_status_label, 1)
         self.add_field(
             self.tr("yt-dlp"),
             ytdlp_container,
