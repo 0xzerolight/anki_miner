@@ -310,7 +310,6 @@ class FilteringSettingsPanel(FormPanel):
         # enabled. The cap is in rows so it still shows five decks at 150% text.
         configure_data_view(self.excluded_decks_list)
         install_copy_rows(self.excluded_decks_list)
-        self.excluded_decks_list.setMaximumHeight(_EXCLUDED_DECK_ROWS * data_row_height(self.excluded_decks_list))
         # C09: an empty list is one line, not an empty bordered box.
         self.excluded_decks_empty_label = QLabel(self.tr("No decks excluded."))
         self.excluded_decks_empty_label.setObjectName("helper-text")
@@ -678,6 +677,10 @@ class FilteringSettingsPanel(FormPanel):
             # Removing the last deck clears the selection and then the list, so
             # Remove is disabled and hidden while it holds focus; Add is what is left.
             self.hand_off_focus(self.remove_deck_button, self.add_deck_button)
+        # As tall as its decks, up to the cap: one deck is not a five-row box.
+        rows = min(max(self.excluded_decks_list.count(), 1), _EXCLUDED_DECK_ROWS)
+        frame = 2 * self.excluded_decks_list.frameWidth()
+        self.excluded_decks_list.setFixedHeight(rows * data_row_height(self.excluded_decks_list) + frame)
         self.excluded_decks_list.setVisible(not empty)
         self.excluded_decks_empty_label.setVisible(empty)
         self.remove_deck_button.setVisible(not empty)
