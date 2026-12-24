@@ -221,7 +221,7 @@ def test_one_publisher_down_never_stops_the_rest():
     )
     assert [u.resource.slot_id for u in check.updates] == ["b"]
     assert [(r.slot_id, msg) for r, msg in check.failures] == [("j", "offline")]
-    assert check.reached
+    assert check.reached and not check.offline
 
 
 def test_an_unparseable_published_revision_fails_only_that_publisher():
@@ -242,12 +242,13 @@ def test_nobody_reached_is_not_a_completed_check():
     def fetch(url):
         raise requests.Timeout("slow")
 
-    assert ru.check_for_updates([_resource(), _resource(slot_id="b")], fetch=fetch).reached is False
+    check = ru.check_for_updates([_resource(), _resource(slot_id="b")], fetch=fetch)
+    assert check.reached is False and check.offline
 
 
 def test_a_published_index_without_revision_is_a_failure():
     check = ru.check_for_updates([_resource()], fetch=lambda url: {"title": "T"})
-    assert check.updates == () and len(check.failures) == 1
+    assert check.updates == () and len(check.failures) == 1 and not check.offline
 
 
 def test_nothing_updatable_counts_as_reached():

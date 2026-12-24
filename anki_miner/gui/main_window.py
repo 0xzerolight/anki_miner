@@ -1646,12 +1646,23 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             self.status_bar.set_operation(self.tr("None of your dictionaries publish updates."), "info")
         elif not result.reached:
             self.status_bar.set_operation(
-                tr_format(self.tr("Could not check for dictionary updates: %1"), result.failures[0][1]), "error"
+                (
+                    self.tr("Could not check for dictionary updates. Check your internet connection.")
+                    if result.offline
+                    else self.tr("Could not check for dictionary updates. Try again later.")
+                ),
+                "error",
+            )
+        elif len(result.failures) == 1:
+            failed = result.failures[0][0]
+            self.status_bar.set_operation(
+                tr_format(self.tr("Could not check %1. The others are up to date."), failed.title or failed.slot_id),
+                "warning",
             )
         elif result.failures:
             self.status_bar.set_operation(
-                tr_format(self.tr("Dictionaries are up to date (%1 could not be checked)."), str(len(result.failures))),
-                "success",
+                tr_format(self.tr("Could not check %1 dictionaries. The others are up to date."), len(result.failures)),
+                "warning",
             )
         else:
             self.status_bar.set_operation(self.tr("Dictionaries are up to date."), "success")
