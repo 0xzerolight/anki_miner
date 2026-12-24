@@ -139,6 +139,7 @@ def _publishing_screens():
     from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
     from anki_miner.gui.widgets.tracks_tab import TracksTab
     from anki_miner.gui.widgets.video_ocr_tab import VideoOcrTab
+    from anki_miner.gui.widgets.volume_tab import VolumeTab
     from anki_miner.gui.widgets.youtube_tab import YouTubeTab
 
     return (
@@ -163,6 +164,7 @@ def _publishing_screens():
         ReadabilityTab,
         TracksTab,
         VideoOcrTab,
+        VolumeTab,
     )
 
 

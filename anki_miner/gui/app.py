@@ -97,6 +97,7 @@ from anki_miner.gui.widgets.subtitles_tab import SubtitlesTab
 from anki_miner.gui.widgets.tracks_tab import TracksTab
 from anki_miner.gui.widgets.video_ocr_tab import VideoOcrTab
 from anki_miner.gui.widgets.video_tab import VideoTab
+from anki_miner.gui.widgets.volume_tab import VolumeTab
 from anki_miner.gui.widgets.youtube_tab import YouTubeTab
 from anki_miner.languages import AVAILABLE_LANGUAGES
 from anki_miner.languages.registry import config_language, get_profile
@@ -1426,11 +1427,11 @@ def _connect_anki_reachable(
 ) -> None:
     """Re-drive the deck / note-type fetches once a sweep has reached Anki.
 
-    Four screens fetch a list from AnkiConnect when they are first shown. Start
-    Anki Miner before Anki and all four fail, and their ``showEvent`` has
+    Five screens fetch a list from AnkiConnect when they are first shown. Start
+    Anki Miner before Anki and all five fail, and their ``showEvent`` has
     already fired — so System Health's "Re-check now" repainted the health rows
     while "Could not load decks" stayed on screen, with Deck Filter, Card
-    Backfill and Reading → Anki Deck offering no refresh button at all.
+    Backfill, Volume and Reading → Anki Deck offering no refresh button at all.
 
     Every slot no-ops when its list is already loaded, so this costs nothing on
     a healthy session. Extracted from ``main()`` so the connections are
@@ -1443,6 +1444,7 @@ def _connect_anki_reachable(
     if subtitles_tab is not None:
         window.anki_reachable.connect(subtitles_tab.deck_filter_tab.ensure_decks)
         window.anki_reachable.connect(subtitles_tab.backfill_tab.ensure_decks)
+        window.anki_reachable.connect(subtitles_tab.volume_tab.ensure_decks)
     if reading_tab is not None:
         window.anki_reachable.connect(reading_tab.deck_tab.ensure_decks)
 
@@ -2117,7 +2119,7 @@ def _connect_run_options(window: MainWindow, root: QWidget) -> None:
             run_options_changed.connect(window.update_config)
 
 
-# The eleven Utilities screens by class. The mining marker is made at start,
+# The twelve Utilities screens by class. The mining marker is made at start,
 # before Utilities is built, from the same screen types it always read.
 _UTILITY_SCREEN_TYPES: tuple[type[QWidget], ...] = (
     SubtitleCreationTab,
@@ -2131,6 +2133,7 @@ _UTILITY_SCREEN_TYPES: tuple[type[QWidget], ...] = (
     ReadabilityTab,
     TracksTab,
     VideoOcrTab,
+    VolumeTab,
 )
 
 
@@ -2153,8 +2156,8 @@ def _build_utilities_tab(window: MainWindow, *, suppress_optional_startup: bool)
     _connect_video_ocr_install(window, subtitles_tab, lambda: _built_settings_tab(window))
     # Utilities -> Download offers the same yt-dlp repair as Video -> YouTube.
     _connect_ytdlp_download(window, subtitles_tab.download_tab)
-    # A validation sweep that reached Anki re-drives Deck Filter's and Card
-    # Backfill's deck fetches that failed while Anki was closed.
+    # A validation sweep that reached Anki re-drives Deck Filter's, Card
+    # Backfill's and Volume's deck fetches that failed while Anki was closed.
     _connect_anki_reachable(window, subtitles_tab=subtitles_tab)
     # Task-registry publication (W5): see compose_main_window.
     for screen in (
@@ -2169,6 +2172,7 @@ def _build_utilities_tab(window: MainWindow, *, suppress_optional_startup: bool)
         subtitles_tab.readability_tab,
         subtitles_tab.tracks_tab,
         subtitles_tab.video_ocr_tab,
+        subtitles_tab.volume_tab,
     ):
         screen.bind_task_registry(window.task_registry)
     _connect_run_options(window, subtitles_tab)
@@ -2321,7 +2325,7 @@ def compose_main_window(
     # ticking wait clock and the "Finishing <phase>" explanation behind Cancel,
     # and only their pinned bars showed a stage. Every remaining screen that
     # runs work is bound here, in one place, once its tab exists (Utilities'
-    # eleven by its builder). Binding is inert on a screen that declares no
+    # twelve by its builder). Binding is inert on a screen that declares no
     # TASK_ID, and it never touches worker ownership -- that stays on the
     # screen that started the run.
     published = (

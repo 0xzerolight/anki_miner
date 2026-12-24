@@ -22,7 +22,7 @@ import hashlib
 import html
 import logging
 import re
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 
@@ -442,6 +442,53 @@ class AnkiMediaStore:
         if not by_path:
             return {}
         return {orig_by_sent[sent]: stored for sent, stored in self._store_media_chunk(by_path).items()}
+
+    def replace_files(self, paths_by_filename: Mapping[str, Path]) -> set[str]:
+        """Store files under their exact names, over whatever Anki holds there; return the replaced names.
+
+        For media that notes already reference (the Volume tool), so no
+        content-addressed rename: ``storeMediaFile`` with its default
+        ``deleteExisting``. A name counts only when Anki answers with that same
+        name; under any other one the notes would keep playing the old file.
+        By path first, then inline, as :meth:`store_files` sends.
+        """
+        stored: dict[str, str] = {}
+        pending = dict(paths_by_filename)
+        for by_path in (True, False):
+            # An unreadable or over-cap file is warned about here and dropped.
+            actions = [
+                (name, action)
+                for name, path in pending.items()
+                if (action := _build_store_media_action(name, path, by_path=by_path)) is not None
+            ]
+            for chunk in _chunk_media_actions(actions):
+                stored.update(self._store_media_chunk(chunk))
+            pending = {name: pending[name] for name, _action in actions if name not in stored}
+        for name, actual in stored.items():
+            if actual != name:
+                logger.warning("Anki stored a replacement under another name: sent=%s stored=%s", name, actual)
+        return {name for name, actual in stored.items() if actual == name}
+
+    def retrieve_files(self, filenames: Sequence[str]) -> dict[str, bytes]:
+        """Read media files back in one ``multi``; a file Anki does not have is absent from the answer.
+
+        Through AnkiConnect rather than the media folder, so a remote Anki works.
+        """
+        actions = [
+            {"action": "retrieveMediaFile", "version": 6, "params": {"filename": filename}} for filename in filenames
+        ]
+        found: dict[str, bytes] = {}
+        sub_results = post_multi(self.config.ankiconnect_url, actions, timeout=_MEDIA_TIMEOUT_S)
+        for filename, sub_result in zip(filenames, sub_results, strict=True):
+            data = sub_result.get("result") if isinstance(sub_result, dict) else sub_result
+            if isinstance(sub_result, dict) and sub_result.get("error"):
+                logger.warning("Failed to read media file %s from Anki: %s", filename, sub_result["error"])
+            elif isinstance(data, str) and data:  # false: no such file
+                try:
+                    found[filename] = base64.b64decode(data)
+                except ValueError as e:
+                    logger.warning("Media file %s came back from Anki unreadable: %s", filename, e)
+        return found
 
     def collect_card_media(
         self, word_data_list: list[CardPayload]

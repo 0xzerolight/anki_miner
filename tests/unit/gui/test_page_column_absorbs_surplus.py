@@ -53,6 +53,7 @@ from anki_miner.gui.widgets.reading_text_tab import ReadingTextTab
 from anki_miner.gui.widgets.single_episode_tab import SingleEpisodeTab
 from anki_miner.gui.widgets.subtitle_creation_tab import SubtitleCreationTab
 from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
+from anki_miner.gui.widgets.volume_tab import VolumeTab
 from anki_miner.gui.widgets.youtube_tab import YouTubeTab
 
 #: Every page framed by ``install_workflow_shell`` -- the eight mining screens,
@@ -72,6 +73,7 @@ _SHELL_PAGES = (
     "backfill",
     "deckbuilder",
     "deckfilter",
+    "volume",
 )
 
 
@@ -93,6 +95,7 @@ def _build(name: str, config: AnkiMinerConfig) -> QWidget:
         "backfill": lambda: CardBackfillTab(config),
         "deckbuilder": lambda: DeckBuilderTab(config, MagicMock(), MagicMock()),
         "deckfilter": lambda: DeckFilterTab(config),
+        "volume": lambda: VolumeTab(config),
     }
     return builders[name]()
 
@@ -150,7 +153,7 @@ def test_a_tall_window_never_inflates_a_heading(page, qtbot):
     novels; green on the nine pages that already had an absorber.
     """
     name, widget = page
-    if name in {"backfill", "deckfilter"}:
+    if name in {"backfill", "deckfilter", "volume"}:
         # Their first show lazily fetches deck names off a real AnkiConnect. The
         # layout does not depend on the answer, so keep it off the wire.
         widget._load_decks = lambda: None

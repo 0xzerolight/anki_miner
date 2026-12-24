@@ -1,6 +1,6 @@
-"""The Scan → Preview → Apply contract Card Backfill and Deck Filter share.
+"""The Scan → Preview → Apply contract Card Backfill, Deck Filter and Volume share.
 
-Both screens run the same plumbing, so every case here runs against both. What
+The screens run the same plumbing, so every case here runs against each. What
 is meant to differ between them -- the wording, the Apply gate, the deck
 control, the logger that names the screen -- is spelled out per screen in
 ``SCREENS`` and pinned, so moving shared code can never quietly make one screen
@@ -22,7 +22,9 @@ from PyQt6.QtWidgets import QApplication, QComboBox, QMessageBox, QWidget
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.widgets.backfill_tab import CardBackfillTab
 from anki_miner.gui.widgets.deck_filter_tab import DeckFilterTab
+from anki_miner.gui.widgets.volume_tab import VolumeTab
 from anki_miner.gui.workers.base_worker import SingleCallWorker
+from anki_miner.services.audio_leveler import ClipChange, ClipFormat, Loudness, VolumePlan
 from anki_miner.services.card_backfiller import BackfillOptions, BackfillPlan, FieldChange, NotePlan
 from anki_miner.services.deck_filter import DeckFilterOptions, DeckFilterPlan, KeptNote
 
@@ -60,6 +62,11 @@ def _deck_filter_plan(config_version: int) -> DeckFilterPlan:
     )
 
 
+def _volume_plan(config_version: int) -> VolumePlan:
+    change = ClipChange("a.mp3", Loudness(-24.0, -10.0), 8.0, ClipFormat("mp3", "mp3", 48000, 1, 96), "digest")
+    return VolumePlan(deck=None, scanned=1, clips=1, changes=(change,), skipped=(), config_version=config_version)
+
+
 @dataclass(frozen=True)
 class Screen:
     """One screen's side of the contract."""
@@ -78,8 +85,8 @@ class Screen:
     fetch_failed_log: str
     worker_failed: str
     #: Whether Apply stays live when the scan's warnings are not on screen.
-    #: Card Backfill refuses to apply past a warning the user cannot see.
-    applies_past_unseen_warnings: bool
+    #: Card Backfill refuses to apply past a warning the user cannot see. None: its scan has no warnings.
+    applies_past_unseen_warnings: bool | None
     #: Whether a failed Apply leaves the plan held so Apply can be retried as is.
     #: Deck Filter forgets it: chunks copied before the failure would be copied
     #: twice, so a retry must rescan first (BA-023).
@@ -118,6 +125,23 @@ SCREENS = {
         worker_failed="Deck Filter could not finish.",
         applies_past_unseen_warnings=True,
         failed_apply_keeps_plan=False,
+    ),
+    "volume": Screen(
+        build=VolumeTab,
+        module="anki_miner.gui.widgets.volume_tab",
+        deck_combo="deck_combo",
+        quiet_extras=(),
+        apply_worker="VolumeApplyWorker",
+        plan=_volume_plan,
+        applying="Applying…",
+        fetch_failed="Couldn't fetch deck names from Anki — scanning all decks.",
+        settings_changed="Settings changed since this scan; re-scan before applying.",
+        worker_failed_log="Volume worker failed:",
+        fetch_failed_log="Volume deck fetch degraded:",
+        worker_failed="Volume could not finish.",
+        applies_past_unseen_warnings=None,
+        # A clip the failed Apply already replaced no longer matches the plan and is skipped.
+        failed_apply_keeps_plan=True,
     ),
 }
 
@@ -178,7 +202,7 @@ class TestApplyStart:
         tab._on_scan_finished(screen.plan(test_config.config_version))
 
         with (
-            patch(f"{screen.module}.QMessageBox.question", return_value=QMessageBox.StandardButton.Yes),
+            patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes),
             patch(f"{screen.module}.{screen.apply_worker}") as worker_cls,
         ):
             tab._start_apply()
@@ -192,7 +216,7 @@ class TestApplyStart:
 
         def confirmed_apply():
             with (
-                patch(f"{screen.module}.QMessageBox.question", return_value=QMessageBox.StandardButton.Yes),
+                patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes),
                 patch(f"{screen.module}.{screen.apply_worker}"),
             ):
                 tab._start_apply()
@@ -213,12 +237,13 @@ class TestApplyStart:
 
         assert _issue(tab) is None
 
+    @pytest.mark.parametrize("screen", ["backfill", "deckfilter"], indirect=True)  # Volume asks nothing
     def test_a_declined_apply_keeps_the_banner(self, tab, test_config, screen):
         tab._on_scan_finished(screen.plan(test_config.config_version))
         tab._on_worker_error("Apply failed: boom")
 
         with (
-            patch(f"{screen.module}.QMessageBox.question", return_value=QMessageBox.StandardButton.No),
+            patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.No),
             patch(f"{screen.module}.{screen.apply_worker}") as worker_cls,
         ):
             tab._start_apply()
@@ -340,10 +365,10 @@ class TestStalePlan:
         tab._on_scan_finished(screen.plan(test_config.config_version + 1))
         assert tab.apply_button.objectName() == "primary"
 
-        with patch(f"{screen.module}.QMessageBox") as box:
+        with patch.object(QMessageBox, "question") as question:
             tab._start_apply()
 
-        box.question.assert_not_called()
+        question.assert_not_called()
         assert tab._plan is None
         assert tab.preview_table.rowCount() == 0
         assert not tab.apply_button.isEnabled()
@@ -352,6 +377,7 @@ class TestStalePlan:
 
 
 class TestApplyGate:
+    @pytest.mark.parametrize("screen", ["backfill", "deckfilter"], indirect=True)
     def test_each_screen_keeps_its_own_rule_for_warnings_off_screen(self, tab, test_config, screen):
         tab._on_scan_finished(screen.plan(test_config.config_version), ("Dictionary missing.",))
         assert tab.apply_button.isEnabled()  # the warning is in the visible summary

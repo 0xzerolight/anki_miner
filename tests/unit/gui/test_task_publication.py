@@ -38,6 +38,7 @@ from anki_miner.gui.widgets.subtitle_creation_tab import SubtitleCreationTab
 from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
 from anki_miner.gui.widgets.tracks_tab import TracksTab
 from anki_miner.gui.widgets.video_ocr_tab import VideoOcrTab
+from anki_miner.gui.widgets.volume_tab import VolumeTab
 from anki_miner.gui.workers.file_queue_worker import UNMEASURED
 
 #: Every screen W1-T6 left unpublished, with the id and owner it now declares.
@@ -61,6 +62,7 @@ PUBLISHING_SCREENS = [
     (ReadabilityTab, "tools.readability", ("subtitles", "readability")),
     (TracksTab, "tools.tracks", ("subtitles", "tracks")),
     (VideoOcrTab, "tools.videoocr", ("subtitles", "videoocr")),
+    (VolumeTab, "tools.volume", ("subtitles", "volume")),
 ]
 
 

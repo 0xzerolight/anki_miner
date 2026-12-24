@@ -62,8 +62,13 @@ def test_video_ocr_is_findable_the_way_its_users_ask(query) -> None:
     assert any(cap.id == "video-ocr" for cap in search(query))
 
 
-def test_video_ocr_is_the_last_utility_tool() -> None:
-    assert list(utility_labels().items())[-1] == ("videoocr", "Video OCR")
+@pytest.mark.parametrize("query", ["loudness", "too quiet", "lufs"])
+def test_volume_is_findable_the_way_its_users_ask(query) -> None:
+    assert any(cap.id == "even-out-volume" for cap in search(query))
+
+
+def test_volume_is_the_last_utility_tool() -> None:
+    assert list(utility_labels().items())[-1] == ("volume", "Volume")
 
 
 def test_registry_is_non_trivial() -> None:

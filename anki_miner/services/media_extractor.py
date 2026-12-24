@@ -80,7 +80,10 @@ OPUS_MONO_MAX_KBPS = 256
 
 #: F-02 (R1): one loudness target for every sentence clip and condensed track,
 #: EBU R128 in a single pass. Fixed in code on purpose: there is no dB setting.
-LOUDNORM_FILTER = "loudnorm=I=-16:TP=-1.5:LRA=11"
+#: The Volume tool (``audio_leveler``) aims old cards' clips at the same two numbers.
+LOUDNESS_TARGET_LUFS = -16
+TRUE_PEAK_CEILING_DBTP = -1.5
+LOUDNORM_FILTER = f"loudnorm=I={LOUDNESS_TARGET_LUFS}:TP={TRUE_PEAK_CEILING_DBTP}:LRA=11"
 
 #: loudnorm upsamples to 192 kHz internally, so the output rate is pinned back
 #: to one that libmp3lame and libopus both take.

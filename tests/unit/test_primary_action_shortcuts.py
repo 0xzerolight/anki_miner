@@ -44,6 +44,7 @@ from anki_miner.gui.widgets.subtitle_creation_tab import SubtitleCreationTab
 from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
 from anki_miner.gui.widgets.tracks_tab import TracksTab
 from anki_miner.gui.widgets.video_ocr_tab import VideoOcrTab
+from anki_miner.gui.widgets.volume_tab import VolumeTab
 from anki_miner.gui.widgets.youtube_tab import YouTubeTab
 
 #: The two sequences ``primary_action_shortcut`` installs, as portable text.
@@ -86,6 +87,7 @@ def _build(name: str, config: AnkiMinerConfig) -> QWidget:
         "readability": ReadabilityTab,
         "tracks": TracksTab,
         "videoocr": VideoOcrTab,
+        "volume": VolumeTab,
     }
     if name in tools:
         return tools[name](config)
@@ -120,6 +122,7 @@ SCREENS = [
     "readability",
     "tracks",
     "videoocr",
+    "volume",
 ]
 
 

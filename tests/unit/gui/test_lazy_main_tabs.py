@@ -118,7 +118,7 @@ class TestBuildingUtilities:
         assert len(screens) >= 5
         for screen in screens:
             assert screen.receivers(screen.run_options_changed) == 1, type(screen).__name__
-        # Its eleven screens publish to the window's registry.
+        # Its twelve screens publish to the window's registry.
         for name in (
             "generate_tab",
             "retime_tab",
@@ -131,6 +131,7 @@ class TestBuildingUtilities:
             "readability_tab",
             "tracks_tab",
             "video_ocr_tab",
+            "volume_tab",
         ):
             assert getattr(utilities, name)._task_registry is lazy_window.task_registry, name
 

@@ -56,6 +56,7 @@ def test_the_gate_never_empties_the_tab(qtbot, tmp_path):
         "readability",
         "tracks",
         "videoocr",
+        "volume",
     )
     tab = _make_tab(replace(_make_config(tmp_path), language="he", hidden_utilities=others), qtbot)
 

@@ -2217,6 +2217,18 @@ class AnkiService:
         logger.debug("Anki store media files done: stored=%d", len(stored))
         return stored
 
+    def replace_media_files(self, paths_by_filename: Mapping[str, Path]) -> set[str]:
+        """Replace media files under their exact names; return the names Anki confirmed.
+
+        For clips notes already reference (the Volume tool), where
+        :meth:`store_media_files` would store a renamed copy beside the old one.
+        """
+        return self._media_store.replace_files(paths_by_filename)
+
+    def retrieve_media_files(self, filenames: Sequence[str]) -> dict[str, bytes]:
+        """Read media files back from Anki in one request; a missing file is absent from the answer."""
+        return self._media_store.retrieve_files(filenames)
+
     def _attach_card_media(self, batch: list[CardPayload]) -> tuple[list[dict[str, list[dict]] | None], set[str], int]:
         """Card media of one batch as note-level ``addNotes`` entries, where that changes no field.
 
