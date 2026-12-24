@@ -2467,6 +2467,26 @@ class TestLinkBoxMine:
         assert tab.clear_button.isEnabled()
         assert tab.stop_button.isHidden()
 
+    def test_a_cancelled_playlist_question_raises_no_issue(self, tab):
+        tab.url_edit.setPlainText(MIXED_URL)
+        tab._on_mine_clicked()
+
+        with patch.object(tab._add_flow, "_ask_playlist_choice", return_value="cancel"):
+            _resolve_playlist(tab, MIXED_URL, _make_playlist_info(n=2))
+            tab._add_flow._on_playlist_resolve_finished()
+
+        assert not tab._mine_pending
+        assert tab.issue_banner().current_issue() is None
+
+    def test_a_playlist_that_does_not_resolve_raises_an_issue(self, tab):
+        tab.url_edit.setPlainText(PLAYLIST_URL)
+        tab._on_mine_clicked()
+
+        tab._add_flow._on_playlist_resolve_error("gone")
+        tab._add_flow._on_playlist_resolve_finished()
+
+        assert "None of the videos can be mined" in tab.issue_banner().current_issue().summary
+
     def test_one_invalid_line_refuses_the_whole_mine(self, tab):
         text = "https://youtu.be/aaaaaaaaaaa\n--config-location=/tmp/evil.conf"
         tab.url_edit.setPlainText(text)
