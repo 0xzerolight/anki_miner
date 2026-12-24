@@ -502,6 +502,31 @@ class TestRun:
         tab._apply_probe_result(True)
         assert not tab.run_button.isEnabled()
 
+    def test_mokuro_lost_mid_run_leaves_run_disabled_afterwards(self, qtbot, tmp_path):
+        """A switch to a language without its OCR model lands its probe during the run."""
+        tab = _make_tab(_config(tmp_path), qtbot)
+        tab.folder_selector.set_path(str(_series(tmp_path)))
+        _run(tab, qtbot, _FakeWorker())
+        tab._apply_probe_result(MangaOcrState(available=False, mokuro=True))
+
+        tab._on_queue_finished()
+        tab._on_worker_finished()
+
+        assert not tab.run_button.isEnabled()
+
+    def test_mokuro_lost_mid_scan_leaves_run_disabled_afterwards(self, qtbot, tmp_path):
+        tab = _make_tab(_config(tmp_path), qtbot)
+        tab.folder_selector.set_path(str(_series(tmp_path)))
+        for continuation, answer in ((2, []), (3, "Permission denied")):
+            tab._apply_probe_result(True)
+            with patch(_RUN_OFF_THREAD) as dispatch:
+                tab._on_run()
+            tab._apply_probe_result(MangaOcrState(available=False, mokuro=True))
+
+            dispatch.call_args.args[continuation](answer)
+
+            assert not tab.run_button.isEnabled()
+
     def test_pending_run_scan_blocks_a_second_scan(self, qtbot, tmp_path):
         tab = _make_tab(_config(tmp_path), qtbot)
         tab.folder_selector.set_path(str(_series(tmp_path)))
