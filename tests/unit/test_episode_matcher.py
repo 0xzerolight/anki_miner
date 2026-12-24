@@ -1078,3 +1078,20 @@ def test_gmkvextractgui_subtitles_pair_with_their_own_videos(tmp_path):
     videos = [f"[Group] Show [{n:02d}][1080p].mkv" for n in range(1, 6)]
     subs = [f"[Group] Show [{n:02d}][1080p]_track3_[jpn].ass" for n in range(1, 6)]
     assert _pair_names(tmp_path, videos, subs) == list(zip(videos, subs, strict=True))
+
+
+@pytest.mark.parametrize(
+    "filename",
+    [
+        "[Group] Title [05][4K][HEVC-10bit].mkv",
+        "Title 05 [2160p 4K UHD].mkv",
+        "Title 05 [1080p x265 10bits].mkv",
+        "Title 05 [BD1080p].mkv",
+        "Title_05_WEB1080p.mkv",
+        "Title 05 [DVD480p].mkv",
+    ],
+)
+def test_4k_10bits_and_source_glued_resolution_do_not_win_the_bare_number(filename):
+    info = EpisodeNumberExtractor.extract_episode_info(Path(filename))
+    assert info is not None
+    assert info.episode_number == 5

@@ -49,7 +49,13 @@ def _strip_technical_tokens(name: str) -> str:
     # silently skipped but the lookahead form would mine as episode 720.
     # The optional 2-3 digits are a frame rate glued to the resolution
     # ("1080p60"); left in, the bare-number fallback mined it as episode 60.
-    name = re.sub(r"(?<![0-9A-Za-z])\d{3,4}[pi](?:\d{2,3})?(?![0-9A-Za-z])", "", name, flags=re.IGNORECASE)
+    # The source can be glued to the front ("BD1080p"), and "4K" is one too.
+    name = re.sub(
+        r"(?<![0-9A-Za-z])(?:(?:bd|dvd|web|tv)?\d{3,4}[pi](?:\d{2,3})?|[248]k)(?![0-9A-Za-z])",
+        "",
+        name,
+        flags=re.IGNORECASE,
+    )
     # Strip release-encoding tags whose embedded digits otherwise win the
     # trailing-number fallback (Issue #80): video codec (x264/x265/h264/
     # h265/av1/vp9), color bit-depth (10-bit/8bit), and the 8-hex CRC32
@@ -60,7 +66,7 @@ def _strip_technical_tokens(name: str) -> str:
     # mispairing them. All three strips are required: any one left in leaves
     # a different trailing junk number that re-triggers the collision.
     name = re.sub(r"(?<![0-9A-Za-z])(?:[xh]\.?26[45]|av1|vp9)(?![0-9A-Za-z])", "", name, flags=re.IGNORECASE)
-    name = re.sub(r"(?<![0-9A-Za-z])\d{1,2}[\s._-]?bit(?![0-9A-Za-z])", "", name, flags=re.IGNORECASE)
+    name = re.sub(r"(?<![0-9A-Za-z])\d{1,2}[\s._-]?bits?(?![0-9A-Za-z])", "", name, flags=re.IGNORECASE)
     name = re.sub(r"[\[(][0-9A-Fa-f]{8}[\])]", "", name)
     # Digit-bearing audio and profile tags win the same trailing-number
     # fallback: a channel layout after an audio codec ("AAC2.0", "DDP5.1",
