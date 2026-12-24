@@ -68,6 +68,7 @@ if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
     from anki_miner.gui.controllers.task_registry import TaskRegistry
     from anki_miner.gui.widgets.dialogs.resource_download_dialog import ResourceDownloadSession
+    from anki_miner.gui.workers.resource_download_worker import ResourceDownloadSummary
     from anki_miner.services.resource_catalog import ResourceSpec
     from anki_miner.services.validation_service import ValidationService
 
@@ -2024,11 +2025,7 @@ class ResourcesPage(_LiveCheckPage):
                 status = self.tr("Imported, but not switched on. Press Download to try again.")
             elif summary.failed:
                 self._download_ending = "failed"
-                status = (
-                    tr_format(self.tr("%1 installed, %2 failed."), len(summary.succeeded), len(summary.failed))
-                    if summary.succeeded
-                    else self.tr("No resources were installed.")
-                )
+                status = _html_text(self._failure_line(summary))
             else:
                 self._download_ending = ""
                 status = self.tr("Resources installed.")
@@ -2039,6 +2036,19 @@ class ResourcesPage(_LiveCheckPage):
         self.completeChanged.emit()
         self.download_state_changed.emit()
         self.download_finished.emit()
+
+    def _failure_line(self, summary: ResourceDownloadSummary) -> str:
+        """What did not install, why, and what to do; a missing dictionary outranks the extras."""
+        names = ", ".join(r.display_name for r in summary.failed)
+        if any(r.kind == "dict" for r in summary.succeeded):
+            return tr_format(self.tr("Dictionary installed. Could not install %1."), names)
+        dictionary = next((r for r in summary.failed if r.kind == "dict"), None)
+        reason = (dictionary or summary.failed[0]).detail.strip()
+        if not reason.endswith((".", "!", "?")):
+            reason += "."
+        if dictionary is not None:
+            return tr_format(self.tr("The dictionary was not installed. %1 Press Download to try again."), reason)
+        return tr_format(self.tr("Could not install %1. %2 Press Download to try again."), names, reason)
 
     def ready_page_dictionary_line(self) -> str:
         """The Ready page's rich-text line while the dictionary is missing or the download runs (D9).

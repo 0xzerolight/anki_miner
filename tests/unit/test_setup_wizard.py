@@ -1880,14 +1880,23 @@ def test_resources_help_link_opens_the_active_languages_section(qtbot, wiz_confi
     ("state", "expected_status"),
     [
         pytest.param("success", "Resources installed.", id="success"),
-        pytest.param("partial", "1 installed, 1 failed.", id="partial"),
+        pytest.param("partial", "Dictionary installed. Could not install Frequency.", id="partial"),
         pytest.param("cancelled", "Download cancelled. No resources were installed.", id="cancelled"),
         pytest.param(
             "cancelled-partial",
             "Download cancelled. Some resources were installed.",
             id="cancelled-partial",
         ),
-        pytest.param("failed", "No resources were installed.", id="failed"),
+        pytest.param(
+            "failed",
+            "The dictionary was not installed. No internet connection. Press Download to try again.",
+            id="failed",
+        ),
+        pytest.param(
+            "failed-extra",
+            "Could not install Frequency. network failed. Press Download to try again.",
+            id="failed-extra",
+        ),
     ],
 )
 def test_resources_page_reports_download_outcome(qtbot, wiz_config, monkeypatch, state, expected_status):
@@ -1901,12 +1910,14 @@ def test_resources_page_reports_download_outcome(qtbot, wiz_config, monkeypatch,
 
     success = ResourceDownloadResult("dict", "dict", "Dictionary", "u", True, "10 entries", dict_id="dict")
     failure = ResourceDownloadResult("freq", "freq", "Frequency", "u", False, "network failed")
+    no_dictionary = ResourceDownloadResult("dict", "dict", "Dictionary", "u", False, "No internet connection.")
     results = {
         "success": [success],
         "partial": [success, failure],
         "cancelled": [],
         "cancelled-partial": [success],
-        "failed": [failure],
+        "failed": [failure, no_dictionary],
+        "failed-extra": [failure],
     }[state]
     summary = ResourceDownloadSummary(results=results)
     summary.cancelled = state.startswith("cancelled")
@@ -2543,7 +2554,7 @@ def test_a_language_change_drops_the_finished_runs_line(qtbot, wiz_config, monke
     page._on_download_finished(
         ResourceDownloadOutcome(config=wiz_config, summary=ResourceDownloadSummary(results=[failure]))
     )
-    assert page.status_label.text() == "No resources were installed."
+    assert page.status_label.text().startswith("The dictionary was not installed.")
     assert page.ready_page_dictionary_line().startswith("Dictionary: download failed.")
     qtbot.waitUntil(lambda: not page.dictionary_label.text().startswith("Checking"), timeout=5000)
 
