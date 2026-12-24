@@ -2822,6 +2822,7 @@ class TestProbePlaylist:
             info = service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50)
         assert len(info.entries) == 1
         assert info.entries[0].video_id == "bbbbbbbbbbb"
+        assert info.unavailable_count == 1
 
     def test_deleted_video_entry_skipped(self, service: YouTubeFetcherService) -> None:
         entries = [
@@ -2835,6 +2836,7 @@ class TestProbePlaylist:
             info = service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50)
         assert len(info.entries) == 1
         assert info.entries[0].video_id == "bbbbbbbbbbb"
+        assert info.unavailable_count == 1
 
     def test_null_entry_skipped(self, service: YouTubeFetcherService) -> None:
         entries: list[Any] = [

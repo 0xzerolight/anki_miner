@@ -1560,6 +1560,20 @@ class TestPlaylistDedupe:
         assert [i.video_id for i in new_items] == [pl.entries[1].video_id, pl.entries[2].video_id]
         assert "Skipped 1 already in the queue." in tab.log_widget.text_edit.toPlainText()
 
+    @pytest.mark.parametrize(
+        ("unavailable", "line"),
+        [
+            (0, "Added 2 videos from playlist 'My Playlist'."),
+            (1, "Added 2 videos from playlist 'My Playlist'. 1 is private or deleted."),
+            (3, "Added 2 videos from playlist 'My Playlist'. 3 are private or deleted."),
+        ],
+    )
+    def test_the_log_counts_private_and_deleted_videos(self, tab, unavailable, line):
+        tab._add_flow.add_urls([PLAYLIST_URL])
+        _resolve_playlist(tab, PLAYLIST_URL, replace(_make_playlist_info(n=2), unavailable_count=unavailable))
+
+        assert tab.log_widget.text_edit.toPlainText().rstrip().endswith(line)
+
     def test_dedupe_within_batch(self, tab):
         entry = _make_playlist_entry(video_id="vid00000000", title="Dup")
         other = _make_playlist_entry(video_id="vid00000001", title="Other")

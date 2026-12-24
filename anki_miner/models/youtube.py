@@ -99,3 +99,4 @@ class PlaylistInfo:
     title: str
     entries: tuple[PlaylistEntry, ...]
     total_count: int | None  # yt-dlp "playlist_count", may be absent
+    unavailable_count: int = 0  # private and deleted videos left out of ``entries``

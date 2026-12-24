@@ -328,9 +328,9 @@ class YouTubeFetcherService:
 
         **Over-cap detection contract**
 
-        Private, deleted, or otherwise unavailable entries are silently dropped
-        from ``PlaylistInfo.entries`` while this method parses the yt-dlp
-        output.  That means ``len(entries) == limit`` does not unambiguously signal
+        Private, deleted, or otherwise unavailable entries are dropped from
+        ``PlaylistInfo.entries`` while this method parses the yt-dlp output
+        (``unavailable_count`` counts the private and deleted ones).  That means ``len(entries) == limit`` does not unambiguously signal
         "exactly at cap" — one of the fetched slots may have been an unusable
         entry, leaving fewer usable ones in the list.
 
@@ -436,6 +436,7 @@ class YouTubeFetcherService:
         total_count: int | None = int(raw_count) if raw_count is not None else None
 
         entries: list[PlaylistEntry] = []
+        unavailable = 0
         for raw in raw_entries:
             if raw is None:
                 logger.debug("playlist probe: skipping null entry")
@@ -460,6 +461,7 @@ class YouTubeFetcherService:
 
             if entry_title in _PLAYLIST_UNAVAILABLE_TITLES:
                 logger.debug("playlist probe: skipping unavailable entry: %r", entry_title)
+                unavailable += 1
                 continue
 
             raw_duration = raw.get("duration")
@@ -478,16 +480,18 @@ class YouTubeFetcherService:
             raise YouTubeFetchError("Playlist contains no accessible videos.")
 
         logger.info(
-            "youtube playlist probe ok: id=%s title=%r entries=%s",
+            "youtube playlist probe ok: id=%s title=%r entries=%s unavailable=%s",
             playlist_id,
             title,
             len(entries),
+            unavailable,
         )
         return PlaylistInfo(
             playlist_id=playlist_id,
             title=title,
             entries=tuple(entries),
             total_count=total_count,
+            unavailable_count=unavailable,
         )
 
     @staticmethod

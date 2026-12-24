@@ -767,7 +767,7 @@ class PlaylistAddController:
             if choice == "single":
                 self._add_videos([original_url], one_video=True)
             elif choice == "playlist":
-                self._expand_playlist(entries, pl.title)
+                self._expand_playlist(entries, pl.title, pl.unavailable_count)
             else:
                 self._callbacks.log_info(QCoreApplication.translate("PlaylistAddController", "Playlist add cancelled."))
         finally:
@@ -853,8 +853,11 @@ class PlaylistAddController:
             return "single"
         return "cancel"
 
-    def _expand_playlist(self, entries: Sequence[PlaylistEntry], playlist_title: str) -> None:
-        """Add *entries* as PROBING queue rows and start the sequential probe."""
+    def _expand_playlist(self, entries: Sequence[PlaylistEntry], playlist_title: str, unavailable: int = 0) -> None:
+        """Add *entries* as PROBING queue rows and start the sequential probe.
+
+        *unavailable* private or deleted videos were left out of *entries*; the log line says how many.
+        """
         if self._shutdown_started:
             return
         existing_ids = self._queued_keys()
@@ -904,17 +907,23 @@ class PlaylistAddController:
         self._playlist_probe_worker = worker
         worker.start()
 
-        self._callbacks.log_info(
-            tr_format(
-                (
-                    QCoreApplication.translate("PlaylistAddController", "Added %1 video from playlist '%2'.")
-                    if len(kept_items) == 1
-                    else QCoreApplication.translate("PlaylistAddController", "Added %1 videos from playlist '%2'.")
-                ),
-                len(kept_items),
-                playlist_title,
-            )
+        added = tr_format(
+            (
+                QCoreApplication.translate("PlaylistAddController", "Added %1 video from playlist '%2'.")
+                if len(kept_items) == 1
+                else QCoreApplication.translate("PlaylistAddController", "Added %1 videos from playlist '%2'.")
+            ),
+            len(kept_items),
+            playlist_title,
         )
+        if unavailable:
+            left_out = (
+                QCoreApplication.translate("PlaylistAddController", "%1 is private or deleted.")
+                if unavailable == 1
+                else QCoreApplication.translate("PlaylistAddController", "%1 are private or deleted.")
+            )
+            added = f"{added} {tr_format(left_out, unavailable)}"
+        self._callbacks.log_info(added)
         self._callbacks.recompute_buttons()
 
     def _playlist_item_at(self, idx: int) -> YouTubeQueueItem | None:
