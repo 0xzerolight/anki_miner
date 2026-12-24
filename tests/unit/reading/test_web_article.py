@@ -721,3 +721,15 @@ def test_fetch_articles_keeps_going_after_a_failure() -> None:
 
     assert [type(r).__name__ for r in results] == ["WebArticle", "ArticleFetchError", "WebArticle"]
     assert isinstance(results[1], ArticleFetchError) and results[1].url == "https://b.example/2"
+
+
+@pytest.mark.parametrize("host", ["www..example.com", "a" * 64 + ".example.com"])
+def test_a_host_no_name_lookup_accepts_costs_only_its_own_address(host: str) -> None:
+    """urllib3 rejects the host with an error of its own, before any lookup; requests lets it through."""
+    session = requests.Session()
+    session.trust_env = False  # a proxy would take the bad host's request
+
+    results = fetch_articles([f"https://{host}/a"], session=session)
+
+    assert isinstance(results[0], ArticleFetchError)
+    assert (results[0].reason, results[0].transient) == ("invalid_url", False)

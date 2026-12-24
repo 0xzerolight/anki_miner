@@ -28,6 +28,7 @@ from urllib.parse import urlsplit
 import requests
 from charset_normalizer import from_bytes
 from lxml import etree, html  # type: ignore[import-untyped]
+from urllib3.exceptions import LocationValueError
 
 from anki_miner.services.reading._util import _line_join
 from anki_miner.services.reading.epub_source import _walk_body
@@ -570,6 +571,11 @@ def fetch_article(
     try:
         try:
             response = session.get(url, timeout=_TIMEOUT, stream=True, headers={"Accept": _ACCEPT})
+        except LocationValueError as exc:
+            # A host with an empty or over-long label ("www..example.com"), which
+            # requests passes on and does not turn into an error of its own.
+            log_summary(logger, "Web article fetch failed", level=logging.WARNING, host=host, error=type(exc).__name__)
+            raise ArticleFetchError(url, "invalid_url", f"Not a web address: {url}") from exc
         except requests.RequestException as exc:
             log_summary(logger, "Web article fetch failed", level=logging.WARNING, host=host, error=type(exc).__name__)
             raise ArticleFetchError(url, "network", f"Could not reach {url}: {exc}", transient=True) from exc
