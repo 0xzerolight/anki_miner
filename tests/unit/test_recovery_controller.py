@@ -58,12 +58,13 @@ def _seed_partial(key="resource-dict-jmdict", *, saved=4 * 1024 * 1024, total=8 
     return state
 
 
-def _seed_queue(key="queue.youtube", count=3):
+def _seed_queue(key="queue.youtube", count=3, *, status=queue_state_store.STATUS_READY):
     items = tuple(
         QueueItemSnapshot(
             item_id=f"row-{i}",
             source=queue_state_store.url_source(f"https://youtu.be/{i}", title=f"Ep {i}"),
             title=f"Ep {i}",
+            status=status,
         )
         for i in range(count)
     )
@@ -119,6 +120,20 @@ class TestInventory:
         _seed_queue("queue.youtube", count=2)
         _seed_queue("queue.audiobook", count=5)
         assert take_inventory().queued_items == 7
+
+    def test_a_fully_finished_queue_is_not_offered(self, _home):
+        _seed_queue(count=3, status=queue_state_store.STATUS_COMPLETED)
+        inventory = take_inventory()
+        assert not inventory
+        assert inventory.queued_items == 0
+
+    def test_finished_rows_are_left_out_of_the_count(self, _home):
+        _seed_queue("queue.youtube", count=3, status=queue_state_store.STATUS_COMPLETED)
+        _seed_queue("queue.audiobook", count=2, status=queue_state_store.STATUS_INTERRUPTED)
+        _seed_queue("queue.batch", count=1, status=queue_state_store.STATUS_ERROR)
+        inventory = take_inventory()
+        assert inventory
+        assert "3 queued item" in describe(inventory)
 
     def test_taking_stock_mutates_nothing(self, _home):
         state = _seed_partial()

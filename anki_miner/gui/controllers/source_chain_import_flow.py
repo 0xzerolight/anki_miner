@@ -299,7 +299,12 @@ class SourceChainImportFlow(PanelImportFlowBase):
                     (
                         tr_format(labels.added_batch_header_template, len(result.successes)),
                         [
-                            f"  • {meta.get('source_name', source_id)} ({meta.get('entry_count', 0):,} entries)"
+                            "  • "
+                            + tr_format(
+                                labels.added_body_template,
+                                f"{meta.get('entry_count', 0):,}",
+                                meta.get("source_name", source_id),
+                            )
                             for _job, source_id, meta in result.successes
                         ],
                     ),

@@ -20,6 +20,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QProgressDialog, QPushButton
 
 from anki_miner.config import AnkiMinerConfig, FreqEntry
+from anki_miner.gui import i18n
 from anki_miner.gui.utils import file_dialogs
 from anki_miner.gui.widgets.settings_tab import SettingsTab
 from anki_miner.gui.workers.import_worker import ImportWorker
@@ -193,6 +194,31 @@ class TestAddSource:
         assert [entry.source_id for entry in persist_calls[-1]][-2:] == ["first", "second"]
         assert len(persist_calls) == 1
 
+    def test_batch_result_lines_use_the_interface_language(self, tab, qapp, monkeypatch, stub_worker, tmp_path, qtbot):
+        monkeypatch.setattr(
+            file_dialogs,
+            "pick_open_files",
+            lambda *a, on_done, **kw: on_done([str(tmp_path / "a.csv"), str(tmp_path / "b.csv")]),
+        )
+        infos = capture_infos(monkeypatch)
+        monkeypatch.setattr(tab.frequency_panel, "refresh_registry", lambda: None)
+        tab._frequency_import_flow._persist_chain = lambda _chain: None
+
+        translators = i18n.install_translators(qapp, "de")
+        try:
+            tab._frequency_import_flow.add_source()
+            fire_done(stub_worker.instances[0], "a", {"entry_count": 1200, "source_name": "JPDB"})
+            qtbot.waitUntil(lambda: len(stub_worker.instances) == 2)
+            fire_done(stub_worker.instances[1], "b", {"entry_count": 2, "source_name": "BCCWJ"})
+        finally:
+            for translator in translators:
+                qapp.removeTranslator(translator)
+
+        body = infos[-1][1]
+        assert "JPDB" in body and "1,200" in body
+        assert "entries" not in body
+        assert body.count("Einträge") == 2
+
     def test_converted_note_surfaced_in_info(self, tab, monkeypatch, stub_worker, tmp_path):
         src = tmp_path / "counts.csv"
         src.write_text("word,count\n猫,5\n", encoding="utf-8")
@@ -276,6 +302,36 @@ class TestAddSource:
         assert persist_calls == [], "chain must not be persisted on failure"
         # Existing chain untouched.
         assert [e.source_id for e in tab.frequency_panel.get_chain()] == ["existing"]
+
+    def test_retry_clears_the_previous_failure_banner(self, tab, monkeypatch, stub_worker, tmp_path):
+        monkeypatch.setattr(
+            file_dialogs, "pick_open_files", lambda *a, on_done, **kw: on_done([str(tmp_path / "list.csv")])
+        )
+        capture_infos(monkeypatch)
+        panel = tab.frequency_panel
+        monkeypatch.setattr(panel, "refresh_registry", lambda: None)
+        tab._frequency_import_flow._persist_chain = lambda _chain: None
+
+        tab._frequency_import_flow.add_source()
+        fire_failed(stub_worker.instances[0], "not a frequency list")
+        assert panel.issue_banner().current_issue().summary == "The frequency source could not be imported."
+
+        tab._frequency_import_flow.add_source()
+        fire_done(stub_worker.instances[1], "list", {"entry_count": 1, "source_name": "List"})
+
+        assert panel.issue_banner().current_issue() is None
+
+    def test_starting_an_import_keeps_a_failed_scan_notice(self, tab, monkeypatch, stub_worker):
+        """Only a successful scan clears it: a cancelled picker leaves the list unread."""
+        monkeypatch.setattr(file_dialogs, "pick_open_files", lambda *a, on_done, **kw: on_done([]))
+        panel = tab.frequency_panel
+        panel._on_scan_error("unreadable")
+        scan_issue = panel.issue_banner().current_issue()
+
+        tab._frequency_import_flow.add_source()
+
+        assert scan_issue is not None
+        assert panel.issue_banner().current_issue() == scan_issue
 
     def test_error_containing_word_cancel_still_surfaces_warning(self, tab, monkeypatch, stub_worker, tmp_path):
         # A genuine failure whose message merely CONTAINS "cancel" (e.g. a

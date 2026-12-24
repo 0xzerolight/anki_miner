@@ -67,12 +67,14 @@ class RecoveryInventory:
 
     @property
     def queued_items(self) -> int:
-        """Total rows across every restorable queue."""
-        return sum(len(snapshot.items) for snapshot in self.queues)
+        """Rows across every restorable queue that still need something done."""
+        return sum(
+            item.status != queue_state_store.STATUS_COMPLETED for snapshot in self.queues for item in snapshot.items
+        )
 
     def __bool__(self) -> bool:
         """Whether there is anything worth asking about."""
-        return bool(self.downloads or self.queues)
+        return bool(self.downloads or self.queued_items)
 
 
 def take_inventory() -> RecoveryInventory:
