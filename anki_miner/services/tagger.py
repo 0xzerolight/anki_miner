@@ -55,7 +55,8 @@ class LockedTagger:
 
     The return value of ``__call__`` is the node iterable returned by the
     underlying tagger, so callers that do ``list(tagger(text))`` continue to work
-    unchanged.
+    unchanged. Each node's ``feature`` is read before the lock is released: fugashi
+    parses it on first use, from memory the next call (any tab's) reuses.
     """
 
     # The single process-wide lock shared across ALL LockedTagger instances
@@ -81,7 +82,15 @@ class LockedTagger:
 
     def __call__(self, text: str, *args: Any, **kwargs: Any) -> Any:
         """Acquire the parse lock, tokenise ``text``, return the node iterable."""
-        return self._locked_call(self._inner, text, *args, **kwargs)
+        return self._locked_call(self._tag, text, *args, **kwargs)
+
+    def _tag(self, text: str, *args: Any, **kwargs: Any) -> Any:
+        """The inner tagger's nodes with their features read; runs under the parse lock."""
+        nodes = self._inner(text, *args, **kwargs)
+        if isinstance(nodes, list):
+            for node in nodes:
+                getattr(node, "feature", None)
+        return nodes
 
     def parse(self, *args: Any, **kwargs: Any) -> Any:
         """Acquire the parse lock and delegate to the wrapped tagger's ``parse``."""
