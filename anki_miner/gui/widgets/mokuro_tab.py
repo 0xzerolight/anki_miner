@@ -572,18 +572,6 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         if not folder.is_dir():
             self.show_screen_issue(ScreenIssue(summary=self.tr("That folder no longer exists."), details=folder_str))
             return
-        # mokuro writes the .mokuro sidecars beside the input.
-        if not os.access(folder, os.W_OK):
-            self.show_screen_issue(
-                ScreenIssue(
-                    summary=self.tr("Manga folder is not writable."),
-                    details=tr_format(
-                        self.tr("mokuro writes its .mokuro files beside the volumes; check permissions for %1."),
-                        folder_str,
-                    ),
-                )
-            )
-            return
 
         self._scan_pending_run = True
         self.run_button.setEnabled(False)
@@ -601,6 +589,22 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
                         details=self.tr(
                             "A volume is a folder of page images (.jpg, .png, .webp, .avif) or a .cbz/.zip "
                             "archive. A series folder holds one of those per volume."
+                        ),
+                    )
+                )
+                return
+            # The folder every .mokuro lands in: the picked one for a series, its
+            # parent when the picked folder is itself the volume.
+            output_dir = volumes[0].output.parent
+            if not os.access(output_dir, os.W_OK):
+                self.run_button.setEnabled(True)
+                self._refresh_mokuro_setup_state()
+                self.show_screen_issue(
+                    ScreenIssue(
+                        summary=self.tr("Manga folder is not writable."),
+                        details=tr_format(
+                            self.tr("mokuro writes its .mokuro files beside the volumes; check permissions for %1."),
+                            str(output_dir),
                         ),
                     )
                 )
