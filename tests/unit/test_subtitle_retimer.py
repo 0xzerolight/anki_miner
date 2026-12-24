@@ -447,6 +447,22 @@ class TestTempFileLocation:
             # stay a real subtitle extension even while hidden from pairing.
             assert p.suffix in FilePairMatcher.SUBTITLE_EXTENSIONS
 
+    @pytest.mark.parametrize("own_reference", [False, True])
+    def test_an_output_name_near_the_name_limit_is_retimed(self, cfg, video, tmp_path, own_reference):
+        """The working files' own suffixes must not push a legal long name past NAME_MAX."""
+        in_sub = _write_sub(tmp_path / ("あ" * 80 + ".srt"), _starts())
+        out_sub = tmp_path / ("あ" * 80 + "_retimed.srt")
+        reference = _write_sub(tmp_path / "en.srt", _starts()) if own_reference else None
+
+        with (
+            patch(_FFS, side_effect=_fake_engine(1500, engine="ffsubsync")),
+            patch(_ALASS, side_effect=_fake_engine(ok=False, engine="alass")),
+        ):
+            outcome = retime_subtitle(cfg, video, in_sub, out_sub, reference_subtitle=reference)
+
+        assert outcome.attempts == ("ffsubsync: accepted",)
+        assert _cue_starts(out_sub) == [s + 1500 for s in _starts()]
+
     def test_tmp_dir_removed_when_empty_after_run(self, cfg, video, in_sub, out_sub):
         with patch(_FFS, side_effect=_fake_engine(1500, engine="ffsubsync")), patch(_ALASS):
             assert retime_subtitle(cfg, video, in_sub, out_sub)
