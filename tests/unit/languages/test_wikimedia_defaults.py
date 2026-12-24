@@ -83,7 +83,7 @@ def test_every_language_is_accounted_for():
 
 @pytest.mark.parametrize("code", AVAILABLE_LANGUAGES)
 def test_every_prefix_is_in_commons_canonical_form(code):
-    for prefix in get_profile(code).audio.wikimedia_prefixes:
+    for prefix in get_profile(code).audio.resolved_wikimedia_prefixes(AnkiMinerConfig()):
         assert prefix[:1] == prefix[:1].upper(), (code, prefix)
         assert prefix.count("{term}") <= 1, (code, prefix)
 

@@ -172,7 +172,7 @@ class WikimediaAudioFetcher:
             delay: ``expression_audio_delay``; the throttle never goes below
                 ``MIN_REQUEST_INTERVAL_S``.
             prefixes: ``AudioDefaults.wikimedia_prefixes``; empty makes every fetch a no-op.
-            language: ``AudioDefaults.custom_fetcher_language``. It namespaces the
+            language: ``AudioDefaults.resolved_wikimedia_stem_language``. It namespaces the
                 cache stem, which doubles as the Anki media name (``die`` is a word
                 in de and en).
             session: Injected by tests; a fresh identifying session otherwise.
