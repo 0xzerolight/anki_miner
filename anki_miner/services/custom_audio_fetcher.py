@@ -46,7 +46,7 @@ from anki_miner.services.audio_fetch_common import (
 from anki_miner.services.audio_fetch_common import (
     new_failure_counts as _new_failure_counts,
 )
-from anki_miner.utils.file_utils import safe_filename
+from anki_miner.utils.file_utils import safe_stem
 from anki_miner.utils.text_utils import is_kana_only
 
 logger = logging.getLogger(__name__)
@@ -160,7 +160,7 @@ class CustomAudioFetcher:
         if cancelled_check is not None and cancelled_check():
             return None
 
-        stem = safe_filename(f"{self._file_prefix}_{mined_form}_{reading}")
+        stem = safe_stem(f"{self._file_prefix}_{mined_form}_{reading}")
         existing = _find_cached_by_stem(self._cache_dir, stem)
         if existing is not None:
             return existing
@@ -292,7 +292,7 @@ class CustomAudioFetcher:
         """
         if not self._accepts(mined_form, reading):
             return False
-        stem = safe_filename(f"{self._file_prefix}_{mined_form}_{reading}")
+        stem = safe_stem(f"{self._file_prefix}_{mined_form}_{reading}")
         return True if _find_cached_by_stem(self._cache_dir, stem) is not None else None
 
     def stats(self) -> dict[str, int]:

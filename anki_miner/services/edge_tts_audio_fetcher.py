@@ -48,7 +48,7 @@ from anki_miner.services.audio_fetch_common import (
     scrub_url_secrets,
 )
 from anki_miner.utils.atomic_io import atomic_write_path
-from anki_miner.utils.file_utils import safe_filename
+from anki_miner.utils.file_utils import safe_stem
 from anki_miner.utils.text_utils import is_kana_only
 
 logger = logging.getLogger(__name__)
@@ -344,7 +344,7 @@ class EdgeTtsAudioFetcher:
         # The stem doubles as the Anki media filename. The voice names the
         # language and the speaker, so no stem collides with another voice's
         # file or with the Google leg's, and no language code is needed here.
-        return self._cache_dir / f"{safe_filename(f'edgetts_{self._voice}_{mined_form}_{reading}')}.mp3"
+        return self._cache_dir / f"{safe_stem(f'edgetts_{self._voice}_{mined_form}_{reading}')}.mp3"
 
     def fetch(
         self,

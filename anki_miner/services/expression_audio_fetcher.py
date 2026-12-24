@@ -38,7 +38,7 @@ from anki_miner.services.audio_fetch_common import (
     new_failure_counts,
     scrub_url_secrets,
 )
-from anki_miner.utils.file_utils import safe_filename
+from anki_miner.utils.file_utils import safe_stem
 from anki_miner.utils.text_utils import is_kana_only
 
 if TYPE_CHECKING:
@@ -208,7 +208,7 @@ class JPod101AudioFetcher:
         if cancelled_check is not None and cancelled_check():
             return None
 
-        stem = safe_filename(f"jpod101_{mined_form}_{reading}")
+        stem = safe_stem(f"jpod101_{mined_form}_{reading}")
         mp3_path = self._cache_dir / f"{stem}.mp3"
         miss_path = self._cache_dir / f"{stem}.miss"
 
@@ -410,7 +410,7 @@ class JPod101AudioFetcher:
         """
         if not mined_form.strip() or not is_kana_only(reading.strip()):
             return False
-        stem = safe_filename(f"jpod101_{mined_form}_{reading}")
+        stem = safe_stem(f"jpod101_{mined_form}_{reading}")
         try:
             mp3_path = self._cache_dir / f"{stem}.mp3"
             if mp3_path.exists() and mp3_path.stat().st_size > 0:
