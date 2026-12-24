@@ -227,7 +227,9 @@ class SetupWizard(QWizard):
         button = self.button(QWizard.WizardButton.NextButton)
         host = button.parentWidget() if button is not None else None
         grid = host.layout() if host is not None else None
-        for index in range(grid.count() if grid is not None else 0):
+        if grid is None:
+            return
+        for index in range(grid.count()):
             item = grid.itemAt(index)
             row = item.layout() if item is not None else None
             if row is not None and row.indexOf(button) >= 0:
