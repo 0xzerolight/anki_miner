@@ -231,6 +231,21 @@ class TestCreateShortcut:
         assert 'Exec="/opt/100%%cool/AnkiMiner"' in content
         assert "100%cool" not in content
 
+    def test_linux_exec_line_escapes_reserved_characters_twice(self, tmp_path, monkeypatch):
+        """The spec's string escape is undone before the quoting rule, so each backslash is doubled."""
+        monkeypatch.setattr(Path, "home", lambda: tmp_path)
+        fake_exe = Path('/opt/a$b`c"d\\e/AnkiMiner')
+
+        with (
+            patch.object(ShortcutService, "resolve_executable", return_value=fake_exe),
+            patch("sys.platform", "linux"),
+            patch("subprocess.run"),
+        ):
+            ShortcutService.create_shortcut()
+
+        content = (tmp_path / ".local" / "share" / "applications" / f"{APP_ID}.desktop").read_text()
+        assert r'''Exec="/opt/a\\$b\\`c\\"d\\\\e/AnkiMiner"''' in content
+
     def test_macos_returns_unsupported_message(self, tmp_path):
         fake_exe = tmp_path / "anki_miner_gui"
         fake_exe.touch()
