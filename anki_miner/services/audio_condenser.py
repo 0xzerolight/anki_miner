@@ -1065,9 +1065,10 @@ def condense_one(
 
     Steps (see :class:`CondenseWorker` docstring for the product rationale):
 
-    1. Resolve a subtitle source by priority — explicit *external_sub* → on-disk
-       sibling → embedded text track (JP-tagged first). A miss returns the matching
-       failure :class:`CondenseResult` without invoking ffmpeg.
+    1. Resolve a subtitle source by priority — explicit *external_sub* →
+       embedded *subtitle_track_override* → on-disk sibling → embedded text track
+       (JP-tagged first). A miss returns the matching failure
+       :class:`CondenseResult` without invoking ffmpeg.
     2. Load → shift (once, by *offset_ms*) → filter → build padded keep-periods.
        Zero periods → :attr:`CondenseStatus.NO_DIALOGUE`.
     3. Run the single-pass ffmpeg condense (progress forwarded via *progress_cb*).
@@ -1170,7 +1171,11 @@ def _resolve_subtitle_source(
     if external_sub is not None:
         return external_sub, None, None
 
-    # 2. Sibling external sub (condenser priority, incl. .vtt): named for the
+    # 2. Embedded track the user picked: a sibling beats only the automatic choice.
+    if subtitle_track_override is not None:
+        return _resolve_embedded_subtitle(service, config, media, subtitle_track_override, cancel_event)
+
+    # 3. Sibling external sub (condenser priority, incl. .vtt): named for the
     #    media, the same episode, or the only one beside it; never another language.
     sibling = find_sibling_subtitle(
         media, priority=_CONDENSER_SUBTITLE_PRIORITY, language=subtitle_language(config_language(config))
@@ -1178,8 +1183,8 @@ def _resolve_subtitle_source(
     if sibling is not None:
         return sibling, None, None
 
-    # 3. Embedded text subtitle track.
-    return _resolve_embedded_subtitle(service, config, media, subtitle_track_override, cancel_event)
+    # 4. Embedded text subtitle track.
+    return _resolve_embedded_subtitle(service, config, media, None, cancel_event)
 
 
 def _resolve_embedded_subtitle(
