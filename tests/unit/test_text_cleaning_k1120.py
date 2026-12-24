@@ -120,6 +120,8 @@ class TestDoubleParenSpeech:
         assert _ja_clean("((昨日の話だけど") == "｟昨日の話だけど"
         assert _ja_clean("(健)((昨日の話だけど") == "｟昨日の話だけど"
         assert _ja_clean("もう忘れてくれ))") == "もう忘れてくれ｠"
+        # The reading's own closer is not half of the doubled one.
+        assert _ja_clean("たしか 水篠(みずしの)))") == "たしか 水篠｠"
 
     def test_single_parens_are_unchanged(self):
         assert _ja_clean("（ドアが開く音）") == ""
