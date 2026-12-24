@@ -259,6 +259,22 @@ class FilteringSettingsPanel(FormPanel):
         )
         self.add_field("", self.use_known_words_db_checkbox)
 
+        # Kana-variant fold: a kana-spelled word (うなずく) counts as known when
+        # the kanji dictionary form (頷く) is already carded. Script-gated in
+        # WordFilterService.filter_unknown; kanji variants never fold. Lives here
+        # rather than under Script Type because it is a known-words rule, not a
+        # script-exclusion filter.
+        self.match_kana_variants_checkbox = QCheckBox(self.tr("Treat Kana Spellings of Known Words as Known"))
+        self.match_kana_variants_checkbox.setToolTip(
+            self.tr(
+                "When a subtitle spells a word in kana (e.g. うなずく) and the kanji "
+                "dictionary form (頷く) is already in your collection or known list, "
+                "skip it instead of creating a second card. Kanji spellings are "
+                "never merged this way."
+            )
+        )
+        self.add_field("", self.match_kana_variants_checkbox)
+
         # Rebuild (clearing the additive local cache so deck exclusions take
         # effect, Issue #38) sits in the Manage Known Words dialog beside the
         # mined and Anki counts it clears (C13).
@@ -277,22 +293,6 @@ class FilteringSettingsPanel(FormPanel):
         known_words_row.addWidget(self.manage_known_words_button)
         known_words_row.addStretch()
         self.add_layout(known_words_row)
-
-        # Kana-variant fold: a kana-spelled word (うなずく) counts as known when
-        # the kanji dictionary form (頷く) is already carded. Script-gated in
-        # WordFilterService.filter_unknown; kanji variants never fold. Lives here
-        # rather than under Script Type because it is a known-words rule, not a
-        # script-exclusion filter.
-        self.match_kana_variants_checkbox = QCheckBox(self.tr("Treat Kana Spellings of Known Words as Known"))
-        self.match_kana_variants_checkbox.setToolTip(
-            self.tr(
-                "When a subtitle spells a word in kana (e.g. うなずく) and the kanji "
-                "dictionary form (頷く) is already in your collection or known list, "
-                "skip it instead of creating a second card. Kanji spellings are "
-                "never merged this way."
-            )
-        )
-        self.add_field("", self.match_kana_variants_checkbox)
 
         # Excluded decks (Issue #38)
         self.add_section(self.tr("Excluded Decks"))
