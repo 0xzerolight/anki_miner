@@ -1426,7 +1426,10 @@ QToolButton#github_star_button,
 QToolButton#discord_button {
     color: ${color-text};
     background-color: transparent;
-    padding: ${spacing-xxs}px ${spacing-xs}px;
+    /* Built to the QMenuBar::item height (a tool button adds 1px of its own on
+       each side), so these labels share the menus' text line. */
+    border: none;
+    padding: 7px ${spacing-xs}px;
 }
 
 QToolButton#report_issue_button:hover,
