@@ -817,13 +817,16 @@ class SubtitleRetimeTab(_ToolTabBase):
 
             if n_matched < total_videos:
                 matched_videos = {fp.video for fp in file_pairs}
-                unmatched = [v for v in all_videos if v not in matched_videos]
-                n_unmatched = len(unmatched)
+                names, more = self._capped_names([v for v in all_videos if v not in matched_videos])
                 # WARNING, not ERROR: this fires while collecting pairs, before
                 # the run. An ERROR here raises the run_problem banner, which
                 # never self-dismisses, so a run whose every matched pair
                 # succeeded still ended showing "Some files could not be retimed."
-                self.log_widget.append_warning(tr_format(self.tr("Unmatched video files: %1."), str(n_unmatched)))
+                self.log_widget.append_warning(
+                    tr_format(self.tr("No subtitle found for: %1 and %2 more."), names, more)
+                    if more
+                    else tr_format(self.tr("No subtitle found for: %1."), names)
+                )
 
             if not file_pairs:
                 self.show_screen_issue(

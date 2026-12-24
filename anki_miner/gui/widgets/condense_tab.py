@@ -1113,12 +1113,16 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
 
             if n_matched < total_media:
                 matched_media = {fp.video for fp in file_pairs}
-                n_unmatched = sum(1 for m in all_media if m not in matched_media)
+                names, more = self._capped_names([m for m in all_media if m not in matched_media])
                 # WARNING, not ERROR: this fires while collecting items, before
                 # the run. An ERROR here raises the run_problem banner, which
                 # never self-dismisses, so a fully successful run still ended
                 # showing "Some files could not be condensed."
-                self.log_widget.append_warning(tr_format(self.tr("Unmatched media files: %1."), str(n_unmatched)))
+                self.log_widget.append_warning(
+                    tr_format(self.tr("No subtitle found for: %1 and %2 more."), names, more)
+                    if more
+                    else tr_format(self.tr("No subtitle found for: %1."), names)
+                )
 
             if not file_pairs:
                 self.show_screen_issue(

@@ -283,7 +283,7 @@ def test_folder_mode_sidecars_are_not_counted_as_videos(qtbot, tmp_path):
     assert result[0] == [(v1, s1)]
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 1" in log_text
-    assert "Unmatched" not in log_text
+    assert "No subtitle found" not in log_text
 
 
 def test_pairing_summary_survives_log_clear_on_start(qtbot, tmp_path):
@@ -359,7 +359,7 @@ def test_folder_mode_unmatched_logs_warning(qtbot, tmp_path):
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 2" in log_text
     # Independent assertion against the unmatched-warning message text.
-    assert "Unmatched video files: 1." in log_text
+    assert "No subtitle found for: ep02.mp4." in log_text
     assert tab.issue_banner().current_issue() is None
 
 

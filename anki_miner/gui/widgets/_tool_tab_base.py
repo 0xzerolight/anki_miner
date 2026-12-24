@@ -606,6 +606,11 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             self._folder_scan_pending = True
         run_off_thread(self, _scan, _apply, _on_error)
 
+    @staticmethod
+    def _capped_names(files: list[Path]) -> tuple[str, int]:
+        """The first ten file names as one list, and how many more there are."""
+        return ", ".join(f.name for f in files[:10]), max(0, len(files) - 10)
+
     def _output_dir_writable(self, check_dir: Path, summary: str, *, missing_summary: str) -> bool:
         """Refuse a run whose output folder cannot be written; return whether it can.
 

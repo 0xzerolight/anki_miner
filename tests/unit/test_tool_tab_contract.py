@@ -802,6 +802,16 @@ def test_a_one_at_a_time_run_shows_the_values_it_always_did(spec, total_attr, co
     assert tab._run_skipped == 1
 
 
+def test_a_long_file_list_is_capped():
+    files = [Path(f"/v/ep{i:02}.mkv") for i in range(12)]
+
+    names, more = CondenseTab._capped_names(files)
+
+    assert names.split(", ") == [f"ep{i:02}.mkv" for i in range(10)]
+    assert more == 2
+    assert CondenseTab._capped_names(files[:1]) == ("ep00.mkv", 0)
+
+
 @pytest.mark.parametrize(("spec", "total_attr"), _PARALLEL_TABS)
 def test_a_new_run_counts_from_zero(spec, total_attr, counted_run):
     tab, snapshot, percents, composed = counted_run(spec, total_attr)

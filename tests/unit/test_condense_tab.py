@@ -490,7 +490,7 @@ def test_folder_mode_subfolder_unmatched_logs_warning(qtbot, tmp_path):
     assert result[0] == [CondenseItem(m1, s1)]
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 2" in log_text
-    assert "Unmatched media files: 1." in log_text
+    assert "No subtitle found for: ep02.mkv." in log_text
     assert tab.issue_banner().current_issue() is None
 
 
@@ -520,7 +520,7 @@ def test_folder_mode_subfolder_sidecars_are_not_counted_as_media(qtbot, tmp_path
     assert result[0] == [CondenseItem(m1, s1)]
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 1" in log_text
-    assert "Unmatched" not in log_text
+    assert "No subtitle found" not in log_text
 
 
 def test_folder_mode_subfolder_no_pairs_warns(qtbot, tmp_path):
