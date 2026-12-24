@@ -1250,7 +1250,7 @@ class SubtitleParserService:
         raise SetupError(
             f"Mining language {self._unavailable_language!r} is not available in this installation: "
             "no language profile is registered for it. Install its language pack, or pick another "
-            "mining language in Settings -> Mining Language."
+            "mining language in Settings → Mining Language."
         )
 
     def _warn_if_nothing_mined(

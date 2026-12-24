@@ -9,7 +9,7 @@ from __future__ import annotations
 #: The component ``languages/ar/pack.py`` installs, and the file the analyzer reads inside it.
 AR_DB_COMPONENT = "calima_msa"
 AR_DB_FILE = "morphology.db"
-AR_PACK_REASON = "Arabic mining needs the Arabic language pack. Download it in Settings -> Mining Language."
+AR_PACK_REASON = "Arabic mining needs the Arabic language pack. Download it in Settings → Mining Language."
 
 
 def ar_missing_reason() -> str | None:

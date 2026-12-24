@@ -1104,7 +1104,7 @@ class TestKoResolutionLadder:
             tokenizer.resolve_model_path()
 
         assert str(excinfo.value) == (
-            "Korean mining needs the Korean language pack. Download it in Settings -> Mining Language."
+            "Korean mining needs the Korean language pack. Download it in Settings → Mining Language."
         )
 
     def test_the_provider_chains_the_missing_model_into_its_value_error(self, home, monkeypatch) -> None:

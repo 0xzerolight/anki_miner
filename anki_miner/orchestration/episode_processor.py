@@ -2702,7 +2702,7 @@ class EpisodeProcessor:
             self.presenter.show_warning(
                 QCoreApplication.translate(
                     "EpisodeProcessor",
-                    "Skipped %n word(s) Anki flagged as duplicates (same Expression)",
+                    "Skipped %n word(s) already in Anki",
                     "",
                     skipped_duplicates,
                 )

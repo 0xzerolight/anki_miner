@@ -41,7 +41,7 @@ def test_nothing_missing_is_none(probe):
 
 def test_a_missing_engine_names_the_extra_and_the_pack(probe):
     reason = availability.spaced_missing_reason("xx", "Xish", "xx_core_news_sm")()
-    assert 'pip install "anki-miner[xx]"' in reason and "Settings -> Mining Language" in reason
+    assert 'pip install "anki-miner[xx]"' in reason and "Settings → Mining Language" in reason
 
 
 def test_a_missing_model_names_the_download(probe):
@@ -53,7 +53,7 @@ def test_a_missing_model_names_the_download(probe):
 def test_a_frozen_build_names_the_pack_only(probe, monkeypatch):
     monkeypatch.setattr(availability.sys, "frozen", True, raising=False)
     assert availability.spaced_missing_reason("xx", "Xish", "xx_core_news_sm")() == (
-        "Xish mining needs the Xish language pack. Download it in Settings -> Mining Language."
+        "Xish mining needs the Xish language pack. Download it in Settings → Mining Language."
     )
 
 

@@ -15,10 +15,10 @@ TH_REQUIRED_PACKAGES: tuple[str, ...] = ("pythainlp",)
 
 #: A frozen bundle has no pip, so naming a package is dead advice -- this names
 #: the download button directly instead.
-TH_FROZEN_PACK_REASON = "Thai mining needs the Thai language pack. Download it in Settings -> Mining Language."
+TH_FROZEN_PACK_REASON = "Thai mining needs the Thai language pack. Download it in Settings → Mining Language."
 
 #: The sentence naming the in-app download for a pip build.
-TH_PACK_DOWNLOAD_HINT = "or download the Thai pack in Settings -> Mining Language."
+TH_PACK_DOWNLOAD_HINT = "or download the Thai pack in Settings → Mining Language."
 
 
 def th_missing_required_reason() -> str | None:
