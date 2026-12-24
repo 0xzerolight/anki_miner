@@ -600,3 +600,25 @@ def test_pause_requested_before_the_run_holds_the_first_item(qapp, processor, te
         thread.join(5)
 
     assert not thread.is_alive()
+
+
+def test_closed_anki_at_the_start_shows_only_its_sentence(make_worker, processor):
+    processor._preflight_card_target.side_effect = _raise_transient
+    worker = make_worker()
+    errors: list[str] = []
+    worker.error.connect(errors.append)
+
+    worker.run()
+
+    assert errors == ["AnkiConnect unreachable"]
+    processor.process_episode.assert_not_called()
+
+
+def test_unexpected_error_keeps_its_type_name(make_worker, processor):
+    processor.process_episode.side_effect = ValueError("boom")
+    worker = make_worker()
+    caps = connect_all(worker)
+
+    worker.run()
+
+    assert caps["finished"].calls == [(0, None, "ValueError: boom", 1)]

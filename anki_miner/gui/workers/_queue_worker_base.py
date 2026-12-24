@@ -59,7 +59,7 @@ from typing import TYPE_CHECKING, Any, Generic, TypeVar
 
 from PyQt6.QtCore import Qt, pyqtSignal
 
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import AnkiConnectionError, AnkiMinerException, SetupError
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
@@ -183,6 +183,16 @@ def queue_preflight_error(
     except SetupError as exc:
         return str(exc)
     return None
+
+
+def exception_text(exc: BaseException) -> str:
+    """What the user reads about *exc*: the app's own errors are already sentences.
+
+    An unexpected one keeps its type name, which a bug report needs.
+    """
+    if isinstance(exc, AnkiMinerException) and str(exc):
+        return str(exc)
+    return f"{type(exc).__name__}: {exc}"
 
 
 def result_retry_eligible(result: object) -> bool:
@@ -551,7 +561,7 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
                     self._current_idx if self._current_idx is not None else "-",
                     len(self._items),
                 )
-                self.error.emit(f"{type(exc).__name__}: {exc}")
+                self.error.emit(exception_text(exc))
                 self.queue_finished.emit()
         finally:
             # In the finally so a refused, cancelled, or crashed run still
@@ -607,16 +617,20 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
                     len(self._config.dictionary_chain),
                     self._config.dicts_root,
                 )
-                self.error.emit(f"{type(exc).__name__}: {exc}")
+                self.error.emit(exception_text(exc))
                 self.queue_finished.emit()
                 return
         if self.is_cancelled:
             self.queue_finished.emit()
             return
-        preflight_error = queue_preflight_error(
-            self._processor._preflight_card_target,
-            self._processor.check_offline_dictionary,
-        )
+        try:
+            preflight_error = queue_preflight_error(
+                self._processor._preflight_card_target,
+                self._processor.check_offline_dictionary,
+            )
+        except AnkiConnectionError as exc:
+            # A closed or busy Anki is a refusal like any other, not a crash.
+            preflight_error = str(exc)
         if preflight_error is not None:
             self._log_refusal("queue_preflight", preflight_error)
             self.error.emit(preflight_error)
@@ -796,10 +810,10 @@ class SequentialQueueWorker(RunBoundaryControls, ProcessorOwningWorker, Generic[
         Args:
             exc: The exception the attempt raised.
             message: Display text, when the caller has a better one than the
-                ``Type: text`` default (reading's crafted ``SetupError`` copy).
+                :func:`exception_text` default.
         """
         return AttemptOutcome(
-            error=message if message is not None else f"{type(exc).__name__}: {exc}",
+            error=message if message is not None else exception_text(exc),
             retryable=self._exception_retryable(exc),
         )
 

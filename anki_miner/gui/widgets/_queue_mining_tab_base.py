@@ -72,7 +72,7 @@ from anki_miner.gui.widgets.progress_widget import ProgressWidget
 from anki_miner.gui.widgets.queue_controls_bar import QueueControlsBar
 from anki_miner.gui.workers._queue_worker_base import QueueRunPresenter
 from anki_miner.models import MiningOutcome, classify_result, result_error_text
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 if TYPE_CHECKING:
     from PyQt6.QtWidgets import QCheckBox, QLabel, QWidget
@@ -1103,7 +1103,9 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
             item.cards_created = cards
             item.error_message = message
             self._run_failed_count = getattr(self, "_run_failed_count", 0) + 1
-            self.log_widget.append_error(tr_format(self._queue_list_strings.failed_item, label, message, attempts))
+            self.log_widget.append_error(
+                tr_format(stop_once(self._queue_list_strings.failed_item, message), label, message, attempts)
+            )
 
         self._refresh_row(item)
         self._items_done = getattr(self, "_items_done", 0) + 1

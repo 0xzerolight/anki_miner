@@ -67,7 +67,7 @@ from anki_miner.models import MiningOutcome, result_error_text
 from anki_miner.models.mining_queue import ReadyItemStatus
 from anki_miner.models.reading import ReadingSourceRef
 from anki_miner.models.reading_queue import ReadingQueueItem
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
@@ -664,7 +664,7 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
             self.log_widget.append_info(tr_format(self.tr("Cancelled %1."), title))
         else:
             message = str(error) if error is not None else result_error_text(result)
-            self.log_widget.append_error(tr_format(self.tr("Failed %1: %2."), title, message))
+            self.log_widget.append_error(tr_format(stop_once(self.tr("Failed %1: %2."), message), title, message))
 
         # The bar's only honest denominator: files that reached a terminal state
         # out of files in the run. It used to advance from within-file progress

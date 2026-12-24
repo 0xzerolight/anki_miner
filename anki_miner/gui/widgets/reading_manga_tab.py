@@ -64,7 +64,7 @@ from anki_miner.models import MiningOutcome, result_error_text
 from anki_miner.models.mining_queue import ReadyItemStatus
 from anki_miner.models.reading_queue import ReadingQueueItem
 from anki_miner.services.reading import detector
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 if TYPE_CHECKING:
     from anki_miner.config import AnkiMinerConfig
@@ -588,7 +588,7 @@ class ReadingMangaTab(_ReadingMiningTabBase):
             self.log_widget.append_info(tr_format(self.tr("Cancelled %1."), item.title))
         else:
             message = str(error) if error is not None else result_error_text(result)
-            self.log_widget.append_error(tr_format(self.tr("Failed %1: %2."), item.title, message))
+            self.log_widget.append_error(tr_format(stop_once(self.tr("Failed %1: %2."), message), item.title, message))
 
         # Bar-only advance over items that reached a terminal state — keeps the
         # composed fill correct when a volume errors mid-sweep. Count-unit

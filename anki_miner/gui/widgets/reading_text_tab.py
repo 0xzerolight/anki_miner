@@ -65,7 +65,7 @@ from anki_miner.models.reading import ReadingSourceRef
 from anki_miner.models.reading_queue import ReadingQueueItem
 from anki_miner.services.reading.images import validate_card_image
 from anki_miner.services.reading.web_article import ArticleFetchError, WebArticle, fetch_articles, parse_url_lines
-from anki_miner.utils.i18n import tr_format
+from anki_miner.utils.i18n import stop_once, tr_format
 
 #: Suffixes the picker offers and accepts on a drop. ``prepare_card_image``
 #: re-encodes everything to JPEG, so the list is about what Pillow can read.
@@ -661,7 +661,7 @@ class ReadingTextTab(_ReadingMiningTabBase):
             self.log_widget.append_info(self.tr("Cancelled."))
         else:
             message = str(error) if error is not None else result_error_text(result)
-            self.log_widget.append_error(tr_format(self.tr("Failed: %1."), message))
+            self.log_widget.append_error(tr_format(stop_once(self.tr("Failed: %1."), message), message))
 
         # The bar's only honest denominator: items that reached a terminal state
         # out of items in the run.
