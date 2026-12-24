@@ -783,9 +783,8 @@ QLabel#row-detail {
 /* Output-location value: a value, so body text in the normal colour (E04). */
 QLabel#output-location-value {
     font-size: ${font-size-body}px;
-    padding: 2px ${spacing-xs}px;
-    border-radius: ${border-radius-small}px;
-    margin-top: ${spacing-xxs}px;
+    padding: 2px 0;
+    qproperty-indent: 0;
 }
 
 /* Read-only command display (copyable shell command in setup guidance) */

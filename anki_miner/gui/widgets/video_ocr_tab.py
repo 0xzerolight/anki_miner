@@ -390,8 +390,14 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
 
         layout.addWidget(SectionHeader(self.tr("Subtitle region")))
 
-        row = QHBoxLayout()
-        row.setSpacing(SPACING.xs)
+        helper = QLabel(
+            self.tr("Draw a box around where the dialogue appears. One region is used for every video in a folder.")
+        )
+        helper.setObjectName("helper-text")
+        helper.setWordWrap(True)
+        layout.addWidget(helper)
+
+        row = self._add_value_row(layout)
         self.region_label = QLabel("")
         self.region_label.setWordWrap(True)
         row.addWidget(self.region_label, 1)
@@ -401,14 +407,6 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         self.set_region_button = ModernButton(self.tr("Set region…"), variant="secondary")
         self.set_region_button.clicked.connect(self._on_set_region)
         row.addWidget(self.set_region_button)
-        layout.addLayout(row)
-
-        helper = QLabel(
-            self.tr("Draw a box around where the dialogue appears. One region is used for every video in a folder.")
-        )
-        helper.setObjectName("helper-text")
-        helper.setWordWrap(True)
-        layout.addWidget(helper)
 
         group.setLayout(layout)
         return group
