@@ -78,12 +78,15 @@ class QueuePanel(QFrame):
 
     Signals:
         process_requested: Emitted when user wants to mine the queue
+        retry_requested: Emitted with the failed rows Retry selected just
+            returned to pending, for the tab to mine
         empty_changed: Emitted with whether the queue is now empty. The panel
             hides its own list when it is; the page hosting the panel uses this
             to swap in whatever else takes that height.
     """
 
     process_requested = pyqtSignal()
+    retry_requested = pyqtSignal(list)
     empty_changed = pyqtSignal(bool)
 
     def __init__(self, parent=None, queue: BatchQueue | None = None):
@@ -665,21 +668,25 @@ class QueuePanel(QFrame):
         self._apply_view()
 
     def _retry_selected(self) -> None:
-        """Return the selected failed rows to pending, keeping their receipts.
+        """Return the selected failed rows to pending, keeping their receipts, and mine them.
 
         The episode receipts are deliberately preserved: a retry that re-mined
         pairs already in Anki would duplicate the user's cards, which is exactly
         what ``committed_pair_keys`` exists to prevent.
         """
+        reset: list[QueueItemWidget] = []
         for widget in self.selected_widgets():
             if widget.get_status() != "error":
                 continue
+            reset.append(widget)
             widget.set_status("pending")
             item = self._items.get(id(widget))
             if item is not None:
                 item.status = QueueItemStatus.PENDING
                 item.error_message = ""
         self._apply_view()
+        if reset:
+            self.retry_requested.emit(reset)
 
     # ------------------------------------------------------------------
     # Reorder
@@ -869,7 +876,9 @@ class QueuePanel(QFrame):
         bound = [w for w in self.queue_item_widgets if id(w) in self._items]
         return bool(bound) and all(w.get_status() == "complete" for w in bound)
 
-    def runnable_items(self, include: QueueItem | None = None) -> list[QueueItem]:
+    def runnable_items(
+        self, include: QueueItem | None = None, rows: list[QueueItemWidget] | None = None
+    ) -> list[QueueItem]:
         """The bound, runnable rows a Mine Queue click should mine.
 
         The selection when there is one, in the order the list shows it;
@@ -877,6 +886,7 @@ class QueuePanel(QFrame):
         can see it is about to mine (D28, D29-A). ``include`` is the row the Add
         Series card was just folded into: the card is intent too, so it joins
         the selection in view order rather than being left pending beside it.
+        ``rows`` stands in for the selection: Retry mines only what it reset.
 
         Selecting a row is the user saying "mine this one", so a selected row
         that already finished is reset and mined again -- that is the only way
@@ -889,7 +899,7 @@ class QueuePanel(QFrame):
         selection the sweep is unchanged: a finished row is left finished, so
         Mine Queue never silently re-mines the whole cohort.
         """
-        selection = self.selected_widgets()
+        selection = self.selected_widgets() if rows is None else rows
         if selection and include is not None:
             selection = [w for w in self.view_order() if w in selection or self._items.get(id(w)) is include]
         chosen = selection or self.view_order()
