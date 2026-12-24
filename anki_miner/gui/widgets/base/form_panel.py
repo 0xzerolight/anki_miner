@@ -330,6 +330,14 @@ class FormPanel(SettingAnchorHost, QFrame):
         )
         return widget
 
+    def add_field_hint(self, hint: QLabel) -> None:
+        """Put a helper line under the field added last, on the field's own left edge."""
+        # A wrapping label asks for a narrow, tall box; it takes the field column.
+        policy = hint.sizePolicy()
+        policy.setHorizontalPolicy(QSizePolicy.Policy.Expanding)
+        hint.setSizePolicy(policy)
+        self._active_form_layout.addRow(QLabel(), hint)
+
     def add_layout(self, layout) -> None:
         """Add a layout directly to the main layout.
 

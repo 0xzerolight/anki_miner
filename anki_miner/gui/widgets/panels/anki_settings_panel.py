@@ -396,7 +396,7 @@ class AnkiSettingsPanel(FormPanel):
         )
         self.anki_tags_helper.setObjectName("helper-text")
         self.anki_tags_helper.setWordWrap(True)
-        self.add_widget(self.anki_tags_helper)
+        self.add_field_hint(self.anki_tags_helper)
 
         # One connection row (C03). Refresh replaces Test Connection and the two
         # list Refresh buttons: it re-tests AnkiConnect and reloads both lists,
@@ -468,7 +468,7 @@ class AnkiSettingsPanel(FormPanel):
         )
         self.ankiconnect_key_helper.setObjectName("helper-text")
         self.ankiconnect_key_helper.setWordWrap(True)
-        self.add_widget(self.ankiconnect_key_helper)
+        self.add_field_hint(self.ankiconnect_key_helper)
         # Every problem on either line described the previous address.
         self.ankiconnect_url_input.textChanged.connect(lambda _text: self._clear_status_parts())
         self.ankiconnect_url_input.textChanged.connect(lambda _text: self.set_fill_status(None, ""))
