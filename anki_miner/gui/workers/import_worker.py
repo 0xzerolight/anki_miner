@@ -141,6 +141,8 @@ class ImportWorker(CancellableWorker):
         self._runner = runner
         self._source_path = source_path
         self._trace_id: str | None = None
+        #: What ``failed`` reports, set before it is emitted, so a flow can name a typed fault.
+        self.failure: Exception | None = None
 
     def set_trace_id(self, trace_id: str) -> None:
         """Attach the GUI flow correlation id before :meth:`start`."""
@@ -573,6 +575,7 @@ class ImportWorker(CancellableWorker):
             )
             self.import_finished.emit(resource_id, meta)
         except Exception as exc:  # noqa: BLE001 - surface every failure to GUI
+            self.failure = exc
             # A cancel aborts the importer with an exception too; the guard
             # routes it to the distinct ``cancelled`` signal. The discriminator
             # is the OperationCancelled type, not the message text -- this used

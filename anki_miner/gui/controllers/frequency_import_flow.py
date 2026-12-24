@@ -70,6 +70,9 @@ class FrequencyImportFlow(SourceChainImportFlow):
             add_failure_summary=QCoreApplication.translate(
                 "FrequencyImportFlow", "The frequency source could not be imported."
             ),
+            add_already_installed=QCoreApplication.translate(
+                "FrequencyImportFlow", "This frequency source is already installed."
+            ),
             added_title=QCoreApplication.translate("FrequencyImportFlow", "Frequency Source Added"),
             added_body_template=QCoreApplication.translate("FrequencyImportFlow", "Imported %1 entries from '%2'."),
             picker_add_multi_caption=QCoreApplication.translate("FrequencyImportFlow", "Choose frequency sources"),

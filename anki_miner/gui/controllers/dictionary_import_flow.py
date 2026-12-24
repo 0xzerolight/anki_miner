@@ -176,6 +176,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
             return
 
         jobs = [Path(path) for path in zip_path_strs]
+        already_installed = QCoreApplication.translate("DictionaryImportFlow", "This dictionary is already installed.")
 
         def make_worker(zip_path: Path) -> ImportWorker:
             config = self._get_config()
@@ -210,9 +211,10 @@ class DictionaryImportFlow(PanelImportFlowBase):
             # A failed single pick keeps the pre-batch contract: a banner, not a
             # success box with a "Failed:" section buried in it.
             if len(jobs) == 1 and result.failures and not result.successes:
-                self._report_import_issue(
+                self._report_add_failure(
                     QCoreApplication.translate("DictionaryImportFlow", "The dictionary could not be imported."),
                     result.failures[0][1],
+                    already_installed,
                 )
                 return
 
@@ -281,6 +283,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
             trace_id=trace_id,
             on_finished=on_finished,
             on_finished_error=on_finished_error,
+            already_installed=already_installed,
         )
 
     def _catalog_slot_base_matches(self, slot_id: str, zip_path: Path) -> bool:

@@ -23,6 +23,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QProgressDialog
 
 from anki_miner.config import AnkiMinerConfig, AudioSourceEntry, insert_above_first_enabled_fallback
+from anki_miner.exceptions import AlreadyInstalledError
 from anki_miner.gui.utils import file_dialogs
 from anki_miner.gui.widgets.settings_tab import SettingsTab
 from anki_miner.languages.switching import switch_language
@@ -313,6 +314,23 @@ class TestAddPackSingleHappyPath:
         assert persist_calls == [], "persist must not be called when import fails"
         assert len(infos) == 1
         assert "something went wrong" in infos[0][1]
+
+    def test_adding_an_installed_pack_says_so(self, tab, monkeypatch, stub_worker, tmp_path):
+        pack_dir = tmp_path / "forvo_pack"
+        pack_dir.mkdir()
+        make_forvo_pack(pack_dir)
+        monkeypatch.setattr(file_dialogs, "pick_directory", lambda *a, on_done, **kw: on_done(str(pack_dir)))
+        warnings = capture_warnings(monkeypatch)
+        infos = capture_infos(monkeypatch)
+
+        tab._audio_pack_import_flow.add_pack()
+        instance = stub_worker.instances[0]
+        instance.failure = AlreadyInstalledError("Audio pack 'forvo-pack' already exists")
+        instance.failed.connect.call_args[0][0](str(instance.failure))
+        _emit_native_finished(instance)
+
+        assert [summary for summary, _text in warnings] == ["This audio pack is already installed."]
+        assert infos == []
 
     def test_cancelled_single_pack_shows_summary_after_native_finish(self, tab, monkeypatch, stub_worker, tmp_path):
         pack_dir = tmp_path / "forvo_pack"

@@ -89,6 +89,12 @@ def test_single_failed_zip_reports_an_issue_instead_of_an_added_box(tmp_path: Pa
     assert boxes == []
     assert issues and issues[0][1] == "boom"
 
+    issues.clear()
+    failures = ((Path("one.zip"), captured["already_installed"]),)
+    captured["on_finished"](_ChainedImportResult(successes=(), failures=failures, cancelled=False))
+
+    assert issues == [("This dictionary is already installed.", "")]
+
 
 def test_corrupt_saved_jmdict_zip_falls_back_to_configured_xml(tmp_path: Path):
     dicts_root = tmp_path / "dicts"

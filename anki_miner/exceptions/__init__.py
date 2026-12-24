@@ -6,7 +6,7 @@ from .cancel import OperationCancelled, raise_if_cancelled
 from .media import SubtitleParseError
 from .mokuro import MokuroError, MokuroNotFoundError
 from .subtitle import AlassNotFoundError, SubtitleRetimeError
-from .validation import DownloadFailed, SetupError
+from .validation import AlreadyInstalledError, DownloadFailed, SetupError
 from .youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
@@ -21,6 +21,7 @@ from .youtube import (
 __all__ = [
     "AnkiMinerException",
     "SetupError",
+    "AlreadyInstalledError",
     "DownloadFailed",
     "OperationCancelled",
     "raise_if_cancelled",

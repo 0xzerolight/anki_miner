@@ -16,7 +16,7 @@ from pathlib import Path
 import psutil
 import pytest
 
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import AlreadyInstalledError, SetupError
 from anki_miner.services import _staging as staging_module
 from anki_miner.services._sqlite_index import read_ownership_marker, write_ownership_marker
 from anki_miner.services._staging import claim_managed_slot, promote_staged_dir, repair_managed_slot
@@ -632,7 +632,7 @@ class TestClaimManagedSlot:
         existing = tmp_path / "resource"
         existing.mkdir()
 
-        with pytest.raises(SetupError, match="Dictionary 'resource' already exists"):
+        with pytest.raises(AlreadyInstalledError, match="Dictionary 'resource' already exists"):
             claim_managed_slot(tmp_path, "resource", "dictionary", overwrite=False, noun="Dictionary")
 
     def test_overwrite_refuses_unowned_existing_slot(self, tmp_path: Path) -> None:

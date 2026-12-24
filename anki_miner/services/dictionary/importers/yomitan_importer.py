@@ -22,7 +22,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, TypeVar
 
-from anki_miner.exceptions import SetupError, raise_if_cancelled
+from anki_miner.exceptions import AlreadyInstalledError, SetupError, raise_if_cancelled
 from anki_miner.languages._spaced.form_of import NON_LEMMA_TAG
 from anki_miner.services._sqlite_index import (
     language_identity,
@@ -761,7 +761,7 @@ def import_yomitan_zip(
 
         # Pre-check stays here (the helper owns only the promote skeleton).
         if os.path.lexists(final_path) and not overwrite:
-            raise SetupError(f"Dictionary '{dict_id}' already exists")
+            raise AlreadyInstalledError(f"Dictionary '{dict_id}' already exists")
         raise_if_cancelled(cancel_check)
         promote_staged_dir(
             staging,
