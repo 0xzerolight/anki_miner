@@ -32,11 +32,14 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
+import requests
 from PyQt6.QtCore import QThread, QTranslator
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.widgets.audiobook_tab import AudiobookTab
 from anki_miner.models.mining_queue import ReadyItemStatus
+from anki_miner.services.expression_audio_fetcher import ChainedExpressionAudioFetcher
+from anki_miner.services.wikimedia_audio_fetcher import WikimediaAudioFetcher
 
 DE_QM = Path(__file__).resolve().parents[2] / "anki_miner" / "gui" / "resources" / "translations" / "anki_miner_de.qm"
 
@@ -1097,6 +1100,24 @@ class TestCachedProcessorVocabulary:
         assert tab._queue_worker_cls.call_args.kwargs["processor"] is None
         assert tab._queue_worker_cls.call_args.kwargs["processor_factory"] is not None
         built.close.assert_called_once_with()
+
+    def test_a_new_run_asks_wikimedia_again(self, tab, tmp_path):
+        """The fetcher's breaker lasts one run, and the cached processor outlives the run."""
+        session = MagicMock(name="Session")
+        session.get.side_effect = requests.ConnectTimeout("connect timed out")
+        wikimedia = WikimediaAudioFetcher(tmp_path / "wikimedia", prefixes=("Es-",), language="es", session=session)
+        chain = ChainedExpressionAudioFetcher([wikimedia])
+        tab._processor.expression_audio_fetcher = chain
+        with patch("anki_miner.services.wikimedia_audio_fetcher._sleep"):
+            chain.fetch("perro", "")
+            chain.fetch("gato", "")
+            assert session.get.call_count == 1
+
+            _add_pair(tab, tmp_path)
+            tab._on_mine_clicked()
+            chain.fetch("gato", "")
+
+        assert session.get.call_count == 2
 
 
 def test_base_class_failure_lines_are_translated(tab, qapp, tmp_path):

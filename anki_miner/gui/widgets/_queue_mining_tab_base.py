@@ -300,6 +300,10 @@ class _QueueMiningTabBase(MiningTabBase):
             # the last run are seen; queue items inside one run still share the
             # cache (BA-021).
             self._processor.anki_service.invalidate_existing_vocabulary_cache()
+            # The Wikimedia breaker lasts one run; duck-typed like close().
+            start_run = getattr(self._processor.expression_audio_fetcher, "start_run", None)
+            if callable(start_run):
+                start_run()
 
         # Snapshot BEFORE constructing the worker so all idx-based signal handlers
         # resolve against a frozen list that survives mid-run removals.
