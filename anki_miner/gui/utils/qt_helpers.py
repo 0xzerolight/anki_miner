@@ -559,7 +559,8 @@ def install_copy_rows(
     session history and the difficulty ranking are all things people paste into
     a spreadsheet or a message. Rows are copied in view order, tab-separated, in
     the cell's full :data:`COPY_ROLE` value rather than the elided display text.
-    An empty selection copies nothing rather than silently taking everything.
+    An empty selection copies nothing rather than silently taking everything,
+    and a table row that is hidden is left out even while selected.
 
     A view whose rows are custom widgets has no cell text to serialize and must
     supply ``row_text``.
@@ -579,6 +580,9 @@ def install_copy_rows(
         if selection is None or clipboard is None:
             return
         rows = sorted({index.row() for index in selection.selectedIndexes()})
+        if isinstance(view, QTableView):
+            # A row a search hides stays selected, and a Shift+Click range spans it.
+            rows = [row for row in rows if not view.isRowHidden(row)]
         if not rows:
             return
         clipboard.setText("\n".join(serialize(row) for row in rows))

@@ -651,6 +651,22 @@ class TestInstallCopyRows:
 
         assert qapp.clipboard().text() == "食べる\n見る"
 
+    def test_leaves_out_selected_rows_a_filter_is_hiding(self, qtbot, qapp):
+        """Hiding a row does not deselect it, and a Shift+Click range spans hidden rows."""
+        table = QTableWidget(3, 1)
+        qtbot.addWidget(table)
+        table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        for row, text in enumerate(("食べる", "走る", "見る")):
+            table.setItem(row, 0, make_table_item(text))
+        table.selectAll()
+        table.setRowHidden(1, True)
+        shortcut = install_copy_rows(table)
+
+        shortcut.activated.emit()
+
+        assert qapp.clipboard().text() == "食べる\n見る"
+
     def test_an_empty_selection_leaves_the_clipboard_alone(self, qtbot, qapp):
         table = QTableWidget(1, 1)
         qtbot.addWidget(table)
