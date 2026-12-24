@@ -38,7 +38,13 @@ from anki_miner.gui.constants import AUDIO_EXTENSIONS
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.qt_helpers import reveal_settings
 from anki_miner.gui.widgets._tool_tab_base import _ToolTabBase, _ToolTabStrings
-from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, configure_card_layout
+from anki_miner.gui.widgets.base import (
+    PageWidth,
+    ScreenIssue,
+    configure_card_layout,
+    field_label,
+    field_label_width,
+)
 from anki_miner.gui.widgets.enhanced import FileSelector, ModernButton, SectionHeader, accepts_suffixes
 from anki_miner.gui.workers.subtitle_gen_worker import SubtitleGenWorker
 from anki_miner.languages.registry import config_language, get_profile
@@ -189,9 +195,18 @@ class SubtitleCreationTab(_ToolTabBase):
 
         layout.addWidget(SectionHeader(self.tr("Input")))
 
+        # One label column for every row, in both modes.
+        label_width = field_label_width(
+            self.tr("Language:"),
+            self.tr("Mode:"),
+            self.tr("Video or Audio File:"),
+            self.tr("Video or Audio Folder:"),
+        )
+
         # Read-only language label
         lang_row = QHBoxLayout()
-        lang_row.addWidget(QLabel(self.tr("Language:")))
+        lang_row.setSpacing(SPACING.xs)
+        lang_row.addWidget(field_label(self.tr("Language:"), label_width))
         self.language_label = QLabel(self._language_display())
         lang_row.addWidget(self.language_label)
         lang_row.addStretch()
@@ -215,11 +230,13 @@ class SubtitleCreationTab(_ToolTabBase):
             folder_label=self.tr("Folder"),
             single_tip=self.tr("Transcribe one selected video or audio file."),
             folder_tip=self.tr("Transcribe every video or audio file in a selected folder."),
+            label_width=label_width,
         )
 
         # File selector (single-file mode)
         self.file_selector = FileSelector(
             label=self.tr("Video or Audio File:"),
+            label_width=label_width,
             file_mode=True,
             file_filter=_MEDIA_FILE_FILTER,
             history_key="tools.generate.inputs",
@@ -230,6 +247,7 @@ class SubtitleCreationTab(_ToolTabBase):
         # Folder selector (folder mode, hidden by default)
         self.folder_selector = FileSelector(
             label=self.tr("Video or Audio Folder:"),
+            label_width=label_width,
             file_mode=False,
             history_key="tools.generate.inputs",
         )

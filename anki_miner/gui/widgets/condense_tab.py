@@ -55,7 +55,14 @@ from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.run_off_thread import run_off_thread
 from anki_miner.gui.utils.run_options import RunOptionsMixin
 from anki_miner.gui.widgets._tool_tab_base import _ToolTabBase, _ToolTabStrings
-from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, configure_card_layout, field_label_width
+from anki_miner.gui.widgets.base import (
+    PageWidth,
+    ScreenIssue,
+    cap_row_field,
+    configure_card_layout,
+    field_label,
+    field_label_width,
+)
 from anki_miner.gui.widgets.dialogs import AudioTracksDialog, CondenseMetadataDialog, SubtitleTracksDialog
 from anki_miner.gui.widgets.enhanced import (
     FileSelector,
@@ -376,12 +383,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
 
         # One label column for all four path rows, so every field starts at the
         # same x (E04). Both modes share it: switching mode must not shift them.
-        path_label_width = field_label_width(
-            self.tr("Media File:"),
-            self.tr("Subtitle File:"),
-            self.tr("Media Folder:"),
-            self.tr("Subtitle Folder:"),
-        )
+        path_label_width = self._label_width()
 
         self._build_mode_row(
             layout,
@@ -390,6 +392,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             folder_label=self.tr("Folder"),
             single_tip=self.tr("Condense one selected media file."),
             folder_tip=self.tr("Condense every media file in a selected folder."),
+            label_width=path_label_width,
         )
 
         # Single-mode selectors
@@ -477,6 +480,18 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         group.setLayout(layout)
         return group
 
+    def _label_width(self) -> int:
+        """The label column the Input and Options cards share."""
+        return field_label_width(
+            self.tr("Media File:"),
+            self.tr("Subtitle File:"),
+            self.tr("Media Folder:"),
+            self.tr("Subtitle Folder:"),
+            self.tr("Padding:"),
+            self.tr("Subtitle offset:"),
+            self.tr("Format:"),
+        )
+
     def _create_options_section(self) -> QFrame:
         group = QFrame()
         group.setObjectName("card")
@@ -485,10 +500,12 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
 
         layout.addWidget(SectionHeader(self.tr("Options")))
 
+        label_width = self._label_width()
+
         # Padding
         padding_row = QHBoxLayout()
         padding_row.setSpacing(SPACING.xs)
-        padding_row.addWidget(QLabel(self.tr("Padding:")))
+        padding_row.addWidget(field_label(self.tr("Padding:"), label_width))
         self.padding_spinbox = QSpinBox()
         self.padding_spinbox.setRange(_PADDING_MIN, _PADDING_MAX)
         self.padding_spinbox.setSingleStep(_PADDING_STEP)
@@ -501,7 +518,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         # Offset: seconds, worded and signed like the mining screens (E15).
         offset_row = QHBoxLayout()
         offset_row.setSpacing(SPACING.xs)
-        offset_row.addWidget(QLabel(self.tr("Subtitle offset:")))
+        offset_row.addWidget(field_label(self.tr("Subtitle offset:"), label_width))
         self.offset_spinbox = QDoubleSpinBox()
         self.offset_spinbox.setRange(_OFFSET_MIN_S, _OFFSET_MAX_S)
         # Three decimals: config stores whole milliseconds, so a stored value
@@ -517,7 +534,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         # Output format
         format_row = QHBoxLayout()
         format_row.setSpacing(SPACING.xs)
-        format_row.addWidget(QLabel(self.tr("Format:")))
+        format_row.addWidget(field_label(self.tr("Format:"), label_width))
         self.format_combo = QComboBox()
         self.format_combo.addItem("MP3", "mp3")
         self.format_combo.addItem("Opus", "opus")
@@ -596,6 +613,8 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         self.merge_name_edit.setPlaceholderText(self.tr("Output name (defaults to the folder's name)"))
         self.merge_name_edit.setEnabled(False)
         merge_row.addWidget(self.merge_name_edit, 1)
+        cap_row_field(self.merge_name_edit, self.merge_checkbox.sizeHint().width(), SPACING.xs)
+        merge_row.addStretch()
 
         self.merge_checkbox.toggled.connect(self.merge_name_edit.setEnabled)
         self.merge_checkbox.toggled.connect(self._on_option_changed)

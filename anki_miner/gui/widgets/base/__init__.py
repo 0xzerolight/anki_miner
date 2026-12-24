@@ -21,6 +21,7 @@ from .sizing import (
     configure_card_layout,
     configure_expanding_container,
     configure_scrolled_page,
+    field_label,
     field_label_width,
     form_row_cap,
     make_label_fit_text,
@@ -75,6 +76,7 @@ __all__ = [
     "make_widget_shrink_to_fit",
     "configure_expanding_container",
     "cap_row_field",
+    "field_label",
     "field_label_width",
     "form_row_cap",
 ]

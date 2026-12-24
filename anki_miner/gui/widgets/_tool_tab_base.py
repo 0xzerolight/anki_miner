@@ -57,6 +57,7 @@ from anki_miner.gui.widgets.base import (
     TaskPublisherMixin,
     WorkflowActionBar,
     configure_card_layout,
+    field_label,
     install_workflow_shell,
 )
 from anki_miner.gui.widgets.enhanced import ModernButton, SectionHeader
@@ -479,15 +480,18 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         folder_label: str,
         single_tip: str,
         folder_tip: str,
+        label_width: int,
     ) -> None:
         """Add the Mode row: two checkable buttons, Single File checked.
 
         Every caption and tooltip comes from the caller's ``self.tr(...)`` so it
         keeps the calling tab's tr-context. The buttons drive :meth:`_set_mode`.
+        ``label_width`` is the card's label column, so the buttons start where
+        the path fields under them do.
         """
         mode_row = QHBoxLayout()
         mode_row.setSpacing(SPACING.xs)
-        mode_row.addWidget(QLabel(mode_label))
+        mode_row.addWidget(field_label(mode_label, label_width))
 
         self.file_mode_button = ModernButton(single_label, variant="secondary")
         self.file_mode_button.setCheckable(True)

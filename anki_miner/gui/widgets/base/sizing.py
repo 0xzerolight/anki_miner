@@ -75,6 +75,20 @@ def field_label_width(*texts: str) -> int:
     return width
 
 
+def field_label(text: str, width: int) -> QLabel:
+    """A row label at the start of a label column ``width`` wide (see :func:`field_label_width`).
+
+    For rows a screen builds by hand, so their controls start where the
+    neighbouring :class:`FileSelector` fields do. A minimum, not a fixed width:
+    the text scale changes live and a grown label must not clip.
+    """
+    label = QLabel(text)
+    label.setObjectName("field-label")
+    label.setMinimumWidth(width)
+    make_label_fit_text(label)
+    return label
+
+
 def make_label_fit_text(label: QLabel) -> None:
     """Make a label only as wide as its text content.
 
