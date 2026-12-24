@@ -530,6 +530,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         # sorting only reorders, so _on_row_focus_changed reads them as they are.
         self._visible_count = 0
         self._included_count = 0
+        #: Each word's Audio cell by original index, refilled by every populate;
+        #: a cell moves with its row when the table is sorted.
+        self._audio_cells: list[QTableWidgetItem] = []
 
         # Debounce search keystrokes so a fast typist doesn't run setRowHidden
         # N times for N characters typed.  150 ms keeps typing latency invisible.
@@ -2374,6 +2377,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         self.table.setSortingEnabled(False)
         self.table.blockSignals(True)
         self.table.setRowCount(len(self._words))
+        self._audio_cells = []
 
         for row, word in enumerate(self._words):
             # Checkbox column
@@ -2428,11 +2432,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
                 self.table.setItem(row, column, self._make_readonly_item(text, tooltip=tooltip, copy_text=copy_text))
 
             text, sort_value, tooltip = self._audio_cell_value(word.expression_audio_available)
-            self.table.setItem(
-                row,
-                AUDIO_COLUMN,
-                self._make_readonly_item(text, role=CellRole.STATE, sort_value=sort_value, tooltip=tooltip),
-            )
+            audio_cell = self._make_readonly_item(text, role=CellRole.STATE, sort_value=sort_value, tooltip=tooltip)
+            self.table.setItem(row, AUDIO_COLUMN, audio_cell)
+            self._audio_cells.append(audio_cell)
 
             # Its own tooltip name: the loops above bind ``tooltip`` as a plain
             # str, and only a season row carries one here.
@@ -3264,7 +3266,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """Repaint one row's Audio cell from the background prefetch (GUI thread).
 
         ``index`` is the ORIGINAL word index (the col-0 ``UserRole``), not a
-        visual row: the table is sortable, so the row moves. The word itself is
+        visual row: the table is sortable, so the row moves. The cell comes from
+        ``_audio_cells``, not a search down the table: there is one answer per
+        word, and a novel has thousands. The word itself is
         stamped too, so a later repaint of the row cannot disagree with the cell.
 
         Connected across threads to the prefetch worker, therefore delivered
@@ -3281,13 +3285,8 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         if self._closing or not (0 <= index < len(self._words)):
             return
         self._words[index].expression_audio_available = found
-        row = self._visual_row_for_index(index)
-        if row is None:
-            return
-        item = self.table.item(row, AUDIO_COLUMN)
-        if item is not None:
-            text, sort_value, tooltip = self._audio_cell_value(self._audio_state(index))
-            update_table_item(item, text, sort_value=sort_value, tooltip=tooltip)
+        text, sort_value, tooltip = self._audio_cell_value(self._audio_state(index))
+        update_table_item(self._audio_cells[index], text, sort_value=sort_value, tooltip=tooltip)
 
     def _write_pick_cells(self, row: int, idx: int, chosen: TokenizedWord) -> None:
         """Write every pick-dependent cell of visual ``row`` from ``chosen``.
