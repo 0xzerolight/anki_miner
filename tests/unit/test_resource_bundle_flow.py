@@ -5,12 +5,13 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from PyQt6.QtWidgets import QDialog, QMessageBox
+from PyQt6.QtWidgets import QDialog, QMessageBox, QTabWidget, QVBoxLayout, QWidget
 
 from anki_miner.config import ChainEntry, FreqEntry
 from anki_miner.gui.controllers import resource_bundle_flow as flow_module
 from anki_miner.gui.utils import file_dialogs
 from anki_miner.gui.widgets import settings_tab as settings_tab_module
+from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost
 from anki_miner.gui.widgets.dialogs.resource_bundle_dialog import ResourceBundleDialog
 from anki_miner.gui.widgets.settings_tab import SettingsTab
 from anki_miner.languages.registry import language_display_name
@@ -225,4 +226,83 @@ def test_the_import_checklist_names_the_bundles_ignore_list_and_its_size(
     ignore_row = next(row for row in rows if "ignore list" in row.lower())
     assert "Your" not in ignore_row, "the bundle's list is the sender's, not the receiver's"
     assert "1 words" in ignore_row
+    _close(qtbot, tab)
+
+
+class _Window(ScreenIssueHost, QWidget):
+    """The main window's shape: its own banner over tabs, with Settings built but not selected."""
+
+    def __init__(self, tab: SettingsTab) -> None:
+        super().__init__()
+        layout = QVBoxLayout(self)
+        self.install_issue_banner(layout)
+        self.tabs = QTabWidget()
+        self.tabs.addTab(QWidget(), "Video")
+        self.tabs.addTab(tab, "Settings")
+        layout.addWidget(self.tabs)
+
+
+def test_a_failure_shows_on_the_window_when_settings_is_not_on_show(qtbot, tmp_path, test_config, monkeypatch, infos):
+    """The actions live in the Tools menu, so Settings is usually behind another tab."""
+    _sender, bundle = write_sender_bundle(tmp_path, test_config)
+    tab = _make_tab(qtbot, empty_receiver(tmp_path / "receiver", test_config))
+    window = _Window(tab)
+    qtbot.addWidget(window)
+    _pick_open(monkeypatch, _korean_bundle(tmp_path / "ko.zip"))
+    tab.import_resources_action.trigger()
+    qtbot.waitUntil(tab.import_resources_action.isEnabled, timeout=10_000)
+    issue = window.issue_banner().current_issue()
+    assert issue is not None and language_display_name("ko") in issue.summary
+
+    _pick_open(monkeypatch, bundle)
+    tab.import_resources_action.trigger()
+    qtbot.waitUntil(lambda: bool(infos), timeout=30_000)
+    assert window.issue_banner().current_issue() is None, "a good import clears the failure it follows"
+    _close(qtbot, tab)
+
+
+def test_a_good_export_leaves_another_problem_on_the_window(qtbot, tmp_path, test_config, monkeypatch, infos):
+    tab = _make_tab(qtbot, build_resource_setup(tmp_path / "sender", test_config))
+    window = _Window(tab)
+    qtbot.addWidget(window)
+    other = ScreenIssue(summary="Something else went wrong.")
+    window.show_screen_issue(other)
+    target = tmp_path / "bundle.zip"
+    monkeypatch.setattr(file_dialogs, "pick_save_file", lambda *a, on_done, **k: on_done(str(target)))
+    tab.export_resources_action.trigger()
+    qtbot.waitUntil(lambda: bool(infos), timeout=15_000)
+    assert window.issue_banner().current_issue() is other
+    _close(qtbot, tab)
+
+
+def test_a_click_while_a_download_runs_says_settings_are_busy(qtbot, test_config):
+    tab = _make_tab(qtbot, test_config)
+    window = _Window(tab)
+    qtbot.addWidget(window)
+    token = tab.dictionary_panel.hold_mutation("resource-download")
+    for action in (tab.export_resources_action, tab.import_resources_action):
+        window.clear_screen_issue()
+        action.trigger()
+        issue = window.issue_banner().current_issue()
+        assert issue is not None and issue.summary.startswith("Settings are busy with a download or import.")
+    tab.dictionary_panel.release(token)
+    _close(qtbot, tab)
+
+
+def test_the_startup_migration_refusal_keeps_its_own_sentence(qtbot, test_config):
+    """The window reports that one itself (prepare_dictionary_mutation)."""
+    tab = _make_tab(qtbot, test_config)
+    window = _Window(tab)
+    qtbot.addWidget(window)
+    own = ScreenIssue(summary="Wait for the startup dictionary setup to finish, then try again.")
+
+    def _refuse() -> bool:
+        window.show_screen_issue(own)
+        return False
+
+    tab.set_dictionary_mutation_preflight(_refuse)
+    token = tab.dictionary_panel.hold_mutation("jmdict-migration")
+    tab.import_resources_action.trigger()
+    assert window.issue_banner().current_issue() is own
+    tab.dictionary_panel.release(token)
     _close(qtbot, tab)

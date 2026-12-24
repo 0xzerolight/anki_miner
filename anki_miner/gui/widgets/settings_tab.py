@@ -1997,10 +1997,16 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
     def _acquire_resource_bundle_lock(self) -> bool:
         """Commit pending edits and lock the three chain panels, as their own imports do.
 
-        Refused (silently, like a panel's own Add) while any of them is mid-mutation.
+        Refused while any of them is mid-mutation. The two actions stay live in
+        the Tools menu then, unlike a panel's own Add, so the refusal is said.
         """
         panels: tuple[ChainSettingsPanelBase, ...] = (self.dictionary_panel, self.frequency_panel, self.pitch_panel)
-        if self._resource_bundle_tokens or not all(panel.prepare_for_mutation() for panel in panels):
+        if self._resource_bundle_tokens:
+            return False
+        if not all(panel.prepare_for_mutation() for panel in panels):
+            # The startup JMdict migration's refusal is reported by its preflight.
+            if not self.dictionary_panel.has_active_mutation("jmdict-migration"):
+                self._resource_bundle_flow.report_busy()
             return False
         self._resource_bundle_tokens = [(panel, panel.hold_mutation("bundle")) for panel in panels]
         self.export_resources_action.setEnabled(False)
@@ -2033,6 +2039,8 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         def _on_picked(target: str) -> None:
             if not target:
                 return
+            # Auto-save holds an edit back while a download or import runs.
+            self.flush_pending_settings()
             try:
                 GUIConfigManager.export_config(self.config, Path(target))
             except OSError as e:
@@ -2113,6 +2121,9 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         )
         if reply != QMessageBox.StandardButton.Yes:
             return
+        # An edit auto-save holds back during a download or import would be lost
+        # to the reload below; it is kept like any other current value.
+        self.flush_pending_settings()
         try:
             import_result = GUIConfigManager.import_config(Path(source), self.config)
         except (json.JSONDecodeError, TypeError, ValueError, OSError) as e:
@@ -2167,7 +2178,18 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
             if not self._commit_language_import(new_config):
                 return
         else:
-            self.config_changed.emit(new_config)
+            error = self._commit_whole_config(new_config)
+            if error is not None:
+                issues.show_screen_issue(
+                    ScreenIssue(
+                        summary=self.tr("Settings could not be imported."),
+                        details=f"{source}: {error}",
+                        action_id="settings.import-retry",
+                        action_text=self.tr("Retry"),
+                    ),
+                    action=lambda: self._on_import_settings(surface),
+                )
+                return
         self._load_config()
         if import_result.invalid_fields or import_result.notices:
             summary: list[str] = []
@@ -2196,6 +2218,22 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         else:
             self._flash_save_status(self.tr("✓ Imported"), surface)
 
+    def _commit_whole_config(self, config: AnkiMinerConfig) -> ConfigCommitError | None:
+        """Commit an imported or reset config; return the error when it did not reach disk.
+
+        Through ``_commit_config`` and not ``config_changed``: a failed save must
+        come back here, or the caller confirms something that never happened. A
+        failure after the save has kept the settings, so it is only logged.
+        """
+        try:
+            self._commit_immediate_config(config, self._commit_config)
+        except ConfigCommitError as error:
+            if not error.result.persisted:
+                return error
+            logger.warning("Settings saved, but the app could not fully refresh: %s", error, exc_info=True)
+        self._sync_persisted_config(config)
+        return None
+
     def _on_reset_to_defaults_clicked(self, surface: QWidget | None = None) -> None:
         """Reset settings to defaults after an explicit confirm (Issue #99).
 
@@ -2207,7 +2245,7 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         on the next launch. Only the behavioural settings that Issue #99's
         scroll-through can corrupt are returned to defaults.
         """
-        parent, _issues = self._surface(surface)
+        parent, issues = self._surface(surface)
         if self._debounce_timer.isActive():
             # A pending edit would re-commit ~1s later and clobber the reset.
             self._debounce_timer.stop()
@@ -2241,10 +2279,23 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         scoped = get_profile(config_language(self.config)).scoped_defaults
         scoped_values: dict[str, Any] = {k: v for k, v in scoped.items() if k not in preserve}
         base = replace(create_default_config(), **scoped_values)
-        self.config = replace(base, **preserved)
+        error = self._commit_whole_config(replace(base, **preserved))
+        if error is not None:
+            if self._settings_dirty:
+                self._debounce_timer.start()
+            issues.show_screen_issue(
+                ScreenIssue(
+                    summary=self.tr("Settings could not be reset."),
+                    details=str(error),
+                    action_id="settings.reset-retry",
+                    action_text=self.tr("Retry"),
+                ),
+                action=lambda: self._on_reset_to_defaults_clicked(surface),
+            )
+            return
+        issues.clear_screen_issue()
         self._load_config()  # repaint the reset panels (under the _loading guard)
         self._settings_dirty = False
-        self.config_changed.emit(self.config)  # persist via MainWindow.update_config
         self._flash_save_status(self.tr("✓ Reset to defaults"), surface)
 
     def _flash_save_status(self, text: str, surface: QWidget | None = None) -> None:
