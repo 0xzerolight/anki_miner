@@ -806,7 +806,10 @@ QListWidget#settings-nav::item:disabled {
 }
 
 /* Validation status labels */
+/* `qproperty-indent: 0` here and on the two rules below: with the default (-1) Qt
+   insets a padded label's text by half an "x", 3px off the control above it. */
 QLabel#validation-status {
+    qproperty-indent: 0;
     font-size: ${font-size-caption}px;
     font-weight: 500;
     padding: ${spacing-xxs}px 0;
@@ -816,6 +819,7 @@ QLabel#validation-status {
    at the same x as the control it explains (E04). Dimming comes from the themed
    `color: ${color-text-muted}` rule further down; `opacity` was inert. */
 QLabel#helper-text {
+    qproperty-indent: 0;
     font-size: ${font-size-caption}px;
     padding: 2px 0;
     qproperty-indent: 0;
@@ -829,6 +833,7 @@ QLabel#helper-text {
    above it came out, so padding here would fight that and leave the line off
    its own label. */
 QLabel#row-detail {
+    qproperty-indent: 0;
     font-size: ${font-size-small}px;
     font-style: italic;
     margin-top: ${spacing-xxs}px;
