@@ -1075,6 +1075,29 @@ class TestCachedProcessorVocabulary:
 
         processor.anki_service.invalidate_existing_vocabulary_cache.assert_called_once_with()
 
+    def test_an_edited_word_list_rebuilds_the_cached_processor(self, tab, test_config, tmp_path):
+        """The processor reads the word lists once, when it is built: an edit between runs needs a new one."""
+        words = tmp_path / "blacklist.txt"
+        words.write_text("猫\n", encoding="utf-8")
+        tab.update_config(replace(test_config, use_blacklist=True, blacklist_path=words))
+        _add_pair(tab, tmp_path)
+        tab._on_mine_clicked()
+        built = MagicMock(name="BuiltProcessor")
+        tab.worker_thread.curation_processor = built
+        tab._on_worker_finished()
+
+        # Unchanged file: the cached processor is reused.
+        tab._on_mine_clicked()
+        assert tab._queue_worker_cls.call_args.kwargs["processor"] is built
+        tab._on_worker_finished()
+
+        words.write_text("猫\n犬小屋\n", encoding="utf-8")
+        tab._on_mine_clicked()
+
+        assert tab._queue_worker_cls.call_args.kwargs["processor"] is None
+        assert tab._queue_worker_cls.call_args.kwargs["processor_factory"] is not None
+        built.close.assert_called_once_with()
+
 
 def test_base_class_failure_lines_are_translated(tab, qapp, tmp_path):
     """``self.tr()`` in a base class looks up the runtime class name, which holds neither string."""
