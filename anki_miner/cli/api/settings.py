@@ -132,12 +132,15 @@ def resolve_run_config(profile_id: str | None, language: object, overlay: Mappin
     # word, and sentence dedup would erase a named word before the selection
     # runs (audit L5-008/L5-009), so both are off for every API run.
     # Named words are whitelisted for the same reason.
+    # Best sentence is off too: a word named without a line keeps its first one
+    # (API.md, Choosing the line).
     return replace(
         config,
         include_known_words=True,
         use_known_words_db=False,
         deduplicate_sentences=False,
         use_i_plus_one_filter=False,
+        pick_best_sentence=False,
         # Every named word counts as whitelisted (API.md, Z-1): the run passes them
         # as extra_whitelist. The profile's own file applies only while its
         # use_whitelist is on, as it did before.

@@ -16,6 +16,8 @@ Requirements: Anki is running with the AnkiConnect add-on, and Anki Miner has be
 | macOS | `/Applications/AnkiMiner.app/Contents/MacOS/AnkiMiner` |
 | Windows | `%LOCALAPPDATA%\Programs\AnkiMiner\AnkiMiner.exe` |
 
+Except with pip, the first word must be `mine`, `version` or `--api`; anything else opens the window. Use `mine --help` for help.
+
 On Windows, `AnkiMiner.exe` is a GUI-subsystem program. Its output reaches a caller that captures stdout (for example `subprocess.run(..., capture_output=True)`), but `cmd.exe` shows nothing.
 
 ## Commands
@@ -57,6 +59,8 @@ Events:
 | `item_done` | an item report |
 | `result` | `schema`, `status`, `error`, `cards_created`, `items` (item reports); `version` adds `app_version` |
 
+A run refused before it starts has only `result`. Skipped items have no events of their own; they are in `result`.
+
 An item report:
 
 ```json
@@ -65,7 +69,7 @@ An item report:
  "total_words_found": 140, "note_ids": [1726…], "errors": [], "retryable": false}
 ```
 
-Item `status` is `success`, `failed`, `cancelled` or `skipped` (not reached after a cancel). File paths in `input` are absolute and resolved (symlinks followed), so they can differ from the paths you passed; match items by `item`, their position in the run. `note_ids` are the Anki note IDs created. `retryable` is true only when the failure was transient and no note was written, so running the item again cannot duplicate cards. A web article's `input` is `{"url": "…"}`; a failed fetch is a failed item, `retryable` when the network or the site (HTTP 429/5xx) was at fault.
+Item `status` is `success`, `failed`, `cancelled` or `skipped` (not reached after a cancel). File paths in `input` are absolute and resolved (symlinks followed), so they can differ from the paths you passed; match items by `item`, their position in the run. `note_ids` are the Anki note IDs created. `retryable` is true only when the failure was transient and no note was written, so running the item again cannot duplicate cards. A reading item's `input` is `{"path": "…", "title": "…"}`, a YouTube item's `{"url": "…"}`. A folder of manga volumes gives one item per volume, all with that folder's `path`. A web article's `input` is `{"url": "…"}`; a failed fetch is a failed item, `retryable` when the network or the site (HTTP 429/5xx) was at fault.
 
 | `result.status` | exit code | meaning |
 |---|---|---|
@@ -75,7 +79,7 @@ Item `status` is `success`, `failed`, `cancelled` or `skipped` (not reached afte
 | `error` | 1 | Internal error; details are in Anki Miner's log. |
 | `usage_error` | 2 | Bad arguments, a missing file or folder, no pairs matched, or an unsupported URL. |
 | `busy` | 3 | An Anki Miner window or another command-line or API run is open, or Anki is busy syncing. |
-| `setup_error` | 4 | Nothing was mined: Anki Miner was never set up, the mining language's pack is missing, AnkiConnect is unreachable, the deck or note type is wrong, there is no offline dictionary, a dictionary needs re-importing, or yt-dlp is missing. |
+| `setup_error` | 4 | Nothing was mined: Anki Miner was never set up, the mining language's pack is missing, AnkiConnect is unreachable, the deck or note type is wrong, there is no offline dictionary, a dictionary, frequency list, pitch list or audio pack needs re-importing, or yt-dlp is missing. |
 | `cancelled` | 130 | Stopped by SIGINT/SIGTERM. |
 
 `schema` is 1. New fields may be added without changing it; a change that breaks existing readers increases it.

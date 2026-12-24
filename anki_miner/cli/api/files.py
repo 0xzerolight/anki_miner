@@ -87,7 +87,7 @@ def bad(message: str) -> ApiError:
 def read_json_file(path: Path) -> object:
     data = read_json_bounded(path, MAX_FILE_BYTES, _UNREADABLE, "API input")
     if data is _UNREADABLE:
-        raise bad(f"{path} cannot be read, or is not JSON.")
+        raise bad(f"{path} cannot be read, is over 8 MiB, or is not JSON.")
     return data
 
 

@@ -72,6 +72,7 @@ FEATURES = (
     "settings-export-no-keys",
     "media-plan-v1",
     "prepared-media-v1",
+    "line-skip",
 )
 
 BUSY = "BUSY"
