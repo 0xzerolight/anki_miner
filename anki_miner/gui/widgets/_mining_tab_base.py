@@ -64,7 +64,7 @@ from anki_miner.gui.workers.expression_audio_prefetch import (
     run_expression_audio_prefetch,
 )
 from anki_miner.languages.registry import audio_title_language, config_language, get_profile
-from anki_miner.models.processing import NOT_MINED_FAILURES
+from anki_miner.models.processing import NOT_MINED_FAILURES, ProcessingResult
 from anki_miner.services.subtitle_parser import SubtitleParserService
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import log_summary
@@ -397,9 +397,16 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
             self._receipt_accumulator.record_result(result, error)
 
     def _record_receipt_counts(self, *, notes_added: int, failed: bool, interrupted: bool = False) -> None:
-        """Record one item that reported counts but no result object."""
+        """Record one item that reported counts but no result object.
+
+        The window counts the session's cards, and marks Analytics out of date,
+        from the presenter's processing result, so the count is sent as one.
+        """
         if self._receipt_accumulator is not None:
             self._receipt_accumulator.record_counts(notes_added=notes_added, failed=failed, interrupted=interrupted)
+        show = getattr(getattr(self, "presenter", None), "show_processing_result", None)
+        if callable(show):
+            show(ProcessingResult(total_words_found=0, new_words_found=0, cards_created=notes_added))
 
     def _record_receipt_whitelist(self, coverage: object) -> None:
         """Fold a run-level whitelist coverage a counts-only worker reported."""

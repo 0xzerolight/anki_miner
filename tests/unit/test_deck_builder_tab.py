@@ -746,6 +746,18 @@ def test_receipt_records_counts_and_logs_closing_line(ready_tab, workers, regist
     assert ready_tab._run_state == "idle"
 
 
+def test_a_build_reaches_the_window_s_card_counter(ready_tab, workers):
+    """The status bar's count and Analytics hear of a run through the processing result alone."""
+    ready_tab.build_button.click()
+    worker = workers[0]
+
+    worker.item_completed.emit("id", 2)
+    worker.end(total_cards=2)
+
+    (call,) = ready_tab.presenter.show_processing_result.call_args_list
+    assert call.args[0].cards_created == 2
+
+
 def test_cancelled_build_with_cards_logs_the_created_count(ready_tab, workers):
     """Finding 3: an interrupted item emits neither item_completed nor
     item_failed, but ``queue_finished`` still carries the real card count."""

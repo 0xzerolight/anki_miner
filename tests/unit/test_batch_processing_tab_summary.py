@@ -126,3 +126,18 @@ def test_cancelled_series_counts_the_cards_its_finished_episodes_added(tab, cloc
     assert receipt.notes_added == 124
     assert receipt.items_completed == 0
     assert receipt.items_failed == 0
+
+
+def test_every_series_outcome_reaches_the_window_s_card_counter(tab):
+    """The status bar's count and Analytics hear of a run through the processing result alone."""
+    with patch("anki_miner.gui.workers.batch_queue_worker.BatchQueueWorkerThread", MagicMock()):
+        tab.batch_queue.add_item(Path("/v0"), Path("/s0"), "Show 0")
+        tab._start_queue_worker()
+
+    tab._on_item_completed("a", 60)
+    tab._on_item_failed("b", "1 of 2 episodes failed", 25)
+    tab._on_item_interrupted("c", 5)
+    tab._on_queue_finished(90)
+
+    results = [call.args[0] for call in tab.presenter.show_processing_result.call_args_list]
+    assert [result.cards_created for result in results] == [60, 25, 5]
