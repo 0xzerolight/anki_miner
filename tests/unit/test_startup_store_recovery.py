@@ -23,6 +23,7 @@ from anki_miner.config import (
 )
 from anki_miner.gui.app import _run_store_recovery_if_locked
 from anki_miner.gui.utils.config_manager import GUIConfigManager
+from anki_miner.languages.switching import switch_language
 from anki_miner.services._sqlite_index import _SIDECAR_COLUMNS_KEY, write_ownership_marker
 from anki_miner.services.audio_packs import storage as audio_storage
 from anki_miner.services.audio_packs.registry import AudioPackRegistry
@@ -144,6 +145,32 @@ def test_missing_canonical_restores_repair_quarantine(tmp_path: Path) -> None:
     assert canonical.is_dir()
     assert audio_storage.read_meta(canonical / "index.sqlite")["schema_version"] == "999"
     assert not quarantine.exists()
+
+
+def test_missing_canonical_of_a_parked_language_restores_repair_quarantine(tmp_path: Path) -> None:
+    config = switch_language(replace(_config(tmp_path, audio_ids=("pack",)), language="ja"), "ko")
+    assert all(entry.pack_id != "pack" for entry in config.expression_audio_chain)
+    quarantine = config.audio_packs_root / "pack.corrupt-100-repair"
+    _audio_generation(quarantine, "pack")
+    write_ownership_marker(quarantine, "pack", "audio")
+
+    run_startup_store_recovery(config, allow_collection=True)
+
+    assert (config.audio_packs_root / "pack" / "index.sqlite").is_file()
+    assert not quarantine.exists()
+
+
+def test_tombstone_of_a_parked_language_slot_is_still_collected(tmp_path: Path) -> None:
+    """A tombstone is the user's own removal: another language listing the slot does not undo it."""
+    config = switch_language(replace(_config(tmp_path, audio_ids=("pack",)), language="ja"), "ko")
+    tombstone = config.audio_packs_root / "pack.tomb-100-removed"
+    _audio_generation(tombstone, "pack")
+    write_ownership_marker(tombstone, "pack", "audio")
+
+    run_startup_store_recovery(config, allow_collection=True)
+
+    assert not tombstone.exists()
+    assert not (config.audio_packs_root / "pack").exists()
 
 
 def test_valid_canonical_collects_owned_repair_quarantine(tmp_path: Path) -> None:
