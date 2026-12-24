@@ -24,9 +24,11 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
     DubAudioUnavailableError,
     FfmpegNotFoundError,
     NoJapaneseSubtitlesError,
+    RateLimitedError,
     VideoTooLongError,
     YouTubeFetchError,
     YtdlpNotFoundError,
@@ -757,6 +759,28 @@ class TestProbeClassifiesLikeFetch:
         ):
             service.probe_metadata("https://youtu.be/abc123")
 
+    def test_a_login_wall_with_cookies_set_does_not_ask_for_cookies(self, yt_config: AnkiMinerConfig) -> None:
+        stderr = "ERROR: [youtube] abc123: Sign in to confirm you're not a bot."
+        with (
+            patch(
+                "anki_miner.services.youtube_fetcher.run_supervised",
+                return_value=_fake_run(1, "", stderr=stderr),
+            ),
+            pytest.raises(BotDetectionError, match="Log in to YouTube in Chrome, then retry"),
+        ):
+            self._service_with_chrome_cookies(yt_config).probe_metadata("https://youtu.be/abc123")
+
+    def test_a_private_video_answers_in_one_line(self, service: YouTubeFetcherService) -> None:
+        stderr = "ERROR: [youtube] abc123: Private video. Sign in if you've been granted access to this video."
+        with (
+            patch(
+                "anki_miner.services.youtube_fetcher.run_supervised",
+                return_value=_fake_run(1, "", stderr=stderr),
+            ),
+            pytest.raises(YouTubeFetchError, match="^This video is private.$"),
+        ):
+            service.probe_metadata("https://youtu.be/abc123")
+
     def test_metadata_probe_maps_stale_extractor(self, service: YouTubeFetcherService) -> None:
         """An images-only listing at probe time means the same stale yt-dlp it
         means at fetch time, and wants the same "update yt-dlp" remedy."""
@@ -1369,11 +1393,11 @@ class TestBuildFetchCmdAutoDub:
         yt-dlp' would mislead — and must be typed as a deterministic failure."""
         tail = collections.deque(["ERROR: Requested format is not available"])
         with pytest.raises(DubAudioUnavailableError, match="dub audio track") as excinfo:
-            service._raise_for_error(tail, "auto_dub")
+            service._raise_for_error(tail, "auto_dub", Path())
         assert issubclass(DubAudioUnavailableError, YouTubeFetchError)
         assert "dub audio track" in str(excinfo.value)
         with pytest.raises(YouTubeFetchError, match="no downloadable format"):
-            service._raise_for_error(tail, "auto_only")
+            service._raise_for_error(tail, "auto_only", Path())
 
 
 class TestTranscribeMode:
@@ -1687,6 +1711,29 @@ class TestFetchVideoErrors:
         ):
             service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
 
+    def test_a_full_disk_names_the_folder(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
+        lines = ["", "ERROR: unable to write data: [Errno 28] No space left on device"]
+        workspace = tmp_path / "run-1"
+        with (
+            patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("subprocess.Popen", return_value=_FakePopen(lines, returncode=1)),
+            pytest.raises(DiskFullError) as exc,
+        ):
+            service.fetch_video("https://youtu.be/abc123", "abc123", workspace, "manual_only")
+        assert str(exc.value) == f"The disk that holds {tmp_path} is full. Free some space, then try again."
+
+    def test_a_rate_limit_is_typed(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
+        lines = [
+            "[youtube] abc123: Downloading webpage",
+            "ERROR: Unable to download video subtitles for 'ja': HTTP Error 429: Too Many Requests",
+        ]
+        with (
+            patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("subprocess.Popen", return_value=_FakePopen(lines, returncode=1)),
+            pytest.raises(RateLimitedError, match="^YouTube is limiting your downloads. Wait up to an hour"),
+        ):
+            service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
+
     def test_generic_failure(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
         lines = ["ERROR: Video unavailable"]
         with (
@@ -1851,7 +1898,7 @@ def test_ytdlp_hang_killed_by_deadline(service: YouTubeFetcherService, tmp_path:
         patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
         patch("anki_miner.services.youtube_fetcher.run_supervised", side_effect=timed_out, create=True),
         patch("subprocess.Popen", side_effect=AssertionError("legacy Popen path used")),
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not finish within 3 hours"),
     ):
         service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
 
@@ -2120,7 +2167,7 @@ def test_probe_metadata_timeout_wrapped(service: YouTubeFetcherService) -> None:
             "anki_miner.services.youtube_fetcher.run_supervised",
             return_value=timed_out,
         ),
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not answer within"),
     ):
         service.probe_metadata("https://youtu.be/abc123")
 
@@ -2129,7 +2176,7 @@ def test_probe_metadata_uses_supervisor_timeout(service: YouTubeFetcherService) 
     timed_out = SupervisedResult(SupervisedState.TIMED_OUT, None, "", "")
     with (
         patch("anki_miner.services.youtube_fetcher.run_supervised", return_value=timed_out) as supervised,
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not answer within"),
     ):
         service.probe_metadata("https://youtu.be/abc123", timeout_s=0.1)
     assert supervised.call_args.kwargs["timeout_s"] == 0.1
@@ -2148,7 +2195,7 @@ def test_probe_timeout_terminates_helper_tree(
     assert _REAL_KILLPG is not None
     with (
         patch("anki_miner.utils.process_supervisor.os.killpg", side_effect=_REAL_KILLPG),
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not answer within"),
     ):
         if probe == "metadata":
             service.probe_metadata("https://youtu.be/abc123", timeout_s=1.0)
@@ -2175,7 +2222,7 @@ def _assert_windows_probe_timeout_terminates_helper_tree(
     service = YouTubeFetcherService(replace(yt_config, ytdlp_location=helper))
     started = time.monotonic()
 
-    with pytest.raises(YouTubeFetchError, match="timed out"):
+    with pytest.raises(YouTubeFetchError, match="did not answer within"):
         if probe == "metadata":
             service.probe_metadata("https://youtu.be/abc123", timeout_s=2.0)
         else:
@@ -2788,6 +2835,7 @@ class TestProbePlaylist:
             info = service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50)
         assert len(info.entries) == 1
         assert info.entries[0].video_id == "bbbbbbbbbbb"
+        assert info.unavailable_count == 1
 
     def test_deleted_video_entry_skipped(self, service: YouTubeFetcherService) -> None:
         entries = [
@@ -2801,6 +2849,7 @@ class TestProbePlaylist:
             info = service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50)
         assert len(info.entries) == 1
         assert info.entries[0].video_id == "bbbbbbbbbbb"
+        assert info.unavailable_count == 1
 
     def test_null_entry_skipped(self, service: YouTubeFetcherService) -> None:
         entries: list[Any] = [
@@ -2911,7 +2960,7 @@ class TestProbePlaylist:
                 "anki_miner.services.youtube_fetcher.run_supervised",
                 return_value=timed_out,
             ),
-            pytest.raises(YouTubeFetchError, match="timed out"),
+            pytest.raises(YouTubeFetchError, match="did not answer within"),
         ):
             service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50)
 
@@ -2919,7 +2968,7 @@ class TestProbePlaylist:
         timed_out = SupervisedResult(SupervisedState.TIMED_OUT, None, "", "")
         with (
             patch("anki_miner.services.youtube_fetcher.run_supervised", return_value=timed_out) as supervised,
-            pytest.raises(YouTubeFetchError, match="timed out"),
+            pytest.raises(YouTubeFetchError, match="did not answer within"),
         ):
             service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50, timeout_s=0.1)
         assert supervised.call_args.kwargs["timeout_s"] == 0.1
@@ -3325,17 +3374,19 @@ class TestYtdlpEvidenceLogging:
 
 
 def test_timeouts_are_typed(service: YouTubeFetcherService, tmp_path: Path) -> None:
-    from anki_miner.exceptions.youtube import YouTubeTimeoutError
+    from anki_miner.exceptions.youtube import DownloadTimeoutError, YouTubeTimeoutError
 
     timed_out = SupervisedResult(SupervisedState.TIMED_OUT, None, "", "")
     with patch("anki_miner.services.youtube_fetcher.run_supervised", return_value=timed_out):
-        with pytest.raises(YouTubeTimeoutError, match="timed out"):
+        with pytest.raises(YouTubeTimeoutError, match="^YouTube did not answer within 60 seconds."):
             service.probe_metadata("https://youtu.be/abc123")
-        with pytest.raises(YouTubeTimeoutError, match="timed out"):
+        with pytest.raises(YouTubeTimeoutError, match="^The site did not answer within 60 seconds."):
+            service.probe_metadata("https://www.bilibili.com/video/BV12N4y1M7rh")
+        with pytest.raises(YouTubeTimeoutError, match="^YouTube did not answer within 120 seconds."):
             service.probe_playlist("https://www.youtube.com/playlist?list=PLtest", limit=5)
         with (
             patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
-            pytest.raises(YouTubeTimeoutError, match="timed out"),
+            pytest.raises(DownloadTimeoutError, match="did not finish within 3 hours"),
         ):
             service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
 

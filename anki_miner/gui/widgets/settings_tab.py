@@ -1213,17 +1213,25 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         """
         message = getattr(result, "message", "") or ""
         action = getattr(result, "action", "")
-        self.youtube_panel.set_ytdlp_status(message)
+        reason = {
+            "offline": self.tr("No internet connection."),
+            "rate_limited": self.tr("GitHub is limiting requests. Try again in an hour."),
+            "publishing": self.tr("The new version is still being published. Try again later."),
+            "no_build": self.tr("There is no yt-dlp build for this system. Install yt-dlp and put it on your PATH."),
+            "bad_answer": self.tr("GitHub did not give a usable answer. Try again later."),
+        }.get(getattr(result, "reason", ""), "")
+        self.youtube_panel.set_ytdlp_status(reason or message)
         if action in ("installed", "up_to_date"):
             self.youtube_panel.set_ytdlp_present(True)
 
         manual = getattr(self, "_ytdlp_manual_pending", False)
         self._ytdlp_manual_pending = False
         if manual and action in ("failed", "unavailable"):
+            headline = self.tr("yt-dlp could not be updated.")
             self.show_screen_issue(
                 ScreenIssue(
-                    summary=self.tr("yt-dlp could not be updated. Check your connection and try again."),
-                    details=message,
+                    summary=f"{headline} {reason}" if reason else headline,
+                    details="" if reason else message,
                 )
             )
 

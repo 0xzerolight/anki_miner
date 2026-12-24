@@ -34,16 +34,20 @@ from anki_miner.exceptions.cancel import OperationCancelled
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    RateLimitedError,
     YtdlpNotFoundError,
 )
 from anki_miner.services import ytdlp_invocation
 from anki_miner.services.audio_fetch_common import redact_url_for_log
+from anki_miner.utils.failure_text import disk_full_message
 from anki_miner.utils.ffmpeg_resolver import resolve_ffmpeg
 from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
-from anki_miner.utils.subprocess_log import log_command
+from anki_miner.utils.subprocess_log import log_command, tail_for_log
 from anki_miner.utils.ytdlp_resolver import resolve_ytdlp, ytdlp_generation_lock
 
 logger = logging.getLogger(__name__)
+
+_UNREADABLE_ANSWER = "The site sent something yt-dlp could not read. Update yt-dlp in Settings → YouTube and try again."
 
 _DOWNLOAD_TIMEOUT_S = 3 * 60 * 60
 #: One probe's subprocess budget. Public: the probe workers take it as their
@@ -357,7 +361,7 @@ class MediaDownloaderService:
         if result.state is SupervisedState.FAILED:
             if result.returncode is None and result.error is not None:
                 raise MediaDownloadError(f"yt-dlp process failed: {result.error}") from result.error
-            self._raise_for_error(tail, subtitles_only=options.subtitles_only)
+            self._raise_for_error(tail, subtitles_only=options.subtitles_only, dest_dir=dest_dir)
 
         if options.subtitles_only and not subtitle_state["written"] and not subtitle_state["already"]:
             # Nothing came down, and yt-dlp still exited 0. --ignore-no-formats-error
@@ -368,7 +372,7 @@ class MediaDownloaderService:
             # check it), so a real bot wall must be diagnosed from the tail
             # rather than assumed away as an honest "no subtitles" miss.
             classification = ytdlp_invocation.classify_error_tail("\n".join(tail).lower())
-            if classification == "bot" or classification in ytdlp_invocation.COOKIE_TAGS:
+            if classification in ("bot", "rate_limited") or classification in ytdlp_invocation.COOKIE_TAGS:
                 self._raise_for_error(tail, subtitles_only=True)
             raise MediaDownloadError("No subtitles were found for the requested language(s).")
 
@@ -593,14 +597,20 @@ class MediaDownloaderService:
         if proc.state is SupervisedState.FAILED:
             if proc.returncode is None and proc.error is not None:
                 raise MediaDownloadError(f"{op} failed: {proc.error}") from proc.error
-            self._raise_for_error(collections.deque((proc.stderr or "").splitlines(), maxlen=50))
+            self._raise_for_error(
+                collections.deque((proc.stderr or "").splitlines(), maxlen=50),
+                failure="yt-dlp could not read this link",
+            )
 
         try:
             parsed = json.loads(proc.stdout)
         except json.JSONDecodeError as exc:
-            raise MediaDownloadError("yt-dlp returned non-JSON output — the site or yt-dlp may have broken.") from exc
+            # A zero exit only logs its tail at DEBUG, so record it here.
+            logger.warning("%s returned non-JSON output: stderr_tail=%s", op, tail_for_log(proc.stderr or ""))
+            raise MediaDownloadError(_UNREADABLE_ANSWER) from exc
         if not isinstance(parsed, dict):
-            raise MediaDownloadError("yt-dlp returned non-JSON output — expected an object.")
+            logger.warning("%s returned JSON that is no object: type=%s", op, type(parsed).__name__)
+            raise MediaDownloadError(_UNREADABLE_ANSWER)
         return parsed
 
     # ------------------------------------------------------------------
@@ -708,13 +718,23 @@ class MediaDownloaderService:
         cmd.append(url)
         return cmd
 
-    def _raise_for_error(self, tail: collections.deque[str], *, subtitles_only: bool = False) -> None:
+    def _raise_for_error(
+        self,
+        tail: collections.deque[str],
+        *,
+        subtitles_only: bool = False,
+        dest_dir: Path | None = None,
+        failure: str = "The download failed",
+    ) -> None:
+        """Raise for a failed run; *failure* leads the message no signature matched. run_supervised logged the tail."""
         joined_lower = "\n".join(tail).lower()
         classification = ytdlp_invocation.classify_error_tail(joined_lower)
+        error_line = ytdlp_invocation.last_error_line(tail)
 
         if classification == "bot":
             raise BotDetectionError(
-                "The site requires login. In Settings → YouTube, set Cookies from browser "
+                ytdlp_invocation.login_with_cookies_message(self._config, "The site", "it")
+                or "The site requires login. In Settings → YouTube, set Cookies from browser "
                 'to your browser, or to "From a cookies.txt file…" for an exported cookies.txt, then retry.'
             )
 
@@ -732,6 +752,15 @@ class MediaDownloaderService:
                 tag=str(classification),
             )
 
+        if classification == "disk_full" and dest_dir is not None:
+            raise MediaDownloadError(disk_full_message(dest_dir))
+
+        if classification == "rate_limited":
+            raise RateLimitedError(ytdlp_invocation.rate_limit_message(joined_lower))
+
+        if classification in ytdlp_invocation.UNAVAILABLE_MESSAGES:
+            raise MediaDownloadError(ytdlp_invocation.UNAVAILABLE_MESSAGES[classification])
+
         if classification == "format_missing" and not subtitles_only:
             # A generic downloader with a raw-format field cannot blame extractor
             # staleness alone — name both remedies. Skipped in subtitles-only
@@ -741,7 +770,9 @@ class MediaDownloaderService:
             raise MediaDownloadError(
                 "The site served no matching format. Update yt-dlp (Settings → "
                 "YouTube → Update yt-dlp now) or, if you set a custom format "
-                f"string, fix it. yt-dlp said: {ytdlp_invocation.tail_lines(tail, 5)}"
+                f"string, fix it. yt-dlp said: {error_line or ytdlp_invocation.tail_lines(tail, 5)}"
             )
 
+        if error_line is not None:
+            raise MediaDownloadError(f"{failure}: {error_line}")
         raise MediaDownloadError(f"yt-dlp exited non-zero: {ytdlp_invocation.tail_lines(tail, 20)}")

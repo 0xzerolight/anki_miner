@@ -19,9 +19,12 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
+    DownloadTimeoutError,
     DubAudioUnavailableError,
     FfmpegNotFoundError,
     NoSourceSubtitlesError,
+    RateLimitedError,
     VideoTooLongError,
     YouTubeFetchError,
     YouTubeTimeoutError,
@@ -29,6 +32,7 @@ from anki_miner.exceptions.youtube import (
 )
 from anki_miner.models.youtube import FetchedMedia, PlaylistEntry, PlaylistInfo, SubMode, SubtitleSource, VideoInfo
 from anki_miner.services import ytdlp_invocation
+from anki_miner.utils.failure_text import disk_full_message
 from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.logging_ext import capped, log_summary
 from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
@@ -58,12 +62,17 @@ _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 _SITE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _PLAYLIST_UNAVAILABLE_TITLES = {"[Private video]", "[Deleted video]"}
 
-_YTDLP_FETCH_TIMEOUT_S = 3 * 60 * 60
+_FETCH_TIMEOUT_HOURS = 3
+_YTDLP_FETCH_TIMEOUT_S = _FETCH_TIMEOUT_HOURS * 60 * 60
 
 # Max video height (px) fetched from YouTube; the format selector caps both the
 # video and best-fallback streams. Was the hidden `config.youtube_max_height`
 # knob (ARC-004: inlined, never surfaced in any panel).
 YOUTUBE_MAX_HEIGHT = 720
+
+
+def _probe_timeout_message(site: str, timeout_s: float) -> str:
+    return f"{site} did not answer within {timeout_s:.0f} seconds. Check your connection, then retry."
 
 
 def _log_probe_tail(label: str, reason: str, stderr: str | None) -> None:
@@ -215,7 +224,9 @@ class YouTubeFetcherService:
         if isinstance(proc.error, FileNotFoundError):
             raise YtdlpNotFoundError(ytdlp_invocation.YTDLP_MISSING_HINT) from proc.error
         if proc.state is SupervisedState.TIMED_OUT:
-            raise YouTubeTimeoutError(f"yt-dlp metadata probe timed out after {timeout_s}s")
+            raise YouTubeTimeoutError(
+                _probe_timeout_message("YouTube" if is_youtube_host(url) else "The site", timeout_s)
+            )
 
         if proc.state is SupervisedState.FAILED:
             if proc.returncode is None and proc.error is not None:
@@ -318,9 +329,9 @@ class YouTubeFetcherService:
 
         **Over-cap detection contract**
 
-        Private, deleted, or otherwise unavailable entries are silently dropped
-        from ``PlaylistInfo.entries`` while this method parses the yt-dlp
-        output.  That means ``len(entries) == limit`` does not unambiguously signal
+        Private, deleted, or otherwise unavailable entries are dropped from
+        ``PlaylistInfo.entries`` while this method parses the yt-dlp output
+        (``unavailable_count`` counts the private and deleted ones).  That means ``len(entries) == limit`` does not unambiguously signal
         "exactly at cap" — one of the fetched slots may have been an unusable
         entry, leaving fewer usable ones in the list.
 
@@ -389,7 +400,7 @@ class YouTubeFetcherService:
         if isinstance(proc.error, FileNotFoundError):
             raise YtdlpNotFoundError(ytdlp_invocation.YTDLP_MISSING_HINT) from proc.error
         if proc.state is SupervisedState.TIMED_OUT:
-            raise YouTubeTimeoutError(f"yt-dlp playlist probe timed out after {timeout_s}s")
+            raise YouTubeTimeoutError(_probe_timeout_message("YouTube", timeout_s))
 
         if proc.state is SupervisedState.FAILED:
             if proc.returncode is None and proc.error is not None:
@@ -426,6 +437,7 @@ class YouTubeFetcherService:
         total_count: int | None = int(raw_count) if raw_count is not None else None
 
         entries: list[PlaylistEntry] = []
+        unavailable = 0
         for raw in raw_entries:
             if raw is None:
                 logger.debug("playlist probe: skipping null entry")
@@ -450,6 +462,7 @@ class YouTubeFetcherService:
 
             if entry_title in _PLAYLIST_UNAVAILABLE_TITLES:
                 logger.debug("playlist probe: skipping unavailable entry: %r", entry_title)
+                unavailable += 1
                 continue
 
             raw_duration = raw.get("duration")
@@ -468,16 +481,18 @@ class YouTubeFetcherService:
             raise YouTubeFetchError("Playlist contains no accessible videos.")
 
         logger.info(
-            "youtube playlist probe ok: id=%s title=%r entries=%s",
+            "youtube playlist probe ok: id=%s title=%r entries=%s unavailable=%s",
             playlist_id,
             title,
             len(entries),
+            unavailable,
         )
         return PlaylistInfo(
             playlist_id=playlist_id,
             title=title,
             entries=tuple(entries),
             total_count=total_count,
+            unavailable_count=unavailable,
         )
 
     @staticmethod
@@ -616,7 +631,7 @@ class YouTubeFetcherService:
             BotDetectionError / CookieDatabaseLockedError: well-known yt-dlp
                 failure modes detected in the tail of stderr.
             NoJapaneseSubtitlesError: yt-dlp succeeded but wrote no subtitle.
-            YouTubeTimeoutError: yt-dlp ran past the download deadline.
+            DownloadTimeoutError: yt-dlp ran past the download deadline.
             YouTubeFetchError: any other non-zero exit, cancellation, or
                 missing/zero-byte output file.
         """
@@ -685,11 +700,11 @@ class YouTubeFetcherService:
         if process_result.state is SupervisedState.CANCELLED:
             raise YouTubeFetchError("Cancelled by user")
         if process_result.state is SupervisedState.TIMED_OUT:
-            raise YouTubeTimeoutError(f"yt-dlp download timed out after {_YTDLP_FETCH_TIMEOUT_S}s")
+            raise DownloadTimeoutError(f"The download did not finish within {_FETCH_TIMEOUT_HOURS} hours.")
         if process_result.state is SupervisedState.FAILED:
             if process_result.returncode is None and process_result.error is not None:
                 raise YouTubeFetchError(f"yt-dlp process failed: {process_result.error}") from process_result.error
-            self._raise_for_error(tail, sub_mode)
+            self._raise_for_error(tail, sub_mode, workspace)
 
         self._log_success_tail(tail)
 
@@ -881,14 +896,15 @@ class YouTubeFetcherService:
         self,
         tail: collections.deque[str],
         sub_mode: SubMode | None,
+        workspace: Path | None = None,
     ) -> YouTubeFetchError | None:
         """Return a typed error for a recognized yt-dlp failure, else None.
 
         Shared by every yt-dlp call site in this service — the two probes and
         the fetch — so a login wall, a cookie-source failure or a stale
         extractor reads the same whether it surfaces while checking a URL or
-        while downloading it. Probes pass ``sub_mode=None``; the one branch that
-        needs a mode guards on it explicitly.
+        while downloading it. Probes pass ``sub_mode=None`` and no workspace; the
+        branches that need them guard on it explicitly.
 
         Returning (rather than raising) lets each caller keep its own wording
         for the unrecognized case, which differs: a probe says "probe failed",
@@ -908,7 +924,10 @@ class YouTubeFetcherService:
         )
 
         if classification == "bot":
-            return BotDetectionError("YouTube requires login — set a cookies source in Settings → YouTube, then retry.")
+            return BotDetectionError(
+                ytdlp_invocation.login_with_cookies_message(self._config, "YouTube", "YouTube")
+                or "YouTube requires login — set a cookies source in Settings → YouTube, then retry."
+            )
 
         if classification in ytdlp_invocation.COOKIE_TAGS:
             return CookieDatabaseLockedError(
@@ -920,6 +939,15 @@ class YouTubeFetcherService:
                 ),
                 tag=str(classification),
             )
+
+        if classification == "disk_full" and workspace is not None:
+            return DiskFullError(disk_full_message(workspace.parent))
+
+        if classification == "rate_limited":
+            return RateLimitedError(ytdlp_invocation.rate_limit_message(joined_lower))
+
+        if classification in ytdlp_invocation.UNAVAILABLE_MESSAGES:
+            return YouTubeFetchError(ytdlp_invocation.UNAVAILABLE_MESSAGES[classification])
 
         # Extractor-freshness failures. YouTube keeps rolling out DRM and SABR-only
         # streaming experiments per client, and an older yt-dlp then finds no usable
@@ -954,7 +982,7 @@ class YouTubeFetcherService:
 
         return None
 
-    def _raise_for_error(self, tail: collections.deque[str], sub_mode: SubMode) -> None:
+    def _raise_for_error(self, tail: collections.deque[str], sub_mode: SubMode, workspace: Path) -> None:
         """Raise the fetch-side failure for a non-zero yt-dlp exit.
 
         The tail is logged here rather than left to the exception: a typed
@@ -963,7 +991,7 @@ class YouTubeFetcherService:
         reach the log at all.
         """
         self._log_failure_tail(tail)
-        error = self._classified_error(tail, sub_mode)
+        error = self._classified_error(tail, sub_mode, workspace)
         if error is not None:
             raise error
         raise YouTubeFetchError("yt-dlp could not download this video — see the log for what it reported.")

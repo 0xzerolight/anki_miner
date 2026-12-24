@@ -6,7 +6,7 @@ import pytest
 import requests
 from urllib3.exceptions import ReadTimeoutError
 
-from anki_miner.exceptions import SetupError
+from anki_miner.exceptions import DownloadFailed, SetupError
 from anki_miner.services import resource_downloader
 from anki_miner.services.resource_downloader import download_to_temp
 
@@ -284,7 +284,7 @@ class TestRetry:
         with (
             self._no_sleep(),
             patch("requests.Session.get", side_effect=requests.ReadTimeout("silent")) as get,
-            pytest.raises(SetupError, match="Failed to download"),
+            pytest.raises(SetupError, match="The server did not answer"),
         ):
             download_to_temp(URL, dest_dir=tmp_path, read_timeout_seconds=1.0)
         read_timeouts = [call.kwargs["timeout"][1] for call in get.call_args_list]
@@ -312,7 +312,7 @@ class TestRetry:
         with (
             self._no_sleep() as sleep,
             patch("requests.Session.get", side_effect=[bad]) as get,
-            pytest.raises(SetupError, match="Failed to download"),
+            pytest.raises(SetupError, match=r"^The file is no longer there \(404\)\.$"),
         ):
             download_to_temp(URL, dest_dir=tmp_path)
         assert get.call_count == 1
@@ -333,7 +333,7 @@ class TestRetry:
         with (
             self._no_sleep(),
             patch("requests.Session.get", side_effect=requests.ConnectionError("down")) as get,
-            pytest.raises(SetupError, match="Failed to download"),
+            pytest.raises(SetupError, match="^The server did not answer.$"),
         ):
             download_to_temp(URL, dest_dir=tmp_path)
         assert get.call_count == resource_downloader._MAX_ATTEMPTS
@@ -497,3 +497,51 @@ class TestProgressCoalescing:
             )
 
         assert calls[-1][2] == "Download failed"
+
+
+def _http_error(status: int) -> requests.HTTPError:
+    return requests.HTTPError(f"{status} for url: {URL}", response=MagicMock(status_code=status))
+
+
+@pytest.mark.parametrize(
+    ("exc", "message"),
+    [
+        (_http_error(403), "The server refused the download (403)."),
+        (_http_error(404), "The file is no longer there (404)."),
+        (_http_error(503), "The server had an error (503)."),
+        (
+            requests.ConnectionError(
+                "HTTPSConnectionPool(host='github.com', port=443): Max retries exceeded with url: /x (Caused by "
+                "NameResolutionError(\"Failed to resolve 'github.com' ([Errno -3] Temporary failure in name "
+                'resolution)"))'
+            ),
+            "No internet connection.",
+        ),
+        (requests.ConnectionError("Connection refused"), "The server did not answer."),
+        (requests.ReadTimeout("read timed out"), "The server did not answer."),
+        (requests.exceptions.SSLError("certificate verify failed"), "The server could not be reached securely."),
+        (requests.exceptions.ChunkedEncodingError("broken"), "The connection dropped during the download."),
+        (requests.exceptions.InvalidURL("bad"), "The download failed."),
+        (PermissionError(13, "Permission denied"), "The file could not be saved: Permission denied."),
+    ],
+)
+def test_a_failed_download_gives_its_reason_in_plain_words(tmp_path, monkeypatch, exc, message):
+    monkeypatch.setattr(resource_downloader, "_sleep_with_cancel", lambda *_a: None)
+    monkeypatch.setattr(resource_downloader, "_download_once", MagicMock(side_effect=exc))
+    with pytest.raises(DownloadFailed) as caught:
+        download_to_temp(URL, dest_dir=tmp_path)
+    assert str(caught.value) == message
+    assert caught.value.__cause__ is exc
+
+
+@pytest.mark.parametrize("resumable", [False, True])
+def test_a_full_disk_names_the_folder_being_written(tmp_path, resumable):
+    dest, resume_root = tmp_path / "dest", tmp_path / "resume"
+    response = _response(content=b"data", headers={"Content-Length": "4", "ETag": '"v1"'})
+    full = OSError(28, "No space left on device")
+    options = {"resume_key": "x", "resume_root": resume_root} if resumable else {}
+    response.iter_content.side_effect = full
+    with patch("requests.Session.get", return_value=response), pytest.raises(DownloadFailed) as caught:
+        download_to_temp(URL, dest_dir=dest, **options)
+    folder = resume_root if resumable else dest
+    assert str(caught.value) == f"The disk that holds {folder} is full. Free some space, then try again."

@@ -63,8 +63,11 @@ from anki_miner.exceptions import SetupError
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
+    DownloadTimeoutError,
     DubAudioUnavailableError,
     NoJapaneseSubtitlesError,
+    RateLimitedError,
     TranscriptionFailedError,
     TranscriptionProducedNothingError,
     VideoTooLongError,
@@ -132,14 +135,17 @@ def _emit_active_queue_warning(idx: int, item_description: str, error_message: s
         worker.item_warning.emit(idx, item_description, error_message)
 
 
-#: Fetch failures that are *deterministic*: a second download costs another full
-#: transfer and fails identically. Each is a :class:`YouTubeFetchError` subclass,
+#: Fetch failures not worth an automatic repeat: a second download costs another
+#: full transfer and, but for a timeout or a rate limit, fails identically. Each is a :class:`YouTubeFetchError` subclass,
 #: so they must be excluded explicitly before the generic clause below lets a
 #: fetch error retry.
 _DETERMINISTIC_FETCH_ERRORS: tuple[type[BaseException], ...] = (
     NoJapaneseSubtitlesError,
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
+    DownloadTimeoutError,
+    RateLimitedError,
     VideoTooLongError,
     YtdlpNotFoundError,
     DubAudioUnavailableError,

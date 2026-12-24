@@ -569,6 +569,45 @@ class TestErrors:
         assert "something exploded" in message
         assert "[ankimine_dl]" not in message
 
+    def test_generic_failure_shows_only_the_last_error_line(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        with pytest.raises(MediaDownloadError) as exc:
+            _run_download(
+                monkeypatch,
+                service,
+                tmp_path,
+                _opts(),
+                lines=[
+                    "[generic] Extracting URL: https://example.com/v",
+                    "WARNING: [generic] Falling back on generic information extractor",
+                    "ERROR: Unsupported URL: https://example.com/v",
+                ],
+                returncode=1,
+            )
+        assert str(exc.value) == "The download failed: Unsupported URL: https://example.com/v"
+
+    def test_a_full_disk_names_the_folder(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        line = "ERROR: unable to write data: [Errno 28] No space left on device"
+        with pytest.raises(MediaDownloadError) as exc:
+            _run_download(monkeypatch, service, tmp_path, _opts(), lines=[line], returncode=1)
+        assert str(exc.value) == f"The disk that holds {tmp_path} is full. Free some space, then try again."
+
+    def test_a_removed_video_answers_in_one_line(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        line = "ERROR: [youtube] abc123: Video unavailable. This video has been removed by the uploader"
+        with pytest.raises(MediaDownloadError, match="^This video was removed.$"):
+            _run_download(monkeypatch, service, tmp_path, _opts(), lines=[line], returncode=1)
+
+    def test_failure_without_an_error_line_keeps_the_output(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        with pytest.raises(MediaDownloadError, match="Killed"):
+            _run_download(monkeypatch, service, tmp_path, _opts(), lines=["Killed"], returncode=1)
+
     def test_cookie_database_locked_marker(
         self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
     ) -> None:
@@ -1162,7 +1201,7 @@ class TestProbeTracks:
         assert tracks == md.UrlTracks("", (), (), (), False)
 
     def test_non_json_output_raises(self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService) -> None:
-        with pytest.raises(MediaDownloadError, match="non-JSON"):
+        with pytest.raises(MediaDownloadError, match="could not read. Update yt-dlp"):
             self._probe(monkeypatch, service, "not json")
 
     def test_ytdlp_missing_is_reported_as_such(
