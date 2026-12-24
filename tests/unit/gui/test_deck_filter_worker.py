@@ -146,6 +146,40 @@ class TestFilterBundleWordLists:
         assert bundle.word_list_service.is_blacklisted("的") is True
 
 
+class TestFilterBundleWarnings:
+    """A filter source that cannot load is named in the scan result, as a mining run names it."""
+
+    def _scan_warnings(self, config, monkeypatch) -> tuple[str, ...]:
+        build = worker_module._build_filter_bundle
+        shared_lookup = MagicMock()
+        shared_lookup.load_result.warnings = []
+        _patch_scan_deps(monkeypatch, shared_lookup=shared_lookup)
+        monkeypatch.setattr(worker_module, "_build_filter_bundle", build)
+        worker = DeckFilterScanWorker(config, _OPTIONS)
+        received = []
+        worker.result_ready.connect(lambda _plan, warnings: received.append(warnings))
+        worker.run()
+        [warnings] = received
+        return warnings
+
+    def test_a_missing_blacklist_file(self, test_config, monkeypatch, tmp_path):
+        config = dataclasses.replace(test_config, use_blacklist=True, blacklist_path=tmp_path / "gone.txt")
+
+        [warning] = self._scan_warnings(config, monkeypatch)
+
+        assert warning.startswith("Couldn't load word lists: ")
+
+    def test_name_wordsets_and_known_words(self, test_config, monkeypatch):
+        monkeypatch.setattr(worker_module, "WordsetService", MagicMock(side_effect=OSError("wordset gone")))
+        monkeypatch.setattr(worker_module, "KnownWordDB", MagicMock(side_effect=OSError("db locked")))
+        config = dataclasses.replace(test_config, excluded_wordsets=("surnames",))
+
+        assert self._scan_warnings(config, monkeypatch) == (
+            "Couldn't initialize known word database: db locked",
+            "Couldn't load name wordsets: wordset gone",
+        )
+
+
 class TestDeckFilterApplyWorker:
     def test_emits_result_and_logs_done(self, test_config, monkeypatch, caplog):
         monkeypatch.setattr(worker_module, "AnkiService", MagicMock())

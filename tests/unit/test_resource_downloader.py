@@ -4,6 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
+from urllib3.exceptions import ReadTimeoutError
 
 from anki_miner.exceptions import SetupError
 from anki_miner.services import resource_downloader
@@ -254,6 +255,40 @@ class TestRetry:
         ):
             result = download_to_temp(URL, dest_dir=tmp_path)
         assert result.read_bytes() == b"ok"
+
+    def test_a_server_slower_than_the_short_read_timeout_still_downloads(self, tmp_path):
+        # The caller's 1 s read timeout keeps Cancel quick; it is also the time
+        # the server gets for its headers, so every attempt was lost to it.
+        def get(_url, *, timeout, **_kwargs):
+            if timeout[1] < 10:
+                raise requests.ReadTimeout("no headers yet")
+            return _response(content=b"ok")
+
+        with self._no_sleep() as sleep, patch("requests.Session.get", side_effect=get):
+            result = download_to_temp(URL, dest_dir=tmp_path, read_timeout_seconds=1.0)
+        assert result.read_bytes() == b"ok"
+        assert not sleep.called
+
+    def test_short_pauses_in_the_body_do_not_use_up_the_attempts(self, tmp_path):
+        paused = []
+        for _ in range(3):
+            resp = _response()
+            # requests turns a read timeout inside the body into this ConnectionError.
+            resp.iter_content.side_effect = requests.ConnectionError(ReadTimeoutError(MagicMock(), URL, "timed out"))
+            paused.append(resp)
+        with self._no_sleep(), patch("requests.Session.get", side_effect=[*paused, _response(content=b"ok")]):
+            result = download_to_temp(URL, dest_dir=tmp_path, read_timeout_seconds=1.0)
+        assert result.read_bytes() == b"ok"
+
+    def test_a_server_that_never_answers_still_fails(self, tmp_path):
+        with (
+            self._no_sleep(),
+            patch("requests.Session.get", side_effect=requests.ReadTimeout("silent")) as get,
+            pytest.raises(SetupError, match="Failed to download"),
+        ):
+            download_to_temp(URL, dest_dir=tmp_path, read_timeout_seconds=1.0)
+        read_timeouts = [call.kwargs["timeout"][1] for call in get.call_args_list]
+        assert read_timeouts == [1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 60, 60, 60]
 
     def test_retries_http_5xx_then_succeeds(self, tmp_path):
         err = requests.HTTPError("503")

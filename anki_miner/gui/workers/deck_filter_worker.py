@@ -3,7 +3,7 @@
 import logging
 from types import SimpleNamespace
 
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QCoreApplication, pyqtSignal
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.utils.service_factory import (
@@ -25,6 +25,7 @@ from anki_miner.services.known_word_db import KnownWordDB
 from anki_miner.services.word_filter import WordFilterService
 from anki_miner.services.word_list_service import WordListService
 from anki_miner.services.wordset_service import WordsetService
+from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import log_summary
 from anki_miner.utils.subtitle_encoding import script_check_kwarg
 
@@ -37,16 +38,21 @@ def _build_filter_bundle(config: AnkiMinerConfig, frequency_service) -> SimpleNa
     The shared lookup bundle only carries definition/pitch/frequency; the
     word-list, wordset, and known-words services are built here with the same
     guarded shapes as ``create_services`` (a broken optional source degrades
-    to None, never aborts the scan). The tagger is optional too — without it
+    to None, never aborts the scan) and the same messages, carried in
+    ``load_warnings`` for the scan result. The tagger is optional too — without it
     the scan keeps ``lemma == expression`` and generates no readings.
     """
     profile = get_profile(config_language(config))
+    load_warnings: list[str] = []
 
     known_word_db = None
     try:
         known_word_db = KnownWordDB(resolve_known_words_db_path(config), language=config_language(config))
     except Exception as e:
         logger.warning("Could not open known word database: %s", e)
+        load_warnings.append(
+            tr_format(QCoreApplication.translate("ServiceFactory", "Couldn't initialize known word database: %1"), e)
+        )
 
     word_list_service = None
     if config.use_blacklist or config.use_whitelist:
@@ -63,6 +69,9 @@ def _build_filter_bundle(config: AnkiMinerConfig, frequency_service) -> SimpleNa
             word_list_service.load()
         except Exception as e:
             logger.warning("Could not load word lists: %s", e)
+            load_warnings.append(
+                tr_format(QCoreApplication.translate("ServiceFactory", "Couldn't load word lists: %1"), e)
+            )
             word_list_service = None
 
     wordset_service = None
@@ -74,6 +83,9 @@ def _build_filter_bundle(config: AnkiMinerConfig, frequency_service) -> SimpleNa
                 wordset_service = None
         except Exception as e:
             logger.warning("Could not load name wordsets: %s", e)
+            load_warnings.append(
+                tr_format(QCoreApplication.translate("ServiceFactory", "Couldn't load name wordsets: %1"), e)
+            )
             wordset_service = None
 
     tagger = None
@@ -107,6 +119,7 @@ def _build_filter_bundle(config: AnkiMinerConfig, frequency_service) -> SimpleNa
         wordset_service=wordset_service,
         known_word_db=known_word_db,
         tagger=tagger,
+        load_warnings=load_warnings,
     )
 
 
@@ -155,7 +168,7 @@ class DeckFilterScanWorker(CancellableWorker):
                         scanned=plan.scanned,
                         kept=len(plan.kept),
                     )
-                    self.result_ready.emit(plan, tuple(shared_lookup.load_result.warnings))
+                    self.result_ready.emit(plan, (*shared_lookup.load_result.warnings, *services.load_warnings))
             finally:
                 shared_lookup.close()
         except Exception as e:  # noqa: BLE001 — surface every failure to the GUI

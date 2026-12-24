@@ -7,7 +7,6 @@ the job commands, which parse their own episodes through :func:`parse_jobs_file`
 from __future__ import annotations
 
 import math
-import os
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -15,6 +14,7 @@ from pathlib import Path
 from typing import Generic, Protocol, TypeVar
 
 from anki_miner.cli.api.contract import BAD_RUN_FILE, ApiError
+from anki_miner.cli.input_path import abs_path
 from anki_miner.services.reading.detector import source_kind
 from anki_miner.services.reading.web_article import is_web_url
 from anki_miner.utils.bounded_reader import read_json_bounded
@@ -180,20 +180,6 @@ def _unique_run_ids(run_ids: list[str]) -> None:
     """Each episode its own folder: run_ids differing only in letter case share one on Windows and macOS."""
     if len({run_id.casefold() for run_id in run_ids}) != len(run_ids):
         raise bad("Two episodes share a run_id (letter case aside).")
-
-
-def abs_path(value: str) -> Path:
-    """An input path made absolute against the caller's working folder.
-
-    Only the caller's own home is expanded (``~`` and ``~/...``). Any other
-    leading ``~`` is part of a file name (``~ep.srt``, an editor's temp file),
-    not ``~user``: pathlib would look up a user of that name, raise when there
-    is none, and read from that user's home when there is.
-    """
-    path = Path(value)
-    if value == "~" or value.startswith(("~/", "~" + os.sep)):
-        path = path.expanduser()
-    return path.resolve()
 
 
 def path_list(value: object, where: str) -> tuple[Path, ...]:

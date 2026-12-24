@@ -465,7 +465,7 @@ CAPABILITIES: tuple[Capability, ...] = (
             "Pick a line, nudge the offset with the arrow keys, and instantly hear it to check the sync against the video.",
         ),
         category=_CAT_WORKFLOWS,
-        target=CapabilityTarget("subtitles", "retime"),
+        target=CapabilityTarget("video", "single"),
         keywords=("nudge", "manual sync", "by ear", "listen", "a/b compare", "offset preview"),
     ),
     Capability(

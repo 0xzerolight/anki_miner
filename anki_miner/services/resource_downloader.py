@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import BinaryIO, cast
 
 import requests
+from urllib3.exceptions import ReadTimeoutError
 
 from anki_miner.exceptions import DownloadFailed, OperationCancelled, SetupError
 from anki_miner.interfaces.progress import DownloadProgressFn
@@ -126,6 +127,13 @@ def _keeps_partial(exc: Exception) -> bool:
     )
 
 
+def _is_read_timeout(exc: requests.RequestException) -> bool:
+    """Whether the server went quiet; requests wraps a timeout inside the body in a ConnectionError."""
+    return isinstance(exc, requests.ReadTimeout) or (
+        isinstance(exc, requests.ConnectionError) and bool(exc.args) and isinstance(exc.args[0], ReadTimeoutError)
+    )
+
+
 def _new_session() -> requests.Session:
     """Build a freshly-configured ``requests.Session``.
 
@@ -209,7 +217,8 @@ def download_to_temp(
             assets (e.g. multi-hundred-MB CUDA wheels) pass a higher value.
         read_timeout_seconds: Optional per-call read timeout. ``None`` keeps the
             shared 60-second default; cancellation-sensitive callers may pass a
-            shorter interval so stalled reads return to their cancel check.
+            shorter interval so stalled reads return to their cancel check. The
+            wait doubles, up to the default, each time the server exceeds it.
         resume_key: Stable, collision-free identifier for THIS artifact (D16-C).
             With one, the partial body survives cancellation, a transport drop
             and quitting the app, and the next call continues it — but only when
@@ -232,7 +241,7 @@ def download_to_temp(
     """
     if max_bytes is None:
         max_bytes = MAX_DOWNLOAD_BYTES
-    timeout = _TIMEOUT if read_timeout_seconds is None else (_TIMEOUT[0], read_timeout_seconds)
+    timeout: tuple[float, float] = _TIMEOUT if read_timeout_seconds is None else (_TIMEOUT[0], read_timeout_seconds)
 
     dest_dir.mkdir(parents=True, exist_ok=True)
 
@@ -240,21 +249,39 @@ def download_to_temp(
     if resume_key is not None:
         state = ResumeState(default_resume_root() if resume_root is None else resume_root, resume_key)
 
+    def fetch() -> Path:
+        """One attempt; a read timeout under the shared limit asks again with twice the wait.
+
+        The caller's short read timeout is there for Cancel, but it is also all
+        the time the server gets to answer, so running into it is not a failed
+        attempt.
+        """
+        nonlocal timeout
+        while True:
+            try:
+                return _download_once(
+                    url,
+                    dest_dir=dest_dir,
+                    progress=progress,
+                    cancelled_check=cancelled_check,
+                    max_bytes=max_bytes,
+                    timeout=timeout,
+                    state=state,
+                )
+            except requests.RequestException as exc:
+                if timeout[1] >= _TIMEOUT[1] or not _is_read_timeout(exc):
+                    raise
+                timeout = (timeout[0], min(timeout[1] * 2, _TIMEOUT[1]))
+                if cancelled_check is not None and cancelled_check():
+                    raise OperationCancelled("Download cancelled") from exc
+
     last_exc: Exception | None = None
     started_at = time.monotonic()
     for attempt in range(1, _MAX_ATTEMPTS + 1):
         if cancelled_check is not None and cancelled_check():
             raise OperationCancelled("Download cancelled")
         try:
-            part = _download_once(
-                url,
-                dest_dir=dest_dir,
-                progress=progress,
-                cancelled_check=cancelled_check,
-                max_bytes=max_bytes,
-                timeout=timeout,
-                state=state,
-            )
+            part = fetch()
             # The receipt a support thread needs: which URL actually
             # answered, where the bytes landed, how big they were, and how many
             # attempts it took. A silent success left the retry lines from a
