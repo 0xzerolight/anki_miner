@@ -442,6 +442,22 @@ class TestImportSlot:
         assert db.get_words_by_source("user") == set()
         assert dlg.import_button.isEnabled() is True
 
+    def test_a_new_import_clears_the_last_failure(
+        self, qtbot, tmp_path, monkeypatch, capture_off_thread, message_boxes
+    ):
+        db = _db_with_user_words(tmp_path, user=(), anki=())
+        dlg = KnownWordsManagerDialog(db)
+        qtbot.addWidget(dlg)
+        _start_import(dlg, monkeypatch)
+        capture_off_thread["on_done"](KnownWordsImportError("unrecognized"))
+        assert dlg.issue_banner().current_issue() is not None
+
+        _start_import(dlg, monkeypatch)
+        capture_off_thread["on_done"](_import_result({"寿司"}))
+
+        assert db.get_words_by_source("user") == {"寿司"}
+        assert dlg.issue_banner().current_issue() is None
+
     def test_cancelled_picker_is_noop(self, qtbot, tmp_path, monkeypatch, capture_off_thread, message_boxes):
         db = _db_with_user_words(tmp_path, user=(), anki=())
         dlg = KnownWordsManagerDialog(db)

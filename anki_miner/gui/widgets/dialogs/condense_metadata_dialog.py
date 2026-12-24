@@ -18,6 +18,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from anki_miner.gui.utils.keyboard_shortcuts import disown_default_buttons, primary_action_shortcut
 from anki_miner.gui.utils.qt_helpers import add_min_max_buttons
 from anki_miner.gui.widgets.enhanced.file_selector import FileSelector
 from anki_miner.gui.widgets.enhanced.modern_button import ModernButton
@@ -105,6 +106,10 @@ class CondenseMetadataDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+        # Return commits kana in the Artist and Genre fields; it must not start
+        # the run (D49). Ctrl+Enter confirms, as everywhere else.
+        disown_default_buttons(self)
+        primary_action_shortcut(self, self.accept)
 
     def metadata(self) -> list[TrackMetadata]:
         """Fold table rows + global genre/artwork into per-file metadata."""

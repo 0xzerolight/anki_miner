@@ -772,18 +772,21 @@ QScrollArea > QWidget {
     background-color: ${color-background};
 }
 
-/* System Health's row list and the Word Curator's side column. The two rules
-   above paint any scroll area in `background`, which inside a dialog painted in
-   `surface` reads as an unrounded inset slab in the wrong colour -- plainly so
-   in dark mode. Each screen is one surface, so its scroller, viewport and
-   content defer to the dialog behind them. Id selectors, so they outrank the
-   rules above whatever the order. */
+/* System Health's row list, the Word Curator's side column and the track
+   pickers' list. The two rules above paint any scroll area in `background`,
+   which inside a dialog painted in `surface` reads as an unrounded inset slab
+   in the wrong colour -- plainly so in dark mode. Each screen is one surface,
+   so its scroller, viewport and content defer to the dialog behind them. Id
+   selectors, so they outrank the rules above whatever the order. */
 QScrollArea#health-scroll,
 QWidget#health-scroll-viewport,
 QWidget#health-list,
 QFrame#health-row,
 QScrollArea#curator-side-scroll,
-QWidget#curator-side-scroll-viewport {
+QWidget#curator-side-scroll-viewport,
+QScrollArea#track-picker-scroll,
+QWidget#track-picker-scroll-viewport,
+QWidget#track-picker-list {
     background-color: transparent;
 }
 

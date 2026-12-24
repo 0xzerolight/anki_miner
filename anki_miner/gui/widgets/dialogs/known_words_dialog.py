@@ -519,6 +519,8 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             if not path_str:
                 return
             path = Path(path_str)
+            # A fresh attempt supersedes the complaint about the last one (D24).
+            self.clear_screen_issue()
             self.import_button.setEnabled(False)
             generation = self._dialog_generation
 
