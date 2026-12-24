@@ -461,8 +461,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         }
         # Season curation: sentence picks whose automatic merge could not be
         # re-derived because their episode's cues had not loaded yet, by
-        # original word index. The episode's landing restamps them; a new pick
-        # or an explicit +line/Reset drops the index.
+        # original word index. The episode's landing restamps them (an edited
+        # word waits until its edit is reset); a new pick or an explicit
+        # +line/Reset drops the index.
         self._unstamped_picks: set[int] = set()
         # Per-word screenshot frames the user picked off the player, keyed by
         # original word index exactly like _clip_overrides. Stamped onto the
@@ -2866,6 +2867,12 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """Drop the edit and repaint the row from the pick (widened by any expansion)."""
         if self._sentence_edits.pop(idx, None) is None:
             return
+        if idx in self._unstamped_picks:
+            # The pick's episode may have landed while the edit held its merge back.
+            chosen = self._chosen[idx]
+            self._restamp_auto_expansion(chosen, idx)
+            if idx == self._clip_index:
+                self._seed_clip_editor(chosen, idx)
         self._apply_pick_to_row(idx, self._shown_line(idx))
         self._refresh_definition(self._chosen.get(idx, self._words[idx]), idx)
         self._refresh_expansion_buttons()
@@ -3474,8 +3481,11 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
                 self._has_translations = True
                 self._apply_translation_column_gate()
             self._repaint_translation_cells(video_file)
+            # Not an edited pick: the edit was written against the unmerged line.
             for pick in [
-                i for i in self._unstamped_picks if self._chosen.get(i, self._words[i]).video_file == video_file
+                i
+                for i in self._unstamped_picks
+                if i not in self._sentence_edits and self._chosen.get(i, self._words[i]).video_file == video_file
             ]:
                 self._restamp_auto_expansion(self._chosen[pick], pick)
             self._repaint_expanded_rows(video_file)
@@ -3578,7 +3588,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             for idx in targets:
                 visual = rows.get(idx)
                 if visual is not None:
-                    self._write_pick_cells(visual, idx, self._shown_line(idx))
+                    self._write_pick_cells(visual, idx, self._sentence_edits.get(idx) or self._shown_line(idx))
         finally:
             if sorting:
                 self.table.setSortingEnabled(True)
