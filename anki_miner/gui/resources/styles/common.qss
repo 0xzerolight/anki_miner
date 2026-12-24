@@ -726,6 +726,12 @@ QFrame#screen-issue-banner[pageInset="true"] {
     margin: ${spacing-md}px ${spacing-md}px 0 ${spacing-md}px;
 }
 
+/* The main window's own banner shares its slot with the update banner, so it
+   takes that one's margin. After the rule above, which matches it as well. */
+QFrame#screen-issue-banner[wholeWindow="true"] {
+    margin: ${spacing-xxs}px ${spacing-xs}px;
+}
+
 QFrame#screen-issue-banner QLabel#screen-issue-summary {
     color: ${color-badge-warning-text};
     font-size: ${font-size-body-sm}px;

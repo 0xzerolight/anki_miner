@@ -412,7 +412,8 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         # Whole-window issues (system checks, dictionary mutation refusals) sit
         # above every tab -- the same slot the update banner uses, because they
         # are statements about the app rather than the page (D24).
-        self.install_issue_banner(self.central_layout, 0)
+        # The property insets it like the update banner below it (common.qss).
+        self.install_issue_banner(self.central_layout, 0).setProperty("wholeWindow", True)
 
         # Create tab widget
         self.tabs = QTabWidget()
