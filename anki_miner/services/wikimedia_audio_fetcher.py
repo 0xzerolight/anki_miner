@@ -374,6 +374,10 @@ class WikimediaAudioFetcher:
         """A copy of this run's failure-cause counts (see ``FAILURE_KEYS``)."""
         return dict(self._failure_counts)
 
+    def start_run(self) -> None:
+        """Ask Wikimedia again: the breaker lasts one run, this fetcher may serve several."""
+        self._disabled = False
+
     def close(self) -> None:
         """Close the HTTP session between runs."""
         self._session.close()

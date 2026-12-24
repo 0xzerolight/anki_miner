@@ -252,7 +252,8 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         lack a ``log_widget`` should not wire the progress callback through this
         base, or should override this method.
         """
-        self.log_widget.append_error(tr_format(self.tr("Failed: %1 — %2"), item, error))  # type: ignore[attr-defined]
+        message = tr_format(QCoreApplication.translate("MiningTabBase", "Failed: %1 — %2"), item, error)
+        self.log_widget.append_error(message)  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------
     # Inline run receipts (D20, D23)

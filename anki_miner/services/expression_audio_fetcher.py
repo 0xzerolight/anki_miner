@@ -702,6 +702,16 @@ class ChainedExpressionAudioFetcher:
             return None
         return max(self._slow_packs, key=lambda pack_id: self._slow_packs[pack_id])
 
+    def start_run(self) -> None:
+        """Tell every member that defines ``start_run()`` that a new run begins.
+
+        For a chain reused across runs; optional/duck-typed like ``close()``.
+        """
+        for fetcher in self._fetchers:
+            start_run = getattr(fetcher, "start_run", None)
+            if callable(start_run):
+                start_run()
+
     def close(self) -> None:
         """Fan out ``close()`` to every member fetcher that defines one.
 

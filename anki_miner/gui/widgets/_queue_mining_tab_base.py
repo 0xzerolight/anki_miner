@@ -54,7 +54,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QCoreApplication, Qt
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import QBoxLayout, QListWidget, QListWidgetItem
 
@@ -206,6 +206,8 @@ class _QueueMiningTabBase(MiningTabBase):
         self._processor: EpisodeProcessor | None = processor
         self._presenter = presenter
         self._stats_service = stats_service
+        # The enabled word lists as they were when that processor was built.
+        self._word_list_state: tuple[tuple[int, int, int] | None, ...] = ()
 
         # Active queue worker. Public name preserved for ``MainWindow.closeEvent``
         # which looks up ``getattr(tab, "worker_thread")``.
@@ -262,6 +264,17 @@ class _QueueMiningTabBase(MiningTabBase):
         self._retry_announced = None
         self._reset_run_state(len(items))
 
+        # A processor reads the word lists once, when it is built. They are text
+        # files edited outside the app, so no config change announces an edit:
+        # drop a processor built from older ones and let this run build its own
+        # (the parser keeps whitelist-joined tokens per file, so reloading the
+        # lists alone would not do).
+        word_list_state = self._read_word_list_state()
+        if self._processor is not None and word_list_state != self._word_list_state:
+            self._processor.close()
+            self._processor = None
+        self._word_list_state = word_list_state
+
         # Processor may be None because (a) Settings → Remove dictionary released
         # its sqlite handles, or (b) app.py deferred the eager build for a faster
         # first paint. Either way it is rebuilt lazily. When it must be rebuilt we
@@ -287,6 +300,13 @@ class _QueueMiningTabBase(MiningTabBase):
             # the last run are seen; queue items inside one run still share the
             # cache (BA-021).
             self._processor.anki_service.invalidate_existing_vocabulary_cache()
+            # The same goes for the dictionary images sent in earlier runs: Anki
+            # may have another profile open now, or have deleted unused media.
+            self._processor.anki_service.forget_sent_dict_media()
+            # The Wikimedia breaker lasts one run; duck-typed like close().
+            start_run = getattr(self._processor.expression_audio_fetcher, "start_run", None)
+            if callable(start_run):
+                start_run()
 
         # Snapshot BEFORE constructing the worker so all idx-based signal handlers
         # resolve against a frozen list that survives mid-run removals.
@@ -328,6 +348,24 @@ class _QueueMiningTabBase(MiningTabBase):
         self._begin_task(items)
         worker.start()
         return True
+
+    def _read_word_list_state(self) -> tuple[tuple[int, int, int] | None, ...]:
+        """Stat fingerprint of each enabled word list file, None for one that cannot be read."""
+        config = self.config
+        state: list[tuple[int, int, int] | None] = []
+        for enabled, path in (
+            (config.use_blacklist, config.blacklist_path),
+            (config.use_whitelist, config.whitelist_path),
+        ):
+            if not enabled or path is None:
+                continue
+            try:
+                info = path.stat()
+            except OSError:
+                state.append(None)
+            else:
+                state.append((info.st_mtime_ns, info.st_ctime_ns, info.st_size))
+        return tuple(state)
 
     def _run_log_fields(self, items: list[Any]) -> dict[str, object]:
         """Options and subjects to put on this run's ``Run start`` line.
@@ -1053,7 +1091,13 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
         else:
             # The model's default is untranslated (it has no tr context); the
             # row and the log are UI, so the fallback is translated here.
-            message = str(error) if error is not None else result_error_text(result, default=self.tr("Mining failed"))
+            message = (
+                str(error)
+                if error is not None
+                else result_error_text(
+                    result, default=QCoreApplication.translate("_ListQueueMiningTabBase", "Mining failed")
+                )
+            )
             item.status = self._status_error
             item.cards_created = cards
             item.error_message = message
