@@ -250,6 +250,21 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         intro.setTextFormat(Qt.TextFormat.RichText)
         self.add_widget(intro)
 
+        # Above the gallery, which is many screens long: Revert has to be in
+        # reach of the preview it undoes.
+        buttons = QHBoxLayout()
+        buttons.setSpacing(SPACING.sm)
+        self.revert_btn = ModernButton(self.tr("Revert"), variant="secondary")
+        self.revert_btn.setToolTip(self.tr("Restore the theme that was active when this tab was opened."))
+        self.revert_btn.clicked.connect(self._revert_preview)
+        buttons.addWidget(self.revert_btn)
+        self.open_folder_btn = ModernButton(self.tr("Open themes folder"), variant="secondary")
+        self.open_folder_btn.setToolTip(self._themes_folder_tooltip())
+        self.open_folder_btn.clicked.connect(self._open_themes_folder)
+        buttons.addWidget(self.open_folder_btn)
+        buttons.addStretch()
+        self.add_layout(buttons)
+
         # No scroll of its own (C08): the Settings page already scrolls.
         self.gallery = ThemeGalleryWidget(self, populate=False)
         self.gallery.theme_activated.connect(self._on_theme_activated)
@@ -259,18 +274,6 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         # One logical setting; its cards are rebuilt on every profile switch.
         self.register_setting("theme", self.gallery, lambda: (intro.text(), self.open_folder_btn.text()))
 
-        buttons = QHBoxLayout()
-        buttons.setSpacing(SPACING.sm)
-        self.open_folder_btn = ModernButton(self.tr("Open themes folder"), variant="secondary")
-        self.open_folder_btn.setToolTip(self._themes_folder_tooltip())
-        self.open_folder_btn.clicked.connect(self._open_themes_folder)
-        buttons.addWidget(self.open_folder_btn)
-        self.revert_btn = ModernButton(self.tr("Revert"), variant="secondary")
-        self.revert_btn.setToolTip(self.tr("Restore the theme that was active when this tab was opened."))
-        self.revert_btn.clicked.connect(self._revert_preview)
-        buttons.addWidget(self.revert_btn)
-        buttons.addStretch()
-        self.add_layout(buttons)
         self.add_stretch()
 
     def _add_note(self, note: QWidget) -> None:
