@@ -302,6 +302,8 @@ class ProfileManagerDialog(ScreenIssueHost, EnhancedDialog):
         )
         if not ok or not name.strip():
             return
+        # A fresh attempt supersedes the complaint about the last one (D24).
+        self.clear_screen_issue()
         try:
             ProfileStore.rename(profile.id, name)
         except (OSError, ValueError) as exc:
@@ -327,6 +329,7 @@ class ProfileManagerDialog(ScreenIssueHost, EnhancedDialog):
         )
         if reply != QMessageBox.StandardButton.Yes:
             return
+        self.clear_screen_issue()
         try:
             ProfileStore.delete(profile.id)
         except (OSError, ValueError) as exc:
