@@ -165,6 +165,12 @@ class EpisodeNumberExtractor:
     # Each is tried with re.search (FIRST match) before falling back to
     # BARE_NUMBER. The bare-number fallback is intentionally excluded here.
     PATTERNS = [
+        # A decimal special after a marker: "S01E12.5". Not in a dot-separated
+        # name ("Show.S01E12.5.Title"), where the dot is a word separator.
+        (
+            r"(?<!\.)[Ss](\d+)[\s._-]*[Ee](\d+)\.(\d)(?![0-9A-Za-z])",
+            lambda m: (int(m.group(1)), int(m.group(2)), int(m.group(3))),
+        ),
         # S01E01, s1e1, S01 E01, S01.E01, S01-E01 (season + episode). The
         # separator class lets "Show.S02 E05" be read as season 2 / episode 5
         # instead of falling through to BARE_NUMBER and mining the season.
@@ -185,6 +191,11 @@ class EpisodeNumberExtractor:
         ),
         # 1x01, 1X01 (season x episode)
         (r"(\d+)[xX](\d+)", lambda m: (int(m.group(1)), int(m.group(2)), None)),
+        # Ep12.5, Episode 12.5 (the decimal special again)
+        (
+            r"(?<![0-9A-Za-z.])[Ee][Pp](?:isode)?[\s._-]*(\d+)\.(\d)(?![0-9A-Za-z])",
+            lambda m: (None, int(m.group(1)), int(m.group(2))),
+        ),
         # Episode 01, Ep01, ep.01, episode_01 (no season)
         (
             r"(?<![0-9A-Za-z])[Ee][Pp](?:isode)?[\s._-]*(\d+)(?![0-9A-Za-z])",

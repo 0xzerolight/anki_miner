@@ -1118,3 +1118,30 @@ def test_japanese_episode_marker_beats_numbers_in_the_title(filename, season, ep
     info = EpisodeNumberExtractor.extract_episode_info(Path(filename))
     assert info is not None
     assert (info.season_number, info.episode_number, info.part) == (season, episode, part)
+
+
+@pytest.mark.parametrize(
+    ("filename", "season", "episode", "part"),
+    [
+        ("Show Ep12.5.mkv", None, 12, 5),
+        ("Show Ep12.5.ja.srt", None, 12, 5),
+        ("Show Episode 12.5 [1080p].mkv", None, 12, 5),
+        ("Show S01E12.5.mkv", 1, 12, 5),
+        ("Show S01E12.5 (1080p).mkv", 1, 12, 5),
+        # Dots separate words here, as in "Title.12.5" above.
+        ("Show.S01E12.5.Centimeters.mkv", 1, 12, None),
+        ("Show.Ep12.5.Centimeters.mkv", None, 12, None),
+        ("Show Ep12.1080p.mkv", None, 12, None),
+    ],
+)
+def test_decimal_special_after_an_episode_marker(filename, season, episode, part):
+    info = EpisodeNumberExtractor.extract_episode_info(Path(filename))
+    assert info is not None
+    assert (info.season_number, info.episode_number, info.part) == (season, episode, part)
+
+
+def test_marked_decimal_special_does_not_take_the_whole_episodes_subtitle():
+    videos = [Path("Show Ep12.5.mkv"), Path("Show Ep12.mkv")]
+    subs = [Path("Show 12.5.srt"), Path("Show 12.srt")]
+    pairs = EpisodeMatcher.match_by_episode_number(videos, subs)
+    assert {v.name: s.name for v, s in pairs} == {"Show Ep12.5.mkv": "Show 12.5.srt", "Show Ep12.mkv": "Show 12.srt"}
