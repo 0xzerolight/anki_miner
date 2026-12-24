@@ -57,8 +57,9 @@ Node = dict[str, Any]
 
 
 class _TreeBuilder(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, keep_line_breaks: bool) -> None:
         super().__init__(convert_charrefs=True)
+        self._keep_line_breaks = keep_line_breaks
         self.root: Node = {"tag": "span", "content": []}
         self._stack: list[tuple[str, Node]] = [("", self.root)]
         self._skip_depth = 0
@@ -98,9 +99,13 @@ class _TreeBuilder(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._skip_depth:
             return
-        text = _WHITESPACE.sub(" ", data)
-        if text:
-            self._stack[-1][1]["content"].append(text)
+        content = self._stack[-1][1]["content"]
+        for i, line in enumerate(data.split("\n") if self._keep_line_breaks else [data]):
+            if i:
+                content.append({"tag": "br"})
+            text = _WHITESPACE.sub(" ", line)
+            if text:
+                content.append(text)
 
 
 def _has_text(node: Any) -> bool:
@@ -111,10 +116,14 @@ def _has_text(node: Any) -> bool:
     return False
 
 
-def markup_nodes(markup: str) -> list[Any]:
-    """Structured-content nodes for one HTML-like field; [] when it has no text."""
-    builder = _TreeBuilder()
-    builder.feed(markup)
+def markup_nodes(markup: str, *, keep_line_breaks: bool = False) -> list[Any]:
+    """Structured-content nodes for one HTML-like field; [] when it has no text.
+
+    ``keep_line_breaks``: a newline is a line break (Pango, visual XDXF), not
+    the plain whitespace it is in HTML.
+    """
+    builder = _TreeBuilder(keep_line_breaks)
+    builder.feed(markup.strip() if keep_line_breaks else markup)
     builder.close()
     content: list[Any] = builder.root["content"]
     return content if any(_has_text(node) for node in content) else []

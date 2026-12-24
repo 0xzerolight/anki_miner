@@ -67,3 +67,11 @@ def test_deep_nesting_is_capped_without_losing_text():
     row = glossary_row([markup_nodes("<div>" * 200 + "deep" + "</div>" * 200)])
 
     assert "deep" in row
+
+
+def test_line_breaks_are_kept_where_a_newline_is_one():
+    row = glossary_row([markup_nodes("\n<k>gato</k>\n1)  cat\r\n2) jack\n", keep_line_breaks=True)])
+
+    assert '<span class="gloss-sc-span">gato</span><br class="gloss-sc-br">1) cat' in row
+    assert row.count('<br class="gloss-sc-br">') == 2
+    assert row.index("cat") < row.rindex("<br") < row.index("2) jack")

@@ -246,7 +246,11 @@ def _parse_syn(data: bytes) -> list[tuple[str, int]]:
 
 def _field_nodes(kind: str, payload: bytes) -> list[Any]:
     if kind in _MARKUP_TYPES:
-        return markup_nodes(payload.decode("utf-8", errors="replace"))
+        markup = payload.decode("utf-8", errors="replace")
+        # Pango and visual XDXF separate lines with a bare newline. In logical
+        # XDXF (<def> elements) and in HTML a newline only lays out the source.
+        keep_line_breaks = kind == "g" or (kind == "x" and "<def" not in markup)
+        return markup_nodes(markup, keep_line_breaks=keep_line_breaks)
     if kind in _TEXT_TYPES:
         return text_nodes(payload.decode("utf-8", errors="replace"))
     return []
