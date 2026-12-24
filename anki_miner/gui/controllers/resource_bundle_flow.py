@@ -124,6 +124,14 @@ class ResourceBundleFlow(ModalImportFlowMixin):
         self._window_issue = ScreenIssue(summary=summary, details=details)
         report_screen_issue(self._parent.window(), self._window_issue)
 
+    def report_busy(self) -> None:
+        # MainWindow's own sentence for the same refusal, from its context.
+        self._report_import_issue(
+            QCoreApplication.translate(
+                "MainWindow", "Settings are busy with a download or import. Try again when it finishes."
+            )
+        )
+
     def _clear_reported_issue(self) -> None:
         clear_reported_issue(self._parent)
         issue, self._window_issue = self._window_issue, None

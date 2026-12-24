@@ -1991,10 +1991,16 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
     def _acquire_resource_bundle_lock(self) -> bool:
         """Commit pending edits and lock the three chain panels, as their own imports do.
 
-        Refused (silently, like a panel's own Add) while any of them is mid-mutation.
+        Refused while any of them is mid-mutation. The two actions stay live in
+        the Tools menu then, unlike a panel's own Add, so the refusal is said.
         """
         panels: tuple[ChainSettingsPanelBase, ...] = (self.dictionary_panel, self.frequency_panel, self.pitch_panel)
-        if self._resource_bundle_tokens or not all(panel.prepare_for_mutation() for panel in panels):
+        if self._resource_bundle_tokens:
+            return False
+        if not all(panel.prepare_for_mutation() for panel in panels):
+            # The startup JMdict migration's refusal is reported by its preflight.
+            if not self.dictionary_panel.has_active_mutation("jmdict-migration"):
+                self._resource_bundle_flow.report_busy()
             return False
         self._resource_bundle_tokens = [(panel, panel.hold_mutation("bundle")) for panel in panels]
         self.export_resources_action.setEnabled(False)

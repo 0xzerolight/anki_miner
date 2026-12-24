@@ -273,3 +273,36 @@ def test_a_good_export_leaves_another_problem_on_the_window(qtbot, tmp_path, tes
     qtbot.waitUntil(lambda: bool(infos), timeout=15_000)
     assert window.issue_banner().current_issue() is other
     _close(qtbot, tab)
+
+
+def test_a_click_while_a_download_runs_says_settings_are_busy(qtbot, test_config):
+    tab = _make_tab(qtbot, test_config)
+    window = _Window(tab)
+    qtbot.addWidget(window)
+    token = tab.dictionary_panel.hold_mutation("resource-download")
+    for action in (tab.export_resources_action, tab.import_resources_action):
+        window.clear_screen_issue()
+        action.trigger()
+        issue = window.issue_banner().current_issue()
+        assert issue is not None and issue.summary.startswith("Settings are busy with a download or import.")
+    tab.dictionary_panel.release(token)
+    _close(qtbot, tab)
+
+
+def test_the_startup_migration_refusal_keeps_its_own_sentence(qtbot, test_config):
+    """The window reports that one itself (prepare_dictionary_mutation)."""
+    tab = _make_tab(qtbot, test_config)
+    window = _Window(tab)
+    qtbot.addWidget(window)
+    own = ScreenIssue(summary="Wait for the startup dictionary setup to finish, then try again.")
+
+    def _refuse() -> bool:
+        window.show_screen_issue(own)
+        return False
+
+    tab.set_dictionary_mutation_preflight(_refuse)
+    token = tab.dictionary_panel.hold_mutation("jmdict-migration")
+    tab.import_resources_action.trigger()
+    assert window.issue_banner().current_issue() is own
+    tab.dictionary_panel.release(token)
+    _close(qtbot, tab)
