@@ -383,6 +383,8 @@ class ResourceDownloadWindow(EnhancedDialog):
         self.cancel_button.hide()
         self.retry_button.setVisible(can_retry)
         self.close_button.show()
+        # A window does not grow for wrapped text by itself, and nothing here scrolls.
+        self.resize(self.width(), max(self.height(), self.heightForWidth(self.width())))
 
     # --- close semantics ------------------------------------------------
 
