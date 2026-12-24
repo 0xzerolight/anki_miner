@@ -3,12 +3,13 @@
 An own extractor on ``lxml`` (already a runtime dependency) instead of
 trafilatura, which would add about 41 MB to every install (F-14, master plan).
 The method is the classic text-density one: drop what is never article text
-(scripts, navigation, asides, footers, forms, share and comment blocks), score
-each paragraph-like block by its length and punctuation, credit the score to
-the block's parent and half to its grandparent, discount a container by how
-much of its text is link text, and keep the best container's paragraphs. The
-paragraphs come from the EPUB loader's own walker (``epub_source._walk_body``),
-so a web page and a book chapter break into paragraphs the same way.
+(scripts, navigation, asides, footers, forms, share and comment blocks,
+captions, the figures and labels of data tables), score each paragraph-like
+block by its length and punctuation, credit the score to the block's parent
+and half to its grandparent, discount a container by how much of its text is
+link text, and keep the best container's paragraphs. The paragraphs come from
+the EPUB loader's own walker (``epub_source._walk_body``), so a web page and a
+book chapter break into paragraphs the same way.
 
 No per-site rules (D-008 calls them fragile) and no headless browser: a page
 whose article is drawn by JavaScript has no text in its HTML and is reported
@@ -71,16 +72,24 @@ _DROP_TAGS = frozenset(
 _DROP_ROLES = frozenset({"navigation", "banner", "contentinfo", "complementary", "search", "dialog"})
 #: class/id words of blocks that are never article text, matched as whole
 #: ``-``/``_``/space-separated words so "header-image" or "shadow" never match.
-#: The last line is MediaWiki's chrome, which any wiki carries: edit links,
-#: infoboxes, navigation boxes and breadcrumbs (pathnavbox), footnote markers
-#: and lists, sister-project boxes, and ``noprint``, its own mark for what is
-#: not content.
+#: The last two lines are MediaWiki's chrome, which any wiki carries: edit
+#: links, infoboxes, navigation boxes and breadcrumbs (pathnavbox), footnote
+#: markers and lists, sister-project boxes, ``noprint``, its own mark for what
+#: is not content, and its picture frames (gallery items, and the thumbnail
+#: boxes that hold a caption or a map's labels).
 _JUNK_WORD = re.compile(
     r"(?:^|[-_\s])(?:comments?|share|sharing|social|related|recommend(?:ed|ations)?|promo|advert(?:isement)?|ads?"
     r"|cookies?|consent|newsletter|subscribe|sidebar|breadcrumbs?|menu|nav|navbar|footer|masthead|popup|modal"
-    r"|editsection|infobox|(?:path)?navbox|references?|reflist|noprint|sistersitebox)(?:$|[-_\s])",
+    r"|editsection|infobox|(?:path)?navbox|references?|reflist|noprint|sistersitebox"
+    r"|gallerybox|gallerycaption|thumbinner)(?:$|[-_\s])",
     re.IGNORECASE,
 )
+#: MediaWiki's class for a notice about the article ("this section needs
+#: sources", "some browsers cannot show these characters"). Elsewhere the same
+#: class can hold the article's own title (every Aozora Bunko page), so a box
+#: with a heading in it stays.
+_NOTICE_CLASS = "metadata"
+_HEADINGS = ("h1", "h2", "h3", "h4", "h5", "h6")
 #: Blocks whose own text scores for their container. A ``div`` with no block
 #: inside it scores too: many pages write paragraphs as ``div`` + ``br``.
 _SCORED_TAGS = frozenset({"p", "pre", "blockquote", "td", "dd"})
@@ -88,6 +97,13 @@ _BLOCK_TAGS = frozenset(
     {"p", "div", "section", "article", "ul", "ol", "table", "blockquote", "pre", "h1", "h2", "h3", "h4", "h5", "h6"}
 )
 _PUNCTUATION = re.compile(r"[,.!?;:、。，．！？；：]")
+#: A sentence end: a full stop, question or exclamation mark. The ASCII ones
+#: only after a word of two letters or more and before a space, a closing mark
+#: or the end, so "25.3", "F. catus" and "example.com" hold none.
+_SENTENCE_END = re.compile(r"[。｡．！？؟۔।။។]|(?<=\w\w)[.!?](?=$|[\s\"'”’»)\]])")
+#: Text that ends on a number, give or take a unit ("1959年。", "pp. 67-84.",
+#: an ISBN): how a bibliography entry ends, and a sentence seldom does.
+_ENDS_ON_NUMBER = re.compile(r"\d\W?\w?\W*$")
 _SPACES = re.compile(r"[ \t 　]+")
 _XML_DECLARATION = re.compile(r"^\s*<\?xml[^>]*\?>")
 
@@ -187,6 +203,10 @@ def _is_junk(el, *, by_marker: bool) -> bool:
         return True
     if not by_marker:
         return False
+    if el.tag.lower() == "figcaption":
+        return True
+    if _NOTICE_CLASS in (el.get("class") or "").split() and next(el.iter(*_HEADINGS), None) is None:
+        return True
     marker = f"{el.get('class') or ''} {el.get('id') or ''}"
     return _JUNK_WORD.search(marker) is not None
 
@@ -197,6 +217,44 @@ def _drop_junk(body, *, by_marker: bool) -> None:
             continue
         if _is_junk(el, by_marker=by_marker):
             el.drop_tree()
+
+
+def _drop_data_cells(body) -> None:
+    """Drop the cells of each data table under ``body``, but for those that hold prose.
+
+    Old sites lay the article out in a table, so a table is told by its shape,
+    never dropped for being one. It is a layout table, and stays whole, when
+    one cell holds at least half of its text (the article beside a menu, a
+    quotation between its marks), or when it has neither a header cell nor a
+    caption and prose cells hold at least half. Any other is a data table: its
+    figures and labels go, and a cell of prose (the "what happened" column of
+    a chronology) stays. Nested tables are settled first.
+    """
+    for table in reversed(list(body.iter("table"))):
+        texts = {
+            cell: _clean(cell.text_content())
+            for cell in table.iter("td", "th")
+            if next(cell.iterancestors("table")) is table
+        }
+        total = sum(map(len, texts.values()))
+        longest = max(map(len, texts.values()), default=0)
+        if longest >= _MIN_BLOCK_CHARS and longest * 2 >= total:
+            continue
+        prose = {cell for cell, text in texts.items() if _is_prose(text)}
+        captions = table.findall("caption")
+        if not prose:
+            table.drop_tree()
+            continue
+        labelled = bool(captions) or any(cell.tag == "th" for cell in texts)
+        if not labelled and sum(len(texts[cell]) for cell in prose) * 2 >= total:
+            continue
+        for el in [*captions, *(cell for cell in texts if cell not in prose)]:
+            el.drop_tree()
+
+
+def _is_prose(text: str) -> bool:
+    """True for a text long enough to score that holds a sentence end."""
+    return len(text) >= _MIN_BLOCK_CHARS and _SENTENCE_END.search(text) is not None
 
 
 def _link_density(el) -> float:
@@ -254,10 +312,11 @@ def _join_sections(container):
     through the enclosing sections to the first ancestor that is not one. When
     that ancestor holds a run of sections (two or more), keep each section
     whose blocks, each discounted by its link density, add up to one block's
-    base score, and drop its other children: prose sections stay, and sections
-    of links, bare lists and leftover headings go. A lone section (a blog
-    post's body beside an intro or a widget area) is no split article, and the
-    container stays as it was.
+    base score or whose list items are prose (:func:`_is_prose_list`), and drop
+    its other children: prose sections stay, and sections of links, bare lists
+    and leftover headings go. A lone section (a blog post's body beside an
+    intro or a widget area) is no split article, and the container stays as it
+    was.
 
     A fixed floor, not Readability's fifth of the winner's score: a wiki lead
     is one to four link-heavy paragraphs, weighing 7 to 32 on twelve
@@ -275,7 +334,7 @@ def _join_sections(container):
     for child in list(article):
         if child is top or not isinstance(child.tag, str):
             continue
-        if child.tag != "section" or _link_weight(child) < 1.0:
+        if child.tag != "section" or (_link_weight(child) < 1.0 and not _is_prose_list(child)):
             child.drop_tree()
     return article
 
@@ -283,6 +342,27 @@ def _join_sections(container):
 def _link_weight(el) -> float:
     """``el``'s block scores, each discounted by the block's link density."""
     return sum(score * (1.0 - _link_density(block)) for block, score in _scored_blocks(el))
+
+
+def _is_prose_list(el) -> bool:
+    """True when at least two thirds of ``el``'s list items are prose.
+
+    A temple's buildings or a writer's life in dates is written as a list of
+    sentences, often short ones ("1985: founds the studio."), so an item needs
+    no minimum length. It holds a sentence, is mostly not link text, and does
+    not end on a number, which tells it from a bibliography entry. Items are
+    counted, not their characters: a "See also" list of links with one long
+    remark in it is still a list of links. Over the list sections of 47
+    wiki pages the count parts the two kinds: 71 % and up for prose, 59 % and
+    down for nearly every "See also", link and book list.
+    """
+    items = list(el.iter("li"))
+    prose = 0
+    for item in items:
+        text = _clean(item.text_content())
+        if _SENTENCE_END.search(text) and not _ENDS_ON_NUMBER.search(text) and _link_density(item) < 0.5:
+            prose += 1
+    return prose > 0 and prose * 3 >= len(items) * 2
 
 
 def extract_article(page: str, url: str, *, rules: SentenceRules | None = None) -> WebArticle:
@@ -318,12 +398,15 @@ def _parse(page: str):
 def _article_text(doc, rules: SentenceRules | None, *, by_marker: bool) -> str:
     """The best container's paragraphs, one blank line apart (mutates ``doc``).
 
-    ``by_marker`` also drops blocks whose class or id names page chrome.
+    ``by_marker`` also drops blocks whose class or id names page chrome,
+    captions, and the cells of data tables.
     """
     body = doc.find("body")
     if body is None:
         body = doc
     _drop_junk(body, by_marker=by_marker)
+    if by_marker:
+        _drop_data_cells(body)
     container = _best_container(body)
     if container is None:
         return ""
