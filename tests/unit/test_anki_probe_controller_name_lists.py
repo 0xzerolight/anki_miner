@@ -18,6 +18,9 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.controllers.anki_probe_controller import AnkiProbeController
 from anki_miner.gui.widgets.panels.anki_settings_panel import AnkiSettingsPanel
 
+#: What an empty AnkiConnect URL box means (X1-006).
+DEFAULT_URL = "http://127.0.0.1:8765"
+
 
 @pytest.fixture
 def wired(qtbot, test_config: AnkiMinerConfig):
@@ -150,7 +153,9 @@ def test_field_probe_drops_result_and_error_after_endpoint_changes(wired, monkey
 
 
 def test_excluded_deck_probe_drops_late_callbacks_after_endpoint_clears(wired, monkeypatch):
+    """Clearing a custom address goes back to the default one: a different Anki."""
     ctrl, panel = wired
+    panel.set_ankiconnect_url("http://127.0.0.1:9999")
     filtering_panel = ctrl._filtering_panel
     worker = MagicMock()
     worker.isRunning.return_value = False
@@ -172,6 +177,23 @@ def test_excluded_deck_probe_drops_late_callbacks_after_endpoint_clears(wired, m
     filtering_panel.set_available_decks.assert_not_called()
     assert filtering_panel.set_add_deck_button_enabled.call_args.args == (True,)
     report.assert_not_called()
+
+
+def test_clearing_the_default_address_keeps_the_excluded_deck_answer(wired, monkeypatch):
+    """An empty box means the default address, so the endpoint did not change."""
+    ctrl, panel = wired
+    panel.set_ankiconnect_url(DEFAULT_URL)
+    worker = MagicMock()
+    monkeypatch.setattr(
+        "anki_miner.gui.controllers.anki_probe_controller.FetchDecksWorker",
+        MagicMock(return_value=worker),
+    )
+
+    ctrl.fetch_decks()
+    panel.set_ankiconnect_url("")
+    worker.result_ready.connect.call_args.args[0](["Default"])
+
+    ctrl._filtering_panel.set_available_decks.assert_called_once_with(["Default"])
 
 
 def test_name_list_probes_drop_late_callbacks_after_endpoint_changes(wired, monkeypatch):
@@ -211,7 +233,7 @@ def test_name_list_probes_drop_late_callbacks_after_endpoint_changes(wired, monk
     assert panel._status_parts["notetype"] == "Current endpoint note-type problem"
 
 
-def test_blank_endpoint_does_not_start_field_probe(wired, monkeypatch):
+def test_blank_endpoint_probes_fields_at_the_default_address(wired, monkeypatch):
     ctrl, panel = wired
     panel.set_ankiconnect_url("")
     worker_factory = MagicMock()
@@ -222,10 +244,11 @@ def test_blank_endpoint_does_not_start_field_probe(wired, monkeypatch):
 
     ctrl.fetch_fields()
 
-    worker_factory.assert_not_called()
+    worker_factory.assert_called_once()
+    assert worker_factory.call_args.args[0].config.ankiconnect_url == DEFAULT_URL
 
 
-def test_blank_endpoint_does_not_start_excluded_deck_probe(wired, monkeypatch):
+def test_blank_endpoint_probes_excluded_decks_at_the_default_address(wired, monkeypatch):
     ctrl, panel = wired
     panel.set_ankiconnect_url("")
     worker_factory = MagicMock()
@@ -236,7 +259,8 @@ def test_blank_endpoint_does_not_start_excluded_deck_probe(wired, monkeypatch):
 
     ctrl.fetch_decks()
 
-    worker_factory.assert_not_called()
+    worker_factory.assert_called_once()
+    assert worker_factory.call_args.args[0].config.ankiconnect_url == DEFAULT_URL
 
 
 def _record_starts(monkeypatch) -> list[object]:
@@ -323,7 +347,7 @@ def test_ensure_name_lists_goes_through_refresh_name_lists(wired, monkeypatch):
     assert calls == [1]
 
 
-def test_blank_endpoint_does_not_start_name_list_probes(wired, monkeypatch):
+def test_blank_endpoint_probes_name_lists_at_the_default_address(wired, monkeypatch):
     ctrl, panel = wired
     panel.set_ankiconnect_url("")
     decks_factory = MagicMock()
@@ -339,8 +363,9 @@ def test_blank_endpoint_does_not_start_name_list_probes(wired, monkeypatch):
 
     ctrl.refresh_name_lists()
 
-    decks_factory.assert_not_called()
-    notetypes_factory.assert_not_called()
+    for factory in (decks_factory, notetypes_factory):
+        factory.assert_called_once()
+        assert factory.call_args.args[0].config.ankiconnect_url == DEFAULT_URL
 
 
 def test_new_endpoint_is_asked_while_the_old_one_is_still_waiting(wired, monkeypatch):
