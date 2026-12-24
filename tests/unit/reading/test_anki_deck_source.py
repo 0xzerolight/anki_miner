@@ -66,6 +66,20 @@ def test_field_text_drops_ruby_readings():
     assert field_text("<ruby>漢字<rp>(</rp><rt>かんじ</rt><rp>)</rp></ruby>だ") == "漢字だ"
 
 
+@pytest.mark.parametrize(
+    ("raw", "text"),
+    [
+        ("El {{c1::gato}} duerme.", "El gato duerme."),
+        ("El {{c1::gato::animal}} {{c2::duerme}}.", "El gato duerme."),
+        ("{{c1::El {{c2::gato::<b>animal</b>}} duerme}}.", "El gato duerme."),
+        ("Usa {{llaves}} aquí.", "Usa {{llaves}} aquí."),
+    ],
+    ids=["plain", "hint", "nested", "not-a-cloze"],
+)
+def test_field_text_keeps_a_clozes_answer_only(raw: str, text: str) -> None:
+    assert field_text(raw) == text
+
+
 # ---------------------------------------------------------------------------
 # Field auto-detection
 # ---------------------------------------------------------------------------
