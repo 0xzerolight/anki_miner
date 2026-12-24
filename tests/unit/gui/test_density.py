@@ -261,6 +261,7 @@ class TestCardsShareOneDensity:
         "ReadabilityTab",
         "TracksTab",
         "VideoOcrTab",
+        "VolumeTab",
         "AnalyticsTab",
         "SettingsTab",
     )

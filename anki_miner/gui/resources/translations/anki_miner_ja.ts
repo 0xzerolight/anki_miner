@@ -1441,7 +1441,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>オンラインソースに音声がなかった単語を次回の実行で再試行</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2695,35 +2695,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>文法項目をマイニング</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>んだ、でしょう、ください などの文の文法をカードにします。オフにすると単語のみをマイニングします。</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>感動詞をマイニング</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>えっと、ねえ、あっ、ははは など、辞書にある感動詞をカードにします。既定ではオフです。</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>人名をマイニング</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>佐藤、美咲、山田太郎 などの人名をカードにします。既定ではオフです — 固有名詞をマイニングする場合でも、人名はカードになりません。</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>て形に続く語をマイニング</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>見ていただく、渡ってもいい など、て形に続く やる、いただく、くださる、いい をカードにします。既定ではオンです。</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3174,6 +3174,14 @@ No index files are deleted.</source>
         <translation>.mkv などの動画、または動画のフォルダを選び、字幕トラックや音声トラックにチェックを入れて、それぞれを再エンコードせずに個別のファイルとして保存します。字幕が 1 つだけの場合は動画と同じ名前が付けられるため、動画マイニングで検出されます。動画は変更されません。</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>既存のカードの音量を均一にする</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>Anki にすでにあるカードの文の音声を測定し、小さすぎる、または大きすぎるクリップを同じ音量にそろえます。変更されるのは音声ファイルだけで、ノートは変更されません。この操作は元に戻せません。</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>システムの状態を確認</translation>
     </message>
@@ -3589,8 +3597,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n 個のメディアファイルを Anki に追加できませんでした。再試行するには再度スキャンしてください。</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4473,7 +4481,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>新しいデッキを元のデッキの中に作成することはできません。</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6055,39 +6063,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>文法</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>文法項目をマイニング</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>んだ、でしょう、ください などの文の文法をカードにします。</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>感動詞をマイニング</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>辞書にある感動詞をカードにします（えっと、ねえ、あっ、ははは）。言いよどみや辞書に項目のない音は、カードになりません。</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>人名をマイニング</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>人名をカードにします（佐藤、美咲、山田太郎）。オフの場合、固有名詞をマイニングするときでも人名はカードになりません。ホワイトリストに登録された名前は、どちらの場合もマイニングされます。</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>て形に続く語をマイニング</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>て に続く やる、いただく、くださる と、て または ても に続く いい をカードにします（見ていただく、渡ってもいい）。ている と てしまう はカードになりません。</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6797,7 +6805,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Anki Miner 既知単語のエクスポート</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7186,6 +7194,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Video OCR</source>
         <translation>動画 OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10551,11 +10563,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>言語パックのダウンロード完了を待っています…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>言語パックのダウンロードに失敗したため、何もダウンロードされませんでした。</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11423,7 +11435,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>設定を保存できませんでした。Anki Miner は再試行を続けています。今終了すると最新の変更が失われます。</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13690,6 +13702,162 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Could not read the video %1</source>
         <translation>動画 %1 を読み取れませんでした</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>適用中…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>キャンセル中…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>キャンセルしました。</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>このスキャン以降に設定が変更されました。適用する前に再スキャンしてください。</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>Anki からデッキ名を取得できませんでした。すべてのデッキをスキャンします。</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>「音量」の処理を完了できませんでした。</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>デッキ</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>Anki にすでにあるカードの文の音声の音量を均一にします。各クリップは同じファイル名で置き換えられ、元に戻すことはできません。</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>すべてのデッキ</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>Anki をスキャン（読み取り専用）</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>プレビュー</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>クリップ</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>ラウドネス（LUFS）</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>変化量（dB）</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>Anki のクリップを置き換え</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>「音量」は選択した Anki デッキに対して実行されます。</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>先に設定 → カードと Anki で音声フィールドをマッピングしてください。</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>音量のスキャン</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>スキャン中…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>該当するノートがありません — デッキ「%2」内のノートタイプ「%1」。設定 → カードと Anki を確認してください。</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>該当するノートがありません — ノートタイプ「%1」。設定 → カードと Anki を確認してください。</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>これらのノートには文の音声がありません。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>確認した %1 個のうち %n 個のクリップが変更されます。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>最初の %n 行を表示しています。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>変更が必要なクリップはありません。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>%n 個のクリップをスキップしました — 短すぎるか無音です。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>%n 個のクリップをスキップしました — MP3 でも Opus でもありません。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>%n 個のクリップをスキップしました — Anki のメディアにありません。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>%n 個のクリップをスキップしました — 読み取れませんでした（ログを参照）。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>エラーが発生して完了しました — ログを確認してください。%n 個のクリップを置き換えられませんでした。再試行するには再度スキャンしてください。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>%n 個のクリップの音量を均一にしました。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>%n 件をスキップしました — スキャン後に変更または削除されています。</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

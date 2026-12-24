@@ -1443,7 +1443,7 @@ Unterstützte Formate: AJT (index.json + media/), NHK16 (entries.json + audio/),
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Wörter, für die eine Online-Quelle kein Audio hatte, im nächsten Durchlauf erneut versuchen</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2701,35 +2701,35 @@ Es werden keine Indexdateien gelöscht.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Grammatikpunkte sammeln</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Satzgrammatik wie んだ, でしょう und ください auf Karten bringen. Ausschalten, um nur Wörter zu sammeln.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Interjektionen sammeln</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Interjektionen, die im Wörterbuch stehen, auf Karten bringen, etwa えっと, ねえ, あっ und ははは. Standardmäßig aus.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Personennamen sammeln</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Personennamen wie 佐藤, 美咲 und 山田太郎 auf Karten bringen. Standardmäßig aus: Ein Name wird nicht zur Karte, auch wenn Eigennamen gesammelt werden.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Wörter nach einer て-Form sammeln</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく, くださる und いい nach einer て-Form auf Karten bringen, etwa 見ていただく und 渡ってもいい. Standardmäßig an.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3178,6 +3178,14 @@ Es werden keine Indexdateien gelöscht.</translation>
     <message>
         <source>Pick an .mkv or another video, or a folder of them, tick its subtitle or audio tracks and save each as its own file, copied without re-encoding. A single subtitle is named after its video, so Video mining finds it. The video is never changed.</source>
         <translation>Eine .mkv-Datei oder ein anderes Video oder einen Ordner mit Videos wählen, die Untertitel- oder Audiospuren markieren und jede ohne Neukodierung als eigene Datei speichern. Ein einzelner Untertitel wird nach seinem Video benannt, damit Video-Mining ihn findet. Das Video wird nie verändert.</translation>
+    </message>
+    <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>Lautstärke vorhandener Karten angleichen</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>Das Satz-Audio von Karten messen, die bereits in Anki sind, und zu leise oder zu laute Clips auf eine einheitliche Lautstärke bringen. Nur die Audiodateien ändern sich, nie die Notizen. Dies kann nicht rückgängig gemacht werden.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -4499,7 +4507,7 @@ Dies ändert %n Notizen (%1) und versieht sie mit dem Tag %2. Fortfahren?</numer
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Der neue Stapel kann nicht innerhalb des Quellstapels liegen.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6102,39 +6110,39 @@ Es werden keine Dateien von der Festplatte gelöscht.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Grammatik</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Grammatikpunkte sammeln</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Satzgrammatik wie んだ, でしょう und ください wird zu Karten.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Interjektionen sammeln</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Interjektionen, die im Wörterbuch stehen, werden zu Karten: えっと, ねえ, あっ, ははは. Gestotter und Laute ohne Wörterbucheintrag nie.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Personennamen sammeln</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Personennamen werden zu Karten: 佐藤, 美咲, 山田太郎. Wenn ausgeschaltet, wird ein Name nie zur Karte, auch wenn Eigennamen gesammelt werden. Namen auf der Whitelist werden in jedem Fall gesammelt.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Wörter nach einer て-Form sammeln</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく und くださる nach て sowie いい nach て oder ても werden zu Karten: 見ていただく, 渡ってもいい. ている und てしまう nie.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6844,7 +6852,7 @@ Es werden keine Indexdateien gelöscht.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Anki Miner – Export bekannter Wörter</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7234,6 +7242,10 @@ Hinzuzufügende Wörter: %3. Fortfahren?</translation>
     <message>
         <source>Video OCR</source>
         <translation>Video-OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Lautstärke</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10610,11 +10622,11 @@ Es werden keine Indexdateien gelöscht.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Es wird gewartet, bis das Sprachpaket heruntergeladen ist…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Der Download des Sprachpakets ist fehlgeschlagen, daher wurde nichts heruntergeladen.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11484,7 +11496,7 @@ Eine Quelle, die nach einem App-Upgrade nicht mehr funktioniert, wird durch Alle
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Die Einstellungen konnten nicht gespeichert werden. Anki Miner versucht es weiter; wenn Sie es jetzt schließen, gehen Ihre letzten Änderungen verloren.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13765,6 +13777,171 @@ Ihre installierten Ressourcen und Ihr Design bleiben erhalten.</translation>
     <message>
         <source>Could not read the video %1</source>
         <translation>Das Video %1 konnte nicht gelesen werden</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>Wird angewendet…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>Wird abgebrochen…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Abgebrochen.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>Einstellungen wurden seit diesem Scan geändert; führen Sie vor dem Anwenden einen erneuten Scan durch.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>Stapelnamen konnten nicht von Anki abgerufen werden — alle Stapel werden gescannt.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>Lautstärke konnte nicht abgeschlossen werden.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Stapel</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>Die Lautstärke des Satz-Audios von Karten angleichen, die bereits in Anki sind. Jeder Clip wird unter demselben Dateinamen ersetzt; dies kann nicht rückgängig gemacht werden.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>Alle Stapel</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>Anki durchsuchen (nur lesen)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Vorschau</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Clip</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>Lautheit (LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>Änderung (dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>Clips in Anki ersetzen</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>Lautstärke arbeitet mit dem ausgewählten Anki-Stapel.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>Ordnen Sie zuerst das Audiofeld unter Einstellungen → Karten &amp; Anki zu.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>Lautstärke-Scan</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>Wird gescannt…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>Keine Notizen gefunden — Notiztyp „%1“ in Stapel „%2“. Prüfen Sie Einstellungen → Karten &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>Keine Notizen gefunden — Notiztyp „%1“. Prüfen Sie Einstellungen → Karten &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>Diese Notizen haben kein Satz-Audio.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>%n Clip wird geändert, von %1 geprüften.</numerusform>
+            <numerusform>%n Clips werden geändert, von %1 geprüften.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>%n Zeile wird angezeigt.</numerusform>
+            <numerusform>Die ersten %n Zeilen werden angezeigt.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>Kein Clip muss geändert werden.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>%n Clip übersprungen — zu kurz oder stumm.</numerusform>
+            <numerusform>%n Clips übersprungen — zu kurz oder stumm.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>%n Clip übersprungen — weder MP3 noch Opus.</numerusform>
+            <numerusform>%n Clips übersprungen — weder MP3 noch Opus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>%n Clip übersprungen — nicht in Ankis Medien.</numerusform>
+            <numerusform>%n Clips übersprungen — nicht in Ankis Medien.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>%n Clip übersprungen — konnte nicht gelesen werden (siehe Protokoll).</numerusform>
+            <numerusform>%n Clips übersprungen — konnten nicht gelesen werden (siehe Protokoll).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Lautstärke</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>Mit Fehlern beendet — siehe Protokoll. %n Clip konnte nicht ersetzt werden; erneut scannen, um es noch einmal zu versuchen.</numerusform>
+            <numerusform>Mit Fehlern beendet — siehe Protokoll. %n Clips konnten nicht ersetzt werden; erneut scannen, um es noch einmal zu versuchen.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>%n Clip angeglichen.</numerusform>
+            <numerusform>%n Clips angeglichen.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>%n übersprungen — seit dem Scan geändert oder gelöscht.</numerusform>
+            <numerusform>%n übersprungen — seit dem Scan geändert oder gelöscht.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

@@ -541,6 +541,58 @@ class TestNamesReadAsAdjectives:
         assert "ハクい" not in counted and counted["広い"] == 1
 
 
+def _verb_service(config: AnkiMinerConfig | None = None, *, name_piece_rejects: bool = True) -> SubtitleParserService:
+    """``_service`` with the verbs the tagger reads names as listed, so a kana verb is recovered as a word."""
+    spelled = {
+        *_HEADWORDS,
+        *("あく", "のびる", "めぐる", "ゆめみる", "つれる", "のぼる", "すむ", "うかぶ", "連れる", "頑張り屋"),
+    }
+    return SubtitleParserService(
+        config or AnkiMinerConfig(),
+        term_lookup=lambda terms: spelled.intersection(terms),
+        kana_attest_lookup=lambda forms: {form: form in spelled for form in forms},
+        name_piece_rejects=name_piece_rejects,
+    )
+
+
+class TestNamesReadAsVerbs:
+    """UniDic reads some names before a name suffix as a verb form (あき as あく): the verb is no card."""
+
+    @pytest.mark.parametrize(
+        ("text", "verb"),
+        [
+            ("今日あきちゃんに会った", "あく"),
+            ("ゆめみちゃん、おはよう", "ゆめみる"),
+            ("のびちゃん、待って", "のびる"),
+            ("めぐるさんに会った", "めぐる"),
+            ("ナリさんに会った", "ナル"),
+        ],
+    )
+    def test_a_verb_before_a_name_suffix_is_no_card(self, text: str, verb: str) -> None:
+        assert verb in _fronts(_verb_service(name_piece_rejects=False), text)
+        assert verb not in _fronts(_verb_service(), text)
+        assert verb not in _fronts(_verb_service(_NAMES_MINED), text)
+
+    @pytest.mark.parametrize(
+        ("text", "word"),
+        [
+            ("お連れ様がお待ちです", "連れる"),  # a stem written with okurigana
+            ("おつれ様がお待ちです", "つれる"),  # a stem after the polite prefix
+            ("おのぼりさんみたいだ", "のぼる"),
+            ("頑張り屋さんですね", "頑張り屋"),
+            ("裏切りくんが来た", "裏切る"),
+            ("ほら、見ちゃんない", "見る"),  # a contracted て form
+            ("ただでは済まさん", "済む"),  # the dialect negative, cut 済ま|さん
+            ("海にうかぶ君を見た", "うかぶ"),  # the pronoun after a relative clause
+            ("あの人がすむ家だ", "すむ"),
+        ],
+    )
+    def test_a_verb_of_the_line_stays_a_card(self, text: str, word: str) -> None:
+        before = _fronts(_verb_service(name_piece_rejects=False), text)
+        assert word in before
+        assert _fronts(_verb_service(), text) == before
+
+
 class TestKanjiBeforeAName:
     """A one-kanji noun glued before a person's name in kanji is the name's first piece (桶|次郎), no card."""
 

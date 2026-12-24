@@ -84,7 +84,8 @@ _INFLECTION_RE = re.compile(r'<span data-inflection="([^"]*)">')
 #: ``imperfective form`` of ``slomiti``. Exact chains only: an inflection carrying its aspect (sl
 #: ``imperfective/perfective supine``) is still an inflection.
 _ASPECT_PARTNER_RULES = frozenset({"perfective", "imperfective", "perfective form", "imperfective form"})
-_NON_LEMMA = "non-lemma"
+#: The tag of a form row. The Yomitan importer adds it to a row of deinflection pairs shipped without it.
+NON_LEMMA_TAG = "non-lemma"
 #: One line's worth of keys is small; the cache exists so a repeated word in a long corpus
 #: (count_lemmas) is read once per parser, not once per occurrence.
 _CACHE_MAX = 4096
@@ -100,7 +101,7 @@ def rendered_text(markup: str) -> str:
 
 def is_lemma_row(tags: str) -> bool:
     """A row the dictionary files as a headword rather than as an inflected form."""
-    return _NON_LEMMA not in tags.split(" ")
+    return NON_LEMMA_TAG not in tags.split(" ")
 
 
 def _form_items(content: str) -> list[str]:

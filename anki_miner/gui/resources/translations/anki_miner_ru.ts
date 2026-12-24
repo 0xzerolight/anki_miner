@@ -1445,7 +1445,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Повторять при следующем запуске поиск слов, для которых в онлайн-источнике не нашлось аудио</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2707,35 +2707,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Майнить грамматические конструкции</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Создаёт карточки для грамматики предложения, например んだ, でしょう и ください. Выключите, чтобы майнить только слова.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Майнить междометия</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Создаёт карточки для междометий, которые есть в словаре, например えっと, ねえ, あっ и ははは. По умолчанию выключено.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Майнить имена людей</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Создаёт карточки для имён людей, например 佐藤, 美咲 и 山田太郎. По умолчанию выключено: имя не становится карточкой, даже если майнятся имена собственные.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Майнить слова после て-формы</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Создаёт карточки для やる, いただく, くださる и いい после て-формы, например 見ていただく и 渡ってもいい. По умолчанию включено.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3186,6 +3186,14 @@ No index files are deleted.</source>
         <translation>Выберите .mkv или другое видео либо папку с видео, отметьте дорожки субтитров или аудио и сохраните каждую в отдельный файл — копированием, без перекодирования. Единственная дорожка субтитров получает имя своего видео, поэтому её находит майнинг на вкладке «Видео». Само видео никогда не изменяется.</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>Выравнивание громкости существующих карточек</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>Измеряет громкость аудио предложений на карточках, которые уже есть в Anki, и приводит слишком тихие и слишком громкие клипы к одной громкости. Меняются только аудиофайлы, но не заметки. Это действие нельзя отменить.</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>Проверка состояния системы</translation>
     </message>
@@ -3629,8 +3637,10 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Не удалось добавить в Anki %n медиафайл; отсканируйте снова, чтобы повторить.</numerusform>
+            <numerusform>Не удалось добавить в Anki %n медиафайла; отсканируйте снова, чтобы повторить.</numerusform>
+            <numerusform>Не удалось добавить в Anki %n медиафайлов; отсканируйте снова, чтобы повторить.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4523,7 +4533,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Новая колода не может находиться внутри исходной колоды.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6147,39 +6157,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Грамматика</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Майнить грамматические конструкции</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Грамматика предложения, например んだ, でしょう и ください, становится карточками.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Майнить междометия</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Междометия, которые есть в словаре, становятся карточками: えっと, ねえ, あっ, ははは. Запинки и звуки без словарной статьи — никогда.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Майнить имена людей</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Имена людей становятся карточками: 佐藤, 美咲, 山田太郎. Если выключено, имя никогда не становится карточкой, даже если майнятся имена собственные. Имена из белого списка майнятся в любом случае.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Майнить слова после て-формы</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく и くださる после て, а также いい после て или ても становятся карточками: 見ていただく, 渡ってもいい. ている и てしまう — никогда.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6889,7 +6899,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Экспорт известных слов Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7280,6 +7290,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Video OCR</source>
         <translation>OCR видео</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Громкость</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10667,11 +10681,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Ожидание завершения загрузки языкового пакета…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Не удалось загрузить языковой пакет, поэтому ничего не загружено.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11543,7 +11557,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Не удалось сохранить настройки. Anki Miner продолжает попытки; если закрыть его сейчас, последние изменения будут потеряны.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13838,6 +13852,180 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Could not read the video %1</source>
         <translation>Не удалось прочитать видео %1</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>Применение…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>Отмена…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Отменено.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>Настройки изменились после этого сканирования; выполните повторное сканирование перед применением.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>Не удалось получить названия колод из Anki — сканируются все колоды.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>Инструменту «Громкость» не удалось завершить работу.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Колода</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>Выравнивает громкость аудио предложений на карточках, которые уже есть в Anki. Каждый клип заменяется под тем же именем файла; это действие нельзя отменить.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>Все колоды</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>Сканировать Anki (только чтение)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Предпросмотр</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Клип</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>Громкость (LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>Изменение (dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>Заменить клипы в Anki</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>Инструмент «Громкость» работает с выбранной колодой Anki.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>Сначала сопоставьте «Поле аудио» в разделе Настройки → Карточки и Anki.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>Сканирование громкости</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>Сканирование…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>Заметки не найдены — тип заметки «%1» в колоде «%2». Проверьте Настройки → Карточки и Anki.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>Заметки не найдены — тип заметки «%1». Проверьте Настройки → Карточки и Anki.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>В этих заметках нет аудио предложений.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>Будет изменён %n клип; всего проверено: %1.</numerusform>
+            <numerusform>Будут изменены %n клипа; всего проверено: %1.</numerusform>
+            <numerusform>Будут изменены %n клипов; всего проверено: %1.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>Показана первая %n строка.</numerusform>
+            <numerusform>Показаны первые %n строки.</numerusform>
+            <numerusform>Показаны первые %n строк.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>Ни один клип не нужно менять.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>Пропущен %n клип — слишком короткий или без звука.</numerusform>
+            <numerusform>Пропущено %n клипа — слишком короткие или без звука.</numerusform>
+            <numerusform>Пропущено %n клипов — слишком короткие или без звука.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>Пропущен %n клип — не MP3 и не Opus.</numerusform>
+            <numerusform>Пропущено %n клипа — не MP3 и не Opus.</numerusform>
+            <numerusform>Пропущено %n клипов — не MP3 и не Opus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>Пропущен %n клип — нет в медиафайлах Anki.</numerusform>
+            <numerusform>Пропущено %n клипа — нет в медиафайлах Anki.</numerusform>
+            <numerusform>Пропущено %n клипов — нет в медиафайлах Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>Пропущен %n клип — не удалось прочитать (см. журнал).</numerusform>
+            <numerusform>Пропущено %n клипа — не удалось прочитать (см. журнал).</numerusform>
+            <numerusform>Пропущено %n клипов — не удалось прочитать (см. журнал).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Громкость</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>Завершено с ошибками — см. журнал. Не удалось заменить %n клип; отсканируйте снова, чтобы повторить.</numerusform>
+            <numerusform>Завершено с ошибками — см. журнал. Не удалось заменить %n клипа; отсканируйте снова, чтобы повторить.</numerusform>
+            <numerusform>Завершено с ошибками — см. журнал. Не удалось заменить %n клипов; отсканируйте снова, чтобы повторить.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>Громкость выровнена у %n клипа.</numerusform>
+            <numerusform>Громкость выровнена у %n клипов.</numerusform>
+            <numerusform>Громкость выровнена у %n клипов.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>Пропущен %n — изменён или удалён после сканирования.</numerusform>
+            <numerusform>Пропущено %n — изменены или удалены после сканирования.</numerusform>
+            <numerusform>Пропущено %n — изменены или удалены после сканирования.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

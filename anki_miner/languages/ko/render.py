@@ -37,12 +37,13 @@ class KoHanjaHook:
     appears in subtitles and older prose - is covered here.
 
     A word written in hanja only (學校) is the one case that also moves the
-    front: KRDICT's hanja-keyed row bolds the hangul headword, which goes out
-    as CARD_FRONT_KEY (학교 on the front, 學校 in the Hanja field). With no
-    such headword the front stays the hanja and the Hanja field stays empty,
-    since it would only repeat the front. mined_form is untouched either way,
-    so lookups key on the hanja; Anki holds the moved front, so the known
-    gate reads it through card_front.
+    front: KRDICT's hanja-keyed row names the hangul headword (bold in the
+    1.0.0 build, the row's reading in 2.0.0), which goes out as CARD_FRONT_KEY
+    (학교 on the front, 學校 in the Hanja field). With no such headword the
+    front stays the hanja and the Hanja field stays empty, since it would only
+    repeat the front. mined_form is untouched either way, so lookups key on the
+    hanja; Anki holds the moved front, so the known gate reads it through
+    card_front.
 
     The han ranges are languages/ko/script.py's, shared with the known-word
     ingestion gate, so the two can never disagree about what a hanja is.

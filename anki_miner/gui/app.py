@@ -97,6 +97,7 @@ from anki_miner.gui.widgets.subtitles_tab import SubtitlesTab
 from anki_miner.gui.widgets.tracks_tab import TracksTab
 from anki_miner.gui.widgets.video_ocr_tab import VideoOcrTab
 from anki_miner.gui.widgets.video_tab import VideoTab
+from anki_miner.gui.widgets.volume_tab import VolumeTab
 from anki_miner.gui.widgets.youtube_tab import YouTubeTab
 from anki_miner.languages import AVAILABLE_LANGUAGES
 from anki_miner.languages.registry import config_language, get_profile
@@ -813,26 +814,6 @@ def _log_effective_config(config: Any) -> None:
         )
 
 
-def _is_fresh_install(config_file: Path) -> bool:
-    """True when this is the first launch: no saved config and no backup of one.
-
-    Checked before the config loads, because the load hands back defaults that
-    cannot be told apart from a saved "light".
-    """
-    backup = config_file.with_name(config_file.name + ".bak")
-    return not config_file.exists() and not backup.exists()
-
-
-def _theme_for_color_scheme(scheme: Qt.ColorScheme) -> str:
-    """The first theme for a fresh install: the system's dark or light look (D8).
-
-    The setup wizard no longer asks for a theme, so a new user on a dark desktop
-    would otherwise open a white window. This is a first value, not a setting:
-    after it the saved theme wins, and Settings → General picks another.
-    """
-    return "dark" if scheme == Qt.ColorScheme.Dark else "light"
-
-
 def _log_home_fallback() -> None:
     """Warn when config, logs and caches were relocated out of the real home.
 
@@ -1426,11 +1407,11 @@ def _connect_anki_reachable(
 ) -> None:
     """Re-drive the deck / note-type fetches once a sweep has reached Anki.
 
-    Four screens fetch a list from AnkiConnect when they are first shown. Start
-    Anki Miner before Anki and all four fail, and their ``showEvent`` has
+    Five screens fetch a list from AnkiConnect when they are first shown. Start
+    Anki Miner before Anki and all five fail, and their ``showEvent`` has
     already fired — so System Health's "Re-check now" repainted the health rows
     while "Could not load decks" stayed on screen, with Deck Filter, Card
-    Backfill and Reading → Anki Deck offering no refresh button at all.
+    Backfill, Volume and Reading → Anki Deck offering no refresh button at all.
 
     Every slot no-ops when its list is already loaded, so this costs nothing on
     a healthy session. Extracted from ``main()`` so the connections are
@@ -1443,6 +1424,7 @@ def _connect_anki_reachable(
     if subtitles_tab is not None:
         window.anki_reachable.connect(subtitles_tab.deck_filter_tab.ensure_decks)
         window.anki_reachable.connect(subtitles_tab.backfill_tab.ensure_decks)
+        window.anki_reachable.connect(subtitles_tab.volume_tab.ensure_decks)
     if reading_tab is not None:
         window.anki_reachable.connect(reading_tab.deck_tab.ensure_decks)
 
@@ -2117,7 +2099,7 @@ def _connect_run_options(window: MainWindow, root: QWidget) -> None:
             run_options_changed.connect(window.update_config)
 
 
-# The eleven Utilities screens by class. The mining marker is made at start,
+# The twelve Utilities screens by class. The mining marker is made at start,
 # before Utilities is built, from the same screen types it always read.
 _UTILITY_SCREEN_TYPES: tuple[type[QWidget], ...] = (
     SubtitleCreationTab,
@@ -2131,6 +2113,7 @@ _UTILITY_SCREEN_TYPES: tuple[type[QWidget], ...] = (
     ReadabilityTab,
     TracksTab,
     VideoOcrTab,
+    VolumeTab,
 )
 
 
@@ -2153,8 +2136,8 @@ def _build_utilities_tab(window: MainWindow, *, suppress_optional_startup: bool)
     _connect_video_ocr_install(window, subtitles_tab, lambda: _built_settings_tab(window))
     # Utilities -> Download offers the same yt-dlp repair as Video -> YouTube.
     _connect_ytdlp_download(window, subtitles_tab.download_tab)
-    # A validation sweep that reached Anki re-drives Deck Filter's and Card
-    # Backfill's deck fetches that failed while Anki was closed.
+    # A validation sweep that reached Anki re-drives Deck Filter's, Card
+    # Backfill's and Volume's deck fetches that failed while Anki was closed.
     _connect_anki_reachable(window, subtitles_tab=subtitles_tab)
     # Task-registry publication (W5): see compose_main_window.
     for screen in (
@@ -2169,6 +2152,7 @@ def _build_utilities_tab(window: MainWindow, *, suppress_optional_startup: bool)
         subtitles_tab.readability_tab,
         subtitles_tab.tracks_tab,
         subtitles_tab.video_ocr_tab,
+        subtitles_tab.volume_tab,
     ):
         screen.bind_task_registry(window.task_registry)
     _connect_run_options(window, subtitles_tab)
@@ -2321,7 +2305,7 @@ def compose_main_window(
     # ticking wait clock and the "Finishing <phase>" explanation behind Cancel,
     # and only their pinned bars showed a stage. Every remaining screen that
     # runs work is bound here, in one place, once its tab exists (Utilities'
-    # eleven by its builder). Binding is inert on a screen that declares no
+    # twelve by its builder). Binding is inert on a screen that declares no
     # TASK_ID, and it never touches worker ownership -- that stays on the
     # screen that started the run.
     published = (
@@ -2727,7 +2711,6 @@ def main():
     except Exception:  # noqa: BLE001 — bucket A: boot continues on the current data.
         logger.exception("Could not apply the scheduled backup restore; continuing startup")
     try:
-        _fresh_install = _is_fresh_install(GUIConfigManager.CONFIG_FILE)
         _early_config, _allow_store_collection = GUIConfigManager.load_config_with_provenance()
         _log_path = _early_config.log_path
     except Exception:  # noqa: BLE001 — bucket A: config falls back to defaults outside installer smoke.
@@ -2738,7 +2721,6 @@ def main():
         logger.exception("Failed to load config at startup; using default config")
         _early_config = create_default_config()
         _allow_store_collection = False
-        _fresh_install = False
         _log_path = _default_log_path
     # Honour a user-customised log_path by re-pointing the handler (idempotent,
     # so no duplicate sink). No-op in the common case where it equals the default.
@@ -2811,14 +2793,6 @@ def main():
     # tr() strings at construction time, and language is restart-to-apply (no
     # live retranslateUi). Stash on `app` so the translators outlive this call.
     app._translators = install_translators(app, _early_config.ui_language)  # type: ignore[attr-defined]
-
-    # D8: a brand-new install starts on the system's light or dark look, because
-    # the setup wizard no longer has a Theme page. Needs the QApplication, so it
-    # runs here rather than at load time; a saved config is never touched.
-    if _fresh_install:
-        hints = QApplication.styleHints()
-        scheme = hints.colorScheme() if hints is not None else Qt.ColorScheme.Unknown
-        _early_config = replace(_early_config, theme=_theme_for_color_scheme(scheme))
 
     # Seed the theme singleton from the single decoded startup config. Optional
     # local theme data must never block construction of the unstyled GUI.

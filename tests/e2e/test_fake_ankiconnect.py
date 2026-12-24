@@ -206,6 +206,14 @@ class TestMediaAndMulti:
         assert results[1]["result"] is None
         assert results[1]["error"]
 
+    def test_retrieve_media_file_answers_the_stored_bytes_or_false(self, fake_anki):
+        post_action(fake_anki.url, "storeMediaFile", {"filename": "a.mp3", "data": "aGk="})
+        post_action(fake_anki.url, "storeMediaFile", {"filename": "a.mp3", "data": "bmV3"})
+
+        assert post_action(fake_anki.url, "retrieveMediaFile", {"filename": "a.mp3"}) == "bmV3"
+        assert post_action(fake_anki.url, "retrieveMediaFile", {"filename": "gone.mp3"}) is False
+        assert fake_anki.media() == {"a.mp3": b"new"}
+
 
 class TestGatewayCompatibility:
     def test_real_gateway_full_cycle_against_fake(self, fake_anki, tmp_path):

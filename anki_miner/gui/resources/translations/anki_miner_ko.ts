@@ -1441,7 +1441,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>온라인 소스에 오디오가 없던 단어를 다음 실행 때 다시 시도</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2695,35 +2695,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>문법 항목 마이닝</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>んだ, でしょう, ください 같은 문장 문법을 카드로 만듭니다. 단어만 마이닝하려면 끄세요.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>감탄사 마이닝</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>えっと, ねえ, あっ, ははは처럼 사전에 실린 감탄사를 카드로 만듭니다. 기본적으로 꺼져 있습니다.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>인명 마이닝</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>佐藤, 美咲, 山田太郎 같은 인명을 카드로 만듭니다. 기본적으로 꺼져 있습니다. 고유 명사를 마이닝하더라도 인명은 카드가 되지 않습니다.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>て형 뒤의 단어 마이닝</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>見ていただく, 渡ってもいい처럼 て형 뒤에 오는 やる, いただく, くださる, いい를 카드로 만듭니다. 기본적으로 켜져 있습니다.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3174,6 +3174,14 @@ No index files are deleted.</source>
         <translation>.mkv 또는 다른 동영상이나 그 폴더를 선택하고 자막 또는 오디오 트랙을 체크하면 각각을 다시 인코딩하지 않고 별도 파일로 복사해 저장합니다. 자막이 하나이면 동영상 이름을 따서 저장되므로 동영상 마이닝에서 찾을 수 있습니다. 동영상은 변경되지 않습니다.</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>기존 카드의 볼륨 고르게 맞추기</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>이미 Anki에 있는 카드의 문장 오디오를 측정한 다음, 너무 작거나 너무 큰 클립을 같은 음량으로 맞춥니다. 오디오 파일만 변경되며 노트는 변경되지 않습니다. 이 작업은 되돌릴 수 없습니다.</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>시스템 상태 검사</translation>
     </message>
@@ -3589,8 +3597,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>미디어 파일 %n개를 Anki에 추가할 수 없습니다. 다시 검사하여 재시도하세요.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4473,7 +4481,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>새 덱은 원본 덱 안에 있을 수 없습니다.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6055,39 +6063,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>문법</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>문법 항목 마이닝</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>んだ, でしょう, ください 같은 문장 문법을 카드로 만듭니다.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>감탄사 마이닝</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>사전에 실린 감탄사를 카드로 만듭니다(えっと, ねえ, あっ, ははは). 말더듬이나 사전 항목이 없는 소리는 카드가 되지 않습니다.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>인명 마이닝</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>인명을 카드로 만듭니다(佐藤, 美咲, 山田太郎). 끄면 고유 명사를 마이닝하더라도 인명은 카드가 되지 않습니다. 화이트리스트에 있는 이름은 어느 경우든 마이닝됩니다.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>て형 뒤의 단어 마이닝</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>て 뒤의 やる, いただく, くださる와 て 또는 ても 뒤의 いい를 카드로 만듭니다(見ていただく, 渡ってもいい). ている와 てしまう는 카드가 되지 않습니다.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6797,7 +6805,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Anki Miner 아는 단어 내보내기</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7186,6 +7194,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Video OCR</source>
         <translation>동영상 OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>볼륨</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10551,11 +10563,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>언어 팩 다운로드가 끝나기를 기다리는 중…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>언어 팩 다운로드에 실패하여 아무것도 다운로드하지 않았습니다.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11423,7 +11435,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>설정을 저장할 수 없습니다. Anki Miner가 계속 다시 시도하고 있으며, 지금 닫으면 최근 변경 사항이 사라집니다.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13690,6 +13702,162 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Could not read the video %1</source>
         <translation>동영상을 읽을 수 없음: %1</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>적용 중…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>취소하는 중…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>취소되었습니다.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>이 검사 이후 설정이 변경되었습니다. 적용하기 전에 다시 검사하세요.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>Anki에서 덱 이름을 가져올 수 없어 모든 덱을 검사합니다.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>볼륨 작업을 완료할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>덱</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>이미 Anki에 있는 카드의 문장 오디오 볼륨을 고르게 맞춥니다. 각 클립은 같은 파일 이름으로 교체되며, 되돌릴 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>모든 덱</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>Anki 검사(읽기 전용)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>미리 보기</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>클립</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>음량(LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>변화량(dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>Anki의 클립 교체</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>볼륨은 선택한 Anki 덱에서 작동합니다.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>먼저 설정 → 카드 및 Anki에서 오디오 필드를 매핑하세요.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>볼륨 검사</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>검사 중…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>일치하는 노트 없음 — 덱 "%2", 노트 유형 "%1". 설정 → 카드 및 Anki를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>일치하는 노트 없음 — 노트 유형 "%1". 설정 → 카드 및 Anki를 확인하세요.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>이 노트에는 문장 오디오가 없습니다.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>확인한 %1개 중 클립 %n개가 변경됩니다.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>처음 %n개 행을 표시합니다.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>변경이 필요한 클립이 없습니다.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>클립 %n개를 건너뜀 — 너무 짧거나 무음입니다.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>클립 %n개를 건너뜀 — MP3나 Opus가 아닙니다.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>클립 %n개를 건너뜀 — Anki 미디어에 없습니다.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>클립 %n개를 건너뜀 — 읽을 수 없습니다(로그 참조).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>볼륨</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>오류와 함께 완료됨 — 로그 확인. 클립 %n개를 교체할 수 없습니다. 다시 검사하여 재시도하세요.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>클립 %n개의 볼륨을 고르게 맞췄습니다.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>%n개 건너뜀 — 검사 후 변경되거나 삭제되었습니다.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

@@ -1441,7 +1441,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Thử lại các từ mà nguồn trực tuyến không có âm thanh ở lần chạy tiếp theo</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2695,35 +2695,35 @@ Không có tệp chỉ mục nào bị xóa.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Khai thác điểm ngữ pháp</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Tạo thẻ cho ngữ pháp trong câu như んだ, でしょう và ください. Tắt để chỉ khai thác từ.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Khai thác thán từ</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Tạo thẻ cho các thán từ có trong từ điển, như えっと, ねえ, あっ và ははは. Tắt theo mặc định.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Khai thác tên người</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Tạo thẻ cho tên người, như 佐藤, 美咲 và 山田太郎. Tắt theo mặc định: tên người không thành thẻ ngay cả khi khai thác danh từ riêng.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Khai thác từ đứng sau thể て</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Tạo thẻ cho やる, いただく, くださる và いい đứng sau thể て, như 見ていただく và 渡ってもいい. Bật theo mặc định.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3174,6 +3174,14 @@ Không có tệp chỉ mục nào bị xóa.</translation>
         <translation>Chọn một tệp .mkv hoặc video khác, hoặc một thư mục video, đánh dấu các rãnh phụ đề hoặc âm thanh rồi lưu mỗi rãnh thành một tệp riêng, sao chép nguyên trạng không mã hóa lại. Một phụ đề duy nhất được đặt tên theo video của nó, nên khai thác trên tab Video sẽ tìm thấy nó. Video không bao giờ bị thay đổi.</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>Cân bằng âm lượng của thẻ hiện có</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>Đo âm thanh câu trên các thẻ đã có trong Anki, rồi đưa những đoạn âm thanh quá nhỏ hoặc quá to về cùng một độ to. Chỉ tệp âm thanh thay đổi, ghi chú không bao giờ thay đổi. Không thể hoàn tác thao tác này.</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>Kiểm tra tình trạng hệ thống</translation>
     </message>
@@ -3589,8 +3597,8 @@ Thao tác này sẽ sửa %n ghi chú (%1) và gắn thẻ %2 cho chúng. Tiếp
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>Không thể thêm %n tệp phương tiện vào Anki; hãy quét lại để thử lại.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4473,7 +4481,7 @@ Thao tác này sẽ sửa %n ghi chú (%1) và gắn thẻ %2 cho chúng. Tiếp
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Bộ thẻ mới không thể nằm trong bộ thẻ nguồn.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6055,39 +6063,39 @@ Không có tệp nào trên ổ đĩa bị xóa.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Ngữ pháp</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Khai thác điểm ngữ pháp</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Tạo thẻ cho ngữ pháp trong câu như んだ, でしょう và ください.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Khai thác thán từ</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Tạo thẻ cho các thán từ có trong từ điển: えっと, ねえ, あっ, ははは. Tiếng nói lắp và âm không có mục trong từ điển không bao giờ thành thẻ.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Khai thác tên người</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Tạo thẻ cho tên người: 佐藤, 美咲, 山田太郎. Khi tắt, tên người không bao giờ thành thẻ, ngay cả khi khai thác danh từ riêng. Tên trong danh sách trắng luôn được khai thác.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Khai thác từ đứng sau thể て</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>Tạo thẻ cho やる, いただく và くださる đứng sau て, và いい đứng sau て hoặc ても: 見ていただく, 渡ってもいい. ている và てしまう không bao giờ thành thẻ.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6797,7 +6805,7 @@ Không có tệp chỉ mục nào bị xóa.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Danh sách từ đã biết xuất từ Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7186,6 +7194,10 @@ Số từ sẽ thêm: %3. Tiếp tục?</translation>
     <message>
         <source>Video OCR</source>
         <translation>Video OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Âm lượng</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10551,11 +10563,11 @@ Không có tệp chỉ mục nào bị xóa.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Đang chờ gói ngôn ngữ tải xong…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Tải gói ngôn ngữ thất bại nên không có gì được tải xuống.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11423,7 +11435,7 @@ Nguồn không còn hoạt động sau khi ứng dụng nâng cấp được s�
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Không thể lưu cài đặt. Anki Miner vẫn đang thử lại; đóng ngay bây giờ sẽ mất các thay đổi mới nhất của bạn.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13690,6 +13702,162 @@ Tài nguyên đã cài đặt và chủ đề của bạn được giữ nguyên
     <message>
         <source>Could not read the video %1</source>
         <translation>Không thể đọc video %1</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>Đang áp dụng…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>Đang hủy…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Đã hủy.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>Cài đặt đã thay đổi kể từ lần quét này; hãy quét lại trước khi áp dụng.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>Không thể lấy tên bộ thẻ từ Anki — đang quét tất cả bộ thẻ.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>Không thể hoàn tất Âm lượng.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Bộ thẻ</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>Cân bằng âm lượng của âm thanh câu trên các thẻ đã có trong Anki. Mỗi đoạn âm thanh được thay thế với cùng tên tệp và không thể hoàn tác.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>Tất cả bộ thẻ</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>Quét Anki (chỉ đọc)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Hủy</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Xem trước</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Đoạn âm thanh</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>Độ to (LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>Thay đổi (dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>Thay thế đoạn âm thanh trong Anki</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>Âm lượng hoạt động trên bộ thẻ Anki đã chọn.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>Trước tiên hãy ánh xạ Trường Âm thanh trong Cài đặt → Thẻ &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>Quét âm lượng</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>Đang quét…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>Không có ghi chú nào khớp — loại ghi chú "%1" trong bộ thẻ "%2". Kiểm tra Cài đặt → Thẻ &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>Không có ghi chú nào khớp — loại ghi chú "%1". Kiểm tra Cài đặt → Thẻ &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>Các ghi chú này không có âm thanh câu.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>Sẽ thay đổi %n đoạn âm thanh trong số %1 đoạn đã kiểm tra.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>Đang hiển thị %n dòng đầu tiên.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>Không có đoạn âm thanh nào cần thay đổi.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>Đã bỏ qua %n đoạn âm thanh — quá ngắn hoặc không có tiếng.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>Đã bỏ qua %n đoạn âm thanh — không phải MP3 hoặc Opus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>Đã bỏ qua %n đoạn âm thanh — không có trong phương tiện của Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>Đã bỏ qua %n đoạn âm thanh — không thể đọc (xem nhật ký).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Âm lượng</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>Hoàn tất với lỗi — xem nhật ký. Không thể thay thế %n đoạn âm thanh; hãy quét lại để thử lại.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>Đã cân bằng âm lượng %n đoạn âm thanh.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>Đã bỏ qua %n — đã thay đổi hoặc bị xóa kể từ lần quét.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

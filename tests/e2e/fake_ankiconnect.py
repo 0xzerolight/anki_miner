@@ -192,6 +192,11 @@ class FakeAnkiConnect:
         with self._lock:
             return [dict(n["fields"]) for n in self._notes.values() if deck is None or n["deckName"] == deck]
 
+    def media(self) -> dict[str, bytes]:
+        """The stored media files by name — a test-side read-back."""
+        with self._lock:
+            return {name: base64.b64decode(data) for name, data in self._media.items()}
+
     # ----- protocol -------------------------------------------------------
 
     def _envelope(self, payload: dict) -> dict:
@@ -298,6 +303,9 @@ class FakeAnkiConnect:
             # action only, and the app uploads the file inline.
             self._media[filename] = self._media_data(params)
             return filename
+        if action == "retrieveMediaFile":
+            # AnkiConnect answers false for a file the collection does not have.
+            return self._media.get(params.get("filename") or "", False)
         if action == "multi":
             results: list[dict] = []
             for sub in params.get("actions") or []:

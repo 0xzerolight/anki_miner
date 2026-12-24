@@ -1,6 +1,6 @@
-"""Shared base for the Anki-plan tool tabs (Card Backfill / Deck Filter).
+"""Shared base for the Anki-plan tool tabs (Card Backfill / Deck Filter / Volume).
 
-Both run Scan (read-only, builds a plan shown in a preview table) then Apply
+Each runs Scan (read-only, builds a plan shown in a preview table) then Apply
 (writes exactly that plan) against a deck already in Anki. Not
 ``_ToolTabBase``: that base is file-processing chrome.
 

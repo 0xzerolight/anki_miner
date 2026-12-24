@@ -1451,7 +1451,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>إعادة محاولة الكلمات التي لم يتوفر لها صوت في مصدر على الإنترنت في التشغيل التالي</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2725,35 +2725,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>استخراج التراكيب النحوية</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>إنشاء بطاقات للتراكيب النحوية في الجمل مثل んだ و でしょう و ください. عطّله لاستخراج الكلمات فقط.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>استخراج أدوات التعجب</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>إنشاء بطاقات لأدوات التعجب المدرجة في القاموس، مثل えっと و ねえ و あっ و ははは. معطّل افتراضيًا.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>استخراج أسماء الأشخاص</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>إنشاء بطاقات لأسماء الأشخاص، مثل 佐藤 و 美咲 و 山田太郎. معطّل افتراضيًا: لا يصبح الاسم بطاقة حتى عند استخراج أسماء العلم.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>استخراج الكلمات بعد صيغة て</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>إنشاء بطاقات لـ やる و いただく و くださる و いい بعد صيغة て، مثل 見ていただく و 渡ってもいい. مفعّل افتراضيًا.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3202,6 +3202,14 @@ No index files are deleted.</source>
     <message>
         <source>Pick an .mkv or another video, or a folder of them, tick its subtitle or audio tracks and save each as its own file, copied without re-encoding. A single subtitle is named after its video, so Video mining finds it. The video is never changed.</source>
         <translation>اختر ملف .mkv أو فيديو آخر، أو مجلدًا منها، وحدّد مسارات الترجمة أو الصوت واحفظ كلًّا منها في ملف مستقل، منسوخًا دون إعادة ترميز. تُسمّى الترجمة المفردة باسم الفيديو، فيجدها استخراج الفيديو. لا يتغيّر الفيديو أبدًا.</translation>
+    </message>
+    <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>موازنة مستوى صوت البطاقات الموجودة</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>قِس صوت الجملة في البطاقات الموجودة بالفعل في Anki، ثم وحّد مستوى صوت المقاطع الهادئة جدًا أو الصاخبة جدًا. تتغيّر ملفات الصوت فقط، ولا تتغيّر الملاحظات أبدًا. لا يمكن التراجع عن ذلك.</translation>
     </message>
     <message>
         <source>System health check</source>
@@ -4603,7 +4611,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>لا يمكن أن تكون الرزمة الجديدة داخل الرزمة المصدر.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6290,39 +6298,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>القواعد</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>استخراج التراكيب النحوية</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>تصبح التراكيب النحوية في الجمل مثل んだ و でしょう و ください بطاقات.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>استخراج أدوات التعجب</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>تصبح أدوات التعجب المدرجة في القاموس بطاقات: えっと، ねえ، あっ، ははは. أما التأتأة والأصوات التي ليس لها مُدخل في القاموس فلا تصبح بطاقات أبدًا.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>استخراج أسماء الأشخاص</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>تصبح أسماء الأشخاص بطاقات: 佐藤، 美咲، 山田太郎. عند التعطيل لا يصبح الاسم بطاقة أبدًا، حتى عند استخراج أسماء العلم. الأسماء في القائمة البيضاء تُستخرج في الحالتين.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>استخراج الكلمات بعد صيغة て</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>تصبح やる و いただく و くださる بعد て، و いい بعد て أو ても، بطاقات: 見ていただく، 渡ってもいい. أما ている و てしまう فلا تصبحان بطاقات أبدًا.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -7032,7 +7040,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>تصدير الكلمات المعروفة من Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7426,6 +7434,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Video OCR</source>
         <translation>‏OCR الفيديو</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>مستوى الصوت</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10846,11 +10858,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>في انتظار انتهاء تنزيل حزمة اللغة…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>فشل تنزيل حزمة اللغة، لذا لم يُنزَّل أي شيء.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11728,7 +11740,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>تعذّر حفظ الإعدادات. يواصل Anki Miner إعادة المحاولة؛ وإغلاقه الآن يُفقدك أحدث تغييراتك.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -14065,6 +14077,207 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Could not read the video %1</source>
         <translation>تعذّرت قراءة الفيديو ⁨%1⁩</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>جارٍ التطبيق…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>جارٍ الإلغاء…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>أُلغي.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>تغيّرت الإعدادات منذ هذا الفحص؛ أعد الفحص قبل التطبيق.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>تعذّر جلب أسماء الرزم من Anki — جارٍ فحص كل الرزم.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>تعذّر على أداة مستوى الصوت الانتهاء.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>الرزمة</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>وازن مستوى صوت الجمل في البطاقات الموجودة بالفعل في Anki. يُستبدل كل مقطع باسم الملف نفسه، ولا يمكن التراجع عن ذلك.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>كل الرزم</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>فحص Anki (للقراءة فقط)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>معاينة</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>المقطع</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>مستوى الصوت (LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>التغيير (dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>استبدال المقاطع في Anki</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>تعمل أداة مستوى الصوت على رزمة Anki المحددة.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>اربط حقل الصوت في إعدادات ← البطاقات وAnki أولًا.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>فحص مستوى الصوت</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>جارٍ الفحص…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>لا توجد ملاحظات مطابقة — نوع الملاحظة "⁨%1⁩" في الرزمة "⁨%2⁩". تحقّق من إعدادات ← البطاقات وAnki.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>لا توجد ملاحظات مطابقة — نوع الملاحظة "⁨%1⁩". تحقّق من إعدادات ← البطاقات وAnki.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>لا تحتوي هذه الملاحظات على صوت جملة.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>سيتغيّر %n مقطع من أصل %1 جرى فحصها.</numerusform>
+            <numerusform>سيتغيّر مقطع واحد (%n) من أصل %1 جرى فحصها.</numerusform>
+            <numerusform>سيتغيّر مقطعان (%n) من أصل %1 جرى فحصها.</numerusform>
+            <numerusform>ستتغيّر %n مقاطع من أصل %1 جرى فحصها.</numerusform>
+            <numerusform>سيتغيّر %n مقطعًا من أصل %1 جرى فحصها.</numerusform>
+            <numerusform>سيتغيّر %n مقطع من أصل %1 جرى فحصها.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>عرض أول %n صف.</numerusform>
+            <numerusform>عرض أول صف (%n).</numerusform>
+            <numerusform>عرض أول صفّين (%n).</numerusform>
+            <numerusform>عرض أول %n صفوف.</numerusform>
+            <numerusform>عرض أول %n صفًّا.</numerusform>
+            <numerusform>عرض أول %n صف.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>لا يحتاج أي مقطع إلى تغيير.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>تُخطّي %n مقطع — قصير جدًا أو صامت.</numerusform>
+            <numerusform>تُخطّي مقطع واحد (%n) — قصير جدًا أو صامت.</numerusform>
+            <numerusform>تُخطّي مقطعان (%n) — قصيران جدًا أو صامتان.</numerusform>
+            <numerusform>تُخطّيت %n مقاطع — قصيرة جدًا أو صامتة.</numerusform>
+            <numerusform>تُخطّي %n مقطعًا — قصيرة جدًا أو صامتة.</numerusform>
+            <numerusform>تُخطّي %n مقطع — قصيرة جدًا أو صامتة.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>تُخطّي %n مقطع — ليس بصيغة MP3 أو Opus.</numerusform>
+            <numerusform>تُخطّي مقطع واحد (%n) — ليس بصيغة MP3 أو Opus.</numerusform>
+            <numerusform>تُخطّي مقطعان (%n) — ليسا بصيغة MP3 أو Opus.</numerusform>
+            <numerusform>تُخطّيت %n مقاطع — ليست بصيغة MP3 أو Opus.</numerusform>
+            <numerusform>تُخطّي %n مقطعًا — ليست بصيغة MP3 أو Opus.</numerusform>
+            <numerusform>تُخطّي %n مقطع — ليست بصيغة MP3 أو Opus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>تُخطّي %n مقطع — غير موجود في وسائط Anki.</numerusform>
+            <numerusform>تُخطّي مقطع واحد (%n) — غير موجود في وسائط Anki.</numerusform>
+            <numerusform>تُخطّي مقطعان (%n) — غير موجودين في وسائط Anki.</numerusform>
+            <numerusform>تُخطّيت %n مقاطع — غير موجودة في وسائط Anki.</numerusform>
+            <numerusform>تُخطّي %n مقطعًا — غير موجودة في وسائط Anki.</numerusform>
+            <numerusform>تُخطّي %n مقطع — غير موجودة في وسائط Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>تُخطّي %n مقطع — تعذّرت قراءته (راجع السجل).</numerusform>
+            <numerusform>تُخطّي مقطع واحد (%n) — تعذّرت قراءته (راجع السجل).</numerusform>
+            <numerusform>تُخطّي مقطعان (%n) — تعذّرت قراءتهما (راجع السجل).</numerusform>
+            <numerusform>تُخطّيت %n مقاطع — تعذّرت قراءتها (راجع السجل).</numerusform>
+            <numerusform>تُخطّي %n مقطعًا — تعذّرت قراءتها (راجع السجل).</numerusform>
+            <numerusform>تُخطّي %n مقطع — تعذّرت قراءتها (راجع السجل).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>مستوى الصوت</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>انتهى مع أخطاء — راجع السجل. تعذّر استبدال %n مقطع؛ افحص مرة أخرى لإعادة المحاولة.</numerusform>
+            <numerusform>انتهى مع أخطاء — راجع السجل. تعذّر استبدال مقطع واحد (%n)؛ افحص مرة أخرى لإعادة المحاولة.</numerusform>
+            <numerusform>انتهى مع أخطاء — راجع السجل. تعذّر استبدال مقطعين (%n)؛ افحص مرة أخرى لإعادة المحاولة.</numerusform>
+            <numerusform>انتهى مع أخطاء — راجع السجل. تعذّر استبدال %n مقاطع؛ افحص مرة أخرى لإعادة المحاولة.</numerusform>
+            <numerusform>انتهى مع أخطاء — راجع السجل. تعذّر استبدال %n مقطعًا؛ افحص مرة أخرى لإعادة المحاولة.</numerusform>
+            <numerusform>انتهى مع أخطاء — راجع السجل. تعذّر استبدال %n مقطع؛ افحص مرة أخرى لإعادة المحاولة.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>تمت موازنة مستوى صوت %n مقطع.</numerusform>
+            <numerusform>تمت موازنة مستوى صوت مقطع واحد (%n).</numerusform>
+            <numerusform>تمت موازنة مستوى صوت مقطعين (%n).</numerusform>
+            <numerusform>تمت موازنة مستوى صوت %n مقاطع.</numerusform>
+            <numerusform>تمت موازنة مستوى صوت %n مقطعًا.</numerusform>
+            <numerusform>تمت موازنة مستوى صوت %n مقطع.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>تُخطّي %n مقطع — تغيّر أو حُذف منذ الفحص.</numerusform>
+            <numerusform>تُخطّي مقطع واحد (%n) — تغيّر أو حُذف منذ الفحص.</numerusform>
+            <numerusform>تُخطّي مقطعان (%n) — تغيّرا أو حُذفا منذ الفحص.</numerusform>
+            <numerusform>تُخطّيت %n مقاطع — تغيّرت أو حُذفت منذ الفحص.</numerusform>
+            <numerusform>تُخطّي %n مقطعًا — تغيّرت أو حُذفت منذ الفحص.</numerusform>
+            <numerusform>تُخطّي %n مقطع — تغيّرت أو حُذفت منذ الفحص.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

@@ -4323,7 +4323,7 @@ class SubtitleParserService:
         dict-free U8 ellipsis truncation-fragment reject (``_ellipsis_reject``,
         off for a parser whose factory closed that seam) applied on ALL. A name
         the tagger read as an adjective's stem (``_is_name_read_as_adjective``)
-        is turned away before any of them:
+        or as a verb (``_is_name_read_as_verb``) is turned away before any of them:
 
         - ``should_include`` accepts (kanji / katakana loanword): apply ONLY the
           U5 katakana run-fragment guard (``_is_katakana_run_fragment``). The U4
@@ -4359,9 +4359,11 @@ class SubtitleParserService:
         # An all-kana entry of content words the dictionary matcher joined (うまくいく): taken by name.
         if getattr(getattr(word_token, "feature", None), "kana_entry", False) is True:
             return not self._ellipsis_reject(word_token, text, tok_start, tok_end)
-        # A name the tagger read as an adjective's stem (ハク|様), on every path: kana stems are recovered.
-        if self._name_piece_rejects and self._is_name_read_as_adjective(
-            word_token, text, tok_start, tok_end, tokens, raw_tokens
+        # A name the tagger read as an adjective's stem (ハク|様) or as a verb (あき|ちゃん), on every path:
+        # kana stems are recovered.
+        if self._name_piece_rejects and (
+            self._is_name_read_as_adjective(word_token, text, tok_start, tok_end, tokens, raw_tokens)
+            or self._is_name_read_as_verb(word_token, text, tok_start, tok_end, raw_tokens)
         ):
             return False
         rejection = self._inclusion_rule.rejection(word_token)
@@ -4640,14 +4642,53 @@ class SubtitleParserService:
             or _continues_katakana_run(text[tok_end : tok_end + 1])
         ):
             return True
+        return bool(self._name_suffix_after(text, tok_end, raw_tokens))
+
+    def _name_suffix_after(self, text: str, tok_end: int, raw_tokens: list) -> str:
+        """The name suffix (``_NAME_HONORIFIC_SUFFIXES``) that starts at ``tok_end`` as a raw token, or ""."""
+        if self._NAME_HONORIFIC_RE.match(text, tok_end) is None:
+            return ""
         for token, start, _end in self._iter_token_spans(text, raw_tokens):
             if start >= tok_end:
-                return (
-                    start == tok_end
-                    and token.surface in self._NAME_HONORIFIC_SUFFIXES
-                    and getattr(getattr(token, "feature", None), "pos1", None) == "接尾辞"
-                )
-        return False
+                surface = token.surface if start == tok_end and self._is_name_honorific(token) else ""
+                return surface if surface in self._NAME_HONORIFIC_SUFFIXES else ""
+        return ""
+
+    #: A verb token that can be a name the tagger misread: kana only.
+    _NAME_READ_AS_VERB_RE = re.compile(r"[ぁ-ゖァ-ヺー]+")
+
+    def _is_name_read_as_verb(self, word_token, text: str, tok_start: int, tok_end: int, raw_tokens: list) -> bool:
+        """Whether a kana verb right before a name suffix is a name the tagger read as one (あき|ちゃん would card あく).
+
+        UniDic reads many kana names as a verb form, whatever stands before
+        them. The card would be the verb, so such a token is turned away at
+        every setting, but not where the verb can be real:
+
+        * after the polite prefix the stem is a noun (お|つれ|様, お|のぼり|さん);
+        * a verb written with a kanji is the word the line means: a noun made
+          from it (裏切り|くん), a dialect negative (済ま|さん), or a contracted
+          て form (見|ちゃん|ない for 見てみなさい, 待っ|ちゃん|せ). The few names
+          written so stay cards with them (勝っ|ちゃん);
+        * 君 is also the pronoun, and 様, さま and 殿 are also nouns, each after a
+          relative clause (うかぶ|君, くたばる|様): there only a 連用形 is a name.
+          さん, ちゃん and くん follow no finite verb.
+        """
+        feature = getattr(word_token, "feature", None)
+        if (
+            getattr(feature, "pos1", None) != "動詞"
+            or getattr(word_token, "compound", False) is True
+            or self._NAME_READ_AS_VERB_RE.fullmatch(word_token.surface) is None
+        ):
+            return False
+        suffix = self._name_suffix_after(text, tok_end, raw_tokens)
+        if not suffix:
+            return False
+        if suffix not in ("さん", "ちゃん", "くん") and not str(getattr(feature, "cForm", "")).startswith("連用形"):
+            return False
+        before = next(
+            (token for token, _start, end in self._iter_token_spans(text, raw_tokens) if end == tok_start), None
+        )
+        return getattr(getattr(before, "feature", None), "pos1", None) != "接頭辞"
 
     def _is_kanji_before_name(self, word_token, text: str, tok_end: int, raw_tokens: list) -> bool:
         """Whether a one-kanji common noun is glued right before a person's name in kanji: its first piece (桶|次郎).

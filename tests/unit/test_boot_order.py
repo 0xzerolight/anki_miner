@@ -47,7 +47,6 @@ MAIN_BOOT_STEPS = (
     # WP-13: a scheduled backup restore replaces gui_config.json and the
     # databases, so it runs before anything reads them.
     "_apply_pending_backup_restore(",
-    "_is_fresh_install(",
     "GUIConfigManager.load_config_with_provenance()",
     "install_process_log_hooks()",
     "install_qt_message_handler()",
@@ -207,6 +206,8 @@ class TestFirstRunPrecedesOptionalWork:
         monkeypatch.setattr(mw.GUIConfigManager, "save_config", lambda cfg: None)
         monkeypatch.setattr(mw.MainWindow, "_maybe_repair_legacy_frequency_source_name", lambda self: None)
         monkeypatch.setattr(mw.MainWindow, "_maybe_migrate_legacy_pitch", lambda self: None)
+        # Its probes run real tools on a worker that can outlive the teardown join.
+        monkeypatch.setattr(mw.MainWindow, "_start_environment_snapshot", lambda self: None)
         monkeypatch.setattr(mw.MainWindow, "_run_validation", lambda self: events.append("validation"))
         monkeypatch.setattr(mw.MainWindow, "_check_for_updates", lambda self: events.append("update"))
         monkeypatch.setattr(mw.MainWindow, "_maybe_migrate_jmdict", lambda self: events.append("migration"))

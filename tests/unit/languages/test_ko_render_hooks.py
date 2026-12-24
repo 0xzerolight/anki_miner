@@ -13,16 +13,18 @@ would silently never reach a card.
 from __future__ import annotations
 
 import inspect
+from pathlib import Path
 
 import pytest
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.languages.ko.render import KO_RENDER_HOOKS, KoHanjaHook
 from anki_miner.languages.ko.script import krdict_headword
-from anki_miner.languages.profile import CARD_FRONT_KEY
+from anki_miner.languages.profile import CARD_FRONT_KEY, ROW_READING_ATTR
 from anki_miner.languages.registry import get_profile
 from anki_miner.models.word import TokenizedWord
 from anki_miner.services.anki_note_builder import OPTIONAL_FIELD_KEYS
+from tests.fixtures.dictionary.krdict_rows import ROWS_BY_RELEASE, krdict_provider
 
 CONFIG = AnkiMinerConfig()
 
@@ -206,3 +208,40 @@ def test_card_front_reads_the_definition_only_for_an_all_hanja_word() -> None:
     assert hook.card_front("학생", no_lookup) == ""
     assert hook.card_front("韓國사람", no_lookup) == ""
     assert hook.card_front("", no_lookup) == ""
+
+
+@pytest.fixture(params=sorted(ROWS_BY_RELEASE))
+def krdict(request: pytest.FixtureRequest, tmp_path: Path):
+    provider = krdict_provider(request.param, tmp_path)
+    yield provider
+    provider.close()
+
+
+@pytest.mark.parametrize(
+    ("mined", "front"),
+    [
+        ("學校", "학교"),
+        ("强", "강"),  # a homograph: 2.0.0 prints its headword as well
+        ("家庭敎師", ""),  # 가정 교사 is a spaced phrase
+        ("物", ""),  # -물 is an affix, though 2.0.0 gives it the reading 물
+        ("학교", ""),
+    ],
+)
+def test_both_krdict_shapes_give_the_same_front(krdict, mined: str, front: str) -> None:
+    """The single and the batch lookup feed phase 2, phase 5 and Card Backfill: one HTML, one front."""
+    definition = krdict.lookup(mined)
+    assert definition is not None
+    assert krdict.lookup_many([(mined, None)])[mined] == definition
+    assert KoHanjaHook().card_front(mined, lambda: definition) == front
+    assert KoHanjaHook().render(_word(mined, definition), config=CONFIG).get(CARD_FRONT_KEY, "") == front
+
+
+@pytest.mark.parametrize("release", sorted(ROWS_BY_RELEASE))
+def test_only_a_front_kept_in_the_reading_column_is_written_out(release: str, tmp_path: Path) -> None:
+    """A 1.0.0 card's HTML stays as it was, and a hangul word never carries the attribute."""
+    provider = krdict_provider(release, tmp_path)
+    try:
+        marked = [w for w in ("學校", "학교", "物", "먹다") if ROW_READING_ATTR in (provider.lookup(w) or "")]
+    finally:
+        provider.close()
+    assert marked == (["學校"] if release == "2.0.0" else [])

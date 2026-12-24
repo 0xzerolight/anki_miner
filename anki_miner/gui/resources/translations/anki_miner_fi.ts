@@ -1443,7 +1443,7 @@ Tuetut muodot: AJT (index.json + media/), NHK16 (entries.json + audio/), Forvo (
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Yritä seuraavalla ajolla uudelleen sanoja, joille verkkolähteellä ei ollut ääntä</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2701,35 +2701,35 @@ Indeksitiedostoja ei poisteta.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Louhi kielioppirakenteet</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Tee kortit lauseen kieliopista, kuten んだ, でしょう ja ください. Poista käytöstä, jos haluat louhia vain sanoja.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Louhi huudahdukset</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Tee kortit sanakirjassa olevista huudahduksista, kuten えっと, ねえ, あっ ja ははは. Oletuksena pois käytöstä.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Louhi henkilönnimet</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Tee kortit henkilönnimistä, kuten 佐藤, 美咲 ja 山田太郎. Oletuksena pois käytöstä: nimestä ei tule korttia, vaikka erisnimiä louhittaisiin.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Louhi て-muodon jälkeiset sanat</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Tee kortit sanoista やる, いただく, くださる ja いい て-muodon jälkeen, kuten 見ていただく ja 渡ってもいい. Oletuksena käytössä.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3180,6 +3180,14 @@ Indeksitiedostoja ei poisteta.</translation>
         <translation>Valitse .mkv tai muu video tai niitä sisältävä kansio, rastita sen tekstitys- tai ääniraidat ja tallenna kukin omaksi tiedostokseen ilman uudelleenkoodausta. Yksittäinen tekstitys nimetään videonsa mukaan, jotta Video-louhinta löytää sen. Videota ei koskaan muuteta.</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>Tasaa olemassa olevien korttien äänenvoimakkuus</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>Mittaa Ankissa jo olevien korttien lauseäänen voimakkuus ja tuo sitten liian hiljaiset ja liian kovaääniset leikkeet samaan äänenvoimakkuuteen. Vain äänitiedostot muuttuvat, eivät koskaan muistiinpanot. Tätä ei voi kumota.</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>Järjestelmän kunnon tarkistus</translation>
     </message>
@@ -3609,8 +3617,9 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n mediatiedostoa ei voitu lisätä Ankiin; yritä uudelleen käymällä läpi uudestaan.</numerusform>
+            <numerusform>%n mediatiedostoa ei voitu lisätä Ankiin; yritä uudelleen käymällä läpi uudestaan.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4498,7 +4507,7 @@ Tämä muuttaa %n muistiinpanoa (%1) ja lisää niihin tunnisteen %2. Jatketaank
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Uusi pakka ei voi olla lähdepakan sisällä.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6101,39 +6110,39 @@ Levyltä ei poisteta tiedostoja.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Kielioppi</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Louhi kielioppirakenteet</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Lauseen kieliopista, kuten んだ, でしょう ja ください, tulee kortteja.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Louhi huudahdukset</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Sanakirjassa olevista huudahduksista tulee kortteja: えっと, ねえ, あっ, ははは. Änkytyksestä ja äännähdyksistä, joilla ei ole sanakirjamerkintää, ei koskaan.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Louhi henkilönnimet</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Henkilönnimistä tulee kortteja: 佐藤, 美咲, 山田太郎. Kun asetus on pois käytöstä, nimestä ei koskaan tule korttia, vaikka erisnimiä louhittaisiin. Sallittujen luettelon nimet louhitaan joka tapauksessa.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Louhi て-muodon jälkeiset sanat</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>Sanoista やる, いただく ja くださる て:n jälkeen sekä sanasta いい て:n tai ても:n jälkeen tulee kortteja: 見ていただく, 渡ってもいい. Muodoista ている ja てしまう ei koskaan.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6843,7 +6852,7 @@ Indeksitiedostoja ei poisteta.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Anki Minerin tunnettujen sanojen vienti</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7233,6 +7242,10 @@ Lisättäviä sanoja: %3. Jatketaanko?</translation>
     <message>
         <source>Video OCR</source>
         <translation>Video-OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Äänenvoimakkuus</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10609,11 +10622,11 @@ Indeksitiedostoja ei poisteta.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Odotetaan kielipaketin latauksen valmistumista…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Kielipaketin lataus epäonnistui, joten mitään ei ladattu.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11483,7 +11496,7 @@ Sovelluspäivityksen jälkeen toimimattomaksi muuttunut lähde korjataan Tuo kai
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Asetuksia ei voitu tallentaa. Anki Miner yrittää edelleen; jos suljet sen nyt, menetät viimeisimmät muutoksesi.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13764,6 +13777,171 @@ Asennetut resurssit ja teema säilytetään.</translation>
     <message>
         <source>Could not read the video %1</source>
         <translation>Videota %1 ei voitu lukea</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>Otetaan käyttöön…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>Peruutetaan…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Peruttu.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>Asetukset ovat muuttuneet tämän läpikäynnin jälkeen; käy läpi uudelleen ennen käyttöönottoa.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>Pakkojen nimiä ei voitu hakea Ankista — käydään läpi kaikki pakat.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>Äänenvoimakkuus-työkalu ei voinut viedä työtä loppuun.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Pakka</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>Tasaa Ankissa jo olevien korttien lauseäänen voimakkuus. Jokainen leike korvataan samalla tiedostonimellä, eikä tätä voi kumota.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>Kaikki pakat</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>Käy läpi Anki (vain luku)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Peruuta</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Esikatselu</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Leike</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>Äänenvoimakkuus (LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>Muutos (dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>Korvaa leikkeet Ankissa</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>Äänenvoimakkuus-työkalu toimii valitussa Anki-pakassa.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>Määritä ensin kentän "Äänikenttä" vastaavuus kohdassa Asetukset → Kortit ja Anki.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>Äänenvoimakkuuden läpikäynti</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>Käydään läpi…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>Ei vastaavia muistiinpanoja — muistiinpanotyyppi "%1" pakassa "%2". Tarkista Asetukset → Kortit ja Anki.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>Ei vastaavia muistiinpanoja — muistiinpanotyyppi "%1". Tarkista Asetukset → Kortit ja Anki.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>Näissä muistiinpanoissa ei ole lauseääntä.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>%n leike muuttuu; tarkistettu yhteensä: %1.</numerusform>
+            <numerusform>%n leikettä muuttuu; tarkistettu yhteensä: %1.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>Näytetään ensimmäinen %n rivi.</numerusform>
+            <numerusform>Näytetään ensimmäiset %n riviä.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>Mitään leikettä ei tarvitse muuttaa.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>%n leike ohitettiin — liian lyhyt tai äänetön.</numerusform>
+            <numerusform>%n leikettä ohitettiin — liian lyhyitä tai äänettömiä.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>%n leike ohitettiin — ei MP3 eikä Opus.</numerusform>
+            <numerusform>%n leikettä ohitettiin — ei MP3 eikä Opus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>%n leike ohitettiin — ei Ankin mediatiedostoissa.</numerusform>
+            <numerusform>%n leikettä ohitettiin — ei Ankin mediatiedostoissa.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>%n leike ohitettiin — lukeminen epäonnistui (katso loki).</numerusform>
+            <numerusform>%n leikettä ohitettiin — lukeminen epäonnistui (katso loki).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Äänenvoimakkuus</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>Valmis, mutta virheitä ilmeni — katso loki. %n leikettä ei voitu korvata; yritä uudelleen käymällä läpi uudestaan.</numerusform>
+            <numerusform>Valmis, mutta virheitä ilmeni — katso loki. %n leikettä ei voitu korvata; yritä uudelleen käymällä läpi uudestaan.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>Tasattiin %n leikkeen äänenvoimakkuus.</numerusform>
+            <numerusform>Tasattiin %n leikkeen äänenvoimakkuus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>%n ohitettiin — muutettu tai poistettu läpikäynnin jälkeen.</numerusform>
+            <numerusform>%n ohitettiin — muutettu tai poistettu läpikäynnin jälkeen.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

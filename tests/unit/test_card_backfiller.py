@@ -46,6 +46,7 @@ from anki_miner.services.morphology import SyntheticToken
 from anki_miner.services.pitch_accent.render import render_pitch_graph_field
 from anki_miner.services.tagger import get_shared_tagger
 from anki_miner.services.validation_service import ValidationService
+from tests.fixtures.dictionary.krdict_rows import krdict_provider
 
 # ---------------------------------------------------------------------------
 # Helpers / fakes
@@ -2077,6 +2078,16 @@ class TestScanProfileCardFields:
         (note,) = plan.notes
         assert {c.field_key: c.new_value for c in note.changes} == {"hanja": "學校"}
         assert all(c.field_name != "word" for c in note.changes)
+
+    @pytest.mark.parametrize("release", ["1.0.0", "2.0.0"])
+    def test_korean_backfill_fills_hanja_from_either_krdict_build(self, test_config, tmp_path, release):
+        provider = krdict_provider(release, tmp_path)
+        try:
+            definition = provider.lookup("學校")
+        finally:
+            provider.close()
+        (note,) = self._ko_scan(test_config, definition, {"hanja"}).notes
+        assert {c.field_key: c.new_value for c in note.changes} == {"hanja": "學校"}
 
     def test_korean_backfill_proposes_no_hanja_that_would_repeat_the_front(self, test_config):
         assert self._ko_scan(test_config, "<i>school</i>", {"hanja"}).notes == ()

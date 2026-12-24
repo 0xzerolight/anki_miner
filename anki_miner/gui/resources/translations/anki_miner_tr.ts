@@ -1441,7 +1441,7 @@ Desteklenen biçimler: AJT (index.json + media/), NHK16 (entries.json + audio/),
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Çevrimiçi bir kaynakta sesi bulunmayan kelimeleri bir sonraki çalıştırmada yeniden dene</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2695,35 +2695,35 @@ Hiçbir dizin dosyası silinmez.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Dilbilgisi yapılarını topla</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>んだ, でしょう ve ください gibi cümle dilbilgisi yapılarını karta ekler. Yalnızca kelime toplamak için kapatın.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Ünlemleri topla</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>えっと, ねえ, あっ ve ははは gibi sözlükte yer alan ünlemleri karta ekler. Varsayılan olarak kapalı.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Kişi adlarını topla</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>佐藤, 美咲 ve 山田太郎 gibi kişi adlarını karta ekler. Varsayılan olarak kapalı: özel adlar toplanırken bile kişi adı kart olmaz.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>て biçiminden sonraki kelimeleri topla</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>て biçiminden sonra gelen やる, いただく, くださる ve いい kelimelerini karta ekler; örneğin 見ていただく ve 渡ってもいい. Varsayılan olarak açık.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3174,6 +3174,14 @@ Hiçbir dizin dosyası silinmez.</translation>
         <translation>Bir .mkv veya başka bir video ya da bunların bulunduğu bir klasör seçin, altyazı veya ses parçalarını işaretleyin ve her birini yeniden kodlamadan kopyalanmış ayrı bir dosya olarak kaydedin. Tek bir altyazı videosunun adını alır, böylece Video toplama onu bulur. Video asla değiştirilmez.</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>Var olan kartların ses düzeyini eşitle</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>Anki'de zaten bulunan kartlardaki cümle sesini ölçün, ardından çok sessiz veya çok yüksek klipleri tek bir ses düzeyine getirin. Yalnızca ses dosyaları değişir, notlar asla değişmez. Bu işlem geri alınamaz.</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>Sistem durumu denetimi</translation>
     </message>
@@ -3589,8 +3597,8 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n medya dosyası Anki'ye eklenemedi; yeniden denemek için tekrar tarayın.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4473,7 +4481,7 @@ Bu işlem %n notu (%1) değiştirecek ve onları %2 ile etiketleyecek. Devam edi
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Yeni deste, kaynak destenin içinde olamaz.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6055,39 +6063,39 @@ Diskteki hiçbir dosya silinmez.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Dilbilgisi</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Dilbilgisi yapılarını topla</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>んだ, でしょう ve ください gibi cümle dilbilgisi yapıları kart olur.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Ünlemleri topla</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Sözlükte yer alan ünlemler kart olur: えっと, ねえ, あっ, ははは. Kekelemeler ve sözlük kaydı olmayan sesler asla kart olmaz.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Kişi adlarını topla</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Kişi adları kart olur: 佐藤, 美咲, 山田太郎. Kapalıyken, özel adlar toplansa bile kişi adı asla kart olmaz. İzin listesindeki adlar her iki durumda da toplanır.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>て biçiminden sonraki kelimeleri topla</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>て sonrasındaki やる, いただく ve くださる ile て veya ても sonrasındaki いい kart olur: 見ていただく, 渡ってもいい. ている ve てしまう asla kart olmaz.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6797,7 +6805,7 @@ Hiçbir dizin dosyası silinmez.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Anki Miner bilinen kelimeler dışa aktarımı</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7186,6 +7194,10 @@ Eklenecek kelimeler: %3. Devam edilsin mi?</translation>
     <message>
         <source>Video OCR</source>
         <translation>Video OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Ses Düzeyi</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10551,11 +10563,11 @@ Hiçbir dizin dosyası silinmez.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Dil paketinin indirilmesi bekleniyor…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Dil paketi indirilemedi, bu yüzden hiçbir şey indirilmedi.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11423,7 +11435,7 @@ Bir uygulama yükseltmesinden sonra çalışmayı bırakan kaynak, geri yüklene
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Ayarlar kaydedilemedi. Anki Miner yeniden denemeyi sürdürüyor; şimdi kapatırsanız son değişiklikleriniz kaybolur.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13690,6 +13702,162 @@ Yüklü kaynaklarınız ve temanız korunur.</translation>
     <message>
         <source>Could not read the video %1</source>
         <translation>Video okunamadı: %1</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>Uygulanıyor…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>İptal ediliyor…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>İptal edildi.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>Bu taramadan sonra ayarlar değişti; uygulamadan önce yeniden tarayın.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>Deste adları Anki'den alınamadı — tüm desteler taranıyor.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>Ses Düzeyi bitirilemedi.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Deste</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>Anki'de zaten bulunan kartlardaki cümle sesinin düzeyini eşitleyin. Her klip aynı dosya adıyla değiştirilir ve bu işlem geri alınamaz.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>Tüm desteler</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>Anki'yi tara (salt okunur)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>İptal</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Önizleme</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Klip</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>Ses düzeyi (LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>Değişim (dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>Anki'deki klipleri değiştir</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>Ses Düzeyi seçili Anki destesi üzerinde çalışır.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>Önce Ayarlar → Kartlar ve Anki altında Ses Alanı'nı eşleyin.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>Ses düzeyi taraması</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>Taranıyor…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>Eşleşen not yok — "%2" destesinde "%1" not türü. Ayarlar → Kartlar ve Anki bölümünü denetleyin.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>Eşleşen not yok — "%1" not türü. Ayarlar → Kartlar ve Anki bölümünü denetleyin.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>Bu notlarda cümle sesi yok.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>Denetlenen %1 klipten %n tanesi değişecek.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>İlk %n satır gösteriliyor.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>Hiçbir klibin değişmesi gerekmiyor.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>%n klip atlandı — çok kısa veya sessiz.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>%n klip atlandı — MP3 veya Opus değil.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>%n klip atlandı — Anki'nin medyasında yok.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>%n klip atlandı — okunamadı (günlüğe bakın).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Ses Düzeyi</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>Hatalarla tamamlandı — günlüğe bakın. %n klip değiştirilemedi; yeniden denemek için tekrar tarayın.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>%n klibin ses düzeyi eşitlendi.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>%n atlandı — taramadan sonra değiştirildi veya silindi.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

@@ -816,3 +816,70 @@ class TestStoreFilesByPath:
         sent = [a["params"]["filename"] for c in post.call_args_list for a in c[1]["json"]["params"]["actions"]]
         assert not any(name.startswith("big") for name in sent)
         assert sum("big.webp" in r.getMessage() for r in caplog.records) == 1
+
+
+class TestReplaceFiles:
+    """The Volume tool's store: the exact name, over the old file, or not at all."""
+
+    def test_the_name_is_sent_as_is_and_replaces(self, test_config, tmp_path):
+        clip = tmp_path / "0.mp3"
+        clip.write_bytes(b"new")
+        store = AnkiMediaStore(test_config)
+
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post",
+            return_value=_mock_response(result=[{"result": "食べる_1.mp3", "error": None}]),
+        ) as post:
+            assert store.replace_files({"食べる_1.mp3": clip}) == {"食べる_1.mp3"}
+
+        [call] = post.call_args_list
+        [action] = call[1]["json"]["params"]["actions"]
+        # No content hash in the name, and deleteExisting left at AnkiConnect's default (true).
+        assert action["params"] == {"filename": "食べる_1.mp3", "path": str(clip)}
+
+    def test_a_file_anki_cannot_read_by_path_goes_inline_under_the_same_name(self, test_config, tmp_path):
+        clip = tmp_path / "0.mp3"
+        clip.write_bytes(b"new")
+        inline = MagicMock(return_value=_mock_response(result=[{"result": "a.mp3", "error": None}]))
+
+        with patch("anki_miner.services._ankiconnect.requests.post", side_effect=_anki_without_path_access(inline)):
+            assert AnkiMediaStore(test_config).replace_files({"a.mp3": clip}) == {"a.mp3"}
+
+        [action] = inline.call_args[1]["json"]["params"]["actions"]
+        assert action["params"] == {"filename": "a.mp3", "data": base64.b64encode(b"new").decode()}
+
+    def test_a_file_stored_under_another_name_is_not_replaced(self, test_config, tmp_path, caplog):
+        """The notes still play the old clip, so it must not count, nor be stored a second time inline."""
+        clip = tmp_path / "0.mp3"
+        clip.write_bytes(b"new")
+
+        with (
+            patch(
+                "anki_miner.services._ankiconnect.requests.post",
+                return_value=_mock_response(result=[{"result": "a-1.mp3", "error": None}]),
+            ) as post,
+            caplog.at_level(logging.WARNING, logger="anki_miner.services.anki_media_store"),
+        ):
+            assert AnkiMediaStore(test_config).replace_files({"a.mp3": clip}) == set()
+
+        assert post.call_count == 1
+        assert "stored=a-1.mp3" in caplog.text
+
+
+class TestRetrieveFiles:
+    def test_missing_and_failed_files_are_left_out(self, test_config):
+        answers = [
+            {"result": base64.b64encode(b"clip").decode(), "error": None},
+            {"result": False, "error": None},
+            {"result": None, "error": "boom"},
+        ]
+        with patch(
+            "anki_miner.services._ankiconnect.requests.post", return_value=_mock_response(result=answers)
+        ) as post:
+            found = AnkiMediaStore(test_config).retrieve_files(["a.mp3", "gone.mp3", "bad.mp3"])
+
+        assert found == {"a.mp3": b"clip"}
+        actions = post.call_args[1]["json"]["params"]["actions"]
+        assert [(a["action"], a["params"]) for a in actions] == [
+            ("retrieveMediaFile", {"filename": name}) for name in ("a.mp3", "gone.mp3", "bad.mp3")
+        ]

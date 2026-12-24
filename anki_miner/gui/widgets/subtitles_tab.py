@@ -1,5 +1,5 @@
 """Utilities container tab — nests Generate, Retime, Condense, Card Backfill, Deck Filter, Download,
-Manga OCR, Audiobook Sync, Readability, Tracks, Video OCR.
+Manga OCR, Audiobook Sync, Readability, Tracks, Video OCR, Volume.
 
 Wraps :class:`~anki_miner.gui.widgets.subtitle_creation_tab.SubtitleCreationTab`
 (Generate), :class:`~anki_miner.gui.widgets.subtitle_retime_tab.SubtitleRetimeTab`
@@ -10,11 +10,12 @@ Wraps :class:`~anki_miner.gui.widgets.subtitle_creation_tab.SubtitleCreationTab`
 :class:`~anki_miner.gui.widgets.mokuro_tab.MokuroTab` (Manga OCR),
 :class:`~anki_miner.gui.widgets.booksync_tab.BookSyncTab` (Audiobook Sync),
 :class:`~anki_miner.gui.widgets.readability_tab.ReadabilityTab` (Readability),
-:class:`~anki_miner.gui.widgets.tracks_tab.TracksTab` (Tracks)
-and :class:`~anki_miner.gui.widgets.video_ocr_tab.VideoOcrTab` (Video OCR)
+:class:`~anki_miner.gui.widgets.tracks_tab.TracksTab` (Tracks),
+:class:`~anki_miner.gui.widgets.video_ocr_tab.VideoOcrTab` (Video OCR)
+and :class:`~anki_miner.gui.widgets.volume_tab.VolumeTab` (Volume)
 inside a single top-level tab so the main tab bar stays uncluttered.
 
-Settings → Utilities can hide any of the eleven but not all of them
+Settings → Utilities can hide any of the twelve but not all of them
 (``config.hidden_utilities``, :meth:`SubtitlesTab.apply_hidden`).
 
 Close contract:
@@ -52,6 +53,7 @@ from anki_miner.gui.widgets.subtitle_creation_tab import SubtitleCreationTab
 from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
 from anki_miner.gui.widgets.tracks_tab import TracksTab
 from anki_miner.gui.widgets.video_ocr_tab import VideoOcrTab
+from anki_miner.gui.widgets.volume_tab import VolumeTab
 from anki_miner.gui.workers.backfill_worker import BackfillScanWorker
 from anki_miner.gui.workers.deck_filter_worker import DeckFilterScanWorker
 from anki_miner.languages.registry import config_language, get_profile
@@ -63,7 +65,7 @@ logger = logging.getLogger(__name__)
 
 
 class SubtitlesTab(QWidget):
-    """Container tab holding the eleven Utilities inner tabs (see the module docstring).
+    """Container tab holding the twelve Utilities inner tabs (see the module docstring).
 
     Args:
         config: Frozen application configuration.
@@ -94,6 +96,7 @@ class SubtitlesTab(QWidget):
         self.readability_tab = ReadabilityTab(config, suppress_optional_startup=suppress_optional_startup)
         self.tracks_tab = TracksTab(config, suppress_optional_startup=suppress_optional_startup)
         self.video_ocr_tab = VideoOcrTab(config, suppress_optional_startup=suppress_optional_startup)
+        self.volume_tab = VolumeTab(config)
 
         tools: dict[str, QWidget] = {
             "generate": self.generate_tab,
@@ -107,6 +110,7 @@ class SubtitlesTab(QWidget):
             "readability": self.readability_tab,
             "tracks": self.tracks_tab,
             "videoocr": self.video_ocr_tab,
+            "volume": self.volume_tab,
         }
         labels = utility_labels()
         # Stable sub-tab keys for reveal_capability (see capabilities.SUBTAB_KEYS).
@@ -134,7 +138,7 @@ class SubtitlesTab(QWidget):
         :data:`anki_miner.gui.capabilities.SUBTAB_KEYS` (``"generate"``,
         ``"retime"``, ``"condense"``, ``"backfill"``, ``"deckfilter"``,
         ``"download"``, ``"mokuro"``, ``"booksync"``, ``"readability"``, ``"tracks"``,
-        ``"videoocr"``). Unknown keys are ignored so a stale caller can't crash
+        ``"videoocr"``, ``"volume"``). Unknown keys are ignored so a stale caller can't crash
         the UI. A tool hidden in Settings → Utilities is refused the same way, so a deep
         link or a restored route never lands on a page the tab bar does not
         show.
@@ -214,6 +218,7 @@ class SubtitlesTab(QWidget):
         self.readability_tab.update_config(config)
         self.tracks_tab.update_config(config)
         self.video_ocr_tab.update_config(config)
+        self.volume_tab.update_config(config)
 
     def release_dictionary_resources(self) -> bool:
         """Refuse resource mutation while a backfill or deck-filter scan, or a readability check, uses providers."""
@@ -243,3 +248,4 @@ class SubtitlesTab(QWidget):
         yield from self.readability_tab.iter_close_workers()
         yield from self.tracks_tab.iter_close_workers()
         yield from self.video_ocr_tab.iter_close_workers()
+        yield from self.volume_tab.iter_close_workers()

@@ -46,20 +46,20 @@ def test_ids_are_unique_and_urls_are_direct_downloads():
 def test_the_pinned_build_is_the_one_without_quoted_examples():
     """NIKL's licence excludes example sentences quoted from publications.
 
-    The No.Examples build carries none, so it is the one variant whose whole
+    The "no examples" build carries none, so it is the one variant whose whole
     payload is inside CC BY-SA 2.0 KR. Swapping to the full build would pull in
     material the licence does not cover.
     """
     (dictionary,) = [spec for spec in KO_CATALOG if spec.kind == "dict"]
-    assert "No.Examples" in dictionary.url
+    assert "no.examples" in dictionary.url
 
 
 def test_the_dictionary_url_pins_a_release_tag():
-    """``latest`` moves: upstream 2.0.0 renamed the asset (the old URL 404s)
-    and changed the row shape the ko render and rank code read."""
+    """``latest`` moves: every release renames the asset (the old URL 404s) and
+    may change the row shape the ko render and rank code read."""
     (dictionary,) = [spec for spec in KO_CATALOG if spec.kind == "dict"]
     assert "/releases/latest/" not in dictionary.url
-    assert "/releases/download/1.0.0/" in dictionary.url
+    assert "/releases/download/2.0.0/" in dictionary.url
 
 
 def test_the_licence_note_credits_the_rights_holder():

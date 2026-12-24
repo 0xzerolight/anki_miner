@@ -141,7 +141,7 @@ class SetupWizard(QWizard):
         # first: everything after it is that language's own. The dictionary
         # comes next so its download runs while the user deals with Anki. The
         # Anki page holds what used to be three pages: connection, deck, note
-        # type. The theme is not asked (a fresh install follows the system look).
+        # type. The theme is not asked (a fresh install starts dark).
         self.language_page = MiningLanguagePage(self) if offer_mining_language else None
         self.resources_page = ResourcesPage(self)
         self.anki_page = AnkiPage(self)

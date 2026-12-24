@@ -848,8 +848,9 @@ def _substitute_redirect_rows(
 # Nothing is re-imported: stored rows are read as they are, with the same
 # ``form_targets`` the front repair uses. ``term_rows`` (the R36 form lookup)
 # stays raw, since its readers need exactly these rows. Only the ``non-lemma``
-# tag triggers any of this; JMdict, Jitendex, CC-CEDICT, KRDICT and the CC-Canto
-# dictionaries carry none.
+# tag triggers any of this; JMdict, Jitendex, CC-CEDICT and the CC-Canto
+# dictionaries carry none. The importer adds the tag to a row of deinflection
+# pairs that ships without it (KRDICT 2.0.0's variant spellings, 케찹 -> 케첩).
 _RowRank = Callable[[str, str], int]
 #: One projected result row: ``(content, tags, sequence)``, or with ``rules`` appended.
 _Row = TypeVar("_Row", tuple[str, str, int | None], tuple[str, str, int | None, str])
@@ -1433,6 +1434,24 @@ def terms_readings(conn: sqlite3.Connection, terms: list[str]) -> dict[str, list
                 if reading not in readings:
                     readings.append(reading)
     return found
+
+
+def row_reading(conn: sqlite3.Connection, term: str, content: str, *, keys: DictKeyFolding | None = None) -> str:
+    """The stored reading of *term*'s row holding *content*, best row first; ``""`` when it has none.
+
+    For a caller holding a row a lookup returned, whose result tuples carry no
+    reading. ``keys`` folds the term key; ``None`` is the Japanese pair (see
+    :func:`_folders`).
+    """
+    fold_t, _fold_r = _folders(keys)
+    rows = _glossed(
+        conn,
+        conn.execute(
+            "SELECT reading, content FROM entries WHERE term = ? ORDER BY score DESC, sequence, id", (fold_t(term),)
+        ).fetchall(),
+        1,
+    )
+    return next((reading for reading, row_content in rows if reading and row_content == content), "")
 
 
 def exact_term_sequences(

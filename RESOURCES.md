@@ -174,7 +174,7 @@ FreeDict is a StarDict file, not a Yomitan zip. Export Resources does not carry 
 
 | Type | Resource | Download | Add via | Setup Wizard |
 |------|----------|----------|---------|--------------|
-| Dictionary | [KRDICT (Korean-English)](https://github.com/Lyroxide/yomitan-ko-dic) | [Yomitan zip](https://github.com/Lyroxide/yomitan-ko-dic/releases/download/1.0.0/KO-EN.KRDICT.No.Examples.zip) | Dictionaries -> Add dictionary… | Yes |
+| Dictionary | [KRDICT (Korean-English)](https://github.com/Lyroxide/yomitan-ko-dic) | [Yomitan zip](https://github.com/Lyroxide/yomitan-ko-dic/releases/download/2.0.0/KO-EN.KRDICT.-.no.examples.261203.zip) | Dictionaries -> Add dictionary… | Yes |
 | Frequency | [NIKL 현대 국어 사용 빈도 조사 2](https://www.korean.go.kr/front/reportData/reportDataView.do?mn_id=45&report_seq=1) | Zip on the linked page; convert its `일반어휘통계.txt` with `scripts/convert_nikl_frequency.py` (source checkout) | Frequency -> Add frequency source… (the converted CSV) | No |
 
 ## Lithuanian

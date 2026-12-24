@@ -1443,7 +1443,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>לנסות שוב בהרצה הבאה מילים שלא היה להן שמע במקור מקוון</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2701,35 +2701,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>לכרות מבנים דקדוקיים</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>יצירת כרטיסים למבנים דקדוקיים במשפט, כמו んだ, でしょう ו-ください. יש לכבות כדי לכרות מילים בלבד.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>לכרות מילות קריאה</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>יצירת כרטיסים למילות הקריאה שמופיעות במילון, כמו えっと, ねえ, あっ ו-ははは. כבוי כברירת מחדל.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>לכרות שמות של אנשים</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>יצירת כרטיסים לשמות של אנשים, כמו 佐藤, 美咲 ו-山田太郎. כבוי כברירת מחדל: שם אינו הופך לכרטיס גם כששמות פרטיים נכרים.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>לכרות מילים אחרי צורת て</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>יצירת כרטיסים ל-やる, いただく, くださる ו-いい אחרי צורת て, כמו 見ていただく ו-渡ってもいい. מופעל כברירת מחדל.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3180,6 +3180,14 @@ No index files are deleted.</source>
         <translation>בחירת קובץ ‎.mkv‎ או סרטון אחר, או תיקייה שלהם, סימון רצועות הכתוביות או השמע ושמירת כל אחת כקובץ נפרד, בהעתקה ללא קידוד מחדש. כתוביות יחידות נקראות על שם הסרטון, כך שכריית וידאו מוצאת אותן. הסרטון עצמו לעולם אינו משתנה.</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>השוואת עוצמת השמע של כרטיסים קיימים</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>מדידת שמע המשפט בכרטיסים שכבר נמצאים ב-Anki, והבאת הקטעים השקטים מדי או הרועשים מדי לעוצמה אחידה. רק קובצי השמע משתנים, לעולם לא הפתקים. אי אפשר לבטל פעולה זו.</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>בדיקת תקינות המערכת</translation>
     </message>
@@ -3609,8 +3617,9 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>לא ניתן היה להוסיף קובץ מדיה %n ל-Anki; יש לסרוק שוב כדי לנסות מחדש.</numerusform>
+            <numerusform>לא ניתן היה להוסיף %n קובצי מדיה ל-Anki; יש לסרוק שוב כדי לנסות מחדש.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4498,7 +4507,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>החפיסה החדשה לא יכולה להיות בתוך חפיסת המקור.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6101,39 +6110,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>דקדוק</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>לכרות מבנים דקדוקיים</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>מבנים דקדוקיים במשפט, כמו んだ, でしょう ו-ください, הופכים לכרטיסים.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>לכרות מילות קריאה</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>מילות קריאה שמופיעות במילון הופכות לכרטיסים: えっと, ねえ, あっ, ははは. גמגומים וצלילים ללא רשומת מילון לעולם לא.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>לכרות שמות של אנשים</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>שמות של אנשים הופכים לכרטיסים: 佐藤, 美咲, 山田太郎. במצב כבוי שם לעולם אינו הופך לכרטיס, גם כששמות פרטיים נכרים. שמות מהרשימה הלבנה נכרים בכל מקרה.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>לכרות מילים אחרי צורת て</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>המילים やる, いただく ו-くださる אחרי て, וגם いい אחרי て או ても, הופכות לכרטיסים: 見ていただく, 渡ってもいい. ている ו-てしまう לעולם לא.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6843,7 +6852,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>ייצוא מילים מוכרות של Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7233,6 +7242,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Video OCR</source>
         <translation>‏OCR לווידאו</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>עוצמת שמע</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10609,11 +10622,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>בהמתנה לסיום ההורדה של חבילת השפה…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>הורדת חבילת השפה נכשלה, ולכן לא הורד דבר.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11483,7 +11496,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>לא ניתן היה לשמור את ההגדרות. Anki Miner ממשיך לנסות; סגירה כעת תגרום לאובדן השינויים האחרונים.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13764,6 +13777,171 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Could not read the video %1</source>
         <translation>לא ניתן היה לקרוא את הסרטון ⁨%1⁩</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>מתבצעת החלה…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>מתבצע ביטול…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>בוטל.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>ההגדרות השתנו מאז הסריקה הזו; יש לסרוק מחדש לפני ההחלה.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>לא ניתן היה לקבל את שמות החפיסות מ-Anki — נסרקות כל החפיסות.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>הכלי עוצמת שמע לא הצליח להסתיים.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>חפיסה</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>השוואת העוצמה של שמע המשפט בכרטיסים שכבר נמצאים ב-Anki. כל קטע מוחלף תחת אותו שם קובץ, ואי אפשר לבטל פעולה זו.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>כל החפיסות</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>לסרוק את Anki (קריאה בלבד)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>לבטל</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>תצוגה מקדימה</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>קטע</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>עוצמה (LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>שינוי (dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>להחליף קטעים ב-Anki</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>הכלי עוצמת שמע פועל על חפיסת Anki שנבחרה.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>יש למפות קודם את שדה שמע בהגדרות ← כרטיסים ו-Anki.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>סריקת עוצמת שמע</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>בסריקה…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>לא נמצאו פתקים תואמים — סוג הפתק "⁨%1⁩" בחפיסה "⁨%2⁩". יש לבדוק את הגדרות ← כרטיסים ו-Anki.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>לא נמצאו פתקים תואמים — סוג הפתק "⁨%1⁩". יש לבדוק את הגדרות ← כרטיסים ו-Anki.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>בפתקים האלה אין שמע משפט.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>קטע %n ישתנה, מתוך %1 שנבדקו.</numerusform>
+            <numerusform>‏%n קטעים ישתנו, מתוך %1 שנבדקו.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>מוצגת השורה הראשונה (%n).</numerusform>
+            <numerusform>מוצגות %n השורות הראשונות.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>אין קטע שדורש שינוי.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>קטע %n דולג — קצר מדי או שקט לגמרי.</numerusform>
+            <numerusform>‏%n קטעים דולגו — קצרים מדי או שקטים לגמרי.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>קטע %n דולג — אינו MP3 או Opus.</numerusform>
+            <numerusform>‏%n קטעים דולגו — אינם MP3 או Opus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>קטע %n דולג — לא נמצא במדיה של Anki.</numerusform>
+            <numerusform>‏%n קטעים דולגו — לא נמצאים במדיה של Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>קטע %n דולג — לא ניתן היה לקרוא אותו (פרטים ביומן).</numerusform>
+            <numerusform>‏%n קטעים דולגו — לא ניתן היה לקרוא אותם (פרטים ביומן).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>עוצמת שמע</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>הסתיים עם שגיאות — פרטים ביומן. לא ניתן היה להחליף קטע %n; יש לסרוק שוב כדי לנסות מחדש.</numerusform>
+            <numerusform>הסתיים עם שגיאות — פרטים ביומן. לא ניתן היה להחליף %n קטעים; יש לסרוק שוב כדי לנסות מחדש.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>הושוותה העוצמה של קטע %n.</numerusform>
+            <numerusform>הושוותה העוצמה של %n קטעים.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>‏%n דולג — השתנה או נמחק מאז הסריקה.</numerusform>
+            <numerusform>‏%n דולגו — השתנו או נמחקו מאז הסריקה.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

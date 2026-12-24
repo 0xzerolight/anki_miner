@@ -1441,7 +1441,7 @@ Format yang didukung: AJT (index.json + media/), NHK16 (entries.json + audio/), 
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Coba lagi kata yang audionya tidak ada di sumber daring pada proses berikutnya</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2695,35 +2695,35 @@ Tidak ada berkas indeks yang dihapus.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Mining poin tata bahasa</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Buat kartu untuk tata bahasa kalimat seperti んだ, でしょう, dan ください. Nonaktifkan untuk mining kata saja.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Mining kata seru</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Buat kartu untuk kata seru yang tercantum di kamus, seperti えっと, ねえ, あっ, dan ははは. Nonaktif secara default.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Mining nama orang</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Buat kartu untuk nama orang, seperti 佐藤, 美咲, dan 山田太郎. Nonaktif secara default: nama orang tidak menjadi kartu meskipun nama diri di-mining.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Mining kata setelah bentuk て</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Buat kartu untuk やる, いただく, くださる, dan いい setelah bentuk て, seperti 見ていただく dan 渡ってもいい. Aktif secara default.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3174,6 +3174,14 @@ Tidak ada berkas indeks yang dihapus.</translation>
         <translation>Pilih berkas .mkv atau video lain, atau folder berisi video, centang trek subtitel atau audionya, lalu simpan masing-masing sebagai berkas tersendiri, disalin tanpa enkode ulang. Jika hanya satu subtitel yang dicentang, subtitel itu diberi nama sesuai videonya agar ditemukan oleh Mining Video. Video tidak pernah diubah.</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>Ratakan volume kartu yang sudah ada</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>Ukur audio kalimat pada kartu yang sudah ada di Anki, lalu samakan kenyaringan klip yang terlalu pelan atau terlalu keras. Hanya berkas audio yang berubah, catatan tidak pernah berubah. Tindakan ini tidak dapat dibatalkan.</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>Pemeriksaan kesehatan sistem</translation>
     </message>
@@ -3589,8 +3597,8 @@ Ini akan mengubah %n catatan (%1) dan memberinya tag %2. Lanjutkan?</numerusform
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n berkas media tidak dapat ditambahkan ke Anki; pindai lagi untuk mencoba ulang.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4473,7 +4481,7 @@ Ini akan mengubah %n catatan (%1) dan memberinya tag %2. Lanjutkan?</numerusform
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Dek baru tidak boleh berada di dalam dek sumber.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6055,39 +6063,39 @@ Tidak ada berkas di disk yang dihapus.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Tata Bahasa</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Mining poin tata bahasa</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Tata bahasa kalimat seperti んだ, でしょう, dan ください menjadi kartu.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Mining kata seru</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Kata seru yang tercantum di kamus menjadi kartu: えっと, ねえ, あっ, ははは. Gagapan dan bunyi tanpa entri kamus tidak pernah menjadi kartu.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Mining nama orang</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Nama orang menjadi kartu: 佐藤, 美咲, 山田太郎. Jika nonaktif, nama orang tidak pernah menjadi kartu, meskipun nama diri di-mining. Nama pada daftar putih selalu di-mining.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Mining kata setelah bentuk て</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく, dan くださる setelah て, serta いい setelah て atau ても, menjadi kartu: 見ていただく, 渡ってもいい. ている dan てしまう tidak pernah menjadi kartu.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6797,7 +6805,7 @@ Tidak ada berkas indeks yang dihapus.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Ekspor kata yang dikenal Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7186,6 +7194,10 @@ Kata yang akan ditambahkan: %3. Lanjutkan?</translation>
     <message>
         <source>Video OCR</source>
         <translation>Video OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10551,11 +10563,11 @@ Tidak ada berkas indeks yang dihapus.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Menunggu paket bahasa selesai diunduh…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Unduhan paket bahasa gagal, jadi tidak ada yang diunduh.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11423,7 +11435,7 @@ Sumber yang berhenti berfungsi setelah pemutakhiran aplikasi diperbaiki dengan I
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Pengaturan tidak dapat disimpan. Anki Miner terus mencoba lagi; menutupnya sekarang akan menghilangkan perubahan terbaru Anda.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13690,6 +13702,162 @@ Sumber daya yang terpasang dan tema Anda tetap dipertahankan.</translation>
     <message>
         <source>Could not read the video %1</source>
         <translation>Tidak dapat membaca video %1</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>Menerapkan…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>Membatalkan…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Dibatalkan.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>Pengaturan berubah sejak pemindaian ini; pindai ulang sebelum menerapkan.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>Tidak dapat mengambil nama dek dari Anki — memindai semua dek.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>Volume tidak dapat selesai.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Dek</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>Ratakan volume audio kalimat pada kartu yang sudah ada di Anki. Setiap klip diganti dengan nama berkas yang sama, dan tidak dapat dibatalkan.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>Semua dek</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>Pindai Anki (hanya-baca)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Batal</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Pratinjau</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Klip</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>Kenyaringan (LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>Perubahan (dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>Ganti Klip di Anki</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>Volume bekerja pada dek Anki yang dipilih.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>Petakan Bidang Audio di Pengaturan → Kartu &amp; Anki terlebih dahulu.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>Pemindaian volume</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>Memindai…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>Tidak ada catatan yang cocok — tipe catatan "%1" pada dek "%2". Periksa Pengaturan → Kartu &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>Tidak ada catatan yang cocok — tipe catatan "%1". Periksa Pengaturan → Kartu &amp; Anki.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>Catatan ini tidak memiliki audio kalimat.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>%n klip akan berubah dari %1 yang diperiksa.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>Menampilkan %n baris pertama.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>Tidak ada klip yang perlu diubah.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>%n klip dilewati — terlalu pendek atau hening.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>%n klip dilewati — bukan MP3 atau Opus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>%n klip dilewati — tidak ada di media Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>%n klip dilewati — tidak dapat dibaca (lihat log).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>Selesai dengan kesalahan — lihat log. %n klip tidak dapat diganti; pindai lagi untuk mencoba ulang.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>Volume %n klip telah diratakan.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>%n dilewati — berubah atau dihapus sejak pemindaian.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

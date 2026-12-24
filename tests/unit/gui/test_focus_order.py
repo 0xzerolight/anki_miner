@@ -43,6 +43,7 @@ from anki_miner.gui.widgets.subtitle_creation_tab import SubtitleCreationTab
 from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
 from anki_miner.gui.widgets.tracks_tab import TracksTab
 from anki_miner.gui.widgets.video_ocr_tab import VideoOcrTab
+from anki_miner.gui.widgets.volume_tab import VolumeTab
 from anki_miner.gui.widgets.youtube_tab import YouTubeTab
 
 #: Rows within this many pixels count as the same line, so a label and the
@@ -91,6 +92,8 @@ def _build(name: str, config: AnkiMinerConfig) -> QWidget:
         return TracksTab(config, suppress_optional_startup=True)
     if name == "videoocr":
         return VideoOcrTab(config, suppress_optional_startup=True)
+    if name == "volume":
+        return VolumeTab(config)
     if name in {"condense", "generate", "retime"}:
         return {"condense": CondenseTab, "generate": SubtitleCreationTab, "retime": SubtitleRetimeTab}[name](config)
     return {
@@ -122,6 +125,7 @@ SCREENS = [
     "readability",
     "tracks",
     "videoocr",
+    "volume",
 ]
 
 
@@ -185,6 +189,8 @@ def screen(request, qtbot, test_config: AnkiMinerConfig):
         stack.enter_context(patch("anki_miner.gui.widgets.backfill_tab.FetchDecksWorker"))
         stack.enter_context(patch("anki_miner.gui.widgets.deck_filter_tab.AnkiService"))
         stack.enter_context(patch("anki_miner.gui.widgets.deck_filter_tab.FetchDecksWorker"))
+        stack.enter_context(patch("anki_miner.gui.widgets.volume_tab.AnkiService"))
+        stack.enter_context(patch("anki_miner.gui.widgets.volume_tab.FetchDecksWorker"))
         widget = _build(request.param, test_config)
         qtbot.addWidget(widget)
         widget.resize(1000, 800)

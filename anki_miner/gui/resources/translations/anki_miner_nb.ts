@@ -1443,7 +1443,7 @@ Støttede formater: AJT (index.json + media/), NHK16 (entries.json + audio/), Fo
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>Prøv ord som en nettkilde ikke hadde lyd til, på nytt ved neste kjøring</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2701,35 +2701,35 @@ Ingen indeksfiler slettes.</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Utvinn grammatikkpunkter</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>Lag kort av setningsgrammatikk som んだ, でしょう og ください. Slå det av for bare å utvinne ord.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Utvinn interjeksjoner</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>Lag kort av interjeksjonene som står i ordboken, for eksempel えっと, ねえ, あっ og ははは. Av som standard.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Utvinn personnavn</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>Lag kort av personnavn som 佐藤, 美咲 og 山田太郎. Av som standard: et navn blir ikke til et kort, selv når egennavn utvinnes.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Utvinn ord etter en て-form</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>Lag kort av やる, いただく, くださる og いい etter en て-form, for eksempel 見ていただく og 渡ってもいい. På som standard.</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3180,6 +3180,14 @@ Ingen indeksfiler slettes.</translation>
         <translation>Velg en .mkv eller en annen video, eller en mappe med slike, merk av undertekst- eller lydsporene, og lagre hvert som en egen fil, kopiert uten omkoding. En enkelt undertekst får navn etter videoen, slik at videoutvinningen finner den. Videoen endres aldri.</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>Jevn ut lydvolumet på eksisterende kort</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>Mål setningslyden på kort som allerede er i Anki, og gi klippene som er for stille eller for høye, samme volum. Bare lydfilene endres, aldri notatene. Dette kan ikke angres.</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>Kontroll av systemhelse</translation>
     </message>
@@ -3609,8 +3617,9 @@ Dette endrer %n notater (%1) og merker dem med %2. Vil du fortsette?</numerusfor
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>%n mediefil kunne ikke legges til i Anki; skann på nytt for å prøve igjen.</numerusform>
+            <numerusform>%n mediefiler kunne ikke legges til i Anki; skann på nytt for å prøve igjen.</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4498,7 +4507,7 @@ Dette endrer %n notater (%1) og merker dem med %2. Vil du fortsette?</numerusfor
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>Den nye kortstokken kan ikke ligge i kildekortstokken.</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6101,39 +6110,39 @@ Ingen filer på disken slettes.</translation>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>Grammatikk</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>Utvinn grammatikkpunkter</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>Setningsgrammatikk som んだ, でしょう og ください blir til kort.</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>Utvinn interjeksjoner</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>Interjeksjoner som står i ordboken, blir til kort: えっと, ねえ, あっ, ははは. Stamming og lyder uten ordbokoppslag blir det aldri.</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>Utvinn personnavn</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>Personnavn blir til kort: 佐藤, 美咲, 山田太郎. Når dette er av, blir et navn aldri til et kort, selv når egennavn utvinnes. Hvitelistede navn utvinnes uansett.</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>Utvinn ord etter en て-form</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>やる, いただく og くださる etter て, og いい etter て eller ても, blir til kort: 見ていただく, 渡ってもいい. ている og てしまう blir det aldri.</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6843,7 +6852,7 @@ Ingen indeksfiler slettes.</translation>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Eksport av kjente ord fra Anki Miner</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7233,6 +7242,10 @@ Ord som legges til: %3. Vil du fortsette?</translation>
     <message>
         <source>Video OCR</source>
         <translation>Video-OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Lydvolum</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10609,11 +10622,11 @@ Ingen indeksfiler slettes.</translation>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>Venter på at språkpakken skal lastes ned…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>Nedlastingen av språkpakken mislyktes, så ingenting ble lastet ned.</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11483,7 +11496,7 @@ En kilde som sluttet å virke etter en appoppgradering, repareres med Importer a
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>Innstillingene kunne ikke lagres. Anki Miner fortsetter å prøve; hvis du lukker programmet nå, mister du de siste endringene.</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13764,6 +13777,171 @@ De installerte ressursene og temaet ditt beholdes.</translation>
     <message>
         <source>Could not read the video %1</source>
         <translation>Kunne ikke lese videoen %1</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>Bruker…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>Avbryter…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>Avbrutt.</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>Innstillingene er endret siden denne skanningen; skann på nytt før du bruker endringene.</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>Kunne ikke hente navn på kortstokker fra Anki – skanner alle kortstokker.</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>Lydvolum kunne ikke fullføres.</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Kortstokk</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>Jevn ut volumet på setningslyden på kort som allerede er i Anki. Hvert klipp erstattes under samme filnavn, og dette kan ikke angres.</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>Alle kortstokker</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>Skann Anki (skrivebeskyttet)</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Avbryt</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Forhåndsvisning</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>Klipp</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>Lydstyrke (LUFS)</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>Endring (dB)</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>Erstatt klipp i Anki</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>Lydvolum fungerer på den valgte Anki-kortstokken.</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>Tilordne Felt for lyd i Innstillinger → Kort og Anki først.</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>Skanning av lydvolum</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>Skanner…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>Ingen notater samsvarte – notattypen «%1» i kortstokken «%2». Kontroller Innstillinger → Kort og Anki.</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>Ingen notater samsvarte – notattypen «%1». Kontroller Innstillinger → Kort og Anki.</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>Disse notatene har ingen setningslyd.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>%n klipp endres, av %1 kontrollerte.</numerusform>
+            <numerusform>%n klipp endres, av %1 kontrollerte.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>Viser første %n rad.</numerusform>
+            <numerusform>Viser første %n rader.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>Ingen klipp trenger å endres.</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>%n klipp hoppet over – for kort eller lydløst.</numerusform>
+            <numerusform>%n klipp hoppet over – for korte eller lydløse.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>%n klipp hoppet over – ikke MP3 eller Opus.</numerusform>
+            <numerusform>%n klipp hoppet over – ikke MP3 eller Opus.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>%n klipp hoppet over – ikke i mediene til Anki.</numerusform>
+            <numerusform>%n klipp hoppet over – ikke i mediene til Anki.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>%n klipp hoppet over – kunne ikke leses (se loggen).</numerusform>
+            <numerusform>%n klipp hoppet over – kunne ikke leses (se loggen).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Lydvolum</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>Fullført med feil – se loggen. %n klipp kunne ikke erstattes; skann på nytt for å prøve igjen.</numerusform>
+            <numerusform>Fullført med feil – se loggen. %n klipp kunne ikke erstattes; skann på nytt for å prøve igjen.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>Jevnet ut %n klipp.</numerusform>
+            <numerusform>Jevnet ut %n klipp.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>%n hoppet over – endret eller slettet etter skanningen.</numerusform>
+            <numerusform>%n hoppet over – endret eller slettet etter skanningen.</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>

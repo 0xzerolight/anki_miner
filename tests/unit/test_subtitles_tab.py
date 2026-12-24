@@ -1,9 +1,9 @@
 """Tests for SubtitlesTab container.
 
 Covers:
-- Inner QTabWidget has exactly eleven tabs: Generate (0), Retime (1), Condense (2), Card Backfill (3),
+- Inner QTabWidget has exactly twelve tabs: Generate (0), Retime (1), Condense (2), Card Backfill (3),
   Deck Filter (4), Download (5), Manga OCR (6), Audiobook Sync (7), Readability (8),
-  Tracks (9), Video OCR (10).
+  Tracks (9), Video OCR (10), Volume (11).
 - update_config fans out to all child tabs.
 - iter_close_workers yields workers from all children.
 - SubtitlesTab has no worker_thread attribute (or it is None-safe via getattr).
@@ -107,9 +107,9 @@ def _make_tab(config: AnkiMinerConfig, qtbot) -> SubtitlesTab:
 
 
 def test_inner_tab_count(qtbot, tmp_path):
-    """Inner QTabWidget must have exactly eleven tabs."""
+    """Inner QTabWidget must have exactly twelve tabs."""
     tab = _make_tab(_make_config(tmp_path), qtbot)
-    assert tab._inner_tabs.count() == 11
+    assert tab._inner_tabs.count() == 12
 
 
 def test_inner_tab_labels(qtbot, tmp_path):
@@ -126,6 +126,7 @@ def test_inner_tab_labels(qtbot, tmp_path):
     assert tab._inner_tabs.tabText(8) == "Readability"
     assert tab._inner_tabs.tabText(9) == "Tracks"
     assert tab._inner_tabs.tabText(10) == "Video OCR"
+    assert tab._inner_tabs.tabText(11) == "Volume"
 
 
 def test_generate_tab_is_first(qtbot, tmp_path):
@@ -194,6 +195,12 @@ def test_video_ocr_tab_is_eleventh(qtbot, tmp_path):
     assert tab._inner_tabs.widget(10) is tab.video_ocr_tab
 
 
+def test_volume_tab_is_twelfth(qtbot, tmp_path):
+    """volume_tab is the widget at index 11."""
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    assert tab._inner_tabs.widget(11) is tab.volume_tab
+
+
 def test_the_sub_tab_underline_slides(qtbot, tmp_path):
     """Sub-tabs are navigation too -- see tests/unit/gui/test_animated_tab_bar.py."""
     tab = _make_tab(_make_config(tmp_path), qtbot)
@@ -218,6 +225,7 @@ def test_the_sub_tab_underline_slides(qtbot, tmp_path):
         ("readability", 8),
         ("tracks", 9),
         ("videoocr", 10),
+        ("volume", 11),
     ],
 )
 def test_open_subtab_switches_inner_tab(qtbot, tmp_path, key, expected_index):
@@ -257,6 +265,7 @@ def test_open_subtab_unknown_key_is_ignored(qtbot, tmp_path):
         "readability",
         "tracks",
         "videoocr",
+        "volume",
     ],
 )
 def test_current_subtab_key_round_trips_with_open_subtab(qtbot, tmp_path, key):
@@ -527,6 +536,18 @@ def test_update_config_propagates_to_video_ocr_tab(qtbot, tmp_path):
     tab.video_ocr_tab.update_config.assert_called_once_with(new_config)
 
 
+def test_update_config_propagates_to_volume_tab(qtbot, tmp_path):
+    """update_config must reach volume_tab: it drops a plan scanned under the old settings."""
+    config = _make_config(tmp_path)
+    tab = _make_tab(config, qtbot)
+    tab.volume_tab.update_config = MagicMock()
+
+    new_config = replace(config, anki_deck_name="Other")
+    _refresh(tab, new_config, qtbot)
+
+    tab.volume_tab.update_config.assert_called_once_with(new_config)
+
+
 def test_update_config_stores_config(qtbot, tmp_path):
     """update_config updates self.config."""
     import dataclasses
@@ -629,6 +650,7 @@ def test_iter_close_workers_yields_all_when_all_active(qtbot, tmp_path):
     fake_readability_worker = MagicMock(name="readability_worker")
     fake_tracks_worker = MagicMock(name="tracks_worker")
     fake_video_ocr_worker = MagicMock(name="video_ocr_worker")
+    fake_volume_worker = MagicMock(name="volume_worker")
     tab.generate_tab.iter_close_workers = MagicMock(return_value=iter([fake_gen_worker]))
     tab.retime_tab.iter_close_workers = MagicMock(return_value=iter([fake_retime_worker]))
     tab.condense_tab.iter_close_workers = MagicMock(return_value=iter([fake_condense_worker]))
@@ -639,6 +661,7 @@ def test_iter_close_workers_yields_all_when_all_active(qtbot, tmp_path):
     tab.readability_tab.iter_close_workers = MagicMock(return_value=iter([fake_readability_worker]))
     tab.tracks_tab.iter_close_workers = MagicMock(return_value=iter([fake_tracks_worker]))
     tab.video_ocr_tab.iter_close_workers = MagicMock(return_value=iter([fake_video_ocr_worker]))
+    tab.volume_tab.iter_close_workers = MagicMock(return_value=iter([fake_volume_worker]))
 
     workers = list(tab.iter_close_workers())
     assert fake_gen_worker in workers
@@ -651,7 +674,8 @@ def test_iter_close_workers_yields_all_when_all_active(qtbot, tmp_path):
     assert fake_readability_worker in workers
     assert fake_tracks_worker in workers
     assert fake_video_ocr_worker in workers
-    assert len(workers) == 10
+    assert fake_volume_worker in workers
+    assert len(workers) == 11
 
 
 # ---------------------------------------------------------------------------
@@ -776,6 +800,7 @@ def test_a_hidden_tool_is_off_the_tab_from_construction(qtbot, tmp_path):
         "readability",
         "tracks",
         "videoocr",
+        "volume",
     ]
 
 

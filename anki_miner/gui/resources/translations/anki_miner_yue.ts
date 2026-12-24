@@ -1441,7 +1441,7 @@ Supported formats: AJT (index.json + media/), NHK16 (entries.json + audio/), For
     </message>
     <message>
         <source>Re-try words an online source had no audio for on the next run</source>
-        <translation type="unfinished" />
+        <translation>下次執行重試網上來源冇音訊嘅詞語</translation>
     </message>
     <message>
         <source>Restore from Disk</source>
@@ -2695,35 +2695,35 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>採集語法點</translation>
     </message>
     <message>
         <source>Card sentence grammar such as んだ, でしょう and ください. Turn it off to mine words only.</source>
-        <translation type="unfinished" />
+        <translation>將 んだ、でしょう、ください 呢類句子語法整做卡片。閂咗就淨係採集詞語。</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>採集感嘆詞</translation>
     </message>
     <message>
         <source>Card the interjections the dictionary lists, such as えっと, ねえ, あっ and ははは. Off by default.</source>
-        <translation type="unfinished" />
+        <translation>將字典有收錄嘅感嘆詞整做卡片，例如 えっと、ねえ、あっ 同 ははは。預設關閉。</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>採集人名</translation>
     </message>
     <message>
         <source>Card people's names, such as 佐藤, 美咲 and 山田太郎. Off by default: a name is no card even when proper nouns are mined.</source>
-        <translation type="unfinished" />
+        <translation>將人名整做卡片，例如 佐藤、美咲 同 山田太郎。預設關閉：就算有採集專有名詞，人名都唔會整做卡片。</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>採集て形後面嘅詞語</translation>
     </message>
     <message>
         <source>Card やる, いただく, くださる and いい after a て-form, such as 見ていただく and 渡ってもいい. On by default.</source>
-        <translation type="unfinished" />
+        <translation>將て形後面嘅 やる、いただく、くださる 同 いい 整做卡片，例如 見ていただく 同 渡ってもいい。預設開啟。</translation>
     </message>
     <message>
         <source>Blacklist / whitelist words</source>
@@ -3174,6 +3174,14 @@ No index files are deleted.</source>
         <translation>揀一個 .mkv 或者其他影片，又或者一個影片資料夾，剔選佢嘅字幕或音訊軌道，每條各自儲存成一個檔案，直接複製唔重新編碼。單一字幕會用影片名命名，等影片採集搵得到。影片本身永遠唔會被改動。</translation>
     </message>
     <message>
+        <source>Even out the volume of existing cards</source>
+        <translation>統一現有卡片嘅音量</translation>
+    </message>
+    <message>
+        <source>Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too loud to one loudness. Only the audio files change, never the notes. There is no undo.</source>
+        <translation>量度 Anki 已有卡片嘅例句音訊，再將太細聲或者太大聲嘅片段調到同一個響度。淨係會改音訊檔案，唔會改筆記。呢個動作冇得復原。</translation>
+    </message>
+    <message>
         <source>System health check</source>
         <translation>系統健康檢查</translation>
     </message>
@@ -3589,8 +3597,8 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message numerus="yes">
         <source>%n media file(s) could not be added to Anki; scan again to retry.</source>
-        <translation type="unfinished">
-            <numerusform />
+        <translation>
+            <numerusform>有 %n 個媒體檔案加唔到入 Anki；再掃描一次就會重試。</numerusform>
         </translation>
     </message>
 </context><context>
@@ -4473,7 +4481,7 @@ This will modify %n note(s) (%1) and tag them %2. Continue?</source>
     </message>
     <message>
         <source>The new deck can't be inside the source deck.</source>
-        <translation type="unfinished" />
+        <translation>新牌組唔可以喺來源牌組入面。</translation>
     </message>
     <message>
         <source>Deck filter scan</source>
@@ -6055,39 +6063,39 @@ No files on disk are deleted.</source>
     </message>
     <message>
         <source>Grammar</source>
-        <translation type="unfinished" />
+        <translation>語法</translation>
     </message>
     <message>
         <source>Mine grammar points</source>
-        <translation type="unfinished" />
+        <translation>採集語法點</translation>
     </message>
     <message>
         <source>Sentence grammar such as んだ, でしょう and ください becomes cards.</source>
-        <translation type="unfinished" />
+        <translation>將 んだ、でしょう、ください 呢類句子語法整做卡片。</translation>
     </message>
     <message>
         <source>Mine interjections</source>
-        <translation type="unfinished" />
+        <translation>採集感嘆詞</translation>
     </message>
     <message>
         <source>Interjections the dictionary lists become cards: えっと, ねえ, あっ, ははは. Stammers and sounds with no dictionary entry never do.</source>
-        <translation type="unfinished" />
+        <translation>將字典有收錄嘅感嘆詞整做卡片：えっと、ねえ、あっ、ははは。口窒窒同冇字典條目嘅聲永遠唔會整做卡片。</translation>
     </message>
     <message>
         <source>Mine person names</source>
-        <translation type="unfinished" />
+        <translation>採集人名</translation>
     </message>
     <message>
         <source>People's names become cards: 佐藤, 美咲, 山田太郎. Off, a name is never a card, even when proper nouns are mined. Whitelisted names are mined either way.</source>
-        <translation type="unfinished" />
+        <translation>將人名整做卡片：佐藤、美咲、山田太郎。閂咗嘅話，就算有採集專有名詞，人名都唔會整做卡片。白名單入面嘅名點都會採集。</translation>
     </message>
     <message>
         <source>Mine words after a て-form</source>
-        <translation type="unfinished" />
+        <translation>採集て形後面嘅詞語</translation>
     </message>
     <message>
         <source>やる, いただく and くださる after て, and いい after て or ても, become cards: 見ていただく, 渡ってもいい. ている and てしまう never do.</source>
-        <translation type="unfinished" />
+        <translation>將 て 後面嘅 やる、いただく、くださる，同埋 て 或者 ても 後面嘅 いい 整做卡片：見ていただく、渡ってもいい。ている 同 てしまう 永遠唔會整做卡片。</translation>
     </message>
     <message>
         <source>Reading</source>
@@ -6797,7 +6805,7 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Anki Miner known words export</source>
-        <translation type="unfinished" />
+        <translation>Anki Miner 已知詞語匯出</translation>
     </message>
     <message>
         <source>plain word list</source>
@@ -7186,6 +7194,10 @@ Words to add: %3. Continue?</source>
     <message>
         <source>Video OCR</source>
         <translation>影片 OCR</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
     </message>
     <message>
         <source>Anki Miner updated</source>
@@ -10551,11 +10563,11 @@ No index files are deleted.</source>
     </message>
     <message>
         <source>Waiting for the language pack to finish downloading…</source>
-        <translation type="unfinished" />
+        <translation>等緊語言套件下載完成…</translation>
     </message>
     <message>
         <source>The language pack download failed, so nothing was downloaded.</source>
-        <translation type="unfinished" />
+        <translation>語言套件下載失敗，所以乜都冇下載到。</translation>
     </message>
     <message>
         <source>Starting…</source>
@@ -11423,7 +11435,7 @@ A source that stopped working after an app upgrade is repaired by Reimport All, 
     </message>
     <message>
         <source>Settings could not be saved. Anki Miner keeps retrying; closing it now loses your latest changes.</source>
-        <translation type="unfinished" />
+        <translation>儲存唔到設定。Anki Miner 會繼續重試；而家閂咗佢就會冇咗你最近嘅更改。</translation>
     </message>
     <message>
         <source>dictionary folder (Dictionaries)</source>
@@ -13690,6 +13702,162 @@ Your installed resources and your theme are kept.</source>
     <message>
         <source>Could not read the video %1</source>
         <translation>讀唔到影片 %1</translation>
+    </message>
+</context><context>
+    <name>VolumeTab</name>
+    <message>
+        <source>Applying…</source>
+        <translation>套用緊…</translation>
+    </message>
+    <message>
+        <source>Cancelling…</source>
+        <translation>取消緊…</translation>
+    </message>
+    <message>
+        <source>Cancelled.</source>
+        <translation>已取消。</translation>
+    </message>
+    <message>
+        <source>Settings changed since this scan; re-scan before applying.</source>
+        <translation>掃描之後設定改咗；套用之前請重新掃描。</translation>
+    </message>
+    <message>
+        <source>Couldn't fetch deck names from Anki — scanning all decks.</source>
+        <translation>由 Anki 攞唔到牌組名稱 — 會掃描所有牌組。</translation>
+    </message>
+    <message>
+        <source>Volume could not finish.</source>
+        <translation>「音量」完成唔到。</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>牌組</translation>
+    </message>
+    <message>
+        <source>Even out the volume of the sentence audio on cards already in Anki. Each clip is replaced under the same file name, and there is no undo.</source>
+        <translation>統一 Anki 已有卡片嘅例句音訊音量。每個片段都會用返同一個檔案名取代，冇得復原。</translation>
+    </message>
+    <message>
+        <source>All decks</source>
+        <translation>所有牌組</translation>
+    </message>
+    <message>
+        <source>Scan Anki (read-only)</source>
+        <translation>掃描 Anki（唯讀）</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>預覽</translation>
+    </message>
+    <message>
+        <source>Clip</source>
+        <translation>片段</translation>
+    </message>
+    <message>
+        <source>Loudness (LUFS)</source>
+        <translation>響度（LUFS）</translation>
+    </message>
+    <message>
+        <source>Change (dB)</source>
+        <translation>變化（dB）</translation>
+    </message>
+    <message>
+        <source>Replace Clips in Anki</source>
+        <translation>取代 Anki 嘅片段</translation>
+    </message>
+    <message>
+        <source>Volume works on the selected Anki deck.</source>
+        <translation>「音量」會處理揀咗嘅 Anki 牌組。</translation>
+    </message>
+    <message>
+        <source>Map the Audio Field in Settings → Cards &amp; Anki first.</source>
+        <translation>請先喺「設定 → 卡片同 Anki」對應「音訊欄位」。</translation>
+    </message>
+    <message>
+        <source>Volume scan</source>
+        <translation>音量掃描</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>掃描中…</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1" in deck "%2". Check Settings → Cards &amp; Anki.</source>
+        <translation>冇相符嘅筆記 — 牌組「%2」入面嘅筆記類型「%1」。請檢查「設定 → 卡片同 Anki」。</translation>
+    </message>
+    <message>
+        <source>No notes matched — note type "%1". Check Settings → Cards &amp; Anki.</source>
+        <translation>冇相符嘅筆記 — 筆記類型「%1」。請檢查「設定 → 卡片同 Anki」。</translation>
+    </message>
+    <message>
+        <source>These notes have no sentence audio.</source>
+        <translation>呢啲筆記冇例句音訊。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) will change, out of %1 checked.</source>
+        <translation>
+            <numerusform>檢查咗 %1 個片段，其中 %n 個會改。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Showing first %n row(s).</source>
+        <translation>
+            <numerusform>顯示緊頭 %n 行。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No clip needs a change.</source>
+        <translation>冇片段需要改。</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — too short or silent.</source>
+        <translation>
+            <numerusform>略過咗 %n 個片段 — 太短或者冇聲。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not MP3 or Opus.</source>
+        <translation>
+            <numerusform>略過咗 %n 個片段 — 唔係 MP3 或者 Opus。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — not in Anki's media.</source>
+        <translation>
+            <numerusform>略過咗 %n 個片段 — 唔喺 Anki 嘅媒體入面。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n clip(s) skipped — could not be read (see log).</source>
+        <translation>
+            <numerusform>略過咗 %n 個片段 — 讀取唔到（睇吓日誌）。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>音量</translation>
+    </message>
+    <message numerus="yes">
+        <source>Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.</source>
+        <translation>
+            <numerusform>完成，但有錯誤 — 睇吓日誌。有 %n 個片段取代唔到；再掃描一次就會重試。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Evened out %n clip(s).</source>
+        <translation>
+            <numerusform>統一咗 %n 個片段嘅音量。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n skipped — changed or deleted since the scan.</source>
+        <translation>
+            <numerusform>略過咗 %n 個 — 掃描之後改咗或者刪咗。</numerusform>
+        </translation>
     </message>
 </context><context>
     <name>VulkanModelDownloadWorker</name>
