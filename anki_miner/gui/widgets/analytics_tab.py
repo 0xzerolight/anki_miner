@@ -1623,7 +1623,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
     def _create_milestone_widget(self, milestone: Milestone) -> QWidget:
         widget = QWidget()
         layout = QHBoxLayout()
-        layout.setContentsMargins(SPACING.xs, SPACING.xxs, SPACING.xs, SPACING.xxs)
+        layout.setContentsMargins(0, SPACING.xxs, 0, SPACING.xxs)
         layout.setSpacing(SPACING.sm)
 
         fact_label = QLabel(self._milestone_text(milestone))
@@ -1640,14 +1640,18 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             reached.setObjectName("row-meta")
             layout.addWidget(reached)
         else:
+            # The count stands beside the bar: printed on it, it ran half on the
+            # accent and half on the track, and read on neither.
+            count = QLabel(f"{milestone.current_value:,} / {milestone.threshold:,}")
+            count.setObjectName("row-meta")
+            layout.addWidget(count)
             progress_bar = QProgressBar()
             progress_bar.setMinimum(0)
             progress_bar.setMaximum(milestone.threshold)
             progress_bar.setValue(min(milestone.current_value, milestone.threshold))
             progress_bar.setFormat(f"{milestone.current_value}/{milestone.threshold}")
-            progress_bar.setTextVisible(True)
-            progress_bar.setMaximumWidth(150)
-            progress_bar.setMinimumWidth(100)
+            progress_bar.setTextVisible(False)
+            progress_bar.setFixedSize(150, SPACING.xs)
             layout.addWidget(progress_bar)
 
         widget.setLayout(layout)
