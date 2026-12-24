@@ -411,6 +411,10 @@ class HeaderWidget(QWidget):
         )
         self.theme_label.setVisible(show_theme)
         self.profile_label.setVisible(self._profile_block_visible and show_profile)
+        layout = self.layout()
+        if layout is not None:
+            # The wide gap pairs each caption with its combo; two bare combos take the narrow one back.
+            layout.setSpacing(SPACING.md if show_theme or show_profile else SPACING.sm)
         self._shrink_combos(self.needed_width(theme_caption=show_theme, profile_caption=show_profile) - available)
 
     def _visible_combos(self) -> list[QComboBox]:
