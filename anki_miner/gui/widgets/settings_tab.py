@@ -1295,7 +1295,7 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
             self.audio_panel.set_edge_tts_available(bool(get_profile(config_language(self.config)).audio.edge_voice))
             # F-16: Wikimedia Commons is offered where the language names Commons prefixes.
             self.audio_panel.set_wikimedia_available(
-                bool(get_profile(config_language(self.config)).audio.wikimedia_prefixes)
+                bool(get_profile(config_language(self.config)).audio.resolved_wikimedia_prefixes(self.config))
             )
 
             # Frequency source chain lives in the Frequency tab; the chain persists

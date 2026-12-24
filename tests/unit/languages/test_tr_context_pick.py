@@ -107,3 +107,17 @@ def test_a_capital_inside_a_sentence_takes_the_proper_noun_reading(tagger, line,
 )
 def test_capital_evidence_needs_a_mid_sentence_word_with_a_bare_proper_noun_reading(tagger, line, surface, pick):
     assert _pick(tagger, line, surface) == pick
+
+
+@pytest.mark.parametrize(
+    ("line", "surface", "pick"),
+    [
+        ('Adam, "Yağmur yağıyor," dedi.', "Yağmur", ("yağmur", "NOUN")),
+        ("Annem, “Deniz çok güzel,” dedi.", "Deniz", ("deniz", "NOUN")),
+        ('"Gel buraya," Deniz dedi.', "Deniz", ("Deniz", "PROPN")),  # a closing quote opens nothing
+        ("Bugün, Deniz geldi.", "Deniz", ("Deniz", "PROPN")),
+        ('Limanda "Deniz" adlı gemi var.', "Deniz", ("Deniz", "PROPN")),  # a quoted name follows no comma
+    ],
+)
+def test_quoted_speech_after_a_comma_starts_a_sentence(tagger, line, surface, pick):
+    assert _pick(tagger, line, surface) == pick

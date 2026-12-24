@@ -620,15 +620,16 @@ def _build_expression_audio_fetcher(
                 )
             )
         elif entry.kind == "wikimedia":
-            if not audio.wikimedia_prefixes:
+            wikimedia_prefixes = audio.resolved_wikimedia_prefixes(config)
+            if not wikimedia_prefixes:
                 # A language with no Commons prefixes (ja, zh) has no leg.
                 continue
             fetchers.append(
                 WikimediaAudioFetcher(
                     cache_dir=wikimedia_cache,
                     delay=config.expression_audio_delay,
-                    prefixes=audio.wikimedia_prefixes,
-                    language=audio.custom_fetcher_language,
+                    prefixes=wikimedia_prefixes,
+                    language=audio.resolved_wikimedia_stem_language(config),
                 )
             )
         elif entry.kind in ("custom", "custom_json"):

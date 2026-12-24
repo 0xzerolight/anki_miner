@@ -2,8 +2,8 @@
 
 One language with a variety switch (B.3): ``config.script_variant`` is ``br``
 (the first-visit default) or ``pt``. It picks the Google voice
-(``pt_gtts_lang``) and the frequency list the setup wizard pre-ticks
-(``catalog.py``); captions and ASR are variety-neutral.
+(``pt_gtts_lang``), the Commons recording tried first and the frequency list
+the setup wizard pre-ticks (``catalog.py``); captions and ASR are variety-neutral.
 """
 
 from __future__ import annotations
@@ -67,6 +67,13 @@ def pt_gtts_lang(config: AnkiMinerConfig) -> str:
     return "pt-PT" if config.script_variant == "pt" else "pt"
 
 
+def _wikimedia_prefixes(config: AnkiMinerConfig) -> tuple[str, ...]:
+    """Lingua Libre, then the chosen variety's Wiktionary recordings before the other's."""
+    if pt_gtts_lang(config) == "pt-PT":
+        return ("LL-Q5146 (por)-", "Pt-pt-", "Pt-br-")
+    return ("LL-Q5146 (por)-", "Pt-br-", "Pt-pt-")
+
+
 def _voice_stem_prefix(prefix: str) -> Callable[[AnkiMinerConfig], str]:
     """*prefix* for the Brazilian voice, ``<prefix>-PT`` for the European one.
 
@@ -87,7 +94,8 @@ PT_AUDIO = AudioDefaults(
     sentence_cache_stem_prefix=_voice_stem_prefix("sentencetts_pt"),
     custom_fetcher_language="pt",
     papago_speaker=None,
-    wikimedia_prefixes=("LL-Q5146 (por)-", "Pt-br-", "Pt-pt-"),
+    wikimedia_prefixes=_wikimedia_prefixes,
+    wikimedia_stem_language=pt_gtts_lang,
     default_chain=(AudioSourceEntry(kind="wikimedia"), AudioSourceEntry(kind="googletts")),
     edge_voice="pt-BR-FranciscaNeural",
     candidates=spaced_audio_candidates,
