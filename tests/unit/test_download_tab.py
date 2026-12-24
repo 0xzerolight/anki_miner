@@ -337,6 +337,22 @@ class TestConfigLoopAndRefusal:
         tab.update_config(changed_elsewhere)
         assert calls == [1]
 
+    def test_committing_a_custom_format_leaves_download_enabled(self, qtbot, tmp_path: Path) -> None:
+        """Leaving the format field to click Download must not disable the button under the click."""
+        tab = _make_tab(_make_config(tmp_path), qtbot)
+        # What MainWindow.update_config does with every save.
+        tab.run_options_changed.connect(
+            lambda config: tab.update_config(replace(config, config_version=config.config_version + 1))
+        )
+        with patch.object(tab, "_run_availability_scan") as probe:
+            tab.preset_combo.setCurrentIndex(tab.preset_combo.findData(CUSTOM_FORMAT_ITEM))
+            tab.custom_format_edit.setText("bv*[height<=480]+ba")
+            tab.custom_format_edit.editingFinished.emit()
+
+        assert tab.config.downloader_custom_format == "bv*[height<=480]+ba"
+        assert tab.download_button.isEnabled()
+        probe.assert_not_called()
+
     def test_probe_result_never_enables_button_mid_run(self, qtbot, tmp_path: Path, monkeypatch) -> None:
         tab = _make_tab(_make_config(tmp_path), qtbot)
         monkeypatch.setattr("anki_miner.gui.widgets.download_tab.still_running", lambda w: True)

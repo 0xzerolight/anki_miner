@@ -238,7 +238,12 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         if language_switched or (idle and self._options_differ_from_widgets()):
             self._apply_config_defaults()
         downloader_fields = {f.name for f in dataclasses.fields(config) if f.name.startswith("downloader_")}
-        masked = dataclasses.replace(old_config, **{name: getattr(config, name) for name in downloader_fields})
+        # MainWindow bumps config_version on every update, so it never counts as a change.
+        masked = dataclasses.replace(
+            old_config,
+            config_version=config.config_version,
+            **{name: getattr(config, name) for name in downloader_fields},
+        )
         if masked != config:
             self._refresh_engine_state()
 
