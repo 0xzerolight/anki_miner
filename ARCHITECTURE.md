@@ -405,7 +405,7 @@ Progress has exactly one owner. Three pieces in `gui/controllers/` hold it, with
 
 Two kinds of state deliberately survive quitting, both under `runtime_state/` (machine-local, and structurally excluded from settings export and profiles because those serialize only `AnkiMinerConfig`):
 
-- **Queue contents** (`gui/utils/queue_state_store.py`): a bounded, versioned, atomically-replaced JSON snapshot per queue, written on close. Only immutable facts are stored — a path, a URL, a status, a count; never a worker, processor, workspace, or fetched media file. A row that was running comes back as `STATUS_INTERRUPTED`, an unknown rather than a failure, so nothing about it is automatically re-run. A pasted-text reading source is a form draft and is refused outright.
+- **Queue contents** (`gui/utils/queue_state_store.py`): a bounded, versioned, atomically-replaced JSON snapshot per queue, written on close, when a run starts and after each finished item. Only immutable facts are stored — a path, a URL, a status, a count; never a worker, processor, workspace, or fetched media file. A row that was running comes back as `STATUS_INTERRUPTED`, an unknown rather than a failure, so nothing about it is automatically re-run. A pasted-text reading source is a form draft and is refused outright.
 - **Partial downloads** (`services/download_resume.py`, see Services).
 
 `RecoveryController` (`gui/controllers/recovery_controller.py`) takes stock of both at next launch and asks **once**, Restore or Discard. It never restores automatically, never runs what it restored, and never re-validates a partial itself. Path derivation lives in `gui/utils/runtime_state.py`, which reads `GUIConfigManager.CONFIG_FILE` at call time rather than snapshotting it at import, so test home-isolation applies.
@@ -568,7 +568,7 @@ All persistent user data under `~/.anki_miner/`:
 | `backups/<YYYY-MM-DD>/` | Files | Daily backup taken at startup (`services/db_backup.py`): numbered copies (`01-known_words.db`, …) of every known-words DB, `stats.db`, `gui_config.json` and the profiles, plus `manifest.json` mapping each copy to its source path. A day is written into a `.staging-*` folder and renamed into place; the 7 newest days are kept |
 | `backups/restore-pending.json` | JSON | The day Settings → General → Restore a backup… scheduled; `gui/app.py` applies it at the next launch before any database opens, then removes it |
 | `runtime_state/downloads/` | Files | Partial-download resume state: `<key>.part` bodies + `<key>.json` manifests (`services/download_resume.py`) |
-| `runtime_state/queues/` | JSON | Queue-contents snapshots written on close, one file per queue (`gui/utils/queue_state_store.py`) |
+| `runtime_state/queues/` | JSON | Queue-contents snapshots written on close and during runs, one file per queue (`gui/utils/queue_state_store.py`) |
 | `runtime_state/resource_update_check` | File (mtime) | When the weekly resource-update check last ran its course (`services/resource_updates.py`) |
 | `asr_models/` | Files | Downloaded local Whisper models (Utilities → Generate); `asr_models/ggml/` holds the whisper.cpp weights |
 | `cuda_libs/` | Files | In-app CUDA acceleration pack for ASR |

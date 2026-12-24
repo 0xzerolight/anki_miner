@@ -160,6 +160,10 @@ def _record_detail(
 # only skips a high-nsp window whose avg_logprob is also below -1.0, and
 # _is_junk_segment already drops that logprob on its own.
 #
+# The one exception is a whole file where the VAD finds no speech at all: missing
+# every line of a file is not a missed line, and Whisper's one short outro phrase
+# over a silent video used to become cards.
+#
 # SAMPLE_RATE for the mask: faster-whisper fixes audio at 16 kHz, so get_speech_
 # timestamps' sample-indexed regions convert to seconds by ÷ this.
 _ASR_SAMPLE_RATE = 16000
@@ -672,6 +676,7 @@ def transcribe(
     language: str = "ja",
     sentence_rules: SentenceRules | None = None,
     detail: DecodeDetail | None = None,
+    whole_file: bool = True,
 ) -> list[tuple[float, float, str]]:
     """Transcribe *audio* using the specified faster-whisper model.
 
@@ -707,6 +712,9 @@ def transcribe(
         detail: Given, the engine that finished fills it with every segment
             it emitted, the speech mask and Whisper's own language detection
             (one extra encoder pass); see :class:`DecodeDetail`.
+        whole_file: False for one window of a longer track. A whole file with
+            no detected speech transcribes to nothing; a window keeps its
+            segments, because the rest of the track can hold speech.
 
     Returns:
         A list of ``(start_s, end_s, text)`` tuples in chronological order.
@@ -751,6 +759,7 @@ def transcribe(
                 language=language,
                 sentence_rules=sentence_rules,
                 detail=detail,
+                whole_file=whole_file,
             )
         else:
             # CT2 only understands cpu/cuda/auto; a 'vulkan' request that did not
@@ -778,6 +787,7 @@ def transcribe(
                     language=language,
                     sentence_rules=sentence_rules,
                     detail=detail,
+                    whole_file=whole_file,
                     # Only 'auto' reconsiders: it committed to CT2 on CUDA-device
                     # PRESENCE alone, before knowing CUDA can initialise (another
                     # app may own the VRAM; cuDNN may be absent). Explicit
@@ -808,6 +818,7 @@ def transcribe(
                         language=language,
                         sentence_rules=sentence_rules,
                         detail=detail,
+                        whole_file=whole_file,
                     )
                 else:
                     logger.warning("ASR: CUDA unusable (%s) and no whisper.cpp route; using CPU.", exc)
@@ -828,6 +839,7 @@ def transcribe(
                         language=language,
                         sentence_rules=sentence_rules,
                         detail=detail,
+                        whole_file=whole_file,
                     )
 
     log_summary(
@@ -903,6 +915,7 @@ def _transcribe_cpp(
     language: str = "ja",
     sentence_rules: SentenceRules | None = None,
     detail: DecodeDetail | None = None,
+    whole_file: bool = True,
 ) -> list[tuple[float, float, str]]:
     """Transcribe via the whisper.cpp (pywhispercpp) engine, with a CT2 CPU fallback.
 
@@ -959,7 +972,7 @@ def _transcribe_cpp(
             # compression_ratio/avg_logprob); the probability floor is the cpp
             # path's actual junk drop.
             junk = _is_junk_segment(seg) or _is_low_probability_cpp_segment(seg)
-            clipped = None if junk else _clip_cpp_segment_to_speech(seg, speech)
+            clipped = None if junk or (whole_file and speech == []) else _clip_cpp_segment_to_speech(seg, speech)
             if clipped is not None:
                 results.append(clipped)
             rows.append(
@@ -1008,6 +1021,7 @@ def _transcribe_cpp(
             language=language,
             sentence_rules=sentence_rules,
             detail=detail,
+            whole_file=whole_file,
         )
 
 
@@ -1027,6 +1041,7 @@ def _transcribe_ct2(
     language: str = "ja",
     sentence_rules: SentenceRules | None = None,
     detail: DecodeDetail | None = None,
+    whole_file: bool = True,
 ) -> list[tuple[float, float, str]]:
     """The faster-whisper (ctranslate2) transcription path — unchanged behaviour.
 
@@ -1176,7 +1191,7 @@ def _transcribe_ct2(
     for seg in segments_iter:
         if cancel_event is not None and cancel_event.is_set():
             break
-        kept = not _is_nonspeech_ct2_segment(seg, speech)
+        kept = not (whole_file and speech == []) and not _is_nonspeech_ct2_segment(seg, speech)
         if kept:
             results.extend(
                 resegment.split_segment(seg.start, seg.end, seg.text, getattr(seg, "words", None), sentence_rules)

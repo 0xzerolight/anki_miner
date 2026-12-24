@@ -2,8 +2,9 @@
 
 D16-C: a queue someone spent twenty minutes assembling is not thrown away when
 the app closes. One JSON file per queue under
-``<home>/runtime_state/queues/<key>.json``, written on close and offered back on
-the next launch through :mod:`~anki_miner.gui.controllers.recovery_controller`.
+``<home>/runtime_state/queues/<key>.json``, written on close and as a run starts
+and finishes items, and offered back on the next launch through
+:mod:`~anki_miner.gui.controllers.recovery_controller`.
 
 Three rules shape everything here:
 
@@ -288,8 +289,8 @@ def snapshot_path(key: str) -> Path:
 def save(snapshot: QueueSnapshot) -> None:
     """Write ``snapshot`` atomically, or remove the file when it is empty.
 
-    Best-effort by construction: this runs from ``closeEvent``, and a read-only
-    home or a full disk must not stop the window from closing.
+    Best-effort by construction: this runs from ``closeEvent`` and during a run,
+    and a read-only home or a full disk must stop neither.
     """
     try:
         path = snapshot_path(snapshot.key)

@@ -156,11 +156,11 @@ class TestLaunchRunStart:
         tab._launch_run([_make_item()])
         worker = tab.worker_thread
 
-        worker.item_started.connect.assert_called_once_with(tab._on_item_started)
+        worker.item_started.connect.assert_any_call(tab._on_item_started)
         worker.item_progress.connect.assert_called_once_with(tab._on_item_progress)
-        worker.item_finished.connect.assert_called_once_with(tab._on_item_finished)
+        worker.item_finished.connect.assert_any_call(tab._on_item_finished)
         worker.queue_finished.connect.assert_called_once_with(tab._on_queue_finished)
-        worker.finished.connect.assert_called_once_with(tab._on_worker_finished)
+        worker.finished.connect.assert_any_call(tab._on_worker_finished)
         # error is wired to the combined log+flag slot (sets _run_failed so the
         # terminal bar state reads Failed, then appends to the log).
         worker.error.connect.assert_called_once_with(tab._on_run_error)

@@ -4434,6 +4434,33 @@ class TestPerCallSubtitleOffset:
         assert words[0].end_time == pytest.approx(1.0)
         assert words[0].duration == pytest.approx(1.0)
 
+    def test_a_line_the_offset_moves_before_zero_is_not_mined(self, test_config, tmp_path):
+        """A line that ends at or before 0 has no video to cut: no word, on a fresh parse or a cached one.
+        The line list keeps it, so lists read at two offsets still pair up."""
+        sub_file, mock_subs = self._fixture(tmp_path)
+
+        with (
+            patch("anki_miner.services.subtitle_parser.pysubs2.load", return_value=mock_subs),
+            patch("anki_miner.services.subtitle_parser.get_shared_tagger", return_value=self._tagger()),
+        ):
+            service = SubtitleParserService(test_config)
+            for _ in ("fresh", "cached"):
+                words, index = service.parse_subtitle_file_with_index(sub_file, subtitle_offset=-3.0)
+                assert words == [] and index == []
+            assert len(service.parse_subtitle_file(sub_file, subtitle_offset=0.0)) == 1
+            assert service.count_lemmas(sub_file) == {"食べる": 1}
+            assert service.parse_raw_entries(sub_file, -3.0) == [(0.0, 0.0, "食べる")]
+
+    def test_a_line_at_zero_is_mined_when_there_is_no_offset(self, test_config, tmp_path):
+        sub_file, _ = self._fixture(tmp_path)
+        mock_subs = self._make_mock_subs([("食べる", 0, 0)])
+
+        with (
+            patch("anki_miner.services.subtitle_parser.pysubs2.load", return_value=mock_subs),
+            patch("anki_miner.services.subtitle_parser.get_shared_tagger", return_value=self._tagger()),
+        ):
+            assert len(SubtitleParserService(test_config).parse_subtitle_file(sub_file, 0.0)) == 1
+
 
 # ---------------------------------------------------------------------------
 # OVH-006 — ASS/SSA Comment lines must be skipped

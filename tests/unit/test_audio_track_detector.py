@@ -16,6 +16,7 @@ from anki_miner.utils.audio_track_detector import (
     find_japanese_audio_stream,
     get_media_duration_seconds,
     get_primary_video_codec,
+    has_video_stream,
     list_audio_streams,
     list_subtitle_streams,
 )
@@ -840,3 +841,19 @@ class TestFfprobeCommandLogging:
         detail = next(m for m in (r.getMessage() for r in caplog.records) if "argv=" in m and "rc=1" in m)
         assert "format=duration" in detail
         assert "boom" in detail
+
+
+class TestHasVideoStream:
+    @pytest.mark.parametrize(
+        ("returncode", "stdout", "expected"),
+        [(0, '{"streams": [{"index": 0}]}', True), (0, '{"streams": []}', False), (1, "{}", None)],
+    )
+    def test_a_probe_that_ran(self, tmp_path, returncode, stdout, expected):
+        proc = MagicMock(returncode=returncode, stdout=stdout, stderr="")
+        with patch(f"{MODULE}.subprocess.run", return_value=proc):
+            assert has_video_stream(tmp_path / "v.mkv") is expected
+
+    @pytest.mark.parametrize("error", [FileNotFoundError("ffprobe"), subprocess.TimeoutExpired("ffprobe", 30)])
+    def test_a_probe_that_did_not_run_says_nothing_about_the_file(self, tmp_path, error):
+        with patch(f"{MODULE}.subprocess.run", side_effect=error):
+            assert has_video_stream(tmp_path / "v.mkv") is True

@@ -579,7 +579,10 @@ class BatchProcessingTab(FolderSeriesScreenBase):
             # construction) leaves the buttons stranded in the running state.
             worker.finished.connect(self._restore_buttons)
             worker.finished.connect(self._on_run_thread_finished)
+            for boundary in (worker.item_started, worker.item_completed, worker.item_failed, worker.finished):
+                boundary.connect(self._save_queue_state)
 
+            self._save_queue_state()
             worker.start()
         except Exception as exc:  # noqa: BLE001 - the run never began; surface and recover
             logger.exception("BatchProcessingTab failed to start the queue worker")

@@ -25,6 +25,8 @@ _FIELD_MARKERS = (" not found on note type '", " mapped more than once ", " must
 _NO_DICTIONARY = "No usable offline dictionary is installed"
 #: ``resource_staleness.format_stale_family_message``: the names, then the page.
 _STALE_RE = re.compile(r"('.+') needs? reimport after the app upgrade — Settings → ([^→\n]+) →")
+_NO_PICTURE = "This file has no video picture"
+_VIDEO_UNREADABLE = "This video file cannot be read"
 _ANKI_BUSY = "Anki is busy syncing"
 _ANKI_SILENT = "Anki accepted the connection but did not answer"
 
@@ -94,6 +96,10 @@ def known_run_failure(details: str) -> KnownRunFailure | None:
             ),
             "anki",
         )
+    if _NO_PICTURE in details:
+        return KnownRunFailure(QCoreApplication.translate("MiningTabBase", "This file has no video picture."))
+    if _VIDEO_UNREADABLE in details:
+        return KnownRunFailure(QCoreApplication.translate("MiningTabBase", "This video file cannot be read."))
     if _NO_DICTIONARY in details:
         return KnownRunFailure(
             QCoreApplication.translate(

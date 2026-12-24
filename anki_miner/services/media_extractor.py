@@ -31,7 +31,7 @@ from anki_miner.utils import (
     list_audio_streams,
     safe_filename,
 )
-from anki_miner.utils.audio_track_detector import TitleLanguage, pick_audio_stream
+from anki_miner.utils.audio_track_detector import TitleLanguage, has_video_stream, pick_audio_stream
 from anki_miner.utils.ffmpeg_resolver import binary_available, resolve_ffmpeg, resolve_ffprobe
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import log_summary
@@ -465,6 +465,10 @@ class MediaExtractorService:
     def ffmpeg_available(self) -> bool:
         """Whether the ffmpeg every cut would run is there. A path lookup, not a launch."""
         return binary_available(resolve_ffmpeg(self.config))
+
+    def has_picture(self, video_file: Path) -> bool | None:
+        """Whether *video_file* has a picture to cut; None when it cannot be read."""
+        return has_video_stream(video_file, resolve_ffprobe(self.config))
 
     def media_plan(self, source: Path, word: TokenizedWord, track: int | None) -> dict[str, object] | None:
         """Describe only combinations covered by the versioned still + MP3 contract."""

@@ -96,6 +96,7 @@ def assess_clip(
         ct2_model_session=session,
         language=language,
         detail=detail,
+        whole_file=False,  # a cut of a longer track: the VAD can miss the one line in it
     )
     ratio, speech_db, background_db = _speech_levels(samples, rate, detail.speech)
     return ClipAssessment(

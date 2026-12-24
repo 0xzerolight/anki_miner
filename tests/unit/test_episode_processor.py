@@ -18,6 +18,7 @@ from anki_miner.exceptions.youtube import (
     TranscriptionFailedError,
     TranscriptionProducedNothingError,
 )
+from anki_miner.gui.utils.run_failure import known_run_failure
 from anki_miner.models import (
     AnkiWriteState,
     CardPayload,
@@ -565,6 +566,47 @@ class TestProcessEpisode:
         assert result.cards_created == 0
         assert len(result.errors) > 0
         mock_services["definition_service"].get_definitions_batch.assert_not_called()
+
+    @pytest.mark.parametrize(
+        ("has_picture", "message"),
+        [(False, "This file has no video picture."), (None, "This video file cannot be read.")],
+    )
+    def test_a_file_without_a_picture_stops_before_the_review(
+        self, processor, mock_services, tmp_path, has_picture, message
+    ):
+        words = [_make_word()]
+        mock_services["subtitle_parser"].parse_subtitle_file_with_index.return_value = (words, [])
+        mock_services["anki_service"].get_existing_vocabulary.return_value = set()
+        mock_services["word_filter"].filter_unknown.return_value = words
+        mock_services["media_extractor"].has_picture.return_value = has_picture
+        reviewed: list[list] = []
+
+        result = processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass", curation_callback=reviewed.append)
+
+        assert result.errors == [message]
+        assert reviewed == []
+        mock_services["media_extractor"].extract_media_batch.assert_not_called()
+        known = known_run_failure(message)
+        assert known is not None and known.summary == message
+
+    @pytest.mark.parametrize("skipped", ["no picture field", "audiobook"])
+    def test_a_file_without_a_picture_mines_when_no_picture_is_cut(self, skipped, test_config, mock_services, tmp_path):
+        config = test_config
+        if skipped == "no picture field":
+            config = replace(test_config, anki_fields={**test_config.anki_fields, "picture": ""})
+        processor = build_processor(config=config, presenter=NullPresenter(), **mock_services)
+        word = _make_word()
+        mock_services["subtitle_parser"].parse_subtitle_file.return_value = [word]
+        mock_services["anki_service"].get_existing_vocabulary.return_value = set()
+        mock_services["word_filter"].filter_unknown.return_value = [word]
+        mock_services["media_extractor"].has_picture.return_value = False
+        mock_services["media_extractor"].extract_media_batch.return_value = [(word, _make_media("w"))]
+        mock_services["definition_service"].get_definitions_batch.return_value = ["1. to eat"]
+        mock_services["anki_service"].create_cards_batch.return_value = [1]
+
+        result = processor.process_episode(tmp_path / "v.m4b", tmp_path / "s.ass", audio_only=skipped == "audiobook")
+
+        assert result.cards_created == 1
 
     def test_unmapped_picture_and_audio_skip_media_generation(self, test_config, mock_services, tmp_path):
         fields = dict(test_config.anki_fields)

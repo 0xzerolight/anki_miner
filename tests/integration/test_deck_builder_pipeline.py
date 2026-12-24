@@ -48,8 +48,16 @@ from anki_miner.models.media import MediaData
 from anki_miner.models.word import TokenizedWord
 from anki_miner.presenters import NullPresenter
 from anki_miner.services.corpus_aggregator import build_preview, rank_select
+from anki_miner.services.media_extractor import MediaExtractorService
 
 _DUPLICATE_ERROR = "cannot create note because it is a duplicate"
+
+
+@pytest.fixture(autouse=True)
+def _videos_have_a_picture(monkeypatch):
+    """The fixture videos are empty files and every cut is stubbed, so the picture check must not probe them."""
+    monkeypatch.setattr(MediaExtractorService, "has_picture", lambda self, video_file: True)
+
 
 # --------------------------------------------------------------------------- #
 # Shared helpers

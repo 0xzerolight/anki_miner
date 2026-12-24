@@ -752,6 +752,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         self._confirmed_selection = (mode, value)
         worker.confirm(mode, value)
         self._apply_run_state("building")
+        self._save_queue_state()
 
     def _cancel_published_task(self) -> None:
         """Route a registry cancel request into this screen's own Cancel."""
@@ -881,6 +882,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         if self._from_superseded_worker():
             return
         self._apply_run_state("idle")
+        self._save_queue_state()
 
     def _closing_line(self, cards_created: int) -> str:
         """The Activity Log's closing line: cards, deck, and coverage when known.
