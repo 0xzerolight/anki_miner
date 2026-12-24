@@ -32,6 +32,7 @@ from lxml import etree, html  # type: ignore[import-untyped]
 from anki_miner.services.reading._util import _line_join
 from anki_miner.services.reading.epub_source import _walk_body
 from anki_miner.utils.logging_ext import log_summary
+from anki_miner.utils.subtitle_encoding import is_utf8_codec, mostly_utf8
 from anki_miner.utils.url_redaction import split_loggable_url
 
 if TYPE_CHECKING:
@@ -483,7 +484,9 @@ def decode_page(raw: bytes, content_type: str = "") -> str:
     """Decode a page body: a UTF-8 BOM, the header's charset, ``<meta charset>``, then detection.
 
     A named charset that is unknown or does not fit the bytes falls through to
-    the next rung; charset-normalizer (already a dependency) is the last
+    the next rung, but a page named UTF-8 that is UTF-8 save a few stray bytes
+    (a description cut in mid-character) stays UTF-8, or detection garbles
+    every accent on it; charset-normalizer (already a dependency) is the last
     guess, and UTF-8 with replacement characters the floor.
     """
     if raw.startswith(b"\xef\xbb\xbf"):
@@ -500,7 +503,8 @@ def decode_page(raw: bytes, content_type: str = "") -> str:
         try:
             return raw.decode(encoding)
         except (LookupError, UnicodeError):  # UnicodeError: the "undefined" codec
-            continue
+            if is_utf8_codec(encoding) and mostly_utf8(raw):
+                return raw.decode("utf-8", errors="replace")
     best = from_bytes(raw).best()
     if best is not None:
         return str(best)

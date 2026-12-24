@@ -599,6 +599,17 @@ def test_a_declared_latin1_page_decodes_as_windows_1252_like_a_browser(label: st
     assert decode_page(raw, content_type) == text
 
 
+def test_a_utf8_page_with_one_broken_character_stays_utf8() -> None:
+    """A CMS that cuts the description by bytes leaves half a character; a browser replaces only that."""
+    body = "<p>" + "Le chemin est long, mais la vue est belle dès l’aube. " * 20 + "</p>"
+    raw = b'<html><head><meta charset="utf-8"><meta name="description" content="Au caf\xc3"></head>' + body.encode()
+
+    page = decode_page(raw, "text/html; charset=utf-8")
+
+    assert body in page
+    assert page.count("\ufffd") == 1
+
+
 def test_fetch_prefers_the_header_charset_and_names_the_site_after_redirects() -> None:
     response = _FakeResponse(
         _NEWS_JA.encode("utf-8"), content_type="text/html; charset=UTF-8", url="https://news.example.jp/a/1"
