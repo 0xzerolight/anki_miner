@@ -2569,6 +2569,17 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             return ("✗", 1.0, self.tr("No pronunciation audio found"))
         return ("-", float("inf"), self.tr("Not checked yet"))
 
+    def _audio_state(self, idx: int) -> bool | None:
+        """The Audio cell's state for ``idx``: unknown once an edit mines another word.
+
+        The probe and the prefetch both checked the original word.
+        """
+        word = self._words[idx]
+        edit = self._sentence_edits.get(idx)
+        if edit is not None and edit.mined_form != word.mined_form:
+            return None
+        return word.expression_audio_available
+
     def _translation_cell_values(self, idx: int) -> tuple[tuple[int, str, str, str], ...]:
         """``(column, text, tooltip, copy_text)`` for the Translation column.
 
@@ -3263,7 +3274,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             return
         item = self.table.item(row, AUDIO_COLUMN)
         if item is not None:
-            text, sort_value, tooltip = self._audio_cell_value(found)
+            text, sort_value, tooltip = self._audio_cell_value(self._audio_state(index))
             update_table_item(item, text, sort_value=sort_value, tooltip=tooltip)
 
     def _write_pick_cells(self, row: int, idx: int, chosen: TokenizedWord) -> None:
@@ -3288,6 +3299,10 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             item = self.table.item(row, column)
             if item is not None:
                 update_table_item(item, text, tooltip=tooltip, copy_text=copy_text)
+        audio_item = self.table.item(row, AUDIO_COLUMN)
+        if audio_item is not None:
+            text, sort_value, audio_tooltip = self._audio_cell_value(self._audio_state(idx))
+            update_table_item(audio_item, text, sort_value=sort_value, tooltip=audio_tooltip)
         # A candidate variant inherits the primary's rank, so this is a
         # no-op for a sentence pick; an edited row's token has none yet.
         for column, text, sort_value in self._rank_cell_values(chosen):

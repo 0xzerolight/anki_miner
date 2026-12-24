@@ -148,3 +148,44 @@ def test_a_users_own_hide_survives_a_run_without_expression_audio(qtbot):
     qtbot.addWidget(dlg)
 
     assert dlg.table.isColumnHidden(AUDIO_COLUMN)
+
+
+def _edited(surface: str) -> TokenizedWord:
+    word = _word(surface)
+    word.mined_form_override = surface
+    return word
+
+
+def test_an_edit_to_another_word_is_not_checked_yet(qtbot):
+    dlg = WordCurationDialog([_word("時給", True)], expression_audio_fetch_fn=_fetch)
+    qtbot.addWidget(dlg)
+
+    dlg._apply_sentence_edit(0, _edited("持久"))
+
+    cell = dlg.table.item(0, AUDIO_COLUMN)
+    assert (cell.text(), cell.toolTip()) == ("-", "Not checked yet")
+
+    dlg._reset_sentence_edit(0)
+    assert dlg.table.item(0, AUDIO_COLUMN).text() == "✓"
+
+
+def test_a_late_check_of_the_old_word_does_not_paint_an_edited_row(qtbot):
+    words = [_word("時給", None)]
+    dlg = WordCurationDialog(words, expression_audio_fetch_fn=_fetch)
+    qtbot.addWidget(dlg)
+    dlg._apply_sentence_edit(0, _edited("持久"))
+
+    dlg.set_expression_audio_state(0, True)
+
+    assert dlg.table.item(0, AUDIO_COLUMN).text() == "-"
+    dlg._reset_sentence_edit(0)
+    assert dlg.table.item(0, AUDIO_COLUMN).text() == "✓"
+
+
+def test_an_edit_that_keeps_the_word_keeps_its_audio_state(qtbot):
+    dlg = WordCurationDialog([_word("時給", True)], expression_audio_fetch_fn=_fetch)
+    qtbot.addWidget(dlg)
+
+    dlg._apply_sentence_edit(0, _edited("時給"))
+
+    assert dlg.table.item(0, AUDIO_COLUMN).text() == "✓"
