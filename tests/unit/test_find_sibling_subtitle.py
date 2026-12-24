@@ -268,6 +268,27 @@ class TestSameEpisodeNumber:
         assert find_sibling_subtitle(tmp_path / "Show S01E01.mkv", language=JA) == tmp_path / "x S01E01.ja.srt"
 
 
+class TestBesideCondensedOutputs:
+    """Condense's own audio beside a video never hides the subtitle that video already had."""
+
+    def test_same_episode_still_pairs(self, tmp_path):
+        _folder(
+            tmp_path,
+            "Show.S01E01.mkv",
+            "Show.S01E02.mkv",
+            "Show.S01E01_condensed.mp3",
+            "Show.S01E01_condensed.srt",
+            "Show.S01E02_condensed.mp3",
+            "[Subs] Show - 01.ass",
+            "[Subs] Show - 02.ass",
+        )
+        assert find_sibling_subtitle(tmp_path / "Show.S01E01.mkv", language=JA) == tmp_path / "[Subs] Show - 01.ass"
+
+    def test_lone_video_still_pairs(self, tmp_path):
+        _folder(tmp_path, "Movie.1080p.mkv", "Movie.1080p_condensed.opus", "Movie.1080p_condensed.srt", "Film.ja.srt")
+        assert find_sibling_subtitle(tmp_path / "Movie.1080p.mkv", language=JA) == tmp_path / "Film.ja.srt"
+
+
 class TestLonePair:
     """Rule 4: the only video in its folder takes the only usable subtitle."""
 
