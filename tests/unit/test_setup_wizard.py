@@ -2165,6 +2165,27 @@ def test_resources_page_clears_stale_status_when_download_does_not_start(qtbot, 
     assert wiz.resources_page.download_button.isEnabled()
 
 
+def test_a_refused_download_says_why_on_both_pages(qtbot, wiz_config):
+    """Mining or the prewarm holds the indexed resources: the refusal must be readable."""
+    from anki_miner.gui.widgets.dialogs.setup_wizard import SetupWizard  # noqa: PLC0415
+
+    wiz = SetupWizard(wiz_config)
+    qtbot.addWidget(wiz)
+    wiz._release_resources = lambda: False
+    page = wiz.resources_page
+    done = wiz.done_page
+    done._results = {"ankiconnect": True, "deck": True, "note_type": True, "fields": True, "dictionary": False}
+
+    page._on_download_clicked()
+
+    refusal = "Another task is using the indexed resources"
+    assert refusal in page.status_label.text()
+    assert not page.status_label.isHidden()
+    assert refusal in done.summary_label.text()
+    assert 'href="download"' in done.summary_label.text()
+    assert page.download_button.isEnabled()
+
+
 # ---------------------------------------------------------------------------
 # ResourcesPage: the dictionary is required (D26)
 # ---------------------------------------------------------------------------

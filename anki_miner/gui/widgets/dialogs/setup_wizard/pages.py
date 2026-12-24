@@ -1539,6 +1539,7 @@ class ResourcesPage(_LiveCheckPage):
         self._download_language: str | None = None
         #: How the last run ended, for the Ready page: "", "failed" or "cancelled".
         self._download_ending = ""
+        self._refusal = ""
         #: The registry's latest detailed line for the running download.
         self._progress_text = ""
         self._registry: TaskRegistry | None = None
@@ -1653,6 +1654,7 @@ class ResourcesPage(_LiveCheckPage):
             # A finished run for the outgoing language describes nothing on screen now.
             self._session = None
             self._download_ending = ""
+            self._refusal = ""
             self._set_status("")
         specs = self.selected_specs()
         if specs:
@@ -1846,6 +1848,7 @@ class ResourcesPage(_LiveCheckPage):
 
         if self._download_running or self._download_waiting:
             return
+        self._refusal = ""
         self._set_status("")
         specs = self.selected_specs()
         if not specs:
@@ -1868,6 +1871,7 @@ class ResourcesPage(_LiveCheckPage):
             release_resources=self._wizard._release_resources,
             task_registry=registry,
             adopt_worker=self._wizard.register_worker,
+            blocked=self._on_download_refused,
             specs=specs,
             show_window=False,
         )
@@ -1885,6 +1889,12 @@ class ResourcesPage(_LiveCheckPage):
             registry.snapshot_changed.connect(self._on_registry_snapshot)
         self._render_progress()
         self.completeChanged.emit()
+        self.download_state_changed.emit()
+
+    def _on_download_refused(self, message: str) -> None:
+        """Mining or the prewarm holds the indexed resources: say so here and on the Ready page."""
+        self._refusal = message
+        self._set_status(_html_text(message))
         self.download_state_changed.emit()
 
     def _waiting_text(self) -> str:
@@ -2048,13 +2058,13 @@ class ResourcesPage(_LiveCheckPage):
             return _html_text(self.tr("Downloads: still running…"))
         if self._download_waiting:
             return _html_text(self._waiting_text())
-        if self._download_ending == "failed":
+        if self._download_ending == "failed" and not self._refusal:
             failed = self.tr("Dictionary: download failed.")
             retry = self.tr("Retry")
             return f'{_html_text(failed)} <a href="download">{_html_text(retry)}</a>'
-        missing = self.tr("Dictionary: not downloaded yet (required)")
+        line = self._refusal or self.tr("Dictionary: not downloaded yet (required)")
         download = self.tr("Download")
-        return f'{_html_text(missing)} <a href="download">{_html_text(download)}</a>'
+        return f'{_html_text(line)} <a href="download">{_html_text(download)}</a>'
 
 
 #: The final page's required checks, in the order they are reported. Optional
