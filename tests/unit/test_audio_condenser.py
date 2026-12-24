@@ -1583,6 +1583,23 @@ def test_resolve_subtitle_source_takes_a_tagged_sibling(tmp_path, monkeypatch):
     assert (sub, temp, failure) == (tagged, None, None)
 
 
+def test_condense_one_picked_track_beats_a_sibling(tmp_path, monkeypatch):
+    """A subtitle track the user picked is used even when a subtitle file sits beside the media."""
+    media = tmp_path / "ep01.mkv"
+    media.write_bytes(b"")
+    (tmp_path / "ep01.srt").write_text("1\n00:00:10,000 --> 00:00:11,000\nsibling\n", encoding="utf-8")
+    picked = _sub_stream(sub_index=1, codec="subrip")
+    monkeypatch.setattr(_RESOLVE_FFPROBE, lambda config: "ffprobe")
+    monkeypatch.setattr(_LIST_STREAMS, lambda m, ffprobe: [_sub_stream(sub_index=0, codec="subrip"), picked])
+    svc = _StubCondenser()
+
+    result = condense_one(svc, _make_config(tmp_path), media, None, tmp_path / "o.mp3", subtitle_track_override=1)
+
+    assert result.status is CondenseStatus.SUCCESS
+    assert [call["stream"] for call in svc.extract_calls] == [picked]
+    assert svc.condense_calls[0]["periods"] == [(500, 2500)]
+
+
 def test_condense_one_bitmap_only_reports_codecs(tmp_path, monkeypatch):
     media = tmp_path / "ep01.mkv"
     media.write_bytes(b"")
