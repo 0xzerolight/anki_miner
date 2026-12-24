@@ -896,7 +896,17 @@ class NoteTypePage(_WizardSection):
         self._notetypes_loaded = False
         # The note type the wizard was opened on: only its mapping is the user's
         # own on a re-run. One they pick here still takes its preset.
-        self._opened_note_type = wizard.working_config().anki_note_type
+        opened = wizard.working_config()
+        self._opened_note_type = opened.anki_note_type
+        self._opened_language = config_language(opened)
+        # Everything a look at another note type rewrites (sanitise, fill).
+        self._opened_mapping: dict[str, Any] = {
+            "anki_fields": opened.anki_fields,
+            "card_type": opened.card_type,
+            "card_type_marker_fields": opened.card_type_marker_fields,
+            "pitch_category_format": opened.pitch_category_format,
+            "bold_target_in_sentence": opened.bold_target_in_sentence,
+        }
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -1005,8 +1015,20 @@ class NoteTypePage(_WizardSection):
 
     def _write_notetype_to_config(self) -> None:
         name = self.current_note_type()
-        if name and name != self._wizard.working_config().anki_note_type:
-            self._wizard.update_working_config(replace(self._wizard.working_config(), anki_note_type=name))
+        config = self._wizard.working_config()
+        if not name or name == config.anki_note_type:
+            return
+        changes: dict[str, Any] = {"anki_note_type": name}
+        # Back on the opened note type after another one: its own mapping comes
+        # back with it, now and not when its fields arrive, because every close
+        # path persists the working config.
+        if (
+            config.first_run_setup_done
+            and name == self._opened_note_type
+            and config_language(config) == self._opened_language
+        ):
+            changes.update(self._opened_mapping)
+        self._wizard.update_working_config(replace(config, **changes))
 
     def stage_current_edits(self) -> None:
         """Stage editor state without fetching note-type fields."""
@@ -1288,6 +1310,7 @@ class NoteTypePage(_WizardSection):
         # close path persists the working config. First runs, a note type picked
         # here and a mapping that does not work yet still fill (D8/D13).
         if config.first_run_setup_done and note_type == self._opened_note_type and self.isComplete():
+            self.mapping_summary.setText("")
             self._update_guidance()
             self._show_field_problem()
             self.completeChanged.emit()

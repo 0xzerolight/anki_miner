@@ -3453,6 +3453,43 @@ def test_rerun_fills_a_note_type_the_user_picks_in_the_wizard(qtbot, monkeypatch
     assert after.anki_fields["sentence"] == "Sentence"
 
 
+def test_rerun_restores_the_opened_note_types_mapping_after_a_look_at_another(qtbot, monkeypatch):
+    """Lapis -> Basic -> Lapis on a re-run ends on the user's own Lapis mapping, not the preset."""
+    from anki_miner.gui.widgets.dialogs.setup_wizard import SetupWizard  # noqa: PLC0415
+
+    base = AnkiMinerConfig()
+    fields = dict(base.anki_fields)
+    fields.update({"expression_audio": "", "source": "", "definition": "Glossary", "glossary": ""})
+    config = replace(
+        base,
+        ankiconnect_url="http://127.0.0.1:8765",
+        anki_note_type="Lapis",
+        anki_fields=fields,
+        pitch_category_format="jp",
+        first_run_setup_done=True,
+    )
+    wiz = SetupWizard(config, start_page="anki")
+    qtbot.addWidget(wiz)
+    page = wiz.notetype_page
+    monkeypatch.setattr(page, "_fetch_fields", lambda *a, **kw: None)
+    page._on_notetypes_fetched(["Basic", "Lapis"])
+    page._on_fields_fetched("Lapis", _LAPIS_FIELDS)
+    opened = wiz.working_config()
+
+    page.select_note_type("Basic")
+    page._on_fields_fetched("Basic", ["Front", "Back"])
+    assert wiz.working_config().anki_fields["word"] == "Front"
+    page.select_note_type("Lapis")
+
+    # Closing before Lapis's fields arrive persists this config too.
+    assert wiz.working_config() == opened
+    page._on_fields_fetched("Lapis", _LAPIS_FIELDS)
+    assert wiz.working_config() == opened
+    assert page.isComplete()
+    # Basic's "Fields filled automatically" line does not describe this mapping.
+    assert page.mapping_summary.text() == ""
+
+
 def test_resources_page_activator_stands_down_after_an_in_wizard_language_change(qtbot, wiz_config, monkeypatch):
     """A Japanese download finishing after Back -> Chinese -> Next must not fill zh's chains."""
     from anki_miner.gui.widgets.dialogs import resource_download_dialog as dialog_mod  # noqa: PLC0415
