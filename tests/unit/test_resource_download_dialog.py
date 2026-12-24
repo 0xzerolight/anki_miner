@@ -703,6 +703,132 @@ def test_activation_is_not_attempted_when_nothing_succeeded(parent, monkeypatch,
     assert not session.window.retry_button.isVisible()
 
 
+def _result(spec: ResourceSpec, *, ok: bool) -> ResourceDownloadResult:
+    return ResourceDownloadResult(
+        spec.id, spec.kind, spec.display_name, spec.url, ok, "10 entries" if ok else "No internet connection."
+    )
+
+
+def _retry_rig(monkeypatch, tmp_path, parent, summaries, **kwargs):
+    """A session whose first and second runs end with ``summaries``; ``asked`` is what each run downloaded."""
+    workers = [_FakeWorker(summary) for summary in summaries]
+    queue = list(workers)
+    asked: list[list[str]] = []
+    outcomes: list = []
+
+    def build(specs, **_kwargs):
+        asked.append([spec.id for spec in specs])
+        return queue.pop(0)
+
+    # The dir name is per run: the first run removes its own at its end.
+    session, _dir = _start(monkeypatch, tmp_path, parent, workers[0], **kwargs)
+    monkeypatch.setattr(mod.tempfile, "mkdtemp", lambda **_kwargs: str(tmp_path / "again"))
+    queue.pop(0)
+    monkeypatch.setattr(mod, "ResourceDownloadWorker", build)
+    session.finished.connect(outcomes.append)
+    return session, workers, asked, outcomes
+
+
+def test_try_again_downloads_only_the_failed_items_into_the_same_list(parent, monkeypatch, tmp_path, qtbot):
+    good, bad, *_rest = RECOMMENDED_DEFAULT_SET
+    activated: list[list[str]] = []
+
+    def activate(summary):
+        activated.append([r.spec_id for r in summary.succeeded])
+        return create_default_config()
+
+    session, workers, asked, outcomes = _retry_rig(
+        monkeypatch,
+        tmp_path,
+        parent,
+        [
+            ResourceDownloadSummary(results=[_result(good, ok=True), _result(bad, ok=False)], requested_count=2),
+            ResourceDownloadSummary(results=[_result(bad, ok=True)], requested_count=1),
+        ],
+        activate=activate,
+    )
+    _drain(qtbot, workers[0])
+    qtbot.waitUntil(lambda: len(outcomes) == 1, timeout=3000)
+    window = session.window
+    assert window.try_again_button.isVisible()
+    assert not window.retry_button.isVisible()
+
+    window.try_again_button.click()
+
+    assert asked == [[bad.id]]
+    assert session.window is window
+    assert not window.try_again_button.isVisible()
+    assert window.cancel_button.isVisible() and window.cancel_button.isEnabled()
+    _drain(qtbot, workers[1])
+    qtbot.waitUntil(lambda: len(outcomes) == 2, timeout=3000)
+
+    assert activated == [[good.id], [bad.id]]  # the first item is already on
+    assert [(r.spec_id, r.ok) for r in outcomes[-1].summary.results] == [(good.id, True), (bad.id, True)]
+    assert outcomes[-1].activated is True
+    assert window.resource_label.text() == "Resources Installed"
+    assert not window.try_again_button.isVisible()
+
+
+def test_a_failed_retry_keeps_the_first_result_and_offers_it_again(parent, monkeypatch, tmp_path, qtbot):
+    good, bad, *_rest = RECOMMENDED_DEFAULT_SET
+    session, workers, _asked, outcomes = _retry_rig(
+        monkeypatch,
+        tmp_path,
+        parent,
+        [
+            ResourceDownloadSummary(results=[_result(good, ok=True), _result(bad, ok=False)], requested_count=2),
+            ResourceDownloadSummary(results=[_result(bad, ok=False)], requested_count=1),
+        ],
+        activate=lambda _s: create_default_config(),
+    )
+    _drain(qtbot, workers[0])
+    qtbot.waitUntil(lambda: len(outcomes) == 1, timeout=3000)
+
+    session.window.try_again_button.click()
+    _drain(qtbot, workers[1])
+    qtbot.waitUntil(lambda: len(outcomes) == 2, timeout=3000)
+
+    assert outcomes[-1].activated is True
+    assert session.window.resource_label.text() == "Resources Partially Installed"
+    assert good.display_name in session.window.results_label.text()
+    assert session.window.try_again_button.isVisible()
+
+
+def test_both_retries_show_one_accent(parent, monkeypatch, tmp_path, qtbot):
+    good, bad, *_rest = RECOMMENDED_DEFAULT_SET
+    worker = _FakeWorker(ResourceDownloadSummary(results=[_result(good, ok=True), _result(bad, ok=False)]))
+    session, _dir = _start(monkeypatch, tmp_path, parent, worker, activate=lambda _s: None)
+
+    _drain(qtbot, worker)
+    qtbot.waitUntil(lambda: session.window.retry_button.isVisible(), timeout=3000)
+
+    assert session.window.try_again_button.isVisible()
+    assert session.window.try_again_button.objectName() == "primary"
+    assert session.window.retry_button.objectName() == "secondary"
+
+
+def test_try_again_refuses_another_mining_language(parent, monkeypatch, tmp_path, qtbot):
+    """The failed rows belong to the first language's catalogue."""
+    bad = RECOMMENDED_DEFAULT_SET[0]
+    configs = [create_default_config(), replace(create_default_config(), language="zh")]
+    parent.status_label = QLabel(parent)
+    session, workers, asked, outcomes = _retry_rig(
+        monkeypatch,
+        tmp_path,
+        parent,
+        [ResourceDownloadSummary(results=[_result(bad, ok=False)], requested_count=1)],
+        acquire=lambda: (configs.pop(0), lambda: None),
+    )
+    _drain(qtbot, workers[0])
+    qtbot.waitUntil(lambda: len(outcomes) == 1, timeout=3000)
+
+    session.window.try_again_button.click()
+
+    assert asked == []
+    assert "has changed" in parent.status_label.text()
+    assert session.window.try_again_button.isVisible()
+
+
 # ---------------------------------------------------------------------------
 # The label the owner actually asked for
 # ---------------------------------------------------------------------------
