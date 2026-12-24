@@ -139,3 +139,11 @@ def test_no_tile_label_is_cut_off_at_the_minimum_size(qtbot):
             assert label.width() >= label.sizeHint().width(), label.text()
     finally:
         app.removeTranslator(translator)
+
+
+def test_undo_is_disabled_with_a_reason_while_mining(qtbot):
+    dialog = ResultsDialog(_result(2), undo_callback=None)
+    qtbot.addWidget(dialog)
+
+    assert dialog._undo_button.isEnabled() is False
+    assert dialog._undo_button.toolTip() == "Undo is available when mining finishes."

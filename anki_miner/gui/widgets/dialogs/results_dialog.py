@@ -54,7 +54,8 @@ class ResultsDialog(EnhancedDialog):
             parent: Optional parent widget
             undo_callback: Optional BLOCKING callback that accepts card IDs and
                 returns the deleted count. Run off the GUI thread — must not
-                touch Qt widgets.
+                touch Qt widgets. None while a run is mining: the button stays,
+                disabled, and says why.
             on_undo_committed: Optional GUI-thread callback invoked with the
                 deleted count after a successful undo (used to decrement the
                 session card counter).
@@ -176,13 +177,16 @@ class ResultsDialog(EnhancedDialog):
         if isinstance(report, NotMinedReport) and (report.mined or report.words):
             self._export_button = self.add_button(self.tr("Export words…"), "secondary", self._on_export_words)
 
-        # Add undo button if callback and card IDs are available
-        if self._undo_callback and self.processing_result.card_ids:
+        # Add undo button if card IDs are available
+        if self.processing_result.card_ids:
             self._undo_button = self.add_button(
                 self._undo_button_text(len(self.processing_result.card_ids)),
                 "danger",
                 self._on_undo_clicked,
             )
+            if self._undo_callback is None:
+                self._undo_button.setEnabled(False)
+                self._undo_button.setToolTip(self.tr("Undo is available when mining finishes."))
 
         # Add close button using EnhancedDialog method
         self._close_button = self.add_close_button(self.tr("Close"))
