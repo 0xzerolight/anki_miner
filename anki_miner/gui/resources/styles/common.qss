@@ -171,16 +171,17 @@ QPushButton#iconButton {
     border-radius: ${border-radius-default}px;
 }
 
+/* Theme gallery: a family's name, over the themes in it. */
+QLabel#theme-family {
+    font-weight: 600;
+}
+
 /* Theme gallery: the favorite star on a card and on a family header. Geometry
  * (box size + glyph font-size) is set in Python, from theme_gallery._star_geometry
  * (a data_row_height() read off the star's own anchor widget), so it tracks
  * the text scale instead of a flat pixel constant; this rule only carries the
  * chrome that the QSS pipeline owns. Color rules live further down with the
  * other themed button rules. */
-QLabel#theme-family {
-    font-weight: 600;
-}
-
 QToolButton#starToggle {
     background: transparent;
     border: none;
@@ -855,7 +856,6 @@ QLabel#helper-text {
     qproperty-indent: 0;
     font-size: ${font-size-caption}px;
     padding: 2px 0;
-    qproperty-indent: 0;
     border-radius: ${border-radius-small}px;
     margin-top: ${spacing-xxs}px;
 }

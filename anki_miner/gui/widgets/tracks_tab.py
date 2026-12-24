@@ -60,7 +60,7 @@ from anki_miner.utils.i18n import tr_format
 
 #: Typing a path fires path_changed per keystroke; list the tracks once it settles.
 _PROBE_DEBOUNCE_MS = 300
-#: Rows the table shows before it scrolls (a floor in rows, not pixels).
+#: Rows the table shows before it scrolls (a cap in rows, not pixels).
 _MAX_VISIBLE_ROWS = 6
 _NO_VALUE = "—"
 #: Codec names a learner recognises; anything else shows ffprobe's name upper-cased.

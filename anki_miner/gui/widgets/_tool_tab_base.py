@@ -462,8 +462,9 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         """Add the Output row: current folder, Choose Folder…, and a hidden Reset.
 
         The card's "Output" heading is the row's caption, so ``output_label``
-        only names the value for a screen reader. The three captions come from the caller's ``self.tr(...)``, so each keeps
-        the calling tab's tr-context (see the module docstring). The row starts on
+        only names the value for a screen reader. The three captions come from
+        the caller's ``self.tr(...)``, so each keeps the calling tab's tr-context
+        (see the module docstring). The row starts on
         ``self._strings.output_default`` and is driven by the two slots above.
         """
         out_row = self._add_value_row(layout)
