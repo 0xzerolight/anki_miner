@@ -136,6 +136,7 @@ class BookSyncWorker(FileQueueWorker):
             return  # A cancel is a run-level outcome, never a book that failed to load.
         except Exception as exc:  # noqa: BLE001 — a shelf moves on to its next book; one book re-raises
             if raise_on_failure:
+                self.fatal_exception = exc  # the tab blames the book, not the audio
                 raise
             logger.warning(
                 "booksync_worker: could not load %s: %s: %s", self._jobs[job_idx].book, type(exc).__name__, exc

@@ -123,6 +123,10 @@ class BookSyncTab(_ToolTabBase):
     def _item_total(self) -> int:
         return self._total_files
 
+    def _typed_problem_summary(self, exc: BaseException) -> str | None:
+        """A one-book run that stopped before its first file: its book did not load."""
+        return self.tr("The book could not be opened.")
+
     # ------------------------------------------------------------------
     # Config refresh
     # ------------------------------------------------------------------

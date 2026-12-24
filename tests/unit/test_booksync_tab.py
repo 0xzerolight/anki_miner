@@ -15,6 +15,7 @@ import pytest
 
 pytest.importorskip("PyQt6.QtWidgets")
 
+from anki_miner.exceptions import SetupError
 from anki_miner.gui.widgets.booksync_tab import BookSyncTab
 from anki_miner.models import TerminalOutcome
 from tests.unit._tool_tab_harness import make_config as _make_config
@@ -147,6 +148,19 @@ def test_single_file_starts_worker_with_audio_book_and_options(qtbot, tmp_path):
     assert worker._started and tab.worker_thread is worker
     assert not tab.sync_button.isEnabled() and not tab.cancel_button.isHidden()
     assert tab._item_total() == 1
+
+
+def test_a_book_that_will_not_open_is_named_in_the_banner(qtbot, tmp_path):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab._total_files = 1
+    tab.worker_thread = MagicMock(fatal_exception=SetupError("'X.epub' is DRM-protected and cannot be mined."))
+
+    tab._on_run_error("'X.epub' is DRM-protected and cannot be mined.")
+
+    issue = tab.issue_banner().current_issue()
+    assert issue.summary == "The book could not be opened."
+    assert issue.details == "'X.epub' is DRM-protected and cannot be mined."
+    tab.worker_thread = None
 
 
 def test_folder_mode_natural_sorts_and_filters(qtbot, tmp_path):
