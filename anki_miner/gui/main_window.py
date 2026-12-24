@@ -1716,12 +1716,10 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         """Make in-place updates live: the chains stay as they are, and the Settings rows repaint."""
         from anki_miner.gui.utils.resource_setup import apply_update_summary
 
-        activated = self._activate_downloaded_resources(summary, apply=apply_update_summary)
-        if activated is not None:
-            self._repaint_resource_chains()
-        return activated
+        return self._activate_downloaded_resources(summary, apply=apply_update_summary)
 
     def _repaint_resource_chains(self) -> None:
+        """Rescan the Settings resource lists after something outside them installed an index."""
         settings_idx = self._settings_tab_index()
         if settings_idx < 0:
             return
@@ -1838,6 +1836,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
                 )
                 return None
             self.update_config(new_config)
+            self._repaint_resource_chains()
             self._clear_resource_download_issue()
             return new_config
 
@@ -1899,6 +1898,8 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             first_run_setup_done=setup_done,
         )
         self.update_config(merged)
+        # Its Resources page may have installed dictionaries and sources.
+        self._repaint_resource_chains()
         # A language the wizard changed is as durable as one the Settings
         # selector changed and owes the same: evict the outgoing tagger,
         # prewarm the incoming one, re-point the surfaces. Not the guarded
@@ -2917,6 +2918,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             "info",
         )
         self.config_refreshed.emit(self.config)
+        self._repaint_resource_chains()
 
     def _on_jmdict_migration_unfinished(self, error: str) -> None:
         """Replace the "Preparing…" line when no index came of it."""

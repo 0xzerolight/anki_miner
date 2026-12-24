@@ -336,6 +336,7 @@ _CHAIN_PANELS = [
     ("frequency_panel", "set_freqs_root", "_freqs_root"),
     ("pitch_panel", "set_pitch_root", "_pitch_root"),
     ("audio_panel", "set_packs_root", "_packs_root"),
+    ("dictionary_panel", "set_dicts_root", "_dicts_root"),
 ]
 
 
@@ -421,3 +422,13 @@ def test_dicts_root_setter_still_syncs_its_selector(tab, tmp_path):
     tab.dictionary_panel.set_dicts_root(new_root)
 
     assert Path(tab.dictionary_panel.dicts_root_selector.get_path()) == new_root
+
+
+def test_an_unchanged_dicts_root_still_puts_its_selector_back(tab, tmp_path):
+    panel = tab.dictionary_panel
+    root = panel._dicts_root
+    panel.dicts_root_selector.set_path(str(tmp_path / "typed-but-not-saved"))
+
+    panel.set_dicts_root(root)
+
+    assert Path(panel.dicts_root_selector.get_path()) == root
