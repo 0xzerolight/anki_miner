@@ -439,6 +439,21 @@ def test_a_section_that_is_a_list_of_links_or_books_is_dropped(items: list[str])
     assert _wiki_paragraphs(section) == _WIKI_PROSE
 
 
+def _post_text(page: str) -> list[str]:
+    article = extract_article(page, "https://news.example.com/hike", rules=get_profile("en").sentence_rules)
+    return article.text.split("\n\n")
+
+
+def test_paragraphs_in_wrapper_boxes_of_their_own_are_all_kept() -> None:
+    """BBC News puts each paragraph in three divs of its own; the article is what holds the boxes."""
+    blocks = "".join(
+        f'<div data-component="text-block"><div class="grid"><div class="grid-item"><p>{text}</p></div></div></div>'
+        for text in _POST
+    )
+
+    assert _post_text(f"<html><body><main><article>{blocks}</article></main></body></html>") == _POST
+
+
 def test_source_label_with_only_a_site() -> None:
     assert WebArticle(url="u", title="", site="example.com", text="x").source_label == "example.com"
 

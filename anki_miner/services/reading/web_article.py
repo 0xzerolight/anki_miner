@@ -6,7 +6,7 @@ The method is the classic text-density one: drop what is never article text
 (scripts, navigation, asides, footers, forms, share and comment blocks,
 captions, the figures and labels of data tables), score each paragraph-like
 block by its length and punctuation, credit the score to the block's parent
-and half to its grandparent, discount a container by how much of its text is
+and half to its grandparent (a ``div`` around one block is no parent), discount a container by how much of its text is
 link text, and keep the best container's paragraphs. The paragraphs come from
 the EPUB loader's own walker (``epub_source._walk_body``), so a web page and a
 book chapter break into paragraphs the same way.
@@ -283,14 +283,41 @@ def _scored_blocks(root) -> Iterator[tuple[Any, float]]:
             yield el, 1.0 + len(_PUNCTUATION.findall(text)) + min(len(text) // 100, 3)
 
 
+def _holds_other_text(parent, el) -> bool:
+    """True when ``parent`` holds text outside its child ``el``."""
+    if _clean(parent.text or ""):
+        return True
+    return any(
+        _clean(child.tail or "") or (child is not el and isinstance(child.tag, str) and _clean(child.text_content()))
+        for child in parent
+    )
+
+
+def _holder(el, body):
+    """The parent of ``el``, past each ``div`` that holds no text but ``el``'s (at most ``body``).
+
+    A box around one paragraph is part of the paragraph, not what holds the
+    article: BBC News wraps each one in three divs of its own, and credit that
+    stopped on those boxes kept only the longest paragraph of the page. Only
+    ``div`` boxes: a table row left with one cell must keep its credit, or a
+    wiki's biggest table outscores the article.
+    """
+    if el is body:
+        return None
+    parent = el.getparent()
+    while parent is not None and parent.tag == "div" and parent is not body and not _holds_other_text(parent, el):
+        el, parent = parent, parent.getparent()
+    return parent
+
+
 def _best_container(body):
     scores: dict[object, float] = {}
     for el, score in _scored_blocks(body):
-        parent = el.getparent()
+        parent = _holder(el, body)
         if parent is None:
             continue
         scores[parent] = scores.get(parent, 0.0) + score
-        grandparent = parent.getparent()
+        grandparent = _holder(parent, body)
         if grandparent is not None:
             scores[grandparent] = scores.get(grandparent, 0.0) + score / 2
     if not scores:
