@@ -14,7 +14,7 @@ from anki_miner.gui.utils.dialog_paths import resolve_start_dir
 from anki_miner.gui.utils.run_off_thread import run_off_thread
 from anki_miner.gui.widgets.base import EnhancedDialog
 from anki_miner.gui.widgets.enhanced import StatCard
-from anki_miner.models import ProcessingResult, TerminalOutcome
+from anki_miner.models import CANCELLED_ERROR, ProcessingResult, TerminalOutcome
 from anki_miner.models.processing import NotMinedReport
 from anki_miner.services.word_export import write_run_words_csv
 from anki_miner.utils.i18n import tr_format
@@ -142,8 +142,9 @@ class ResultsDialog(EnhancedDialog):
         stats_container.setLayout(stats_layout)
         self.add_content(stats_container)
 
-        # Errors section (if any)
-        if self.processing_result.errors:
+        # Errors section (if any). A cancel is not one: the header says it.
+        errors = [error for error in self.processing_result.errors if error != CANCELLED_ERROR]
+        if errors:
             error_header = QLabel(self.tr("Errors Occurred"))
             error_header.setObjectName("heading3")
             error_font = QFont()
@@ -155,7 +156,7 @@ class ResultsDialog(EnhancedDialog):
             error_text = QTextEdit()
             error_text.setObjectName("log-widget")
             error_text.setReadOnly(True)
-            error_text.setPlainText("\n".join(self.processing_result.errors))
+            error_text.setPlainText("\n".join(errors))
             error_text.setMaximumHeight(150)
             self.add_content(error_text)
 
