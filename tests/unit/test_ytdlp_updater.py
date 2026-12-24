@@ -11,6 +11,8 @@ import os
 import platform
 import subprocess
 import time
+import urllib.error
+from unittest.mock import Mock
 
 import pytest
 
@@ -385,6 +387,32 @@ class TestCheckAndUpdate:
         updater = YtdlpUpdater(config)
         result = updater.check_and_update()
         assert result.action == "unavailable"
+
+    @pytest.mark.parametrize(
+        ("error", "reason"),
+        [
+            (urllib.error.URLError(OSError(-3, "Temporary failure in name resolution")), "offline"),
+            (urllib.error.HTTPError("https://api.github.com/x", 403, "rate limit exceeded", {}, None), "rate_limited"),
+            (urllib.error.HTTPError("https://api.github.com/x", 502, "Bad Gateway", {}, None), "bad_answer"),
+        ],
+    )
+    def test_a_failed_lookup_says_why(self, config, home, monkeypatch, error, reason):
+        monkeypatch.setattr(ytdlp_updater.urllib.request, "urlopen", Mock(side_effect=error))
+        result = YtdlpUpdater(config).check_and_update()
+        assert (result.action, result.reason) == ("unavailable", reason)
+        assert result.message == ytdlp_updater.UNAVAILABLE_MESSAGES[reason]
+
+    @pytest.mark.parametrize(
+        ("platform_name", "assets", "reason"),
+        [("linux", ["SHA2-256SUMS"], "publishing"), ("sunos5", [_LINUX_ASSET, "SHA2-256SUMS"], "no_build")],
+    )
+    def test_a_release_without_an_asset_says_why(self, config, home, monkeypatch, platform_name, assets, reason):
+        monkeypatch.setattr(ytdlp_updater.sys, "platform", platform_name)
+        payload = _releases_json(asset_names=assets)
+        monkeypatch.setattr(ytdlp_updater.urllib.request, "urlopen", _fake_urlopen_json(payload))
+        self._patch_local(monkeypatch, None)
+        result = YtdlpUpdater(config).check_and_update()
+        assert (result.action, result.reason) == ("unavailable", reason)
 
     def test_up_to_date(self, config, home, monkeypatch):
         self._patch_latest(monkeypatch, "2024.02.01", "https://github.com/x/yt-dlp")

@@ -1568,6 +1568,25 @@ def test_pending_field_names_reports_check_for_updates(tab):
     assert "check_for_updates" in tab._pending_field_names()
 
 
+def test_a_failed_ytdlp_update_names_its_reason(tab):
+    from types import SimpleNamespace
+
+    from anki_miner.services.ytdlp_updater import UNAVAILABLE_MESSAGES
+
+    for reason, message in UNAVAILABLE_MESSAGES.items():
+        tab._ytdlp_manual_pending = True
+        tab.set_ytdlp_status_from_result(SimpleNamespace(action="unavailable", message=message, reason=reason))
+        issue = tab.issue_banner().current_issue()
+        assert issue.summary == f"yt-dlp could not be updated. {message}"
+        assert issue.details == ""
+
+    tab._ytdlp_manual_pending = True
+    tab.set_ytdlp_status_from_result(SimpleNamespace(action="failed", message="yt-dlp update failed: boom"))
+    issue = tab.issue_banner().current_issue()
+    assert issue.summary == "yt-dlp could not be updated."
+    assert issue.details == "yt-dlp update failed: boom"
+
+
 def test_a_completed_install_turns_the_button_back_into_an_update(tab):
     """A finished yt-dlp download relabels the button without a validation sweep."""
     from types import SimpleNamespace
