@@ -7,6 +7,7 @@ from typing import ClassVar
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtWidgets import (
     QAbstractButton,
+    QAbstractSpinBox,
     QComboBox,
     QFormLayout,
     QFrame,
@@ -175,6 +176,19 @@ class FormPanel(SettingAnchorHost, QFrame):
             # Never below what the field itself needs: Qt applies a maximum
             # after a minimum, so a smaller cap clips rather than shrinks.
             field.setMaximumWidth(max(cap, field.minimumSizeHint().width()))
+        # Dropdowns and number boxes size to their own longest value, which gave
+        # every row a different right edge. They share the widest one's width
+        # (on a FIELD_CH page the dropdowns already share the text boxes').
+        short = [
+            field
+            for label, field in self._form_rows
+            if label is not None
+            and label.isVisibleTo(self)
+            and isinstance(field, QAbstractSpinBox if self.FIELD_CH else QComboBox | QAbstractSpinBox)
+        ]
+        shared = max((field.sizeHint().width() for field in short), default=0)
+        for field in short:
+            field.setMinimumWidth(min(shared, field.maximumWidth()))
 
     def showEvent(self, event) -> None:  # noqa: N802 - Qt override
         super().showEvent(event)
