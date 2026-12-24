@@ -65,7 +65,7 @@ An item report:
  "total_words_found": 140, "note_ids": [1726…], "errors": [], "retryable": false}
 ```
 
-Item `status` is `success`, `failed`, `cancelled` or `skipped` (not reached after a cancel). File paths in `input` are absolute and resolved (symlinks followed), so they can differ from the paths you passed; match items by `item`, their position in the run. `note_ids` are the Anki note IDs created. `retryable` is true only when the failure was transient and no note was written, so running the item again cannot duplicate cards. A web article's `input` is `{"url": "…"}`; a failed fetch is a failed item, `retryable` when the network or the site (HTTP 429/5xx) was at fault.
+Item `status` is `success`, `failed`, `cancelled` or `skipped` (not reached after a cancel). File paths in `input` are absolute and resolved (symlinks followed), so they can differ from the paths you passed; match items by `item`, their position in the run. `note_ids` are the Anki note IDs created. `retryable` is true only when the failure was transient and no note was written, so running the item again cannot duplicate cards. A reading item's `input` is `{"path": "…", "title": "…"}`, a YouTube item's `{"url": "…"}`. A folder of manga volumes gives one item per volume, all with that folder's `path`. A web article's `input` is `{"url": "…"}`; a failed fetch is a failed item, `retryable` when the network or the site (HTTP 429/5xx) was at fault.
 
 | `result.status` | exit code | meaning |
 |---|---|---|
