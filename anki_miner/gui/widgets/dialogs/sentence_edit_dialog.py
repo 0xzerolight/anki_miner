@@ -19,9 +19,11 @@ import logging
 from collections.abc import Callable
 
 from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtGui import QFontMetrics
 from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
+    QHBoxLayout,
     QLabel,
     QListWidget,
     QListWidgetItem,
@@ -83,6 +85,9 @@ class SentenceEditDialog(QDialog):
 
         layout = QVBoxLayout(self)
         layout.setSpacing(SPACING.sm)
+        layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.lg)
+        # A sentence is wide and short, so the window is too.
+        self.resize(560, 480)
         layout.addWidget(QLabel(self.tr("Sentence")))
         self.sentence_edit = QPlainTextEdit()
         # apply_content_font, not setFont: on a widget the app sheet's QWidget
@@ -90,7 +95,9 @@ class SentenceEditDialog(QDialog):
         apply_content_font(self.sentence_edit, content_style)
         self.sentence_edit.setTabChangesFocus(True)
         self.sentence_edit.setPlainText(word.sentence)
-        layout.addWidget(self.sentence_edit, 1)
+        # Three lines: the longest subtitle cue, with the word list getting the rest.
+        self.sentence_edit.setFixedHeight(3 * QFontMetrics(font).lineSpacing() + 2 * SPACING.sm + 2 * SPACING.xxs)
+        layout.addWidget(self.sentence_edit)
 
         layout.addWidget(QLabel(self.tr("Word to mine")))
         self.word_list = QListWidget()
@@ -104,12 +111,21 @@ class SentenceEditDialog(QDialog):
 
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
-        layout.addWidget(self.status_label)
 
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.accepted.connect(self._accept_if_ready)
         self.buttons.rejected.connect(self.reject)
-        layout.addWidget(self.buttons)
+        ok_button = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        if ok_button is not None:
+            # No default button here (below), so the accent has to be asked for.
+            ok_button.setObjectName("primary")
+        # The status shares the buttons' row: it is empty almost always, and a
+        # line of its own left a gap above them.
+        footer = QHBoxLayout()
+        footer.addWidget(self.status_label, 1)
+        footer.addWidget(self.buttons)
+        layout.addSpacing(SPACING.xs)
+        layout.addLayout(footer)
         # Return commits kana in a Japanese IME; it must never confirm this
         # window. Ctrl+Enter is the confirming key, as everywhere else (D49).
         disown_default_buttons(self)
