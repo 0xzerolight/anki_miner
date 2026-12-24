@@ -249,3 +249,20 @@ def test_the_banner_gets_one_app_update_controller(main_window):
 
     assert isinstance(controller, AppUpdateController)
     assert main_window._app_update is controller
+
+
+# ---------------------------------------------------------------------------
+# The one-time JMdict conversion replaces its own progress line
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [("no element found", "The JMdict dictionary could not be prepared."), ("", "Ready")],
+)
+def test_an_unfinished_jmdict_migration_ends_its_status_line(main_window, error, expected):
+    main_window.status_bar.set_operation("Preparing the JMdict dictionary…", "info", transient=False)
+
+    main_window.background_tasks.jmdict_migration_unfinished.emit(error)
+
+    assert main_window.status_bar.operation_label.text() == expected

@@ -188,6 +188,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         self._settings_replay: list[tuple[str, object]] = []
         self.background_tasks.ytdlp_update_result.connect(self._keep_ytdlp_update_for_settings)
         self.background_tasks.jmdict_migration_finished.connect(self._on_jmdict_migration_finished)
+        self.background_tasks.jmdict_migration_unfinished.connect(self._on_jmdict_migration_unfinished)
 
         # Settings-profile sequencing (boot reconcile / switch / create). Owned
         # here beside the other window-level controller, and constructed BEFORE
@@ -2911,6 +2912,13 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             "info",
         )
         self.config_refreshed.emit(self.config)
+
+    def _on_jmdict_migration_unfinished(self, error: str) -> None:
+        """Replace the "Preparing…" line when no index came of it."""
+        if error:
+            self.status_bar.set_operation(self.tr("The JMdict dictionary could not be prepared."), "error")
+        else:
+            self.status_bar.clear_operation()
 
     def _check_for_updates(self) -> None:
         """Check for application updates in background thread."""
