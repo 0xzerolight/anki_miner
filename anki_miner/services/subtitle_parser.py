@@ -2658,7 +2658,8 @@ class SubtitleParserService:
         The noun with its する and that verb's chain is one unit and the card
         is the noun: the bold ends where a card for that する would end
         (``_emission_highlight_end``), and ``できる`` there is its potential
-        (勉強|できる). A particle between them leaves the bold on the noun
+        (勉強|できる) where the noun is known to take する; after any other
+        noun it is a word of its own (ごはん|できた, 三人|できた). A particle between them leaves the bold on the noun
         (勉強をしている: there する is the line's own verb and its own card).
         Only the bold moves, never the card front.
 
@@ -2675,9 +2676,10 @@ class SubtitleParserService:
         if not spans or spans[0][1] != tok_end:
             return front_end
         suru_token, suru_start, suru_end = spans[0]
-        if getattr(getattr(suru_token, "feature", None), "orthBase", None) not in ("する", "出来る", "できる"):
+        suru_base = getattr(getattr(suru_token, "feature", None), "orthBase", None)
+        if suru_base not in ("する", "出来る", "できる"):
             return front_end
-        if not self._takes_suru_before(word_token):
+        if not self._takes_suru_before(word_token, potential=suru_base != "する"):
             return front_end
         end = self._emission_highlight_end(text, raw_tokens, suru_start, suru_end, suru_token)
         if end <= front_end:
@@ -5166,20 +5168,28 @@ class SubtitleParserService:
             self._takes_suru_memo[front] = any(tag.startswith("vs") for tag in tags) if tags else None
         return self._takes_suru_memo[front]
 
-    def _takes_suru_before(self, prev: Any) -> bool:
-        """Whether the noun or adverb ``prev`` takes a する after it (the tagger's サ変可能, a number, a ``vs`` entry, no entry)."""
+    def _takes_suru_before(self, prev: Any, *, potential: bool = False) -> bool:
+        """Whether the noun or adverb ``prev`` takes a する after it (the tagger's サ変可能, a number, a ``vs`` entry, no entry).
+
+        ``potential`` asks it for a できる, which is also a verb of its own ('to
+        be ready', 'to get'): only サ変可能 or a ``vs`` entry counts then. A noun
+        in kana often has no entry under that spelling (ともだち is a reading of
+        友達), and a number takes both verbs.
+        """
         feature = getattr(prev, "feature", None)
         if getattr(feature, "pos1", None) not in ("名詞", "副詞"):
             return False
-        if getattr(feature, "pos3", None) == "サ変可能" or getattr(feature, "pos2", None) == "数詞":
+        if getattr(feature, "pos3", None) == "サ変可能":
             return True
+        if getattr(feature, "pos2", None) == "数詞":
+            return not potential
         fronts = [prev.surface]
         if not getattr(prev, "compound", False):
             fronts.insert(0, getattr(feature, "orthBase", None) or prev.surface)
         takes = self._takes_suru(fronts[0])
         if takes is None and fronts[-1] != fronts[0]:
             takes = self._takes_suru(fronts[-1])
-        return takes is not False
+        return takes is True if potential else takes is not False
 
     @staticmethod
     def _aux_class_word_is_out_of_place(word_token, tokens: list, text: str, tok_end: int) -> bool:

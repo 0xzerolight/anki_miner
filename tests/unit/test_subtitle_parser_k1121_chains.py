@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 import pytest
 
@@ -482,3 +483,30 @@ class TestSuruNounBold:
         spans = fronts("弟はもう逆立ち歩きを練習できるはずだ")
         assert spans["練習"] == "練習できる"
         assert "できる" not in spans
+
+    @pytest.mark.parametrize(
+        ("text", "noun", "bolded"),
+        [
+            ("ごはんできたよ", "ごはん", "ごはん"),  # listed only as the reading of 御飯
+            ("ともだちできた？", "ともだち", "ともだち"),
+            ("友達できた？", "友達", "友達"),
+            ("子供が三人できた", "三人", "三人"),  # a number + counter
+            ("やっと準備できた", "準備", "準備できた"),
+            ("逆立ちできた", "逆立ち", "逆立ちできた"),  # its entry says it takes する
+        ],
+    )
+    def test_dekiru_after_a_noun_not_known_to_take_suru_is_its_own_card(self, text, noun, bolded):
+        tags = {"友達": "n", "準備": "n vs vt", "逆立ち": "n vs vi", "子供": "n", "できる": "v1 vi", "出来る": "v1 vi"}
+        listed = {*tags, "ごはん", "ともだち", "三人"}
+        service = SubtitleParserService(
+            replace(AnkiMinerConfig(), mine_number_counters=True),
+            term_lookup=lambda forms: {form for form in forms if form in tags},
+            kana_attest_lookup=lambda forms: {form: form in listed for form in forms},
+            form_lookup=lambda forms: {form: [("", tags[form])] for form in forms if form in tags},
+        )
+        words, _index, _counts = service.parse_text_units(
+            [ReadingUnit(text=text, index=0, location_label="t")], want_line_index=False
+        )
+        spans = {word.mined_form: text[word.surface_start : word.bold_end] for word in words}
+        assert spans[noun] == bolded
+        assert ("できる" in spans) is (noun == bolded)
