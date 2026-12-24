@@ -63,6 +63,16 @@ def test_the_script_gate_is_has_an_arabic_letter(text, arabic):
     assert script.filter_options() == ()
 
 
+def test_a_dotted_title_does_not_end_the_sentence():
+    # qaala d. ahmad inna n-nataa'ij jayyida. thumma takallama a.d. sa'iid. intahaa.
+    text = "\u0642\u0627\u0644 \u062f. \u0623\u062d\u0645\u062f \u0625\u0646 \u0627\u0644\u0646\u062a\u0627\u0626\u062c \u062c\u064a\u062f\u0629. \u062b\u0645 \u062a\u0643\u0644\u0645 \u0623.\u062f. \u0633\u0639\u064a\u062f. \u0627\u0646\u062a\u0647\u0649."
+    assert split_sentences(text, rules=AR_SENTENCE_RULES) == [
+        "\u0642\u0627\u0644 \u062f. \u0623\u062d\u0645\u062f \u0625\u0646 \u0627\u0644\u0646\u062a\u0627\u0626\u062c \u062c\u064a\u062f\u0629.",
+        "\u062b\u0645 \u062a\u0643\u0644\u0645 \u0623.\u062f. \u0633\u0639\u064a\u062f.",
+        "\u0627\u0646\u062a\u0647\u0649.",
+    ]
+
+
 def test_book_sentences_split_on_the_arabic_question_mark():
     text = "\u0647\u0644 \u0643\u062a\u0628\u062a \u0627\u0644\u0631\u0633\u0627\u0644\u0629\u061f \u0646\u0639\u0645\u060c \u0643\u062a\u0628\u062a\u0647\u0627 \u0623\u0645\u0633."  # hal katabta ar-risaala? na'am, katabtuhaa ams.
     assert split_sentences(text, rules=AR_SENTENCE_RULES) == [

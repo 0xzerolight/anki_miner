@@ -116,6 +116,9 @@ AR_SENTENCE_RULES = SentenceRules(
     openers=frozenset("«([{“"),
     closers=frozenset("»)]}”"),
     space_aware=True,
+    # The titles d. (Dr.) and a.d. (Prof. Dr.). Declaring any also makes "..." an ellipsis, as in the Latin-script
+    # languages. No m.: it ends a year ("1990 m.").
+    abbreviations=frozenset({"\N{ARABIC LETTER DAL}", "\N{ARABIC LETTER ALEF WITH HAMZA ABOVE}.\N{ARABIC LETTER DAL}"}),
 )
 
 #: A dialogue dash at the cue start, or after a Latin or Arabic terminator and a space.
