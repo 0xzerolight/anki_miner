@@ -540,8 +540,16 @@ QRadioButton {
 QRadioButton::indicator {
     width: 18px;
     height: 18px;
-    border-radius: 9px;
+    /* Half of the whole box, the 2px border included; 9px drew a rounded square. */
+    border-radius: 11px;
     border: 2px solid;
+}
+
+/* The chosen one is a ring around a dot, in the same 22px as an empty circle. */
+QRadioButton::indicator:checked {
+    width: 10px;
+    height: 10px;
+    border-width: 6px;
 }
 
 /* ============== FRAME STYLES ============== */
@@ -1411,9 +1419,13 @@ QCheckBox::indicator:checked, QRadioButton::indicator:checked, QGroupBox::indica
     border-color: ${color-primary};
 }
 
+QRadioButton::indicator:checked {
+    background-color: ${color-text-on-primary};
+}
+
 /* D17: a ticked box carries a tick, drawn in the colour that sits on the accent,
    so a grid of boxes no longer reads as colour swatches. Radio buttons keep the
-   filled dot. */
+   dot. */
 QCheckBox::indicator:checked, QGroupBox::indicator:checked {
     image: url("${glyph-check}");
 }
