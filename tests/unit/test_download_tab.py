@@ -525,6 +525,34 @@ class TestDetectTracks:
         tab.url_input.setPlainText("https://example.com/v")
         assert tab.detect_button.isEnabled() is True
 
+    def test_url_actions_enable_when_ytdlp_arrives(self, qtbot, tmp_path: Path) -> None:
+        with patch(_COMPUTE_AVAILABLE, return_value=False):
+            tab = DownloadTab(_make_config(tmp_path))
+            qtbot.addWidget(tab)
+            qtbot.waitUntil(lambda: tab.issue_banner().current_issue() is not None, timeout=3000)
+        tab.url_input.setPlainText("https://example.com/playlist")
+        assert not tab.expand_playlist_button.isEnabled()
+
+        tab._apply_probe_result(True)
+
+        assert tab.expand_playlist_button.isEnabled()
+        assert tab.detect_button.isEnabled()
+
+    def test_url_actions_enable_when_the_run_ends(self, qtbot, tmp_path: Path) -> None:
+        tab = _make_tab(_make_config(tmp_path), qtbot)
+        tab.url_input.setPlainText("https://example.com/v")
+        fake = _FakeWorker()
+        _start_download(tab, fake)
+        tab.url_input.setPlainText("https://example.com/playlist")
+        assert not tab.expand_playlist_button.isEnabled()
+
+        fake._started = False
+        tab._on_queue_finished()
+        tab._on_worker_finished()
+
+        assert tab.expand_playlist_button.isEnabled()
+        assert tab.detect_button.isEnabled()
+
     def test_detect_probes_the_first_url(self, qtbot, tmp_path: Path) -> None:
         tab = _make_tab(_make_config(tmp_path), qtbot)
         tab.url_input.setPlainText("https://example.com/a\nhttps://example.com/b")

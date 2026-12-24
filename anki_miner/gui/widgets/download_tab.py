@@ -599,6 +599,7 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         """
         super()._apply_probe_result(result)
         self.download_button.setEnabled(self._ytdlp_ready() and not still_running(self.worker_thread))
+        self._refresh_url_actions()
 
     def _refresh_ytdlp_state(self) -> None:
         """Mixin hook: this tab's engine probe IS the yt-dlp probe."""
@@ -962,6 +963,11 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
             if still_running(worker):
                 assert worker is not None
                 yield worker
+
+    def _on_worker_finished(self) -> None:
+        """Release the QThread, then re-enable what the run held disabled."""
+        super()._on_worker_finished()
+        self._refresh_url_actions()
 
     def _on_file_started(self, idx: int) -> None:
         self.progress_widget.set_status(tr_format(self.tr("Downloading %1 of %2"), str(idx + 1), str(self._total_urls)))
