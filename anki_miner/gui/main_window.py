@@ -1873,6 +1873,18 @@ class MainWindow(ScreenIssueHost, QMainWindow):
                 else run_setup_wizard(self, self.config, start_page=start_page)
             )
             self._commit_setup_wizard_outcome(outcome, first_run_offer=False)
+        self._recheck_after_setup_wizard()
+
+    def _recheck_after_setup_wizard(self) -> None:
+        """Check the setup the wizard left, once any check begun before it has ended."""
+        if self.is_shutting_down():
+            return
+        worker = self.background_tasks.validation_worker
+        if still_running(worker):
+            assert worker is not None
+            worker.finished.connect(self._recheck_after_setup_wizard)
+            return
+        self._run_validation()
 
     def _open_setup_wizard_at(self, page: str) -> None:
         """System Health's AnkiConnect Fix: the setup wizard, on its Anki page (B09)."""

@@ -13,6 +13,7 @@ from dataclasses import replace
 from unittest.mock import MagicMock
 
 import pytest
+from PyQt6.QtCore import QObject, pyqtSignal
 from PyQt6.QtWidgets import QWidget
 
 
@@ -915,3 +916,76 @@ def test_setup_wizard_tool_reports_a_busy_settings_refusal(main_window, monkeypa
     issue = main_window.issue_banner().current_issue()
     assert issue is not None
     assert issue.summary == "Settings are busy with a download or import. Try again when it finishes."
+
+
+# ---------------------------------------------------------------------------
+# After a wizard re-run the checks run again: the wizard is the Fix the
+# AnkiConnect row offers, and nothing else would clear that row.
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def wizard_rerun(main_window, monkeypatch):
+    """The wizard closing with a new deck, and the deck each sweep then checked."""
+    monkeypatch.setattr(
+        "anki_miner.gui.widgets.dialogs.setup_wizard.run_setup_wizard",
+        lambda parent, config, **kw: _wizard_outcome(replace(config, anki_deck_name="Wizard Deck"), consumes=True),
+    )
+    main_window._validation_silent = False
+    sweeps: list[tuple[str, bool]] = []
+    monkeypatch.setattr(
+        type(main_window),
+        "_run_validation",
+        lambda self: sweeps.append((self.config.anki_deck_name, self._validation_silent)),
+    )
+    return main_window, sweeps
+
+
+def test_a_finished_wizard_rerun_checks_the_new_setup(wizard_rerun):
+    window, sweeps = wizard_rerun
+
+    window._open_setup_wizard_at("anki")
+
+    # Not silent: only the launch-time check may start Anki by itself.
+    assert sweeps == [("Wizard Deck", False)]
+
+
+def test_a_wizard_rerun_waits_for_a_check_already_running(wizard_rerun):
+    window, sweeps = wizard_rerun
+    running = _SignalWorker()
+    window.background_tasks.validation_worker = running
+
+    window._run_setup_wizard_tool()
+    assert sweeps == []
+
+    running.end()
+    assert sweeps == [("Wizard Deck", False)]
+    window.background_tasks.validation_worker = None
+
+
+class _SignalWorker(QObject):
+    """A running worker that ends when the test says so."""
+
+    import_finished = pyqtSignal(str, dict)
+    failed = pyqtSignal(str)
+    finished = pyqtSignal()
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._running = True
+
+    def start(self) -> None:
+        self._running = True
+
+    def isRunning(self) -> bool:  # noqa: N802 - Qt API
+        return self._running
+
+    def cancel(self) -> None:
+        self._running = False
+
+    def wait(self, _timeout_ms: int) -> bool:
+        return not self._running
+
+    def end(self) -> None:
+        self._running = False
+        self.finished.emit()
