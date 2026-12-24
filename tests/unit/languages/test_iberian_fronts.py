@@ -38,6 +38,15 @@ def form(target: str) -> tuple[str, str]:
     return (f'<li class="gloss-item"><div class="gloss-content">{target}</div></li>', "non-lemma")
 
 
+def labelled(target: str, *rules: str) -> tuple[str, str]:
+    """A ``non-lemma`` row of deinflection pairs, one per rule chain, all naming ``target``."""
+    items = "".join(f'<li class="gloss-sc-li"><span data-inflection="{rule}">{target}</span></li>' for rule in rules)
+    return (
+        f'<li class="gloss-item"><div class="gloss-content"><ul class="gloss-sc-ul">{items}</ul></div></li>',
+        "non-lemma",
+    )
+
+
 class Forms:
     """``FormLookup``: casefolded keys as ``CasefoldDictKeys`` stores them, answered under the asked spelling."""
 
@@ -188,6 +197,33 @@ PT_ROWS = {
 )
 def test_portuguese_fronts_come_from_the_form_rows(monkeypatch, token, front):
     assert fronts(_injected(monkeypatch, "pt"), Forms(PT_ROWS), token) == [front]
+
+
+#: wty-pt-en files the Brazilian standard spelling only as a form row naming the European one.
+PT_NATIONAL_ROWS = {
+    "bebê": [labelled("bebé", "alt-of", "alternative Brazil", "masculine", "standard")],
+    "bebé": [lemma("n masc")],
+    "bebês": [form("bebê")],
+    "embreagem": [labelled("embraiagem", "alt-of", "alternative Brazil", "feminine", "standard")],
+    "embraiagem": [lemma("n fem")],
+    # made up: a national spelling that is no standard one still takes the word it stands for
+    "antigo": [labelled("moderno", "alt-of", "alternative Brazil", "obsolete")],
+    "moderno": [lemma("adj")],
+}
+
+
+@pytest.mark.parametrize(
+    ("token", "front"),
+    [
+        (tok("bebê", "NOUN", "bebê"), ("bebê", "NOUN")),
+        (tok("Embreagem", "NOUN", "embreagem"), ("embreagem", "NOUN")),
+        (tok("Embreagem", "NOUN", "embreagar"), ("embreagem", "NOUN")),  # an invented lemma: the surface decides
+        (tok("bebês", "NOUN", "bebês"), ("bebê", "NOUN")),
+        (tok("antigo", "ADJ", "antigo"), ("moderno", "ADJ")),
+    ],
+)
+def test_a_standard_national_spelling_is_its_own_front(monkeypatch, token, front):
+    assert fronts(_injected(monkeypatch, "pt"), Forms(PT_NATIONAL_ROWS), token) == [front]
 
 
 def test_portuguese_reads_the_lemma_before_the_surface(monkeypatch):
