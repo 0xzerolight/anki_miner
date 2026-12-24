@@ -297,6 +297,22 @@ def test_leaving_the_page_cancels_the_switch_not_the_download(qtbot, test_config
     assert requested == []
 
 
+def test_an_abandoned_download_names_no_language_while_the_live_one_is_unlisted(
+    qtbot, test_config, german_downloadable
+):
+    """ko is in force but not offered here, so the rebuilt list must stay blank, not rest on item 0."""
+    panel = _panel(qtbot, dataclasses.replace(test_config, language="ko"))
+    combo = panel.mining_language_combo
+    combo.setCurrentIndex(combo.findData("de"))
+    panel.download_and_switch_button.click()
+    panel.cancel_pending_switch()  # what leaving the page does
+    assert combo.currentIndex() == -1
+
+    panel.notify_language_pack_download_finished("de")
+
+    assert combo.currentIndex() == -1
+
+
 def test_picking_another_language_cancels_the_pending_switch(qtbot, test_config, german_downloadable):
     panel = _panel(qtbot, test_config)
     requested: list[str] = []

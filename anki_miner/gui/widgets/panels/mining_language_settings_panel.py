@@ -210,9 +210,9 @@ class MiningLanguageSettingsPanel(FormPanel):
                 name = choice.native_name
                 label = tr_format(self.tr("%1 (download)"), name) if choice.needs_download else name
                 combo.addItem(label, choice.code)
-            index = combo.findData(current)
-            if index >= 0:
-                combo.setCurrentIndex(index)
+            # -1 included: Qt selected item 0 on the first insert, and a list
+            # that rested on nothing must not name that language as current.
+            combo.setCurrentIndex(combo.findData(current))
         finally:
             combo.blockSignals(False)
 
