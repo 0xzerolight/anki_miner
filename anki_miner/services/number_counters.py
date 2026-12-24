@@ -451,7 +451,7 @@ def merge_number_counters(text: str, tokens: list) -> list:
             consumed = end
         number = _number_value(numeral) if counter is not None else None
         reading = counter_reading(number, counter) if number is not None and counter is not None else None
-        if reading is None or counter is None or fraction(counter, consumed):
+        if reading is None or counter is None or (not tail and fraction(counter, consumed)):
             out.extend(tokens[i:end])
             i = end
             continue
