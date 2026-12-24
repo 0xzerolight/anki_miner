@@ -1756,7 +1756,7 @@ CAPABILITIES: tuple[Capability, ...] = (
         description=QT_TRANSLATE_NOOP(
             "Capabilities",
             "Transcribe an audiobook and time the book's own sentences to it, writing an .srt the "
-            "Audiobook tab, Reading → Subtitle Files or a reader can use. A second run on the same audio "
+            "Audiobooks tab, Reading → Subtitle Files or a reader can use. A second run on the same audio "
             "reuses the saved transcript instead of transcribing again.",
         ),
         category=_CAT_TOOLS,
