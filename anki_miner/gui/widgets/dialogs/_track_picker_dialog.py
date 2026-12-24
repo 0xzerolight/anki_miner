@@ -216,7 +216,6 @@ class _TrackPickerDialog(QDialog):
             ok_btn.setText(self._apply_button_text())
         buttons.accepted.connect(self._on_accept)
         buttons.rejected.connect(self.reject)
-        layout.addStretch()
         layout.addSpacing(SPACING.sm)
         layout.addWidget(buttons)
 
