@@ -6,6 +6,7 @@ Convention: success pins the bar at 100% with a summary; cancel resets to
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -79,3 +80,21 @@ def test_restore_buttons_recovers_a_cancelled_run(tab):
     tab._restore_buttons()
     assert tab.overall_progress_widget.progress_bar.value() == 60
     assert tab.overall_progress_widget.status_label.text() == "Cancelled"
+
+
+@pytest.mark.parametrize(
+    ("reasons", "summary"),
+    [
+        ({"No space left on device"}, "Some episodes could not be mined."),
+        ({"No space left on device", "ep2.srt could not be read."}, None),
+    ],
+)
+def test_queue_finished_names_a_lone_failure_reason_in_the_banner(tab, reasons, summary):
+    """One cause behind every failure reaches the banner; several stay in the Activity Log."""
+    tab.worker_thread = SimpleNamespace(failure_reasons=reasons)
+    tab._on_queue_finished(total_cards=0)
+    tab.worker_thread = None
+    issue = tab.issue_banner().current_issue()
+    assert (issue.summary if issue else None) == summary
+    if issue:
+        assert issue.details in reasons

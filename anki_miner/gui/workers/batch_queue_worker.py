@@ -129,6 +129,8 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
         # per-word datum this counts-only worker hands to the receipt.
         self.whitelist_coverage: WhitelistCoverage | None = None
         self.not_mined: NotMinedReport | None = None
+        # Every distinct reason an episode or series failed for; the tab's banner names a lone one.
+        self.failure_reasons: set[str] = set()
         self._init_boundary_controls()
 
     @property
@@ -496,9 +498,8 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                     item.status = QueueItemStatus.PENDING
                     self.item_interrupted.emit(item.id, cards_for_item)
                 elif failed_pairs:
-                    # The per-episode exception text is already in the log
-                    # (logger.exception above); the row states the count and
-                    # names the first episode, not a raw error (A8-34).
+                    # The row states the count and names the first episode, not
+                    # a raw error (A8-34); the reasons go to the Activity Log.
                     msg = tr_format(
                         QCoreApplication.translate(
                             "BatchQueueWorkerThread", "%1 of %2 episodes failed, starting with %3."
@@ -510,6 +511,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                     item.status = QueueItemStatus.ERROR
                     item.error_message = msg
                     self.item_failed.emit(item.id, msg, cards_for_item)
+                    self._report_failure_reasons(failed_pairs)
                 else:
                     item.status = QueueItemStatus.COMPLETED
                     self.item_completed.emit(item.id, cards_for_item)
@@ -518,9 +520,19 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
                 logger.exception("BatchQueueWorker item %s failed", item.id)
                 item.status = QueueItemStatus.ERROR
                 item.error_message = str(e)
+                self.failure_reasons.add(str(e))
                 self.item_failed.emit(item.id, str(e), cards_for_item)
 
         return total_cards
+
+    def _report_failure_reasons(self, failed_pairs: list[tuple[str, str]]) -> None:
+        """Say in the Activity Log why each episode failed, one line per distinct reason."""
+        episodes_by_reason: dict[str, list[str]] = {}
+        for episode, reason in failed_pairs:
+            episodes_by_reason.setdefault(reason, []).append(episode)
+        for reason, episodes in episodes_by_reason.items():
+            self.presenter.show_error(f"{', '.join(episodes)}: {reason}")
+        self.failure_reasons.update(episodes_by_reason)
 
     def _make_capture(self) -> CaptureCurationCallback:
         """The season pre-pass's capture callback.
