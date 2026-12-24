@@ -133,7 +133,7 @@ class VolumeTab(_AnkiPlanTabBase):
         self.preview_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.preview_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.preview_table.setSortingEnabled(True)
-        configure_data_view(self.preview_table)
+        configure_data_view(self.preview_table, number_columns=(1, 2))
         install_copy_rows(self.preview_table)
         header = self.preview_table.horizontalHeader()
         if header is not None:

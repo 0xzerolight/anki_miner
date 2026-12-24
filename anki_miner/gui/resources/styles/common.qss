@@ -367,8 +367,20 @@ QHeaderView::section:vertical {
     min-width: 30px;
 }
 
+/* 11px is where a cell's text starts: its padding plus Qt's own 3px. */
 QHeaderView::section:horizontal {
     border-right: 1px solid;
+    padding: ${spacing-xs}px 11px;
+}
+
+/* Above the title's line, so it never covers the end of a right-aligned one. */
+QHeaderView::up-arrow,
+QHeaderView::down-arrow {
+    width: 8px;
+    height: 8px;
+    subcontrol-origin: border;
+    subcontrol-position: top center;
+    top: 2px;
 }
 
 QHeaderView::section:horizontal:last {

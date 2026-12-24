@@ -239,7 +239,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         self.preview_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.preview_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.preview_table.setSortingEnabled(True)
-        configure_data_view(self.preview_table)
+        configure_data_view(self.preview_table, number_columns=(2,))
         # Expression and Reading are mined content: an rtl language lays them
         # out right to left. The style is read at paint time, so
         # update_config's language switch needs nothing more.

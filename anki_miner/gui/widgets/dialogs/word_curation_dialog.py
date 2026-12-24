@@ -2424,7 +2424,10 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         resets the vertical header's resize mode to Interactive, which drops the
         shared Fixed row height.
         """
-        configure_data_view(self.table)
+        configure_data_view(self.table, number_columns=(5, 6, 7, 8, POSITION_COLUMN))
+        audio_header = self.table.horizontalHeaderItem(AUDIO_COLUMN)
+        if audio_header is not None:
+            audio_header.setTextAlignment(Qt.AlignmentFlag.AlignCenter)  # over its centred marks
 
     def _populate_table(self) -> None:
         """Fill the table with words, all checked by default."""
