@@ -18,7 +18,7 @@ from anki_miner.exceptions.subtitle import AlassNotFoundError
 from anki_miner.gui.workers.file_queue_worker import UNMEASURED
 from anki_miner.gui.workers.subtitle_retime_worker import SubtitleRetimeWorker
 from anki_miner.services.retime_reference import ReferenceOverride
-from anki_miner.services.subtitle_retimer import RetimeOutcome
+from anki_miner.services.subtitle_retimer import RetimeOutcome, no_fit_reason
 
 # A dakuten kana stem that genuinely decomposes under NFD (common kana like ねこ
 # are byte-identical NFC/NFD and would be a false-green for the dedup tests).
@@ -385,6 +385,24 @@ def test_failure_emits_none_out_and_error(qapp, tmp_path):
     assert out_path is None
     assert err is not None
     assert v.name in err  # spec message: "Retiming failed for <name>"
+
+
+def test_a_misfit_lists_what_each_engine_reported(qapp, tmp_path):
+    pair = (tmp_path / "ep01.mkv", tmp_path / "ep01_orig.srt")
+    for path in pair:
+        path.write_bytes(b"")
+    outcome = RetimeOutcome(ok=False, reason=no_fit_reason(), attempts=("ffsubsync: rejected", "alass: rejected"))
+
+    worker = _make_worker([pair], retimer=lambda *_a, **_kw: outcome)
+    cap = _capture(worker)
+    worker.run()
+
+    assert cap["finished"][0][2].splitlines() == [
+        "Retiming failed for ep01.mkv: This subtitle could not be matched to the video. "
+        "It may be for another episode or cut.",
+        "ffsubsync: rejected",
+        "alass: rejected",
+    ]
 
 
 def test_success_emits_100_progress(qapp, tmp_path):

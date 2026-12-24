@@ -25,6 +25,7 @@ Worker contract:
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 import shutil
 from collections.abc import Callable
@@ -150,6 +151,16 @@ class SubtitleRetimeTab(_ToolTabBase):
 
     def _item_total(self) -> int:
         return self._total_pairs
+
+    def _run_problem_issue(self, message: str) -> tuple[ScreenIssue, Callable[[], None] | None]:
+        """One file that no engine could fit is named as that; what each engine said stays the Details."""
+        from anki_miner.services.subtitle_retimer import no_fit_reason  # the worker's lazy import
+
+        issue, action = super()._run_problem_issue(message)
+        reason = no_fit_reason()
+        if self._item_total() == 1 and reason in message:
+            issue = dataclasses.replace(issue, summary=reason)
+        return issue, action
 
     def _problem_repair(self) -> tuple[str, str, Callable[[], None]] | None:
         """Retiming falls back to ffsubsync alone without alass; offer alass then (E13)."""

@@ -65,7 +65,7 @@ from anki_miner.utils.subtitle_encoding import script_check_kwarg
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["RetimeOutcome", "retime_subtitle"]
+__all__ = ["RetimeOutcome", "no_fit_reason", "retime_subtitle"]
 
 #: Subdirectory of ``out_sub.parent`` where working files are written. Keeping
 #: them out of the pairing folder itself means a crash-orphaned temp can never
@@ -127,6 +127,13 @@ class RetimeOutcome:
 
     def __bool__(self) -> bool:
         return self.ok
+
+
+def no_fit_reason() -> str:
+    """The :attr:`RetimeOutcome.reason` when every engine was tried and none fitted."""
+    return QCoreApplication.translate(
+        "SubtitleRetimer", "This subtitle could not be matched to the video. It may be for another episode or cut."
+    )
 
 
 def retime_subtitle(
@@ -362,7 +369,6 @@ def retime_subtitle(
         # No reassurance clause: the original can never be the file written
         # (the output always carries the _retimed suffix), so "original left
         # untouched" answered a question the code never raised.
-        reason = QCoreApplication.translate("SubtitleRetimer", "no trustworthy alignment")
         logger.warning(
             "retime: kept original for %s (reference %s). Attempts: %s",
             video.name,
@@ -373,7 +379,7 @@ def retime_subtitle(
             ok=False,
             reference_label=reference_label,
             attempts=tuple(attempts),
-            reason=reason,
+            reason=no_fit_reason(),
         )
     finally:
         for temp in temps:

@@ -18,7 +18,7 @@ import pytest
 
 from anki_miner.exceptions.subtitle import AlassNotFoundError
 from anki_miner.services.retime_reference import RetimeReference
-from anki_miner.services.subtitle_retimer import TMP_SUBDIR_NAME, retime_subtitle
+from anki_miner.services.subtitle_retimer import TMP_SUBDIR_NAME, no_fit_reason, retime_subtitle
 from anki_miner.services.sync_engines import SyncResult
 from anki_miner.utils.file_pairing import FilePairMatcher
 
@@ -183,7 +183,7 @@ class TestEngineChain:
             outcome = retime_subtitle(cfg, video, in_sub, out_sub)
 
         assert not outcome
-        assert outcome.reason == "no trustworthy alignment"
+        assert outcome.reason == no_fit_reason()
         assert not out_sub.exists()
         assert in_sub.read_bytes() == before
         assert len(outcome.attempts) == 4
@@ -209,7 +209,7 @@ class TestEngineChain:
             outcome = retime_subtitle(cfg, video, in_sub, out_sub)
 
         assert not outcome
-        assert outcome.reason == "no trustworthy alignment"
+        assert outcome.reason == no_fit_reason()
         assert not out_sub.exists()
         assert in_sub.read_bytes() == before
         assert len(outcome.attempts) == 4
