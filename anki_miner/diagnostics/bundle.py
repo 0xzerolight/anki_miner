@@ -372,8 +372,10 @@ def _grouped_counts(path: Path, query: str, prefix: str) -> str:
     open must never turn an export into a hang, and a locked or absent file is
     itself the diagnosis.
     """
+    from anki_miner.services._sqlite_index import readonly_sqlite_uri
+
     try:
-        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True, timeout=1)
+        conn = sqlite3.connect(readonly_sqlite_uri(path), uri=True, timeout=1)
     except (sqlite3.Error, OSError) as exc:
         return _unavailable(exc)
     try:
