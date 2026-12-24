@@ -77,6 +77,14 @@ def tail_lines(lines: Sequence[str], n: int = 20) -> str:
     return "\n".join(list(lines)[-n:])
 
 
+def last_error_line(lines: Sequence[str]) -> str | None:
+    """The last ``ERROR:`` line yt-dlp printed, without that prefix; None when it printed none."""
+    for line in reversed(lines):
+        if line.startswith("ERROR:") and (text := line.removeprefix("ERROR:").strip()):
+            return text
+    return None
+
+
 class _FlagProbe:
     """Whether the yt-dlp at a path recognizes one flag, asked once per path.
 

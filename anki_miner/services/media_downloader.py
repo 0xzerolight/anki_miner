@@ -40,10 +40,12 @@ from anki_miner.services import ytdlp_invocation
 from anki_miner.services.audio_fetch_common import redact_url_for_log
 from anki_miner.utils.ffmpeg_resolver import resolve_ffmpeg
 from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
-from anki_miner.utils.subprocess_log import log_command
+from anki_miner.utils.subprocess_log import log_command, tail_for_log
 from anki_miner.utils.ytdlp_resolver import resolve_ytdlp, ytdlp_generation_lock
 
 logger = logging.getLogger(__name__)
+
+_UNREADABLE_ANSWER = "The site sent something yt-dlp could not read. Update yt-dlp in Settings → YouTube and try again."
 
 _DOWNLOAD_TIMEOUT_S = 3 * 60 * 60
 #: One probe's subprocess budget. Public: the probe workers take it as their
@@ -593,14 +595,20 @@ class MediaDownloaderService:
         if proc.state is SupervisedState.FAILED:
             if proc.returncode is None and proc.error is not None:
                 raise MediaDownloadError(f"{op} failed: {proc.error}") from proc.error
-            self._raise_for_error(collections.deque((proc.stderr or "").splitlines(), maxlen=50))
+            self._raise_for_error(
+                collections.deque((proc.stderr or "").splitlines(), maxlen=50),
+                failure="yt-dlp could not read this link",
+            )
 
         try:
             parsed = json.loads(proc.stdout)
         except json.JSONDecodeError as exc:
-            raise MediaDownloadError("yt-dlp returned non-JSON output — the site or yt-dlp may have broken.") from exc
+            # A zero exit only logs its tail at DEBUG, so record it here.
+            logger.warning("%s returned non-JSON output: stderr_tail=%s", op, tail_for_log(proc.stderr or ""))
+            raise MediaDownloadError(_UNREADABLE_ANSWER) from exc
         if not isinstance(parsed, dict):
-            raise MediaDownloadError("yt-dlp returned non-JSON output — expected an object.")
+            logger.warning("%s returned JSON that is no object: type=%s", op, type(parsed).__name__)
+            raise MediaDownloadError(_UNREADABLE_ANSWER)
         return parsed
 
     # ------------------------------------------------------------------
@@ -708,9 +716,13 @@ class MediaDownloaderService:
         cmd.append(url)
         return cmd
 
-    def _raise_for_error(self, tail: collections.deque[str], *, subtitles_only: bool = False) -> None:
+    def _raise_for_error(
+        self, tail: collections.deque[str], *, subtitles_only: bool = False, failure: str = "The download failed"
+    ) -> None:
+        """Raise for a failed run; *failure* leads the message no signature matched. run_supervised logged the tail."""
         joined_lower = "\n".join(tail).lower()
         classification = ytdlp_invocation.classify_error_tail(joined_lower)
+        error_line = ytdlp_invocation.last_error_line(tail)
 
         if classification == "bot":
             raise BotDetectionError(
@@ -741,7 +753,9 @@ class MediaDownloaderService:
             raise MediaDownloadError(
                 "The site served no matching format. Update yt-dlp (Settings → "
                 "YouTube → Update yt-dlp now) or, if you set a custom format "
-                f"string, fix it. yt-dlp said: {ytdlp_invocation.tail_lines(tail, 5)}"
+                f"string, fix it. yt-dlp said: {error_line or ytdlp_invocation.tail_lines(tail, 5)}"
             )
 
+        if error_line is not None:
+            raise MediaDownloadError(f"{failure}: {error_line}")
         raise MediaDownloadError(f"yt-dlp exited non-zero: {ytdlp_invocation.tail_lines(tail, 20)}")
