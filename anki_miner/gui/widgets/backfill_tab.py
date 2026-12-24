@@ -690,7 +690,7 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
                 )
             )
         if plan.absent_fields:
-            # Distinct from unavailable_fields (resource not loaded): the field
+            # Distinct from unavailable_fields (no source set up): the field
             # name itself is not on the note type, so the mapping is stale and
             # no amount of installing dictionaries will help.
             parts.append(
@@ -700,7 +700,9 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
             )
         if plan.unavailable_fields:
             parts.append(
-                self.tr("Skipped (resource not loaded): {fields}.").format(fields=", ".join(plan.unavailable_fields))
+                self.tr("Skipped, no source set up in Settings: {fields}.").format(
+                    fields=", ".join(plan.unavailable_fields)
+                )
             )
         if plan.skipped_no_identity:
             parts.append(self.tr("%n note(s) skipped — empty Expression field.", "", plan.skipped_no_identity))
