@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Download het bestand voor je platform uit de [nieuwste release](https://github.c
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (overig) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Zonder AVIF-schermafbeeldingen en stilteverwijdering voor gegenereerde ondertitels.
+¹ Zonder AVIF-schermafbeeldingen, video-OCR en stilteverwijdering voor gegenereerde ondertitels.
 
 <details>
 <summary><strong>Notities bij de eerste start (niet-ondertekende builds)</strong></summary>
@@ -152,9 +152,9 @@ Voor een volledige ontwikkelomgeving, zie [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - **Video** - minen uit één video met ondertitels, een batchmap, YouTube- of Bilibili-URL's, of een hele serie in één stapel die op frequentie is gerangschikt.
 - **Luisterboeken** - minen uit luisterboeken, podcasts, radio en liedjes (audio + ondertitel/transcript).
-- **Lezen** - minen uit manga (mokuro), romans (`.epub`, `.txt`; één boek of een hele map), losse ondertitelbestanden of geplakte tekst.
+- **Lezen** - minen uit manga (mokuro), romans (`.epub`, `.txt`, `.pdf`; één boek of een hele map), losse ondertitelbestanden, geplakte tekst of webartikelen, of een zinnenstapel die al in Anki staat.
 - **Statistieken** - mininggeschiedenis, moeilijkheidsranglijsten, mijlpalen.
-- **Hulpmiddelen** - ondertitels genereren (lokale Whisper), ondertitels hertimen (ffsubsync/alass), media condenseren tot audio met alleen dialoog, video/audio/ondertitels downloaden van elke site die yt-dlp ondersteunt, het leerzame deel van een kant-en-klare stapel naar een nieuwe kopiëren, velden van bestaande kaarten aanvullen, mangapagina's met OCR omzetten naar .mokuro-bestanden (mokuro) en een luisterboek synchroniseren met de tekst van het boek (Boeksync).
+- **Hulpmiddelen** - ondertitels genereren (lokale Whisper), ondertitels hertimen (ffsubsync/alass), media condenseren tot audio met alleen dialoog, video/audio/ondertitels downloaden van elke site die yt-dlp ondersteunt, het leerzame deel van een kant-en-klare stapel naar een nieuwe kopiëren, velden van bestaande kaarten aanvullen, mangapagina's met OCR omzetten naar .mokuro-bestanden (mokuro), een luisterboek synchroniseren met de tekst van het boek (Boeksync), ingebrande ondertitels uitlezen (Video-OCR), de sporen van een video opslaan, nagaan hoeveel je al kent (Leesbaarheid) en het volume van kaarten gelijktrekken.
 - **Instellingen** - alles wat je kunt instellen.
 
 ## Andere functies
@@ -163,7 +163,7 @@ Voor een volledige ontwikkelomgeving, zie [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Woordcurator - controleer elk kandidaatwoord voordat er kaarten worden gemaakt, met de scène, mangapagina en woordenboekitem naast elkaar.
 - Een run ongedaan maken - verwijder de notities die een run net heeft gemaakt, direct vanuit het resultatenvenster.
 - Uitgebreid filteren: i+1, bereik van frequentierang, blacklist, regex, namenlijsten en meer.
-- Offline import van Yomitan-woordenboeken - definities, toonhoogteaccent, frequentie - geschakeld op prioriteit.
+- Offline import van woordenboeken (Yomitan, StarDict, CSV) - definities, toonhoogteaccent, frequentie - geschakeld op prioriteit.
 - Meerdere frequentielijsten, geschakeld op prioriteit.
 - Woordaudio op kaarten uit lokale audiopakketten, JapanesePod101, Google TTS of Microsoft Edge TTS.
 - Zinsaudio op Lezen-kaarten via Google Translate TTS, of Naver Papago voor Japans en Koreaans (standaard uit).

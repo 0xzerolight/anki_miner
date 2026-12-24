@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Atsisiųskite savo platformai skirtą failą iš [naujausios laidos](https://git
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (kiti) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Be AVIF ekrano kopijų ir tylos šalinimo generuojamiems subtitrams.
+¹ Be AVIF ekrano kopijų, Video OCR ir tylos šalinimo generuojamiems subtitrams.
 
 <details>
 <summary><strong>Pirmojo paleidimo pastabos (nepasirašytos versijos)</strong></summary>
@@ -152,9 +152,9 @@ Visą kūrimo aplinkos sąranką rasite [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - **Video** - rinkite iš vienos vaizdo įrašo ir subtitrų poros, paketinio aplanko, YouTube ar Bilibili URL arba viso serialo į vieną pagal dažnį surikiuotą kaladę.
 - **Audioknygos** - rinkite iš audioknygų, tinklalaidžių, radijo, dainų (garso ir subtitrų / transkripcijos poros).
-- **Skaitymas** - rinkite iš mangos (mokuro), romanų (`.epub`, `.txt`; viena knyga arba visas aplankas), atskirų subtitrų failų ar įklijuoto teksto.
+- **Skaitymas** - rinkite iš mangos (mokuro), romanų (`.epub`, `.txt`, `.pdf`; viena knyga arba visas aplankas), atskirų subtitrų failų, įklijuoto teksto ar internetinių straipsnių arba jau Anki esančios sakinių kaladės.
 - **Analitika** - rinkimo istorija, sunkumo reitingai, etapai.
-- **Priemonės** - generuokite subtitrus (vietinis Whisper), sutapdinkite subtitrų laiką (ffsubsync/alass), suspauskite mediją iki vien dialogo garso, atsisiųskite vaizdo, garso įrašus ir subtitrus iš bet kurios yt-dlp palaikomos svetainės, nukopijuokite verčiausią mokytis paruoštos kaladės dalį į naują, papildykite esamų kortelių laukus, atpažinkite mangos puslapių vaizdus OCR į .mokuro failus (mokuro) ir sulygiuokite audioknygą su knygos tekstu (Sinchronizuoti).
+- **Priemonės** - generuokite subtitrus (vietinis Whisper), sutapdinkite subtitrų laiką (ffsubsync/alass), suspauskite mediją iki vien dialogo garso, atsisiųskite vaizdo, garso įrašus ir subtitrus iš bet kurios yt-dlp palaikomos svetainės, nukopijuokite verčiausią mokytis paruoštos kaladės dalį į naują, papildykite esamų kortelių laukus, atpažinkite mangos puslapių vaizdus OCR į .mokuro failus (mokuro), sulygiuokite audioknygą su knygos tekstu (Sinchronizuoti), nuskaitykite į vaizdą įrašytus subtitrus (Video OCR), išsaugokite vaizdo įrašo takelius, patikrinkite, kiek jau mokate (Skaitomumas), ir suvienodinkite kortelių garsumą.
 - **Nustatymai** - viskas, ką galima konfigūruoti.
 
 ## Kitos funkcijos
@@ -163,7 +163,7 @@ Visą kūrimo aplinkos sąranką rasite [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Žodžių kuratorius - peržiūrėkite kiekvieną kandidatinį žodį prieš kuriant korteles, šalia matydami jo sceną, mangos puslapį ir žodyno įrašą.
 - Vykdymo anuliavimas - ištrinkite ką tik vykdymo sukurtus užrašus tiesiai iš jo rezultatų lango.
 - Platus filtravimas: i+1, dažnio rangų intervalas, juodasis sąrašas, reguliariosios išraiškos, žodžių rinkiniai ir kt.
-- Neprisijungus veikiančių Yomitan žodynų importas - apibrėžtys, priegaidės, dažnis - sujungti pagal prioritetą.
+- Neprisijungus veikiančių žodynų importas (Yomitan, StarDict, CSV) - apibrėžtys, priegaidės, dažnis - sujungti pagal prioritetą.
 - Keli dažnio sąrašai, sujungti pagal prioritetą.
 - Žodžių garsas kortelėse iš vietinių garso paketų, JapanesePod101, Google TTS arba Microsoft Edge TTS.
 - Sakinių garsas skaitymo kortelėse iš Google Translate TTS arba Naver Papago japonų ir korėjiečių kalboms (pagal numatytuosius išjungta).

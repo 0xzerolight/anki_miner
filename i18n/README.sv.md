@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Hämta nedladdningen för din plattform från den [senaste versionen](https://gi
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (övriga) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Saknar AVIF-skärmbilder och tystnadsborttagning för skapade undertexter.
+¹ Saknar AVIF-skärmbilder, video-OCR och tystnadsborttagning för skapade undertexter.
 
 <details>
 <summary><strong>Vid första start (osignerade versioner)</strong></summary>
@@ -152,9 +152,9 @@ För en fullständig utvecklingsmiljö, se [CONTRIBUTING.md](../CONTRIBUTING.md)
 
 - **Video** – samla in ett enskilt par av video och undertext, en batchmapp, URL:er från YouTube eller Bilibili, eller en hel serie till en frekvensrangordnad kortlek.
 - **Ljudböcker** – samla in ljudböcker, poddar, radio och låtar (par av ljud och undertext/transkription).
-- **Läsning** – samla in manga (mokuro), romaner (`.epub`, `.txt`; en enskild bok eller en hel mapp), fristående undertextfiler eller inklistrad text.
+- **Läsning** – samla in manga (mokuro), romaner (`.epub`, `.txt`, `.pdf`; en enskild bok eller en hel mapp), fristående undertextfiler, inklistrad text eller webbartiklar, eller en meningskortlek som redan finns i Anki.
 - **Analys** – insamlingshistorik, svårighetsrankning, milstolpar.
-- **Hjälpprogram** – skapa undertexter (lokal Whisper), tidsjustera undertexter (ffsubsync/alass), kondensera media till ljud med bara dialog, ladda ned video/ljud/undertexter från alla webbplatser som yt-dlp stöder, kopiera den del av en färdig kortlek som är värd att lära sig till en ny, fyll i fält på befintliga kort, kör OCR på mangasidor till .mokuro-filer (mokuro) och synka en ljudbok med bokens text (Ljudbokssynk).
+- **Hjälpprogram** – skapa undertexter (lokal Whisper), tidsjustera undertexter (ffsubsync/alass), kondensera media till ljud med bara dialog, ladda ned video/ljud/undertexter från alla webbplatser som yt-dlp stöder, kopiera den del av en färdig kortlek som är värd att lära sig till en ny, fyll i fält på befintliga kort, kör OCR på mangasidor till .mokuro-filer (mokuro), synka en ljudbok med bokens text (Ljudbokssynk), läs inbrända undertexter (Video-OCR), spara spåren i en video, kontrollera hur mycket du redan kan (Läsbarhet) och jämna ut ljudvolymen på kort.
 - **Inställningar** – allt som går att konfigurera.
 
 ## Andra funktioner
@@ -163,7 +163,7 @@ För en fullständig utvecklingsmiljö, se [CONTRIBUTING.md](../CONTRIBUTING.md)
 - Ordgranskaren – granska varje kandidatord innan korten skapas, med scenen, mangasidan och ordboksposten sida vid sida.
 - Ångra en körning – ta bort anteckningarna som en körning just skapade, direkt från resultatdialogen.
 - Omfattande filtrering: i+1, intervall för frekvensrang, svartlista, regex, ordlistor och mer.
-- Import av Yomitan-ordböcker för offlinebruk – definitioner, tonhöjdsaccent, frekvens – i en kedja efter prioritet.
+- Import av ordböcker för offlinebruk (Yomitan, StarDict, CSV) – definitioner, tonhöjdsaccent, frekvens – i en kedja efter prioritet.
 - Flera frekvenslistor i en kedja efter prioritet.
 - Ordljud på korten från lokala ljudpaket, JapanesePod101, Google TTS eller Microsoft Edge TTS.
 - Meningsljud på läsningskort från Google Translate TTS, eller Naver Papago för japanska och koreanska (avstängt som standard).

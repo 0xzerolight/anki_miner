@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Prenesite datoteko za svojo platformo iz [najnovejše izdaje](https://github.com
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (drugo) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Brez posnetkov zaslona AVIF in odstranjevanja tišine pri ustvarjenih podnapisih.
+¹ Brez posnetkov zaslona AVIF, Video OCR in odstranjevanja tišine pri ustvarjenih podnapisih.
 
 <details>
 <summary><strong>Opombe ob prvem zagonu (nepodpisane različice)</strong></summary>
@@ -152,9 +152,9 @@ Za celotno razvojno okolje glejte [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - **Video** – zbirajte iz posameznega para video/podnapisi, paketne mape, URL-jev YouTube ali Bilibili ali iz cele serije v en komplet, razvrščen po pogostosti.
 - **Zvočne knjige** – zbirajte iz zvočnih knjig, podkastov, radia in pesmi (pari zvok + podnapisi/prepis).
-- **Branje** – zbirajte iz mange (mokuro), romanov (`.epub`, `.txt`; posamezna knjiga ali cela mapa), samostojnih datotek podnapisov ali prilepljenega besedila.
+- **Branje** – zbirajte iz mange (mokuro), romanov (`.epub`, `.txt`, `.pdf`; posamezna knjiga ali cela mapa), samostojnih datotek podnapisov, prilepljenega besedila ali spletnih člankov ali kompleta stavkov, ki je že v Anki.
 - **Analitika** – zgodovina zbiranja, razvrstitve po težavnosti, mejniki.
-- **Pripomočki** – ustvarjanje podnapisov (lokalni Whisper), časovna uskladitev podnapisov (ffsubsync/alass), zgoščevanje medijev v zvok samo z dialogi, prenos videa/zvoka/podnapisov s katerega koli spletnega mesta, ki ga podpira yt-dlp, kopiranje dela pripravljenega kompleta, ki se ga splača učiti, v nov komplet, dopolnjevanje polj na obstoječih karticah, OCR slik strani mange v datoteke .mokuro (mokuro) in časovna uskladitev zvočne knjige z besedilom knjige (Sinhronizacija).
+- **Pripomočki** – ustvarjanje podnapisov (lokalni Whisper), časovna uskladitev podnapisov (ffsubsync/alass), zgoščevanje medijev v zvok samo z dialogi, prenos videa/zvoka/podnapisov s katerega koli spletnega mesta, ki ga podpira yt-dlp, kopiranje dela pripravljenega kompleta, ki se ga splača učiti, v nov komplet, dopolnjevanje polj na obstoječih karticah, OCR slik strani mange v datoteke .mokuro (mokuro), časovna uskladitev zvočne knjige z besedilom knjige (Sinhronizacija), branje vžganih podnapisov (Video OCR), shranjevanje sledi videa, preverjanje, koliko že znate (Berljivost), in izenačevanje glasnosti kartic.
 - **Nastavitve** – vse, kar je mogoče nastaviti.
 
 ## Druge funkcije
@@ -163,7 +163,7 @@ Za celotno razvojno okolje glejte [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Kurator besed – preglejte vsako kandidatno besedo, preden se ustvarijo kartice, s prizorom, stranjo mange in slovarskim vnosom drug ob drugem.
 - Razveljavitev zagona – izbrišite zapiske, ki jih je zagon pravkar ustvaril, neposredno iz okna z rezultati.
 - Obsežno filtriranje: i+1, obseg uvrstitev pogostosti, črni seznam, regularni izrazi, nabori besed in drugo.
-- Uvoz slovarjev Yomitan brez povezave – definicije, tonski naglas, pogostost – povezanih v verigo po prednosti.
+- Uvoz slovarjev brez povezave (Yomitan, StarDict, CSV) – definicije, tonski naglas, pogostost – povezanih v verigo po prednosti.
 - Več seznamov pogostosti, povezanih v verigo po prednosti.
 - Zvok besed na karticah iz lokalnih zvočnih paketov, JapanesePod101, Google TTS ali Microsoft Edge TTS.
 - Zvok stavkov na karticah iz Branja prek Google Translate TTS ali Naver Papago za japonščino in korejščino (privzeto izklopljeno).

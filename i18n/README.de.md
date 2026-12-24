@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Lade den Download für deine Plattform von der [neuesten Version](https://github
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (sonstige) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Ohne AVIF-Screenshots und ohne Stilleentfernung für erzeugte Untertitel.
+¹ Ohne AVIF-Screenshots, ohne Video-OCR und ohne Stilleentfernung für erzeugte Untertitel.
 
 <details>
 <summary><strong>Hinweise zum ersten Start (unsignierte Builds)</strong></summary>
@@ -152,9 +152,9 @@ Die vollständige Entwicklungseinrichtung findest du in [CONTRIBUTING.md](../CON
 
 - **Video** - mine ein einzelnes Video/Untertitel-Paar, einen Stapelordner, YouTube- oder Bilibili-URLs oder eine ganze Serie zu einem nach Häufigkeit geordneten Stapel.
 - **Audiobooks** - mine Hörbücher, Podcasts, Radio, Songs (Audio- + Untertitel-/Transkript-Paare).
-- **Reading** - mine Manga (mokuro), Romane (`.epub`, `.txt`; einzelnes Buch oder ein ganzer Ordner), eigenständige Untertiteldateien oder eingefügten Text.
+- **Reading** - mine Manga (mokuro), Romane (`.epub`, `.txt`, `.pdf`; einzelnes Buch oder ein ganzer Ordner), eigenständige Untertiteldateien, eingefügten Text oder Webartikel oder einen Satzstapel, der bereits in Anki ist.
 - **Analytics** - Mining-Verlauf, Schwierigkeitsrangliste, Meilensteine.
-- **Utilities** - Untertitel erzeugen (lokales Whisper), Untertitel neu timen (ffsubsync/alass), Medien auf reines Dialog-Audio kondensieren, Video/Audio/Untertitel von jeder Seite herunterladen, die yt-dlp unterstützt, den lernenswerten Teil eines fertigen Stapels in einen neuen kopieren, Felder bestehender Karten nachträglich befüllen, Manga-Seitenbilder per OCR in .mokuro-Dateien umwandeln (mokuro) und ein Hörbuch auf den Text seines Buchs timen (Hörbuch-Sync).
+- **Utilities** - Untertitel erzeugen (lokales Whisper), Untertitel neu timen (ffsubsync/alass), Medien auf reines Dialog-Audio kondensieren, Video/Audio/Untertitel von jeder Seite herunterladen, die yt-dlp unterstützt, den lernenswerten Teil eines fertigen Stapels in einen neuen kopieren, Felder bestehender Karten nachträglich befüllen, Manga-Seitenbilder per OCR in .mokuro-Dateien umwandeln (mokuro), ein Hörbuch auf den Text seines Buchs timen (Hörbuch-Sync), eingebrannte Untertitel auslesen (Video-OCR), die Spuren eines Videos speichern, prüfen, wie viel man schon kennt (Lesbarkeit), und die Lautstärke von Karten angleichen.
 - **Settings** - alles konfigurierbar.
 
 ## Weitere Funktionen
@@ -163,7 +163,7 @@ Die vollständige Entwicklungseinrichtung findest du in [CONTRIBUTING.md](../CON
 - Word Curator - jedes Kandidatenwort vor der Kartenerstellung prüfen, mit Szene, Manga-Seite und Wörterbucheintrag nebeneinander.
 - Lauf rückgängig machen - die Notizen, die ein Lauf gerade erstellt hat, direkt aus seinem Ergebnisdialog löschen.
 - Umfangreiche Filterung: i+1, Häufigkeitsrang-Bereich, Sperrliste, Regex, Wortgruppen und mehr.
-- Offline-Import von Yomitan-Wörterbüchern - Definitionen, Tonhöhenakzent, Häufigkeit - nach Priorität verkettet.
+- Offline-Import von Wörterbüchern (Yomitan, StarDict, CSV) - Definitionen, Tonhöhenakzent, Häufigkeit - nach Priorität verkettet.
 - Mehrere Häufigkeitslisten, nach Priorität verkettet.
 - Wortaudio auf Karten aus lokalen Audio-Paketen, JapanesePod101, Google TTS oder Microsoft Edge TTS.
 - Satzaudio auf Reading-Karten von Google Translate TTS oder, für Japanisch und Koreanisch, Naver Papago (standardmäßig aus).
