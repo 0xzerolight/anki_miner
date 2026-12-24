@@ -177,11 +177,23 @@ class EpisodeNumberExtractor:
             r"\s+-\s+(\d{1,4})(?:\.(\d))?(?:[vV]\d+)?(?=\s*(?:-|[\[(]|$))",
             lambda m: (None, int(m.group(1)), int(m.group(2)) if m.group(2) else None),
         ),
+        # 第05話 / 第05集 (Japanese, Chinese). As explicit as "Ep 05", so a
+        # number in the episode's title does not win the bare-number fallback.
+        (
+            r"第\s*(\d{1,4})(?:\.(\d))?\s*[話话集]",
+            lambda m: (None, int(m.group(1)), int(m.group(2)) if m.group(2) else None),
+        ),
         # 1x01, 1X01 (season x episode)
         (r"(\d+)[xX](\d+)", lambda m: (int(m.group(1)), int(m.group(2)), None)),
         # Episode 01, Ep01, ep.01, episode_01 (no season)
         (
             r"(?<![0-9A-Za-z])[Ee][Pp](?:isode)?[\s._-]*(\d+)(?![0-9A-Za-z])",
+            lambda m: (None, int(m.group(1)), None),
+        ),
+        # 第05回, last: titles use the same word for a round or a time
+        # (第1回戦, 100回目), so any other marker wins over it.
+        (
+            r"第\s*(\d{1,4})\s*回(?![戦战目])",
             lambda m: (None, int(m.group(1)), None),
         ),
     ]

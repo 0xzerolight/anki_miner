@@ -1095,3 +1095,26 @@ def test_4k_10bits_and_source_glued_resolution_do_not_win_the_bare_number(filena
     info = EpisodeNumberExtractor.extract_episode_info(Path(filename))
     assert info is not None
     assert info.episode_number == 5
+
+
+@pytest.mark.parametrize(
+    ("filename", "season", "episode", "part"),
+    [
+        ("番組 第05話「100回目のキス」.mkv", None, 5, None),
+        ("番組 第05話「3人の夜」.mkv", None, 5, None),
+        ("番組 第2期 第05話「3人の夜」.mkv", None, 5, None),
+        ("番組 第12.5話 総集編2.mkv", None, 12, 5),
+        ("节目 第05集 100天.mkv", None, 5, None),
+        ("3x3 EYES 第05話.mkv", None, 5, None),
+        # A 第N回 inside an episode title never beats the release's own marker.
+        ("Show - 07 - 第1回戦.mkv", None, 7, None),
+        ("Show.S01E07.第1回.mkv", 1, 7, None),
+        ("Show EP07 第1回.mkv", None, 7, None),
+        ("番組 第07回 100人.mkv", None, 7, None),
+        ("番組 第100回目のキス 07.mkv", None, 7, None),
+    ],
+)
+def test_japanese_episode_marker_beats_numbers_in_the_title(filename, season, episode, part):
+    info = EpisodeNumberExtractor.extract_episode_info(Path(filename))
+    assert info is not None
+    assert (info.season_number, info.episode_number, info.part) == (season, episode, part)
