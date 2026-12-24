@@ -34,7 +34,7 @@ from pathlib import Path
 import pysubs2
 
 from anki_miner.utils.audio_track_detector import Chapter, list_chapters
-from anki_miner.utils.subtitle_encoding import load_with_fallback_encoding
+from anki_miner.utils.subtitle_encoding import by_extension_on_sniff_failure, load_with_fallback_encoding
 
 logger = logging.getLogger(__name__)
 
@@ -140,9 +140,15 @@ def _load(
     and the file ``map_deltas_back`` returns is the one saved.
     """
     try:
-        return pysubs2.load(str(path))
+        return by_extension_on_sniff_failure(path, lambda format_: pysubs2.load(str(path), format_=format_))
     except UnicodeDecodeError as exc:
-        return load_with_fallback_encoding(path, exc, encodings=encodings, script_check=script_check)
+        decode_error = exc
+        return by_extension_on_sniff_failure(
+            path,
+            lambda format_: load_with_fallback_encoding(
+                path, decode_error, encodings=encodings, script_check=script_check, format_=format_
+            ),
+        )
 
 
 @dataclass(frozen=True)
@@ -299,6 +305,8 @@ def transcode_for_alignment(
         subs = _load(src, encodings=encodings, script_check=script_check)
     except Exception:  # noqa: BLE001 — an unparsable input falls back to as-is alignment
         logger.warning("subtitle cleaner: could not parse %s for transcode", src, exc_info=True)
+        return None
+    if not subs.events:  # read by its extension alone, a broken .vtt loads with no cues
         return None
 
     total = len(subs.events)

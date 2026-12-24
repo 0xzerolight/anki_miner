@@ -296,6 +296,31 @@ def _log_decode(
     )
 
 
+#: pysubs2 formats whose content sniffer only checks the file's first characters
+#: ('<SAMI>' / 'WEBVTT', case-sensitive, with a UTF-8 BOM left in place).
+_PREFIX_SNIFFED_FORMATS = frozenset({"sami", "vtt"})
+
+
+def by_extension_on_sniff_failure(path: str | Path, load: Callable[[str | None], Any]) -> Any:
+    """``load(None)``; on a failed sniff, ``load`` with the format *path*'s extension names.
+
+    A UTF-8 BOM, a lowercase <sami> or a leading comment defeats the
+    sniffer; the extension names the format, as on the Reading path
+    (reading/subtitle_source.py). Shared by the UTF-8 and fallback legs of the
+    mining parser and the retime loader.
+    """
+    try:
+        return load(None)
+    except pysubs2.exceptions.FormatAutodetectionError as autodetect_error:
+        try:
+            format_ = pysubs2.formats.get_format_identifier(Path(path).suffix.lower())
+        except pysubs2.exceptions.UnknownFileExtensionError:
+            raise autodetect_error from None
+        if format_ not in _PREFIX_SNIFFED_FORMATS:
+            raise
+        return load(format_)
+
+
 def load_with_fallback_encoding(
     path: str | Path,
     original_error: UnicodeDecodeError,

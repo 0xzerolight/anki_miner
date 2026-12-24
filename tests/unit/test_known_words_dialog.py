@@ -296,6 +296,17 @@ class TestApplyImport:
         assert (added, already) == (1, 0)
         assert db.word_count() == 1
 
+    def test_entries_are_stored_the_way_subtitle_text_is_normalized(self, qtbot, tmp_path):
+        """No card front keeps 𠮟 (U+20B9F) or half-width kana, so a row in that spelling matched nothing."""
+        db = _db_with_user_words(tmp_path, user=("叱る",), anki=())
+        dlg = KnownWordsManagerDialog(db)
+        qtbot.addWidget(dlg)
+
+        added, already = dlg.apply_import(_import_result({"\U00020b9fる", "ｺｰﾋｰ"}))
+
+        assert (added, already) == (1, 1)
+        assert db.get_words_by_source("user") == {"叱る", "コーヒー"}
+
     def test_anki_to_user_upgrade_counts_as_added(self, qtbot, tmp_path):
         # A word cached from Anki was NOT in the user list — importing it is an
         # upgrade (survives cache rebuild) and must be reported as added.

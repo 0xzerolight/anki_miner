@@ -500,14 +500,16 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
         set, not ``add_words``' row delta — an anki→user upgrade is row-count
         neutral but genuinely new to the user list.
 
-        The parsed words are folded to the key the write uses
+        The parsed words are normalized the way subtitle text is, as word list
+        entries are: no card front keeps 𠮟 or half-width kana, so a row in that
+        spelling would match nothing. They are then folded to the key the write uses
         (:meth:`KnownWordDB.normalize_key`): ``add_words`` normalizes
         internally, and the parser does not, so
         diffing raw against stored counted an NFD spelling of an already-known
         word as newly added and double-counted a file carrying both spellings.
-        Display only — the rows written were always correct.
         """
-        words = {self._db.normalize_key(word) for word in result.words}
+        normalize = get_profile(self._language).normalize
+        words = {self._db.normalize_key(normalize(word)) for word in result.words}
         existing_user = self._db.get_words_by_source("user")
         new_to_list = words - existing_user
         self._db.add_words(words, source="user")

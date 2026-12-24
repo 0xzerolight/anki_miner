@@ -97,7 +97,12 @@ from anki_miner.utils.ja_normalize import (
     standardize_kanji_variants,
 )
 from anki_miner.utils.logging_ext import capped, log_summary
-from anki_miner.utils.subtitle_encoding import _log_decode, load_with_fallback_encoding, script_check_kwarg
+from anki_miner.utils.subtitle_encoding import (
+    _log_decode,
+    by_extension_on_sniff_failure,
+    load_with_fallback_encoding,
+    script_check_kwarg,
+)
 from anki_miner.utils.text_utils import (
     _format_furigana,
     collapse_whitespace,
@@ -117,10 +122,6 @@ logger = logging.getLogger(__name__)
 
 # .lrc lyrics load through pysubs2 like any subtitle (MS-08). Idempotent.
 register_lrc_format()
-
-#: pysubs2 formats whose content sniffer only checks the file's first characters
-#: ('<SAMI>' / 'WEBVTT', case-sensitive, with a UTF-8 BOM left in place).
-_PREFIX_SNIFFED_FORMATS = frozenset({"sami", "vtt"})
 
 # Config fields SubtitleParserService actually reads. Callers that reuse a
 # parser instance across configs (e.g. a later pass reusing an earlier pass's
@@ -1573,37 +1574,21 @@ class SubtitleParserService:
         # module-level registry import here is a circular one.
         from anki_miner.languages.registry import config_language, get_profile
 
-        def by_extension_on_sniff_failure(load: Callable[[str | None], Any]) -> Any:
-            """``load(None)``; on a failed sniff, ``load`` with the extension's format.
-
-            A UTF-8 BOM, a lowercase <sami> or a leading comment defeats the
-            sniffer; the extension names the format, as on the Reading path
-            (reading/subtitle_source.py). Shared by the UTF-8 and fallback legs.
-            """
-            try:
-                return load(None)
-            except pysubs2.exceptions.FormatAutodetectionError as autodetect_error:
-                try:
-                    format_ = pysubs2.formats.get_format_identifier(Path(subtitle_file).suffix.lower())
-                except pysubs2.exceptions.UnknownFileExtensionError:
-                    raise autodetect_error from None
-                if format_ not in _PREFIX_SNIFFED_FORMATS:
-                    raise
-                return load(format_)
-
         try:
             try:
                 subs = by_extension_on_sniff_failure(
+                    subtitle_file,
                     lambda format_: (
                         pysubs2.load(str(subtitle_file))
                         if format_ is None
                         else pysubs2.load(str(subtitle_file), format_=format_)
-                    )
+                    ),
                 )
             except UnicodeDecodeError as utf8_error:
                 profile = get_profile(config_language(self.config))
                 decode_error = utf8_error
                 subs = by_extension_on_sniff_failure(
+                    subtitle_file,
                     lambda format_: load_with_fallback_encoding(
                         subtitle_file,
                         decode_error,
@@ -1612,7 +1597,7 @@ class SubtitleParserService:
                         # is not in the mining language, so its script says nothing.
                         **(script_check_kwarg(profile.import_encodings, profile.script) if encodings is None else {}),
                         format_=format_,
-                    )
+                    ),
                 )
             else:
                 # The ladder writes its own receipt only when UTF-8 failed; the

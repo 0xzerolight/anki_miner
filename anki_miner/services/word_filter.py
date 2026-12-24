@@ -12,9 +12,8 @@ from typing import TYPE_CHECKING, Any, NamedTuple, TypedDict
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.models import LineLemmas, TokenizedWord
 from anki_miner.models.word import select_mined_form
+from anki_miner.services.morphology import reread_in_context
 from anki_miner.utils import (
-    generate_furigana,
-    generate_reading,
     is_hiragana_only,
     is_kana_only,
     is_katakana_only,
@@ -1041,7 +1040,7 @@ class WordFilterService:
         Swaps ``surface``/offsets/``sentence``/timing and the precomputed
         ``sentence_furigana``/``sentence_reading``/bolded variants to the
         matched line; recomputes ``expression_furigana``/``expression_reading``
-        for surface-mined POS whose Expression follows the new surface. The
+        from the card front for surface-mined POS. The
         returned word's ``sentence_candidates`` is cleared so candidate
         variants stay leaves.
         """
@@ -1080,9 +1079,10 @@ class WordFilterService:
         # The swap above replaces ``surface``. For surface-mined POS (nouns and
         # everything that is not 動詞/形容詞), callers only select a surface
         # that resolves to the same card Expression. Its
-        # ``expression_furigana``/``expression_reading`` (computed from the
-        # ORIGINAL surface at parse time) would otherwise go stale, leaving the
-        # swapped spelling inconsistent with its furigana/reading (T-37).
+        # ``expression_furigana``/``expression_reading`` (T-37) are read from
+        # that front, never the new surface: a front can fold its spelling
+        # (ワタシ → 私, 手ぇ → 手). ``reread_in_context`` is the parser's own
+        # correction for a headword read alone (私 is わたし, not わたくし).
         # Verbs/adjectives mine as ``orth_base``, which dataclasses.replace
         # below preserves (it is not swapped), so their Expression fields stay
         # valid and are left untouched. Recompute
@@ -1101,8 +1101,9 @@ class WordFilterService:
             and self.tagger is not None
             and self._sentence_annotation
         ):
-            expr_furigana = generate_furigana(new_surface, self.tagger)
-            expr_reading = generate_reading(new_surface, self.tagger)
+            front_tokens = reread_in_context(list(self.tagger(word.mined_form)))
+            expr_furigana = generate_furigana_from_tokens(front_tokens, text=word.mined_form)
+            expr_reading = generate_reading_from_tokens(front_tokens)
 
         return dataclasses.replace(
             word,
@@ -1157,7 +1158,7 @@ class WordFilterService:
         annotations generated the way :meth:`expand_word_lines` generates them.
         ``reading`` replaces the word's readings, and its furigana in a language
         that annotates, after the swap (which regenerates a surface-tracked
-        word's reading from its new surface).
+        word's reading from its card front).
         """
         start_time, end_time, text = line
         start, end = span
