@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QCursor, QFont, QResizeEvent
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QStatusBar, QToolButton, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QMenu, QStatusBar, QToolButton, QWidget
 
 from anki_miner.gui.resources.styles import FONT_SIZES, SPACING
 from anki_miner.gui.utils.progress_telemetry import format_clock
@@ -132,13 +132,6 @@ class StatusBarWidget(QStatusBar):
         self.operation_label.setFont(operation_font)
         self.addWidget(self.operation_label, 1)  # Stretch factor 1
 
-        # Separator 1
-        separator1 = QFrame()
-        separator1.setFrameShape(QFrame.Shape.VLine)
-        separator1.setFrameShadow(QFrame.Shadow.Sunken)
-        separator1.setObjectName("status-separator")
-        self.addWidget(separator1)
-
         # Center section: Statistics
         self.stats_label = QLabel(self.tr("%n card(s) this session", "", self._cards_created_session))
         self.stats_label.setObjectName("status-stats")
@@ -147,13 +140,6 @@ class StatusBarWidget(QStatusBar):
         self.stats_label.setFont(stats_font)
         self.addWidget(self.stats_label)
 
-        # Separator 2
-        separator2 = QFrame()
-        separator2.setFrameShape(QFrame.Shape.VLine)
-        separator2.setFrameShadow(QFrame.Shadow.Sunken)
-        separator2.setObjectName("status-separator")
-        self.addPermanentWidget(separator2)
-
         # Right section: System status (clickable container)
         self.system_status_widget = QWidget()
         self.system_status_widget.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -161,7 +147,7 @@ class StatusBarWidget(QStatusBar):
         self.system_status_widget.mousePressEvent = lambda event: self._on_system_status_clicked(event)  # type: ignore[method-assign]
 
         system_layout = QHBoxLayout()
-        system_layout.setContentsMargins(0, 0, 0, 0)
+        system_layout.setContentsMargins(SPACING.sm, 0, 0, 0)
         system_layout.setSpacing(SPACING.sm)
 
         # Use StatusBadge for consistent status indicators

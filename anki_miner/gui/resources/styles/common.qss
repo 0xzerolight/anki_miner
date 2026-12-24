@@ -749,10 +749,6 @@ QLabel#status-indicator {
     font-weight: 500;
 }
 
-QFrame#status-separator {
-    max-width: 1px;
-}
-
 QProgressBar#queue-progress {
     border: none;
     border-radius: 2px;
@@ -1807,10 +1803,6 @@ QLabel#status-indicator[status="success"] {
 QLabel#status-indicator[status="error"] {
     background-color: ${color-badge-error-bg};
     color: ${color-badge-error-text};
-}
-
-QFrame#status-separator {
-    background-color: ${color-border};
 }
 
 /* --- Settings Tab --- */
