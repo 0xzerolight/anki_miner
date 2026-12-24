@@ -1258,10 +1258,11 @@ CAPABILITIES: tuple[Capability, ...] = (
     ),
     Capability(
         id="dictionary-storage-folder",
-        title=QT_TRANSLATE_NOOP("Capabilities", "Move the resource storage folder"),
+        title=QT_TRANSLATE_NOOP("Capabilities", "Change the dictionary storage folder"),
         description=QT_TRANSLATE_NOOP(
             "Capabilities",
-            "Relocate where dictionaries and other indexed resources are stored, restore them from disk, or reimport everything.",
+            "Choose where dictionaries are stored. Dictionaries already installed are not moved. "
+            "Restore from Disk and Reimport All are on the same page.",
         ),
         category=_CAT_SOURCES,
         target=CapabilityTarget("settings", "dictionaries"),
