@@ -272,7 +272,6 @@ class SubtitlesSettingsPanel(FormPanel):
         """
         label = QLabel(text)
         label.setObjectName("helper-text")
-        label.setWordWrap(True)
         self.add_field("", label)
         return label
 

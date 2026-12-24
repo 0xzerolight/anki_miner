@@ -267,7 +267,11 @@ class FormPanel(SettingAnchorHost, QFrame):
         if helper:
             widget.setToolTip(helper)
 
-        if field_label is None:
+        if field_label is None and widget.objectName() == "helper-text":
+            # A note about the field above it: under that field, not under its label.
+            form = self._active_form_layout
+            form.setWidget(form.rowCount(), QFormLayout.ItemRole.FieldRole, widget)
+        elif field_label is None:
             self._active_form_layout.addRow(widget)
         else:
             field_label.setBuddy(widget)
