@@ -601,7 +601,7 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             self._folder_scan_pending = True
         run_off_thread(self, _scan, _apply, _on_error)
 
-    def _output_dir_writable(self, check_dir: Path, summary: str) -> bool:
+    def _output_dir_writable(self, check_dir: Path, summary: str, *, missing_summary: str) -> bool:
         """Refuse a run whose output folder cannot be written; return whether it can.
 
         The refusal is its own banner, not a logged ERROR: nothing was processed,
@@ -611,9 +611,13 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         Args:
             check_dir: The folder the run would write into.
             summary: The refusal sentence, from the caller's ``self.tr``.
+            missing_summary: The same for a folder that is gone (deleted, or its
+                drive unplugged), which ``os.access`` also calls unwritable.
         """
         if os.access(check_dir, os.W_OK):
             return True
+        if not check_dir.exists():
+            summary = missing_summary
         self.show_screen_issue(ScreenIssue(summary=summary, details=str(check_dir)))
         return False
 

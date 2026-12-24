@@ -559,7 +559,11 @@ class TracksTab(_ToolTabBase):
 
     def _start_run(self, videos: list[Path], ticked: tuple[TrackRef, ...], listed: dict[TrackRef, str | None]) -> None:
         check_dir = self._custom_output_dir or videos[0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.extract_button.setEnabled(True)
             return
         self._total_files = len(videos)

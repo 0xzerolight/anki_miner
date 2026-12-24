@@ -466,7 +466,11 @@ class BookSyncTab(_ToolTabBase):
 
     def _ready_to_run(self, check_dir: Path) -> bool:
         """The pre-run guards every run passes: a writable output folder and a ready model."""
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.sync_button.setEnabled(True)
             return False
 

@@ -367,7 +367,11 @@ class SubtitleCreationTab(_ToolTabBase):
         # Pre-run writable check.  When out_dir is None every output lands
         # next to its source media, so check the first source file's parent.
         check_dir = out_dir if out_dir is not None else video_files[0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.generate_button.setEnabled(True)
             return
 

@@ -283,6 +283,21 @@ def test_unwritable_output_dir_raises_screen_issue(qtbot, tmp_path):
     assert issues[0].details == str(video.parent)
 
 
+def test_missing_output_dir_is_not_called_unwritable(qtbot, tmp_path):
+    """A deleted folder (or an unplugged drive) is not a permissions problem."""
+    video = tmp_path / "test.mp4"
+    video.write_bytes(b"fake")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.file_selector.set_path(str(video))
+    tab._custom_output_dir = tmp_path / "gone"
+
+    with patch(_ENGINE_AVAILABLE, return_value=True), patch(_IS_DOWNLOADED, return_value=True):
+        tab.generate_button.click()
+
+    assert tab.worker_thread is None
+    assert tab.issue_banner().current_issue().summary == "That output folder no longer exists."
+
+
 # ---------------------------------------------------------------------------
 # Worker lifecycle
 # ---------------------------------------------------------------------------
