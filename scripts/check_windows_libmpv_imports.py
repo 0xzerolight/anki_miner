@@ -51,6 +51,7 @@ _WINDOWS_SYSTEM_BASELINE = {
     "imm32.dll",
     "iphlpapi.dll",
     "kernel32.dll",
+    "normaliz.dll",
     "ole32.dll",
     "oleaut32.dll",
     "opengl32.dll",
