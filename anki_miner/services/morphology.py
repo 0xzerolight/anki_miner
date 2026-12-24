@@ -977,6 +977,8 @@ _READING_CONTEXT: tuple[_ReadingRow, ...] = (
     # opens a clause after a spaced name (田中さん 体は大丈夫？). Standing free it is
     # からだ; attached to the word before it the tagger's reading stays.
     _reading_row("体", _NOUN_POS, "タイ", "カラダ", prev=("",)),
+    # 町: the same with ちょう (ジンウ 町に行く).
+    _reading_row("町", _NOUN_POS, "チョウ", "マチ", prev=("",)),
 )
 _READING_CONTEXT_BY_SURFACE: dict[str, tuple[_ReadingRow, ...]] = {
     word: tuple(row for row in _READING_CONTEXT if row.word == word)
