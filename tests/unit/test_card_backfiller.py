@@ -42,6 +42,8 @@ from anki_miner.services.dictionary.card_style_block import (
     attach_card_style_block,
     refresh_style_block,
 )
+from anki_miner.services.dictionary.providers.indexed_provider import IndexedDictProvider
+from anki_miner.services.dictionary.storage import SCHEMA_VERSION, DictRow, bulk_insert, create_index, write_meta
 from anki_miner.services.morphology import SyntheticToken
 from anki_miner.services.pitch_accent.render import render_pitch_graph_field
 from anki_miner.services.tagger import get_shared_tagger
@@ -171,10 +173,19 @@ class FakeDefinitionService:
         fallback_context=None,
         *,
         is_cancelled=None,
+        lemma_context=None,
     ):
         return [self.defs.get(word) for word, _reading in pairs]
 
-    def get_glossaries_batch(self, pairs, progress_callback=None, fallback_context=None, *, is_cancelled=None):
+    def get_glossaries_batch(
+        self,
+        pairs,
+        progress_callback=None,
+        fallback_context=None,
+        *,
+        is_cancelled=None,
+        lemma_context=None,
+    ):
         # The real service's miss-only ladder, reduced to its first candidate.
         self.glossary_calls.append((list(pairs), fallback_context))
         ladder = fallback_context or {}
@@ -1043,6 +1054,34 @@ class TestScanDefinitionGlossary:
         plan = scan_backfill(anki, backfill_config, _services(defs=defs), _options({"glossary"}))
         assert "<div>eat</div>" in _changes_by_key(plan, 1)["glossary"]
         assert defs.glossary_calls == [([("食べた", "たべた")], {"食べた": ("食べる", None)})]
+
+    def test_kana_front_keeps_the_entry_of_its_own_word(self, backfill_config, monkeypatch, tmp_path):
+        # Phase 4 hands the lookup each kana front's lemma (とこ -> 所). Without
+        # it an overwrite trades 'place' for the higher-scored 床 'bed'.
+        monkeypatch.setattr("anki_miner.services.card_backfiller.get_shared_tagger", get_shared_tagger)
+        db = tmp_path / "toko.sqlite"
+        create_index(db)
+        bulk_insert(
+            db,
+            [
+                DictRow(term="床", reading="とこ", content='<li class="gloss-item">bed</li>', score=200, sequence=1),
+                DictRow(term="所", reading="とこ", content='<li class="gloss-item">place</li>', score=100, sequence=2),
+            ],
+        )
+        write_meta(db, {"schema_version": str(SCHEMA_VERSION), "source_name": "D"})
+        provider = IndexedDictProvider("d-id", db, display_name="D")
+        service = DefinitionService(backfill_config, [provider])
+        anki = FakeAnkiService({1: _note(1, word="とこ", ExpressionReading="とこ", definition="old", Glossary="old")})
+
+        plan = scan_backfill(
+            anki, backfill_config, _services(defs=service), _options({"definition", "glossary"}, overwrite=True)
+        )
+        provider.close()
+
+        changes = _changes_by_key(plan, 1)
+        for key in ("definition", "glossary"):
+            assert "place" in changes[key]
+            assert "bed" not in changes[key]
 
     def test_yue_definition_stacks_every_dictionary_like_phase_4(self, backfill_config, monkeypatch):
         # A yue card mining stacked (蚊: CEDICT 'mosquito' + CC-Canto 'dollar')

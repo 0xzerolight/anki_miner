@@ -994,17 +994,27 @@ def _chunk_definition_lookups(
     fallback_context: dict[str, tuple[str, str | None]] = {}
     for ctx in contexts:
         fallback_context.setdefault(ctx.mined_form, (ctx.lemma, None))
+    # Phase 4's Rule A′ scope: a kana front's lemma keeps its own word's rows
+    # (とこ → 所) instead of the highest-scored homograph's (床). As there, passed
+    # only when some front has one.
+    lemma_context: dict[str, str] = {}
+    for ctx in contexts:
+        if ctx.lemma and ctx.lemma != ctx.mined_form:
+            lemma_context.setdefault(ctx.mined_form, ctx.lemma)
+    token_kwargs: dict[str, dict[str, str]] = {"lemma_context": lemma_context} if lemma_context else {}
 
     if "definition" in lookups and not (is_cancelled and is_cancelled()):
         lookup_batch = (
             definition_service.get_glossaries_batch if stacked_definition else definition_service.get_definitions_batch
         )
-        definitions = lookup_batch(pairs, None, fallback_context, is_cancelled=is_cancelled)
+        definitions = lookup_batch(pairs, None, fallback_context, is_cancelled=is_cancelled, **token_kwargs)
     if "glossary" in lookups and not (is_cancelled and is_cancelled()):
         glossaries = (
             list(definitions)
             if stacked_definition and "definition" in lookups
-            else definition_service.get_glossaries_batch(pairs, None, fallback_context, is_cancelled=is_cancelled)
+            else definition_service.get_glossaries_batch(
+                pairs, None, fallback_context, is_cancelled=is_cancelled, **token_kwargs
+            )
         )
 
     return definitions, glossaries
