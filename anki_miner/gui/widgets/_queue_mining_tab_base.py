@@ -54,7 +54,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import QCoreApplication, Qt
+from PyQt6.QtCore import QCoreApplication, QSignalBlocker, Qt
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import QBoxLayout, QListWidget, QListWidgetItem
 
@@ -1279,13 +1279,20 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
     def _apply_queue_view(self) -> None:
         """Hide the rows the filter and search exclude, and drop them from the selection."""
         needle = self._queue_search.strip().casefold()
-        for item, list_item in self._list_items.items():
-            visible = self._row_visible(item, needle)
-            if not visible and list_item.isSelected():
-                list_item.setSelected(False)
-            list_item.setHidden(not visible)
+        deselected = False
+        # One selection refresh after the loop, not one per dropped row.
+        with QSignalBlocker(self.list_widget):
+            for item, list_item in self._list_items.items():
+                visible = self._row_visible(item, needle)
+                if not visible and list_item.isSelected():
+                    list_item.setSelected(False)
+                    deselected = True
+                list_item.setHidden(not visible)
         self._refresh_queue_counts()
-        self._refresh_selection_actions()
+        if deselected:
+            self._on_queue_selection_changed()
+        else:
+            self._refresh_selection_actions()
 
     def _row_visible(self, item: Any, needle: str) -> bool:
         """Whether *item* survives both the active chip and the search text."""
