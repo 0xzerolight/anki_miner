@@ -396,8 +396,10 @@ def _homograph_keep_mask(word: str, rows: list[tuple[str, str]], lemma: str | No
 
       A katakana query also keeps a term in Latin letters: JMdict lists some
       loanwords only that way (アウト under ＯＵＴ, ワイシャツ under Ｙシャツ).
-      When the tagger's lemma is katakana too, the word is that loanword and
-      the kanji rows are its homographs (オン is ＯＮ, not 恩), so they go.
+      Unless the tagger's lemma is another script, the word is that loanword
+      and the kanji rows are its homographs (オン is ＯＮ, not 恩), so they go.
+      No lemma means the same: callers pass one only when it differs from the
+      front, and オン's lemma is オン.
 
     Rules A and A′ always keep the rows they matched on, so neither can empty a
     word. Any other case (kanji query with no term-exact row — reading matches
@@ -414,7 +416,7 @@ def _homograph_keep_mask(word: str, rows: list[tuple[str, str]], lemma: str | No
         if not is_katakana_only(word):
             return kanji
         latin = [not has_kanji and not _is_kana_only(term) for (term, _), has_kanji in zip(rows, kanji, strict=True)]
-        if any(latin) and lemma and is_katakana_only(lemma):
+        if any(latin) and (not lemma or is_katakana_only(lemma)):
             return latin
         return [a or b for a, b in zip(kanji, latin, strict=True)]
     return [True] * len(rows)

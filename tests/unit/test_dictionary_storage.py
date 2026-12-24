@@ -1650,7 +1650,9 @@ class TestHomographScoping:
         )
 
     def test_rule_b_a_loanword_takes_its_latin_headword_over_kanji_homographs(self, tmp_path: Path):
-        """オン the tagger reads as the loanword (lemma オン) is ＯＮ, not 恩."""
+        """オン the tagger reads as the loanword (lemma オン) is ＯＮ, not 恩.
+
+        Mining passes no lemma for it: one equal to the front is left out."""
         db_path = tmp_path / "on.sqlite"
         self._seed_on(db_path)
         conn = open_dictionary(db_path)
@@ -1658,15 +1660,20 @@ class TestHomographScoping:
             scoped = lookup(conn, "オン", "オン", lemma="オン")
             assert scoped == [("<div>switched on</div>", "", 2)]
             assert lookup_many(conn, [("オン", "オン")], lemmas={"オン": "オン"})["オン"] == scoped
+            assert lookup(conn, "オン", "オン") == scoped
+            assert lookup_many(conn, [("オン", "オン")])["オン"] == scoped
         finally:
             conn.close()
 
-    def test_rule_b_without_a_loanword_lemma_keeps_kanji_and_latin_headwords(self, tmp_path: Path):
+    def test_rule_b_a_native_lemma_keeps_kanji_and_latin_headwords(self, tmp_path: Path):
         db_path = tmp_path / "on.sqlite"
         self._seed_on(db_path)
         conn = open_dictionary(db_path)
         try:
-            assert lookup(conn, "オン") == [("<div>favour</div>", "", 1), ("<div>switched on</div>", "", 2)]
+            assert lookup(conn, "オン", lemma="音") == [
+                ("<div>favour</div>", "", 1),
+                ("<div>switched on</div>", "", 2),
+            ]
             assert lookup(conn, "オン", lemma="恩") == [("<div>favour</div>", "", 1)]
         finally:
             conn.close()

@@ -5533,6 +5533,20 @@ def test_duplicate_fronts_runs_create_cards_batchs_own_probe(test_config, monkey
     assert len(probed) == 2  # one probe note per payload, built as create_cards_batch builds them
 
 
+@pytest.mark.real_probe
+def test_duplicate_fronts_survive_a_card_anki_refuses(test_config) -> None:
+    """create_cards_batch leaves the refused card out, so the dry run still names the duplicates."""
+    service = AnkiService(test_config)
+    probe = _mock_response(
+        result=[
+            {"canAdd": False, "error": "cannot create note because it is a duplicate"},
+            {"canAdd": False, "error": "cannot create note because it is empty"},
+        ]
+    )
+    with patch("anki_miner.services._ankiconnect.requests.post", return_value=probe):
+        assert service.duplicate_fronts([_payload("本"), _payload("猫")]) == {"本"}
+
+
 def test_duplicate_fronts_under_excluded_decks_is_the_admission_alone(test_config, monkeypatch) -> None:
     """create_cards_batch adds admitted notes with duplicates allowed and never probes them."""
     service = AnkiService(replace(test_config, excluded_decks=("Old",), allow_duplicate_cards=False))

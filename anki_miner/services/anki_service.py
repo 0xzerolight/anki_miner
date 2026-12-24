@@ -1764,7 +1764,11 @@ class AnkiService:
             candidates, refused, scan_admitted = list(word_data_list), [], [False] * len(word_data_list)
         probed = [item for item, admitted in zip(candidates, scan_admitted, strict=True) if not admitted]
         notes = [self._build_note(item, set()).note for item in probed]
-        flags = self._probe_duplicates(notes) if notes else []
+        try:
+            flags = self._probe_duplicates(notes) if notes else []
+        except _NotesRefused as e:
+            # create_cards_batch leaves a refused card out and goes on: the rest keep their verdict.
+            flags = e.duplicates
         return set(refused) | {item.word.mined_form for item, dup in zip(probed, flags, strict=True) if dup}
 
     def _reset_last_run(self) -> None:
