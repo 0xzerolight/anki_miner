@@ -21,11 +21,11 @@ import zlib
 from collections import OrderedDict
 from pathlib import Path
 
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError
 
 from anki_miner.models.reading import ImageRef
 from anki_miner.services.dictionary.zip_safety import validate_zip_safe
-from anki_miner.utils.pil_limits import apply_pil_image_limits, validate_image_pixel_budget
+from anki_miner.utils.pil_limits import apply_pil_image_limits, upright_rgb, validate_image_pixel_budget
 
 logger = logging.getLogger(__name__)
 
@@ -301,7 +301,7 @@ def _encode_jpeg(
     """
     validate_image_pixel_budget(img)
     if block_box is None:
-        _save_jpeg(ImageOps.exif_transpose(img).convert("RGB"), out_path, None, keep=False)
+        _save_jpeg(upright_rgb(img), out_path, None, keep=False)
         return
     rgb = img.convert("RGB")
     if page_cache is not None:
