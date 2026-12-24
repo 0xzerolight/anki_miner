@@ -353,18 +353,21 @@ class FormPanel(SettingAnchorHost, QFrame):
                 under it answers to them in settings search, so a renamed
                 heading keeps the vocabulary users learned (C16).
         """
-        # Add spacing before section
-        self._main_layout.addSpacing(SPACING.xxs)
+        # A heading sits clearly closer to its own rows than to the section above.
+        # The gap is the heading's own margin, so a section the language gate
+        # hides takes its gap with it.
+        above = SPACING.xxs if self._active_section_label is None and not self._form_rows else SPACING.md
 
         section_label = QLabel(title)
         # One step above body text, at body weight (QLabel#settings-subheading).
         section_label.setObjectName("settings-subheading")
 
         if trailing is None:
+            section_label.setContentsMargins(0, above, 0, 0)
             self._main_layout.addWidget(section_label)
         else:
             heading_row = QHBoxLayout()
-            heading_row.setContentsMargins(0, 0, 0, 0)
+            heading_row.setContentsMargins(0, above, 0, 0)
             heading_row.addWidget(section_label)
             heading_row.addStretch()
             heading_row.addWidget(trailing)
