@@ -9,6 +9,7 @@ import pytest
 pytest.importorskip("PyQt6.QtWidgets")
 
 from PyQt6.QtCore import Qt  # noqa: E402
+from PyQt6.QtGui import QShortcut  # noqa: E402
 
 from anki_miner.gui.widgets.dialogs.playlist_picker_dialog import PlaylistPickerDialog  # noqa: E402
 from anki_miner.services.media_downloader import (  # noqa: E402
@@ -188,3 +189,31 @@ def test_accept_button_reads_singular_and_plural_in_english(qtbot: Any, qapp: An
     finally:
         for translator in installed:
             qapp.removeTranslator(translator)
+
+
+@pytest.mark.parametrize(("field", "text"), [("range_edit", "1-2O"), ("range_edit", "1-2"), ("search_edit", "Video 5")])
+def test_return_in_a_text_field_does_not_add(qtbot: Any, field: str, text: str) -> None:
+    """Return applies the range or commits kana; it never presses Add (D49)."""
+    dialog = _make(qtbot, _playlist(5))
+    accepted: list[int] = []
+    dialog.accepted.connect(lambda: accepted.append(1))
+    with qtbot.waitExposed(dialog):
+        dialog.show()
+    edit = getattr(dialog, field)
+    edit.setText(text)
+    qtbot.keyClick(edit, Qt.Key.Key_Return)
+    assert accepted == []
+    assert dialog.isVisible()
+
+
+def test_ctrl_return_adds_only_while_add_is_enabled(qtbot: Any) -> None:
+    dialog = _make(qtbot, _playlist(5))
+    accepted: list[int] = []
+    dialog.accepted.connect(lambda: accepted.append(1))
+    shortcut = next(s for s in dialog.findChildren(QShortcut) if s.key().toString() == "Ctrl+Return")
+    dialog.select_none_button.click()
+    shortcut.activated.emit()
+    assert accepted == []
+    dialog.select_all_button.click()
+    shortcut.activated.emit()
+    assert accepted == [1]

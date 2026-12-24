@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from anki_miner.gui.utils.keyboard_shortcuts import disown_default_buttons, primary_action_shortcut
 from anki_miner.gui.utils.playlist_selection import SelectionError, parse_index_selection
 from anki_miner.gui.utils.qt_helpers import add_min_max_buttons
 from anki_miner.services.media_downloader import DownloadPlaylist
@@ -150,6 +151,10 @@ class PlaylistPickerDialog(QDialog):
 
         self._refresh_add_button()
 
+        # Return applies the range (or commits kana in Search); it must never
+        # press Add as well (D49). click() is inert while Add is disabled.
+        disown_default_buttons(self)
+        primary_action_shortcut(self, self.add_button.click)
         add_min_max_buttons(self)
 
     # ------------------------------------------------------------------
