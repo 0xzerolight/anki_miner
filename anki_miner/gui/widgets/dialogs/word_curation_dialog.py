@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from anki_miner.gui.widgets.subtitle_player_widget import SubtitlePlayerWidget
     from anki_miner.models.reading import ImageRef, ReadingUnit
 
-from PyQt6.QtCore import QByteArray, QItemSelectionModel, QModelIndex, QPoint, QSize, Qt, QTimer, QUrl
+from PyQt6.QtCore import QByteArray, QItemSelectionModel, QModelIndex, QPoint, QSize, Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtGui import (
     QAction,
     QCloseEvent,
@@ -29,6 +29,7 @@ from PyQt6.QtGui import (
     QImage,
     QPalette,
     QPixmap,
+    QResizeEvent,
     QShowEvent,
 )
 from PyQt6.QtWidgets import (
@@ -129,6 +130,11 @@ POSITION_COLUMN = 11
 #: saw a whole column of "-". Gated like Audio: force-hidden, and left out of
 #: the header menu, so an empty column can neither show nor be "lost".
 _EMPTY_GATED_COLUMNS = (3, 5, 7)
+
+#: The two prose columns, and the least width one gets before the table scrolls
+#: sideways: a dozen characters of a Japanese line.
+_PROSE_COLUMNS = (4, TRANSLATION_COLUMN)
+_PROSE_MIN_WIDTH = 200
 
 #: "Form in text": the raw surface as it appeared.
 _FORM_COLUMN = 2
@@ -325,6 +331,16 @@ def with_auto_translation(
     if context is None or chosen is not None or not entries:
         return context
     return dataclasses.replace(context, secondary_entries=list(entries), secondary_offset=0.0)
+
+
+class _WordTable(QTableWidget):
+    """The word table, saying when its view changes size (see ``_fit_prose_columns``)."""
+
+    view_resized = pyqtSignal()
+
+    def resizeEvent(self, e: QResizeEvent | None) -> None:  # noqa: N802 - Qt override
+        super().resizeEvent(e)
+        self.view_resized.emit()
 
 
 class WordCurationDialog(ScreenIssueHost, QDialog):
@@ -806,8 +822,14 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         vbox.setSpacing(SPACING.sm)
 
         # Table
-        self.table = QTableWidget()
+        self.table = _WordTable()
         self.table.setColumnCount(12)
+        # Coalesced: one populate resizes every content-sized column in turn.
+        self._prose_timer = QTimer(self)
+        self._prose_timer.setSingleShot(True)
+        self._prose_timer.setInterval(0)
+        self._prose_timer.timeout.connect(self._fit_prose_columns)
+        self.table.view_resized.connect(self._prose_timer.start)
         self.table.setHorizontalHeaderLabels(
             [
                 "",
@@ -914,6 +936,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             header_view.setSectionsMovable(True)
             header_view.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
             header_view.customContextMenuRequested.connect(self._on_header_context_menu)
+            header_view.sectionResized.connect(self._on_section_resized)
 
         self._apply_data_surface()
         install_copy_rows(self.table)
@@ -1247,12 +1270,38 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             6,
             7,
             8,
-            TRANSLATION_COLUMN,
             AUDIO_COLUMN,
             POSITION_COLUMN,
-        ):  # mined form, surface, reading, rank, count, signals, translation, audio, position
+        ):  # mined form, surface, reading, rank, count, signals, audio, position
             header_view.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
-        header_view.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)  # sentence
+        for column in _PROSE_COLUMNS:  # sentence, translation
+            header_view.setSectionResizeMode(column, QHeaderView.ResizeMode.Fixed)
+        self._fit_prose_columns()
+
+    def _fit_prose_columns(self) -> None:
+        """Share what the other columns leave between Sentence and Translation.
+
+        Not Stretch: a stretched section falls to a few characters as soon as
+        the table is wider than its view, and a content-sized Translation made
+        it wider in every run with a second track.
+        """
+        header_view = self.table.horizontalHeader()
+        viewport = self.table.viewport()
+        if header_view is None or viewport is None:
+            return
+        shown = [column for column in _PROSE_COLUMNS if not header_view.isSectionHidden(column)]
+        if not shown:
+            return
+        others = sum(
+            header_view.sectionSize(column) for column in range(header_view.count()) if column not in _PROSE_COLUMNS
+        )
+        width = max((viewport.width() - others) // len(shown), _PROSE_MIN_WIDTH)
+        for column in shown:
+            header_view.resizeSection(column, width)
+
+    def _on_section_resized(self, column: int, _old: int, _new: int) -> None:
+        if column not in _PROSE_COLUMNS:
+            self._prose_timer.start()
 
     def _column_menu_actions(self) -> dict[int, QAction]:
         """One checkable action per hideable column, keyed by LOGICAL index.
