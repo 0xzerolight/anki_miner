@@ -766,16 +766,8 @@ class ValidationService:
 
         registry = DictionaryRegistry(self.config.dicts_root)
         registry.load()
-        usable = registry.usable_enabled(self.config)
-        if usable:
-            return _record(
-                "offline-dictionary",
-                True,
-                ", ".join(f"{meta.source_name} ({meta.entry_count:,} entries)" for meta in usable),
-                root=self.config.dicts_root,
-                sources=capped([meta.source_name for meta in usable]),
-            )
-
+        # Before "usable": the pre-run gate refuses to mine on one stale slot,
+        # whatever else in the chain works.
         stale = [meta.source_name for meta in registry.stale_enabled(self.config)]
         if stale:
             return _record(
@@ -785,6 +777,15 @@ class ValidationService:
                 root=self.config.dicts_root,
                 reason="schema-stale",
                 sources=capped(stale),
+            )
+        usable = registry.usable_enabled(self.config)
+        if usable:
+            return _record(
+                "offline-dictionary",
+                True,
+                ", ".join(f"{meta.source_name} ({meta.entry_count:,} entries)" for meta in usable),
+                root=self.config.dicts_root,
+                sources=capped([meta.source_name for meta in usable]),
             )
         empty = [
             meta.source_name
