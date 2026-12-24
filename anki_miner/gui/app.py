@@ -1338,21 +1338,60 @@ def _route_validation_by_endpoint(window: MainWindow, current_endpoint: Callable
 
     A sweep started for one AnkiConnect URL can answer after the URL changed (a
     Refresh on an edited, unsaved URL; a profile switch); its answer is about
-    an endpoint nobody is looking at any more and is dropped.
+    an endpoint nobody is looking at any more and is dropped. The badges and
+    health rows went to "checking" when that sweep started, so a dropped answer
+    is followed by a sweep of the current endpoint, as silent as the dropped one.
     """
+    dropped_silent: bool | None = None
+
+    def drop_answer() -> None:
+        nonlocal dropped_silent
+        dropped_silent = window._validation_silent
+        window._validation_silent = False
 
     def forward_validation_result(endpoint: str, result: Any) -> None:
-        if endpoint == current_endpoint():
-            window._on_validation_finished(result)
+        nonlocal dropped_silent
+        if endpoint != current_endpoint():
+            drop_answer()
+            return
+        dropped_silent = None
+        window._on_validation_finished(result)
 
     def forward_validation_error(endpoint: str, error_message: str) -> None:
-        if endpoint == current_endpoint():
-            window._on_validation_error(error_message)
+        nonlocal dropped_silent
+        if endpoint != current_endpoint():
+            drop_answer()
+            return
+        dropped_silent = None
+        window._on_validation_error(error_message)
+
+    def check_current_endpoint() -> None:
+        nonlocal dropped_silent
+        if dropped_silent is None or window.is_shutting_down():
+            return
+        if still_running(window.background_tasks.validation_worker):
+            return  # a queued Refresh got there first; its own answer settles this
+        window._validation_silent = dropped_silent
+        dropped_silent = None
+        service = ValidationService(replace(window.get_config(), ankiconnect_url=current_endpoint()))
+        _run_validation_with(window, service)
 
     window.background_tasks.validation_result.disconnect(window._on_validation_finished)
     window.background_tasks.validation_error.disconnect(window._on_validation_error)
     window.background_tasks.validation_result_for_endpoint.connect(forward_validation_result)
     window.background_tasks.validation_error_for_endpoint.connect(forward_validation_error)
+    # Queued, so a Refresh waiting for the same worker to finish starts first.
+    window.background_tasks.validation_ended.connect(check_current_endpoint, Qt.ConnectionType.QueuedConnection)
+
+
+def _run_validation_with(window: MainWindow, service: ValidationService) -> None:
+    """Run one sweep with ``service`` in place of the window's config-bound one."""
+    committed_service = window.validation_service
+    window.validation_service = service
+    try:
+        window._run_validation()
+    finally:
+        window.validation_service = committed_service
 
 
 def _connect_settings_refresh(window: MainWindow, settings_tab: SettingsTab) -> None:
@@ -1361,21 +1400,13 @@ def _connect_settings_refresh(window: MainWindow, settings_tab: SettingsTab) -> 
     queued_service: ValidationService | None = None
     queued_worker: Any | None = None
 
-    def run_validation(service: ValidationService) -> None:
-        committed_service = window.validation_service
-        window.validation_service = service
-        try:
-            window._run_validation()
-        finally:
-            window.validation_service = committed_service
-
     def start_queued_validation() -> None:
         nonlocal queued_service, queued_worker
         service = queued_service
         queued_service = None
         queued_worker = None
         if service is not None:
-            run_validation(service)
+            _run_validation_with(window, service)
 
     def run_live_validation() -> None:
         nonlocal queued_service, queued_worker
@@ -1394,7 +1425,7 @@ def _connect_settings_refresh(window: MainWindow, settings_tab: SettingsTab) -> 
                 return
             start_queued_validation()
             return
-        run_validation(service)
+        _run_validation_with(window, service)
 
     settings_tab.validation_requested.connect(run_live_validation)
 

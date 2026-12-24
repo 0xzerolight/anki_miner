@@ -116,6 +116,7 @@ class BackgroundTaskController(QObject):
         validation_error: error message from a failed validation worker.
         validation_result_for_endpoint: tested endpoint and ValidationResult.
         validation_error_for_endpoint: tested endpoint and error message.
+        validation_ended: a validation worker ended, after its answer.
         update_check_result: UpdateInfo | None from the update check worker.
         jmdict_migration_finished: ``(dict_id, meta)`` from the migration worker.
         jmdict_migration_unfinished: the migration ended without a usable index;
@@ -126,6 +127,7 @@ class BackgroundTaskController(QObject):
     validation_error = pyqtSignal(str)
     validation_result_for_endpoint = pyqtSignal(str, object)  # endpoint, ValidationResult
     validation_error_for_endpoint = pyqtSignal(str, str)  # endpoint, error message
+    validation_ended = pyqtSignal()
     update_check_result = pyqtSignal(object)  # UpdateInfo | None
     ytdlp_update_result = pyqtSignal(object)  # YtdlpUpdateResult
     jmdict_migration_finished = pyqtSignal(str, dict)  # (dict_id, meta)
@@ -240,6 +242,7 @@ class BackgroundTaskController(QObject):
         worker.result_ready.connect(self._forward_validation_result_for_endpoint)
         worker.error.connect(self._forward_validation_error_for_endpoint)
         worker.finished.connect(lambda w=worker: self._release_worker("validation_worker", w))
+        worker.finished.connect(self.validation_ended)
         worker.start()
         return True
 
