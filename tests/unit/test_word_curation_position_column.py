@@ -104,3 +104,21 @@ def test_an_edited_row_keeps_the_original_position(qtbot):
 
     assert dlg.table.item(0, POSITION_COLUMN).text() == "00:31:07"
     assert dlg.table.item(0, POSITION_COLUMN).data(SORT_ROLE) == 1867.0
+
+
+def test_an_edit_after_a_sentence_pick_keeps_the_picks_position(qtbot):
+    """The edit rewrites the PICKED line, so its cue is the one the row stays on."""
+    word = _word("食べる", 1867.0, "00:31:07", video=Path("/ep1.mkv"))
+    pick = _word("食べる", 4364.9, "01:12:44", video=Path("/ep2.mkv"))
+    word.sentence_candidates = [_word("食べる", 1867.0, "00:31:07", video=Path("/ep1.mkv")), pick]
+    dlg = WordCurationDialog([word])
+    qtbot.addWidget(dlg)
+    dlg._chosen[0] = pick
+    dlg._apply_pick_to_row(0, pick)
+
+    dlg._apply_sentence_edit(0, _word("食べる", 0.0, ""))
+
+    cell = dlg.table.item(0, POSITION_COLUMN)
+    assert cell.text() == "01:12:44"
+    assert cell.data(SORT_ROLE) == 4364.9
+    assert cell.toolTip() == "ep2.mkv"

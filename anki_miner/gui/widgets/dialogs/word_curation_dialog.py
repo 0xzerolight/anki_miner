@@ -461,8 +461,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         }
         # Season curation: sentence picks whose automatic merge could not be
         # re-derived because their episode's cues had not loaded yet, by
-        # original word index. The episode's landing restamps them; a new pick
-        # or an explicit +line/Reset drops the index.
+        # original word index. The episode's landing restamps them (an edited
+        # word waits until its edit is reset); a new pick or an explicit
+        # +line/Reset drops the index.
         self._unstamped_picks: set[int] = set()
         # Per-word screenshot frames the user picked off the player, keyed by
         # original word index exactly like _clip_overrides. Stamped onto the
@@ -1594,6 +1595,15 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         range_finished = getattr(self.player_widget, "range_finished", None)
         if range_finished is not None:
             range_finished.connect(lambda: self.clip_editor.set_playing(False))
+        # Without libmpv there is nothing to play and no playhead to read; the
+        # slider still trims. getattr for the same bare-QWidget test stubs.
+        if not getattr(self.player_widget, "backend_available", True):
+            for button in (
+                self.clip_editor.play_button,
+                self.clip_editor.start_here_button,
+                self.clip_editor.end_here_button,
+            ):
+                button.setEnabled(False)
         # Nothing focused yet; the first row-focus seeds it.
         self.clip_editor.clear_word()
 
@@ -1746,6 +1756,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """
         word, idx = self._pending_word, self._pending_index
         if word is None or idx is None or not hasattr(self, "clip_editor") or not hasattr(self, "player_widget"):
+            return
+        if not self.clip_editor.start_here_button.isEnabled():
+            # The keys are gated as the clicks are: no playhead without libmpv.
             return
         if idx != self._clip_index:
             # Inside the row-focus debounce: the strip (whose clip_changed
@@ -2557,6 +2570,17 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             return ("✗", 1.0, self.tr("No pronunciation audio found"))
         return ("-", float("inf"), self.tr("Not checked yet"))
 
+    def _audio_state(self, idx: int) -> bool | None:
+        """The Audio cell's state for ``idx``: unknown once an edit mines another word.
+
+        The probe and the prefetch both checked the original word.
+        """
+        word = self._words[idx]
+        edit = self._sentence_edits.get(idx)
+        if edit is not None and edit.mined_form != word.mined_form:
+            return None
+        return word.expression_audio_available
+
     def _translation_cell_values(self, idx: int) -> tuple[tuple[int, str, str, str], ...]:
         """``(column, text, tooltip, copy_text)`` for the Translation column.
 
@@ -2843,6 +2867,12 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """Drop the edit and repaint the row from the pick (widened by any expansion)."""
         if self._sentence_edits.pop(idx, None) is None:
             return
+        if idx in self._unstamped_picks:
+            # The pick's episode may have landed while the edit held its merge back.
+            chosen = self._chosen[idx]
+            self._restamp_auto_expansion(chosen, idx)
+            if idx == self._clip_index:
+                self._seed_clip_editor(chosen, idx)
         self._apply_pick_to_row(idx, self._shown_line(idx))
         self._refresh_definition(self._chosen.get(idx, self._words[idx]), idx)
         self._refresh_expansion_buttons()
@@ -3251,7 +3281,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             return
         item = self.table.item(row, AUDIO_COLUMN)
         if item is not None:
-            text, sort_value, tooltip = self._audio_cell_value(found)
+            text, sort_value, tooltip = self._audio_cell_value(self._audio_state(index))
             update_table_item(item, text, sort_value=sort_value, tooltip=tooltip)
 
     def _write_pick_cells(self, row: int, idx: int, chosen: TokenizedWord) -> None:
@@ -3276,13 +3306,19 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             item = self.table.item(row, column)
             if item is not None:
                 update_table_item(item, text, tooltip=tooltip, copy_text=copy_text)
+        audio_item = self.table.item(row, AUDIO_COLUMN)
+        if audio_item is not None:
+            text, sort_value, audio_tooltip = self._audio_cell_value(self._audio_state(idx))
+            update_table_item(audio_item, text, sort_value=sort_value, tooltip=audio_tooltip)
         # A candidate variant inherits the primary's rank, so this is a
         # no-op for a sentence pick; an edited row's token has none yet.
         for column, text, sort_value in self._rank_cell_values(chosen):
             item = self.table.item(row, column)
             if item is not None:
                 update_table_item(item, text, sort_value=sort_value)
-        for column, text, sort_value, episode in self._position_cell_values(word, chosen):
+        # The unstamped token of an edit falls back to the picked line, not the
+        # word's first occurrence: the pick is what was edited.
+        for column, text, sort_value, episode in self._position_cell_values(self._chosen.get(idx, word), chosen):
             item = self.table.item(row, column)
             if item is not None:
                 update_table_item(item, text, sort_value=sort_value, tooltip=episode)
@@ -3364,11 +3400,16 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """
         if self._closing:
             return
-        if self._show_player and hasattr(self, "player_widget") and self._ensure_player_source(video_file):
-            self.player_widget.seek_seconds(start_time if frame_time is None else frame_time)
-            self.player_widget.pause()
-            # Parked on the card's frame, but Play hears the line from its start.
-            self.player_widget.set_play_from(start_time)
+        if self._show_player and hasattr(self, "player_widget"):
+            if self._ensure_player_source(video_file):
+                self.player_widget.seek_seconds(start_time if frame_time is None else frame_time)
+                self.player_widget.pause()
+                # Parked on the card's frame, but Play hears the line from its start.
+                self.player_widget.set_play_from(start_time)
+            else:
+                # The episode the cursor left must not play on until the swap
+                # lands: the play/pause key is gated off until then.
+                self.player_widget.pause()
         if self._show_image:
             self._focused_unit_index = int(start_time)
             if self._clip_audio is not None:
@@ -3440,8 +3481,11 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
                 self._has_translations = True
                 self._apply_translation_column_gate()
             self._repaint_translation_cells(video_file)
+            # Not an edited pick: the edit was written against the unmerged line.
             for pick in [
-                i for i in self._unstamped_picks if self._chosen.get(i, self._words[i]).video_file == video_file
+                i
+                for i in self._unstamped_picks
+                if i not in self._sentence_edits and self._chosen.get(i, self._words[i]).video_file == video_file
             ]:
                 self._restamp_auto_expansion(self._chosen[pick], pick)
             self._repaint_expanded_rows(video_file)
@@ -3544,7 +3588,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             for idx in targets:
                 visual = rows.get(idx)
                 if visual is not None:
-                    self._write_pick_cells(visual, idx, self._shown_line(idx))
+                    self._write_pick_cells(visual, idx, self._sentence_edits.get(idx) or self._shown_line(idx))
         finally:
             if sorting:
                 self.table.setSortingEnabled(True)

@@ -545,6 +545,14 @@ class TestPlayRange:
         widget._on_time_pos(9.5)
         assert fake_mpv["player"].pause is False
 
+    def test_a_clip_played_at_eof_starts_at_the_clip(self, qtbot, fake_mpv):
+        """The last line's clip ends at EOF; pressing it again must not rewind to 0:00."""
+        widget = self._loaded(qtbot, fake_mpv)
+        widget._on_eof(True)
+        widget.play_range(4.0, 9.5)
+        fake_mpv["player"].command.assert_called_once_with("seek", 4.0, "absolute+exact")
+        assert fake_mpv["player"].pause is False
+
     def test_seek_elsewhere_cancels_the_range(self, qtbot, fake_mpv):
         widget = self._loaded(qtbot, fake_mpv)
         widget.play_range(4.0, 9.5)

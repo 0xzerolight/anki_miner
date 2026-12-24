@@ -348,3 +348,37 @@ class TestPlayheadEdges:
 
         assert dlg._clip_overrides == {}
         assert dlg.clip_editor.current_window() == (4.7, 7.3)
+
+
+class TestWithoutLibmpv:
+    """No player can exist, so nothing on the strip may ask for one."""
+
+    @pytest.fixture()
+    def dlg(self, qtbot, words, existing_video):
+        ctx = CurationMediaContext(
+            video_file=existing_video, subtitle_entries=[(5.0, 7.0, "食べる")], audio_padding=PADDING
+        )
+        with patch("anki_miner.gui.widgets.subtitle_player_widget.mpv_available", return_value=False):
+            dialog = WordCurationDialog(words, media_context=ctx)
+        qtbot.addWidget(dialog)
+        assert not dialog.player_widget.backend_available
+        _focus(dialog, 0)
+        return dialog
+
+    def test_play_stays_idle(self, dlg):
+        dlg.clip_editor.play_button.click()
+        assert dlg.clip_editor._playing is False
+        dlg._play_clip()
+        assert dlg.clip_editor._playing is False
+
+    def test_the_playhead_buttons_and_keys_do_nothing(self, dlg):
+        dlg.clip_editor.start_here_button.click()
+        dlg.clip_editor.end_here_button.click()
+        dlg._set_clip_edge_at_playhead(out=False)
+        dlg._set_clip_edge_at_playhead(out=True)
+        assert dlg._clip_overrides == {}
+        assert dlg.clip_editor.current_window() == (4.7, 7.3)
+
+    def test_the_slider_still_trims(self, dlg):
+        _drag(dlg, 4.0, 7.3)
+        assert dlg._clip_overrides == {0: (4.0, 7.3)}
