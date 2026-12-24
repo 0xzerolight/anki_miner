@@ -205,6 +205,31 @@ QSpinBox::up-button, QDoubleSpinBox::up-button,
 QSpinBox::down-button, QDoubleSpinBox::down-button {
     width: ${spacing-md}px;
     border: none;
+    right: ${spacing-xxs}px;
+}
+
+/* The combo box's chevron (D17), one up and one down, so a number box no longer
+   reads as a text box. */
+QSpinBox::up-arrow, QDoubleSpinBox::up-arrow {
+    width: 10px;
+    height: 10px;
+    image: url("${glyph-chevron-up}");
+}
+
+QSpinBox::down-arrow, QDoubleSpinBox::down-arrow {
+    width: 10px;
+    height: 10px;
+    image: url("${glyph-chevron}");
+}
+
+QSpinBox::up-arrow:disabled, QSpinBox::up-arrow:off,
+QDoubleSpinBox::up-arrow:disabled, QDoubleSpinBox::up-arrow:off {
+    image: url("${glyph-chevron-up-disabled}");
+}
+
+QSpinBox::down-arrow:disabled, QSpinBox::down-arrow:off,
+QDoubleSpinBox::down-arrow:disabled, QDoubleSpinBox::down-arrow:off {
+    image: url("${glyph-chevron-disabled}");
 }
 
 /* ============== GROUP BOX STYLES ============== */
