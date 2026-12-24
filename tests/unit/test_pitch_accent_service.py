@@ -161,6 +161,17 @@ class TestLoad:
         assert service.lookup("食べる") == "0"
         assert service.lookup("飲む") == "1"
 
+    @pytest.mark.parametrize("first_row", ["ああ,ああ,1", "ああ,,1"])
+    def test_headerless_file_with_a_byte_order_mark(self, tmp_path, first_row):
+        """A BOM ("CSV UTF-8" from Excel) is not part of the first word."""
+        csv_file = tmp_path / "pitch.csv"
+        csv_file.write_text(f"{first_row}\nたべる,食べる,0\n", encoding="utf-8-sig")
+
+        service = _CsvPitchStore(csv_file)
+        service.load()
+        assert service.lookup("ああ") == "1"
+        assert service.lookup("食べる") == "0"
+
     def test_loads_tsv_format(self, tmp_path):
         """Test loading tab-separated pitch accent data."""
         tsv_file = tmp_path / "pitch.txt"

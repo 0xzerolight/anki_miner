@@ -3372,7 +3372,11 @@ class EpisodeProcessor:
         """
         if video_file in self._auto_translations:
             return self._auto_translations[video_file]
-        picked = load_auto_translation(video_file, self.config, self.subtitle_parser, temp_dir)
+        picked = load_auto_translation(
+            video_file, self.config, self.subtitle_parser, temp_dir, is_cancelled=lambda: self.cancelled
+        )
+        if picked is None and self.cancelled:
+            return None  # not an answer: a later run looks again
         if picked is None:
             self._auto_translations[video_file] = None
             logger.info("secondary subtitle: no translation track found for %s", video_file.name)
@@ -3413,6 +3417,8 @@ class EpisodeProcessor:
         and ``parse_text_units``), so ``mined_form`` is a stable key that
         survives every phase-2 filter, the i+1 sentence swap and the curator's
         sentence-variant substitution — none of which change the card front.
+        A curator sentence edit can, so this runs before
+        :meth:`_materialize_sentence_edits`, which keeps the list order.
 
         This is the ONLY site that restores order, which is why it runs after
         curation: from here to ``addNotes`` every stage is strictly positional
@@ -3599,6 +3605,8 @@ class EpisodeProcessor:
                     secondary_entries = self._auto_secondary_entries(video_file, scratch)
                 finally:
                     shutil.rmtree(scratch, ignore_errors=True)
+                if self.cancelled:
+                    return self._cancelled_result_from_ctx(ctx)
                 translation_offset = 0.0
             # The --api callback (cli/api/lines.py WordSelection) can make a named
             # word from its named line, so an empty parse, phase 2 or merge stamp
@@ -3693,6 +3701,8 @@ class EpisodeProcessor:
             # calls fast-path out when nothing was stamped or edited, so an
             # untouched run pays nothing for standing here.
             unknown_words = self._materialize_line_expansions(unknown_words, subtitle_file, subtitle_offset)
+            # Before the edits: one can give a word a front the parse never saw.
+            unknown_words = self._apply_strict_card_order(unknown_words, all_words)
             unknown_words = self._materialize_sentence_edits(unknown_words)
 
             if secondary_entries is not None:
@@ -3701,8 +3711,6 @@ class EpisodeProcessor:
                 # matches against. The curator painted its column from the same
                 # cues with the same function, so the card agrees with it.
                 attach_translations(unknown_words, secondary_entries, offset=translation_offset)
-
-            unknown_words = self._apply_strict_card_order(unknown_words, all_words)
 
             with timed_phase("extract", logger):
                 media_results = self._phase3_extract(
@@ -4281,9 +4289,10 @@ class EpisodeProcessor:
                 if isinstance(outcome, ProcessingResult):
                     return outcome
                 unknown_words = self._materialize_reading_expansions(outcome, document)
-                unknown_words = self._materialize_sentence_edits(unknown_words)
 
+            # Before the edits: one can give a word a front the parse never saw.
             unknown_words = self._apply_strict_card_order(unknown_words, all_words)
+            unknown_words = self._materialize_sentence_edits(unknown_words)
 
             with timed_phase("reading-media", logger):
                 media_results = self._phase3_reading_media(

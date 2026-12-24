@@ -65,6 +65,32 @@ def test_plain_text_fields_and_64_bit_offsets(tmp_path: Path):
     assert "cat &lt;small&gt;<br>feline" in definition
 
 
+@pytest.mark.parametrize("kind", ["x", "g"])
+def test_xdxf_and_pango_lines_stay_on_their_own_lines(tmp_path: Path, kind: str):
+    ifo = build_stardict_files(
+        tmp_path / "book", entries=[("gato", b"<b>gato</b>\n1) cat\n2) jack")], sametypesequence=kind
+    )
+
+    import_stardict(ifo, tmp_path / "dicts", language="es")
+
+    definition = _lookup(tmp_path / "dicts", "test-stardict", "es", "gato") or ""
+    assert definition.count('<br class="gloss-sc-br">') == 2
+
+
+@pytest.mark.parametrize(
+    ("kind", "entry"),
+    [("h", b"<b>gato</b>\ncat"), ("x", b"<k>gato</k>\n<def>\n  <def>cat</def>\n</def>")],
+)
+def test_newlines_that_only_lay_out_the_source_are_not_line_breaks(tmp_path: Path, kind: str, entry: bytes):
+    # HTML, and logical XDXF (<def> elements), wrap and indent their source.
+    ifo = build_stardict_files(tmp_path / "book", entries=[("gato", entry)], sametypesequence=kind)
+
+    import_stardict(ifo, tmp_path / "dicts", language="es")
+
+    definition = _lookup(tmp_path / "dicts", "test-stardict", "es", "gato") or ""
+    assert "cat" in definition and "<br" not in definition
+
+
 def test_typed_fields_without_a_sametypesequence(tmp_path: Path):
     blob = b"m" + b"plain part\0" + b"h" + b"<i>html part</i>\0" + b"W" + (4).to_bytes(4, "big") + b"RIFF"
     ifo = build_stardict_files(tmp_path / "book", entries=[("gato", blob)], sametypesequence=None)
