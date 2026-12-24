@@ -111,6 +111,29 @@ def test_ruby_strip_multiple_spans():
     assert _strip_ruby("峠《とうげ》と国境《くにざかい》") == "峠と国境"
 
 
+# --- repeat mark ---------------------------------------------------------
+
+
+def test_the_repeat_mark_doubles_the_last_two_kana(tmp_path):
+    body = [
+        "　いろ／＼な人《ひと》が来た。",
+        "　それ／″＼の道をしみ／″＼と見た。",
+        "　ドン／＼と鳴る。",
+        "いよ／＼［＃「いよ／＼」は同行小見出し］始まる。",
+        "　益／＼よい。",  # no two kana before the mark: left alone
+    ]
+    doc = load(_ref(_write(tmp_path, "\n".join(["さま／″＼の話", "著者", "", *body]), "cp932")))
+    assert doc.title == "さまざまの話"
+    assert [u.text for u in doc.units] == [
+        "いろいろな人が来た。",
+        "それぞれの道をしみじみと見た。",
+        "ドンドンと鳴る。",
+        "いよいよ",
+        "始まる。",
+        "益／＼よい。",
+    ]
+
+
 # --- header --------------------------------------------------------------
 
 

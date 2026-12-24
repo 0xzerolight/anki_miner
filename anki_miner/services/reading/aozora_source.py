@@ -5,10 +5,12 @@ Pure stdlib, no chardet dependency. The detector hands a ``txt`` ref whose
 here becomes the authoritative document title/episode, so this loader is the
 final say on metadata (series is always the constant ``"Books"``).
 
-Transform order on an Aozora body line is fixed: **gaiji → ruby → annotations**.
-Gaiji must resolve first so a gaiji-produced kanji can anchor a ruby base and so
-its inner ``［＃`` never looks like an annotation; ruby strips before annotations
-so a ``《reading》`` can't confuse the annotation scanner.
+Transform order on an Aozora body line is fixed: **gaiji → ruby → repeat marks →
+annotations**. Gaiji must resolve first so a gaiji-produced kanji can anchor a
+ruby base and so its inner ``［＃`` never looks like an annotation; ruby strips
+before annotations so a ``《reading》`` can't confuse the annotation scanner;
+repeat marks expand before annotations so a heading quoted in one still matches
+the body text.
 """
 
 from __future__ import annotations
@@ -177,6 +179,28 @@ def _strip_ruby(line: str) -> str:
     line = _EMPHASIS_RE.sub(r"\1", line)
     line = _HALF_WIDTH_BASE_MARKER_RE.sub("", line)
     return _RUBY_RE.sub("", line).replace("｜", "")
+
+
+# --- repeat mark ---------------------------------------------------------
+
+# The vertical two-character repeat sign, typed ／＼, or ／″＼ when the repeat is
+# voiced. Nothing says how much it repeats, so it is read as the last two kana:
+# right for いろ／＼ and それ／″＼, wrong for three (ところ／″＼). Owner ruling of
+# 2026-12-24: that is accepted, no dictionary check.
+_REPEAT_MARK_RE = re.compile(r"([ぁ-ゖゝゞァ-ヺー-ヾ])([ぁ-ゖゝゞァ-ヺー-ヾ])／(″?)＼")
+
+
+def _expand_repeat(match: re.Match[str]) -> str:
+    first, second, voiced = match.groups()
+    again = unicodedata.normalize("NFC", first + "\u3099") if voiced else first
+    if len(again) > 1:  # a kana with no voiced form
+        again = first
+    return first + second + again + second
+
+
+def _expand_repeat_marks(line: str) -> str:
+    """``いろ／＼`` -> ``いろいろ``, ``それ／″＼`` -> ``それぞれ``. Runs after the ruby strip, which can sit between."""
+    return _REPEAT_MARK_RE.sub(_expand_repeat, line)
 
 
 # --- annotations ---------------------------------------------------------
@@ -352,7 +376,7 @@ def _extract_header(lines: list[str]) -> tuple[str, list[str]]:
     block = lines[start:i]
     if block and (i == len(lines) or any(ln.rstrip().endswith(_SENTENCE_LINE_ENDINGS) for ln in block)):
         return "", _drop_symbol_block(lines[start:])
-    title = _strip_ruby(_resolve_gaiji(block[0])).strip() if block else ""
+    title = _expand_repeat_marks(_strip_ruby(_resolve_gaiji(block[0]))).strip() if block else ""
     while i < len(lines) and not lines[i].strip():  # skip the blank gap
         i += 1
     return title, _drop_symbol_block(lines[i:])
@@ -388,7 +412,7 @@ def _emit_units(
         # Ruby stripping is unconditional (any 《…》), so only on the Aozora path
         # — a plain novel's 《…》 is real punctuation, not a ruby reading (Y4).
         if aozora:
-            line = _strip_ruby(line)
+            line = _expand_repeat_marks(_strip_ruby(line))
         text, inline, block_start, block_end, same_line = _strip_annotations(line)
         stripped = text.strip()
 
