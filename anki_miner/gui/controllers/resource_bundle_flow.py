@@ -32,7 +32,12 @@ from anki_miner.gui.utils.dialog_paths import resolve_start_dir
 from anki_miner.gui.utils.progress_telemetry import format_data_size
 from anki_miner.gui.utils.run_off_thread import run_off_thread
 from anki_miner.gui.utils.service_factory import resolve_known_words_db_path
-from anki_miner.gui.widgets.base.screen_issue_banner import clear_reported_issue
+from anki_miner.gui.widgets.base.screen_issue_banner import (
+    ScreenIssue,
+    ScreenIssueHost,
+    clear_reported_issue,
+    report_screen_issue,
+)
 from anki_miner.gui.widgets.dialogs.resource_bundle_dialog import BundleChoice, ResourceBundleDialog
 from anki_miner.gui.workers.import_worker import CancelFn, ImportWorker, ProgressFn
 from anki_miner.languages.registry import config_language, language_display_name
@@ -101,11 +106,33 @@ class ResourceBundleFlow(ModalImportFlowMixin):
         self._on_imported = on_imported
         self._wordlists_root = wordlists_root
         self._held = False
+        self._window_issue: ScreenIssue | None = None
         self._active_import_worker: ImportWorker | None = None
         self._retained_import_workers: list[ImportWorker] = []
 
     def iter_close_workers(self) -> tuple:
         return self._iter_import_workers()
+
+    # --- Problems ---------------------------------------------------------
+
+    def _report_import_issue(self, summary: str, details: str = "") -> None:
+        # The actions sit in the window's Tools menu (D14), so Settings is often
+        # behind another tab, where its banner cannot be seen.
+        if self._parent.isVisible():
+            super()._report_import_issue(summary, details)
+            return
+        self._window_issue = ScreenIssue(summary=summary, details=details)
+        report_screen_issue(self._parent.window(), self._window_issue)
+
+    def _clear_reported_issue(self) -> None:
+        clear_reported_issue(self._parent)
+        issue, self._window_issue = self._window_issue, None
+        window = self._parent.window()
+        # The window's banner is shared: clear it only while it still shows ours.
+        if issue is not None and isinstance(window, ScreenIssueHost):
+            banner = window.issue_banner()
+            if banner is not None and banner.current_issue() is issue:
+                window.clear_screen_issue()
 
     # --- Lock -------------------------------------------------------------
 
@@ -250,7 +277,7 @@ class ResourceBundleFlow(ModalImportFlowMixin):
 
     def _on_exported(self, _path: str, meta: dict) -> None:
         result = cast(BundleWriteResult, meta["result"])
-        clear_reported_issue(self._parent)
+        self._clear_reported_issue()
         QMessageBox.information(
             self._parent,
             QCoreApplication.translate("ResourceBundleFlow", "Resources Exported"),
@@ -404,7 +431,7 @@ class ResourceBundleFlow(ModalImportFlowMixin):
                 "\n".join(f"{name}: {message}" for name, message in result.failures),
             )
             return
-        clear_reported_issue(self._parent)
+        self._clear_reported_issue()
         body = format_batch_summary(
             [
                 (
