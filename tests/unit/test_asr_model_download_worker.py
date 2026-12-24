@@ -26,7 +26,7 @@ def test_failure_message_contains_error_text(qapp, tmp_path, monkeypatch):
     """The failure message includes the exception text."""
     monkeypatch.setattr(
         _DOWNLOAD,
-        lambda name, models_root, cancel_event=None: (_ for _ in ()).throw(ValueError("bad model path")),
+        lambda name, models_root, **_kw: (_ for _ in ()).throw(ValueError("bad model path")),
     )
 
     worker = _worker("small", tmp_path)
@@ -43,9 +43,22 @@ def test_failure_message_contains_error_text(qapp, tmp_path, monkeypatch):
 def test_model_name_passed_to_download(qapp, tmp_path, monkeypatch):
     """The model name argument is forwarded to model_manager.download."""
     names: list[str] = []
-    monkeypatch.setattr(_DOWNLOAD, lambda name, models_root, cancel_event=None: names.append(name))
+    monkeypatch.setattr(_DOWNLOAD, lambda name, models_root, **_kw: names.append(name))
 
     worker = _worker("small", tmp_path)
     _run_worker_sync(worker)
 
     assert names == ["small"]
+
+
+def test_progress_is_shown_as_a_percentage(qapp, tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        _DOWNLOAD, lambda name, models_root, cancel_event=None, progress=None: progress(41, 100, "Downloading")
+    )
+    worker = _worker("large-v3", tmp_path)
+    lines: list[str] = []
+    worker.status.connect(lines.append)
+
+    _run_worker_sync(worker)
+
+    assert lines == ["Downloading large-v3…", "Downloading large-v3… (41%)"]

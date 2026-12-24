@@ -1819,6 +1819,19 @@ def test_setup_is_one_button_that_names_the_whole_size(qtbot, tmp_path, monkeypa
     assert not panel.download_model_button.isVisibleTo(panel)
 
 
+def test_the_model_button_names_the_selected_models_size(qtbot, tmp_path):
+    panel = SubtitlesSettingsPanel()
+    qtbot.addWidget(panel)
+    panel.load_from_config(AnkiMinerConfig(asr_models_root=tmp_path, asr_model="small"))
+    _wait_state_settled(qtbot, panel)
+    assert panel.download_model_button.text() == "Download model (about 480 MB)"
+
+    panel.model_combo.setCurrentText("large-v3")
+
+    assert panel.download_model_button.text() == "Download model (about 3090 MB)"
+    _wait_state_settled(qtbot, panel)
+
+
 def test_the_model_download_follows_the_engine_by_itself(qtbot, tmp_path, monkeypatch):
     _patch_engine_pack(monkeypatch, available=False, supported=True, frozen=True)
     panel = SubtitlesSettingsPanel()

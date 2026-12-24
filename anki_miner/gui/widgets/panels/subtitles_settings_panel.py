@@ -62,12 +62,6 @@ _MODEL_OPTIONS: list[tuple[str, str]] = [
     ("small", "small"),
 ]
 
-#: Approximate download size per Whisper model, in MB, for the one-button setup
-#: label (C11). faster-whisper's CTranslate2 weights on Hugging Face
-#: (Systran/faster-whisper-<name>): large-v3's model.bin is about 3.09 GB,
-#: small's about 484 MB.
-_MODEL_APPROX_MB: dict[str, int] = {"large-v3": 3090, "small": 480}
-
 # Ordered (display_label, config_value) pairs for the ASR device dropdown that
 # are offered on every platform (CT2 backend: auto/cuda/cpu). Labels are
 # translated where the combo is filled; only "Auto" has words to translate.
@@ -432,7 +426,7 @@ class SubtitlesSettingsPanel(FormPanel):
                 anchor_text=lambda: (vulkan_button.text(), vulkan_button.toolTip()),
             )
 
-        self.download_model_button = ModernButton(self.tr("Download model"), variant="secondary")
+        self.download_model_button = ModernButton(self._model_button_text(), variant="secondary")
         self.download_model_button.setToolTip(
             self.tr(
                 "Download the selected Whisper model weights into Anki Miner's ASR models folder. "
@@ -1282,9 +1276,16 @@ class SubtitlesSettingsPanel(FormPanel):
 
     def _setup_button_text(self) -> str:
         """ "Set up speech-to-text (about N MB)": engine plus the model still missing."""
-        model_mb = 0 if self._model_downloaded_cache else _MODEL_APPROX_MB.get(self.get_model(), 0)
+        model_mb = 0 if self._model_downloaded_cache else model_manager.MODEL_APPROX_MB.get(self.get_model(), 0)
         total = asr_pack_installer.PACK.approx_download_mb + model_mb
         return tr_format(self.tr("Set up speech-to-text (about %1 MB)"), str(total))
+
+    def _model_button_text(self) -> str:
+        """ "Download model (about N MB)" for the selected model."""
+        size = model_manager.MODEL_APPROX_MB.get(self.get_model())
+        if size is None:
+            return self.tr("Download model")
+        return tr_format(self.tr("Download model (about %1 MB)"), size)
 
     def _refresh_setup_button_text(self) -> None:
         self.download_engine_button.setText(self._setup_button_text())
@@ -1297,6 +1298,7 @@ class SubtitlesSettingsPanel(FormPanel):
         can re-probe the install state. The probe is off-thread and coalesces.
         """
         self._refresh_setup_button_text()
+        self.download_model_button.setText(self._model_button_text())
         self._refresh_state_async(self.get_model(), self._models_root, self._cuda_libs_root)
 
     def _on_asr_pack_download_clicked(self) -> None:
@@ -1446,6 +1448,7 @@ class SubtitlesSettingsPanel(FormPanel):
         finally:
             self.model_combo.blockSignals(False)
         self._refresh_setup_button_text()
+        self.download_model_button.setText(self._model_button_text())
         # Persisted-device hygiene: a value not offered on this platform (e.g. a
         # config carrying "vulkan" opened on macOS, or any unknown value) must
         # not silently round-trip. Fall back to "auto" so get_device()/contribute()

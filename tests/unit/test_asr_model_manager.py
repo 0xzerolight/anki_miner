@@ -401,3 +401,89 @@ def test_download_reclaims_staging_left_by_a_killed_download(monkeypatch, tmp_pa
 
     assert is_downloaded("large-v3", tmp_path) is True
     assert not orphan.exists()
+
+
+# ---------------------------------------------------------------------------
+# download — a dropped connection is continued
+# ---------------------------------------------------------------------------
+
+
+class _Dropped(Exception):
+    """Stands in for the HTTP client's own error."""
+
+
+def _repo(cache_dir, name="small") -> Path:
+    return Path(cache_dir) / f"models--Systran--faster-whisper-{name}"
+
+
+def _drop_mid_transfer(name, *, cache_dir):
+    """What huggingface_hub leaves: the ref, one finished file and one partial blob."""
+    repo = _repo(cache_dir, name)
+    for sub in ("refs", "blobs", "snapshots/rev"):
+        (repo / sub).mkdir(parents=True)
+    (repo / "refs" / "main").write_text("rev")
+    (repo / "snapshots" / "rev" / "config.json").write_text("{}")
+    (repo / "blobs" / "abc.incomplete").write_bytes(b"12345")
+    raise _Dropped("connection reset")
+
+
+@pytest.fixture
+def dropped(monkeypatch, tmp_path):
+    """A models root whose first download of ``small`` lost its connection."""
+    monkeypatch.setattr(model_manager._engine, "download_connection_errors", lambda: (_Dropped,))
+    monkeypatch.setattr(model_manager._engine, "get_download_fn", lambda: _drop_mid_transfer)
+    with pytest.raises(Exception):  # noqa: B017 — the type is the message test's business
+        download("small", tmp_path)
+    return tmp_path
+
+
+def test_a_dropped_download_is_continued(monkeypatch, dropped):
+    found = {}
+
+    def finish(name, *, cache_dir):
+        repo = _repo(cache_dir, name)
+        # Without this, an offline retry gets the unfinished snapshot back as a finished model.
+        found["refs"] = (repo / "refs").exists()
+        found["partial"] = (repo / "blobs" / "abc.incomplete").read_bytes()
+        (repo / "snapshots" / "rev" / "model.bin").write_bytes(b"1234567")
+        (repo / "blobs" / "abc.incomplete").rename(repo / "blobs" / "abc")
+        (repo / "blobs" / "old.incomplete").write_bytes(b"older version")
+
+    assert is_downloaded("small", dropped) is False
+    monkeypatch.setattr(model_manager._engine, "get_download_fn", lambda: finish)
+
+    download("small", dropped)
+
+    assert found == {"refs": False, "partial": b"12345"}
+    assert is_downloaded("small", dropped) is True
+    assert not list(dropped.rglob("*.incomplete"))
+    assert [p.name for p in dropped.iterdir()] == ["models--Systran--faster-whisper-small"]
+
+
+def test_a_kept_partial_is_never_a_downloaded_model(tmp_path):
+    _write_model(_repo(tmp_path / ".partial-small") / "snapshots" / "rev")
+
+    assert is_downloaded("small", tmp_path) is False
+
+
+def test_download_reports_the_staged_size_against_the_known_size(monkeypatch, tmp_path):
+    seen: list[tuple[int, int]] = []
+    reported = threading.Event()
+
+    def progress(done, total, _message):
+        seen.append((done, total))
+        if done:
+            reported.set()
+
+    def fake_download_fn(name, *, cache_dir):
+        blob = _repo(cache_dir, name) / "blobs" / "abc.incomplete"
+        blob.parent.mkdir(parents=True)
+        blob.write_bytes(b"12345")
+        assert reported.wait(5)
+
+    monkeypatch.setattr(model_manager, "_PROGRESS_INTERVAL_S", 0.01)
+    monkeypatch.setattr(model_manager._engine, "get_download_fn", lambda: fake_download_fn)
+
+    download("small", tmp_path, progress=progress)
+
+    assert seen[-1] == (5, 480_000_000)
