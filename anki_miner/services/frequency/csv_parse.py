@@ -68,13 +68,40 @@ def _is_word_first_header(row: list[str]) -> bool:
 
 
 def _header_frequency_mode(row: list[str]) -> str:
-    """Return an explicit frequency direction declared by a CSV header."""
-    columns = {cell.strip().lower() for cell in row}
-    if columns & _OCCURRENCE_HEADER_COLS:
-        return "occurrence-based"
-    if columns & _RANK_HEADER_COLS:
-        return "rank-based"
+    """Return an explicit frequency direction declared by a CSV header.
+
+    With both a rank and a count column the first one decides, and
+    :func:`_header_value_column` names that same column as the one to read.
+    """
+    for cell in row:
+        column = cell.strip().lower()
+        if column in _OCCURRENCE_HEADER_COLS:
+            return "occurrence-based"
+        if column in _RANK_HEADER_COLS:
+            return "rank-based"
     return ""
+
+
+def _header_value_column(row: list[str]) -> int | None:
+    """Index of the column :func:`_header_frequency_mode` describes, else ``None``.
+
+    Only for a header that labels several value columns (``rank,word,count``,
+    ``word,freq,rank``), where the first integer of a row may belong to another
+    one. ``None`` leaves the choice to :func:`_extract_word_rank`.
+    """
+    columns = [cell.strip().lower() for cell in row]
+    if sum(column in _FREQUENCY_VALUE_HEADER_COLS for column in columns) < 2:
+        return None
+    declared = _OCCURRENCE_HEADER_COLS | _RANK_HEADER_COLS
+    return next((i for i, column in enumerate(columns) if column in declared), None)
+
+
+def _int_cell(row: list[str], index: int) -> int | None:
+    """The integer in ``row[index]``, or ``None`` when it is missing or not one."""
+    try:
+        return int(row[index].strip())
+    except (IndexError, ValueError):
+        return None
 
 
 def _extract_word_rank(row: list[str], *, word_first: bool = False) -> tuple[str, int | None]:

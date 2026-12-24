@@ -735,6 +735,42 @@ class TestCsvImport:
         assert {rank for _term, _reading, rank in entries} == {3, 5000}
         assert {term for term, _reading, rank in entries if rank == 5000} == set(_MORE_COMMON)
 
+    @pytest.mark.parametrize(
+        ("header", "rows"),
+        [
+            ("rank,word,count", ["1,の,50000", "2,に,40000", "9000,暁,3"]),
+            ("word,rank,count", ["の,1,50000", "に,2,40000", "暁,9000,3"]),
+            ("word,freq,rank", ["の,50000,1", "に,40000,2", "暁,3,9000"]),
+        ],
+    )
+    def test_a_rank_column_beside_a_count_column_is_not_inverted(
+        self, tmp_path: Path, header: str, rows: list[str]
+    ) -> None:
+        csv_path = tmp_path / "both.csv"
+        csv_path.write_text("\n".join([header, *rows]) + "\n", encoding="utf-8")
+
+        result = import_frequency_source(csv_path, tmp_path / "sources")
+
+        assert result.converted_to_ranks is False
+        assert _read_entries(tmp_path / "sources", result.source_id) == [
+            ("の", None, 1),
+            ("に", None, 2),
+            ("暁", None, 9000),
+        ]
+
+    def test_a_count_column_before_a_rank_column_is_converted(self, tmp_path: Path) -> None:
+        csv_path = tmp_path / "both.csv"
+        csv_path.write_text("word,count,rank\nの,50000,1\nに,40000,2\n暁,3,9000\n", encoding="utf-8")
+
+        result = import_frequency_source(csv_path, tmp_path / "sources")
+
+        assert result.converted_to_ranks is True
+        assert _read_entries(tmp_path / "sources", result.source_id) == [
+            ("の", None, 1),
+            ("に", None, 2),
+            ("暁", None, 3),
+        ]
+
     def test_rank_csv_not_converted(self, tmp_path: Path) -> None:
         csv_path = tmp_path / "ranks.csv"
         csv_path.write_text("term,rank\n猫,5\n犬,3\n", encoding="utf-8")
