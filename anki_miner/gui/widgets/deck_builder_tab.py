@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (
     QComboBox,
     QDoubleSpinBox,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -405,23 +406,27 @@ class DeckBuilderTab(FolderSeriesScreenBase):
             ("total_tokens", self.tr("Words in the season:"), ""),
             ("unique_lemmas", self.tr("Different words:"), ""),
         )
-        label_w = field_label_width(*(text for _key, text, _tip in rows))
         self._result_labels: dict[str, QLabel] = {}
-        for field_key, field_label, tooltip in rows:
-            row = QHBoxLayout()
+        # Two lines of three, filled downwards: the two deciding numbers stay
+        # together, and the card fits under the form without scrolling.
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(SPACING.xs)
+        grid.setVerticalSpacing(SPACING.xs)
+        for position, (field_key, field_label, tooltip) in enumerate(rows):
+            column, line = divmod(position, 2)
             lbl = QLabel(field_label)
             lbl.setObjectName("field-label")
-            lbl.setMinimumWidth(label_w)
             val = QLabel("—")
             val.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
             if tooltip:
                 lbl.setToolTip(tooltip)
                 val.setToolTip(tooltip)
             self._result_labels[field_key] = val
-            row.addWidget(lbl)
-            row.addWidget(val)
-            row.addStretch(1)
-            layout.addLayout(row)
+            grid.addWidget(lbl, line, 3 * column)
+            grid.addWidget(val, line, 3 * column + 1)
+            grid.setColumnMinimumWidth(3 * column + 2, SPACING.xl)
+        grid.setColumnStretch(3 * 3, 1)
+        layout.addLayout(grid)
 
         section.setLayout(layout)
         section.hide()
