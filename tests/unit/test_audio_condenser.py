@@ -420,6 +420,25 @@ def test_write_condensed_lrc_minutes_exceed_59(tmp_path):
     assert path.read_text(encoding="utf-8") == "[61:00.00]late\n[61:01.00]\n"
 
 
+def test_write_condensed_lrc_overlapping_lines_blank_only_once_both_ended(tmp_path):
+    """A bare stamp ends whatever line shows, so A's end must not cut B off."""
+    path = tmp_path / "out.lrc"
+    write_condensed_lrc([(5000, 8000, "A"), (6000, 10_000, "B"), (12_000, 13_000, "C")], path)
+    assert path.read_text(encoding="utf-8") == "[00:05.00]A\n[00:06.00]B\n[00:10.00]\n[00:12.00]C\n[00:13.00]\n"
+
+
+def test_write_condensed_lrc_line_inside_another_blanks_at_the_outer_end(tmp_path):
+    path = tmp_path / "out.lrc"
+    write_condensed_lrc([(5000, 10_000, "A"), (6000, 7000, "B")], path)
+    assert path.read_text(encoding="utf-8") == "[00:05.00]A\n[00:06.00]B\n[00:10.00]\n"
+
+
+def test_write_condensed_lrc_orders_lines_by_time(tmp_path):
+    path = tmp_path / "out.lrc"
+    write_condensed_lrc([(5000, 6000, "second"), (1000, 2000, "first")], path)
+    assert path.read_text(encoding="utf-8") == "[00:01.00]first\n[00:02.00]\n[00:05.00]second\n[00:06.00]\n"
+
+
 def test_write_condensed_lrc_fault_preserves_existing_output(tmp_path, monkeypatch):
     path = tmp_path / "out.lrc"
     path.write_bytes(b"good lrc\n")
@@ -1720,6 +1739,27 @@ def test_condense_one_write_subs_writes_sidecars(tmp_path):
     assert result.sidecar_error is None
     assert (tmp_path / "ep01_condensed.srt").exists()
     assert (tmp_path / "ep01_condensed.lrc").exists()
+
+
+def test_condense_one_lrc_keeps_the_second_of_two_overlapping_speakers(tmp_path):
+    """One overlap in an ordinary file reaches the writer (only a rolling track is clamped)."""
+    media = tmp_path / "ep01.mkv"
+    media.write_bytes(b"")
+    cues = [(1000, 2000, "one"), (3000, 5000, "A"), (4000, 7000, "B"), (8000, 9000, "two")]
+    sub = _write_srt(tmp_path / "explicit.srt", cues)
+    out = tmp_path / "ep01_condensed.mp3"
+
+    condense_one(_StubCondenser(), _make_config(tmp_path), media, sub, out, padding_ms=1000, write_subs=True)
+
+    assert (tmp_path / "ep01_condensed.lrc").read_text(encoding="utf-8").splitlines() == [
+        "[00:01.00]one",
+        "[00:02.00]",
+        "[00:03.00]A",
+        "[00:04.00]B",
+        "[00:07.00]",
+        "[00:08.00]two",
+        "[00:09.00]",
+    ]
 
 
 def test_condense_one_metadata_tagged_on_success(tmp_path, monkeypatch):

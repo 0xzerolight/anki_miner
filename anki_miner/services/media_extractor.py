@@ -1830,6 +1830,9 @@ class MediaExtractorService:
         cmd = self._audio_command(video_file, audio_start, audio_duration, output_path, audio_track_override)
         if cmd is None:
             return False
+        # Past the end of the audio, ffmpeg writes a headers-only file and exits
+        # 0. This makes that a failed cut instead of a silent clip.
+        cmd[1:1] = ["-abort_on", "empty_output"]
         if not self._run_ffmpeg(
             cmd, "Audio extraction", timeout=30, context=output_path.name, proc_registry=proc_registry
         ):

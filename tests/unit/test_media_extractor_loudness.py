@@ -75,6 +75,8 @@ def test_switch_off_keeps_the_clip_command_byte_identical(test_config, tmp_path,
 
     assert cmd == [
         resolve_ffmpeg(svc.config),
+        "-abort_on",
+        "empty_output",
         "-y",
         "-ss",
         "4.7",
