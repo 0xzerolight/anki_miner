@@ -141,6 +141,21 @@ def test_dialect_word_sees_through_a_leading_conjunction(text, found):
     assert dialect_word(text) == found
 
 
+@pytest.mark.parametrize(
+    ("text", "found"),
+    [
+        ("\u0627\u0644\u0643\u0645\u0627\u0646", ""),  # the violin
+        ("\u0628\u0627\u0644\u0643\u0645\u0627\u0646", ""),  # on the violin
+        ("\u0644\u0644\u0643\u0645\u0627\u0646", ""),  # for the violin
+        ("\u0628\u0643\u062f\u0647", "\u0643\u062f\u0647"),  # a preposition does attach: 'with this'
+        ("\u0643\u0627\u0644\u0644\u064a", "\u0627\u0644\u0644\u064a"),  # 'like the one who'
+    ],
+)
+def test_a_word_with_the_article_is_never_a_dialect_word(text, found):
+    """The listed words take no article: kamaan "also" with one is the violin."""
+    assert dialect_word(text) == found
+
+
 def test_the_summary_carries_lemma_base_reading_root_and_segmentation():
     analysis = _a(
         "\u0637\u0627\u0644\u0650\u0628",
