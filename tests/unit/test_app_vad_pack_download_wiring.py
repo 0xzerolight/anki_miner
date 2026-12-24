@@ -63,13 +63,13 @@ class TestVadPackDownloadWiring:
         monkeypatch.setattr(
             settings_tab.subtitles_panel,
             "notify_vad_pack_download_finished",
-            lambda root: calls.append(root),
+            lambda root, ok: calls.append((root, ok)),
         )
 
         captured["on_finished"](True, "Silence-removal library installed.")
 
         assert settings_tab.subtitles_panel.vad_status_label.text() == "Silence-removal library installed."
-        assert calls == [_window.get_config().onnx_pack_root]
+        assert calls == [(_window.get_config().onnx_pack_root, True)]
 
     def test_a_refusal_during_the_video_ocr_install_still_settles_the_row(self, monkeypatch, wired):
         """The row's own finish always clears its guard; one left for the OCR install could strand the button."""
@@ -83,10 +83,10 @@ class TestVadPackDownloadWiring:
         monkeypatch.setattr(
             settings_tab.subtitles_panel,
             "notify_vad_pack_download_finished",
-            lambda root: calls.append(root),
+            lambda root, ok: calls.append((root, ok)),
         )
 
         refusal = "Wait for the OCR engine download to finish, then try again."
         captured["on_finished"](False, refusal)
 
-        assert calls == [window.get_config().onnx_pack_root]
+        assert calls == [(window.get_config().onnx_pack_root, False)]

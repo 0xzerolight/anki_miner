@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 import threading
+from types import SimpleNamespace
 
 import pytest
 
@@ -1984,3 +1985,57 @@ def test_a_pack_install_recounts_cuda_in_a_new_child(qtbot, tmp_path, monkeypatc
     assert children == [probe_argv, probe_argv]
     assert panel._cuda_device_count_cache == 1
     assert panel.download_cuda_button.isEnabled()
+
+
+# ---------------------------------------------------------------------------
+# A failed or refused pack download keeps its message
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("row", ["alass", "cuda", "vad"])
+def test_a_failed_download_keeps_its_message_on_the_row(qtbot, tmp_path, monkeypatch, row):
+    """A re-probe after a failure would replace the reason with "Not installed" at once."""
+    from anki_miner.gui import app as app_module
+
+    _patch_vad(monkeypatch, ort_present=False, supported=True)
+    _patch_cuda(monkeypatch, supported=True, gpu_count=1)
+    monkeypatch.setattr(f"{_PANEL_MOD}.alass_installer.alass_install_supported", lambda: True)
+    monkeypatch.setattr(f"{_PANEL_MOD}.alass_resolver.alass_available", lambda loc, root: False)
+    panel = SubtitlesSettingsPanel()
+    qtbot.addWidget(panel)
+    config = AnkiMinerConfig(bin_root=tmp_path, cuda_libs_root=tmp_path, onnx_pack_root=tmp_path)
+    panel.load_from_config(config)
+    _wait_state_settled(qtbot, panel)
+
+    message = "Download failed: connection reset"
+
+    def _fail(_root, _on_status, on_finished) -> None:
+        on_finished(False, message)
+
+    connect, button, label = {
+        "alass": (app_module._connect_alass_download, panel.download_alass_button, panel.alass_status_label),
+        "cuda": (app_module._connect_cuda_pack_download, panel.download_cuda_button, panel.cuda_status_label),
+        "vad": (app_module._connect_vad_pack_download, panel.download_vad_button, panel.vad_status_label),
+    }[row]
+    window = SimpleNamespace(
+        get_config=lambda: config,
+        background_tasks=SimpleNamespace(
+            start_alass_download=_fail, start_cuda_pack_download=_fail, start_vad_pack_download=_fail
+        ),
+    )
+    settings_tab = SimpleNamespace(
+        subtitles_panel=panel,
+        alass_download_requested=panel.alass_download_requested,
+        cuda_pack_download_requested=panel.cuda_pack_download_requested,
+        vad_pack_download_requested=panel.vad_pack_download_requested,
+        set_alass_status=panel.set_alass_status,
+        set_cuda_pack_status=panel.set_cuda_pack_status,
+        set_vad_pack_status=panel.set_vad_pack_status,
+    )
+    connect(window, settings_tab)
+
+    button.click()
+    _wait_state_settled(qtbot, panel)
+
+    assert label.text() == message
+    assert button.isEnabled()

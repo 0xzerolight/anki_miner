@@ -1565,7 +1565,7 @@ def _connect_alass_download(window: MainWindow, settings_tab: SettingsTab) -> No
     """
 
     def _tail(request_arg: object, ok: bool, message: str) -> None:
-        settings_tab.subtitles_panel.notify_alass_download_finished()
+        settings_tab.subtitles_panel.notify_alass_download_finished(ok=ok)
         if ok:
             alass_resolver._clear_cache()
             window.config_refreshed.emit(window.get_config())
@@ -1683,7 +1683,7 @@ def _connect_cuda_pack_download(window: MainWindow, settings_tab: SettingsTab) -
     """
 
     def _tail(request_arg: object, ok: bool, message: str) -> None:
-        settings_tab.subtitles_panel.notify_cuda_pack_download_finished(window.get_config().cuda_libs_root)
+        settings_tab.subtitles_panel.notify_cuda_pack_download_finished(window.get_config().cuda_libs_root, ok=ok)
 
     def _start(request_arg: object, on_status: Callable[[str], None], on_finished: Callable[[bool, str], None]) -> None:
         window.background_tasks.start_cuda_pack_download(window.get_config().cuda_libs_root, on_status, on_finished)
@@ -1736,7 +1736,7 @@ def _connect_vad_pack_download(window: MainWindow, settings_tab: SettingsTab) ->
     """
 
     def _tail(request_arg: object, ok: bool, message: str) -> None:
-        settings_tab.subtitles_panel.notify_vad_pack_download_finished(window.get_config().onnx_pack_root)
+        settings_tab.subtitles_panel.notify_vad_pack_download_finished(window.get_config().onnx_pack_root, ok=ok)
 
     def _start(request_arg: object, on_status: Callable[[str], None], on_finished: Callable[[bool, str], None]) -> None:
         window.background_tasks.start_vad_pack_download(window.get_config().onnx_pack_root, on_status, on_finished)

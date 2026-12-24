@@ -742,13 +742,18 @@ class SubtitlesSettingsPanel(FormPanel):
         self.download_alass_button.setEnabled(False)
         self.alass_download_requested.emit()
 
-    def notify_alass_download_finished(self) -> None:
+    def notify_alass_download_finished(self, ok: bool = True) -> None:
         """Clear the in-flight guard and refresh the alass button after a download.
 
-        Re-probes the managed-binary presence (off-thread) so the label/button
-        reflect the new on-disk state.
+        On success, re-probes the managed-binary presence (off-thread) so the
+        label/button reflect the new on-disk state. On failure only the button is
+        restored: a re-probe would overwrite the error (the same rule as
+        ``notify_asr_download_finished``).
         """
         self._alass_download_active = False
+        if not ok:
+            self.download_alass_button.setEnabled(True)
+            return
         self._refresh_state_async(self.get_model(), self._models_root, self._cuda_libs_root)
 
     def set_alass_status(self, text: str) -> None:
@@ -810,15 +815,20 @@ class SubtitlesSettingsPanel(FormPanel):
         """Set the GPU-pack status label text (shown next to the Download button)."""
         self.set_status_text(self.cuda_status_label, text, status=self._install_status_kind(text))
 
-    def notify_cuda_pack_download_finished(self, cuda_libs_root) -> None:
+    def notify_cuda_pack_download_finished(self, cuda_libs_root, ok: bool = True) -> None:
         """Clear the in-flight guard and refresh the GPU-pack button after a download.
 
-        Wired to the download worker's finish callback (success or failure).
-        Re-probes the install flag (off-thread) so the label/button reflect the
-        new on-disk state.
+        Wired to the download worker's finish callback (success or failure). On
+        success, re-probes the install flag (off-thread) so the label/button
+        reflect the new on-disk state. On failure only the button is restored: a
+        re-probe would overwrite the error (the same rule as
+        ``notify_asr_download_finished``).
         """
         self._cuda_pack_active = False
         self._cuda_libs_root = cuda_libs_root
+        if not ok:
+            self.download_cuda_button.setEnabled(True)
+            return
         self._refresh_state_async(self.get_model(), self._models_root, cuda_libs_root)
 
     def _apply_cuda_pack_state(self, cuda_libs_root, device_count: int, installed: bool) -> None:
@@ -1366,15 +1376,21 @@ class SubtitlesSettingsPanel(FormPanel):
         """Set the VAD-pack status label text (shown next to the Download button)."""
         self.set_status_text(self.vad_status_label, text, status=self._install_status_kind(text))
 
-    def notify_vad_pack_download_finished(self, onnx_pack_root) -> None:
+    def notify_vad_pack_download_finished(self, onnx_pack_root, ok: bool = True) -> None:
         """Clear the in-flight guard and refresh the VAD-pack button after a download.
 
-        Wired to the download worker's finish callback (success or failure).
-        Re-probes onnxruntime importability + the install flag (off-thread) so the
-        label/button reflect the new on-disk state.
+        Wired to the download worker's finish callback (success or failure). On
+        success, re-probes onnxruntime importability + the install flag
+        (off-thread) so the label/button reflect the new on-disk state. On failure
+        only the button is restored: a re-probe would overwrite the error (the
+        same rule as ``notify_asr_download_finished``). The Video OCR setup leaves
+        ``ok`` alone: it can install this pack and still fail on its models.
         """
         self._vad_pack_active = False
         self._onnx_pack_root = onnx_pack_root
+        if not ok:
+            self.download_vad_button.setEnabled(True)
+            return
         self._refresh_state_async(self.get_model(), self._models_root, self._cuda_libs_root)
 
     def _apply_vad_pack_state(self, onnxruntime_importable: bool, installed: bool) -> None:
