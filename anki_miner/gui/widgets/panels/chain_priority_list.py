@@ -52,8 +52,7 @@ from anki_miner.gui.widgets.enhanced import ModernButton
 METADATA_SEPARATOR = " · "
 
 #: Glyphs on the two move controls. Plain BMP arrows, so no colour emoji font
-#: can claim them -- see ``ChainSettingsPanelBase._REMOVE_GLYPH`` for the bin
-#: that did.
+#: can claim them, as it did the astral trash can Remove once used.
 MOVE_UP_GLYPH = "↑"
 MOVE_DOWN_GLYPH = "↓"
 
