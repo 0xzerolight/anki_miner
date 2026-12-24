@@ -150,7 +150,9 @@ class SentenceEditDialog(QDialog):
 
     def _on_text_changed(self) -> None:
         # The list describes the text it was parsed from; until the new text is
-        # parsed there is nothing OK could honestly accept.
+        # parsed there is nothing OK could honestly accept. A parse already
+        # running is stale from this keystroke on, not from the debounce.
+        self._gen += 1
         self._set_ready(False)
         self._debounce.start()
 

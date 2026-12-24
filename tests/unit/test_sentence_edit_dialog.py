@@ -166,6 +166,20 @@ class TestReparse:
         second_done(second_work())
         assert _rows(dlg)[0] == "持久  じきゅう"
 
+    def test_a_parse_landing_during_the_debounce_keeps_ok_disabled(self, qtbot, deferred_off_thread):
+        """The keystroke, not the debounce, is what makes a running parse stale."""
+        dlg = _dialog(qtbot)
+        first_work, first_done, _ = deferred_off_thread[0]
+        dlg.sentence_edit.setPlainText(EDITED)  # debounce still pending
+        first_done(first_work())
+        assert not _ok(dlg).isEnabled()
+        dlg._debounce.stop()
+        dlg._request_parse()
+        second_work, second_done, _ = deferred_off_thread[1]
+        second_done(second_work())
+        assert _ok(dlg).isEnabled()
+        assert dlg.result_word().sentence == EDITED
+
     def test_parse_failure_reports_and_disables_ok(self, qtbot, sync_off_thread):
         def parse(text):
             raise RuntimeError("engine gone")
