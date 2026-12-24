@@ -293,7 +293,7 @@ There is no separate folder-orchestrator class; batch mining is driven directly 
 - **Expression audio:** `expression_audio_chain` (ordered `AudioSourceEntry` list), `expression_audio_delay`, `audio_packs_root`
 - **ASR (subtitle generation):** `asr_model`, `asr_device`, `asr_models_root`, `cuda_libs_root`, `onnx_pack_root`
 - **YouTube:** `youtube_cookies_from_browser` (browser profile to pull cookies from) / `youtube_cookies_file` (explicit cookies file), max duration, subtitle mode
-- **Appearance:** `theme`, `theme_favorites`, `themes_root`, `ui_language`, and `ui_zoom` (the whole UI via `QT_SCALE_FACTOR`, clamped to [0.5, 2.0]; needs a restart to take effect)
+- **Appearance:** `theme`, `theme_favorites`, `themes_root`, `ui_language`, and `ui_zoom` (the whole UI via `QT_SCALE_FACTOR`, clamped to [1.0, 2.0]; needs a restart to take effect)
 - **Optional data:** pitch accent, frequency, known words DB, blacklist/whitelist paths and toggles
 - **Analytics:** stats DB path
 - **Performance:** max parallel workers (default one per CPU core, at most 12; set in `gui_config.json` or an imported settings file, not in the GUI)
