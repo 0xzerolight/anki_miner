@@ -17,6 +17,7 @@ from anki_miner.languages._spaced.render import PosHook
 from anki_miner.languages._spaced.script import LATIN_UNSPACED_DASH_SUBTITLE_REGEX, LatinScript
 from anki_miner.languages.es.catalog import ES_CATALOG
 from anki_miner.languages.es.morphology import ES_ABBREVIATIONS, ES_EXCLUDED_SUBTYPES
+from anki_miner.languages.es.parser import SpanishFormOfPass
 from anki_miner.languages.registry import get_profile
 from anki_miner.languages.switching import switch_language
 from anki_miner.services.reading.sentence_splitter import split_sentences
@@ -103,11 +104,11 @@ def test_abbreviations_keep_a_sentence_whole():
     ]
 
 
-def test_the_parser_is_the_spaced_factory():
+def test_the_parser_is_the_spaced_factory_with_the_form_of_repair():
     profile = get_profile("es")
     parser = profile.create_parser(switch_language(AnkiMinerConfig(), "es"))
     assert parser.normalize is profile.normalize
-    assert parser._compound_matcher is None and parser._token_post_pass is None
+    assert parser._compound_matcher is None and isinstance(parser._token_post_pass, SpanishFormOfPass)
 
 
 def test_the_catalogue_ships_wiktionary_and_a_lemmatised_frequency_list():
