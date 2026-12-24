@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QListWidget,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -459,6 +460,9 @@ class FilteringSettingsPanel(FormPanel):
             Qt.ItemDataRole.ToolTipRole,
         )
         self.add_field("", self.script_type_combo, anchor_text=self._script_type_search_text)
+        # A row with no label spans the card; the dropdown keeps its own width.
+        self.script_type_combo.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        self._active_form_layout.setAlignment(self.script_type_combo, Qt.AlignmentFlag.AlignLeft)
 
         # Number + counter cards (services/number_counters.py). Japanese only: the
         # counter table and its sound changes are Japanese.
