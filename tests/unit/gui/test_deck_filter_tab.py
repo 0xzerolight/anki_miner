@@ -462,10 +462,11 @@ class TestFailedApply:
         from anki_miner.gui.workers.deck_filter_worker import DeckFilterApplyWorker
 
         tab._on_scan_finished(_plan())
-        tab.worker_thread = MagicMock(spec=DeckFilterApplyWorker)
+        tab.worker_thread = MagicMock(spec=DeckFilterApplyWorker, notes_copied=300)
 
         tab._on_worker_error("AnkiConnect timed out")
 
+        assert "300 note(s) were already copied." in tab.issue_banner().current_issue().summary
         assert tab._plan is None
         assert not tab.apply_button.isEnabled()
         tab.worker_thread = None

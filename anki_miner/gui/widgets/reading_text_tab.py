@@ -441,7 +441,7 @@ class ReadingTextTab(_ReadingMiningTabBase):
         )
 
     def _on_fetch_done(self, results: object) -> None:
-        """Put the fetched articles in the box; log each page that failed."""
+        """Put the fetched articles in the box; log each page that failed and count them in the banner."""
         articles: list[WebArticle] = []
         failures: list[ArticleFetchError] = []
         for result in results if isinstance(results, list) else []:
@@ -460,6 +460,15 @@ class ReadingTextTab(_ReadingMiningTabBase):
                 summary = self.tr("None of the pages could be fetched.")
             self.show_screen_issue(ScreenIssue(summary=summary, details="\n".join(str(f) for f in failures)))
             return
+        if failures:
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=tr_format(
+                        self.tr("%1 of %2 pages could not be fetched."), len(failures), len(failures) + len(articles)
+                    ),
+                    details="\n".join(str(f) for f in failures),
+                )
+            )
         for article in articles:
             self.log_widget.append_success(tr_format(self.tr("Fetched %1."), article.source_label))
         # Replace through the cursor, not setPlainText, so Undo brings back
@@ -484,14 +493,18 @@ class ReadingTextTab(_ReadingMiningTabBase):
         if error.reason == "network":
             return self.tr("The page could not be reached. Check the address and your connection.")
         if error.reason == "http_status":
-            return self.tr("The site did not send the page.")
+            if error.status in (404, 410):
+                return self.tr("This page does not exist. Check the address.")
+            if error.transient:
+                return self.tr("The site is not answering right now. Try again later.")
+            return self.tr("The site did not send the page. Copy the text from your browser and paste it here.")
         if error.reason == "not_html":
             return self.tr("This address is not a web page.")
         if error.reason == "too_large":
             return self.tr("This page is too large to read.")
         if error.reason == "invalid_url":
             return self.tr("This is not a web address.")
-        return self.tr("No article text found on this page. Pages that draw their text with JavaScript cannot be read.")
+        return self.tr("No article text found on this page. Copy the text from your browser and paste it here.")
 
     def _forget_fetch_if_replaced(self, position: int, removed: int, _added: int) -> None:
         """An emptied or wholly replaced box ends the fetched text's claim to its pages' Source.

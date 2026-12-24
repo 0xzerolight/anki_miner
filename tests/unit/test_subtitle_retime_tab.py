@@ -27,6 +27,7 @@ from anki_miner.gui.controllers.task_registry import TaskOutcome, TaskRegistry
 from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
 from anki_miner.models import TerminalOutcome
 from anki_miner.services.retime_reference import ReferenceOverride
+from anki_miner.services.subtitle_retimer import no_fit_reason
 from anki_miner.utils.file_pairing import FilePair
 from tests.unit._tool_tab_harness import FakeToolWorker as _FakeWorker
 from tests.unit._tool_tab_harness import capture_slots as _capture_signal_slots
@@ -534,6 +535,24 @@ def test_pair_preview_omits_appledouble_sidecars(qtbot, tmp_path):
     items = [tab.pair_preview.item(i).text() for i in range(tab.pair_preview.count())]
     assert len(items) == 3
     assert not any("._" in t for t in items)
+
+
+@pytest.mark.parametrize(
+    ("total", "summary"),
+    [
+        (1, "This subtitle could not be matched to the video. It may be for another episode or cut."),
+        (2, "Some files could not be retimed."),
+    ],
+)
+def test_a_misfit_is_explained_in_the_banner(qtbot, tmp_path, total, summary):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab._total_pairs = total
+    message = f"Retiming failed for ep01.mkv: {no_fit_reason()}\nffsubsync: rejected"
+
+    tab.log_widget.append_error(message)
+
+    issue = tab.issue_banner().current_issue()
+    assert (issue.summary, issue.details) == (summary, message)
 
 
 def test_pair_preview_clears_on_scan_error(qtbot, tmp_path):

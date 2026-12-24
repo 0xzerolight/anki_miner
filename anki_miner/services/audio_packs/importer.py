@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Callable
 
 from anki_miner.config import paths as config_paths
-from anki_miner.exceptions import OperationCancelled, SetupError
+from anki_miner.exceptions import AlreadyInstalledError, OperationCancelled, SetupError
 from anki_miner.services._sqlite_index import (
     language_identity,
     open_readonly,
@@ -148,7 +148,7 @@ def import_android_audio_db(
         try:
             promote_staged_dir(staging, final_path, mover=os.replace, overwrite=overwrite)
         except FileExistsError as exc:
-            raise SetupError(f"Audio pack '{pack_id}' already exists") from exc
+            raise AlreadyInstalledError(f"Audio pack '{pack_id}' already exists") from exc
     finally:
         robust_rmtree(staging_parent, mode="outcome")
 
@@ -317,7 +317,7 @@ def import_audio_pack(
         try:
             promote_staged_dir(staging, final_path, mover=os.replace, overwrite=overwrite)
         except FileExistsError as exc:
-            raise SetupError(f"Audio pack '{pack_id}' already exists") from exc
+            raise AlreadyInstalledError(f"Audio pack '{pack_id}' already exists") from exc
 
     finally:
         # staging_parent may already be gone via os.replace.

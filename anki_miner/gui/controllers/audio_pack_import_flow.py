@@ -228,6 +228,7 @@ class AudioPackImportFlow(PanelImportFlowBase):
         # A newly added pack is stamped for the language it is added under;
         # the reimport paths replay the slot's own stamp instead.
         add_language = language_kwarg(config_language(config))
+        already_installed = QCoreApplication.translate("AudioPackImportFlow", "This audio pack is already installed.")
 
         def make_worker(job: tuple[Path, str]) -> ImportWorker:
             pack_dir, _format = job
@@ -261,7 +262,9 @@ class AudioPackImportFlow(PanelImportFlowBase):
                 return
 
             if result.failures and not result.successes:
-                if len(packs) == 1:
+                if len(packs) == 1 and errors[0][1] == already_installed:
+                    self._report_import_issue(already_installed)
+                elif len(packs) == 1:
                     self._report_import_issue(
                         QCoreApplication.translate("AudioPackImportFlow", "The audio pack could not be imported."),
                         result.failures[0][1],
@@ -332,6 +335,7 @@ class AudioPackImportFlow(PanelImportFlowBase):
             trace_id=trace_id,
             on_finished=on_finished,
             on_finished_error=on_finished_error,
+            already_installed=already_installed,
         )
 
     def add_android_db(self) -> None:
@@ -395,6 +399,9 @@ class AudioPackImportFlow(PanelImportFlowBase):
             join_noun="Android audio database import worker",
             failure_summary=QCoreApplication.translate(
                 "AudioPackImportFlow", "The Android audio database could not be added."
+            ),
+            already_installed=QCoreApplication.translate(
+                "AudioPackImportFlow", "This Android audio database is already installed."
             ),
             refusal_message=QCoreApplication.translate(
                 "AudioPackImportFlow", "Another import is still finishing. Wait for it to finish and try again."

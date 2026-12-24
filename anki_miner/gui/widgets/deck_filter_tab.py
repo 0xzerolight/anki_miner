@@ -637,7 +637,10 @@ class DeckFilterTab(_AnkiPlanTabBase):
 
     def _on_worker_error(self, message: str) -> None:
         logger.warning("Deck Filter worker failed: error=%s", message)
+        summary: str | None = None
         if isinstance(self.worker_thread, DeckFilterApplyWorker):
+            if copied := self.worker_thread.notes_copied:
+                summary = self.tr("Deck Filter could not finish. %n note(s) were already copied.", "", copied)
             # Chunks committed before the failure are in the target deck, and
             # Apply sends allowDuplicate=True, so re-applying this plan would
             # copy them again. Forget it, as Cancel does: a fresh scan counts
@@ -646,4 +649,4 @@ class DeckFilterTab(_AnkiPlanTabBase):
         self._run_failed = True
         self._set_running(False)
         self._set_run_line("")
-        self._show_worker_failure(message)
+        self._show_worker_failure(message, summary)

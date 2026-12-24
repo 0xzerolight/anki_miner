@@ -88,6 +88,16 @@ def _run(tab, qtbot, fake):
 
 
 class TestConstruction:
+    def test_a_known_failure_is_named_in_the_banner(self, qtbot, tmp_path):
+        tab = _make_tab(_config(tmp_path), qtbot)
+        raw = "mokuro did not produce vol1.mokuro.\ntorch.OutOfMemoryError: CUDA out of memory."
+
+        tab.log_widget.append_error(raw)
+
+        issue = tab.issue_banner().current_issue()
+        assert issue.summary == ("The graphics card ran out of memory. Untick Use GPU when available and run again.")
+        assert issue.details == raw
+
     def test_ids(self, qtbot, tmp_path):
         tab = _make_tab(_config(tmp_path), qtbot)
         assert tab.TASK_ID == "tools.mokuro"

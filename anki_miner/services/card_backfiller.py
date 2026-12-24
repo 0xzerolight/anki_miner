@@ -1390,6 +1390,7 @@ def apply_backfill(
     tag: str = BACKFILL_TAG,
     progress: Callable[[int, int], None] | None = None,
     is_cancelled: Callable[[], bool] | None = None,
+    on_updated: Callable[[int], None] | None = None,
 ) -> BackfillResult:
     """Write the plan's precomputed values, recheck staleness, tag touched notes.
 
@@ -1403,7 +1404,9 @@ def apply_backfill(
     never fatal.
 
     Cancellation is honored between chunks: committed chunks stay written and
-    tagged; partial counts are returned.
+    tagged; partial counts are returned. ``on_updated`` gets the running count
+    of confirmed notes after each chunk's write, so a caller still has it when
+    a later chunk raises.
     """
     log_summary(
         logger,
@@ -1419,6 +1422,7 @@ def apply_backfill(
             tag=tag,
             progress=progress,
             is_cancelled=is_cancelled,
+            on_updated=on_updated,
         )
 
 
@@ -1429,6 +1433,7 @@ def _apply_backfill_impl(
     tag: str = BACKFILL_TAG,
     progress: Callable[[int, int], None] | None = None,
     is_cancelled: Callable[[], bool] | None = None,
+    on_updated: Callable[[int], None] | None = None,
 ) -> BackfillResult:
     overwrite = plan.options.overwrite
     total_notes = len(plan.notes)
@@ -1526,6 +1531,8 @@ def _apply_backfill_impl(
             confirmed_updates = [(nid, payload) for nid, payload in updates if nid in successful_id_set]
             confirmed_ids = [nid for nid, _payload in confirmed_updates]
             notes_updated += len(confirmed_ids)
+            if on_updated:
+                on_updated(notes_updated)
             fields_filled += sum(len(payload) for _nid, payload in confirmed_updates)
             failed += len(updates) - len(confirmed_ids)
             if confirmed_ids:

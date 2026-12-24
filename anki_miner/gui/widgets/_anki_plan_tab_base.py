@@ -412,9 +412,15 @@ class _AnkiPlanTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             self.cancel_button.setEnabled(False)
             self._set_run_line(self._strings.cancelling)
 
-    def _show_worker_failure(self, message: str) -> None:
-        """Say a failed scan or apply in the banner; a closed Anki gets the mining screens' sentence."""
-        if ANKI_UNREACHABLE_MARKER in message:
+    def _show_worker_failure(self, message: str, summary: str | None = None) -> None:
+        """Say a failed scan or apply in the banner; a closed Anki gets the mining screens' sentence.
+
+        ``summary`` is the caller's own sentence (an apply that stopped part-way
+        names what it already wrote) and wins over both.
+        """
+        if summary is not None:
+            pass
+        elif ANKI_UNREACHABLE_MARKER in message:
             summary = QCoreApplication.translate("MiningTabBase", "Cannot connect to AnkiConnect. Is Anki running?")
         else:
             summary = self._strings.worker_failed

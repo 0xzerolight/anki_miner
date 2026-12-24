@@ -172,10 +172,16 @@ class BackfillApplyWorker(CancellableWorker):
     result_ready = pyqtSignal(object)  # BackfillResult
     cancelled = pyqtSignal()
 
+    #: Notes Anki confirmed so far; what an ``error`` left written.
+    notes_updated: int = 0
+
     def __init__(self, config: AnkiMinerConfig, plan: BackfillPlan, parent=None) -> None:
         super().__init__(parent)
         self.config = config
         self.plan = plan
+
+    def _note_updated(self, count: int) -> None:
+        self.notes_updated = count
 
     def run(self) -> None:
         self.log_start(
@@ -198,6 +204,7 @@ class BackfillApplyWorker(CancellableWorker):
                 tag=BACKFILL_TAG,
                 progress=self.progress.emit,
                 is_cancelled=self.check_cancelled,
+                on_updated=self._note_updated,
             )
             # apply_backfill commits per chunk and returns confirmed partial
             # counts when cancellation stops later chunks. Always deliver that

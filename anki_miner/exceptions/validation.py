@@ -9,6 +9,12 @@ class SetupError(AnkiMinerException):
     pass
 
 
+class AlreadyInstalledError(SetupError):
+    """Raised when an import would create a resource slot that already exists."""
+
+    pass
+
+
 class DownloadFailed(SetupError):
     """Raised when a download never completed: transport or HTTP failure.
 

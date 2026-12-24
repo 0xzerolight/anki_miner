@@ -166,6 +166,9 @@ class SubtitleRetimeWorker(FileQueueWorker):
         the self-tuning engine chain shortens itself instead, falling through
         to ffsubsync candidates; see :func:`~anki_miner.services.subtitle_retimer.retime_subtitle`.
         """
+        # Lazily, like the retimer itself (see __init__).
+        from anki_miner.services.subtitle_retimer import no_fit_reason
+
         try:
             # log_cb forwards pipeline decision/progress lines via
             # file_progress. There is no percentage — emit UNMEASURED.
@@ -198,13 +201,11 @@ class SubtitleRetimeWorker(FileQueueWorker):
                 # and counted the pair as failed.
                 pass
             else:
-                reason = getattr(outcome, "reason", "") or self.tr("no trustworthy alignment")
-                self._emit(
-                    self.file_finished,
-                    idx,
-                    None,
-                    tr_format(self.tr("Retiming failed for %1: %2"), video.name, reason),
-                )
+                reason = getattr(outcome, "reason", "") or no_fit_reason()
+                failure = tr_format(self.tr("Retiming failed for %1: %2"), video.name, reason)
+                # What each engine reported, one line each, for the banner's Details.
+                attempts = getattr(outcome, "attempts", ())
+                self._emit(self.file_finished, idx, None, "\n".join((failure, *attempts)))
 
         except Exception as exc:  # noqa: BLE001 — per-pair isolation
             logger.exception("subtitle_retime_worker: error on %s", video)

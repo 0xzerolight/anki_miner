@@ -6,6 +6,7 @@ import pytest
 
 pytest.importorskip("PyQt6.QtCore")
 
+from anki_miner.exceptions import SetupError
 from anki_miner.gui.workers.import_worker import ImportWorker
 from tests.fixtures.dictionary.build_yomitan_fixture import build_yomitan_zip
 
@@ -50,6 +51,7 @@ def test_failed_emit_on_corrupt_zip(tmp_path: Path, qapp):
     worker.failed.connect(lambda err: failed_errors.append(err))
     worker.run()
     assert failed_errors
+    assert isinstance(worker.failure, SetupError)
 
 
 def test_cancel_aborts_import(tmp_path: Path, qapp):

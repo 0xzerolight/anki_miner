@@ -108,6 +108,7 @@ def test_book_load_failure_fails_the_whole_queue(qapp, tmp_path):
         cap = _run(w)
     sync.assert_not_called()
     assert len(cap["error"]) == 1 and "DRM" in cap["error"][0]
+    assert isinstance(w.fatal_exception, SetupError)
     assert cap["queue"] == [TerminalOutcome.FAILED]
 
 

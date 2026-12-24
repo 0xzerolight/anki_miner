@@ -44,6 +44,7 @@ class FakeToolWorker:
         self.playlist_resolved = MagicMock()
         self.probe_error = MagicMock()
         self.book_report = MagicMock()  # Audiobook Sync (MS-25)
+        self.gpu_fallback = MagicMock()  # Generate and Audiobook Sync
         self.finished = MagicMock()  # native QThread.finished (lifecycle release)
         self.deleteLater = MagicMock()
         self._started = False

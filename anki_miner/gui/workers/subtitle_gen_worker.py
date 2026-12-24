@@ -17,6 +17,8 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from PyQt6.QtCore import pyqtSignal
+
 from anki_miner.gui.workers.file_queue_worker import UNMEASURED, FileQueueWorker
 from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.services.asr.subtitle_generation import (
@@ -64,6 +66,9 @@ class SubtitleGenWorker(FileQueueWorker):
         parent: Optional parent QObject.
     """
 
+    #: The graphics card could not be used, so the run transcribes on the processor (at most once per run).
+    gpu_fallback = pyqtSignal()
+
     def __init__(
         self,
         config,
@@ -92,7 +97,7 @@ class SubtitleGenWorker(FileQueueWorker):
     def _process_queue(self) -> None:
         from anki_miner.services.asr.transcriber import Ct2ModelSession
 
-        session = Ct2ModelSession()
+        session = Ct2ModelSession(on_gpu_fallback=self.gpu_fallback.emit)
         self._ct2_model_session = session
         try:
             super()._process_queue()

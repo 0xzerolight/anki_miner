@@ -191,10 +191,16 @@ class DeckFilterApplyWorker(CancellableWorker):
     result_ready = pyqtSignal(object)  # DeckFilterResult
     cancelled = pyqtSignal()
 
+    #: Notes copied so far; what an ``error`` left in the target deck.
+    notes_copied: int = 0
+
     def __init__(self, config: AnkiMinerConfig, plan: DeckFilterPlan, parent=None) -> None:
         super().__init__(parent)
         self.config = config
         self.plan = plan
+
+    def _note_copied(self, count: int) -> None:
+        self.notes_copied = count
 
     def run(self) -> None:
         self.log_start(
@@ -213,6 +219,7 @@ class DeckFilterApplyWorker(CancellableWorker):
                 self.plan,
                 progress=self.progress.emit,
                 is_cancelled=self.check_cancelled,
+                on_copied=self._note_copied,
             )
             # apply commits per chunk and returns confirmed partial counts on
             # cancellation. Always deliver that terminal receipt so the UI

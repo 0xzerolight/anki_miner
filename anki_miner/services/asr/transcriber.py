@@ -56,6 +56,15 @@ class Ct2ModelSession:
     model: Any | None = None
     device_used: str | None = None
     backend: str | None = None
+    #: Called once, on the decoding thread, when a graphics card that was asked
+    #: for or detected could not be used and the CPU decodes instead.
+    on_gpu_fallback: Callable[[], None] | None = None
+
+    def note_gpu_fallback(self) -> None:
+        """Tell the queue's owner about the first drop from GPU to CPU."""
+        callback, self.on_gpu_fallback = self.on_gpu_fallback, None
+        if callback is not None:
+            callback()
 
     def release(self) -> None:
         """Drop the native model reference at queue completion."""
@@ -802,6 +811,9 @@ def transcribe(
                     )
                 else:
                     logger.warning("ASR: CUDA unusable (%s) and no whisper.cpp route; using CPU.", exc)
+                    # Not set when the attempt stopped at a missing model, which is no GPU fault.
+                    if ct2_model_session is not None and _engine.ct2_cuda_unusable() is not None:
+                        ct2_model_session.note_gpu_fallback()
                     results = _transcribe_ct2(
                         audio,
                         model_name=model_name,
@@ -980,6 +992,8 @@ def _transcribe_cpp(
         raise  # never re-decode on CPU from a memory-starved interpreter (service_factory.py policy)
     except Exception as exc:  # noqa: BLE001 — any cpp/GPU failure → full CT2 CPU re-decode
         logger.warning("ASR: whisper.cpp transcription failed (%s); falling back to CPU.", exc)
+        if ct2_model_session is not None:
+            ct2_model_session.note_gpu_fallback()
         return _transcribe_ct2(
             audio,
             model_name=model_name,
@@ -1048,6 +1062,11 @@ def _transcribe_ct2(
         if ct2_model_session is not None:
             ct2_model_session.model = model
             ct2_model_session.device_used = device_used
+            # 'auto' on a machine without a CUDA GPU is no fallback: say nothing.
+            if device_used == "cpu" and (
+                device == "cuda" or (device == "auto" and _engine.ct2_cuda_unusable() is not None)
+            ):
+                ct2_model_session.note_gpu_fallback()
 
     # Decode flags that suppress the classic large-model hallucination failures:
     #  * condition_on_previous_text=False — a hallucinated phrase no longer seeds
@@ -1130,6 +1149,7 @@ def _transcribe_ct2(
             if ct2_model_session is not None:
                 ct2_model_session.model = model
                 ct2_model_session.device_used = device_used
+                ct2_model_session.note_gpu_fallback()
             segments_iter, _info = model.transcribe(audio, **transcribe_kwargs)
             first = next(segments_iter, _PEEK_EMPTY)
         if first is not _PEEK_EMPTY:

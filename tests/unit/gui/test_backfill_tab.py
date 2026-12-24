@@ -15,6 +15,7 @@ from anki_miner.gui.controllers.task_registry import TaskOutcome, TaskRegistry
 from anki_miner.gui.utils.qt_helpers import data_row_height
 from anki_miner.gui.widgets._anki_plan_tab_base import PREVIEW_MIN_VISIBLE_ROWS
 from anki_miner.gui.widgets.backfill_tab import _PREVIEW_ROW_CAP, CardBackfillTab
+from anki_miner.gui.workers.backfill_worker import BackfillApplyWorker
 from anki_miner.services.card_backfiller import (
     BackfillOptions,
     BackfillPlan,
@@ -592,6 +593,16 @@ class TestApplyFlow:
         assert "14" in tab.status_label.text()
         assert not tab.apply_button.isEnabled()
         assert tab.preview_table.rowCount() == 0
+
+    def test_a_failed_apply_says_how_many_notes_were_updated(self, tab):
+        tab.worker_thread = MagicMock(spec=BackfillApplyWorker, notes_updated=120)
+
+        tab._on_worker_error("Anki closed")
+
+        issue = tab.issue_banner().current_issue()
+        assert issue.summary == "Card Backfill could not finish. 120 note(s) were already updated."
+        assert issue.details == "Anki closed"
+        tab.worker_thread = None
 
     def test_unconfirmed_updates_are_visible_and_mark_run_failed(self, tab):
         registry = TaskRegistry(tab)

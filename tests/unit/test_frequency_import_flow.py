@@ -20,6 +20,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QProgressDialog, QPushButton
 
 from anki_miner.config import AnkiMinerConfig, FreqEntry
+from anki_miner.exceptions import AlreadyInstalledError
 from anki_miner.gui import i18n
 from anki_miner.gui.utils import file_dialogs
 from anki_miner.gui.widgets.settings_tab import SettingsTab
@@ -302,6 +303,19 @@ class TestAddSource:
         assert persist_calls == [], "chain must not be persisted on failure"
         # Existing chain untouched.
         assert [e.source_id for e in tab.frequency_panel.get_chain()] == ["existing"]
+
+    def test_adding_an_installed_source_says_so(self, tab, monkeypatch, stub_worker, tmp_path):
+        monkeypatch.setattr(
+            file_dialogs, "pick_open_files", lambda *a, on_done, **kw: on_done([str(tmp_path / "list.csv")])
+        )
+
+        tab._frequency_import_flow.add_source()
+        instance = stub_worker.instances[0]
+        instance.failure = AlreadyInstalledError("Frequency source 'list' already exists")
+        fire_failed(instance, str(instance.failure))
+
+        issue = tab.frequency_panel.issue_banner().current_issue()
+        assert (issue.summary, issue.details) == ("This frequency source is already installed.", "")
 
     def test_retry_clears_the_previous_failure_banner(self, tab, monkeypatch, stub_worker, tmp_path):
         monkeypatch.setattr(

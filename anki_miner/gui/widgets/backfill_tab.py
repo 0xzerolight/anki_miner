@@ -815,7 +815,10 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
 
     def _on_worker_error(self, message: str) -> None:
         logger.warning("Card Backfill worker failed: error=%s", message)
+        summary: str | None = None
+        if isinstance(self.worker_thread, BackfillApplyWorker) and (updated := self.worker_thread.notes_updated):
+            summary = self.tr("Card Backfill could not finish. %n note(s) were already updated.", "", updated)
         self._run_failed = True
         self._set_running(False)
         self._set_run_line("")
-        self._show_worker_failure(message)
+        self._show_worker_failure(message, summary)
