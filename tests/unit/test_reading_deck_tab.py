@@ -318,6 +318,10 @@ class TestMine:
 
             assert widget.worker_thread is not None
             assert widget.log_widget.append_warning.call_count == 1
+            issue = widget.issue_banner().current_issue()
+            assert "the deck's pictures won't be copied" in issue.summary
+            assert "audio" not in issue.summary
+            assert issue.action_text == "Open Settings"
 
 
 def _deck_document(*, with_media: bool) -> ReadingDocument:
