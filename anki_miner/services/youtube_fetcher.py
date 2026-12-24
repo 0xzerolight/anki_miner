@@ -911,7 +911,10 @@ class YouTubeFetcherService:
         )
 
         if classification == "bot":
-            return BotDetectionError("YouTube requires login — set a cookies source in Settings → YouTube, then retry.")
+            return BotDetectionError(
+                ytdlp_invocation.login_with_cookies_message(self._config, "YouTube", "YouTube")
+                or "YouTube requires login — set a cookies source in Settings → YouTube, then retry."
+            )
 
         if classification in ytdlp_invocation.COOKIE_TAGS:
             return CookieDatabaseLockedError(

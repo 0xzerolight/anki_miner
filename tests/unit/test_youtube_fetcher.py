@@ -758,6 +758,17 @@ class TestProbeClassifiesLikeFetch:
         ):
             service.probe_metadata("https://youtu.be/abc123")
 
+    def test_a_login_wall_with_cookies_set_does_not_ask_for_cookies(self, yt_config: AnkiMinerConfig) -> None:
+        stderr = "ERROR: [youtube] abc123: Sign in to confirm you're not a bot."
+        with (
+            patch(
+                "anki_miner.services.youtube_fetcher.run_supervised",
+                return_value=_fake_run(1, "", stderr=stderr),
+            ),
+            pytest.raises(BotDetectionError, match="Log in to YouTube in Chrome, then retry"),
+        ):
+            self._service_with_chrome_cookies(yt_config).probe_metadata("https://youtu.be/abc123")
+
     def test_metadata_probe_maps_stale_extractor(self, service: YouTubeFetcherService) -> None:
         """An images-only listing at probe time means the same stale yt-dlp it
         means at fetch time, and wants the same "update yt-dlp" remedy."""

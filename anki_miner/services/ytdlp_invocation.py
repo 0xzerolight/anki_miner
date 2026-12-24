@@ -324,6 +324,24 @@ def classify_error_tail(joined_lower: str) -> str | None:
     return None
 
 
+def login_with_cookies_message(config: AnkiMinerConfig, site: str, site_again: str) -> str | None:
+    """The login wall's remedy when cookies are already set; None when none are.
+
+    Names the source :func:`cookie_args` passed, so the file comes first here too.
+    *site* starts the sentence and *site_again* names it a second time.
+    """
+    if config.youtube_cookies_file:
+        return f"{site} still asks for a login with your cookies.txt. Export a new one, then retry."
+    if config.youtube_cookies_from_browser:
+        # yt-dlp's value is "browser[+keyring][:profile]", in lower case.
+        browser = re.split(r"[+:]", config.youtube_cookies_from_browser)[0].capitalize()
+        return (
+            f"{site} still asks for a login with the cookies from {browser}. "
+            f"Log in to {site_again} in {browser}, then retry."
+        )
+    return None
+
+
 def cookie_failure_message(tag: str, browser: str | None, joined_lower: str, *, platform: str) -> str:
     """Build the user-facing remedy for a cookie-source classification.
 

@@ -732,7 +732,8 @@ class MediaDownloaderService:
 
         if classification == "bot":
             raise BotDetectionError(
-                "The site requires login. In Settings → YouTube, set Cookies from browser "
+                ytdlp_invocation.login_with_cookies_message(self._config, "The site", "it")
+                or "The site requires login. In Settings → YouTube, set Cookies from browser "
                 'to your browser, or to "From a cookies.txt file…" for an exported cookies.txt, then retry.'
             )
 

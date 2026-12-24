@@ -29,6 +29,7 @@ from anki_miner.services.ytdlp_invocation import (
     classify_error_tail,
     cookie_args,
     cookie_failure_message,
+    login_with_cookies_message,
     ytdlp_supports_js_runtimes,
     ytdlp_supports_remote_components,
 )
@@ -118,6 +119,25 @@ class TestNonCookieClassification:
         it must not be mistaken for the bot wall and sent to the cookies remedy.
         """
         assert classify_error_tail(stderr.lower()) is None
+
+
+class TestLoginWithCookiesMessage:
+    """A login wall despite cookies must not say to set cookies."""
+
+    def test_browser(self) -> None:
+        config = AnkiMinerConfig(youtube_cookies_from_browser="firefox")
+        assert login_with_cookies_message(config, "YouTube", "YouTube") == (
+            "YouTube still asks for a login with the cookies from Firefox. Log in to YouTube in Firefox, then retry."
+        )
+
+    def test_the_file_wins_over_the_browser(self) -> None:
+        config = AnkiMinerConfig(youtube_cookies_from_browser="firefox", youtube_cookies_file=Path("/c.txt"))
+        assert login_with_cookies_message(config, "The site", "it") == (
+            "The site still asks for a login with your cookies.txt. Export a new one, then retry."
+        )
+
+    def test_no_cookies(self) -> None:
+        assert login_with_cookies_message(AnkiMinerConfig(), "YouTube", "YouTube") is None
 
 
 class TestCookieFailureMessage:
