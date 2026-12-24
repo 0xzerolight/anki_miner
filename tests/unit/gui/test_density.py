@@ -50,10 +50,15 @@ BORDER = 2
 QT_OWN_FRAME = 2
 
 
-def _one_line_box(widget) -> int:
+#: A button's own padding, one step past a field's: it makes up for the frame Qt
+#: gives a field and not a button, so the two come out level side by side.
+BUTTON_PADDING = 5
+
+
+def _one_line_box(widget, padding: int = SPACING.xxs) -> int:
     """The height one line of this widget's text needs inside the tight box."""
     widget.ensurePolished()
-    return widget.fontMetrics().height() + 2 * SPACING.xxs + BORDER + QT_OWN_FRAME
+    return widget.fontMetrics().height() + 2 * padding + BORDER + QT_OWN_FRAME
 
 
 class TestControlsAreOneLineOfTextTall:
@@ -67,7 +72,7 @@ class TestControlsAreOneLineOfTextTall:
         button = ModernButton("Process Episode")
         qtbot.addWidget(button)
 
-        assert button.sizeHint().height() <= _one_line_box(button)
+        assert button.sizeHint().height() <= _one_line_box(button, BUTTON_PADDING)
 
     def test_a_line_edit_is_a_line_of_text_plus_its_padding(self, qtbot, font_scale):
         font_scale(1.0)
@@ -224,7 +229,8 @@ class TestFileSelectorSpeaksOnlyWhenItHasSomethingToSay:
         quiet = selector.minimumSizeHint().height()
         selector.set_path("/definitely/not/here.mkv")
 
-        assert quiet <= selector.input.minimumSizeHint().height()
+        row = max(selector.input.minimumSizeHint().height(), selector.browse_button.minimumSizeHint().height())
+        assert quiet <= row
         assert selector.minimumSizeHint().height() > quiet
 
     def test_the_path_is_still_named_for_diagnostics(self, qtbot, tmp_path):
@@ -299,7 +305,7 @@ class TestCardsShareOneDensity:
         qtbot.addWidget(panel)
         panel.add_field("Deck", QLineEdit())
 
-        assert panel._form_layout.spacing() == SPACING.xxs
+        assert panel._form_layout.verticalSpacing() == SPACING.xxs
         assert panel.main_layout.spacing() == SPACING.xs
 
 

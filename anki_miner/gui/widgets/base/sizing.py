@@ -26,11 +26,12 @@ from PyQt6.QtWidgets import (
 
 from anki_miner.gui.resources.styles import SPACING
 
-#: Vertical breathing room above and below a button's text, per edge. It is the
-#: same step ``common.qss`` pads a button with, so this floor sits just under the
-#: height the stylesheet already produces: a floor is insurance against a control
-#: that clears no padding at all, not a second opinion about how tall a button is.
-_BUTTON_PADDING_Y = SPACING.xxs
+#: What ``common.qss`` puts above and below a button's text, per edge: 5px of
+#: padding and the 1px border. An explicit minimum replaces the layout's own, so
+#: a smaller one lets a full page squeeze the button until it cuts its text.
+_BUTTON_INSET_Y = 5 + 1
+#: The same for a glyph-only button, whose box is pinned to its height.
+_SQUARE_BUTTON_INSET_Y = SPACING.xxs
 #: Default breathing room above and below an item-view row's text, per edge.
 _ROW_PADDING_Y = SPACING.xxs
 
@@ -73,6 +74,20 @@ def field_label_width(*texts: str) -> int:
         label.ensurePolished()
         width = max(width, label.sizeHint().width())
     return width
+
+
+def field_label(text: str, width: int) -> QLabel:
+    """A row label at the start of a label column ``width`` wide (see :func:`field_label_width`).
+
+    For rows a screen builds by hand, so their controls start where the
+    neighbouring :class:`FileSelector` fields do. A minimum, not a fixed width:
+    the text scale changes live and a grown label must not clip.
+    """
+    label = QLabel(text)
+    label.setObjectName("field-label")
+    label.setMinimumWidth(width)
+    make_label_fit_text(label)
+    return label
 
 
 def make_label_fit_text(label: QLabel) -> None:
@@ -151,7 +166,7 @@ def apply_button_size(button: QPushButton, *, square: bool = False) -> None:
             controls such as the chain-editor reorder arrows.
     """
     button.ensurePolished()
-    height = button.fontMetrics().height() + 2 * _BUTTON_PADDING_Y
+    height = button.fontMetrics().height() + 2 * (_SQUARE_BUTTON_INSET_Y if square else _BUTTON_INSET_Y)
     button.setMinimumHeight(height)
 
     if square:

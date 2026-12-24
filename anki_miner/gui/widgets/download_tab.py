@@ -58,7 +58,14 @@ from anki_miner.gui.utils.language_names import (
 from anki_miner.gui.utils.run_off_thread import still_running
 from anki_miner.gui.utils.run_options import RunOptionsMixin
 from anki_miner.gui.widgets._tool_tab_base import _ToolTabBase, _ToolTabStrings
-from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, configure_card_layout
+from anki_miner.gui.widgets.base import (
+    PageWidth,
+    ScreenIssue,
+    cap_row_field,
+    configure_card_layout,
+    field_label,
+    field_label_width,
+)
 from anki_miner.gui.widgets.base.ytdlp_availability import YtdlpAvailabilityMixin, YtdlpStrings
 from anki_miner.gui.widgets.dialogs.language_picker_dialog import LanguagePickerDialog
 from anki_miner.gui.widgets.dialogs.playlist_picker_dialog import PlaylistPickerDialog
@@ -450,9 +457,11 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
 
         layout.addWidget(SectionHeader(self.tr("Options")))
 
+        label_width = field_label_width(self.tr("Quality:"), self.tr("Custom format:"), self.tr("Audio language:"))
+
         quality_row = QHBoxLayout()
         quality_row.setSpacing(SPACING.xs)
-        quality_row.addWidget(QLabel(self.tr("Quality:")))
+        quality_row.addWidget(field_label(self.tr("Quality:"), label_width))
         self.preset_combo = QComboBox()
         self.preset_combo.addItem(self.tr("Best available"), "best")
         self.preset_combo.addItem(self.tr("Up to 1440p"), "1440p")
@@ -474,13 +483,15 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         custom_row = QHBoxLayout(self.custom_format_row)
         custom_row.setContentsMargins(0, 0, 0, 0)
         custom_row.setSpacing(SPACING.xs)
-        custom_row.addWidget(QLabel(self.tr("Custom format:")))
+        custom_row.addWidget(field_label(self.tr("Custom format:"), label_width))
         self.custom_format_edit = QLineEdit()
         self.custom_format_edit.setPlaceholderText(self.tr("yt-dlp format string, e.g. bv*[height<=480]+ba"))
         # editingFinished (not textChanged): persisting every keystroke would
         # write gui_config.json once per character.
         self.custom_format_edit.editingFinished.connect(self._on_option_changed)
         custom_row.addWidget(self.custom_format_edit, 1)
+        cap_row_field(self.custom_format_edit, label_width, SPACING.xs)
+        custom_row.addStretch()
         self.custom_format_row.hide()
         layout.addWidget(self.custom_format_row)
 
@@ -504,7 +515,7 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
 
         audio_row = QHBoxLayout()
         audio_row.setSpacing(SPACING.xs)
-        audio_row.addWidget(QLabel(self.tr("Audio language:")))
+        audio_row.addWidget(field_label(self.tr("Audio language:"), label_width))
         self.audio_lang_combo = QComboBox()
         self.audio_lang_combo.setToolTip(
             self.tr(

@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QShowEvent
 from PyQt6.QtWidgets import (
     QApplication,
@@ -52,9 +52,10 @@ from PyQt6.QtWidgets import (
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.config_commit import ConfigCommitResult
 from anki_miner.gui.utils.focus_ring import KEYBOARD_FOCUS_PROPERTY
+from anki_miner.gui.utils.qt_helpers import CELL_PADDING_Y
 from anki_miner.gui.utils.run_off_thread import run_off_thread
 from anki_miner.gui.widgets.base import FormPanel, ScreenIssue, ScreenIssueHost, page_filler
-from anki_miner.gui.widgets.enhanced.modern_button import ButtonVariant, ModernButton, make_menu_button
+from anki_miner.gui.widgets.enhanced.modern_button import ModernButton, make_menu_button
 from anki_miner.gui.widgets.panels.chain_priority_list import (
     ChainPriorityList,
     ChainRowActions,
@@ -184,19 +185,6 @@ class ChainSettingsPanelBase(ScreenIssueHost, FormPanel):
     #: "freq", "pitch"); "" means the family has no catalogue download (C09).
     _RECOMMENDED_KIND: ClassVar[str] = ""
 
-    #: Glyph on the remove control. The move arrows live on the rows, so their
-    #: glyphs live with them in ``chain_priority_list``.
-    #:
-    #: Remove was U+1F5D1 WASTEBASKET followed by U+FE0E, which asks for text
-    #: presentation. Linux font matching ignores that request -- fontconfig
-    #: hands the astral code point to the colour emoji font anyway -- so the
-    #: control shipped as a 3D teal bin in an otherwise flat monochrome UI. No
-    #: monochrome trash can exists to swap in; every trash code point pulls the
-    #: emoji font on some platform. U+2715 is the same multiplication X the
-    #: update banner already dismisses with, and the same kind of glyph as the
-    #: two arrows beside it. Do not reach for a bin again.
-    _REMOVE_GLYPH: ClassVar[str] = "✕"
-
     # --- Instance attributes the base builds in _build_chain_container ---
     _list: ChainPriorityList
     _explanation_label: QLabel
@@ -271,7 +259,7 @@ class ChainSettingsPanelBase(ScreenIssueHost, FormPanel):
         This is the whole of D13's "one real list": drag to reorder, small square
         arrows as the keyboard path onto the same move, one clear primary Add,
         one quiet "More" menu collecting the panel's maintenance actions, and
-        exactly one red control -- the trash, an outline rather than a fill
+        exactly one red control -- Remove, an outline rather than a fill
         because removing a source is reversible by re-importing it (D41).
 
         Args:
@@ -348,16 +336,12 @@ class ChainSettingsPanelBase(ScreenIssueHost, FormPanel):
             toolbar.addWidget(self._more_btn)
         else:
             self._more_btn = None
-        toolbar.addStretch()
 
-        self._remove_btn = self._make_square_button(
-            self._REMOVE_GLYPH,
-            "danger",
-            labels.remove,
-            labels.remove_tooltip,
-        )
+        self._remove_btn = ModernButton(labels.remove, variant="danger")
+        self._remove_btn.setToolTip(labels.remove_tooltip)
         self._remove_btn.clicked.connect(lambda: self.remove(self._list.currentRow()))
         toolbar.addWidget(self._remove_btn)
+        toolbar.addStretch()
 
         layout.addLayout(toolbar)
         return container
@@ -375,14 +359,6 @@ class ChainSettingsPanelBase(ScreenIssueHost, FormPanel):
         self._main_layout.addWidget(self._page_filler)
         self._page_filler.hide()
 
-    @staticmethod
-    def _make_square_button(glyph: str, variant: ButtonVariant, name: str, tooltip: str) -> ModernButton:
-        """One glyph-only control, named for anyone who cannot see the glyph."""
-        button = ModernButton(glyph, variant=variant, square=True)
-        button.setAccessibleName(name)
-        button.setToolTip(tooltip or name)
-        return button
-
     def set_recommended_available(self, available: bool) -> None:
         """Whether the active language's catalogue has this family (SettingsTab, per load)."""
         self._recommended_available = available
@@ -398,6 +374,7 @@ class ChainSettingsPanelBase(ScreenIssueHost, FormPanel):
         self._list.setVisible(not empty)
         self._page_filler.setVisible(empty)
         self._empty_row.setVisible(empty)
+        self._remove_btn.setVisible(not empty)
         self._download_recommended_btn.setVisible(
             empty and self._recommended_available and bool(self._RECOMMENDED_KIND)
         )
@@ -1183,7 +1160,10 @@ class ChainSettingsPanelBase(ScreenIssueHost, FormPanel):
                 row.move_down_requested.connect(self._on_row_move_down)
                 self._connect_row_repair(row)
                 item = QListWidgetItem()
-                item.setSizeHint(row.sizeHint())
+                # The stylesheet's item padding comes off the row's own height,
+                # so it is added here or the name loses its descenders.
+                hint = row.sizeHint()
+                item.setSizeHint(QSize(hint.width(), hint.height() + 2 * CELL_PADDING_Y))
                 self._list.addItem(item)
                 self._list.setItemWidget(item, row)
         finally:

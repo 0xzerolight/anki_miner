@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QCursor, QFont, QResizeEvent
-from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QStatusBar, QToolButton, QWidget
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QMenu, QStatusBar, QToolButton, QWidget
 
 from anki_miner.gui.resources.styles import FONT_SIZES, SPACING
 from anki_miner.gui.utils.progress_telemetry import format_clock
@@ -126,17 +126,11 @@ class StatusBarWidget(QStatusBar):
         # message pushed the health badges off the right edge (Z.5).
         self.operation_label = ElidingLabel(self.tr("Ready"))
         self.operation_label.setObjectName("status-operation")
+        self.operation_label.setProperty("level", "idle")
         operation_font = QFont()
         operation_font.setWeight(QFont.Weight.Medium)
         self.operation_label.setFont(operation_font)
         self.addWidget(self.operation_label, 1)  # Stretch factor 1
-
-        # Separator 1
-        separator1 = QFrame()
-        separator1.setFrameShape(QFrame.Shape.VLine)
-        separator1.setFrameShadow(QFrame.Shadow.Sunken)
-        separator1.setObjectName("status-separator")
-        self.addWidget(separator1)
 
         # Center section: Statistics
         self.stats_label = QLabel(self.tr("%n card(s) this session", "", self._cards_created_session))
@@ -146,13 +140,6 @@ class StatusBarWidget(QStatusBar):
         self.stats_label.setFont(stats_font)
         self.addWidget(self.stats_label)
 
-        # Separator 2
-        separator2 = QFrame()
-        separator2.setFrameShape(QFrame.Shape.VLine)
-        separator2.setFrameShadow(QFrame.Shadow.Sunken)
-        separator2.setObjectName("status-separator")
-        self.addPermanentWidget(separator2)
-
         # Right section: System status (clickable container)
         self.system_status_widget = QWidget()
         self.system_status_widget.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
@@ -160,7 +147,7 @@ class StatusBarWidget(QStatusBar):
         self.system_status_widget.mousePressEvent = lambda event: self._on_system_status_clicked(event)  # type: ignore[method-assign]
 
         system_layout = QHBoxLayout()
-        system_layout.setContentsMargins(0, 0, 0, 0)
+        system_layout.setContentsMargins(SPACING.sm, 0, 0, 0)
         system_layout.setSpacing(SPACING.sm)
 
         # Use StatusBadge for consistent status indicators
@@ -217,9 +204,11 @@ class StatusBarWidget(QStatusBar):
             self.task_button.hide()
             self.task_button.setText("")
             self.task_button.setToolTip(self._task_hint)
+            self._refresh_idle_message()
             return
 
         self._displayed_run = (displayed.task_id, displayed.run_token)
+        self._refresh_idle_message()
         self._task_line_text = " · ".join(
             (
                 self.tr("%n running", "", len(running)),
@@ -331,7 +320,13 @@ class StatusBarWidget(QStatusBar):
         self._operation_timer.stop()
         # Literal, not a constant: Qt extracts translatable strings
         # statically, so tr(SOME_CONST) yields no catalog entry.
-        self._render_operation(self.tr("Ready"), "info")
+        # "Ready" beside a running job would contradict it, so the strip speaks alone.
+        self._render_operation("" if self._displayed_run is not None else self.tr("Ready"), "idle")
+
+    def _refresh_idle_message(self) -> None:
+        """Re-render the idle line when a run starts or ends; leave a real message alone."""
+        if self.operation_label.property("level") == "idle":
+            self.clear_operation()
 
     def _render_operation(self, message: str, level: str) -> None:
         """Paint the operation text and restyle it for its level."""

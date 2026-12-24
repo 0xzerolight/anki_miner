@@ -25,6 +25,11 @@ _CHEVRON_SVG = (
     '<path d="M2.5 4.5 L6 8 L9.5 4.5" fill="none" stroke="{color}" stroke-width="1.6" '
     'stroke-linecap="round" stroke-linejoin="round"/></svg>'
 )
+_CHEVRON_UP_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">'
+    '<path d="M2.5 7.5 L6 4 L9.5 7.5" fill="none" stroke="{color}" stroke-width="1.6" '
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>'
+)
 _CHECK_SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14">'
     '<path d="M3 7.2 L5.8 10 L11 4" fill="none" stroke="{color}" stroke-width="2" '
@@ -64,6 +69,9 @@ def glyph_variables(colors: Mapping[str, str]) -> dict[str, str]:
     return {
         "glyph-chevron": _write("chevron", _CHEVRON_SVG, text),
         "glyph-chevron-disabled": _write("chevron", _CHEVRON_SVG, colors.get("text-disabled", text)),
+        "glyph-chevron-on-primary": _write("chevron", _CHEVRON_SVG, colors.get("text-on-primary", "#ffffff")),
+        "glyph-chevron-up": _write("chevron-up", _CHEVRON_UP_SVG, text),
+        "glyph-chevron-up-disabled": _write("chevron-up", _CHEVRON_UP_SVG, colors.get("text-disabled", text)),
         "glyph-check": _write("check", _CHECK_SVG, colors.get("text-on-primary", "#ffffff")),
         "glyph-check-disabled": _write("check", _CHECK_SVG, colors.get("text-on-primary", "#ffffff")),
         "glyph-partial": _write("partial", _PARTIAL_SVG, colors.get("text-on-primary", "#ffffff")),

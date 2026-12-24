@@ -8,9 +8,10 @@ from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt
-from PyQt6.QtGui import QFont, QHelpEvent, QPainter, QPalette
+from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, pyqtProperty
+from PyQt6.QtGui import QColor, QFont, QHelpEvent, QPainter, QPalette
 from PyQt6.QtWidgets import (
+    QWIDGETSIZE_MAX,
     QComboBox,
     QFrame,
     QGridLayout,
@@ -106,6 +107,12 @@ _GROUP_COUNT_COLUMNS = (1, 2, 3, 4)
 _COVERAGE_COUNT_COLUMNS = (1, 2, 3)
 
 
+#: Mining History chart: the widest one period's slot and its bar get, so a short
+#: history is a few ordinary bars from the left and not one slab across the page.
+_MAX_SLOT_WIDTH = 120.0
+_MAX_BAR_WIDTH = 48.0
+
+
 def _count(value: int) -> SortableTableWidgetItem:
     """Build a count cell: grouped for reading, sorted on the number itself.
 
@@ -128,18 +135,24 @@ def _japanese(item: SortableTableWidgetItem, style: ContentTextStyle) -> Sortabl
     return item
 
 
-def _apply_height_floor(table: QTableWidget) -> None:
-    """Give ``table`` a minimum height measured in rows, not in pixels.
+def _fit_table_height(table: QTableWidget) -> None:
+    """Give ``table`` a height measured in rows, not in pixels.
 
     Both tables used to sit under a flat 200px floor while their rows grew with
     the text scale, so at 150% the "table" showed 0.78 rows of 20 (Issue #102's
     class). A floor only means anything relative to the rows it holds, so it is
     derived from the same row height the shared data surface applies.
+
+    A table with fewer rows than the floor ends with its last row instead of
+    leaving a blank box below it. Call again after each populate.
     """
+    rows = table.rowCount()
     header = table.horizontalHeader()
     header_h = header.sizeHint().height() if header is not None else 0
     frame = 2 * table.frameWidth()
-    table.setMinimumHeight(header_h + frame + MIN_VISIBLE_ROWS * data_row_height(table))
+    height = header_h + frame + min(max(rows, 1), MIN_VISIBLE_ROWS) * data_row_height(table)
+    table.setMinimumHeight(height)
+    table.setMaximumHeight(height if rows <= MIN_VISIBLE_ROWS else QWIDGETSIZE_MAX)
 
 
 @dataclass(frozen=True)
@@ -249,9 +262,10 @@ class _BarChart(QWidget):
     """Cards per period as plain bars (ST-02).
 
     AM ships no chart library and one bar series does not need one: a QPainter
-    fill per bar in the palette's highlight colour (a theme routes the whole
-    palette), the largest value at the top left, the first and last period
-    under the bars, and each bar's period and count in its tooltip.
+    fill per bar in the colour common.qss hands over as ``barColour`` (the
+    palette's highlight is a selection tint, near-invisible on a light page),
+    the largest value at the top left, the first and last period under the
+    bars, and each bar's period and count in its tooltip.
     """
 
     _HEIGHT = 150
@@ -259,9 +273,20 @@ class _BarChart(QWidget):
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._bars: list[tuple[str, int]] = []
+        self._bar_colour = QColor()
+        self.setObjectName("history-chart")
         self.setMinimumHeight(self._HEIGHT)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setAccessibleName(self.tr("Cards per period"))
+
+    def _get_bar_colour(self) -> QColor:
+        return self._bar_colour
+
+    def _set_bar_colour(self, colour: QColor) -> None:
+        self._bar_colour = colour
+        self.update()
+
+    barColour = pyqtProperty(QColor, fget=_get_bar_colour, fset=_set_bar_colour)  # noqa: N815 - Qt property
 
     def sizeHint(self) -> QSize:
         return QSize(400, self._HEIGHT)
@@ -280,14 +305,18 @@ class _BarChart(QWidget):
         line = float(self.fontMetrics().height())
         return QRectF(4.0, line + 4.0, max(1.0, self.width() - 8.0), max(1.0, self.height() - 2.0 * line - 12.0))
 
+    def _slot_width(self) -> float:
+        """How much of the plot each period takes."""
+        return min(self._plot_rect().width() / max(1, len(self._bars)), _MAX_SLOT_WIDTH)
+
     def bar_rects(self) -> list[QRectF]:
         """One rect per bar, left to right, scaled so the largest fills the plot."""
         if not self._bars:
             return []
         plot = self._plot_rect()
         peak = max(value for _label, value in self._bars) or 1
-        slot = plot.width() / len(self._bars)
-        width = max(1.0, slot * 0.7)
+        slot = self._slot_width()
+        width = min(max(1.0, slot * 0.7), _MAX_BAR_WIDTH)
         rects: list[QRectF] = []
         for index, (_label, value) in enumerate(self._bars):
             height = plot.height() * value / peak
@@ -300,9 +329,10 @@ class _BarChart(QWidget):
         if not self._bars:
             return None
         plot = self._plot_rect()
-        if x < plot.left() or x >= plot.right():
+        slot = self._slot_width()
+        if x < plot.left() or x >= plot.left() + slot * len(self._bars):
             return None
-        index = int((x - plot.left()) / (plot.width() / len(self._bars)))
+        index = int((x - plot.left()) / slot)
         return min(index, len(self._bars) - 1)
 
     def paintEvent(self, a0) -> None:
@@ -310,7 +340,7 @@ class _BarChart(QWidget):
         try:
             palette = self.palette()
             for rect in self.bar_rects():
-                painter.fillRect(rect, palette.color(QPalette.ColorRole.Highlight))
+                painter.fillRect(rect, self._bar_colour)
             if not self._bars:
                 return
             metrics = self.fontMetrics()
@@ -319,9 +349,15 @@ class _BarChart(QWidget):
             peak = max(value for _label, value in self._bars)
             painter.drawText(QPointF(plot.left(), float(metrics.ascent())), f"{peak:,}")
             baseline = float(self.height() - metrics.descent() - 2)
-            painter.drawText(QPointF(plot.left(), baseline), self._bars[0][0])
-            last = self._bars[-1][0]
-            painter.drawText(QPointF(plot.right() - metrics.horizontalAdvance(last), baseline), last)
+            # The first and last period, each under its own bar as far as the edges
+            # allow; a history of one period says its date once.
+            rects = self.bar_rects()
+            ends = (0, len(rects) - 1) if len(rects) > 1 else (0,)
+            for index in ends:
+                text = self._bars[index][0]
+                room = metrics.horizontalAdvance(text)
+                x = min(max(rects[index].center().x() - room / 2.0, plot.left()), plot.right() - room)
+                painter.drawText(QPointF(x, baseline), text)
         finally:
             painter.end()
 
@@ -477,7 +513,8 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.empty_state_label.setWordWrap(True)
         self.empty_state_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_state_label.hide()
-        layout.addWidget(self.empty_state_label)
+        # Stretched: the only thing on the page sits in the middle of it.
+        layout.addWidget(self.empty_state_label, 1)
 
         # Section 1: Overview Dashboard
         self._dashboard_card = self._create_dashboard_section()
@@ -547,7 +584,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             ):
                 if table is not None:
                     configure_data_view(table)
-                    _apply_height_floor(table)
+                    _fit_table_height(table)
 
     def _setup_accessibility(self) -> None:
         self.setAccessibleName(self.tr("Analytics Tab"))
@@ -661,9 +698,9 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.sessions_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.sessions_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.sessions_table.setSortingEnabled(True)
-        configure_data_view(self.sessions_table)
+        configure_data_view(self.sessions_table, number_columns=_SESSION_COUNT_COLUMNS)
         install_copy_rows(self.sessions_table)
-        _apply_height_floor(self.sessions_table)
+        _fit_table_height(self.sessions_table)
         self.sessions_table.hide()
         layout.addWidget(self.sessions_table)
 
@@ -673,13 +710,14 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.history_groups_table.setHorizontalHeaderLabels(
             [self.tr("Period"), self.tr("Sessions"), self.tr("Words"), self.tr("New Words"), self.tr("Cards")]
         )
-        configure_table_header(self.history_groups_table, fit_columns=(0, *_GROUP_COUNT_COLUMNS))
+        # The period takes the spare width, as the names do in the tables around it.
+        configure_table_header(self.history_groups_table, fit_columns=_GROUP_COUNT_COLUMNS)
         self.history_groups_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.history_groups_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.history_groups_table.setSortingEnabled(True)
-        configure_data_view(self.history_groups_table)
+        configure_data_view(self.history_groups_table, number_columns=_GROUP_COUNT_COLUMNS)
         install_copy_rows(self.history_groups_table)
-        _apply_height_floor(self.history_groups_table)
+        _fit_table_height(self.history_groups_table)
         self.history_groups_table.hide()
         layout.addWidget(self.history_groups_table)
 
@@ -700,6 +738,9 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.run_action_note.setWordWrap(True)
         self.run_action_note.hide()
         actions.addWidget(self.run_action_note, 1)
+        # The note is hidden until a run is acted on; without this the two
+        # buttons would share out its place and stretch across the page.
+        actions.addStretch()
         self.run_actions_row.hide()
         layout.addWidget(self.run_actions_row)
         self.sessions_table.itemSelectionChanged.connect(self._sync_run_actions)
@@ -742,10 +783,10 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.difficulty_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.difficulty_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.difficulty_table.setSortingEnabled(True)
-        configure_data_view(self.difficulty_table)
+        configure_data_view(self.difficulty_table, number_columns=_DIFFICULTY_COUNT_COLUMNS)
         install_copy_rows(self.difficulty_table)
 
-        _apply_height_floor(self.difficulty_table)
+        _fit_table_height(self.difficulty_table)
         self.difficulty_table.hide()
 
         layout.addWidget(self.difficulty_table)
@@ -776,14 +817,14 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.coverage_table.setHorizontalHeaderLabels(
             [self.tr("Rank band"), self.tr("Known"), self.tr("Not known"), self.tr("Known %")]
         )
-        configure_table_header(self.coverage_table, fit_columns=(0, *_COVERAGE_COUNT_COLUMNS))
+        configure_table_header(self.coverage_table, fit_columns=_COVERAGE_COUNT_COLUMNS)
         self.coverage_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.coverage_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.coverage_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         # No sorting: the bands read in rank order, and a row's index is its band's.
-        configure_data_view(self.coverage_table)
+        configure_data_view(self.coverage_table, number_columns=_COVERAGE_COUNT_COLUMNS)
         install_copy_rows(self.coverage_table)
-        _apply_height_floor(self.coverage_table)
+        _fit_table_height(self.coverage_table)
         self.coverage_table.itemSelectionChanged.connect(self._sync_missing_button)
         layout.addWidget(self.coverage_table)
 
@@ -1071,6 +1112,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         finally:
             self.sessions_table.blockSignals(was_blocked)
         hold_numeric_columns(self.sessions_table, _SESSION_COUNT_COLUMNS)
+        _fit_table_height(self.sessions_table)
         self._sync_run_actions()
 
     # === ST-02: range, grouping, chart ===
@@ -1143,6 +1185,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             table.setSortingEnabled(was_sorting)
             table.setUpdatesEnabled(True)
         hold_numeric_columns(table, _GROUP_COUNT_COLUMNS)
+        _fit_table_height(table)
 
     def _history_header(self) -> list[str]:
         """The column titles of the table on show, as the CSV header."""
@@ -1416,6 +1459,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             self.difficulty_table.setSortingEnabled(was_sorting)
             self.difficulty_table.setUpdatesEnabled(True)
         hold_numeric_columns(self.difficulty_table, _DIFFICULTY_COUNT_COLUMNS)
+        _fit_table_height(self.difficulty_table)
 
     def _update_milestones(self, milestones: list[Milestone]) -> None:
         # Clear existing milestone widgets
@@ -1567,6 +1611,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             for col_idx, item in enumerate(items):
                 table.setItem(row_idx, col_idx, item)
         hold_numeric_columns(table, _COVERAGE_COUNT_COLUMNS)
+        _fit_table_height(table)
         table.show()
         self.show_missing_button.show()
         self._sync_missing_button()
@@ -1608,7 +1653,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
     def _create_milestone_widget(self, milestone: Milestone) -> QWidget:
         widget = QWidget()
         layout = QHBoxLayout()
-        layout.setContentsMargins(SPACING.xs, SPACING.xxs, SPACING.xs, SPACING.xxs)
+        layout.setContentsMargins(0, SPACING.xxs, 0, SPACING.xxs)
         layout.setSpacing(SPACING.sm)
 
         fact_label = QLabel(self._milestone_text(milestone))
@@ -1625,14 +1670,18 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             reached.setObjectName("row-meta")
             layout.addWidget(reached)
         else:
+            # The count stands beside the bar: printed on it, it ran half on the
+            # accent and half on the track, and read on neither.
+            count = QLabel(f"{milestone.current_value:,} / {milestone.threshold:,}")
+            count.setObjectName("row-meta")
+            layout.addWidget(count)
             progress_bar = QProgressBar()
             progress_bar.setMinimum(0)
             progress_bar.setMaximum(milestone.threshold)
             progress_bar.setValue(min(milestone.current_value, milestone.threshold))
             progress_bar.setFormat(f"{milestone.current_value}/{milestone.threshold}")
-            progress_bar.setTextVisible(True)
-            progress_bar.setMaximumWidth(150)
-            progress_bar.setMinimumWidth(100)
+            progress_bar.setTextVisible(False)
+            progress_bar.setFixedSize(150, SPACING.xs)
             layout.addWidget(progress_bar)
 
         widget.setLayout(layout)

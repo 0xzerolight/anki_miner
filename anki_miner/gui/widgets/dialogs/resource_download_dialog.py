@@ -348,7 +348,7 @@ class ResourceDownloadWindow(EnhancedDialog):
                 "Resources are downloaded from their original sources; their licenses apply.",
             )
         )
-        self.licence_label.setObjectName("caption")
+        self.licence_label.setObjectName("row-meta")
         self.licence_label.setWordWrap(True)
         self.licence_label.setToolTip(sources_text(specs))
         self.add_content(self.licence_label)
@@ -410,7 +410,8 @@ class ResourceDownloadWindow(EnhancedDialog):
         """Switch to the terminal state and let the window be closed for real."""
         self._running = False
         self.resource_label.setText(headline)
-        self.detail_label.setText("")
+        # Hidden, not just emptied: an empty line leaves a hole under the headline.
+        self.detail_label.hide()
         self.progress_bar.hide()
         self.results_label.setText("\n".join(lines))
         self.results_label.show()

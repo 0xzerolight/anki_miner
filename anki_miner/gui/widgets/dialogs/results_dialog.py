@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Callable, cast
 
 from PyQt6.QtGui import QCloseEvent, QFont
-from PyQt6.QtWidgets import QApplication, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QTextEdit, QVBoxLayout
+from PyQt6.QtWidgets import QApplication, QGridLayout, QLabel, QMessageBox, QPushButton, QTextEdit, QWidget
 
 from anki_miner.gui.resources.styles import FONT_SIZES, SPACING
 from anki_miner.gui.utils import file_dialogs, result_copy
@@ -93,36 +93,29 @@ class ResultsDialog(EnhancedDialog):
         else:
             self.set_header("error", self.tr("Finished with errors"))
 
-        # Statistics cards in a frame
-        stats_container = QFrame()
-        stats_container.setObjectName("card")
-        stats_layout = QVBoxLayout()
-        stats_layout.setSpacing(SPACING.md)
-
-        # First row of stat cards
-        row1_layout = QHBoxLayout()
-        row1_layout.setSpacing(SPACING.md)
+        # Statistics cards: three over two on one six-column grid, so both rows
+        # end on the same edges. The tiles carry their own borders.
+        stats_container = QWidget()
+        stats_layout = QGridLayout(stats_container)
+        stats_layout.setContentsMargins(0, 0, 0, 0)
+        stats_layout.setSpacing(SPACING.sm)
+        for column in range(6):
+            stats_layout.setColumnStretch(column, 1)
 
         # Words discovered card
         words_card = StatCard(
             value=str(self.processing_result.total_words_found),
             label=self.tr("Words Discovered"),
         )
-        row1_layout.addWidget(words_card)
+        stats_layout.addWidget(words_card, 0, 0, 1, 2)
 
         # New words card
         new_words_card = StatCard(value=str(self.processing_result.new_words_found), label=self.tr("New Words"))
-        row1_layout.addWidget(new_words_card)
+        stats_layout.addWidget(new_words_card, 0, 2, 1, 2)
 
         # Cards created card
         cards_card = StatCard(value=str(self.processing_result.cards_created), label=self.tr("Cards Created"))
-        row1_layout.addWidget(cards_card)
-
-        stats_layout.addLayout(row1_layout)
-
-        # Second row - processing stats
-        row2_layout = QHBoxLayout()
-        row2_layout.setSpacing(SPACING.md)
+        stats_layout.addWidget(cards_card, 0, 4, 1, 2)
 
         # Processing time card
         time_minutes = int(self.processing_result.elapsed_time // 60)
@@ -130,16 +123,13 @@ class ResultsDialog(EnhancedDialog):
         time_str = f"{time_minutes:02d}:{time_seconds:02d}"
 
         time_card = StatCard(value=time_str, label=self.tr("Processing Time"))
-        row2_layout.addWidget(time_card)
+        stats_layout.addWidget(time_card, 1, 0, 1, 3)
 
         # Comprehension percentage card with color indicator
         comp_pct = self.processing_result.comprehension_percentage
         comp_card = StatCard(value=f"{comp_pct:.1f}%", label=self.tr("Comprehension"))
-        row2_layout.addWidget(comp_card)
+        stats_layout.addWidget(comp_card, 1, 3, 1, 3)
 
-        stats_layout.addLayout(row2_layout)
-
-        stats_container.setLayout(stats_layout)
         self.add_content(stats_container)
 
         # Errors section (if any). A cancel is not one: the header says it.

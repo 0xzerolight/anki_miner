@@ -32,7 +32,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from PyQt6.QtCore import QModelIndex, Qt, pyqtSignal
+from PyQt6.QtCore import QModelIndex, QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox,
     QHBoxLayout,
@@ -52,8 +52,7 @@ from anki_miner.gui.widgets.enhanced import ModernButton
 METADATA_SEPARATOR = " · "
 
 #: Glyphs on the two move controls. Plain BMP arrows, so no colour emoji font
-#: can claim them -- see ``ChainSettingsPanelBase._REMOVE_GLYPH`` for the bin
-#: that did.
+#: can claim them, as it did the astral trash can Remove once used.
 MOVE_UP_GLYPH = "↑"
 MOVE_DOWN_GLYPH = "↓"
 
@@ -104,6 +103,19 @@ class ChainRowSpec:
     enabled_tooltip: str = ""
     #: Tooltip for any metadata that needs explaining, e.g. "word-based".
     metadata_tooltip: str = ""
+
+
+class _FactLabel(ElidingLabel):
+    """A fact on the row's second line: as wide as its text, elided only when squeezed."""
+
+    def __init__(self, text: str) -> None:
+        super().__init__(text)
+        self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Minimum)
+
+    def sizeHint(self) -> QSize:  # noqa: N802 - Qt override
+        # From the full text: the shown text is already cut to the current width.
+        self.ensurePolished()
+        return QSize(self.fontMetrics().horizontalAdvance(self.full_text) + 2, super().sizeHint().height())
 
 
 class ChainSourceRow(QWidget):
@@ -172,7 +184,7 @@ class ChainSourceRow(QWidget):
         # "yomitan · 523,745 entries" plus a staleness sentence pushes the row's
         # minimum past a 1024px window at large text scales, and a QListWidget
         # answers that with a horizontal scrollbar rather than a shorter line.
-        self.metadata_label = ElidingLabel(METADATA_SEPARATOR.join(spec.metadata))
+        self.metadata_label = _FactLabel(METADATA_SEPARATOR.join(spec.metadata))
         self.metadata_label.setObjectName("chain-row-meta")
         self.metadata_label.setAlignment(alignment)
         if spec.metadata_tooltip:
@@ -182,7 +194,7 @@ class ChainSourceRow(QWidget):
             self.metadata_label.set_tooltip_override(spec.metadata_tooltip)
         detail.addWidget(self.metadata_label)
 
-        self.warning_label = ElidingLabel(spec.warning)
+        self.warning_label = _FactLabel(spec.warning)
         self.warning_label.setObjectName("chain-row-warning")
         self.warning_label.setAlignment(alignment)
         detail.addWidget(self.warning_label)
@@ -215,6 +227,10 @@ class ChainSourceRow(QWidget):
             MOVE_DOWN_GLYPH, actions.move_down, actions.move_down_tooltip, self.move_down_requested
         )
         row.addWidget(self.down_button)
+
+    def sizeHint(self) -> QSize:  # noqa: N802 - Qt override
+        """Full height, but never a width that would give the list a horizontal scroll bar."""
+        return QSize(self.minimumSizeHint().width(), super().sizeHint().height())
 
     def _move_button(self, glyph: str, name: str, tooltip: str, signal) -> ModernButton:
         """One glyph-only move control, named for anyone who cannot see it."""

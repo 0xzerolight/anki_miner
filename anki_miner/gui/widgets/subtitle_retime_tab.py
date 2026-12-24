@@ -51,7 +51,14 @@ from anki_miner.gui.constants import RETIME_SUBTITLE_EXTENSIONS, RETIME_SUBTITLE
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets._tool_tab_base import _ToolTabBase, _ToolTabStrings
-from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, configure_card_layout, field_label_width
+from anki_miner.gui.widgets.base import (
+    PageWidth,
+    ScreenIssue,
+    cap_row_field,
+    configure_card_layout,
+    field_label,
+    field_label_width,
+)
 from anki_miner.gui.widgets.dialogs import RetimeReferenceDialog, build_reference_choices
 from anki_miner.gui.widgets.enhanced import FileSelector, ModernButton, SectionHeader, accepts_suffixes
 from anki_miner.gui.workers.subtitle_retime_worker import SubtitleRetimeWorker
@@ -239,6 +246,7 @@ class SubtitleRetimeTab(_ToolTabBase):
             self.tr("Subtitle File:"),
             self.tr("Video Folder:"),
             self.tr("Subtitle Folder:"),
+            self.tr("Align against:"),
         )
 
         self._build_mode_row(
@@ -248,6 +256,7 @@ class SubtitleRetimeTab(_ToolTabBase):
             folder_label=self.tr("Folder"),
             single_tip=self.tr("Retime one subtitle file against one video."),
             folder_tip=self.tr("Retime a folder of subtitles, paired to videos by episode number."),
+            label_width=path_label_width,
         )
 
         # Single-mode selectors
@@ -282,10 +291,11 @@ class SubtitleRetimeTab(_ToolTabBase):
         # of the two is used is an implementation detail the user only overrides
         # when auto-selection picks badly.
         self.track_row_widget = QWidget()
+        cap_row_field(self.track_row_widget, 0)
         track_row = QHBoxLayout(self.track_row_widget)
         track_row.setContentsMargins(0, 0, 0, 0)
         track_row.setSpacing(SPACING.xs)
-        track_row.addWidget(QLabel(self.tr("Align against:")))
+        track_row.addWidget(field_label(self.tr("Align against:"), path_label_width))
         self.reference_label = QLabel(self._auto_reference_text())
         self.reference_label.setObjectName("output-location-value")
         track_row.addWidget(self.reference_label, 1)
@@ -324,7 +334,6 @@ class SubtitleRetimeTab(_ToolTabBase):
         self.pair_preview.setObjectName("pair-preview")
         self.pair_preview.setSelectionMode(QListWidget.SelectionMode.NoSelection)
         self.pair_preview.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.pair_preview.setMaximumHeight(180)
         self.pair_preview.hide()
         layout.addWidget(self.pair_preview)
         self.video_folder_selector.path_changed.connect(lambda _p: self._refresh_pair_preview())
@@ -396,6 +405,10 @@ class SubtitleRetimeTab(_ToolTabBase):
             self.pair_preview_label.setText(tr_format(self.tr("Matched pairs (%1):"), str(len(pairs))))
             self.pair_preview_label.show()
             self.pair_preview.show()
+            # As tall as its rows; past seven it scrolls.
+            rows = min(self.pair_preview.count(), 7)
+            row_height = max(self.pair_preview.sizeHintForRow(0), 0)
+            self.pair_preview.setFixedHeight(rows * row_height + 2 * self.pair_preview.frameWidth())
 
         def _on_error(_msg: str) -> None:
             # Stale guard, same as _apply. A failed scan must not leave a

@@ -205,7 +205,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
                 "Each new card reuses that card's audio and picture. The deck itself is not changed."
             )
         )
-        note.setObjectName("caption")
+        note.setObjectName("helper-text")
         note.setWordWrap(True)
         card_layout.addWidget(note)
 
@@ -258,7 +258,13 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         self.status_label = QLabel("")
         self.status_label.setObjectName("caption")
         self.status_label.setWordWrap(True)
-        card_layout.addWidget(self.status_label)
+        self.status_label.hide()
+        # Under the deck picker it describes, not under the label column.
+        status_row = QHBoxLayout()
+        status_row.setSpacing(0)
+        status_row.addSpacing(label_width + deck_row.spacing())
+        status_row.addWidget(self.status_label, 1)
+        card_layout.addLayout(status_row)
 
         # A17: the four source rows appear once the deck has been read, already
         # filled by auto-detect (the override combos stay a locked design).
@@ -293,6 +299,11 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         card.setLayout(card_layout)
         card.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         return card
+
+    def _set_status(self, text: str) -> None:
+        """Say ``text`` under the deck picker; with nothing to say the line goes away."""
+        self.status_label.setText(text)
+        self.status_label.setVisible(bool(text))
 
     def _field_combos(self) -> tuple[QComboBox, ...]:
         return (self.sentence_combo, self.audio_combo, self.picture_combo, self.translation_combo)
@@ -414,7 +425,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         self._recompute_buttons()
         deck = self._selected_deck()
         if deck is None:
-            self.status_label.setText("")
+            self._set_status("")
             return
         try:
             service = AnkiService(self.config)
@@ -423,7 +434,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             return
         generation = self._inspect_generation
         contains_target_script = get_profile(config_language(self.config)).script.contains_target_script
-        self.status_label.setText(self.tr("Reading the deck…"))
+        self._set_status(self.tr("Reading the deck…"))
 
         def work(is_cancelled: Callable[[], bool]) -> tuple[DeckInspection, DeckFieldMap]:
             inspection = inspect_deck(service, deck, is_cancelled=is_cancelled)
@@ -455,9 +466,9 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         self.fields_widget.setVisible(bool(inspection.field_names))
         self._note_count = inspection.note_count
         if inspection.note_count == 0:
-            self.status_label.setText(self.tr("The selected deck has no notes."))
+            self._set_status(self.tr("The selected deck has no notes."))
         else:
-            self.status_label.setText(self.tr("%n note(s) in the deck.", "", inspection.note_count))
+            self._set_status(self.tr("%n note(s) in the deck.", "", inspection.note_count))
         self._recompute_buttons()
 
     def _on_inspect_error(self, generation: int, message: str) -> None:
@@ -465,7 +476,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             return
         logger.warning("Anki Deck inspect failed: error=%s", message)
         self._inspect_failed = True
-        self.status_label.setText(message)
+        self._set_status(message)
 
     # ------------------------------------------------------------------
     # Run lifecycle
@@ -671,7 +682,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
         refusal = self._drop_refusal()
         if self.status_label.text() != refusal:
             self._status_before_drag = self.status_label.text()
-        self.status_label.setText(refusal)
+        self._set_status(refusal)
 
     def dragEnterEvent(self, event: QDragEnterEvent | None) -> None:  # noqa: N802 - Qt override
         """Accept a file drag only to say why it cannot land here."""
@@ -683,7 +694,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
     def dragLeaveEvent(self, event: QDragLeaveEvent | None) -> None:  # noqa: N802 - Qt override
         """Put the status line back when the drag moves off the screen."""
         if self.status_label.text() == self._drop_refusal():
-            self.status_label.setText(self._status_before_drag)
+            self._set_status(self._status_before_drag)
         if event is not None:
             event.accept()
 

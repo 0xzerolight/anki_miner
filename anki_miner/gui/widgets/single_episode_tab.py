@@ -405,7 +405,7 @@ class SingleEpisodeTab(MiningTabBase):
         source_label.setBuddy(self.card_source_edit)
 
         source_layout.addWidget(source_label)
-        source_layout.addWidget(self.card_source_edit)
+        source_layout.addWidget(self.card_source_edit, 1)
         cap_row_field(self.card_source_edit, label_w, source_layout.spacing())
         source_layout.addStretch()
         layout.addWidget(self.card_source_row)

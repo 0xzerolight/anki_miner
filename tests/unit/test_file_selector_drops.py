@@ -287,10 +287,10 @@ class TestTheValidatorIsTheConsumersOwn:
 class TestTheLitBorderActuallyWins:
     """QSS specificity is equal here, so load ORDER is what decides.
 
-    ``QLineEdit[success="true"]`` and ``QLineEdit[dropState="valid"]`` are both a
-    type selector plus one attribute. A field holding a valid path already
-    carries ``success``, so the drop state has to come later in the sheet or a
-    drag over a filled field would look like nothing was happening.
+    ``QLineEdit[error="true"]`` and ``QLineEdit[dropState="invalid"]`` are both a
+    type selector plus one attribute. A field holding a missing path already
+    carries ``error``, so the drop state has to come later in the sheet or a
+    drag over it would look like nothing was happening.
     """
 
     def test_the_drop_state_rules_come_after_the_validity_rules(self):
@@ -298,7 +298,7 @@ class TestTheLitBorderActuallyWins:
 
         qss = Theme.get_stylesheet("dark")
 
-        assert qss.index('QLineEdit[dropState="valid"]') > qss.index('QLineEdit[success="true"]')
+        assert qss.index('QLineEdit[dropState="valid"]') > qss.index('QLineEdit[error="true"]')
         assert qss.index('QLineEdit[dropState="invalid"]') > qss.index('QLineEdit[error="true"]')
 
     def test_both_drop_states_resolve_their_colour_tokens(self):

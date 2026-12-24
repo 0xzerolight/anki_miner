@@ -273,7 +273,7 @@ class TestRedMeansDestruction:
         rendered = Rendered(button)
 
         assert rendered.fill != _opaque(colors["disabled"])
-        assert rendered.border == _opaque(colors["disabled"])
+        assert rendered.border == _opaque(colors["border"])
 
     def test_a_disabled_danger_button_is_an_outline_in_grey(self, host, colors):
         button = ModernButton("Remove selected", variant="danger")
@@ -282,7 +282,7 @@ class TestRedMeansDestruction:
         rendered = Rendered(button)
 
         assert rendered.fill != _opaque(colors["disabled"])
-        assert rendered.border == _opaque(colors["disabled"])
+        assert rendered.border == _opaque(colors["border"])
 
     def test_a_disabled_ghost_button_is_text_only(self, host, colors):
         button = ModernButton("Clear", variant="ghost")
@@ -452,14 +452,18 @@ ACCENT_ROLES = frozenset(
         "QCheckBox::indicator:checked, QRadioButton::indicator:checked, QGroupBox::indicator:checked",
         # A partly checked box is a checked control too (WB I2): some of it is on.
         "QCheckBox::indicator:indeterminate",
+        # The same two states of the box a list row carries.
+        "QAbstractItemView::indicator:checked",
+        "QAbstractItemView::indicator:indeterminate",
         # The navigation indicator. AnimatedTabBar draws the same indicator
         # itself so it can slide, so the accent is handed to its painter here
         # instead of being spent on a border it cannot move.
         "QTabBar::tab:selected",
         "AnimatedTabBar",
-        "QListWidget#settings-nav::item:selected",
-        # Progress.
+        # Progress, and the played part of a slider with its handle.
         "QProgressBar::chunk",
+        "QSlider::sub-page:horizontal",
+        "QSlider::handle:horizontal",
     }
 )
 
@@ -500,7 +504,7 @@ class TestAccentMap:
             ("QLabel#stat-value", "color: ${color-text};"),
             (
                 "QCheckBox::indicator:hover, QRadioButton::indicator:hover, QGroupBox::indicator:hover",
-                "border-color: ${color-border};",
+                "border-color: ${color-text};",
             ),
         ],
     )

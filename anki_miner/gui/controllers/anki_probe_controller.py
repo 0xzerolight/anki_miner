@@ -557,7 +557,10 @@ class AnkiProbeController:
         self._notetypes_loaded = True
         self._anki_panel.set_available_note_types(names)
         selected = self._anki_panel.get_note_type()
-        if selected not in names:
+        if not selected:
+            # Nothing chosen yet (a fresh install): naming '' reads as a glitch.
+            self._set_notetype_status(False, QCoreApplication.translate("AnkiSettingsPanel", "Select a note type…"))
+        elif selected not in names:
             self._set_notetype_status(
                 False,
                 tr_format(

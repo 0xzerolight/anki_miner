@@ -73,7 +73,23 @@ def test_reset_restores_the_first_run_arrangement(qtbot):
     assert not dlg.table.isColumnHidden(_READING_COL)
     assert all(dlg.table.isColumnHidden(column) for column in _DEFAULT_HIDDEN_COLUMNS)
     assert [header.logicalIndex(v) for v in range(dlg.table.columnCount())] == list(range(dlg.table.columnCount()))
-    assert header.sectionResizeMode(4) == QHeaderView.ResizeMode.Stretch
+    assert header.sectionResizeMode(4) == QHeaderView.ResizeMode.Fixed
+
+
+def test_hiding_the_translation_gives_its_width_to_the_sentence(qtbot):
+    dlg = WordCurationDialog([_word()])
+    qtbot.addWidget(dlg)
+    dlg.resize(1280, 800)
+    dlg.show()
+    header = dlg.table.horizontalHeader()
+    qtbot.waitUntil(lambda: header.length() == dlg.table.viewport().width())
+    alone = header.sectionSize(4)
+
+    dlg.table.setColumnHidden(TRANSLATION_COLUMN, False)
+    qtbot.waitUntil(lambda: header.sectionSize(4) < alone)
+    dlg.table.setColumnHidden(TRANSLATION_COLUMN, True)
+
+    qtbot.waitUntil(lambda: header.sectionSize(4) == alone)
 
 
 def test_reset_then_close_saves_the_first_run_arrangement(qtbot, tmp_path, monkeypatch):

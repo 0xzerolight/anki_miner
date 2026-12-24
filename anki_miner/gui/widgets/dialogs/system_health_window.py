@@ -407,13 +407,12 @@ class _HealthRow(QFrame):
         self._key = key
         self.setObjectName("health-row")
 
-        # The horizontal margin is the row's own padding: without it the badge
-        # sits flush against the scroll viewport's left edge and the time
-        # against the scrollbar. The vertical one is deliberately small — the
+        # No left margin: the badges share the dialog title's left edge. The right
+        # one keeps the time off the scrollbar. The vertical one is deliberately small — the
         # column that owns these rows sets no spacing of its own, so this is
         # the entire gap between two sibling rows.
         column = QVBoxLayout(self)
-        column.setContentsMargins(SPACING.xs, SPACING.xxs, SPACING.xs, SPACING.xxs)
+        column.setContentsMargins(0, SPACING.xxs, SPACING.xs, SPACING.xxs)
         column.setSpacing(SPACING.xxs)
 
         top = QHBoxLayout()
@@ -456,6 +455,8 @@ class _HealthRow(QFrame):
         self.checked_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
         )
+        # Most rows have no time of their own; its column goes to the name then.
+        self.checked_label.hide()
         top.addWidget(self.checked_label)
 
         from anki_miner.gui.widgets.enhanced.modern_button import ModernButton
@@ -502,6 +503,7 @@ class _HealthRow(QFrame):
         self.badge.set_name(state_text)
         self.badge.set_status(_BADGE_STATUS.get(check.state, "pending"))
         self.checked_label.setText(checked_text)
+        self.checked_label.setVisible(bool(checked_text))
         self.detail_label.setText(check.detail)
         self.detail_label.setVisible(bool(check.detail))
         # Nothing to repair while a row is healthy or unreported, and no route
@@ -611,11 +613,6 @@ class SystemHealthWindow(EnhancedDialog):
                 column.addSpacing(SPACING.lg)
             title = QLabel(self._group_titles()[group_key])
             title.setObjectName("heading3")
-            # Matches ``_HealthRow``'s own left padding, so a heading starts at
-            # the same x as the badges beneath it. ``heading3`` already carries
-            # the weight; a QFont set here would not have been applied anyway,
-            # because a stylesheet outranks setFont().
-            title.setContentsMargins(SPACING.xs, 0, 0, 0)
             column.addWidget(title)
             column.addSpacing(SPACING.xxs)
             for key in keys:

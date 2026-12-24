@@ -286,6 +286,29 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         self.url_edit.textChanged.connect(self._refresh_mine_button)
         queue_layout.addWidget(self.url_edit)
 
+        # Subtitle source, persisted like any other setting (persist_run_options
+        # below). Changing it re-decides every already-probed row
+        # (PlaylistAddController.set_subtitle_source).
+        source_row = QHBoxLayout()
+        source_row.setSpacing(SPACING.xs)
+        self.subtitle_source_label = QLabel(self.tr("Subtitles:"))
+        source_row.addWidget(self.subtitle_source_label)
+        self.subtitle_source_combo = QComboBox()
+        self.subtitle_source_combo.addItem(self.tr("Auto"), "auto")
+        self.subtitle_source_combo.addItem(self.tr("Always transcribe"), "transcribe")
+        self.subtitle_source_combo.addItem(self.tr("Captions only"), "captions")
+        self.subtitle_source_combo.setToolTip(
+            self.tr(
+                "Auto uses the video's own captions when they exist and transcribes the video "
+                "when they do not. Always transcribe ignores the captions. "
+                "Captions only skips a video that has none."
+            )
+        )
+        self.subtitle_source_combo.currentIndexChanged.connect(self._on_subtitle_source_changed)
+        source_row.addWidget(self.subtitle_source_combo)
+        source_row.addStretch(1)
+        queue_layout.addLayout(source_row)
+
         # Filters, search, counter and the selection actions (D28).
         self.queue_controls = QueueControlsBar()
         queue_layout.addWidget(self.queue_controls)
@@ -311,29 +334,6 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         self.review_words_checkbox = QCheckBox(self.tr("Review words before mining"))
         self._bind_review_words_checkbox()
         self.review_words_checkbox.setToolTip(self.tr("Pick which words get cards, once per video."))
-
-        # Subtitle source, persisted like any other setting (persist_run_options
-        # below). Changing it re-decides every already-probed row
-        # (PlaylistAddController.set_subtitle_source).
-        source_row = QHBoxLayout()
-        source_row.setSpacing(SPACING.xs)
-        self.subtitle_source_label = QLabel(self.tr("Subtitles:"))
-        source_row.addWidget(self.subtitle_source_label)
-        self.subtitle_source_combo = QComboBox()
-        self.subtitle_source_combo.addItem(self.tr("Auto"), "auto")
-        self.subtitle_source_combo.addItem(self.tr("Always transcribe"), "transcribe")
-        self.subtitle_source_combo.addItem(self.tr("Captions only"), "captions")
-        self.subtitle_source_combo.setToolTip(
-            self.tr(
-                "Auto uses the video's own captions when they exist and transcribes the video "
-                "when they do not. Always transcribe ignores the captions. "
-                "Captions only skips a video that has none."
-            )
-        )
-        self.subtitle_source_combo.currentIndexChanged.connect(self._on_subtitle_source_changed)
-        source_row.addWidget(self.subtitle_source_combo)
-        source_row.addStretch(1)
-        queue_layout.addLayout(source_row)
 
         # Mine / Clear / Cancel; Clear sits in the queue's tools row (A01).
         self._build_queue_actions()

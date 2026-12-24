@@ -56,7 +56,9 @@ from anki_miner.gui.widgets.base import (
     ScreenIssueHost,
     TaskPublisherMixin,
     WorkflowActionBar,
+    cap_row_field,
     configure_card_layout,
+    field_label,
     install_workflow_shell,
 )
 from anki_miner.gui.widgets.enhanced import ModernButton, SectionHeader
@@ -432,6 +434,23 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         self.output_location_label.setText(text)
         self.output_location_label.setToolTip(full_path)
 
+    @staticmethod
+    def _add_value_row(layout: QVBoxLayout) -> QHBoxLayout:
+        """Add a row for a value and its buttons, ending where the file rows end; return it to fill.
+
+        Run to the card's edge, the button lands a window away from what it changes.
+        """
+        row = QWidget()
+        inner = QHBoxLayout(row)
+        inner.setContentsMargins(0, 0, 0, 0)
+        inner.setSpacing(SPACING.xs)
+        cap_row_field(row, 0)
+        holder = QHBoxLayout()
+        holder.addWidget(row, 1)
+        holder.addStretch()
+        layout.addLayout(holder)
+        return inner
+
     def _build_output_row(
         self,
         layout: QVBoxLayout,
@@ -440,17 +459,17 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         choose_label: str,
         reset_label: str,
     ) -> None:
-        """Add the Output row: caption, current folder, Choose Folder…, and a hidden Reset.
+        """Add the Output row: current folder, Choose Folder…, and a hidden Reset.
 
-        The three captions come from the caller's ``self.tr(...)``, so each keeps
-        the calling tab's tr-context (see the module docstring). The row starts on
+        The card's "Output" heading is the row's caption, so ``output_label``
+        only names the value for a screen reader. The three captions come from
+        the caller's ``self.tr(...)``, so each keeps the calling tab's tr-context
+        (see the module docstring). The row starts on
         ``self._strings.output_default`` and is driven by the two slots above.
         """
-        out_row = QHBoxLayout()
-        out_row.setSpacing(SPACING.xs)
-        out_row.addWidget(QLabel(output_label))
-
+        out_row = self._add_value_row(layout)
         self.output_location_label = QLabel()
+        self.output_location_label.setAccessibleName(output_label)
         self.output_location_label.setObjectName("output-location-value")
         self._show_output_value(self._strings.output_default, self._strings.output_default_path)
         out_row.addWidget(self.output_location_label, 1)
@@ -463,8 +482,6 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         self.clear_output_button.clicked.connect(self._on_clear_output)
         self.clear_output_button.hide()
         out_row.addWidget(self.clear_output_button)
-
-        layout.addLayout(out_row)
 
     # ------------------------------------------------------------------
     # Single-file / folder mode
@@ -479,15 +496,18 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         folder_label: str,
         single_tip: str,
         folder_tip: str,
+        label_width: int,
     ) -> None:
         """Add the Mode row: two checkable buttons, Single File checked.
 
         Every caption and tooltip comes from the caller's ``self.tr(...)`` so it
         keeps the calling tab's tr-context. The buttons drive :meth:`_set_mode`.
+        ``label_width`` is the card's label column, so the buttons start where
+        the path fields under them do.
         """
         mode_row = QHBoxLayout()
         mode_row.setSpacing(SPACING.xs)
-        mode_row.addWidget(QLabel(mode_label))
+        mode_row.addWidget(field_label(mode_label, label_width))
 
         self.file_mode_button = ModernButton(single_label, variant="secondary")
         self.file_mode_button.setCheckable(True)

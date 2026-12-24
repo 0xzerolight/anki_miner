@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
 )
 
 from anki_miner.config import AudioSourceEntry, insert_above_first_enabled_fallback
+from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.config_commit import ConfigCommitResult
 from anki_miner.gui.utils.keyboard_shortcuts import disown_default_buttons, primary_action_shortcut
 from anki_miner.gui.utils.qt_helpers import add_min_max_buttons
@@ -118,6 +119,10 @@ class _AddSourceDialog(QDialog):
         self._url_edit = QLineEdit()
         self._url_edit.setPlaceholderText("http://localhost:5050/?term={term}&reading={reading}")
         self._url_edit.textChanged.connect(self._update_ok_enabled)
+        # Wide enough to read the whole example address, plus the box's own inset.
+        self._url_edit.ensurePolished()
+        example = self._url_edit.fontMetrics().horizontalAdvance(self._url_edit.placeholderText())
+        self._url_edit.setMinimumWidth(example + 2 * SPACING.lg)
         layout.addWidget(self._url_edit)
 
         self._buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)

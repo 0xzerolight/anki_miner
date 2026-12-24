@@ -35,6 +35,7 @@ from PyQt6.QtWidgets import (
     QWizardPage,
 )
 
+from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.ankiconnect_help import (
     ANKICONNECT_ADDON_CODE,
     anki_launch_command,
@@ -137,8 +138,13 @@ def _add_page_header(layout: QVBoxLayout, title: str, subtitle: str) -> tuple[QL
     QWizard's own header band draws the title in its own fonts, which ignore
     the stylesheet. The pages leave ``setTitle`` empty, which removes the band,
     and use the ``heading2`` / ``dialog-subtitle`` pair EnhancedDialog uses.
-    An empty subtitle starts hidden.
+    An empty subtitle starts hidden. The page takes EnhancedDialog's margins too,
+    so the wizard is framed like every other dialog.
     """
+    layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.md)
+    layout.setSpacing(SPACING.sm)
+    header = QVBoxLayout()
+    header.setSpacing(SPACING.xxs)
     title_label = QLabel(title)
     title_label.setObjectName("heading2")
     title_label.setWordWrap(True)
@@ -146,8 +152,9 @@ def _add_page_header(layout: QVBoxLayout, title: str, subtitle: str) -> tuple[QL
     subtitle_label.setObjectName("dialog-subtitle")
     subtitle_label.setWordWrap(True)
     subtitle_label.setVisible(bool(subtitle))
-    layout.addWidget(title_label)
-    layout.addWidget(subtitle_label)
+    header.addWidget(title_label)
+    header.addWidget(subtitle_label)
+    layout.addLayout(header)
     return title_label, subtitle_label
 
 
@@ -548,6 +555,7 @@ class AnkiConnectPage(_WizardSection):
         self.steps = QWidget()
         steps_layout = QVBoxLayout(self.steps)
         steps_layout.setContentsMargins(0, 0, 0, 0)
+        steps_layout.setSpacing(SPACING.xs)
 
         first_row = QHBoxLayout()
         self.step1_label = QLabel(f"1. {open_step}")
@@ -1404,6 +1412,7 @@ class AnkiPage(QWizardPage):
         self.pickers = QWidget()
         pickers_layout = QVBoxLayout(self.pickers)
         pickers_layout.setContentsMargins(0, 0, 0, 0)
+        pickers_layout.setSpacing(SPACING.md)
         self.deck_section = DeckPage(wizard)
         self.notetype_section = NoteTypePage(wizard)
         pickers_layout.addWidget(self.deck_section)

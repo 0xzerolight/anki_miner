@@ -49,7 +49,10 @@ from anki_miner.gui.widgets._anki_plan_tab_base import _AnkiPlanTabBase, _PlanTa
 from anki_miner.gui.widgets.base import (
     PageWidth,
     ScreenIssue,
+    cap_row_field,
     configure_card_layout,
+    field_label,
+    field_label_width,
     install_workflow_shell,
     page_filler,
 )
@@ -128,6 +131,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         container = QWidget()
         layout = QVBoxLayout(container)
         layout.setSpacing(SPACING.sm)
+        layout.setContentsMargins(SPACING.md, SPACING.md, SPACING.md, SPACING.md)
 
         # E07: cards like every other tool, and no page heading repeating the
         # tab label.
@@ -146,44 +150,61 @@ class DeckFilterTab(_AnkiPlanTabBase):
         hint.setWordWrap(True)
         deck_layout.addWidget(hint)
 
+        label_width = field_label_width(self.tr("Source deck:"), self.tr("Word field:"), self.tr("New deck:"))
         source_row = QHBoxLayout()
-        source_row.addWidget(QLabel(self.tr("Source deck:")))
+        source_row.setSpacing(SPACING.xs)
+        source_row.addWidget(field_label(self.tr("Source deck:"), label_width))
         self.source_combo = QComboBox()
         self.source_combo.addItem(self.tr("Select a deck…"))
         self.source_combo.currentIndexChanged.connect(self._on_source_changed)
         source_row.addWidget(self.source_combo, stretch=1)
+        cap_row_field(self.source_combo, label_width, SPACING.xs)
+        source_row.addStretch()
         deck_layout.addLayout(source_row)
 
         # What the chosen deck holds, right under it (was on the run line).
         self.deck_info_label = QLabel("")
         self.deck_info_label.setObjectName("row-meta")
         self.deck_info_label.hide()
-        deck_layout.addWidget(self.deck_info_label)
+        info_row = QHBoxLayout()
+        info_row.setContentsMargins(label_width + SPACING.xs, 0, 0, 0)
+        info_row.addWidget(self.deck_info_label)
+        deck_layout.addLayout(info_row)
 
         # E07: the field pickers mean nothing until the deck is read.
         self.field_row = QWidget()
-        fields_row = QHBoxLayout(self.field_row)
+        field_columns = QHBoxLayout(self.field_row)
+        field_columns.setContentsMargins(0, 0, 0, 0)
+        field_pickers = QWidget()
+        fields_row = QHBoxLayout(field_pickers)
         fields_row.setContentsMargins(0, 0, 0, 0)
-        fields_row.addWidget(QLabel(self.tr("Word field:")))
+        fields_row.setSpacing(SPACING.xs)
+        fields_row.addWidget(field_label(self.tr("Word field:"), label_width))
         self.expression_combo = QComboBox()
         self.expression_combo.addItem(self.tr("(first field)"))
         fields_row.addWidget(self.expression_combo, stretch=1)
-        fields_row.addWidget(QLabel(self.tr("Reading field:")))
+        fields_row.addWidget(field_label(self.tr("Reading field:"), 0))
         self.reading_combo = QComboBox()
         self.reading_combo.addItem(self.tr("(none — generate)"))
         for combo in (self.expression_combo, self.reading_combo):
             combo.currentIndexChanged.connect(self._drop_plan_for_changed_options)
         fields_row.addWidget(self.reading_combo, stretch=1)
+        cap_row_field(field_pickers, 0)
+        field_columns.addWidget(field_pickers, stretch=1)
+        field_columns.addStretch()
         self.field_row.hide()
         deck_layout.addWidget(self.field_row)
         self._set_field_combos_enabled(False)
 
         target_row = QHBoxLayout()
-        target_row.addWidget(QLabel(self.tr("New deck:")))
+        target_row.setSpacing(SPACING.xs)
+        target_row.addWidget(field_label(self.tr("New deck:"), label_width))
         self.target_edit = QLineEdit()
         self.target_edit.setPlaceholderText(self.tr("Name for the filtered deck"))
         self.target_edit.textChanged.connect(self._drop_plan_for_changed_options)
         target_row.addWidget(self.target_edit, stretch=1)
+        cap_row_field(self.target_edit, label_width, SPACING.xs)
+        target_row.addStretch()
         deck_layout.addLayout(target_row)
         layout.addWidget(self.deck_card)
 
@@ -219,7 +240,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         self.preview_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.preview_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.preview_table.setSortingEnabled(True)
-        configure_data_view(self.preview_table)
+        configure_data_view(self.preview_table, number_columns=(2,))
         # Expression and Reading are mined content: an rtl language lays them
         # out right to left. The style is read at paint time, so
         # update_config's language switch needs nothing more.

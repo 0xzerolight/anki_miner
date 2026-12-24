@@ -272,7 +272,6 @@ class SubtitlesSettingsPanel(FormPanel):
         """
         label = QLabel(text)
         label.setObjectName("helper-text")
-        label.setWordWrap(True)
         self.add_field("", label)
         return label
 
@@ -309,8 +308,9 @@ class SubtitlesSettingsPanel(FormPanel):
         engine_row = QHBoxLayout(engine_container)
         engine_row.setContentsMargins(0, 0, 0, 0)
         engine_row.addWidget(self.download_engine_button)
+        # Before the status label, whose empty box would push it off the column.
+        engine_row.addWidget(self._engine_guidance_label, 1)
         engine_row.addWidget(self.engine_status_label)
-        engine_row.addWidget(self._engine_guidance_label)
         engine_row.addStretch()
         self.add_field(
             self.tr("Transcription engine"),
@@ -376,8 +376,9 @@ class SubtitlesSettingsPanel(FormPanel):
         cuda_row = QHBoxLayout(cuda_container)
         cuda_row.setContentsMargins(0, 0, 0, 0)
         cuda_row.addWidget(self.download_cuda_button)
+        # Before the status label, whose empty box would push it off the column.
+        cuda_row.addWidget(self._cuda_guidance_label, 1)
         cuda_row.addWidget(self.cuda_status_label)
-        cuda_row.addWidget(self._cuda_guidance_label)
         cuda_row.addStretch()
         self.add_field(
             self.tr("GPU acceleration"),
@@ -505,8 +506,9 @@ class SubtitlesSettingsPanel(FormPanel):
         vad_row = QHBoxLayout(vad_container)
         vad_row.setContentsMargins(0, 0, 0, 0)
         vad_row.addWidget(self.download_vad_button)
+        # Before the status label, whose empty box would push it off the column.
+        vad_row.addWidget(self._vad_guidance_label, 1)
         vad_row.addWidget(self.vad_status_label)
-        vad_row.addWidget(self._vad_guidance_label)
         vad_row.addStretch()
         self.add_field(
             self.tr("Silence removal"),

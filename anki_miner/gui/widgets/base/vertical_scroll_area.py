@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QSize
+from PyQt6.QtCore import QEvent, QObject, QSize
 from PyQt6.QtWidgets import QScrollArea
 
 
@@ -26,3 +26,14 @@ class VerticalScrollArea(QScrollArea):
         bar_width = bar.sizeHint().width() if bar is not None else 0
         width = content.minimumSizeHint().width() + bar_width + 2 * self.frameWidth()
         return QSize(max(hint.width(), width), hint.height())
+
+    def eventFilter(self, watched: QObject | None, event: QEvent | None) -> bool:  # noqa: N802
+        """Ask for the width again when the content's own minimum changes.
+
+        A button that appears inside the content widens it, but Qt reports that
+        to the content only, so the layout around this area kept the old width
+        and the right end of every row was cut off.
+        """
+        if event is not None and event.type() == QEvent.Type.LayoutRequest and watched is self.widget():
+            self.updateGeometry()
+        return super().eventFilter(watched, event)

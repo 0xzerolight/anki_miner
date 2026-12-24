@@ -253,7 +253,6 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("mokuro is not installed. Install it in the Manga OCR setup section below.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)

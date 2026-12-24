@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
+    QFormLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -156,7 +157,7 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         self.language_restart_note = QLabel(self.tr("Restart to apply."))
         self.language_restart_note.setWordWrap(True)
         self.language_restart_note.setVisible(False)
-        self.add_widget(self.language_restart_note)
+        self._add_note(self.language_restart_note)
 
         self.add_section(self.tr("Appearance"))
         # Names "text size" and "font" too, so search still finds this row
@@ -175,8 +176,8 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
 
         # Hidden until the user changes zoom; a quiet variant, so a settings
         # note never becomes the primary action on the screen (D41).
-        zoom_note = QWidget()
-        zoom_note_row = QHBoxLayout(zoom_note)
+        self._zoom_note = QWidget()
+        zoom_note_row = QHBoxLayout(self._zoom_note)
         zoom_note_row.setContentsMargins(0, 0, 0, 0)
         zoom_note_row.setSpacing(SPACING.sm)
         self.zoom_restart_note = QLabel(self.tr("Restart to apply."))
@@ -192,7 +193,8 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         self.restart_later_btn.setVisible(False)
         zoom_note_row.addWidget(self.restart_later_btn)
         zoom_note_row.addStretch(1)
-        self.add_widget(zoom_note)
+        self._zoom_note.setVisible(False)
+        self._add_note(self._zoom_note)
 
         self.add_section(self.tr("App"))
         self.check_for_updates_checkbox = QCheckBox(self.tr("Check for updates on startup"))
@@ -216,8 +218,8 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
             ),
             anchor="restore_backup",
         )
-        restore_row_widget = QWidget()
-        restore_row = QHBoxLayout(restore_row_widget)
+        self._restore_note_row = QWidget()
+        restore_row = QHBoxLayout(self._restore_note_row)
         restore_row.setContentsMargins(0, 0, 0, 0)
         restore_row.setSpacing(SPACING.sm)
         self.restore_note = QLabel()
@@ -230,7 +232,8 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         self.restore_restart_btn.setVisible(False)
         restore_row.addWidget(self.restore_restart_btn)
         restore_row.addStretch(1)
-        self.add_widget(restore_row_widget)
+        self._restore_note_row.setVisible(False)
+        self._add_note(self._restore_note_row)
         # "Max Parallel Workers" left the GUI (D15 item 5): max_parallel_workers
         # is config-only, and SettingsTab no longer writes it.
 
@@ -247,6 +250,21 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         intro.setTextFormat(Qt.TextFormat.RichText)
         self.add_widget(intro)
 
+        # Above the gallery, which is many screens long: Revert has to be in
+        # reach of the preview it undoes.
+        buttons = QHBoxLayout()
+        buttons.setSpacing(SPACING.sm)
+        self.revert_btn = ModernButton(self.tr("Revert"), variant="secondary")
+        self.revert_btn.setToolTip(self.tr("Restore the theme that was active when this tab was opened."))
+        self.revert_btn.clicked.connect(self._revert_preview)
+        buttons.addWidget(self.revert_btn)
+        self.open_folder_btn = ModernButton(self.tr("Open themes folder"), variant="secondary")
+        self.open_folder_btn.setToolTip(self._themes_folder_tooltip())
+        self.open_folder_btn.clicked.connect(self._open_themes_folder)
+        buttons.addWidget(self.open_folder_btn)
+        buttons.addStretch()
+        self.add_layout(buttons)
+
         # No scroll of its own (C08): the Settings page already scrolls.
         self.gallery = ThemeGalleryWidget(self, populate=False)
         self.gallery.theme_activated.connect(self._on_theme_activated)
@@ -256,19 +274,12 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         # One logical setting; its cards are rebuilt on every profile switch.
         self.register_setting("theme", self.gallery, lambda: (intro.text(), self.open_folder_btn.text()))
 
-        buttons = QHBoxLayout()
-        buttons.setSpacing(SPACING.sm)
-        self.open_folder_btn = ModernButton(self.tr("Open themes folder"), variant="secondary")
-        self.open_folder_btn.setToolTip(self._themes_folder_tooltip())
-        self.open_folder_btn.clicked.connect(self._open_themes_folder)
-        buttons.addWidget(self.open_folder_btn)
-        self.revert_btn = ModernButton(self.tr("Revert"), variant="secondary")
-        self.revert_btn.setToolTip(self.tr("Restore the theme that was active when this tab was opened."))
-        self.revert_btn.clicked.connect(self._revert_preview)
-        buttons.addWidget(self.revert_btn)
-        buttons.addStretch()
-        self.add_layout(buttons)
         self.add_stretch()
+
+    def _add_note(self, note: QWidget) -> None:
+        """Put a row that follows from the field above it under that field; hidden, it takes no space."""
+        form = self._active_form_layout
+        form.setWidget(form.rowCount(), QFormLayout.ItemRole.FieldRole, note)
 
     # ---- Population ------------------------------------------------------
 
@@ -478,6 +489,7 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
 
     def _show_zoom_restart_note(self, visible: bool) -> None:
         """Toggle the restart note and its *Restart now* / *Later* actions together."""
+        self._zoom_note.setVisible(visible)
         self.zoom_restart_note.setVisible(visible)
         self.restart_now_btn.setVisible(visible)
         self.restart_later_btn.setVisible(visible)
@@ -574,6 +586,7 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         self.restore_note.setText(
             tr_format(self.tr("The backup from %1 will be restored when Anki Miner next starts."), label)
         )
+        self._restore_note_row.setVisible(True)
         self.restore_note.setVisible(True)
         self.restore_restart_btn.setVisible(True)
 

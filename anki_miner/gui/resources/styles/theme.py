@@ -565,6 +565,8 @@ class Theme:
             (QPalette.ColorRole.Text, "text"),
             (QPalette.ColorRole.Button, "surface"),
             (QPalette.ColorRole.ButtonText, "text"),
+            # QWizard draws the line above its buttons in this role.
+            (QPalette.ColorRole.Mid, "border"),
             (QPalette.ColorRole.BrightText, "text-on-primary"),
             (QPalette.ColorRole.PlaceholderText, "text-muted"),
             (QPalette.ColorRole.ToolTipBase, "tooltip-bg"),
@@ -579,6 +581,10 @@ class Theme:
             # controls a platform style wants to tint; the app's own accent
             # semantics stay where D41 put them.
             (QPalette.ColorRole.Accent, "primary"),
+            # Rich-text links. Qt's own value is a fixed dark blue, unreadable on
+            # every dark theme; the underline is what says "link".
+            (QPalette.ColorRole.Link, "text"),
+            (QPalette.ColorRole.LinkVisited, "text"),
         )
         # The theme's own "unavailable" tokens, not a dimmed copy of the above.
         disabled: tuple[tuple[QPalette.ColorRole, str], ...] = (

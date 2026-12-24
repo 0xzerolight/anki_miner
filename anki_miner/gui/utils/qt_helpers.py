@@ -344,7 +344,7 @@ class _MetricRowDelegate(QStyledItemDelegate):
         return QSize(hint.width(), max(hint.height(), data_row_height(view)))
 
 
-def configure_data_view(view: QAbstractItemView) -> None:
+def configure_data_view(view: QAbstractItemView, *, number_columns: Iterable[int] = ()) -> None:
     """Apply the shared data-surface baseline to a table, list or tree.
 
     Applies only what every data view should share: per-pixel scrolling, a row
@@ -361,8 +361,12 @@ def configure_data_view(view: QAbstractItemView) -> None:
     it; a live text-scale change does, so re-call it from the screen's
     ``changeEvent`` if the screen outlives one.
 
+    A table's column titles sit over their cells: at the start, and at the end
+    for ``number_columns``, whose cells :class:`CellRole` aligns that way.
+
     Args:
         view: The table, list or tree to configure.
+        number_columns: The columns of a ``QTableWidget`` that hold numbers.
     """
     view.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
     view.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
@@ -379,6 +383,14 @@ def configure_data_view(view: QAbstractItemView) -> None:
             rows.setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
             rows.setMinimumSectionSize(row_height)
             rows.setDefaultSectionSize(row_height)
+        header = view.horizontalHeader()
+        if header is not None:
+            header.setDefaultAlignment(_ALIGNMENT[CellRole.TEXT])
+        if isinstance(view, QTableWidget):
+            for column in number_columns:
+                title = view.horizontalHeaderItem(column)
+                if title is not None:
+                    title.setTextAlignment(_ALIGNMENT[CellRole.NUMBER])
     else:
         view.setItemDelegate(_MetricRowDelegate(view))
 

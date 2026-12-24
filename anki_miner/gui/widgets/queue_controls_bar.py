@@ -207,6 +207,8 @@ class QueueControlsBar(QWidget):
         self.counter_label.setVisible(has_rows)
         if self._clear_button is not None:
             self._clear_button.setVisible(has_rows)
+        # An empty bar still costs its layout gap, so it goes with its rows.
+        self.setVisible(has_rows)
 
     def _reset_view_tools(self) -> None:
         """Put the filter back to All and clear the search before hiding them.

@@ -9,7 +9,8 @@ from PyQt6.QtGui import QPixmap
 from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
-    QHBoxLayout,
+    QGridLayout,
+    QHeaderView,
     QLabel,
     QLineEdit,
     QTableWidget,
@@ -18,8 +19,9 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.keyboard_shortcuts import disown_default_buttons, primary_action_shortcut
-from anki_miner.gui.utils.qt_helpers import add_min_max_buttons
+from anki_miner.gui.utils.qt_helpers import add_min_max_buttons, configure_data_view
 from anki_miner.gui.widgets.enhanced.file_selector import FileSelector
 from anki_miner.gui.widgets.enhanced.modern_button import ModernButton
 from anki_miner.services.audio_tagger import TrackMetadata
@@ -48,39 +50,46 @@ class CondenseMetadataDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(self.tr("Condensed Audio Metadata"))
         add_min_max_buttons(self)
+        # Wide enough for all five columns; Qt keeps it inside the screen.
+        self.resize(860, 560)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.lg)
+        layout.setSpacing(SPACING.md)
 
         # --- global fields -------------------------------------------------
-        artist_row = QHBoxLayout()
-        artist_row.addWidget(QLabel(self.tr("Artist:")))
+        # One grid, so the three labels and the three fields share their edges.
+        fields = QGridLayout()
+        fields.setHorizontalSpacing(SPACING.sm)
+        fields.setVerticalSpacing(SPACING.sm)
+        fields.setColumnStretch(1, 1)
+        fields.addWidget(QLabel(self.tr("Artist:")), 0, 0)
         self.artist_edit = QLineEdit()
-        artist_row.addWidget(self.artist_edit)
+        fields.addWidget(self.artist_edit, 0, 1)
         self.apply_artist_button = ModernButton(self.tr("Apply to all rows"), variant="secondary")
         self.apply_artist_button.clicked.connect(self._apply_artist_to_all)
-        artist_row.addWidget(self.apply_artist_button)
-        layout.addLayout(artist_row)
+        fields.addWidget(self.apply_artist_button, 0, 2)
 
-        genre_row = QHBoxLayout()
-        genre_row.addWidget(QLabel(self.tr("Genre:")))
+        fields.addWidget(QLabel(self.tr("Genre:")), 1, 0)
         self.genre_edit = QLineEdit(self.tr("Condensed Audio"))
-        genre_row.addWidget(self.genre_edit)
-        genre_row.addStretch()
-        layout.addLayout(genre_row)
+        fields.addWidget(self.genre_edit, 1, 1)
 
-        artwork_row = QHBoxLayout()
+        artwork_label = QLabel(self.tr("Artwork:"))
+        fields.addWidget(artwork_label, 2, 0)
         self.artwork_selector = FileSelector(
-            label=self.tr("Artwork:"),
+            label="",
             file_mode=True,
             file_filter=_IMAGE_FILTER,
             optional=True,
         )
         self.artwork_selector.path_changed.connect(self._update_artwork_preview)
-        artwork_row.addWidget(self.artwork_selector, stretch=1)
+        self.artwork_selector.input.setAccessibleName(artwork_label.text())
+        fields.addWidget(self.artwork_selector, 2, 1, 1, 2)
         self.artwork_preview = QLabel()
         self.artwork_preview.setFixedSize(_PREVIEW_EDGE, _PREVIEW_EDGE)
         self.artwork_preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        artwork_row.addWidget(self.artwork_preview)
-        layout.addLayout(artwork_row)
+        self.artwork_preview.hide()  # until there is a picture to show
+        fields.addWidget(self.artwork_preview, 0, 3, 3, 1)
+        layout.addLayout(fields)
 
         # --- per-file table ------------------------------------------------
         self.table = QTableWidget(len(filenames), 5, self)
@@ -99,12 +108,21 @@ class CondenseMetadataDialog(QDialog):
             self.table.setItem(row, self.COL_TITLE, QTableWidgetItem(meta.title))
             self.table.setItem(row, self.COL_ALBUM, QTableWidgetItem(meta.album))
             self.table.setItem(row, self.COL_ARTIST, QTableWidgetItem(meta.artist))
-        self.table.resizeColumnsToContents()
-        layout.addWidget(self.table)
+        header = self.table.horizontalHeader()
+        if header is not None:
+            header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+            for column in (self.COL_FILE, self.COL_TRACK):
+                header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        configure_data_view(self.table)
+        layout.addWidget(self.table, 1)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        if ok_button is not None:
+            # No default button here (below), so the accent has to be asked for.
+            ok_button.setObjectName("primary")
         layout.addWidget(buttons)
         # Return commits kana in the Artist and Genre fields; it must not start
         # the run (D49). Ctrl+Enter confirms, as everywhere else.
@@ -158,7 +176,9 @@ class CondenseMetadataDialog(QDialog):
         pixmap = QPixmap(raw) if raw else QPixmap()
         if pixmap.isNull():
             self.artwork_preview.clear()
+            self.artwork_preview.hide()
             return
+        self.artwork_preview.show()
         self.artwork_preview.setPixmap(
             pixmap.scaled(
                 _PREVIEW_EDGE,

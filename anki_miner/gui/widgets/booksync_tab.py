@@ -188,7 +188,6 @@ class BookSyncTab(_ToolTabBase):
         self.engine_notice_label = QLabel(
             self.tr("Transcription is not ready. Open Settings → Transcription & Alignment to finish setup.")
         )
-        self.engine_notice_label.setObjectName("helper-text")
         self.engine_notice_label.setWordWrap(True)
         self.engine_notice_label.hide()
         layout.addWidget(self.engine_notice_label)
@@ -203,6 +202,9 @@ class BookSyncTab(_ToolTabBase):
         desc.setWordWrap(True)
         layout.addWidget(desc)
 
+        # The book selector's label is the longest of the three; align all on it.
+        width = field_label_width(self.tr("EPUB or Text File:"))
+
         self._build_mode_row(
             layout,
             mode_label=self.tr("Mode:"),
@@ -213,10 +215,8 @@ class BookSyncTab(_ToolTabBase):
                 "Every audio file in the folder, in file-name order, one .srt each. A folder of book "
                 "folders (each with its EPUB and audio) syncs every book in turn."
             ),
+            label_width=width,
         )
-
-        # The book selector's label is the longest of the three; align all on it.
-        width = field_label_width(self.tr("EPUB or Text File:"))
 
         # File selector (single-file mode)
         self.file_selector = FileSelector(

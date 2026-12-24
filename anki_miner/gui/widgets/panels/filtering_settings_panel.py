@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
     QLabel,
     QListWidget,
     QPushButton,
+    QSizePolicy,
     QSpinBox,
     QVBoxLayout,
     QWidget,
@@ -258,6 +259,22 @@ class FilteringSettingsPanel(FormPanel):
         )
         self.add_field("", self.use_known_words_db_checkbox)
 
+        # Kana-variant fold: a kana-spelled word (うなずく) counts as known when
+        # the kanji dictionary form (頷く) is already carded. Script-gated in
+        # WordFilterService.filter_unknown; kanji variants never fold. Lives here
+        # rather than under Script Type because it is a known-words rule, not a
+        # script-exclusion filter.
+        self.match_kana_variants_checkbox = QCheckBox(self.tr("Treat Kana Spellings of Known Words as Known"))
+        self.match_kana_variants_checkbox.setToolTip(
+            self.tr(
+                "When a subtitle spells a word in kana (e.g. うなずく) and the kanji "
+                "dictionary form (頷く) is already in your collection or known list, "
+                "skip it instead of creating a second card. Kanji spellings are "
+                "never merged this way."
+            )
+        )
+        self.add_field("", self.match_kana_variants_checkbox)
+
         # Rebuild (clearing the additive local cache so deck exclusions take
         # effect, Issue #38) sits in the Manage Known Words dialog beside the
         # mined and Anki counts it clears (C13).
@@ -277,22 +294,6 @@ class FilteringSettingsPanel(FormPanel):
         known_words_row.addStretch()
         self.add_layout(known_words_row)
 
-        # Kana-variant fold: a kana-spelled word (うなずく) counts as known when
-        # the kanji dictionary form (頷く) is already carded. Script-gated in
-        # WordFilterService.filter_unknown; kanji variants never fold. Lives here
-        # rather than under Script Type because it is a known-words rule, not a
-        # script-exclusion filter.
-        self.match_kana_variants_checkbox = QCheckBox(self.tr("Treat Kana Spellings of Known Words as Known"))
-        self.match_kana_variants_checkbox.setToolTip(
-            self.tr(
-                "When a subtitle spells a word in kana (e.g. うなずく) and the kanji "
-                "dictionary form (頷く) is already in your collection or known list, "
-                "skip it instead of creating a second card. Kanji spellings are "
-                "never merged this way."
-            )
-        )
-        self.add_field("", self.match_kana_variants_checkbox)
-
         # Excluded decks (Issue #38)
         self.add_section(self.tr("Excluded Decks"))
 
@@ -309,7 +310,6 @@ class FilteringSettingsPanel(FormPanel):
         # enabled. The cap is in rows so it still shows five decks at 150% text.
         configure_data_view(self.excluded_decks_list)
         install_copy_rows(self.excluded_decks_list)
-        self.excluded_decks_list.setMaximumHeight(_EXCLUDED_DECK_ROWS * data_row_height(self.excluded_decks_list))
         # C09: an empty list is one line, not an empty bordered box.
         self.excluded_decks_empty_label = QLabel(self.tr("No decks excluded."))
         self.excluded_decks_empty_label.setObjectName("helper-text")
@@ -459,6 +459,9 @@ class FilteringSettingsPanel(FormPanel):
             Qt.ItemDataRole.ToolTipRole,
         )
         self.add_field("", self.script_type_combo, anchor_text=self._script_type_search_text)
+        # A row with no label spans the card; the dropdown keeps its own width.
+        self.script_type_combo.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        self._active_form_layout.setAlignment(self.script_type_combo, Qt.AlignmentFlag.AlignLeft)
 
         # Number + counter cards (services/number_counters.py). Japanese only: the
         # counter table and its sound changes are Japanese.
@@ -674,6 +677,10 @@ class FilteringSettingsPanel(FormPanel):
             # Removing the last deck clears the selection and then the list, so
             # Remove is disabled and hidden while it holds focus; Add is what is left.
             self.hand_off_focus(self.remove_deck_button, self.add_deck_button)
+        # As tall as its decks, up to the cap: one deck is not a five-row box.
+        rows = min(max(self.excluded_decks_list.count(), 1), _EXCLUDED_DECK_ROWS)
+        frame = 2 * self.excluded_decks_list.frameWidth()
+        self.excluded_decks_list.setFixedHeight(rows * data_row_height(self.excluded_decks_list) + frame)
         self.excluded_decks_list.setVisible(not empty)
         self.excluded_decks_empty_label.setVisible(empty)
         self.remove_deck_button.setVisible(not empty)
