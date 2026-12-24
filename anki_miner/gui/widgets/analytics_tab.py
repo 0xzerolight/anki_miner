@@ -106,6 +106,12 @@ _GROUP_COUNT_COLUMNS = (1, 2, 3, 4)
 _COVERAGE_COUNT_COLUMNS = (1, 2, 3)
 
 
+#: Mining History chart: the widest one period's slot and its bar get, so a short
+#: history is a few ordinary bars from the left and not one slab across the page.
+_MAX_SLOT_WIDTH = 120.0
+_MAX_BAR_WIDTH = 48.0
+
+
 def _count(value: int) -> SortableTableWidgetItem:
     """Build a count cell: grouped for reading, sorted on the number itself.
 
@@ -292,14 +298,18 @@ class _BarChart(QWidget):
         line = float(self.fontMetrics().height())
         return QRectF(4.0, line + 4.0, max(1.0, self.width() - 8.0), max(1.0, self.height() - 2.0 * line - 12.0))
 
+    def _slot_width(self) -> float:
+        """How much of the plot each period takes."""
+        return min(self._plot_rect().width() / max(1, len(self._bars)), _MAX_SLOT_WIDTH)
+
     def bar_rects(self) -> list[QRectF]:
         """One rect per bar, left to right, scaled so the largest fills the plot."""
         if not self._bars:
             return []
         plot = self._plot_rect()
         peak = max(value for _label, value in self._bars) or 1
-        slot = plot.width() / len(self._bars)
-        width = max(1.0, slot * 0.7)
+        slot = self._slot_width()
+        width = min(max(1.0, slot * 0.7), _MAX_BAR_WIDTH)
         rects: list[QRectF] = []
         for index, (_label, value) in enumerate(self._bars):
             height = plot.height() * value / peak
@@ -312,9 +322,10 @@ class _BarChart(QWidget):
         if not self._bars:
             return None
         plot = self._plot_rect()
-        if x < plot.left() or x >= plot.right():
+        slot = self._slot_width()
+        if x < plot.left() or x >= plot.left() + slot * len(self._bars):
             return None
-        index = int((x - plot.left()) / (plot.width() / len(self._bars)))
+        index = int((x - plot.left()) / slot)
         return min(index, len(self._bars) - 1)
 
     def paintEvent(self, a0) -> None:
@@ -331,9 +342,15 @@ class _BarChart(QWidget):
             peak = max(value for _label, value in self._bars)
             painter.drawText(QPointF(plot.left(), float(metrics.ascent())), f"{peak:,}")
             baseline = float(self.height() - metrics.descent() - 2)
-            painter.drawText(QPointF(plot.left(), baseline), self._bars[0][0])
-            last = self._bars[-1][0]
-            painter.drawText(QPointF(plot.right() - metrics.horizontalAdvance(last), baseline), last)
+            # The first and last period, each under its own bar as far as the edges
+            # allow; a history of one period says its date once.
+            rects = self.bar_rects()
+            ends = (0, len(rects) - 1) if len(rects) > 1 else (0,)
+            for index in ends:
+                text = self._bars[index][0]
+                room = metrics.horizontalAdvance(text)
+                x = min(max(rects[index].center().x() - room / 2.0, plot.left()), plot.right() - room)
+                painter.drawText(QPointF(x, baseline), text)
         finally:
             painter.end()
 
