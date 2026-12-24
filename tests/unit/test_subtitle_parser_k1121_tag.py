@@ -223,6 +223,25 @@ class TestBodyAfterSpacedName:
 
 
 @needs_tagger
+class TestTownAfterSpacedName:
+    """町 that opens a clause is まち, not the suffix reading ちょう."""
+
+    @staticmethod
+    def _kana(tokens) -> list[str]:
+        return [token.feature.kana for token in tokens if token.surface == "町"]
+
+    def test_free_after_a_space_it_is_machi(self, tagger):
+        text = "ジンウ 町に行くのか？"
+        assert self._kana(tagger(text)) == ["チョウ"]
+        assert self._kana(morphology.reread_in_context(list(tagger(text)))) == ["マチ"]
+
+    def test_the_tagger_reading_stays_elsewhere(self, tagger):
+        for text in ("町に行く", "小さな町に住む", "有楽町で会おう", "隣町まで歩く", "町長が来た"):
+            before = self._kana(tagger(text))
+            assert self._kana(morphology.reread_in_context(list(tagger(text)))) == before, text
+
+
+@needs_tagger
 class TestParser:
     """The corrections reach the cards."""
 
