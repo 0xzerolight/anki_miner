@@ -9,6 +9,7 @@ from pathlib import Path
 from PyQt6.QtCore import QCoreApplication, pyqtSignal
 
 from anki_miner.config import AnkiMinerConfig
+from anki_miner.exceptions import OperationCancelled
 from anki_miner.gui.utils.service_factory import (
     SharedLookupServices,
     create_episode_processor,
@@ -22,7 +23,11 @@ from anki_miner.languages.registry import config_language, get_profile, subtitle
 from anki_miner.models.batch_queue import BatchQueue, QueueItem, QueueItemStatus
 from anki_miner.models.processing import NotMinedReport, ProcessingResult, WhitelistCoverage
 from anki_miner.models.word import TokenizedWord
-from anki_miner.orchestration.episode_processor import EpisodeProcessor, require_usable_offline_provider
+from anki_miner.orchestration.episode_processor import (
+    EpisodeProcessor,
+    require_usable_offline_provider,
+    verify_card_target_when_free,
+)
 from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.resource_staleness import stale_resource_reimport_error
 from anki_miner.services.word_filter import best_sentence_key
@@ -180,6 +185,8 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
 
         try:
             total_cards = self._run_queue(total_cards)
+        except OperationCancelled:
+            logger.info("BatchQueueWorker cancelled while waiting for Anki's sync")
         except Exception as e:  # noqa: BLE001 — surface every failure to GUI
             # Setup work OUTSIDE the per-item try (stale-dict gate,
             # AnkiService construction — which raises ValueError on missing
@@ -275,7 +282,12 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
             self.presenter.show_warning(msg)
         try:
             preflight_error = queue_preflight_error(
-                shared_anki_service.verify_card_target,
+                partial(
+                    verify_card_target_when_free,
+                    shared_anki_service,
+                    self.presenter,
+                    lambda: self.is_cancelled,
+                ),
                 partial(
                     require_usable_offline_provider,
                     self.config,

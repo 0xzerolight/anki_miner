@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING, Any
 from PyQt6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 
 from anki_miner.config import AnkiMinerConfig
-from anki_miner.exceptions import AnkiMinerException, SetupError, SubtitleParseError
+from anki_miner.exceptions import AnkiBusyError, AnkiMinerException, OperationCancelled, SetupError, SubtitleParseError
 from anki_miner.interfaces import PresenterProtocol, ProgressCallback
 from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.models import (
@@ -46,7 +46,7 @@ from anki_miner.services import (
     WordFilterService,
 )
 from anki_miner.services.anki_note_builder import CARD_TAGS_KEY, has_tag_tokens, render_card_tags
-from anki_miner.services.anki_service import is_transient_anki_transport_error
+from anki_miner.services.anki_service import BUSY_WAIT_S, is_transient_anki_transport_error
 from anki_miner.services.cue_merge import auto_line_expansion, merge_budget_seconds
 from anki_miner.services.definition_service import preferred_dictionaries
 from anki_miner.services.dictionary.card_style_block import attach_card_style_block
@@ -221,6 +221,35 @@ _OFFLINE_DICTIONARY_REQUIRED_MESSAGE = (
 )
 
 _FFMPEG_REQUIRED_MESSAGE = "ffmpeg was not found. Install it, then mine again."
+
+
+def wait_for_anki_sync(anki_service: AnkiService, presenter: PresenterProtocol, cancelled: Callable[[], bool]) -> None:
+    """Wait for a sync Anki is running, and say so while waiting (I1-015).
+
+    Raises:
+        OperationCancelled: *cancelled* reported true during the wait.
+        AnkiBusyError: Anki was still syncing after ``BUSY_WAIT_S``.
+    """
+    anki_service.wait_until_free(
+        BUSY_WAIT_S,
+        cancelled,
+        on_wait=lambda: presenter.show_info(
+            QCoreApplication.translate("EpisodeProcessor", "Waiting for Anki to finish syncing…")
+        ),
+    )
+    if cancelled():
+        raise OperationCancelled(CANCELLED_ERROR)
+
+
+def verify_card_target_when_free(
+    anki_service: AnkiService, presenter: PresenterProtocol, cancelled: Callable[[], bool]
+) -> None:
+    """``verify_card_target``, waiting first if Anki turns it away because it is syncing."""
+    try:
+        anki_service.verify_card_target()
+    except AnkiBusyError:
+        wait_for_anki_sync(anki_service, presenter, cancelled)
+        anki_service.verify_card_target()
 
 
 def require_usable_offline_provider(
@@ -2909,10 +2938,12 @@ class EpisodeProcessor:
 
         self.check_resource_staleness()
         try:
-            self._preflight_card_target()
+            self._preflight_card_target(lambda: self.cancelled or (cancel_event is not None and cancel_event.is_set()))
             self.check_offline_dictionary()
             if ctx.kind != "reading":
                 self._check_ffmpeg()
+        except OperationCancelled:
+            return self._cancelled_result_from_ctx(ctx)
         except AnkiMinerException:
             # SetupError (bad note type/field mapping, no offline dictionary) and
             # AnkiConnectionError (AnkiConnect unreachable) are the documented,
@@ -4374,9 +4405,9 @@ class EpisodeProcessor:
                 e,
             )
 
-    def _preflight_card_target(self) -> None:
-        """Fail fast on a misconfigured Anki target (Issue #52)."""
-        self.anki_service.verify_card_target()
+    def _preflight_card_target(self, cancelled: Callable[[], bool]) -> None:
+        """Fail fast on a misconfigured Anki target (Issue #52), waiting out a running sync."""
+        verify_card_target_when_free(self.anki_service, self.presenter, cancelled)
 
     def check_offline_dictionary(self) -> None:
         """Fail fast when standard filtering has no usable offline provider."""
@@ -4614,7 +4645,10 @@ class EpisodeProcessor:
             # The staleness backstop is likewise cheap and fails before the
             # download when an enabled index needs reimport.
             self.check_resource_staleness()
-            self._preflight_card_target()
+            try:
+                self._preflight_card_target(lambda: self.cancelled or cancel_event.is_set())
+            except OperationCancelled:
+                return self._make_cancelled_result(start_time)
             self.check_offline_dictionary()
             self._check_ffmpeg()
 

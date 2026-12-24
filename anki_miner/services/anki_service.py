@@ -198,7 +198,10 @@ def is_transient_anki_transport_error(exc: BaseException) -> bool:
 #: :meth:`AnkiService.sync` waits for that sync to finish.
 _SYNC_TIMEOUT_S = 120
 
-#: How often :meth:`AnkiService.sync` asks whether Anki's sync has finished.
+#: How long a run that starts while Anki syncs waits for it (I1-015).
+BUSY_WAIT_S = 30
+
+#: How often :meth:`AnkiService.wait_until_free` asks whether Anki's sync has finished.
 _SYNC_POLL_S = 1.0
 
 
@@ -754,10 +757,9 @@ class AnkiService:
 
         AnkiConnect answers ``sync`` as soon as Anki takes it and refuses every
         collection action as busy until the sync ends, so a run that returned
-        here would hand the next run a busy Anki. This polls a cheap collection
-        action until Anki answers it, for at most ``_SYNC_TIMEOUT_S``; a
-        *cancelled* that reports true stops the wait. An AnkiConnect that syncs
-        before it answers is free at the first poll.
+        here would hand the next run a busy Anki. This waits until Anki is free
+        (:meth:`wait_until_free`), for at most ``_SYNC_TIMEOUT_S``. An
+        AnkiConnect that syncs before it answers is free at the first poll.
 
         Raises:
             AnkiBusyError: Anki was still syncing when the wait ran out.
@@ -765,8 +767,25 @@ class AnkiService:
         """
         log_summary(logger, "Anki sync requested")
         post_action(self.config.ankiconnect_url, "sync", timeout=_SYNC_TIMEOUT_S)
-        deadline = time.monotonic() + _SYNC_TIMEOUT_S
-        waiting_logged = False
+        self.wait_until_free(_SYNC_TIMEOUT_S, cancelled)
+
+    def wait_until_free(
+        self,
+        limit_s: float,
+        cancelled: Callable[[], bool] | None = None,
+        on_wait: Callable[[], None] | None = None,
+    ) -> None:
+        """Poll a cheap collection action until Anki answers it, for at most *limit_s*.
+
+        *on_wait* is called once, when Anki turns out to be busy. A *cancelled*
+        that reports true stops the wait.
+
+        Raises:
+            AnkiBusyError: Anki was still syncing when the wait ran out.
+            AnkiConnectionError: AnkiConnect is unreachable or refused.
+        """
+        deadline = time.monotonic() + limit_s
+        waiting = False
         while True:
             try:
                 post_action(self.config.ankiconnect_url, "deckNames", timeout=15)
@@ -775,9 +794,11 @@ class AnkiService:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     raise
-            if not waiting_logged:
-                waiting_logged = True
-                log_summary(logger, "Anki sync running, waiting", limit=f"{_SYNC_TIMEOUT_S}s")
+            if not waiting:
+                waiting = True
+                log_summary(logger, "Anki sync running, waiting", limit=f"{limit_s}s")
+                if on_wait is not None:
+                    on_wait()
             if cancelled is not None and cancelled():
                 return
             time.sleep(min(_SYNC_POLL_S, remaining))

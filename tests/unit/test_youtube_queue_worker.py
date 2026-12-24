@@ -1053,7 +1053,7 @@ def test_missing_offline_dictionary_aborts_queue_once(make_worker, mock_processo
     )
     preflight_order: list[str] = []
 
-    def _check_card_target() -> None:
+    def _check_card_target(_cancelled) -> None:
         preflight_order.append("card-target")
 
     def _check_offline_dictionary() -> None:
@@ -1071,7 +1071,7 @@ def test_missing_offline_dictionary_aborts_queue_once(make_worker, mock_processo
 
     assert errors == [message]
     assert preflight_order == ["card-target", "offline-dictionary"]
-    mock_processor._preflight_card_target.assert_called_once_with()
+    mock_processor._preflight_card_target.assert_called_once()
     mock_processor.check_offline_dictionary.assert_called_once_with()
     mock_processor.process_youtube_url.assert_not_called()
     assert caps["started"].calls == []
