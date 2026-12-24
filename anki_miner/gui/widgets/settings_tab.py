@@ -1561,12 +1561,18 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         }
         subtab, flow, panel = flows[kind]
         self.open_subtab(subtab)
-        if on_complete is None:
-            flow.reimport_all(only_ids=only_ids)
-            return
-        # The batch reports done while it still holds the panel's tokens; the
-        # next family's mutation would be refused until they are released.
-        flow.reimport_all(only_ids=only_ids, on_complete=lambda: panel.call_when_idle(on_complete))
+
+        def start() -> None:
+            if on_complete is None:
+                flow.reimport_all(only_ids=only_ids)
+                return
+            # The batch reports done while it still holds the panel's tokens; the
+            # next family's mutation would be refused until they are released.
+            flow.reimport_all(only_ids=only_ids, on_complete=lambda: panel.call_when_idle(on_complete))
+
+        # Opening a page for the first time starts its registry scan, whose
+        # token would refuse the batch.
+        panel.call_when_idle(start)
 
     def set_dictionary_mutation_preflight(self, callback: Callable[[], bool] | None) -> None:
         """Install the startup-migration preflight for dictionary mutations."""

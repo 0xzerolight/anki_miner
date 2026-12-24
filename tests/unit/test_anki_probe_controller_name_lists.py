@@ -341,3 +341,61 @@ def test_blank_endpoint_does_not_start_name_list_probes(wired, monkeypatch):
 
     decks_factory.assert_not_called()
     notetypes_factory.assert_not_called()
+
+
+def test_new_endpoint_is_asked_while_the_old_one_is_still_waiting(wired, monkeypatch):
+    """Correcting the address must not wait on, or be swallowed by, the old fetch."""
+    ctrl, panel = wired
+    built: list[MagicMock] = []
+
+    def make_worker(*_args):
+        worker = MagicMock()
+        worker.isRunning.return_value = True
+        built.append(worker)
+        return worker
+
+    for name in ("FetchDecksWorker", "FetchNotetypesWorker"):
+        monkeypatch.setattr(f"anki_miner.gui.controllers.anki_probe_controller.{name}", make_worker)
+
+    ctrl.refresh_name_lists()
+    old = list(built)
+    ctrl.refresh_name_lists()
+    assert built == old  # same address: the running fetch is the answer
+
+    panel.set_ankiconnect_url("http://127.0.0.1:9999")
+    ctrl.refresh_name_lists()
+
+    new = built[len(old) :]
+    assert len(new) == 2
+    new[0].result_ready.connect.call_args.args[0](["Default", "JP::Mining"])
+    assert panel.deck_combo.count() == 2
+
+    # The old threads still block in their request, so close must join them too.
+    assert set(old) <= set(ctrl.iter_close_workers())
+    for worker in old:
+        worker.finished.connect.call_args.args[0]()
+        worker.deleteLater.assert_called_once()
+    assert not set(old) & set(ctrl.iter_close_workers())
+    assert set(new) <= set(ctrl.iter_close_workers())
+
+
+@pytest.mark.parametrize("outcome", ["result", "error"])
+def test_changing_the_note_type_clears_the_reading_fields_line(wired, monkeypatch, outcome):
+    """The dropped answer must not leave a progress line with no work behind it."""
+    ctrl, panel = wired
+    worker = MagicMock()
+    worker.isRunning.return_value = False
+    monkeypatch.setattr(
+        "anki_miner.gui.controllers.anki_probe_controller.FetchFieldsWorker",
+        MagicMock(return_value=worker),
+    )
+    ctrl.fetch_fields()
+    assert "Reading" in panel.fill_status.text()
+
+    panel.set_note_type("Basic")
+    if outcome == "result":
+        worker.result_ready.connect.call_args.args[0](["Expression"])
+    else:
+        worker.error.connect.call_args.args[0]("boom")
+
+    assert panel.fill_status.text() == ""

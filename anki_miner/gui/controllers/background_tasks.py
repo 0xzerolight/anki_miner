@@ -118,6 +118,8 @@ class BackgroundTaskController(QObject):
         validation_error_for_endpoint: tested endpoint and error message.
         update_check_result: UpdateInfo | None from the update check worker.
         jmdict_migration_finished: ``(dict_id, meta)`` from the migration worker.
+        jmdict_migration_unfinished: the migration ended without a usable index;
+            its error message, or "" when it was cancelled or discarded.
     """
 
     validation_result = pyqtSignal(object)  # ValidationResult
@@ -127,6 +129,7 @@ class BackgroundTaskController(QObject):
     update_check_result = pyqtSignal(object)  # UpdateInfo | None
     ytdlp_update_result = pyqtSignal(object)  # YtdlpUpdateResult
     jmdict_migration_finished = pyqtSignal(str, dict)  # (dict_id, meta)
+    jmdict_migration_unfinished = pyqtSignal(str)  # error message, or ""
 
     #: Language-pack download handles, keyed by language code. Declared on the
     #: CLASS, unlike its siblings below, so it is part of the controller's
@@ -657,11 +660,10 @@ class BackgroundTaskController(QObject):
         if panel is not None and token is not None:
             self._jmdict_migration_lease = (worker, panel, token)
         worker.import_finished.connect(
-            lambda dict_id, meta, root=dicts_root, version=config.config_version: self._publish_jmdict_migration_result(
-                root, version, dict_id, meta
-            )
+            lambda dict_id, meta, root=dicts_root: self._publish_jmdict_migration_result(root, dict_id, meta)
         )
-        worker.failed.connect(lambda err: logger.warning("JMdict migration failed: %s", err))
+        worker.failed.connect(self._on_jmdict_migration_failed)
+        worker.cancelled.connect(lambda: self.jmdict_migration_unfinished.emit(""))
         worker.finished.connect(lambda w=worker: self._finish_jmdict_migration(w))
         logger.info("Starting one-time JMdict SQLite migration")
         try:
@@ -671,23 +673,21 @@ class BackgroundTaskController(QObject):
             raise
         return True
 
-    def _publish_jmdict_migration_result(
-        self,
-        starting_root: Path,
-        starting_config_version: int,
-        dict_id: str,
-        meta: dict,
-    ) -> None:
-        """Forward migration completion only for its starting config generation."""
-        current_config = self._window.config
-        if current_config.dicts_root != starting_root or current_config.config_version != starting_config_version:
-            logger.info(
-                "Discarding stale JMdict migration completion for %s at config generation %d",
-                starting_root,
-                starting_config_version,
-            )
+    def _publish_jmdict_migration_result(self, starting_root: Path, dict_id: str, meta: dict) -> None:
+        """Forward migration completion only while its dictionaries folder is still the live one.
+
+        Not keyed on ``config_version``: every save bumps it, and the consumer
+        re-emits the live config, so only another folder makes the index stale.
+        """
+        if self._window.config.dicts_root != starting_root:
+            logger.info("Discarding stale JMdict migration completion for %s", starting_root)
+            self.jmdict_migration_unfinished.emit("")
             return
         self.jmdict_migration_finished.emit(dict_id, meta)
+
+    def _on_jmdict_migration_failed(self, error: str) -> None:
+        logger.warning("JMdict migration failed: %s", error)
+        self.jmdict_migration_unfinished.emit(error)
 
     def _finish_jmdict_migration(self, worker: ImportWorker) -> None:
         """Release the worker handle and its C2 root token exactly once."""

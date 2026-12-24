@@ -96,9 +96,17 @@ class DictionaryImportFlow(PanelImportFlowBase):
 
         Empty when the import was clean; otherwise a blank-line-separated block
         appended to the success dialog so a drastically-reduced or media-lossy
-        import is visible to the user (plan 4.7/4.8) rather than silent. Full
-        per-file media warnings are also logged.
+        import is visible to the user (plan 4.7/4.8) rather than silent.
         """
+        notes = self._import_note_lines(meta)
+        return ("\n\n" + "\n".join(notes)) if notes else ""
+
+    def _batch_item(self, name: str, meta: dict) -> str:
+        """One batch-summary line, with its import notes indented under it."""
+        return "\n".join([f"  • {name}", *(f"      {note}" for note in self._import_note_lines(meta))])
+
+    def _import_note_lines(self, meta: dict) -> list[str]:
+        """The notes themselves; full per-file media warnings are also logged."""
         notes: list[str] = []
         skipped = meta.get("skipped_malformed", 0)
         if skipped:
@@ -128,7 +136,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                     str(meta.get("source_language", "")),
                 )
             )
-        return ("\n\n" + "\n".join(notes)) if notes else ""
+        return notes
 
     def _with_dict_at_top(self, dict_id: str) -> tuple[ChainEntry, ...]:
         """Return the current chain with ``dict_id`` placed (or moved) to the top."""
@@ -229,7 +237,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                             QCoreApplication.translate("DictionaryImportFlow", "Imported %1 dictionaries:"),
                             len(imported),
                         ),
-                        [f"  • {dict_id}" for dict_id in imported],
+                        [self._batch_item(dict_id, meta) for _job, dict_id, meta in result.successes],
                     ),
                     (
                         QCoreApplication.translate("DictionaryImportFlow", "Failed:"),
@@ -685,7 +693,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
             self._notify_config_changed()
             _log_import_persist(trace_id, "done")
 
-            reimported = [job[2] for job, _dict_id, _meta in result.successes]
+            reimported = [self._batch_item(job[2], meta) for job, _dict_id, meta in result.successes]
             errors = [(job[2], message) for job, message in result.failures]
 
             summary = format_batch_summary(
@@ -695,7 +703,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                             QCoreApplication.translate("DictionaryImportFlow", "Reimported dictionaries (%1):"),
                             len(reimported),
                         ),
-                        [f"  • {n}" for n in reimported],
+                        reimported,
                     ),
                     (
                         QCoreApplication.translate(
