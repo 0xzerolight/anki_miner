@@ -220,6 +220,9 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
     # Config refresh
     # ------------------------------------------------------------------
 
+    #: True once a config with other downloader_* values arrived during a run.
+    _reseed_after_run: bool = False
+
     def update_config(self, config: AnkiMinerConfig) -> None:
         """Adopt a new application config (e.g. after the yt-dlp path changes).
 
@@ -228,9 +231,10 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         incoming config differs solely in those fields. Option-widget defaults
         are re-seeded only when idle AND actually differing — a run in flight
         captured its own values, and a refresh must not stomp uncommitted edits.
-        A mining-language switch re-seeds even mid-run: the subtitle and audio
-        languages are language-scoped, nothing re-seeds when the run ends, and
-        the run already holds its own DownloadOptions.
+        Options that change mid-run (a profile switch) are re-seeded when the
+        run ends. A mining-language switch re-seeds even mid-run: the subtitle
+        and audio languages are language-scoped, and the run already holds its
+        own DownloadOptions.
         """
         old_config, self.config = self.config, config
         idle = self.worker_thread is None or not self.worker_thread.isRunning()
@@ -238,6 +242,8 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
         if language_switched or (idle and self._options_differ_from_widgets()):
             self._apply_config_defaults()
         downloader_fields = {f.name for f in dataclasses.fields(config) if f.name.startswith("downloader_")}
+        if not idle and any(getattr(old_config, name) != getattr(config, name) for name in downloader_fields):
+            self._reseed_after_run = True
         # MainWindow bumps config_version on every update, so it never counts as a change.
         masked = dataclasses.replace(
             old_config,
@@ -972,6 +978,11 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
     def _on_worker_finished(self) -> None:
         """Release the QThread, then re-enable what the run held disabled."""
         super()._on_worker_finished()
+        # Only for options another screen changed: at an ordinary run end a
+        # custom format still being typed also differs from the config.
+        if self._reseed_after_run and self._options_differ_from_widgets():
+            self._apply_config_defaults()
+        self._reseed_after_run = False
         self._refresh_url_actions()
 
     def _on_file_started(self, idx: int) -> None:

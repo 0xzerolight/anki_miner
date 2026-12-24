@@ -895,6 +895,26 @@ def test_update_config_does_not_refresh_defaults_during_run(qtbot, tmp_path):
     assert tab.config.condenser_padding_ms == 1234
 
 
+def test_profile_switch_mid_run_reseeds_when_the_run_ends(qtbot, tmp_path):
+    """The new profile's options must not be overwritten by the old profile's widgets."""
+    tab = _make_tab(replace(_make_config(tmp_path), condenser_padding_ms=500), qtbot)
+    running = _FakeWorker()
+    running._started = True
+    tab.worker_thread = running
+    with patch(_AVAILABLE, return_value=True):
+        tab.update_config(replace(tab.config, condenser_padding_ms=200, condenser_output_format="opus"))
+
+    running._started = False
+    tab._on_queue_finished()
+    tab._on_worker_finished()
+
+    assert tab.padding_spinbox.value() == 200
+    assert tab.format_combo.currentData() == "opus"
+    tab.write_subs_checkbox.setChecked(not tab.write_subs_checkbox.isChecked())
+    assert tab.config.condenser_padding_ms == 200
+    assert tab.config.condenser_output_format == "opus"
+
+
 # ---------------------------------------------------------------------------
 # Run-option persistence (run_options_changed) + refresh no-clobber
 # ---------------------------------------------------------------------------

@@ -294,6 +294,39 @@ class TestOptionPersistence:
         assert received[-1].downloader_subtitle_langs == ko.downloader_subtitle_langs
         assert received[-1].downloader_audio_lang == ko.downloader_audio_lang
 
+    def test_profile_switch_mid_run_reseeds_when_the_run_ends(self, qtbot, tmp_path: Path) -> None:
+        """The new profile's options must not be overwritten by the old profile's widgets."""
+        tab = _make_tab(_make_config(tmp_path, downloader_format_preset="audio_m4a"), qtbot)
+        tab.url_input.setPlainText("https://example.com/v")
+        fake = _FakeWorker()
+        _start_download(tab, fake)
+        tab.update_config(replace(tab.config, downloader_format_preset="720p"))
+
+        fake._started = False
+        tab._on_queue_finished()
+        tab._on_worker_finished()
+
+        assert tab.preset_combo.currentData() == "720p"
+        received: list[AnkiMinerConfig] = []
+        tab.run_options_changed.connect(received.append)
+        tab.embed_metadata_checkbox.setChecked(not tab.embed_metadata_checkbox.isChecked())
+        assert received[-1].downloader_format_preset == "720p"
+
+    def test_a_run_ending_keeps_a_format_still_being_typed(self, qtbot, tmp_path: Path) -> None:
+        tab = _make_tab(_make_config(tmp_path), qtbot)
+        tab.url_input.setPlainText("https://example.com/v")
+        fake = _FakeWorker()
+        _start_download(tab, fake)
+        tab.preset_combo.setCurrentIndex(tab.preset_combo.findData(CUSTOM_FORMAT_ITEM))
+        tab.custom_format_edit.setText("bv*[height<=480]")  # not committed yet
+
+        fake._started = False
+        tab._on_queue_finished()
+        tab._on_worker_finished()
+
+        assert tab.preset_combo.currentData() == CUSTOM_FORMAT_ITEM
+        assert tab.custom_format_edit.text() == "bv*[height<=480]"
+
     def test_sub_langs_enabled_with_checkbox(self, qtbot, tmp_path: Path) -> None:
         tab = _make_tab(_make_config(tmp_path), qtbot)
         assert not tab.sub_langs_button.isEnabled()
