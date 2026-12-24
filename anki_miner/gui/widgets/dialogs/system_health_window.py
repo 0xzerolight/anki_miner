@@ -456,6 +456,8 @@ class _HealthRow(QFrame):
         self.checked_label.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
         )
+        # Most rows have no time of their own; its column goes to the name then.
+        self.checked_label.hide()
         top.addWidget(self.checked_label)
 
         from anki_miner.gui.widgets.enhanced.modern_button import ModernButton
@@ -502,6 +504,7 @@ class _HealthRow(QFrame):
         self.badge.set_name(state_text)
         self.badge.set_status(_BADGE_STATUS.get(check.state, "pending"))
         self.checked_label.setText(checked_text)
+        self.checked_label.setVisible(bool(checked_text))
         self.detail_label.setText(check.detail)
         self.detail_label.setVisible(bool(check.detail))
         # Nothing to repair while a row is healthy or unreported, and no route
