@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full health stack — run before claiming any task done (see CLAUDE.md "Definition of Done").
+# Full health stack — the project's gate: a task is done only when this passes.
 # Runs every check, never stops on first failure, prints a summary, exits nonzero if any
 # HARD step failed. Hard steps gate "done": black, ruff, mypy, pytest. Tolerant steps
 # (vulture, shellcheck) only warn if their binary is missing.
