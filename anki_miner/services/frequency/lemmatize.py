@@ -57,7 +57,8 @@ def build_frequency_lemmatizer(language: str, dicts_root: Path | None = None) ->
     """Return a lemmatizer over *language*'s tagger, resolved on first call.
 
     A term the tagger splits into more than one token (``don't``) is not a word
-    the list can re-rank, so it keeps its own spelling. Built lazily: the tagger
+    the list can re-rank, so it keeps its own spelling. Each word is normalised
+    first, as the parser does to a line before it tags it. Built lazily: the tagger
     may be an engine that costs seconds to load, and the import runs off the GUI
     thread.
 
@@ -72,9 +73,12 @@ def build_frequency_lemmatizer(language: str, dicts_root: Path | None = None) ->
         return None if dicts_root is None else _FrontRepair.find(language, dicts_root)
 
     def lemmatize(words: list[str]) -> list[str]:
+        from anki_miner.languages.registry import get_profile
         from anki_miner.languages.tagger_provider import get_tagger
 
+        # The tagger first: building the Persian one is what lets its normalize split mi-.
         tagger = get_tagger(language)
+        words = [get_profile(language).normalize(word) for word in words]
         repair = front_repair()
         with repair.opened() if repair is not None else nullcontext(_tagger_key) as key:
             return [key(word, list(tagger(word))) for word in words]

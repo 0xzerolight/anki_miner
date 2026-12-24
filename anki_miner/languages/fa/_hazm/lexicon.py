@@ -60,6 +60,40 @@ _NOT_COLLOQUIAL_ENDINGS = frozenset(
 )
 
 
+_ALEF = "\N{ARABIC LETTER ALEF}"
+_BEH = "\N{ARABIC LETTER BEH}"
+_DAL = "\N{ARABIC LETTER DAL}"
+_KHAH = "\N{ARABIC LETTER KHAH}"
+_MEEM = "\N{ARABIC LETTER MEEM}"
+_NOON = "\N{ARABIC LETTER NOON}"
+_REH = "\N{ARABIC LETTER REH}"
+_SHEEN = "\N{ARABIC LETTER SHEEN}"
+_WAW = "\N{ARABIC LETTER WAW}"
+_YEH = "\N{ARABIC LETTER FARSI YEH}"
+_PREFIXES = ("", _NOON, _BEH, _MEEM + _YEH + ZWNJ, _NOON + _MEEM + _YEH + ZWNJ)
+_XANAD = _KHAH + _WAW + _ALEF + _NOON + _DAL
+_DAVAND = _DAL + _WAW + _NOON + _DAL
+
+#: Informal presents spelt like another verb's formal form, where the formal
+#: reading is the one people write: speech ends these persons in -e and -an, so
+#: "they want" is mi-xan and mi-xanad is "reads". A list, not a rule over the
+#: endings: most of the other clashes (fa_50k counts) are live colloquial forms,
+#: mi-rid "you go" (not ridan), mi-did "you give", mi-mund, bezarid, mirand.
+_NOT_INFORMAL_PRESENTS = frozenset(
+    {
+        *(prefix + _XANAD for prefix in _PREFIXES),  # xandan "read", not xastan "want"
+        *(prefix + _DAVAND for prefix in _PREFIXES),  # davidan "run", not danestan "know"
+        _NOON + _DAL + _YEH + _DAL,  # nadid "didn't see", not "you don't give"
+        _BEH + _REH + _WAW + _NOON + _DAL,  # beravand "that they go", not barandan "drive"
+        _NOON + _SHEEN + _WAW + _NOON + _DAL,  # nashavand "not become", not neshandan "seat"
+        _BEH + _ALEF + _REH + _DAL,  # barad, barand "rain", not avardan "bring"
+        _BEH + _ALEF + _REH + _NOON + _DAL,
+        _MEEM + _YEH + _REH + _DAL,  # mirad, namirad "die", not raftan "go"
+        _NOON + _MEEM + _YEH + _REH + _DAL,
+    }
+)
+
+
 def _read_tsv(name: str) -> Iterator[list[str]]:
     text = (files(DATA_PACKAGE) / name).read_text(encoding="utf-8")
     for row in csv.reader(text.splitlines(), delimiter="\t"):
@@ -302,6 +336,11 @@ def build(hazm_data: HazmData) -> PersianLexicon:
     for form in _NOT_COLLOQUIAL_ENDINGS:
         colloquial_endings.pop(form, None)
 
+    informal = _build_informal(hazm_data.iverb_rows, _informal_presents)
+    for form in _NOT_INFORMAL_PRESENTS:
+        informal.pop(form, None)
+        informal.pop(form.replace(ZWNJ, ""), None)
+
     colloquial: dict[str, str] = {}
     for row in _read_tsv(COLLOQUIAL_FILE):
         if len(row) == 3 and row[0] != row[1]:
@@ -320,7 +359,7 @@ def build(hazm_data: HazmData) -> PersianLexicon:
 
     lexicon = PersianLexicon(
         verbs=verbs,
-        informal=_build_informal(hazm_data.iverb_rows, _informal_presents),
+        informal=informal,
         colloquial_endings=colloquial_endings,
         colloquial=colloquial,
         compounds=compounds,
