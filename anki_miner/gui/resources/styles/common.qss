@@ -1122,6 +1122,52 @@ QTextEdit#log-widget {
     background-color: ${color-surface};
 }
 
+/* --- Sliders --- */
+/* The video position and the OCR frame picker. Unstyled, the platform drew a
+   black bar and a hollow box, whatever the theme. Colours match the clip strip. */
+
+QSlider::groove:horizontal {
+    height: 4px;
+    border-radius: 2px;
+    background-color: ${color-border};
+}
+
+QSlider::sub-page:horizontal {
+    border-radius: 2px;
+    background-color: ${color-primary};
+}
+
+QSlider::handle:horizontal {
+    width: 14px;
+    height: 14px;
+    margin: -5px 0;
+    border-radius: 7px;
+    background-color: ${color-primary};
+}
+
+QSlider::handle:horizontal:disabled,
+QSlider::sub-page:horizontal:disabled {
+    background-color: ${color-disabled};
+}
+
+/* CC over the video: on is a quiet outline, off is grey text. */
+QToolButton#subtitles_toggle {
+    padding: 2px ${spacing-xs}px;
+    border: 1px solid transparent;
+    border-radius: ${border-radius-default}px;
+    background-color: transparent;
+    color: ${color-text-muted};
+}
+
+QToolButton#subtitles_toggle:checked {
+    border-color: ${color-border};
+    color: ${color-text};
+}
+
+QToolButton#subtitles_toggle:hover {
+    background-color: ${color-surface-hover};
+}
+
 /* --- Progress Bar --- */
 
 QProgressBar {
