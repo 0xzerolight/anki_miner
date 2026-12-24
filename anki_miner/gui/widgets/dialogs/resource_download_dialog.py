@@ -38,7 +38,7 @@ import logging
 import shutil
 import tempfile
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from time import monotonic
 from typing import TYPE_CHECKING
@@ -104,6 +104,19 @@ class ResourceDownloadOutcome:
 Activator = Callable[[ResourceDownloadSummary], "AnkiMinerConfig | None"]
 MutationAcquirer = Callable[[], "tuple[AnkiMinerConfig, Callable[[], None]] | None"]
 BlockedReporter = Callable[[str], None]
+
+
+def _failed_specs(specs: Sequence[ResourceSpec], summary: ResourceDownloadSummary) -> list[ResourceSpec]:
+    """What Try again downloads: the items that failed, and those a refused promotion never reached."""
+    outcomes = {(result.kind, result.spec_id): result.ok for result in summary.results}
+    return [spec for spec in specs if not outcomes.get((spec.kind, spec.id), not summary.blocked)]
+
+
+def _merge_retry(first: ResourceDownloadSummary, retried: ResourceDownloadSummary) -> ResourceDownloadSummary:
+    """One summary for a run and its retry: a retried item's new outcome replaces its old one."""
+    fresh = {(result.kind, result.spec_id): result for result in retried.results}
+    results = [fresh.pop((result.kind, result.spec_id), result) for result in first.results]
+    return replace(retried, results=[*results, *fresh.values()], requested_count=first.requested_count)
 
 
 # ---------------------------------------------------------------------------
@@ -282,6 +295,9 @@ class ResourceDownloadWindow(EnhancedDialog):
 
     hide_requested = pyqtSignal()
     cancel_requested = pyqtSignal()
+    #: Download the failed items again.
+    try_again_requested = pyqtSignal()
+    #: Re-run only the step that switches the imports on.
     retry_requested = pyqtSignal()
 
     def __init__(self, parent: QWidget | None, specs: Sequence[ResourceSpec], title: str | None = None) -> None:
@@ -343,14 +359,20 @@ class ResourceDownloadWindow(EnhancedDialog):
         self.cancel_button = self.add_button(
             QCoreApplication.translate("ResourceDownloadDialog", "Cancel"), "secondary", self.cancel_requested.emit
         )
+        self.try_again_button = self.add_button(
+            QCoreApplication.translate("ResourceDownloadDialog", "Try again"),
+            "primary",
+            self.try_again_requested.emit,
+        )
         self.retry_button = self.add_button(
             QCoreApplication.translate("ResourceDownloadDialog", "Retry setup"), "primary", self.retry_requested.emit
         )
-        # Quiet, not accent: when Retry setup is showing, the accent belongs to
+        # Quiet, not accent: when a retry is showing, the accent belongs to
         # the one action that changes anything (D41 — one primary per footer).
         self.close_button = self.add_button(
             QCoreApplication.translate("ResourceDownloadDialog", "Close"), "secondary", self.close
         )
+        self.try_again_button.hide()
         self.retry_button.hide()
         self.close_button.hide()
 
@@ -371,7 +393,20 @@ class ResourceDownloadWindow(EnhancedDialog):
         self.cancel_button.setEnabled(False)
         self.cancel_button.setText(QCoreApplication.translate("ResourceDownloadDialog", "Cancelling…"))
 
-    def show_result(self, headline: str, lines: Sequence[str], *, can_retry: bool) -> None:
+    def show_running(self) -> None:
+        """Back from the result to a live run: the failed items are downloading again."""
+        self._running = True
+        self.results_label.hide()
+        self.try_again_button.hide()
+        self.retry_button.hide()
+        self.close_button.hide()
+        self.progress_bar.show()
+        self.hide_button.show()
+        self.cancel_button.setText(QCoreApplication.translate("ResourceDownloadDialog", "Cancel"))
+        self.cancel_button.setEnabled(True)
+        self.cancel_button.show()
+
+    def show_result(self, headline: str, lines: Sequence[str], *, can_retry: bool, can_try_again: bool = False) -> None:
         """Switch to the terminal state and let the window be closed for real."""
         self._running = False
         self.resource_label.setText(headline)
@@ -381,7 +416,10 @@ class ResourceDownloadWindow(EnhancedDialog):
         self.results_label.show()
         self.hide_button.hide()
         self.cancel_button.hide()
+        self.try_again_button.setVisible(can_try_again)
         self.retry_button.setVisible(can_retry)
+        # One accent per footer (D41), and Try again comes first.
+        self.retry_button.set_variant("secondary" if can_try_again else "primary")
         self.close_button.show()
 
     # --- close semantics ------------------------------------------------
@@ -429,7 +467,8 @@ class ResourceDownloadSession(QObject):
     #: result at all. Emitted once when the run ends, and once more per
     #: successful **Retry setup** — the summary is unchanged, ``activated`` is
     #: not, and a consumer that stopped listening after the first would keep
-    #: showing an imported-but-inactive state that no longer exists.
+    #: showing an imported-but-inactive state that no longer exists. A
+    #: **Try again** run emits it too, with the merged summary.
     finished = pyqtSignal(object)
 
     #: Registry id this session reports under, so a view holding a session can
@@ -463,6 +502,9 @@ class ResourceDownloadSession(QObject):
         self._registry = task_registry
         self._adopt_worker = adopt_worker
         self._specs = list(specs)
+        # Everything the session was asked for; ``_specs`` is what the current
+        # run downloads, which for Try again is only the failed items.
+        self._requested = list(specs)
         # False for a caller that renders progress itself (the setup wizard's
         # dictionary step, D9): the run then reports only to the TaskRegistry.
         self._show_window = show_window
@@ -495,6 +537,12 @@ class ResourceDownloadSession(QObject):
         self._cancel_requested = False
         self._terminal_handled = False
         self._activated = False
+        # The result Try again started from, merged with the new one at the end.
+        self._previous: ResourceDownloadSummary | None = None
+        # Items already switched on, so a second run never re-orders their chain.
+        self._live_items: set[tuple[str, str]] = set()
+        # Language and roots of the first run; Try again refuses any other.
+        self._target: tuple[object, ...] | None = None
 
     # --- public API -----------------------------------------------------
 
@@ -531,6 +579,19 @@ class ResourceDownloadSession(QObject):
                 return False
             self._config, self._release_mutation = lease
 
+        config = self._config
+        target = (config_language(config), config.dicts_root, config.freqs_root, config.pitch_root)
+        if self._target is not None and target != self._target:
+            self._release_mutation_once()
+            self._report_blocked(
+                QCoreApplication.translate(
+                    "ResourceDownloadDialog",
+                    "The mining language or a resource folder has changed. Start the download again.",
+                )
+            )
+            return False
+        self._target = target
+
         try:
             if self._release_resources is not None and not self._release_resources():
                 self._release_mutation_once()
@@ -544,7 +605,7 @@ class ResourceDownloadSession(QObject):
 
             self._download_dir = Path(tempfile.mkdtemp(prefix="anki_miner_dl_"))
 
-            if self._show_window:
+            if self._show_window and self._window is None:
                 self._open_window()
 
             worker = ResourceDownloadWorker(
@@ -612,6 +673,7 @@ class ResourceDownloadSession(QObject):
     def _open_window(self) -> None:
         window = ResourceDownloadWindow(self._parent, self._specs, self._title)
         window.cancel_requested.connect(self.cancel)
+        window.try_again_requested.connect(self._retry_failed)
         window.retry_requested.connect(self._retry_activation)
         window.destroyed.connect(self._on_window_destroyed)
         window.show_activity(
@@ -715,10 +777,11 @@ class ResourceDownloadSession(QObject):
         if self._registry is not None:
             with contextlib.suppress(TypeError, RuntimeError):
                 self._registry.snapshot_changed.disconnect(self._on_registry_tick)
+                self._registry.cancel_requested.disconnect(self._on_cancel_requested)
 
         summary = self._summary
-        if summary is None and self._cancel_requested:
-            summary = ResourceDownloadSummary(cancelled=True, requested_count=len(self._specs))
+        if summary is None and (self._cancel_requested or self._previous is not None):
+            summary = ResourceDownloadSummary(cancelled=self._cancel_requested, requested_count=len(self._specs))
 
         if summary is None:
             self._finish_task(TaskOutcome.FAILED)
@@ -747,6 +810,8 @@ class ResourceDownloadSession(QObject):
                 freqs_root=summary.freqs_root,
                 pitch_root=summary.pitch_root,
             )
+        if self._previous is not None:
+            summary = _merge_retry(self._previous, summary)
         self._summary = summary
 
         config = self._run_activation(summary)
@@ -763,8 +828,12 @@ class ResourceDownloadSession(QObject):
 
     def _run_activation(self, summary: ResourceDownloadSummary) -> AnkiMinerConfig:
         """Switch the imported resources on, or leave them imported-but-inactive."""
-        if not summary.succeeded:
+        waiting = [r for r in summary.succeeded if (r.kind, r.spec_id) not in self._live_items]
+        if not waiting:
             return self._config
+        self._activated = False
+        if self._live_items:
+            summary = replace(summary, results=waiting)
 
         self._with_window(
             lambda window: window.show_activity(
@@ -782,6 +851,7 @@ class ResourceDownloadSession(QObject):
         if activated_config is None:
             return self._config
         self._activated = True
+        self._live_items.update((r.kind, r.spec_id) for r in waiting)
         self._config = activated_config
         return activated_config
 
@@ -793,6 +863,34 @@ class ResourceDownloadSession(QObject):
         config = self._run_activation(summary)
         self._render_result(summary)
         self.finished.emit(ResourceDownloadOutcome(config=config, summary=summary, activated=self._activated))
+
+    def _retry_failed(self) -> None:
+        """Download only the failed items again, in the same window and result list."""
+        summary = self._summary
+        if summary is None or not self._terminal_handled:
+            return
+        specs = _failed_specs(self._requested, summary)
+        if not specs:
+            return
+        self._specs = specs
+        if not self.start():
+            return
+        # The worker's signals are queued to this thread, so none has landed yet.
+        self._previous = summary
+        self._summary = None
+        self._cancel_requested = False
+        self._terminal_handled = False
+        self._current_spec = None
+        self._last_event = None
+        self._last_stats = None
+        self._with_window(lambda window: window.show_running())
+        self._with_window(
+            lambda window: window.show_activity(
+                self._title,
+                QCoreApplication.translate("ResourceDownloadDialog", "Starting download…"),
+                None,
+            )
+        )
 
     # --- rendering ------------------------------------------------------
 
@@ -855,7 +953,10 @@ class ResourceDownloadSession(QObject):
         headline = result_headline(summary, activated=self._activated)
         lines = result_lines(summary)
         can_retry = bool(summary.succeeded) and not self._activated
-        self._with_window(lambda window: window.show_result(headline, lines, can_retry=can_retry))
+        can_try_again = bool(_failed_specs(self._requested, summary))
+        self._with_window(
+            lambda window: window.show_result(headline, lines, can_retry=can_retry, can_try_again=can_try_again)
+        )
         # Raise only a window that exists: a hidden run nobody watched must
         # not pop one at its end (see reveal).
         self._raise_window()

@@ -252,18 +252,26 @@ class TestInPlaceUpdate:
         assert banner._skip_btn.isHidden()
         assert fired == [True]
 
-    def test_failed_falls_back_to_the_browser_download(self, qtbot, monkeypatch):
+    def test_failed_offers_another_try_beside_the_browser_download(self, qtbot, monkeypatch):
         from PyQt6.QtGui import QDesktopServices
 
         opened: list[str] = []
         monkeypatch.setattr(QDesktopServices, "openUrl", staticmethod(lambda url: opened.append(url.toString())))
         banner = self._banner(qtbot)
+        retried: list[object] = []
+        banner.install_requested.connect(retried.append)
+        assert banner._browser_btn.isHidden()
 
-        banner.show_failed()
+        banner.show_failed("The update could not be downloaded. No internet connection.")
         banner._download_btn.click()
+        banner._browser_btn.click()
 
-        assert banner._download_btn.text() == "Download AppImage"
+        assert banner._label.text() == "The update could not be downloaded. No internet connection."
+        assert banner._download_btn.text() == "Try again"
+        assert banner._browser_btn.text() == "Download AppImage"
+        assert not banner._browser_btn.isHidden()
         assert not banner._skip_btn.isHidden()
+        assert retried == [banner._info]
         assert opened == [banner._info.asset_url]
 
     def test_a_later_check_does_not_reset_a_running_download(self, qtbot):

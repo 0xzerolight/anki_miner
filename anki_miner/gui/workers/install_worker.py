@@ -78,9 +78,10 @@ class InstallWorker(CancellableWorker):
         #: Qt context the shared ``%1 (%2%)`` progress template resolves under.
         #: Each progress-reporting task builder overwrites this with its own
         #: origin worker context (the fr/zh_cn variants diverge — non-breaking
-        #: space / fullwidth parens — between contexts). alass/ASR never emit
-        #: progress; the language packs do and deliberately keep this default,
-        #: since a context of their own would only duplicate the same template.
+        #: space / fullwidth parens — between contexts). alass never emits
+        #: progress; the ASR model and the language packs do and deliberately
+        #: keep this default, since a context of their own would only duplicate
+        #: the same template.
         self._progress_ctx = "CudaPackDownloadWorker"
 
     @property
@@ -92,8 +93,8 @@ class InstallWorker(CancellableWorker):
         """Convert ``(downloaded, total, message)`` into a human status line.
 
         Byte-identical to the pre-collapse progress adapter shared by the CUDA,
-        onnxruntime, and Vulkan workers; the indeterminate tools (alass, ASR)
-        simply never call it.
+        onnxruntime, and Vulkan workers; the indeterminate tool (alass) simply
+        never calls it.
         """
         if total > 0:
             pct = min(100, int(downloaded * 100 / total))
@@ -228,15 +229,18 @@ def mokuro_install_task(
 
 
 def asr_download_task(model_name: str, models_root: Path) -> InstallTask:
-    """Task: download a faster-whisper model (indeterminate, no progress)."""
+    """Task: download a faster-whisper model (approximate percentage progress)."""
 
     def _task(worker: InstallWorker) -> str:
         from anki_miner.services.asr import model_manager
 
-        worker.status.emit(
-            tr_format(QCoreApplication.translate("AsrModelDownloadWorker", "Downloading %1…"), model_name)
-        )
-        model_manager.download(model_name, models_root, cancel_event=worker.cancel_event)
+        downloading = tr_format(QCoreApplication.translate("AsrModelDownloadWorker", "Downloading %1…"), model_name)
+
+        def _on_progress(downloaded: int, total: int, _message: str) -> None:
+            worker._on_progress(downloaded, total, downloading)
+
+        worker.status.emit(downloading)
+        model_manager.download(model_name, models_root, cancel_event=worker.cancel_event, progress=_on_progress)
         return tr_format(QCoreApplication.translate("AsrModelDownloadWorker", "%1 downloaded."), model_name)
 
     return _task

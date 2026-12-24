@@ -62,7 +62,7 @@ def test_an_inner_digest_mismatch_refuses_and_promotes_nothing(tmp_path):
     comp, spec = _component((("morphology.db", "f" * 64),))
     root = _root(tmp_path)
 
-    with pytest.raises(SetupError, match="zz_db morphology.db checksum mismatch"):
+    with pytest.raises(SetupError, match="The zz_db morphology.db was damaged"):
         _extract_component(_archive(tmp_path), root, comp, spec)
 
     assert not (root / "zz_db").exists()

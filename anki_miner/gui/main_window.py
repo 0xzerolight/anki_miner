@@ -1647,12 +1647,23 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             self.status_bar.set_operation(self.tr("None of your dictionaries publish updates."), "info")
         elif not result.reached:
             self.status_bar.set_operation(
-                tr_format(self.tr("Could not check for dictionary updates: %1"), result.failures[0][1]), "error"
+                (
+                    self.tr("Could not check for dictionary updates. Check your internet connection.")
+                    if result.offline
+                    else self.tr("Could not check for dictionary updates. Try again later.")
+                ),
+                "error",
+            )
+        elif len(result.failures) == 1:
+            failed = result.failures[0][0]
+            self.status_bar.set_operation(
+                tr_format(self.tr("Could not check %1. The others are up to date."), failed.title or failed.slot_id),
+                "warning",
             )
         elif result.failures:
             self.status_bar.set_operation(
-                tr_format(self.tr("Dictionaries are up to date (%1 could not be checked)."), str(len(result.failures))),
-                "success",
+                tr_format(self.tr("Could not check %1 dictionaries. The others are up to date."), len(result.failures)),
+                "warning",
             )
         else:
             self.status_bar.set_operation(self.tr("Dictionaries are up to date."), "success")
@@ -2964,6 +2975,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         """
         from anki_miner.gui.controllers.app_update_controller import AppUpdateController
         from anki_miner.gui.widgets.update_banner import UpdateBanner
+        from anki_miner.services.app_updater import drop_stale_partials
         from anki_miner.services.update_checker import UpdateInfo
 
         # A menu item that answers nothing visible is the worst kind of
@@ -2990,6 +3002,12 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         self._publish_health(
             self._health_report.with_update_check(state=state, detail=detail, checked_at=datetime.now())
         )
+
+        # A stopped download of a version no longer offered is dead weight.
+        if (info is None or isinstance(info, UpdateInfo)) and not still_running(
+            self.background_tasks.app_update_worker
+        ):
+            drop_stale_partials(info)
 
         if not isinstance(info, UpdateInfo):
             if manual:

@@ -37,7 +37,7 @@ from PyQt6.QtWidgets import QMessageBox, QWidget
 from anki_miner.gui.utils import queue_state_store
 from anki_miner.gui.utils.queue_state_store import QueueSnapshot
 from anki_miner.gui.utils.runtime_state import download_resume_root, is_within
-from anki_miner.services.download_resume import ResumeState
+from anki_miner.services.download_resume import APP_UPDATE_KEY_PREFIX, ResumeState
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import log_summary
 
@@ -122,6 +122,9 @@ def _partial_downloads() -> tuple[tuple[PartialDownload, ...], int]:
         return (), 0
     for name in names:
         key = name[: -len(".json")]
+        if key.startswith(APP_UPDATE_KEY_PREFIX):
+            # The update banner offers this one, and only while it is current.
+            continue
         try:
             state = ResumeState(root, key)
         except ValueError as error:

@@ -165,6 +165,8 @@ class DownloadTab(RunOptionsMixin, YtdlpAvailabilityMixin, _ToolTabBase):
             missing=self.tr("yt-dlp is not installed, so downloads cannot run."),
             download_action=self.tr("Download yt-dlp"),
             downloading=self.tr("Downloading yt-dlp…"),
+            failed=self.tr("yt-dlp could not be downloaded."),
+            retry_action=self.tr("Try again"),
         )
         default_dir = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DownloadLocation)
         self._default_download_dir = Path(default_dir) if default_dir else Path.home()

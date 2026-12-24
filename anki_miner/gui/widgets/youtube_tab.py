@@ -194,6 +194,8 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
             missing=self.tr("yt-dlp is not installed, so YouTube mining cannot run."),
             download_action=self.tr("Download yt-dlp"),
             downloading=self.tr("Downloading yt-dlp…"),
+            failed=self.tr("yt-dlp could not be downloaded."),
+            retry_action=self.tr("Try again"),
         )
         # Probed on first show, not here: resolving re-hashes the managed binary
         # and this tab is constructed long before anyone looks at it.

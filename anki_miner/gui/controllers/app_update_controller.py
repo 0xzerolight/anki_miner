@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import QObject
 
+from anki_miner.exceptions import AnkiMinerException, DownloadFailed
 from anki_miner.gui import restart
 from anki_miner.gui.capabilities import CapabilityTarget
 from anki_miner.gui.controllers.task_registry import TaskOutcome
@@ -101,7 +102,16 @@ class AppUpdateController(TaskPublisherMixin, QObject):
             self._banner.show_ready()
         else:
             self._publish_task_finish(TaskOutcome.FAILED)
-            self._banner.show_failed()
+            self._banner.show_failed(self._failure_message(result))
+
+    def _failure_message(self, failure: object) -> str:
+        """The banner's sentence for a failed run."""
+        if isinstance(failure, DownloadFailed):
+            return tr_format(self.tr("The update could not be downloaded. %1"), str(failure))
+        if isinstance(failure, AnkiMinerException):
+            return str(failure)
+        reason = getattr(failure, "strerror", None) or str(failure)
+        return tr_format(self.tr("The update could not be installed: %1"), reason)
 
     def _on_finished(self) -> None:
         # A cancelled worker emits no result; its native finish is the only word.
@@ -129,7 +139,7 @@ class AppUpdateController(TaskPublisherMixin, QObject):
         if staged.target == "windows-frozen" and not staged.path.is_file():
             # TEMP cleanup or an antivirus can remove the staged installer while
             # the banner waits. Closing now would leave no app and no installer,
-            # so fall back to the browser download instead.
+            # so offer the download again instead.
             self._staged = None
             self._banner.show_failed()
             return
