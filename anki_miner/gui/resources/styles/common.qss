@@ -965,6 +965,15 @@ QPushButton#ghost:checked:hover {
     background-color: ${color-primary-hover};
 }
 
+/* Activity sits right beside the screen's one primary button, so its open state
+   is a neutral fill: two accent buttons side by side read as two primaries. */
+QWidget#workflow-action-bar QPushButton#ghost:checked,
+QWidget#workflow-action-bar QPushButton#ghost:checked:hover {
+    background-color: ${color-surface-hover};
+    color: ${color-text};
+    border-color: ${color-border};
+}
+
 /* Unavailable (D17). A disabled control must weigh less than the enabled ones
    around it, so the quiet roles give up their fill: every unmarked button,
    secondary and danger keep an outline and grey text, and ghost keeps only the
