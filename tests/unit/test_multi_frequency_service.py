@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from anki_miner.services.frequency.multi_frequency_service import (
     MultiFrequencyService,
     harmonic_rank,
@@ -412,3 +414,29 @@ def test_lookup_all_many_real_provider_equivalence(tmp_path):
     svc = MultiFrequencyService([provider])
     pairs: list[tuple[str, str | None]] = [("方", "かた"), ("方", "ほう"), ("生", "せい"), ("無", None)]
     assert svc.lookup_all_many(pairs) == [svc.lookup_all(t, r) for t, r in pairs]
+
+
+def test_a_damaged_index_does_not_take_down_the_healthy_sources(tmp_path):
+    from anki_miner.services.frequency.providers.indexed_freq_provider import (
+        IndexedFreqProvider,
+    )
+    from tests.unit.test_indexed_freq_provider import _build_source
+
+    good = _build_source(tmp_path, "good", [("猫", None, 5)])
+    bad = _build_source(tmp_path, "bad", [(f"語{i}", None, i + 1) for i in range(5000)])
+    # A failing disk: every page after the first (schema) one goes bad while the
+    # length and mtime stay, so load() still trusts meta.json and succeeds.
+    stat = bad.stat()
+    data = bytearray(bad.read_bytes())
+    page_size = int.from_bytes(data[16:18], "big")
+    data[page_size:] = b"\xff" * (len(data) - page_size)
+    bad.write_bytes(data)
+    os.utime(bad, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    providers = [IndexedFreqProvider("bad", bad, "Bad"), IndexedFreqProvider("good", good, "Good")]
+    assert [p.load() for p in providers] == [True, True]
+
+    svc = MultiFrequencyService(providers)
+    try:
+        assert svc.lookup_all("猫") == [("Good", 5, None)]
+    finally:
+        svc.close()
