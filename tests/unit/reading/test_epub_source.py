@@ -1160,3 +1160,18 @@ def test_chapter_labels_follow_fragments_and_carry_over_unlisted_files(tmp_path:
         ("第三章", "帰宅"),
         ("第三章", "家に帰った。"),
     ]
+
+
+def test_a_mathml_formulas_tex_source_is_not_text(tmp_path: Path) -> None:
+    formula = (
+        '<math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>=</mo><mi>m</mi></mrow>'
+        '<annotation encoding="application/x-tex">{\\displaystyle E=m}</annotation></semantics></math>'
+    )
+    files = {
+        "OEBPS/content.opf": _opf([("a", "a.xhtml", "application/xhtml+xml", "")], [("a", None)]),
+        "OEBPS/a.xhtml": _xhtml(f"<p>式は{formula}である。</p>"),
+    }
+
+    doc = load(_ref(_build_epub(tmp_path, files)))
+
+    assert [u.text for u in doc.units] == ["式はE=mである。"]

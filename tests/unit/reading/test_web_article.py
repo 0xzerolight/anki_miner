@@ -487,6 +487,17 @@ def test_a_title_section_around_the_sections_is_the_article() -> None:
     assert [text for text in paragraphs if text in (*_LEAD, *_POST, *_PARTS)] == [*_LEAD, *_POST, *_PARTS]
 
 
+def test_a_formulas_hidden_tex_source_is_dropped() -> None:
+    formula = (
+        '<span class="mwe-math-element"><span class="mwe-math-mathml-a11y" style="display: none;">'
+        "<math><semantics><mrow><mi>E</mi><mo>=</mo><mi>m</mi></mrow>"
+        '<annotation encoding="application/x-tex">{\\displaystyle E=m}</annotation></semantics></math></span></span>'
+    )
+    page = f"<html><body><article>{_POST_HTML}<p>The walker's law is {formula}, as everyone knows.</p></article></body></html>"
+
+    assert _post_text(page) == [*_POST, "The walker's law is E=m, as everyone knows."]
+
+
 def test_source_label_with_only_a_site() -> None:
     assert WebArticle(url="u", title="", site="example.com", text="x").source_label == "example.com"
 
