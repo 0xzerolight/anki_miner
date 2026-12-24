@@ -109,6 +109,11 @@ class TestInventory:
         state.part_path.unlink()
         assert take_inventory().downloads == ()
 
+    def test_a_stopped_app_update_is_not_asked_about(self, _home):
+        """The update banner offers it, and only while that version is current."""
+        _seed_partial("app-update-0123456789abcdef")
+        assert take_inventory().downloads == ()
+
     def test_stored_queues_are_reported_with_their_row_counts(self, _home):
         _seed_queue(count=200)
         inventory = take_inventory()

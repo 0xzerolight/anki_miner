@@ -72,6 +72,10 @@ MANIFEST_MAX_BYTES = 64 * 1024
 CHECKPOINT_BYTES = 4 * 1024 * 1024
 CHECKPOINT_SECONDS = 2.0
 
+#: Key prefix of the app's own update (``app_updater``). The update banner offers
+#: that download, so the Restore/Discard question at start leaves it out.
+APP_UPDATE_KEY_PREFIX = "app-update-"
+
 _UNREADABLE = object()
 
 # A key names a file, so it may only contain characters that cannot escape the

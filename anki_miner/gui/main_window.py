@@ -2966,6 +2966,7 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         """
         from anki_miner.gui.controllers.app_update_controller import AppUpdateController
         from anki_miner.gui.widgets.update_banner import UpdateBanner
+        from anki_miner.services.app_updater import drop_stale_partials
         from anki_miner.services.update_checker import UpdateInfo
 
         # A menu item that answers nothing visible is the worst kind of
@@ -2992,6 +2993,12 @@ class MainWindow(ScreenIssueHost, QMainWindow):
         self._publish_health(
             self._health_report.with_update_check(state=state, detail=detail, checked_at=datetime.now())
         )
+
+        # A stopped download of a version no longer offered is dead weight.
+        if (info is None or isinstance(info, UpdateInfo)) and not still_running(
+            self.background_tasks.app_update_worker
+        ):
+            drop_stale_partials(info)
 
         if not isinstance(info, UpdateInfo):
             if manual:

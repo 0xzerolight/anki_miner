@@ -240,6 +240,21 @@ def test_skip_with_no_banner_is_noop(main_window):
     assert main_window._update_banner is None
 
 
+def test_a_check_drops_stopped_downloads_of_other_versions_unless_one_runs(main_window, monkeypatch):
+    from anki_miner.gui import main_window as mw_module
+
+    dropped: list[object] = []
+    monkeypatch.setattr("anki_miner.services.app_updater.drop_stale_partials", dropped.append)
+
+    main_window._on_update_check_result(None)
+    main_window._on_update_check_result(RuntimeError("no network"))
+    assert dropped == [None]
+
+    monkeypatch.setattr(mw_module, "still_running", lambda _worker: True)
+    main_window._on_update_check_result(None)
+    assert dropped == [None]
+
+
 def test_the_banner_gets_one_app_update_controller(main_window):
     from anki_miner.gui.controllers.app_update_controller import AppUpdateController
 
