@@ -3282,7 +3282,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             item = self.table.item(row, column)
             if item is not None:
                 update_table_item(item, text, sort_value=sort_value)
-        for column, text, sort_value, episode in self._position_cell_values(word, chosen):
+        # The unstamped token of an edit falls back to the picked line, not the
+        # word's first occurrence: the pick is what was edited.
+        for column, text, sort_value, episode in self._position_cell_values(self._chosen.get(idx, word), chosen):
             item = self.table.item(row, column)
             if item is not None:
                 update_table_item(item, text, sort_value=sort_value, tooltip=episode)
