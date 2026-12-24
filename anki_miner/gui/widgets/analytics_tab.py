@@ -440,11 +440,9 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
 
         The style is captured at construction, so without this the tab keeps
         rendering series and episode names in the outgoing language's shapes
-        until the next launch. The rows already on screen are re-faced in place:
-        the data has not changed, only what it should look like.
+        until the next launch. The rows already on screen are re-faced in place,
+        then read again: every number here belongs to one mining language.
         """
-        # A language switch: the next visit counts the new language's words.
-        self._knowledge_at = None
         self._content_style = style
         font = content_cell_font(style)
         for table, columns in (
@@ -456,6 +454,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
                     item = table.item(row, column)
                     if item is not None:
                         item.setFont(font)
+        self.mark_stale()
 
     def shutdown(self) -> None:
         """Invalidate in-flight refresh/reset callbacks before app close."""
@@ -872,7 +871,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         )
 
     def mark_stale(self) -> None:
-        """A run just finished, so these numbers are out of date (E09).
+        """A run finished or the mining language changed: these numbers are out of date (E09).
 
         Re-read at once when the page is on screen; otherwise the freshness
         clock is cleared, so the next visit's ``showEvent`` re-reads it. A read
