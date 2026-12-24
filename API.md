@@ -406,7 +406,7 @@ It needs no Anki and no lock, runs any time, and writes only the unit lists aske
 ## extract
 
 `extract EXTRACT_FILE` copies a subtitle track out of a video, as stored, for `mine`. An episode has `video_file` and `track` (the stream `index` `inspect` lists).
-- It writes `extract-<n>/<video name>.<language>.<ext>`. An ASS track stays `.ass`, SubRip `.srt` and WebVTT `.vtt`; MP4 text and other text codecs become `.srt`. Without a language tag, the name has no language part.
+- It writes `extract-<n>/<video name without its extension>.<language>.<ext>`. An ASS track stays `.ass`, SubRip `.srt` and WebVTT `.vtt`; MP4 text and other text codecs become `.srt`. Without a language tag, the name has no language part.
 - `extract-<n>.json` has:
   - `subtitle_file`;
   - `language`: `null` when untagged;
@@ -423,7 +423,7 @@ It needs no Anki and no lock, runs any time, and writes only the unit lists aske
 ## transcribe
 
 `transcribe TRANSCRIBE_FILE` makes a subtitle from speech, as Utilities → Generate does. An episode has `video_file` or `audio_file`.
-- It listens in the mining language and writes `transcribe-<n>/<file name>.srt`. `transcribe-<n>.json` has `subtitle_file` and `status`: `generated`, or `no_speech`, with `subtitle_file` `null` and no file.
+- It listens in the mining language and writes `transcribe-<n>/<file name without its extension>.srt`. `transcribe-<n>.json` has `subtitle_file` and `status`: `generated`, or `no_speech`, with `subtitle_file` `null` and no file.
 - Stages: extracting, then transcribing (`done`/`total` in percent). A file transcribed before with the same model and language reuses that transcript.
 - The episodes of one call share one load of the speech model, except on a Vulkan graphics card, where each file loads it.
 - The call gives `SETUP_ERROR` when any of these is missing or unusable:
@@ -475,7 +475,7 @@ An image track or file is read whole. These give `BAD_RUN_FILE`:
 - a picture episode with no `region` when the profile has none either.
 
 Output and errors:
-- It writes `video-ocr-<n>/<file name>.srt`. `video-ocr-<n>.json` has:
+- It writes `video-ocr-<n>/<file name without its extension>.srt`. `video-ocr-<n>.json` has:
   - `subtitle_file`;
   - `status`: `generated`, or `no_text` with `subtitle_file` `null`;
   - `lines`: how many cues.
@@ -513,7 +513,7 @@ Output and errors:
 ## sync
 
 `sync SYNC_FILE` times a book to its audiobook, as Utilities → Audiobook Sync does: the book's own sentences become the audiobook's subtitles. An episode has `book` (`.epub` or `.txt`) and `audio`: one file, or a list of chapter files in reading order.
-- Each audio file gets its own subtitle, `sync-<n>/<audio file name>.srt`, timed from the start of that file. Mine each audio file with its own subtitle.
+- Each audio file gets its own subtitle, `sync-<n>/<audio file name without its extension>.srt`, timed from the start of that file. When files share a name, the later ones get `-2`, `-3`. Mine each audio file with its own subtitle.
 - `sync-<n>.json` holds `files` and the report.
 - `files`, one entry per audio file, in order:
   - `audio_file` and `subtitle_file`;
