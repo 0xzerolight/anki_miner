@@ -637,7 +637,7 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             return
         if outcome.format_key == "generic":
             prompt = tr_format(
-                self.tr("Detected: %1 — every entry is imported.\n\nWords to add: %2. Continue?"),
+                self.tr("Detected: %1 — every entry is imported.\n\nWords found: %2. Continue?"),
                 self._format_display_name(outcome.format_key),
                 # A plain list has no known/unknown split, so its "entries" ARE the
                 # imported words — report the deduplicated count, not the raw line
@@ -646,7 +646,7 @@ class KnownWordsManagerDialog(ScreenIssueHost, EnhancedDialog):
             )
         else:
             prompt = tr_format(
-                self.tr("Detected: %1 — %2 entries, %3 qualify as known.\n\nWords to add: %3. Continue?"),
+                self.tr("Detected: %1 — %2 entries, %3 qualify as known.\n\nWords found: %3. Continue?"),
                 self._format_display_name(outcome.format_key),
                 outcome.total_entries,
                 len(outcome.words),
