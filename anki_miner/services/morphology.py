@@ -770,9 +770,9 @@ _WHAT_POS = ("代名詞", "名詞")
 _NOUN_POS = ("名詞",)
 _CONTEXT_KANA_FIELDS = ("kana", "kanaBase", "lForm", "pron", "pronBase", "form", "formBase")
 
-#: What follows a 分 that counts no minutes: tenths (一分咲き, 一分の隙), a fraction
-#: (十一分の一).
-_NOT_MINUTES = "咲|の(?:隙|すき|スキ|狂い|[0-9０-９一二三四五六七八九十百千])"
+#: What follows a 分 that counts no minutes: tenths (一分咲き, 一分の隙, 一分一厘), a
+#: fraction (十一分の一).
+_NOT_MINUTES = "咲|一厘|の(?:隙|すき|スキ|狂い|[0-9０-９一二三四五六七八九十百千])"
 
 #: Readings the line decides. Rows of one word are tried in order and the first
 #: whose tests all hold decides. Every row is one hand-written statement about
@@ -968,12 +968,13 @@ _READING_CONTEXT: tuple[_ReadingRow, ...] = (
     _reading_row(
         "一", _NOUN_POS, "イチ", "ヒト", after="組の(?:男女|男と女|夫婦|カップル|恋人|親子|兄弟|姉妹|布団|手袋)"
     ),
-    _reading_row("一", _NOUN_POS, "イチ", "ヒト", before="(?:を|もう)$", after="組(?![にの])"),
+    _reading_row("一", _NOUN_POS, "イチ", "ヒト", before="(?:を|もう)$", after="組(?![にの])", nxt=("助数詞",)),
     # 一分, 三分: いっぷん and さんぷん, the minutes; the tagger says ふん, and a join
     # would take いちぶん and さんぶん as the nearest listed readings. いちぶ is a
-    # tenth, and いちぶん a man's honour (武士の一分).
+    # tenth, and いちぶん a man's honour (武士の一分). The counter test keeps いち
+    # before a longer word (第一分隊, 一分野).
     _reading_row("一", _NOUN_POS, "イチ", "イチ", before="(?:武士|侍|男|女)の$", after="分"),
-    _reading_row("一", _NOUN_POS, "イチ", "イッ", after=f"分(?!間|{_NOT_MINUTES})"),
+    _reading_row("一", _NOUN_POS, "イチ", "イッ", after=f"分(?!間|{_NOT_MINUTES})", nxt=("助数詞", "接尾辞")),
     _reading_row("分", _NOUN_POS, "フン", "ブ", before="一$", after="咲|の(?:隙|すき|スキ|狂い)"),
     _reading_row("分", _NOUN_POS, "フン", "ブン", before="(?:武士|侍|男|女)の一$"),
     _reading_row("分", _NOUN_POS, "フン", "プン", before="[一三]$", after=f"(?!{_NOT_MINUTES})"),
