@@ -144,6 +144,10 @@ class QueueItemWidget(QueueRowWidget):
             detail=self._tooltip_text(),
         )
 
+    def aside_sample(self) -> str:
+        """Two digits of episodes: the usual season."""
+        return self.tr("%n episode(s)", "", 99)
+
     def _episodes_text(self) -> str:
         """The aside: "3 episodes", "1 episode", or nothing before the count is known.
 

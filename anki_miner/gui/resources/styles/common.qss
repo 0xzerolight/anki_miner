@@ -578,6 +578,13 @@ QLabel#status-badge {
     font-weight: 600;
 }
 
+/* A queue row's secondary facts, quieter than its title and state. */
+QLabel#queue-row-aside,
+QLabel#queue-row-result {
+    font-size: ${font-size-caption}px;
+    color: ${color-text-muted};
+}
+
 /* Section header */
 QLabel#section-header {
     font-size: ${font-size-h3}px;

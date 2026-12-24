@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PyQt6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QRect, QSize, Qt
+from PyQt6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QEvent, QRect, QSize, Qt
 from PyQt6.QtGui import QColor, QPainter, QPaintEvent, QPalette
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QWidget
 
@@ -244,24 +244,51 @@ class QueueRowWidget(QueueSelectionMixin, QFrame):
         self.title_label.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Minimum)
         row.addWidget(self.title_label, 1)
 
-        self.aside_label = QLabel()
-        self.aside_label.setObjectName("queue-row-aside")
-        self.aside_label.setFont(self._caption_font())
-        self.aside_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        row.addWidget(self.aside_label)
-
-        self.state_label = QLabel()
-        self.state_label.setObjectName("queue-row-state")
-        self.state_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        row.addWidget(self.state_label)
-
         self.result_label = QLabel()
         self.result_label.setObjectName("queue-row-result")
         self.result_label.setFont(self._caption_font())
         self.result_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         row.addWidget(self.result_label)
 
+        self.aside_label = QLabel()
+        self.aside_label.setObjectName("queue-row-aside")
+        self.aside_label.setFont(self._caption_font())
+        self.aside_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.aside_label)
+
+        # Last, because every row has one: a row without a card count or a
+        # duration then leaves its gap in the middle, not at the list's edge.
+        self.state_label = QLabel()
+        self.state_label.setObjectName("queue-row-state")
+        self.state_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.state_label)
+
         self.setLayout(row)
+        self._align_columns()
+
+    def aside_sample(self) -> str:
+        """The widest aside a row normally shows; it sizes that column."""
+        return "0:00:00"
+
+    def _align_columns(self) -> None:
+        """Give the state and aside columns one width on every row.
+
+        Each row is its own widget with its own layout, so without a shared
+        floor the columns land wherever that row's own words put them.
+        """
+        for label, samples in (
+            (self.state_label, [state_word(bucket) for bucket in _STATE_WORDS]),
+            (self.aside_label, [self.aside_sample()]),
+        ):
+            label.ensurePolished()
+            metrics = label.fontMetrics()
+            label.setMinimumWidth(max(metrics.horizontalAdvance(text) for text in samples))
+
+    def changeEvent(self, event: QEvent | None) -> None:  # noqa: N802 - Qt override
+        """Re-measure the columns when the text size changes."""
+        super().changeEvent(event)
+        if event is not None and event.type() == QEvent.Type.FontChange and hasattr(self, "state_label"):
+            self._align_columns()
 
     @staticmethod
     def _caption_font():
