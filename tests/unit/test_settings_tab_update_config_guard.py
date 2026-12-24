@@ -8,12 +8,42 @@ panel-relevant field (e.g. dicts_root) must call _load_config() as before.
 
 from __future__ import annotations
 
+import inspect
+import re
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
 from anki_miner.config import AnkiMinerConfig
+from anki_miner.gui.widgets import panels
 from anki_miner.gui.widgets.settings_tab import SettingsTab
+
+# One changed value for every option a work screen saves on its own.
+WORK_SCREEN_OPTIONS = {
+    "review_words_before_mining": True,
+    "youtube_subtitle_source": "captions",
+    "deck_builder_mode": "top_n",
+    "deck_builder_top_n": 77,
+    "deck_builder_coverage_pct": 55.0,
+    "deck_builder_skip_known": False,
+    "condenser_padding_ms": 123,
+    "condenser_offset_ms": 45,
+    "condenser_output_format": "opus",
+    "condenser_write_subtitles": True,
+    "condenser_tag_outputs": True,
+    "condenser_merge_output": True,
+    "downloader_format_preset": "audio",
+    "downloader_custom_format": "bv+ba",
+    "downloader_write_subtitles": True,
+    "downloader_subtitle_langs": "en",
+    "downloader_audio_lang": "en",
+    "downloader_embed_thumbnail": True,
+    "downloader_embed_metadata": True,
+    "mokuro_use_gpu": False,
+    "video_ocr_region": (0.1, 0.2, 0.3, 0.4),
+    "backfill_field_groups": ("audio",),
+}
 
 
 @pytest.fixture
@@ -163,3 +193,30 @@ class TestUpdateConfigGuard:
         new_config = replace(tab.config, theme="dark")
         tab.update_config(new_config)
         assert not load_calls, "_load_config must NOT be called for external-only change"
+
+
+class TestWorkScreenOptions:
+    """An option changed on a work screen must not reload the Settings pages."""
+
+    @pytest.mark.parametrize("field", sorted(WORK_SCREEN_OPTIONS))
+    def test_change_is_adopted_without_a_reload(self, tab, field):
+        load_calls = []
+        tab._load_config = lambda: load_calls.append(1)
+        value = WORK_SCREEN_OPTIONS[field]
+        assert getattr(tab.config, field) != value
+
+        tab.update_config(replace(tab.config, **{field: value}))
+
+        assert getattr(tab.config, field) == value
+        assert load_calls == []
+
+    def test_no_settings_page_shows_one_of_these_options(self):
+        """A page that gains a control for one of them needs the reload back."""
+        sources = [p.read_text(encoding="utf-8") for p in Path(panels.__file__).parent.rglob("*.py")]
+        tab_source = Path(inspect.getfile(SettingsTab)).read_text(encoding="utf-8")
+        start = tab_source.index("_EXTERNAL_ONLY_FIELDS: frozenset[str]")
+        end = tab_source.index("_RESET_PRESERVE_UI", start)
+        sources.append(tab_source[:start] + tab_source[end:])
+
+        used = {field for field in WORK_SCREEN_OPTIONS for text in sources if re.search(rf"\b{field}\b", text)}
+        assert used == set()

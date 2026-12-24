@@ -110,6 +110,7 @@ LEDGER: dict[str, str] = {
     "gui/widgets/condense_tab.py::CondenseTab._on_audio_tracks_clicked._on_streams": "notice",
     "gui/widgets/condense_tab.py::CondenseTab._on_subtitle_tracks_clicked._on_streams": "notice",
     "gui/widgets/dialogs/known_words_dialog.py::KnownWordsManagerDialog._on_export._on_picked": "notice",
+    "gui/widgets/dialogs/known_words_dialog.py::KnownWordsManagerDialog._on_imported": "notice",
     "gui/widgets/settings_tab.py::SettingsTab._on_export_settings._on_picked": "notice",
     "gui/widgets/settings_tab.py::SettingsTab._on_retry_missing_audio_done": "notice",
     # The answer to a button the user is standing in front of, and after a

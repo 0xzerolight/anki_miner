@@ -453,6 +453,20 @@ class TestJump:
         assert tab.pages.currentIndex() == tab._subtab_index["ui"]
         assert tab.focusWidget() is tab.ui_panel.check_for_updates_checkbox
 
+    def test_a_first_jump_to_themes_builds_the_gallery_and_lands_on_it(self, tab, qtbot, monkeypatch):
+        gallery = tab.ui_panel.gallery
+        assert gallery.card_keys() == ()  # Settings opened on another page
+
+        monkeypatch.setattr(tab._anki_probe, "ensure_name_lists", lambda: None)
+        tab.resize(1000, 600)
+        tab.show()
+        tab.jump_to_setting("ui.theme")
+        qtbot.waitUntil(lambda: tab._pending_search_jump is None, timeout=5000)
+
+        first = gallery.card(gallery.card_keys()[0])
+        assert tab.focusWidget() is first
+        assert not first.visibleRegion().isEmpty()
+
     def test_an_unknown_id_is_ignored(self, tab, qtbot):
         tab.jump_to_setting("nope.not-a-setting")
         qtbot.wait(10)

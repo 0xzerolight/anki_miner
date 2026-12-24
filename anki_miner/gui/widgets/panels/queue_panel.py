@@ -23,7 +23,7 @@ import logging
 from functools import partial
 from pathlib import Path
 
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import QSignalBlocker, Qt, pyqtSignal
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
     QDialog,
@@ -621,16 +621,23 @@ class QueuePanel(QFrame):
 
     def _apply_view(self) -> None:
         """Hide the rows the filter and search exclude, and deselect them."""
-        for widget in self.queue_item_widgets:
-            list_item = self._list_items.get(id(widget))
-            if list_item is None:
-                continue
-            visible = self._row_visible(widget)
-            if not visible and list_item.isSelected():
-                list_item.setSelected(False)
-            list_item.setHidden(not visible)
+        deselected = False
+        # One selection refresh after the loop, not one per dropped row.
+        with QSignalBlocker(self.list_widget):
+            for widget in self.queue_item_widgets:
+                list_item = self._list_items.get(id(widget))
+                if list_item is None:
+                    continue
+                visible = self._row_visible(widget)
+                if not visible and list_item.isSelected():
+                    list_item.setSelected(False)
+                    deselected = True
+                list_item.setHidden(not visible)
         self._refresh_counts()
-        self._refresh_selection_actions()
+        if deselected:
+            self._on_selection_changed()
+        else:
+            self._refresh_selection_actions()
         self._update_list_min_height()
 
     def _refresh_counts(self) -> None:

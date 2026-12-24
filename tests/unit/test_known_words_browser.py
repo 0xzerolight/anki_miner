@@ -11,6 +11,12 @@ from PyQt6.QtWidgets import QMessageBox, QTableView
 
 from anki_miner.gui.widgets.dialogs.known_words_dialog import KnownWordsManagerDialog
 from anki_miner.services.known_word_db import KnownWordDB
+from tests.unit._known_words_harness import run_db_jobs_inline
+
+
+@pytest.fixture(autouse=True)
+def _inline_db_jobs(monkeypatch):
+    run_db_jobs_inline(monkeypatch)
 
 
 def _db(tmp_path) -> KnownWordDB:
@@ -93,7 +99,31 @@ def test_the_source_filter_and_the_search_combine(qtbot, tmp_path):
     assert sorted(row.lemma for row in dlg.visible_rows()) == ["食べる", "飲む"]
 
     dlg.search_input.setText("飲")
+    qtbot.waitUntil(lambda: not dlg._search_timer.isActive(), timeout=5000)
     assert [row.lemma for row in dlg.visible_rows()] == ["飲む"]
+
+
+def test_typing_searches_once_after_the_last_letter(qtbot, tmp_path, monkeypatch):
+    dlg = _dialog(qtbot, tmp_path)
+    searches: list[str] = []
+    monkeypatch.setattr(dlg._proxy, "set_needle", searches.append)
+
+    qtbot.keyClicks(dlg.search_input, "abc")
+
+    assert searches == []
+    qtbot.waitUntil(lambda: bool(searches), timeout=5000)
+    assert searches == ["abc"]
+
+
+def test_a_mixed_selection_can_remove_your_words(qtbot, tmp_path):
+    dlg = _dialog(qtbot, tmp_path)
+
+    dlg.word_table.selectAll()
+    assert dlg.remove_button.isEnabled()
+
+    _show(dlg, "anki")
+    dlg.word_table.selectAll()
+    assert not dlg.remove_button.isEnabled()
 
 
 def test_a_row_from_anki_cannot_be_removed(qtbot, tmp_path):
@@ -283,7 +313,9 @@ def test_showing_every_row_does_not_sort_through_the_python_model(qtbot, tmp_pat
     _show(dlg, "")
     dlg.word_table.sortByColumn(2, Qt.SortOrder.AscendingOrder)
     dlg.search_input.setText("x")
+    dlg._apply_search()
     dlg.search_input.setText("")
+    dlg._apply_search()
 
     assert dlg._proxy.rowCount() == 3000
     # The proxy sort made ~40 calls per row here; what is left is the header's

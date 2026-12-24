@@ -531,6 +531,14 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         self._pending_word: TokenizedWord | None = None
         self._pending_index: int | None = None
 
+        # What _refresh_summary last counted. A row move changes neither, and
+        # sorting only reorders, so _on_row_focus_changed reads them as they are.
+        self._visible_count = 0
+        self._included_count = 0
+        #: Each word's Audio cell by original index, refilled by every populate;
+        #: a cell moves with its row when the table is sorted.
+        self._audio_cells: list[QTableWidgetItem] = []
+
         # Debounce search keystrokes so a fast typist doesn't run setRowHidden
         # N times for N characters typed.  150 ms keeps typing latency invisible.
         self._search_debounce_timer = QTimer(self)
@@ -2374,6 +2382,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         self.table.setSortingEnabled(False)
         self.table.blockSignals(True)
         self.table.setRowCount(len(self._words))
+        self._audio_cells = []
 
         for row, word in enumerate(self._words):
             # Checkbox column
@@ -2428,11 +2437,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
                 self.table.setItem(row, column, self._make_readonly_item(text, tooltip=tooltip, copy_text=copy_text))
 
             text, sort_value, tooltip = self._audio_cell_value(word.expression_audio_available)
-            self.table.setItem(
-                row,
-                AUDIO_COLUMN,
-                self._make_readonly_item(text, role=CellRole.STATE, sort_value=sort_value, tooltip=tooltip),
-            )
+            audio_cell = self._make_readonly_item(text, role=CellRole.STATE, sort_value=sort_value, tooltip=tooltip)
+            self.table.setItem(row, AUDIO_COLUMN, audio_cell)
+            self._audio_cells.append(audio_cell)
 
             # Its own tooltip name: the loops above bind ``tooltip`` as a plain
             # str, and only a season row carries one here.
@@ -2741,7 +2748,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         MUST NOT read or write checkbox state; checkbox changes are handled by
         _on_item_changed (itemChanged signal) and kept independent.
         """
-        self._refresh_summary()
+        self._refresh_summary_text()
 
         word, original_index = self._focused_word()
         if word is None or original_index is None:
@@ -3264,7 +3271,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """Repaint one row's Audio cell from the background prefetch (GUI thread).
 
         ``index`` is the ORIGINAL word index (the col-0 ``UserRole``), not a
-        visual row: the table is sortable, so the row moves. The word itself is
+        visual row: the table is sortable, so the row moves. The cell comes from
+        ``_audio_cells``, not a search down the table: there is one answer per
+        word, and a novel has thousands. The word itself is
         stamped too, so a later repaint of the row cannot disagree with the cell.
 
         Connected across threads to the prefetch worker, therefore delivered
@@ -3281,13 +3290,8 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         if self._closing or not (0 <= index < len(self._words)):
             return
         self._words[index].expression_audio_available = found
-        row = self._visual_row_for_index(index)
-        if row is None:
-            return
-        item = self.table.item(row, AUDIO_COLUMN)
-        if item is not None:
-            text, sort_value, tooltip = self._audio_cell_value(self._audio_state(index))
-            update_table_item(item, text, sort_value=sort_value, tooltip=tooltip)
+        text, sort_value, tooltip = self._audio_cell_value(self._audio_state(index))
+        update_table_item(self._audio_cells[index], text, sort_value=sort_value, tooltip=tooltip)
 
     def _write_pick_cells(self, row: int, idx: int, chosen: TokenizedWord) -> None:
         """Write every pick-dependent cell of visual ``row`` from ``chosen``.
@@ -4145,16 +4149,28 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
     def _refresh_summary(self) -> None:
         """Re-derive everything on screen that describes the current state.
 
-        Called after every selection, sort, filter and checkbox change, because
-        the bulk-button labels and the counter are the only places the user can
-        read what a bulk action is about to do.
+        Called after every sort, filter and checkbox change, because the
+        bulk-button labels and the counter are the only places the user can read
+        what a bulk action is about to do. A cursor or highlight move takes
+        :meth:`_refresh_summary_text` alone: recounting a whole novel's words on
+        each arrow key lags.
         """
+        self._visible_count = len(self._visible_rows())
+        self._included_count = sum(
+            1
+            for row in range(self.table.rowCount())
+            if (item := self.table.item(row, 0)) and item.checkState() == Qt.CheckState.Checked
+        )
+        self._refresh_summary_text()
+
+    def _refresh_summary_text(self) -> None:
+        """Restate the position and the highlight against the counts already taken."""
         self._refresh_bulk_labels()
         self._update_word_count()
 
     def _refresh_bulk_labels(self) -> None:
         """Put each bulk verb's own live count on its own button."""
-        visible = len(self._visible_rows())
+        visible = self._visible_count
         highlighted = len(self._highlighted_rows())
         for button, text in (
             (self.select_all_button, tr_format(self.tr("Include visible (%1)"), visible)),
@@ -4200,19 +4216,17 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
 
     def _update_word_count(self) -> None:
         """Update the counter line: position, included total, filtered total."""
-        included = sum(
-            1
-            for row in range(self.table.rowCount())
-            if (item := self.table.item(row, 0)) and item.checkState() == Qt.CheckState.Checked
-        )
+        included = self._included_count
         total = len(self._words)
-        visible = self._visible_rows()
-        shown = len(visible)
+        shown = self._visible_count
         current = self.table.currentRow()
-        if current in visible:
+        if current >= 0 and not self.table.isRowHidden(current):
+            position = current + 1
+            if shown != self.table.rowCount():
+                position = sum(not self.table.isRowHidden(row) for row in range(position))
             text = tr_format(
                 self.tr("Word %1 of %2 · %3 included · %4 shown of %5"),
-                visible.index(current) + 1,
+                position,
                 shown,
                 included,
                 shown,

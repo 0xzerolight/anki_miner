@@ -179,7 +179,10 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         idle = self.worker_thread is None or not self.worker_thread.isRunning()
         if idle and self.config.mokuro_use_gpu != self.gpu_checkbox.isChecked():
             self._apply_gpu_default()
-        masked = dataclasses.replace(old_config, mokuro_use_gpu=config.mokuro_use_gpu)
+        # MainWindow bumps config_version on every update, so it never counts as a change.
+        masked = dataclasses.replace(
+            old_config, mokuro_use_gpu=config.mokuro_use_gpu, config_version=config.config_version
+        )
         if masked != config:
             self._refresh_engine_state()
 

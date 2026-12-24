@@ -161,7 +161,7 @@ class ReadabilityTab(_ToolTabBase):
         keeps the config it captured at construction.
         """
         self.config = config
-        self._refresh_engine_state()
+        self._queue_engine_check()
 
     # ------------------------------------------------------------------
     # UI construction

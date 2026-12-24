@@ -360,8 +360,11 @@ class TestConfigLoopAndRefusal:
         calls: list[int] = []
         monkeypatch.setattr(tab, "_refresh_engine_state", lambda: calls.append(1))
 
+        # MainWindow.update_config bumps config_version on every update, this tab's own included.
         downloader_only = dataclasses.replace(
-            tab.config, downloader_embed_thumbnail=not tab.config.downloader_embed_thumbnail
+            tab.config,
+            downloader_embed_thumbnail=not tab.config.downloader_embed_thumbnail,
+            config_version=tab.config.config_version + 1,
         )
         tab.update_config(downloader_only)
         assert calls == []

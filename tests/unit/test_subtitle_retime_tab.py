@@ -1173,6 +1173,7 @@ def test_update_config_recomputes_alass_cache(qtbot, tmp_path):
         assert which.call_count == 1
 
         # alass now appears on PATH; a config refresh must flip the cached bool.
+        tab.show()
         which.return_value = "/usr/bin/alass"
         tab.update_config(dataclasses.replace(config, alass_location="/x"))
         assert tab._availability_worker.wait(3000)

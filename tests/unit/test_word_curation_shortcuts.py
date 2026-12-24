@@ -305,6 +305,50 @@ class TestCurationCounter:
         dialog._toggle_selected_rows()  # S — exclude the highlighted row
         assert dialog.word_count_label.text() == "Word 1 of 3 · 2 included · 3 shown of 3"
 
+    def test_a_row_move_does_not_recount_the_list(self, dialog, monkeypatch):
+        """A whole novel has thousands of words, and the arrow key repeats."""
+        dialog.table.setCurrentCell(0, 0)
+        recounts: list[bool] = []
+        monkeypatch.setattr(dialog, "_visible_rows", lambda: recounts.append(True) or [])
+
+        dialog.table.setCurrentCell(2, 0)
+
+        assert recounts == []
+        assert dialog.word_count_label.text() == "Word 3 of 3 · 3 included · 3 shown of 3"
+        assert dialog.select_all_button.text() == "Include visible (3)"
+
+    def test_a_row_move_is_right_after_every_action_that_changes_the_counts(self, qtbot, make_tokenized_words):
+        from anki_miner.gui.widgets.dialogs.word_curation_dialog import WordCurationDialog
+
+        dialog = WordCurationDialog(make_tokenized_words(5), commit_known_callback=lambda _forms: None)
+        qtbot.addWidget(dialog)
+        table = dialog.table
+        actions = {
+            "highlight": lambda: _select_rows(dialog, [1, 3]),
+            "toggle": dialog._toggle_selected_rows,
+            "sort": lambda: table.sortItems(1, Qt.SortOrder.DescendingOrder),
+            "tick": lambda: table.item(0, 0).setCheckState(Qt.CheckState.Unchecked),
+            "filter": lambda: _apply_search(dialog, table.item(4, 1).text()),
+            "exclude visible": dialog._deselect_all,
+            "sort while filtered": lambda: table.sortItems(1, Qt.SortOrder.AscendingOrder),
+            "mark known": dialog._on_add_to_known,
+            "clear filter": lambda: _apply_search(dialog, ""),
+            "mark another": dialog._on_add_to_known,
+            "include visible": dialog._select_all,
+            "unmark": dialog._on_add_to_known,
+            "include highlighted": dialog._include_highlighted,
+        }
+        for name, act in actions.items():
+            act()
+            for row in range(table.rowCount()):
+                table.setCurrentCell(row, 0)
+                shown = [r for r in range(table.rowCount()) if not table.isRowHidden(r)]
+                included = sum(table.item(r, 0).checkState() == Qt.CheckState.Checked for r in range(table.rowCount()))
+                counts = f"{included} included · {len(shown)} shown of 5"
+                position = f"Word {shown.index(row) + 1} of {len(shown)} · " if row in shown else ""
+                assert dialog.word_count_label.text() == position + counts, name
+                assert dialog.select_all_button.text() == f"Include visible ({len(shown)})", name
+
 
 class TestKeyHints:
     """D32 — the keyboard contract is stated on the screen, not only in docs.

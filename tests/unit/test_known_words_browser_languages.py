@@ -13,6 +13,12 @@ from anki_miner.gui.utils.service_factory import resolve_known_words_db_path
 from anki_miner.gui.widgets.dialogs.known_words_dialog import KnownWordsManagerDialog
 from anki_miner.languages.registry import config_language
 from anki_miner.services.known_word_db import KnownWordDB
+from tests.unit._known_words_harness import run_db_jobs_inline
+
+
+@pytest.fixture(autouse=True)
+def _inline_db_jobs(monkeypatch):
+    run_db_jobs_inline(monkeypatch)
 
 
 def _seed(config: AnkiMinerConfig, user: set[str], anki: set[str]) -> None:

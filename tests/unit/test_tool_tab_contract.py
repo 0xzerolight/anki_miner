@@ -18,7 +18,7 @@ from __future__ import annotations
 import contextlib
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -701,6 +701,69 @@ def test_config_refresh_mid_run_keeps_the_primary_disabled(spec, qtbot, tmp_path
             qtbot.waitUntil(lambda: not still_running(tab._availability_worker), timeout=3000)
             qtbot.wait(100)  # the probe verdict is queued to the GUI thread
         assert not primary.isEnabled()
+    finally:
+        tab.worker_thread = None
+
+
+# ---------------------------------------------------------------------------
+# A hidden tool checks its engine when it is next shown
+# ---------------------------------------------------------------------------
+
+
+#: The tools that put the check off while hidden.
+_DEFERRED_TABS = [_CREATION, _RETIME, _CONDENSE, _TRACKS, _BOOKSYNC, _READABILITY]
+
+
+def _counted_checks(tab) -> list[object]:
+    checks: list[object] = []
+    tab._run_availability_scan = lambda *args: checks.append(args)
+    return checks
+
+
+def _refresh(tab) -> None:
+    tab.update_config(replace(tab.config, use_whitelist=not tab.config.use_whitelist))
+
+
+@pytest.mark.parametrize("spec", _DEFERRED_TABS, ids=_spec_id)
+def test_config_refresh_while_hidden_checks_the_engine_at_the_next_show(spec, qtbot, tmp_path):
+    """Several changes while hidden cost one check, and none is lost."""
+    tab = _make_tab(spec, qtbot, tmp_path)
+    checks = _counted_checks(tab)
+
+    _refresh(tab)
+    _refresh(tab)
+    assert checks == []
+
+    tab.show()
+    assert len(checks) == 1
+
+    tab.hide()
+    tab.show()
+    assert len(checks) == 1
+
+    _refresh(tab)
+    assert len(checks) == 2
+
+
+@pytest.mark.parametrize("spec", [_CREATION, _RETIME], ids=_spec_id)
+def test_an_in_app_install_is_noticed_at_the_next_show(spec, qtbot, tmp_path):
+    """The speech engine and alass installs re-send an unchanged config."""
+    tab = _make_tab(spec, qtbot, tmp_path)
+    checks = _counted_checks(tab)
+    tab.update_config(tab.config)
+    tab.show()
+    assert len(checks) == 1
+
+
+@pytest.mark.parametrize("spec", _DEFERRED_TABS, ids=_spec_id)
+def test_a_hidden_tool_mid_run_checks_its_engine_at_once(spec, qtbot, tmp_path):
+    """A problem the run reports picks its repair from the current verdict."""
+    tab = _make_tab(spec, qtbot, tmp_path)
+    checks = _counted_checks(tab)
+    tab.worker_thread = _RunningWorker()
+    try:
+        _refresh(tab)
+        assert len(checks) == 1
     finally:
         tab.worker_thread = None
 

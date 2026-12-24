@@ -113,6 +113,23 @@ def test_set_state_finds_the_row_after_a_re_sort(qtbot):
     assert dlg.table.item(row, AUDIO_COLUMN).text() == "✓"
 
 
+def test_answers_land_on_their_own_rows_while_sorted_by_audio(qtbot):
+    """Each answer can move its row, so the next one must still find its own."""
+    words = [_word(lemma) for lemma in ("食べる", "猫", "犬", "鳥")]
+    dlg = WordCurationDialog(words, expression_audio_fetch_fn=_fetch)
+    qtbot.addWidget(dlg)
+    dlg.table.sortItems(AUDIO_COLUMN, Qt.SortOrder.AscendingOrder)
+
+    for index, found in enumerate((False, True, False, True)):
+        dlg.set_expression_audio_state(index, found)
+
+    shown = {
+        dlg.table.item(row, 0).data(Qt.ItemDataRole.UserRole): dlg.table.item(row, AUDIO_COLUMN).text()
+        for row in range(4)
+    }
+    assert shown == {0: "✗", 1: "✓", 2: "✗", 3: "✓"}
+
+
 def test_set_state_is_a_no_op_once_the_dialog_is_closing(qtbot):
     words = [_word("食べる", None)]
     dlg = WordCurationDialog(words, expression_audio_fetch_fn=_fetch)

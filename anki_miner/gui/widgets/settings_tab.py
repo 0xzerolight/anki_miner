@@ -244,6 +244,11 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
     # banner, first-run flags).  An update_config call that touches ONLY these
     # fields must NOT reload the panel widgets — that would destroy unsaved edits
     # the user has made in the Settings tab (OVH-007).
+    #
+    # The second group is the options the work screens save as they are used. No
+    # Settings page has a control for them, so a reload would redraw nothing.
+    # Take a field out of here when a page gains a control for it
+    # (`youtube_align_captions` is absent because the YouTube page has one).
     _EXTERNAL_ONLY_FIELDS: frozenset[str] = frozenset(
         {
             "theme",
@@ -254,6 +259,29 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
             "first_run_shortcut_done",
             "first_run_setup_done",
             "config_version",
+            # Work-screen options
+            "review_words_before_mining",
+            "youtube_subtitle_source",
+            "deck_builder_mode",
+            "deck_builder_top_n",
+            "deck_builder_coverage_pct",
+            "deck_builder_skip_known",
+            "condenser_padding_ms",
+            "condenser_offset_ms",
+            "condenser_output_format",
+            "condenser_write_subtitles",
+            "condenser_tag_outputs",
+            "condenser_merge_output",
+            "downloader_format_preset",
+            "downloader_custom_format",
+            "downloader_write_subtitles",
+            "downloader_subtitle_langs",
+            "downloader_audio_lang",
+            "downloader_embed_thumbnail",
+            "downloader_embed_metadata",
+            "mokuro_use_gpu",
+            "video_ocr_region",
+            "backfill_field_groups",
         }
     )
 
@@ -2391,7 +2419,8 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
 
         Skips reloading the panel widgets when the incoming config differs from
         the current one ONLY in externally-managed fields (theme, first-run
-        flags, update-banner fields — see ``_EXTERNAL_ONLY_FIELDS``).
+        flags, update-banner fields, the work screens' own options — see
+        ``_EXTERNAL_ONLY_FIELDS``).
         This preserves unsaved edits the user has made in the Settings tab when,
         for example, a theme change arrives via config_refreshed (OVH-007).
 

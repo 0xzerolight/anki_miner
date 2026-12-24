@@ -22,6 +22,11 @@ Two guards, both load-bearing:
 * :meth:`RunOptionsMixin.persist_run_options` returns early when nothing
   actually moved, so an unrelated save (a theme toggle, a settings commit)
   cannot chain into another.
+
+A number box steps through values on the way to the one the user wants, and a
+save rewrites the settings file and refreshes every screen, so its option goes
+through :meth:`RunOptionsMixin.persist_run_options_soon` instead: ``config``
+follows every step and the save waits for a pause.
 """
 
 from __future__ import annotations
@@ -29,11 +34,14 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import replace
-from typing import Any
+from typing import Any, cast
 
-from PyQt6.QtCore import pyqtBoundSignal
+from PyQt6.QtCore import QObject, QTimer, pyqtBoundSignal
 
 from anki_miner.config import AnkiMinerConfig
+
+#: How long a stepping number rests before it is saved.
+_SETTLE_MS = 500
 
 
 class RunOptionsMixin:
@@ -51,6 +59,10 @@ class RunOptionsMixin:
 
     #: Depth of the active seed guard. An int, not a bool: a re-seed nests.
     _seed_depth: int = 0
+
+    #: Options already in ``config`` whose save is still waiting.
+    _unsaved_run_options: dict[str, Any] | None = None
+    _settle_timer: QTimer | None = None
 
     @property
     def _seeding(self) -> bool:
@@ -84,5 +96,36 @@ class RunOptionsMixin:
         if new_config == config:
             return False
         self.config = new_config
-        self.run_options_changed.emit(new_config)
+        self._emit_run_options()
         return True
+
+    def persist_run_options_soon(self, **fields: Any) -> None:
+        """Fold edited options into the config now, and emit once they settle."""
+        if self._seeding:
+            return
+        changed = {name: value for name, value in fields.items() if getattr(self.config, name) != value}
+        if not changed:
+            return
+        self.config = replace(self.config, **changed)
+        self._unsaved_run_options = {**(self._unsaved_run_options or {}), **changed}
+        if self._settle_timer is None:
+            self._settle_timer = QTimer(cast(QObject, self))
+            self._settle_timer.setSingleShot(True)
+            self._settle_timer.setInterval(_SETTLE_MS)
+            self._settle_timer.timeout.connect(self.flush_run_options)
+        self._settle_timer.start()
+
+    def flush_run_options(self) -> None:
+        """Emit options still waiting to settle; a no-op when none are."""
+        if self._unsaved_run_options:
+            self._emit_run_options()
+
+    def with_unsaved_run_options(self, config: AnkiMinerConfig) -> AnkiMinerConfig:
+        """An incoming config carrying the options still waiting, so it cannot put old values back."""
+        return replace(config, **self._unsaved_run_options) if self._unsaved_run_options else config
+
+    def _emit_run_options(self) -> None:
+        self._unsaved_run_options = None
+        if self._settle_timer is not None:
+            self._settle_timer.stop()
+        self.run_options_changed.emit(self.config)

@@ -111,8 +111,6 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
 
     def set_dicts_root(self, dicts_root: Path) -> None:
         """Update the dicts root (e.g. after a config save) and invalidate caches."""
-        self._dicts_root = dicts_root
-        self._view = None
         # Keep the storage-folder selector in sync when config is reloaded
         # externally (e.g. after Reset to Defaults or a programmatic
         # update_config call). Guarded because _setup_fields runs after
@@ -120,6 +118,13 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
         if hasattr(self, "dicts_root_selector"):
             self.dicts_root_selector.set_path(str(dicts_root))
             self._sync_reset_visibility()
+        if dicts_root == self._dicts_root:
+            # _load_config hands over the same root on nearly every reload, and
+            # a rescan flashes "Loading…" and disables Add for nothing. Whatever
+            # installs a dictionary outside this panel repaints it itself.
+            return
+        self._dicts_root = dicts_root
+        self._view = None
         # Root changed → cached scan is stale; rescan off-thread (no-op before
         # first show, where _scanned is still False).
         self._scan_and_render_async()

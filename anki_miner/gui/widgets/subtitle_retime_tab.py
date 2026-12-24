@@ -113,7 +113,7 @@ class SubtitleRetimeTab(_ToolTabBase):
         self._reference_override: ReferenceOverride | None = None
         # alass availability is cached per-config: probing it (resolve_alass +
         # shutil.which / Path.exists) is a PATH scan we must not repeat on every
-        # _alass_available() read. Recomputed only here and in update_config().
+        # _alass_available() read. Recomputed only here and after a config change.
         self._alass_is_available: bool = False
         # Built here (not in the base) so each literal stays in this tab's
         # tr-context — see _ToolTabBase for the rationale.
@@ -189,8 +189,8 @@ class SubtitleRetimeTab(_ToolTabBase):
             self._refresh_pair_preview()
         # A config change is exactly when alass can appear/disappear (in-app
         # download flips alass_location/bin_root, or the user edits the path),
-        # so recompute the cache BEFORE _refresh_engine_state reads it.
-        self._refresh_engine_state()
+        # so the cached verdict is due a recompute.
+        self._queue_engine_check()
 
     # ------------------------------------------------------------------
     # UI construction
@@ -492,7 +492,7 @@ class SubtitleRetimeTab(_ToolTabBase):
         """Probe whether the alass binary is reachable for the current config.
 
         Runs the PATH scan (resolve_alass + shutil.which / Path.exists). Called
-        only from ``__init__`` and ``update_config`` — readers use the cached
+        only from ``__init__`` and after a config change — readers use the cached
         ``self._alass_is_available`` via :meth:`_alass_available`.
         """
         resolved = resolve_alass(config)

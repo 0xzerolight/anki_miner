@@ -287,6 +287,7 @@ class TestKnownWordsIsADataSurface:
         db.add_words(words, source="user")
         dialog = KnownWordsManagerDialog(db)
         qtbot.addWidget(dialog)
+        qtbot.waitUntil(lambda: not dialog._db_jobs, timeout=5000)
         return dialog
 
     def test_rows_use_the_shared_metric(self, qtbot, tmp_path):

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPalette
+from PyQt6.QtWidgets import QWidget
 
 from anki_miner.config import create_default_config
 from anki_miner.gui.i18n import available_languages
@@ -58,6 +59,7 @@ def panel(qapp, qtbot, themes_dir: Path) -> UISettingsPanel:
     )
     p = UISettingsPanel(themes_dir)
     qtbot.addWidget(p)
+    p.show()  # the gallery is built on the first show
     return p
 
 
@@ -73,6 +75,7 @@ class TestThemeGalleryHosting:
     def test_activating_a_card_applies_the_theme_and_emits_state(self, qtbot, tmp_path) -> None:
         p = UISettingsPanel(themes_root=tmp_path)
         qtbot.addWidget(p)
+        p.show()
         with qtbot.waitSignal(p.state_changed) as blocker:
             p.gallery.card("nord").click()
         assert Theme.get_current_mode() == "nord"
@@ -92,6 +95,7 @@ class TestThemeGalleryHosting:
     def test_star_click_toggles_the_favorite(self, qtbot, tmp_path) -> None:
         p = UISettingsPanel(themes_root=tmp_path)
         qtbot.addWidget(p)
+        p.show()
         assert not Theme.is_favorite("nord")
         with qtbot.waitSignal(p.favorites_changed):
             p.gallery.star("nord").click()
@@ -100,9 +104,46 @@ class TestThemeGalleryHosting:
     def test_family_star_favorites_the_whole_family(self, qtbot, tmp_path) -> None:
         p = UISettingsPanel(themes_root=tmp_path)
         qtbot.addWidget(p)
+        p.show()
         p.gallery.family_star("Catppuccin").click()
         assert Theme.is_favorite("catppuccin-mocha")
         assert Theme.is_favorite("catppuccin-latte")
+
+
+class TestGalleryIsBuiltOnFirstShow:
+    """Settings builds every page when it opens, and it opens on another one."""
+
+    def test_hidden_until_shown_then_drawn_from_the_live_theme(self, qtbot, themes_dir: Path, test_config) -> None:
+        Theme.initialize(active="light", favorites=("light",), shipped_dir=themes_dir)
+        p = UISettingsPanel(themes_dir)
+        qtbot.addWidget(p)
+        p.load_from_config(test_config)
+        assert p.gallery.card_keys() == ()
+
+        Theme.set_mode("dark")
+        Theme.set_favorites(("dark",))
+        p.show()
+
+        assert set(p.gallery.card_keys()) == {"light", "dark", "catppuccin-mocha", "catppuccin-latte"}
+        assert p.gallery.selected_key() == "dark"
+        assert p.gallery.star("dark").isChecked()
+        assert not p.gallery.star("light").isChecked()
+
+    def test_built_once(self, panel: UISettingsPanel) -> None:
+        card = panel.gallery.card("dark")
+        panel.hide()
+        panel.show()
+        assert panel.gallery.card("dark") is card
+
+    def test_tab_reaches_the_cards_after_the_pages_buttons(self, panel: UISettingsPanel) -> None:
+        expected = [w for w in panel.gallery.findChildren(QWidget) if w.focusPolicy() != Qt.FocusPolicy.NoFocus]
+        reached = []
+        widget = panel.revert_btn.nextInFocusChain()
+        while len(reached) < len(expected):
+            if widget.focusPolicy() != Qt.FocusPolicy.NoFocus:
+                reached.append(widget)
+            widget = widget.nextInFocusChain()
+        assert expected and reached == expected
 
 
 class TestGalleryStructure:

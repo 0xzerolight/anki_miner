@@ -149,7 +149,7 @@ class SubtitleCreationTab(_ToolTabBase):
         """
         self.config = config
         self.language_label.setText(self._language_display())
-        self._refresh_engine_state()
+        self._queue_engine_check()
 
     # ------------------------------------------------------------------
     # UI construction

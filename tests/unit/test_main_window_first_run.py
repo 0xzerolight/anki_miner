@@ -174,12 +174,14 @@ def test_resource_activation_applies_only_successful_outcomes(main_window, monke
         "anki_miner.gui.utils.resource_setup.apply_download_summary",
         lambda _config, _summary: updated,
     )
-    applied = []
+    applied, repainted = [], []
     monkeypatch.setattr(main_window, "update_config", lambda config, **_kwargs: applied.append(config))
+    monkeypatch.setattr(main_window, "_repaint_resource_chains", lambda: repainted.append(True))
 
     returned = main_window._activate_downloaded_resources(summary)
 
     assert applied == ([updated] if should_apply else [])
+    assert repainted == ([True] if should_apply else [])
     assert returned == (updated if should_apply else None)
 
 

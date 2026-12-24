@@ -129,6 +129,7 @@ def test_activation_clears_only_matching_resource_download_issue(wired_window, m
         lambda config, _summary: config,
     )
     monkeypatch.setattr(window, "update_config", lambda _config: None)
+    monkeypatch.setattr(window, "_repaint_resource_chains", lambda: None)
 
     window._show_resource_download_blocked("Indexed resources are in use.")
     assert window._activate_downloaded_resources(summary) is window.config

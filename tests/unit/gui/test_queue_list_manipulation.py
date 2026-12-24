@@ -181,6 +181,26 @@ def test_hiding_a_row_drops_it_from_the_selection(queue) -> None:
     assert tab._list_items[second].isSelected() is False
 
 
+def test_filtering_refreshes_the_selection_once(queue, monkeypatch) -> None:
+    tab, add = queue
+    kept, *hidden = add("alpha"), add("beta"), add("gamma"), add("delta")
+    _select(tab, [kept, *hidden])
+    calls = []
+    set_selected = tab._row_widgets[kept].set_selected
+    monkeypatch.setattr(
+        tab._row_widgets[kept], "set_selected", lambda value: (calls.append(value), set_selected(value))
+    )
+
+    tab._on_queue_search_changed("alpha")
+
+    assert calls == [True]
+    assert tab._row_widgets[kept].is_selected() is True
+    assert [tab._row_widgets[item].is_selected() for item in hidden] == [False] * 3
+    # The signal is live again afterwards.
+    tab._list_items[kept].setSelected(False)
+    assert tab._row_widgets[kept].is_selected() is False
+
+
 # ---------------------------------------------------------------------------
 # Counter
 # ---------------------------------------------------------------------------

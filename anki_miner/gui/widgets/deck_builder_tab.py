@@ -359,10 +359,12 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         )
         self.skip_known_checkbox.toggled.connect(self._reset_preview_if_idle)
 
-        self.top_n_spinbox.valueChanged.connect(lambda value: self.persist_run_options(deck_builder_top_n=value))
+        self.top_n_spinbox.valueChanged.connect(lambda value: self.persist_run_options_soon(deck_builder_top_n=value))
         self.coverage_spinbox.valueChanged.connect(
-            lambda value: self.persist_run_options(deck_builder_coverage_pct=value)
+            lambda value: self.persist_run_options_soon(deck_builder_coverage_pct=value)
         )
+        self.top_n_spinbox.editingFinished.connect(self.flush_run_options)
+        self.coverage_spinbox.editingFinished.connect(self.flush_run_options)
 
         # After a preview, the numbers follow the selection with no rescan.
         self.mode_combo.currentIndexChanged.connect(self._refresh_preview)
@@ -655,6 +657,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         """
         if still_running(self.worker_thread):
             return
+        self.flush_run_options()
         self.clear_screen_issue()
         request = self._build_request()
         if request is None:
@@ -1011,13 +1014,13 @@ class DeckBuilderTab(FolderSeriesScreenBase):
 
         The selection controls are re-seeded only when the incoming config's
         deck_builder_* values differ from the live widgets: this tab's own
-        persist comes straight back through here on every keystroke, and
+        persist comes straight back through here while the user types, and
         re-seeding the spinbox being typed into reformats it mid-edit.
 
         Args:
             config: New configuration
         """
-        self._adopt_offset_config(config)
+        self._adopt_offset_config(self.with_unsaved_run_options(config))
         self._apply_secondary_gate()
         if self._selection_differs_from_widgets():
             self._seed_selection_controls()

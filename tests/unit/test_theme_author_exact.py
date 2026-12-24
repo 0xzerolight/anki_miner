@@ -157,6 +157,7 @@ def panel(qapp, qtbot, themes_dir: Path) -> UISettingsPanel:
     Theme.initialize(active="clear", favorites=("clear",), shipped_dir=themes_dir)
     p = UISettingsPanel(themes_dir)
     qtbot.addWidget(p)
+    p.show()  # the gallery is built on the first show
     return p
 
 
