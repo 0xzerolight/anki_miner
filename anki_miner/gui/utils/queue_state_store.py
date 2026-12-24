@@ -58,9 +58,11 @@ logger = logging.getLogger(__name__)
 #: discarding is re-adding rows.
 SCHEMA_VERSION = 1
 
-#: A 200-item queue of paths is a few tens of KiB. A megabyte is generous and
-#: still bounds what a corrupt or hostile file can make the parser do.
-MAX_BYTES = 1024 * 1024
+#: Must hold :data:`MAX_ITEMS` rows, or ``load`` refuses what ``save`` wrote. A
+#: subtitle row stores its file name four times and JSON spends six bytes on each
+#: non-ASCII letter, so 500 long names pass 1 MiB. Still bounds what a corrupt or
+#: hostile file can make the parser do.
+MAX_BYTES = 8 * 1024 * 1024
 
 #: Rows past this are dropped on save. A queue longer than this is a bug, and
 #: restoring one would take longer than rebuilding it.
