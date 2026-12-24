@@ -310,3 +310,20 @@ def test_memory_error_is_not_swallowed(tmp_path, connector):
     connector(MemoryError())
     with pytest.raises(MemoryError):
         make(tmp_path).fetch("knjiga", "")
+
+
+def test_a_dead_service_is_asked_three_times(tmp_path, connector):
+    fake = connector(*[TimeoutError("timed out")] * 3)
+    fetcher = make(tmp_path)
+    for word in ("ein", "zwei", "drei", "vier", "fünf"):
+        assert fetcher.fetch(word, "") is None
+    assert len(fake.calls) == 3
+    assert fetcher.breaker.stopped
+
+
+def test_a_refusal_is_an_answer(tmp_path, connector):
+    fake = connector(*[forbidden() for _ in range(5)])
+    fetcher = make(tmp_path)
+    for word in ("ein", "zwei", "drei", "vier", "fünf"):
+        fetcher.fetch(word, "")
+    assert len(fake.calls) == 5

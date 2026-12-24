@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
+import requests
 
 from anki_miner.services import edge_tts_audio_fetcher as edge
 from anki_miner.services.audio_fetch_common import reset_fetch_outcome_rate_limit
@@ -586,3 +587,17 @@ def test_papago_missing_id_logs_no_audio_url(tmp_path, caplog):
     with caplog.at_level(logging.DEBUG, logger=SENTENCE_MODULE):
         assert fetcher.fetch(_SENTENCE) is None
     assert "reason=no_audio_url" in caplog.records[-1].getMessage()
+
+
+def test_a_dead_papago_is_asked_three_times_until_the_next_run(tmp_path):
+    fetcher = PapagoSentenceTtsFetcher(cache_dir=tmp_path, delay=0)
+    fetcher._session = MagicMock()
+    fetcher._session.post.side_effect = requests.exceptions.ConnectionError("refused")
+    chain = ChainedSentenceAudioFetcher([fetcher])
+    for n in range(5):
+        assert chain.fetch(f"文{n}") is None
+    assert fetcher._session.post.call_count == 3
+    assert chain.newly_stopped() == ["Papago"]
+    chain.start_run()
+    chain.fetch("文0")
+    assert fetcher._session.post.call_count == 4

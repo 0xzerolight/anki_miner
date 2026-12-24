@@ -1833,3 +1833,55 @@ class TestChainedHasCachedCandidates:
         chain.has_cached_candidates([("食べる", "たべる")])
 
         assert second.probes == []
+
+
+class TestJPod101StopsAskingADeadSite:
+    """Three requests in a row without an answer end the asking until the next run."""
+
+    @staticmethod
+    def _down():
+        return requests.exceptions.ConnectTimeout("connect timed out")
+
+    def test_a_dead_site_is_asked_three_times(self, tmp_path):
+        fetcher = JPod101AudioFetcher(cache_dir=tmp_path, delay=0)
+        chain = ChainedExpressionAudioFetcher([fetcher])
+        with patch("requests.Session.get", return_value=_response()):
+            cached = chain.fetch("猫", "ねこ")
+        with patch("requests.Session.get", side_effect=self._down()) as get:
+            for word in "一二三四五":
+                assert chain.fetch(word, "よみ") is None
+            assert chain.fetch("猫", "ねこ") == cached  # what is on disk is still served
+        assert get.call_count == 3
+        assert fetcher.stats()["timeout"] == 3
+        assert not list(tmp_path.glob("*.miss"))
+        assert chain.newly_stopped() == ["JapanesePod101"]
+        assert chain.newly_stopped() == []  # said once
+
+    def test_the_next_run_asks_again(self, tmp_path):
+        chain = ChainedExpressionAudioFetcher([JPod101AudioFetcher(cache_dir=tmp_path, delay=0)])
+        with patch("requests.Session.get", side_effect=self._down()):
+            for word in "一二三四":
+                chain.fetch(word, "よみ")
+        chain.start_run()
+        with patch("requests.Session.get", return_value=_response()):
+            assert chain.fetch("一", "よみ") is not None
+        assert chain.newly_stopped() == []
+
+    @pytest.mark.parametrize("answer", [_response(), _response(status_code=503)])
+    def test_any_answer_starts_the_count_again(self, tmp_path, answer):
+        fetcher = JPod101AudioFetcher(cache_dir=tmp_path, delay=0)
+        outcomes = [self._down(), self._down(), answer, self._down(), self._down(), answer]
+        with patch("requests.Session.get", side_effect=outcomes) as get:
+            for word in "一二三四五六":
+                fetcher.fetch(word, "よみ")
+        assert get.call_count == 6
+        assert not fetcher.breaker.stopped
+
+    def test_a_body_that_stalls_every_time_counts_as_no_answer(self, tmp_path):
+        stalled = _response()
+        stalled.iter_content.side_effect = requests.exceptions.ConnectionError("Read timed out.")
+        fetcher = JPod101AudioFetcher(cache_dir=tmp_path, delay=0)
+        with patch("requests.Session.get", return_value=stalled) as get:
+            for word in "一二三四":
+                fetcher.fetch(word, "よみ")
+        assert get.call_count == 3

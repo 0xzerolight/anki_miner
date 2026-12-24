@@ -403,6 +403,72 @@ def classify_request_exception(exc: BaseException) -> str:
     return "connection"
 
 
+def got_no_answer(exc: BaseException) -> bool:
+    """Whether *exc* means the site never answered: unreachable, TLS failure or timeout."""
+    return isinstance(exc, (requests.exceptions.ConnectionError, requests.exceptions.Timeout))
+
+
+class SourceBreaker:
+    """Stops one online audio source for the rest of a run once it has stopped answering.
+
+    A site that is down costs every word its full request timeout again. After
+    ``LIMIT`` requests in a row without an answer the fetcher asks no more
+    (cached words are still served); any answer, even an HTTP error, starts the
+    count again. ``reset`` begins the next run. No ``.miss`` marker is written,
+    so the words are asked again then.
+    """
+
+    LIMIT = 3
+
+    def __init__(self, name: str) -> None:
+        #: The source as the Activity Log names it.
+        self.name = name
+        self.reset()
+
+    def reset(self) -> None:
+        self._in_a_row = 0
+        self.stopped = False
+        #: Set by :func:`newly_stopped`, so a stop is reported once.
+        self.reported = False
+
+    def answered(self) -> None:
+        self._in_a_row = 0
+
+    def failed(self) -> None:
+        self._in_a_row += 1
+        if self._in_a_row >= self.LIMIT and not self.stopped:
+            self.stopped = True
+            log_summary(
+                logger,
+                "Audio source stopped for this run",
+                level=logging.WARNING,
+                source=self.name,
+                unanswered=self._in_a_row,
+            )
+
+
+def newly_stopped(fetchers: "Sequence[object]") -> list[str]:
+    """The names of member sources whose breaker tripped since the last call."""
+    names: list[str] = []
+    for fetcher in fetchers:
+        breaker = getattr(fetcher, "breaker", None)
+        if isinstance(breaker, SourceBreaker) and breaker.stopped and not breaker.reported:
+            breaker.reported = True
+            names.append(breaker.name)
+    return names
+
+
+def start_run_all(fetchers: "Sequence[object]") -> None:
+    """Begin a new run on every member: re-arm its breaker, call its ``start_run()`` if it has one."""
+    for fetcher in fetchers:
+        breaker = getattr(fetcher, "breaker", None)
+        if isinstance(breaker, SourceBreaker):
+            breaker.reset()
+        start_run = getattr(fetcher, "start_run", None)
+        if callable(start_run):
+            start_run()
+
+
 def download_audio_to_cache(
     session: "requests.Session",
     url: str,
@@ -415,6 +481,7 @@ def download_audio_to_cache(
     source: str = "",
     word: str = "",
     reading: str = "",
+    breaker: SourceBreaker | None = None,
 ) -> Path | None:
     """GET *url*, validate it is audio, and atomically cache it as ``<stem><ext>``.
 
@@ -434,7 +501,8 @@ def download_audio_to_cache(
     cache-hit check.
 
     *source*, *word* and *reading* only label the outcome log lines
-    (``log_fetch_outcome``); they never reach the request.
+    (``log_fetch_outcome``); they never reach the request. *breaker* is told
+    whether the site answered.
     """
 
     def _bump(key: str) -> None:
@@ -445,6 +513,8 @@ def download_audio_to_cache(
         response = session.get(url, timeout=timeout, stream=True)
         try:
             if response.status_code != 200:
+                if breaker is not None:
+                    breaker.answered()
                 _bump("http_status")
                 log_fetch_outcome(logger, source, word, reading, url, status=response.status_code, reason="http_status")
                 return None
@@ -461,6 +531,8 @@ def download_audio_to_cache(
                     return None
                 chunks.append(chunk)
             body = b"".join(chunks)
+            if breaker is not None:
+                breaker.answered()
 
             if not body:
                 _bump("connection")
@@ -521,6 +593,8 @@ def download_audio_to_cache(
         finally:
             response.close()
     except (requests.RequestException, OSError) as exc:
+        if breaker is not None and got_no_answer(exc):
+            breaker.failed()
         _bump(classify_request_exception(exc))
         log_fetch_outcome(
             logger,

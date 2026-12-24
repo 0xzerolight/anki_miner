@@ -529,3 +529,20 @@ class TestCustomHasCached:
         fetcher.has_cached("食べる", "たべる")
 
         fetcher._session.get.assert_not_called()
+
+
+@pytest.mark.parametrize("kind", ["custom", "custom_json"])
+def test_a_dead_custom_server_is_asked_three_times_and_named_by_host(tmp_path, kind):
+    fetcher = CustomAudioFetcher(
+        url_template="http://localhost:5050/?term={term}&key=SECRET",
+        kind=kind,
+        cache_dir=tmp_path,
+        file_prefix="custom_x",
+        delay=0,
+    )
+    fetcher._session = MagicMock()
+    fetcher._session.get.side_effect = requests.exceptions.ConnectionError("refused")
+    for word in "一二三四五":
+        assert fetcher.fetch(word, "よみ") is None
+    assert fetcher._session.get.call_count == 3
+    assert fetcher.breaker.name == "localhost:5050"

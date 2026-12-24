@@ -303,10 +303,11 @@ class _QueueMiningTabBase(MiningTabBase):
             # The same goes for the dictionary images sent in earlier runs: Anki
             # may have another profile open now, or have deleted unused media.
             self._processor.anki_service.forget_sent_dict_media()
-            # The Wikimedia breaker lasts one run; duck-typed like close().
-            start_run = getattr(self._processor.expression_audio_fetcher, "start_run", None)
-            if callable(start_run):
-                start_run()
+            # A stopped audio source stays stopped for one run; duck-typed like close().
+            for fetcher in (self._processor.expression_audio_fetcher, self._processor.sentence_audio_fetcher):
+                start_run = getattr(fetcher, "start_run", None)
+                if callable(start_run):
+                    start_run()
 
         # Snapshot BEFORE constructing the worker so all idx-based signal handlers
         # resolve against a frozen list that survives mid-run removals.

@@ -1120,6 +1120,13 @@ class TestCachedProcessorVocabulary:
 
         assert session.get.call_count == 2
 
+    def test_a_new_run_starts_both_audio_chains_again(self, tab, tmp_path):
+        processor = tab._processor
+        _add_pair(tab, tmp_path)
+        tab._on_mine_clicked()
+        processor.expression_audio_fetcher.start_run.assert_called_once_with()
+        processor.sentence_audio_fetcher.start_run.assert_called_once_with()
+
     def test_a_new_run_sends_dictionary_images_again(self, tab, test_config, tmp_path):
         """The collection may have changed since the last run (another Anki profile, unused media deleted)."""
         media_dir = tmp_path / "dicts" / "d1" / "media"
