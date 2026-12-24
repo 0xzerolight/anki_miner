@@ -57,6 +57,10 @@ _PLAYLIST_UNAVAILABLE_TITLES = {"[Private video]", "[Deleted video]"}
 
 _YTDLP_FETCH_TIMEOUT_S = 3 * 60 * 60
 
+# yt-dlp's own lines naming the subtitle it is about to fetch, and each file it opens.
+_SUBTITLE_LINE = "[info] Writing video subtitles to: "
+_DESTINATION_LINE = "[download] Destination: "
+
 # Max video height (px) fetched from YouTube; the format selector caps both the
 # video and best-fallback streams. Was the hidden `config.youtube_max_height`
 # knob (ARC-004: inlined, never surfaced in any panel).
@@ -625,18 +629,26 @@ class YouTubeFetcherService:
 
         tail: collections.deque[str] = collections.deque(maxlen=50)
         postprocessing_seen = False
+        subtitle_path: str | None = None
+        in_subtitle = False
 
         def handle_line(line: str) -> None:
-            nonlocal postprocessing_seen
+            nonlocal postprocessing_seen, subtitle_path, in_subtitle
             # A pure progress line is not a diagnostic; keeping it would evict
             # the yt-dlp error this tail exists to carry. See is_progress_only.
             if not ytdlp_invocation.is_progress_only(line):
                 tail.append(line)
+            # yt-dlp counts every file from 0 to 100% and fetches the subtitle
+            # first; its share says nothing about the video, so it shows none.
+            if line.startswith(_SUBTITLE_LINE):
+                subtitle_path = line.removeprefix(_SUBTITLE_LINE).strip()
+            elif line.startswith(_DESTINATION_LINE):
+                in_subtitle = line.removeprefix(_DESTINATION_LINE).strip() == subtitle_path
             m = ytdlp_invocation.PROGRESS_RE.search(line)
             if m is not None:
                 if progress_cb is not None:
                     downloaded_s, total_s = m.group(1), m.group(2)
-                    if total_s == "NA":
+                    if total_s == "NA" or in_subtitle:
                         progress_cb(QCoreApplication.translate("YouTubeFetcher", "Downloading video"), None)
                     else:
                         try:

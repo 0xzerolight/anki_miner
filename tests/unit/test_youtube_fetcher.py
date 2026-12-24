@@ -1603,6 +1603,33 @@ class TestFetchVideoProgress:
             )
         assert calls == [("Downloading video", 0.5)]
 
+    def test_the_subtitle_file_is_not_a_share_of_the_video(
+        self, service: YouTubeFetcherService, tmp_path: Path
+    ) -> None:
+        """yt-dlp reports each file on its own, and writes the subtitle before the video."""
+        _make_happy_outputs(tmp_path)
+        lines = [
+            f"[info] Writing video subtitles to: {tmp_path}/abc123.ja.srt",
+            f"[download] Destination: {tmp_path}/abc123.ja.srt",
+            "[ankimine_dl] 1024 1024",
+            f"[download] Destination: {tmp_path}/abc123.f136.mp4",
+            "[ankimine_dl] 256 1024",
+        ]
+        calls: list[tuple[str, float | None]] = []
+
+        with (
+            patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("subprocess.Popen", return_value=_FakePopen(lines, returncode=0)),
+        ):
+            service.fetch_video(
+                "https://youtu.be/abc123",
+                "abc123",
+                tmp_path,
+                "manual_only",
+                progress_cb=lambda label, frac: calls.append((label, frac)),
+            )
+        assert calls == [("Downloading video", None), ("Downloading video", 0.25)]
+
     def test_postprocess_detection_fires_once(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
         _make_happy_outputs(tmp_path)
         lines = [
