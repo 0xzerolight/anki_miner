@@ -881,6 +881,28 @@ class TestGetGlossariesBatchFastPath:
         assert results == ["<div>ひく</div>", "<div>はじく</div>"]
         assert calls == [[("弾く", "ひく")], [("弾く", "はじく")]]
 
+    def test_number_counter_front_takes_its_counter_entry_by_the_counter_reading(self, test_config):
+        # As the Definition: 人 read にん opens on 'counter for people', where the
+        # reading-free miss ladder can open on 'person'.
+        provider = make_batch_offline_provider("reading-aware")
+        provider.lookup_many.side_effect = lambda pairs, scope_homographs=True: {
+            word: f"<div>{word}:{reading}</div>" for word, reading in pairs if word == "人"
+        }
+        provider.lookup_fallback.side_effect = lambda w, c, **kw: f"<div>{w}</div>" if w == "人" else None
+        service = DefinitionService(test_config, providers=[provider])
+
+        assert service.get_glossaries_batch([("4人", "よにん")], None, {"4人": ("4人", None)}) == ["<div>人:にん</div>"]
+
+    def test_counter_entry_only_where_the_ladder_has_the_counter_rung(self, test_config):
+        class NoCounterLadder:
+            def candidates(self, word, orth_base, ctype):
+                return []
+
+        provider = make_batch_offline_provider("zh", table={"本": "<div>book</div>"})
+        service = DefinitionService(test_config, providers=[provider], lookup=NoCounterLadder())
+
+        assert service.get_glossaries_batch([("三本", "sān běn")]) == [None]
+
     def test_lemma_context_forwarded_to_offline_glossary_providers(self, test_config):
         """Glossary batch threads the token lemma exactly like the definition
         batch, so a kana front's concatenated glossary scopes to its lexeme."""
@@ -1223,12 +1245,23 @@ class TestLookupAllOffline:
     def test_counter_rung_only_for_a_number_word_no_dictionary_lists(self, test_config):
         # 一人 has its own entry, so the pane leaves out 人's (-ian, person);
         # 4人 has none, so 人's entry is its definition.
-        provider = make_batch_provider("jmdict", table={"一人": "<div>one person</div>"})
+        provider = make_batch_provider("jmdict", table={"一人": "<div>one person</div>", "人": "<div>人</div>"})
         provider.lookup_fallback.side_effect = lambda w, c, **kw: f"<div>{w}</div>" if w == "人" else None
         service = DefinitionService(test_config, providers=[provider])
 
         assert service.lookup_all_offline("一人") == [("jmdict", "<div>one person</div>")]
         assert service.lookup_all_offline("4人") == [("jmdict", "<div>人</div>")]
+
+    def test_counter_rung_reads_the_counter_like_the_card(self, test_config):
+        # The pane beside a 4人 card opens on 人 read にん, as its Definition does.
+        provider = make_batch_provider("jmdict")
+        provider.lookup_many.side_effect = lambda pairs, scope_homographs=True: {
+            word: f"<div>{word}:{reading}</div>" for word, reading in pairs if word == "人"
+        }
+        provider.lookup_fallback.side_effect = lambda w, c, **kw: f"<div>{w}</div>" if w == "人" else None
+        service = DefinitionService(test_config, providers=[provider])
+
+        assert service.lookup_all_offline("4人") == [("jmdict", "<div>人:にん</div>")]
 
 
 def _profile_provider(tmp_path: Path, code: str, rows: list[DictRow]) -> IndexedDictProvider:
