@@ -18,6 +18,15 @@ def test_a_saved_light_theme_stays_light(tmp_path, monkeypatch):
     config_file = tmp_path / "gui_config.json"
     monkeypatch.setattr(GUIConfigManager, "CONFIG_FILE", config_file)
     GUIConfigManager.save_config(replace(AnkiMinerConfig(), theme="light"))
-    # Every save writes the field, which is why no install needs a shim.
     assert json.loads(config_file.read_text(encoding="utf-8"))["theme"] == "light"
+    assert GUIConfigManager.load_config().theme == "light"
+
+
+def test_a_config_from_before_the_theme_setting_stays_light(tmp_path, monkeypatch):
+    config_file = tmp_path / "gui_config.json"
+    monkeypatch.setattr(GUIConfigManager, "CONFIG_FILE", config_file)
+    GUIConfigManager.save_config(AnkiMinerConfig())
+    stored = json.loads(config_file.read_text(encoding="utf-8"))
+    del stored["theme"]
+    config_file.write_text(json.dumps(stored), encoding="utf-8")
     assert GUIConfigManager.load_config().theme == "light"

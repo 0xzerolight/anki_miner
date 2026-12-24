@@ -374,6 +374,11 @@ class GUIConfigManager:
         ):
             cls._archive_future_schema_config(path, schema_version)
 
+        # A file from before the theme setting (v2.4.2 and older) belongs to an
+        # install that has always been light; only a fresh install starts dark.
+        # Not in _migrate_dict: an import without a theme keeps the current one.
+        config_dict.setdefault("theme", "light")
+
         # LOAD path runs schema migrations for existing gui_config.json files.
         # Import handles its provenance-aware shims after this shared migration
         # so absent overlay keys cannot be synthesized.
