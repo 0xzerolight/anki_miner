@@ -485,11 +485,11 @@ QComboBox::down-arrow:disabled {
     image: url("${glyph-chevron-disabled}");
 }
 
+/* The popup window already draws a frame; a second one here showed inside it. */
 QComboBox QAbstractItemView {
-    border: 1px solid;
-    border-radius: ${border-radius-default}px;
+    border: none;
     selection-background-color: transparent;
-    padding: ${spacing-xxs}px;
+    padding: 0 ${spacing-xxs}px;
 }
 
 QComboBox QAbstractItemView::item {
@@ -1280,6 +1280,19 @@ QComboBox QAbstractItemView {
     background-color: ${color-surface};
     color: ${color-text};
     border-color: ${color-border};
+}
+
+/* Fusion paints a combo's popup rows as menu items of the combo itself, so these
+   two rules, not the QAbstractItemView::item ones, colour them. Both are needed:
+   with only the selected one, its text shifts sideways to make room for the tick. */
+QComboBox::item {
+    background-color: ${color-surface};
+    color: ${color-text};
+}
+
+QComboBox::item:selected {
+    background-color: ${color-table-selected-bg};
+    color: ${color-table-selected-text};
 }
 
 QComboBox QAbstractItemView::item:hover {
