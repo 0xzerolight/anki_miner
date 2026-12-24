@@ -393,7 +393,8 @@ class DeckFilterTab(_AnkiPlanTabBase):
         for name in inspection.field_names:
             self.expression_combo.addItem(name)
             self.reading_combo.addItem(name)
-        self._set_field_combos_enabled(bool(inspection.field_names))
+        # Locked while a run is active, like every other option; its end unlocks them.
+        self._set_field_combos_enabled(bool(inspection.field_names) and self.worker_thread is None)
         self.field_row.setVisible(bool(inspection.field_names))
         if inspection.note_count == 0:
             self.deck_info_label.setText(self.tr("The selected deck has no notes."))
