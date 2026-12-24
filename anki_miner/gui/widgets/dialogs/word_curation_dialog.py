@@ -1302,8 +1302,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         for column in shown:
             header_view.resizeSection(column, width)
 
-    def _on_section_resized(self, column: int, _old: int, _new: int) -> None:
-        if column not in _PROSE_COLUMNS:
+    def _on_section_resized(self, column: int, old: int, new: int) -> None:
+        # A prose column going to or from zero was hidden or shown.
+        if column not in _PROSE_COLUMNS or not (old and new):
             self._prose_timer.start()
 
     def _column_menu_actions(self) -> dict[int, QAction]:
