@@ -508,9 +508,9 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
         if subtitle_paths:
             self._add_paths(subtitle_paths)
         if manga_seen:
-            self.log_widget.append_info(self.tr("Manga is mined in the Manga tab."))
+            self._report_refusal(self.tr("Manga is mined in the Manga tab."))
         if novel_seen:
-            self.log_widget.append_info(self.tr("Novels are mined in the Novels tab."))
+            self._report_refusal(self.tr("Novels are mined in the Novels tab."))
         event.acceptProposedAction()
 
     # ------------------------------------------------------------------

@@ -68,7 +68,7 @@ class VolumeTab(_AnkiPlanTabBase):
             cancelling=self.tr("Cancelling…"),
             cancelled=self.tr("Cancelled."),
             settings_changed=self.tr("Settings changed since this scan; re-scan before applying."),
-            couldnt_fetch_decks=self.tr("Couldn't fetch deck names from Anki — scanning all decks."),
+            couldnt_fetch_decks=self.tr("Couldn't fetch deck names from Anki — is Anki running?"),
             worker_failed=self.tr("Volume could not finish."),
         )
         self.worker_thread: VolumeScanWorker | VolumeApplyWorker | None = None
@@ -292,7 +292,7 @@ class VolumeTab(_AnkiPlanTabBase):
         if count := plan.skip_count(SkipReason.MISSING):
             parts.append(self.tr("%n clip(s) skipped — not in Anki's media.", "", count))
         if count := plan.skip_count(SkipReason.UNREADABLE):
-            parts.append(self.tr("%n clip(s) skipped — could not be read (see log).", "", count))
+            parts.append(self.tr("%n clip(s) skipped — could not be read.", "", count))
         return " ".join(parts)
 
     # ------------------------------------------------------------------
@@ -320,11 +320,11 @@ class VolumeTab(_AnkiPlanTabBase):
         self._drop_plan()
         parts = []
         if result.failed:
-            parts.append(
-                self.tr(
-                    "Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.",
-                    "",
-                    len(result.failed),
+            parts.append(self.tr("Finished with errors."))
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=self.tr("%n clip(s) could not be replaced; scan again to retry.", "", len(result.failed)),
+                    details="\n".join(result.failed),
                 )
             )
             self._run_failed = True
@@ -353,4 +353,4 @@ class VolumeTab(_AnkiPlanTabBase):
         self._run_failed = True
         self._set_running(False)
         self._set_run_line("")
-        self.show_screen_issue(ScreenIssue(summary=self._strings.worker_failed, details=message))
+        self._show_worker_failure(message)

@@ -61,7 +61,7 @@ class VideoOcrWorker(FileQueueWorker):
         out_dir = self._output_dir if self._output_dir is not None else video.parent
         out_srt = resolve_output_path(out_dir, video.stem + ".srt")
         if out_srt.exists() and not self._overwrite:
-            message = self.tr("Skipped, exists")
+            message = self.tr("already exists")
             self.file_progress.emit(idx, 100, message)
             self.file_skipped.emit(idx, out_srt, message)
             return
@@ -99,7 +99,7 @@ class VideoOcrWorker(FileQueueWorker):
             self.file_progress.emit(idx, 100, self.tr("Done"))
             self.file_finished.emit(idx, result.out_srt, None)
         elif status is VideoOcrStatus.NO_TEXT:
-            self.file_skipped.emit(idx, video, self.tr("No subtitles found in the region"))
+            self.file_skipped.emit(idx, video, self.tr("no subtitles found in the region"))
         elif status is VideoOcrStatus.DECODE_FAILED:
             logger.warning("video_ocr_worker: %s: %s", video, result.detail)
             self.file_finished.emit(idx, None, tr_format(self.tr("Could not read the video %1"), video.name))

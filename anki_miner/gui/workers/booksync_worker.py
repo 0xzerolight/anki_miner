@@ -171,7 +171,7 @@ class BookSyncWorker(FileQueueWorker):
                 )
                 return
         if self._book is None:
-            self.file_skipped.emit(idx, audio_path, self.tr("Its book could not be loaded"))
+            self.file_skipped.emit(idx, audio_path, self.tr("its book could not be loaded"))
             return
         out_dir = self._output_dir if self._output_dir is not None else audio_path.parent
         if self._output_dir is not None and job.out_subdir is not None:
@@ -179,7 +179,7 @@ class BookSyncWorker(FileQueueWorker):
         out_srt = resolve_output_path(out_dir, audio_path.stem + ".srt")
         if out_srt.exists() and not self._overwrite:
             logger.debug("booksync_worker: skipped %s (exists)", out_srt)
-            msg = self.tr("Skipped, exists")
+            msg = self.tr("already exists")
             self.file_progress.emit(idx, 100, msg)
             self.file_skipped.emit(idx, out_srt, msg)
             return
@@ -247,6 +247,7 @@ class BookSyncWorker(FileQueueWorker):
     def _emit_result(self, idx: int, audio_path: Path, result: BookSyncResult) -> None:
         name = audio_path.name
         status = result.status
+        self.item_status = status
         if status is BookSyncStatus.SUCCESS:
             self._speech_seconds += result.speech_seconds
             self._matched_seconds += result.matched_seconds
@@ -263,7 +264,7 @@ class BookSyncWorker(FileQueueWorker):
         elif status is BookSyncStatus.CANCELLED:
             pass  # run-level outcome; the tab's status label already says Cancelled
         elif status is BookSyncStatus.NO_SPEECH:
-            self.file_skipped.emit(idx, audio_path, self.tr("No speech detected"))
+            self.file_skipped.emit(idx, audio_path, self.tr("no speech detected"))
         elif status is BookSyncStatus.NO_MATCH:
             self.file_finished.emit(idx, None, tr_format(self.tr("Nothing in %1 matched the book"), name))
         elif status is BookSyncStatus.EXTRACTION_FAILED:

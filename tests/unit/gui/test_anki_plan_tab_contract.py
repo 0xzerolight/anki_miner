@@ -102,7 +102,7 @@ SCREENS = {
         apply_worker="BackfillApplyWorker",
         plan=_backfill_plan,
         applying="Applying…",
-        fetch_failed="Couldn't fetch deck names from Anki — scanning all decks.",
+        fetch_failed="Couldn't fetch deck names from Anki — is Anki running?",
         settings_changed="Settings changed since this scan; re-scan before applying.",
         worker_failed_log="Card Backfill worker failed:",
         fetch_failed_log="Card Backfill deck fetch degraded:",
@@ -134,7 +134,7 @@ SCREENS = {
         apply_worker="VolumeApplyWorker",
         plan=_volume_plan,
         applying="Applying…",
-        fetch_failed="Couldn't fetch deck names from Anki — scanning all decks.",
+        fetch_failed="Couldn't fetch deck names from Anki — is Anki running?",
         settings_changed="Settings changed since this scan; re-scan before applying.",
         worker_failed_log="Volume worker failed:",
         fetch_failed_log="Volume deck fetch degraded:",
@@ -540,6 +540,11 @@ class TestWorkerError:
         assert issue.details == "Scan failed: boom"
         assert tab._run_failed is True
         assert tab.scan_button.isEnabled()
+
+    def test_a_closed_anki_is_named(self, tab):
+        tab._on_worker_error("Scan failed: Cannot connect to AnkiConnect. Is Anki running?")
+
+        assert _issue(tab).summary == "Cannot connect to AnkiConnect. Is Anki running?"
 
 
 class TestCloseWorkers:

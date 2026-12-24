@@ -151,6 +151,7 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to each video"),
             task_title=self.tr("Video OCR"),
+            skipped_single_line=lambda name, reason: tr_format(self.tr("No subtitles saved — %1: %2."), name, reason),
         )
         # F-18: the single video's image subtitle tracks, listed off the GUI
         # thread once its path settles. The generation drops a stale listing.
@@ -685,7 +686,11 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         out_dir = self._custom_output_dir
         # None writes each .srt next to its video, so check the first video's folder.
         check_dir = out_dir if out_dir is not None else files[0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.ocr_button.setEnabled(True)
             return
         self._begin_tool_run(len(files))

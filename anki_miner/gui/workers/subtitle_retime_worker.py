@@ -146,7 +146,7 @@ class SubtitleRetimeWorker(FileQueueWorker):
 
         if out_sub.exists() and not self._overwrite:
             logger.debug("subtitle_retime_worker: skipped %s (exists)", out_sub)
-            msg = self.tr("Skipped, exists")
+            msg = self.tr("already exists")
             self._emit(self.file_progress, idx, 100, msg)
             self._emit(self.file_skipped, idx, out_sub, msg)
             return

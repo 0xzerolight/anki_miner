@@ -611,7 +611,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         self._drop_plan()
         parts = [tr_format(self.tr('Copied %n note(s) into "%1".', "", result.created), target)]
         if result.not_created:
-            parts.append(self.tr("%n note(s) were not accepted by Anki (see log).", "", result.not_created))
+            parts.append(self.tr("%n note(s) were not accepted by Anki.", "", result.not_created))
             self._run_failed = True
         self._set_run_line(" ".join(parts))
 
@@ -646,4 +646,4 @@ class DeckFilterTab(_AnkiPlanTabBase):
         self._run_failed = True
         self._set_running(False)
         self._set_run_line("")
-        self.show_screen_issue(ScreenIssue(summary=self._strings.worker_failed, details=message))
+        self._show_worker_failure(message)

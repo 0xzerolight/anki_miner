@@ -44,6 +44,7 @@ from anki_miner.gui.workers.subtitle_gen_worker import SubtitleGenWorker
 from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.services.asr import _engine
 from anki_miner.services.asr.model_availability import usable_model_installed
+from anki_miner.services.asr.subtitle_generation import SubtitleGenStatus
 from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.i18n import tr_format
 
@@ -118,6 +119,9 @@ class SubtitleCreationTab(_ToolTabBase):
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to source media"),
             task_title=self.tr("Subtitle generation"),
+            skipped_single_line=lambda name, reason: tr_format(
+                self.tr("No subtitles generated — %1: %2."), name, reason
+            ),
         )
 
         self._setup_ui()
@@ -125,6 +129,11 @@ class SubtitleCreationTab(_ToolTabBase):
 
     def _item_total(self) -> int:
         return self._total_files
+
+    def _item_status_summary(self, status: object) -> str | None:
+        if status is SubtitleGenStatus.EXTRACTION_FAILED:
+            return self.tr("The audio in this file could not be read.")
+        return None
 
     # ------------------------------------------------------------------
     # Config refresh
@@ -361,7 +370,11 @@ class SubtitleCreationTab(_ToolTabBase):
         # Pre-run writable check.  When out_dir is None every output lands
         # next to its source media, so check the first source file's parent.
         check_dir = out_dir if out_dir is not None else video_files[0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.generate_button.setEnabled(True)
             return
 

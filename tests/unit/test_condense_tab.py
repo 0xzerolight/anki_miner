@@ -490,7 +490,7 @@ def test_folder_mode_subfolder_unmatched_logs_warning(qtbot, tmp_path):
     assert result[0] == [CondenseItem(m1, s1)]
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 2" in log_text
-    assert "Unmatched media files: 1." in log_text
+    assert "No subtitle found for: ep02.mkv." in log_text
     assert tab.issue_banner().current_issue() is None
 
 
@@ -520,7 +520,27 @@ def test_folder_mode_subfolder_sidecars_are_not_counted_as_media(qtbot, tmp_path
     assert result[0] == [CondenseItem(m1, s1)]
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 1" in log_text
-    assert "Unmatched" not in log_text
+    assert "No subtitle found" not in log_text
+
+
+def test_folder_mode_empty_media_folder_does_not_blame_the_subtitles(qtbot, tmp_path):
+    media_folder = tmp_path / "media"
+    sub_folder = tmp_path / "subs"
+    media_folder.mkdir()
+    sub_folder.mkdir()
+    (sub_folder / "ep01.srt").write_text("1\n")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.media_folder_selector.set_path(str(media_folder))
+    tab.subtitle_folder_selector.set_path(str(sub_folder))
+
+    result: list[list[CondenseItem]] = []
+    tab._collect_folder_items_async(result.append)
+    qtbot.waitUntil(lambda: bool(result), timeout=3000)
+
+    assert result == [[]]
+    assert tab.issue_banner().current_issue().summary == "No media files were found in that folder."
+    assert "Matched" not in tab.log_widget.text_edit.toPlainText()
 
 
 def test_folder_mode_subfolder_no_pairs_warns(qtbot, tmp_path):

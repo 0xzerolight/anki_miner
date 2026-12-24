@@ -169,7 +169,7 @@ class TestDeckDropdown:
         assert record.levelno == logging.WARNING
         assert message in record.getMessage()
         assert tab.deck_combo.count() == 1
-        assert "all decks" in tab.issue_banner().current_issue().summary.lower()
+        assert "is anki running?" in tab.issue_banner().current_issue().summary.lower()
 
     def test_incomplete_field_mapping_is_logged(self, tab, caplog):
         fields = dict(tab.config.anki_fields)

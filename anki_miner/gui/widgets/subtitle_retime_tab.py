@@ -704,7 +704,11 @@ class SubtitleRetimeTab(_ToolTabBase):
         # Pre-run writable check. When out_dir is None every output lands
         # next to its source video, so check the first video's parent.
         check_dir = out_dir if out_dir is not None else pairs[0][0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.retime_button.setEnabled(True)
             return
 
@@ -811,6 +815,10 @@ class SubtitleRetimeTab(_ToolTabBase):
         def _apply(result: object) -> None:
             self._folder_scan_pending = False
             all_videos, file_pairs = cast("tuple[list[Path], list[FilePair]]", result)
+            if not all_videos:
+                self.show_screen_issue(ScreenIssue(summary=self.tr("No videos were found in that folder.")))
+                on_pairs([])
+                return
             total_videos = len(all_videos)
             n_matched = len(file_pairs)
 
@@ -820,13 +828,16 @@ class SubtitleRetimeTab(_ToolTabBase):
 
             if n_matched < total_videos:
                 matched_videos = {fp.video for fp in file_pairs}
-                unmatched = [v for v in all_videos if v not in matched_videos]
-                n_unmatched = len(unmatched)
+                names, more = self._capped_names([v for v in all_videos if v not in matched_videos])
                 # WARNING, not ERROR: this fires while collecting pairs, before
                 # the run. An ERROR here raises the run_problem banner, which
                 # never self-dismisses, so a run whose every matched pair
                 # succeeded still ended showing "Some files could not be retimed."
-                self.log_widget.append_warning(tr_format(self.tr("Unmatched video files: %1."), str(n_unmatched)))
+                self.log_widget.append_warning(
+                    tr_format(self.tr("No subtitle found for: %1 and %2 more."), names, more)
+                    if more
+                    else tr_format(self.tr("No subtitle found for: %1."), names)
+                )
 
             if not file_pairs:
                 self.show_screen_issue(

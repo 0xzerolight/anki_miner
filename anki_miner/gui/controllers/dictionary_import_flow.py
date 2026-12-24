@@ -204,7 +204,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                 new_chain = self._with_dicts_at_top(imported)
                 self._adopt_new_chain(trace_id, new_chain)
 
-            if len(jobs) == 1 and result.cancelled and not result.successes and not result.failures:
+            if result.cancelled and not result.successes and not result.failures:
                 return
 
             # A failed single pick keeps the pre-batch contract: a banner, not a
@@ -216,6 +216,13 @@ class DictionaryImportFlow(PanelImportFlowBase):
                 )
                 return
 
+            if result.failures and not result.successes:
+                self._report_import_issue(
+                    QCoreApplication.translate("DictionaryImportFlow", "Nothing was imported."),
+                    "\n".join(f"{job.name}: {message}" for job, message in result.failures),
+                )
+                return
+
             if len(result.successes) == 1 and not result.failures and not result.cancelled:
                 _job, dict_id, meta = result.successes[0]
                 QMessageBox.information(
@@ -223,7 +230,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                     QCoreApplication.translate("DictionaryImportFlow", "Dictionary added"),
                     tr_format(
                         QCoreApplication.translate("DictionaryImportFlow", "Imported %1 (%2 entries)"),
-                        dict_id,
+                        meta.get("source_name") or dict_id,
                         f"{meta.get('entry_count', 0):,}",
                     )
                     + self._import_notes(meta),
@@ -237,7 +244,10 @@ class DictionaryImportFlow(PanelImportFlowBase):
                             QCoreApplication.translate("DictionaryImportFlow", "Imported %1 dictionaries:"),
                             len(imported),
                         ),
-                        [self._batch_item(dict_id, meta) for _job, dict_id, meta in result.successes],
+                        [
+                            self._batch_item(meta.get("source_name") or dict_id, meta)
+                            for _job, dict_id, meta in result.successes
+                        ],
                     ),
                     (
                         QCoreApplication.translate("DictionaryImportFlow", "Failed:"),
@@ -464,7 +474,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
             self._set_import_buttons_enabled(True)
             raise
 
-        def on_success(dict_id: str, meta: dict) -> None:
+        def on_success(_dict_id: str, meta: dict) -> None:
             # Clears the row's stale flag and rebuilds cached DefinitionService
             # instances over the freshly rebuilt SQLite index.
             self._adopt_rebuilt_index(trace_id)
@@ -473,7 +483,7 @@ class DictionaryImportFlow(PanelImportFlowBase):
                 QCoreApplication.translate("DictionaryImportFlow", "Dictionary re-imported"),
                 tr_format(
                     QCoreApplication.translate("DictionaryImportFlow", "Re-imported %1 (%2 entries)"),
-                    dict_id,
+                    display_name,
                     f"{meta.get('entry_count', 0):,}",
                 )
                 + self._import_notes(meta),

@@ -283,7 +283,7 @@ def test_folder_mode_sidecars_are_not_counted_as_videos(qtbot, tmp_path):
     assert result[0] == [(v1, s1)]
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 1" in log_text
-    assert "Unmatched" not in log_text
+    assert "No subtitle found" not in log_text
 
 
 def test_pairing_summary_survives_log_clear_on_start(qtbot, tmp_path):
@@ -359,8 +359,28 @@ def test_folder_mode_unmatched_logs_warning(qtbot, tmp_path):
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Matched 1 of 2" in log_text
     # Independent assertion against the unmatched-warning message text.
-    assert "Unmatched video files: 1." in log_text
+    assert "No subtitle found for: ep02.mp4." in log_text
     assert tab.issue_banner().current_issue() is None
+
+
+def test_folder_mode_empty_video_folder_does_not_blame_the_subtitles(qtbot, tmp_path):
+    video_folder = tmp_path / "videos"
+    sub_folder = tmp_path / "subs"
+    video_folder.mkdir()
+    sub_folder.mkdir()
+    (sub_folder / "ep01.srt").write_text("1\n")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.video_folder_selector.set_path(str(video_folder))
+    tab.subtitle_folder_selector.set_path(str(sub_folder))
+
+    result: list[list[tuple[Path, Path]]] = []
+    tab._collect_folder_pairs_async(result.append)
+    qtbot.waitUntil(lambda: bool(result), timeout=3000)
+
+    assert result == [[]]
+    assert tab.issue_banner().current_issue().summary == "No videos were found in that folder."
+    assert "Matched" not in tab.log_widget.text_edit.toPlainText()
 
 
 def test_folder_mode_no_pairs_warns(qtbot, tmp_path):
@@ -798,11 +818,11 @@ def test_file_skipped_advances_progress(qtbot, tmp_path):
     assert tab.progress_widget.progress_bar.value() == 0
 
     for slot in skipped_slots:
-        slot(0, video1.with_suffix(".srt"), "Skipped, exists")
+        slot(0, video1.with_suffix(".srt"), "already exists")
     assert tab.progress_widget.progress_bar.value() == 50
 
     for slot in skipped_slots:
-        slot(1, video2.with_suffix(".srt"), "Skipped, exists")
+        slot(1, video2.with_suffix(".srt"), "already exists")
     assert tab.progress_widget.progress_bar.value() == 100
 
 
@@ -838,8 +858,8 @@ def test_all_skipped_run_names_the_remedy(qtbot, tmp_path):
         qtbot.waitUntil(lambda: fake_worker._started, timeout=3000)
 
     for slot in skipped_slots:
-        slot(0, sub1, "Skipped, exists")
-        slot(1, sub2, "Skipped, exists")
+        slot(0, sub1, "already exists")
+        slot(1, sub2, "already exists")
     for slot in finished_slots:
         slot(TerminalOutcome.SUCCESS)
 
@@ -884,8 +904,8 @@ def test_all_skipped_run_publishes_failed_outcome(qtbot, tmp_path):
         qtbot.waitUntil(lambda: fake_worker._started, timeout=3000)
 
     for slot in skipped_slots:
-        slot(0, sub1, "Skipped, exists")
-        slot(1, sub2, "Skipped, exists")
+        slot(0, sub1, "already exists")
+        slot(1, sub2, "already exists")
     for slot in finished_slots:
         slot(TerminalOutcome.SUCCESS)
 
@@ -928,8 +948,8 @@ def test_cancelled_all_skipped_run_publishes_cancelled_outcome(qtbot, tmp_path):
         qtbot.waitUntil(lambda: fake_worker._started, timeout=3000)
 
     for slot in skipped_slots:
-        slot(0, sub1, "Skipped, exists")
-        slot(1, sub2, "Skipped, exists")
+        slot(0, sub1, "already exists")
+        slot(1, sub2, "already exists")
     tab._on_cancel()
     for slot in finished_slots:
         slot(TerminalOutcome.CANCELLED)
@@ -973,7 +993,7 @@ def test_partially_skipped_run_reports_both_counts(qtbot, tmp_path):
     for slot in done_slots:
         slot(0, sub1, None)
     for slot in skipped_slots:
-        slot(1, sub2, "Skipped, exists")
+        slot(1, sub2, "already exists")
     for slot in finished_slots:
         slot(TerminalOutcome.SUCCESS)
 

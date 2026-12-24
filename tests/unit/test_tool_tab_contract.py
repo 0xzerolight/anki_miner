@@ -472,12 +472,12 @@ def test_file_skipped_logs_skipped_not_done(spec, qtbot, tmp_path):
     _start_single_run(spec, tab, tmp_path, worker, qtbot)
 
     for slot in skipped:
-        slot(0, tmp_path / "episode.out", "Skipped, exists")
+        slot(0, tmp_path / "episode.out", "already exists")
 
     log_text = tab.log_widget.text_edit.toPlainText()
     assert "Skipped" in log_text
     assert "episode.out" in log_text
-    assert "Skipped, exists" in log_text
+    assert "already exists" in log_text
     assert "Done" not in log_text
 
 
@@ -786,9 +786,9 @@ def test_a_one_at_a_time_run_shows_the_values_it_always_did(spec, total_attr, co
     counts.append(snapshot().current)
     tab._on_file_finished(0, tmp_path / "a.out", None)
     counts.append(snapshot().current)
-    tab._on_file_progress(1, 100, "Skipped, exists")
+    tab._on_file_progress(1, 100, "already exists")
     counts.append(snapshot().current)
-    tab._on_file_skipped(1, tmp_path / "b.out", "Skipped, exists")
+    tab._on_file_skipped(1, tmp_path / "b.out", "already exists")
     counts.append(snapshot().current)
     tab._on_file_progress(2, 10, "Working")
     counts.append(snapshot().current)
@@ -800,6 +800,16 @@ def test_a_one_at_a_time_run_shows_the_values_it_always_did(spec, total_attr, co
     assert percents == [0, 33, 33, 66, 66, 100]  # set_composed draws through set_percent
     assert counts == [0, 1, 1, 2, 2, 3]
     assert tab._run_skipped == 1
+
+
+def test_a_long_file_list_is_capped():
+    files = [Path(f"/v/ep{i:02}.mkv") for i in range(12)]
+
+    names, more = CondenseTab._capped_names(files)
+
+    assert names.split(", ") == [f"ep{i:02}.mkv" for i in range(10)]
+    assert more == 2
+    assert CondenseTab._capped_names(files[:1]) == ("ep00.mkv", 0)
 
 
 @pytest.mark.parametrize(("spec", "total_attr"), _PARALLEL_TABS)

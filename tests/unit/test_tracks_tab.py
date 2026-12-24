@@ -263,6 +263,20 @@ def test_folder_run_lists_videos_in_natural_order(qtbot, tmp_path):
     assert worker_cls.call_args.args[1] == list(videos)
 
 
+def test_a_skipped_one_video_run_says_why(qtbot, tmp_path):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab._total_files = 1
+    tab._begin_tool_run(1)
+
+    tab._on_file_note(0, "EP01.m4a already exists — tick Overwrite to replace it")
+    tab._on_file_skipped(0, tmp_path / "EP01.mkv", "No ticked track was saved")
+    tab._on_queue_finished()
+
+    assert tab.progress_widget.status_label.text() == (
+        "Nothing saved. EP01.m4a already exists — tick Overwrite to replace it."
+    )
+
+
 def test_unwritable_output_refuses_and_hands_back_extract(qtbot, tmp_path):
     tab = _make_tab(_make_config(tmp_path), qtbot)
     _loaded(tab, _video(tmp_path))

@@ -111,6 +111,8 @@ class TracksTab(_ToolTabBase):
         self._cancelled: bool = False
         self._engine_is_available: bool = False
         self._total_files: int = 0
+        #: The run's last note; a skipped video's says why its track was not saved.
+        self._last_note: str = ""
         #: The listing on screen, or None while none is (no path, or one in flight).
         self._probe: InputProbe | None = None
         #: Bumped on every path change; a listing from an older path is dropped.
@@ -138,6 +140,8 @@ class TracksTab(_ToolTabBase):
             select_output_folder=self.tr("Select Output Folder"),
             output_default=self.tr("Next to each video"),
             task_title=self.tr("Track extraction"),
+            # The worker's note names the track and what to do; its skip reason does not.
+            skipped_single_line=lambda _name, _reason: tr_format(self.tr("Nothing saved. %1."), self._last_note),
         )
 
         self._probe_timer = QTimer(self)
@@ -559,7 +563,11 @@ class TracksTab(_ToolTabBase):
 
     def _start_run(self, videos: list[Path], ticked: tuple[TrackRef, ...], listed: dict[TrackRef, str | None]) -> None:
         check_dir = self._custom_output_dir or videos[0].parent
-        if not self._output_dir_writable(check_dir, self.tr("Output folder is not writable.")):
+        if not self._output_dir_writable(
+            check_dir,
+            self.tr("Output folder is not writable."),
+            missing_summary=self.tr("That output folder no longer exists."),
+        ):
             self.extract_button.setEnabled(True)
             return
         self._total_files = len(videos)
@@ -583,4 +591,5 @@ class TracksTab(_ToolTabBase):
         )
 
     def _on_file_note(self, _idx: int, note: str) -> None:
+        self._last_note = note
         self.log_widget.append_info(note)

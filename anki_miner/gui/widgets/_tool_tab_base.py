@@ -128,6 +128,9 @@ class _ToolTabStrings:
     #: The full path when ``output_default`` is a folder (Download), shown as
     #: the value's tooltip; empty when the default is a sentence.
     output_default_path: str = ""
+    #: Completion line when a ONE-item run skipped its item, from the logged
+    #: file name and the reason. ``None`` keeps ``all_skipped_line``.
+    skipped_single_line: Callable[[str, str], str] | None = None
 
 
 class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
@@ -155,6 +158,8 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
     #: here rather than read back from the worker so the completion line never
     #: races the worker thread's teardown.
     _run_skipped: int = 0
+    #: File name and reason of the last skip, for a one-item run's completion line.
+    _last_skip: tuple[str, str] = ("", "")
     #: Files finished or skipped in the current run (reset when the run
     #: starts): the bar's count. Not the item index, because a tool that runs
     #: several files at once finishes them in any order.
@@ -330,6 +335,8 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         """
         fatal = getattr(self.worker_thread, "fatal_exception", None)
         summary = self._typed_problem_summary(fatal) if isinstance(fatal, BaseException) else None
+        if summary is None and self._item_total() == 1:
+            summary = self._item_status_summary(getattr(self.worker_thread, "item_status", None))
         if summary is None:
             single = self._item_total() == 1 and bool(self._strings.run_problem_single)
             summary = self._strings.run_problem_single if single else self._strings.run_problem
@@ -341,6 +348,10 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
 
     def _typed_problem_summary(self, exc: BaseException) -> str | None:
         """A translated sentence for a typed fault this tool knows, else ``None``."""
+        return None
+
+    def _item_status_summary(self, status: object) -> str | None:
+        """A translated sentence for why a one-item run's item failed, else ``None``."""
         return None
 
     def _problem_repair(self) -> tuple[str, str, Callable[[], None]] | None:
@@ -595,7 +606,12 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             self._folder_scan_pending = True
         run_off_thread(self, _scan, _apply, _on_error)
 
-    def _output_dir_writable(self, check_dir: Path, summary: str) -> bool:
+    @staticmethod
+    def _capped_names(files: list[Path]) -> tuple[str, int]:
+        """The first ten file names as one list, and how many more there are."""
+        return ", ".join(f.name for f in files[:10]), max(0, len(files) - 10)
+
+    def _output_dir_writable(self, check_dir: Path, summary: str, *, missing_summary: str) -> bool:
         """Refuse a run whose output folder cannot be written; return whether it can.
 
         The refusal is its own banner, not a logged ERROR: nothing was processed,
@@ -605,9 +621,13 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         Args:
             check_dir: The folder the run would write into.
             summary: The refusal sentence, from the caller's ``self.tr``.
+            missing_summary: The same for a folder that is gone (deleted, or its
+                drive unplugged), which ``os.access`` also calls unwritable.
         """
         if os.access(check_dir, os.W_OK):
             return True
+        if not check_dir.exists():
+            summary = missing_summary
         self.show_screen_issue(ScreenIssue(summary=summary, details=str(check_dir)))
         return False
 
@@ -659,6 +679,7 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
         if total:
             self.progress_widget.set_percent(int(self._run_done / total * 100))
         self._run_skipped += 1
+        self._last_skip = (Path(str(out_path)).name if out_path else "", reason)
         # The reason rides the task detail (Activity / global surfaces), not
         # the old empty string — a skip must say why it skipped.
         self._publish_task_count(current=self._run_done, total=total or None, detail=reason)
@@ -706,7 +727,10 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
             # An honest completion line: a skipped file was not "processed".
             # All-skipped runs (the same-folder Retime case) name the remedy
             # instead of claiming success.
-            if all_skipped:
+            single_line = self._strings.skipped_single_line
+            if all_skipped and total == 1 and single_line is not None:
+                line = single_line(*self._last_skip)
+            elif all_skipped:
                 line = self._strings.all_skipped_line(skipped)
             elif skipped:
                 line = self._strings.complete_skipped_line(total - skipped, skipped)

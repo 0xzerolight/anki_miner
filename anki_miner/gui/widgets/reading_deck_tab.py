@@ -44,7 +44,12 @@ from PyQt6.QtWidgets import (
 
 from anki_miner.gui.capabilities import CapabilityTarget
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils.qt_helpers import call_on_popup_open, install_no_scroll_on_inputs, urls_from_event
+from anki_miner.gui.utils.qt_helpers import (
+    call_on_popup_open,
+    install_no_scroll_on_inputs,
+    reveal_settings,
+    urls_from_event,
+)
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
 from anki_miner.gui.widgets._reading_mining_base import _ReadingMiningTabBase
 from anki_miner.gui.widgets.base import PageWidth, ScreenIssue, cap_row_field, configure_card_layout, field_label_width
@@ -497,19 +502,31 @@ class ReadingDeckTab(_ReadingMiningTabBase):
             self._report_refusal(self.tr("Pick a deck and its sentence field first."))
             return
         # Phase 3' copies deck media only into a mapped field; say so now rather
-        # than let the run drop it quietly.
+        # than let the run drop it quietly. The run still goes ahead.
+        not_copied: list[str] = []
         if fields.audio and not self.config.anki_fields.get("audio"):
-            self.log_widget.append_warning(
+            not_copied.append(
                 self.tr(
                     "No sentence-audio field is mapped in Settings → Cards & Anki, "
                     "so the deck's audio won't be copied."
                 )
             )
         if fields.picture and not self.config.anki_fields.get("picture"):
-            self.log_widget.append_warning(
+            not_copied.append(
                 self.tr(
                     "No Picture field is mapped in Settings → Cards & Anki, so the deck's pictures won't be copied."
                 )
+            )
+        if not_copied:
+            for sentence in not_copied:
+                self.log_widget.append_warning(sentence)
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=" ".join(not_copied),
+                    action_id="reading.deck.field_mapping",
+                    action_text=self.tr("Open Settings"),
+                ),
+                action=lambda: reveal_settings(self, "anki"),
             )
         ref = ReadingSourceRef(kind="deck", title=deck, deck_fields=fields)
         item = ReadingQueueItem(source=ref, title=deck, kind=ref.kind)

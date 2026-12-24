@@ -35,7 +35,7 @@ class _ScriptedWorker(FileQueueWorker):
 
     def _process_item(self, idx, item):
         if item == "skip":
-            self.file_skipped.emit(idx, f"/tmp/out{idx}", "Skipped, exists")
+            self.file_skipped.emit(idx, f"/tmp/out{idx}", "already exists")
         elif item == "fail":
             self.file_finished.emit(idx, None, "boom")
         else:
@@ -111,12 +111,12 @@ def test_skipped_file_advances_authoritative_task_count():
         _publish_task_count=lambda **kwargs: published.append(kwargs),
     )
 
-    _ToolTabBase._on_file_skipped(tab, 0, "/tmp/ep01.srt", "Skipped, exists")
+    _ToolTabBase._on_file_skipped(tab, 0, "/tmp/ep01.srt", "already exists")
 
     assert local == [50]
     # The reason replaces the old empty detail so Activity/global surfaces carry it.
-    assert published == [{"current": 1, "total": 2, "detail": "Skipped, exists"}]
-    assert logged == ["Skipped: ep01.srt — Skipped, exists"]
+    assert published == [{"current": 1, "total": 2, "detail": "already exists"}]
+    assert logged == ["Skipped: ep01.srt — already exists"]
     assert tab._run_skipped == 1
     assert tab._run_done == 1
 
