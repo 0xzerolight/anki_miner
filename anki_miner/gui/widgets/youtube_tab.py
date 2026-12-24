@@ -118,6 +118,8 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
     _mine_pending: bool = False
     #: A link of the current Mine could not be read or mined; see _on_add_flow_error.
     _link_failed: bool = False
+    #: The "None of the videos can be mined" issue last shown; see _retire_nothing_to_mine_issue.
+    _nothing_to_mine_issue: ScreenIssue | None = None
 
     TASK_ID = "queue.youtube"
     TASK_OWNER = CapabilityTarget("video", "youtube")
@@ -419,11 +421,20 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         if not any(i.status is YouTubeItemStatus.READY for i in self._queue.all_items()):
             # Nothing failed when the user backed out of the playlist question.
             if self._link_failed:
-                self.show_screen_issue(
-                    ScreenIssue(summary=self.tr("None of the videos can be mined. The Activity Log says why."))
+                self._nothing_to_mine_issue = ScreenIssue(
+                    summary=self.tr("None of the videos can be mined. The Activity Log says why.")
                 )
+                self.show_screen_issue(self._nothing_to_mine_issue)
             return
         self._start_run()
+
+    def _retire_nothing_to_mine_issue(self) -> None:
+        """Drop the "None of the videos can be mined" banner; any other issue stays up."""
+        banner = self.issue_banner()
+        issue = self._nothing_to_mine_issue
+        if issue is not None and banner is not None and banner.current_issue() is issue:
+            self.clear_screen_issue()
+        self._nothing_to_mine_issue = None
 
     def _on_stop_all_clicked(self) -> None:
         """Cancel a Mine still checking its links, or the run itself.
@@ -744,6 +755,8 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         checking its links counts as owning the queue.
         """
         super()._recompute_buttons()
+        if any(i.status is YouTubeItemStatus.READY for i in self._queue.all_items()):
+            self._retire_nothing_to_mine_issue()
         idle = not self._queue_locked()
         self.subtitle_source_combo.setEnabled(idle)
         self.subtitle_source_label.setEnabled(idle)
@@ -808,6 +821,12 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         """Invalidate pending playlist work (late-resolve generation bump +
         entry-probe cancel) — that state lives on the add-flow controller."""
         self._add_flow.invalidate_pending()
+
+    def _drop_item(self, item: YouTubeQueueItem) -> None:
+        """Remove the row; the banner about the queue's videos goes with the last one."""
+        super()._drop_item(item)
+        if not self._queue.all_items():
+            self._retire_nothing_to_mine_issue()
 
     def _drop_probed_row(self, item: YouTubeQueueItem) -> None:
         """Add-flow seam: a probed link turned out to be a playlist; its parts replace it.

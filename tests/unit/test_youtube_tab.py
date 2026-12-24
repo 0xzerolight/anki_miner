@@ -2487,6 +2487,41 @@ class TestLinkBoxMine:
 
         assert "None of the videos can be mined" in tab.issue_banner().current_issue().summary
 
+    def _mine_a_video_without_captions(self, tab):
+        tab.subtitle_source_combo.setCurrentIndex(tab.subtitle_source_combo.findData("captions"))
+        tab.url_edit.setPlainText("https://youtu.be/aaaaaaaaaaa")
+        tab._on_mine_clicked()
+        item = tab._queue.all_items()[0]
+        info = _make_video_info(video_id="aaaaaaaaaaa", has_manual_ja_subs=False)
+        tab._add_flow._on_probe_done(item, info)
+        assert "None of the videos can be mined" in tab.issue_banner().current_issue().summary
+        return item
+
+    def test_the_issue_goes_once_the_row_becomes_ready(self, tab):
+        item = self._mine_a_video_without_captions(tab)
+
+        tab.subtitle_source_combo.setCurrentIndex(tab.subtitle_source_combo.findData("auto"))
+
+        assert item.status is YouTubeItemStatus.READY
+        assert tab.issue_banner().current_issue() is None
+
+    def test_the_issue_goes_with_the_cleared_queue(self, tab):
+        self._mine_a_video_without_captions(tab)
+
+        tab.clear_button.click()
+
+        assert tab._queue.all_items() == []
+        assert tab.issue_banner().current_issue() is None
+
+    def test_clear_leaves_another_issue_standing(self, tab):
+        self._mine_a_video_without_captions(tab)
+        tab._ytdlp_is_available = False
+        tab._render_ytdlp_issue()
+
+        tab.clear_button.click()
+
+        assert tab._showing_ytdlp_issue()
+
     def test_one_invalid_line_refuses_the_whole_mine(self, tab):
         text = "https://youtu.be/aaaaaaaaaaa\n--config-location=/tmp/evil.conf"
         tab.url_edit.setPlainText(text)
