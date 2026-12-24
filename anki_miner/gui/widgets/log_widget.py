@@ -359,13 +359,13 @@ class LogWidget(QWidget):
         was_at_bottom = self._at_tail
         rendered = self._matches(entry)
 
-        if len(self._entries) > self.MAX_LINES:
-            del self._entries[: len(self._entries) - self.KEEP_LINES]
-            self._render_all(keep_position=True)
-        elif rendered:
+        if rendered:
             cursor = self.text_edit.textCursor()
             cursor.movePosition(QTextCursor.MoveOperation.End)
             cursor.insertText(entry.render() + "\n")
+        if len(self._entries) > self.MAX_LINES:
+            del self._entries[: len(self._entries) - self.KEEP_LINES]
+            self._render_all(keep_position=True)
 
         self._update_match_label()
 
@@ -393,17 +393,24 @@ class LogWidget(QWidget):
     def _render_all(self, *, keep_position: bool = False) -> None:
         scrollbar = self.text_edit.verticalScrollBar()
         position = scrollbar.value() if (keep_position and scrollbar is not None) else None
+        height = self._text_height() if keep_position else 0
 
         self.text_edit.setPlainText(self._render_entries([e for e in self._entries if self._matches(e)]))
         self._update_match_label()
 
         if position is not None and scrollbar is not None:
-            scrollbar.setValue(min(position, scrollbar.maximum()))
+            # The lines that went were above the reader, so the text they were
+            # reading moved up by exactly the height that disappeared.
+            scrollbar.setValue(position - (height - self._text_height()))
         else:
             # Changing a chip or the search term is an explicit request to see
             # the matches, so it lands on the newest one even while paused —
             # pause only suppresses the involuntary pull of an incoming line.
             self._scroll_to_bottom()
+
+    def _text_height(self) -> int:
+        document = self.text_edit.document()
+        return round(document.size().height()) if document is not None else 0
 
     def _update_match_label(self) -> None:
         shown = sum(1 for entry in self._entries if self._matches(entry))
