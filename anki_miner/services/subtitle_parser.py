@@ -1701,6 +1701,11 @@ class SubtitleParserService:
         offset = self._resolve_offset(subtitle_offset)
         key = subtitle_file.resolve()
         skip = self._skip_ranges.get(key, ())
+
+        def left_out(start: float, end: float) -> bool:
+            """A registered chapter's cue, or one the offset moves off the start of the video: nothing there to cut."""
+            return (offset < 0 and end + offset <= 0) or bool(skip and midpoint_in_ranges(start, end, skip))
+
         try:
             stat_result = subtitle_file.stat()
             fingerprint = (
@@ -1719,7 +1724,7 @@ class SubtitleParserService:
                 self._line_cache.pop(key)
                 self._line_cache[key] = cached
                 for line_state in cached[1]:
-                    if skip and midpoint_in_ranges(line_state[3], line_state[4], skip):
+                    if left_out(line_state[3], line_state[4]):
                         continue
                     yield self._shifted_line_state(line_state, offset)
                 return
@@ -1741,7 +1746,7 @@ class SubtitleParserService:
             # (_name_merged_line_states), so nothing is left for the lazy loop.
             line_states = self._name_merged_line_states(subs, unmined)
             for line_state in line_states:
-                if skip and midpoint_in_ranges(line_state[3], line_state[4], skip):
+                if left_out(line_state[3], line_state[4]):
                     continue
                 yield self._shifted_line_state(line_state, offset)
             subs = ()
@@ -1768,9 +1773,9 @@ class SubtitleParserService:
                 else:
                     line_state = self._build_line_state(text, start, end)
                 line_states.append(line_state)
-                # The cache keeps every line; registered chapter spans (F-08) apply
+                # The cache keeps every line; what this call leaves out applies
                 # here, on the file's own timeline, as in the replay above.
-                if skip and midpoint_in_ranges(line_state[3], line_state[4], skip):
+                if left_out(line_state[3], line_state[4]):
                     continue
                 yield self._shifted_line_state(line_state, offset)
         finally:
@@ -3440,7 +3445,10 @@ class SubtitleParserService:
                 Japanese translation survives a Chinese run.
 
         Returns:
-            List of (start_seconds, end_seconds, text) tuples
+            List of (start_seconds, end_seconds, text) tuples. A line a negative
+            offset moves before 0 stays, at 0: two calls at different offsets
+            give the same lines, index for index (the ``--api`` run pairs them).
+            No word is mined from such a line (_iter_parsed_lines).
 
         Raises:
             SubtitleParseError: If subtitle file cannot be parsed
@@ -3804,7 +3812,8 @@ class SubtitleParserService:
         # it does tokenize and probe, so it resets the perf counters directly.
         self._reset_perf_counters()
         counts: collections.Counter[str] = collections.Counter()
-        for sentence, raw_tokens, merged_tokens, *_ in self._iter_parsed_lines(subtitle_file):
+        # At 0.0: a count is of the whole file, whatever offset a run gives it.
+        for sentence, raw_tokens, merged_tokens, *_ in self._iter_parsed_lines(subtitle_file, 0.0):
             text = self._tokenizer_text(sentence)
             # Spans come from the SAME locator as the mining loops in
             # parse_subtitle_file* — a token mining drops (find == -1),

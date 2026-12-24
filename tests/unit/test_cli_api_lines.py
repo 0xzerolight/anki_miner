@@ -113,8 +113,8 @@ def test_line_start_tie_goes_to_the_earlier_line() -> None:
 
 
 def test_line_start_is_compared_in_file_time_not_after_the_offset() -> None:
-    # offset -16 clamps lines 0 and 1 to 0.0: only the times the file holds tell them apart
-    shifted = [(max(0.0, s - 16.0), max(0.0, s - 16.0, e - 16.0), t) for s, e, t in ENTRIES]
+    # both lines start at 0.0 after the offset: only the times the file holds tell them apart
+    shifted = [(0.0, 0.5, ENTRIES[0][2]), (0.0, 1.6, ENTRIES[1][2]), *ENTRIES[2:]]
     selection = _selection([R("約束", line_start=15.02)], entries=shifted, raw=ENTRIES)
     [chosen] = selection([_on_lines("約束", 0, 1, entries=shifted)])
     assert chosen.sentence == "今日こそは言うよ"
@@ -391,6 +391,17 @@ def test_the_parsed_token_is_the_template_when_one_token_spells_the_match() -> N
 def test_a_word_not_on_the_named_line_is_not_found() -> None:
     selection, chosen = _made([R("約束", line_start=15.02)], [_on_lines("約束", 0, 3)])
     assert chosen == []
+    [row] = selection.report(lines.Fates())
+    assert (row["status"], row["from_line"]) == ("not_found", False)
+
+
+def test_a_line_the_offset_moves_before_the_video_gives_no_word() -> None:
+    shifted = [(0.0, 0.0, "約束だ"), (2.0, 3.0, "約束よ")]
+    raw = [(1.0, 2.0, "約束だ"), (5.0, 6.0, "約束よ")]
+    selection = lines.WordSelection(
+        [R("約束", line_start=1.0)], shifted, raw, [(0, 0)] * 2, 30.0, line_words=_line_words()
+    )
+    assert selection([_word("約束", 1, entries=shifted)]) == []
     [row] = selection.report(lines.Fates())
     assert (row["status"], row["from_line"]) == ("not_found", False)
 
