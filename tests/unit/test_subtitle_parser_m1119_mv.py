@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from anki_miner.models.reading import ReadingUnit
 from anki_miner.services.deinflection import chain_spelling, stretched_highlight_end
 from anki_miner.services.subtitle_parser import SubtitleParserService
 
@@ -240,6 +241,43 @@ class TestContractedAdjectives:
 
     def test_plain_tokens_are_left_alone(self) -> None:
         assert not any(front == "うざい" for _highlight, front in _highlights("早く行こうぜー"))
+
+    @staticmethod
+    def _mined(config, sentence: str) -> set[tuple[str, str]]:
+        """``_highlights`` with every kana word attested, so たかい and でかい are not dropped as unlisted."""
+        service = SubtitleParserService(config, kana_attest_lookup=lambda forms: dict.fromkeys(forms, True))
+        unit = ReadingUnit(text=sentence, index=0, location_label="test")
+        words, _index, _counts = service.parse_text_units([unit], want_line_index=False)
+        return {(w.sentence[w.surface_start : w.bold_end], w.mined_form) for w in words}
+
+    @pytest.mark.parametrize(
+        ("sentence", "mined"),
+        [
+            ("育ったけえ", {("育った", "育つ")}),
+            ("長かったけえ", {("長かった", "長い")}),
+            ("長かったけぇ", {("長かった", "長い")}),
+            ("話したけえ、もう", {("話した", "話す")}),
+            ("食べたけえ", {("食べた", "食べる")}),
+        ],
+    )
+    def test_kee_after_a_past_is_no_adjective(self, test_config, sentence: str, mined: set) -> None:
+        assert mined <= self._mined(test_config, sentence)
+        assert "たかい" not in {front for _highlight, front in self._mined(test_config, sentence)}
+
+    @pytest.mark.parametrize("sentence", ["飛んでけー", "死んでけー"])
+    def test_ke_after_a_te_form_is_no_adjective(self, test_config, sentence: str) -> None:
+        assert "でかい" not in {front for _highlight, front in self._mined(test_config, sentence)}
+
+    @pytest.mark.parametrize(
+        ("sentence", "front"),
+        [
+            ("すごくたけえ", "たかい"),
+            ("値上がりたけえ", "たかい"),
+            ("でもでけー", "でかい"),
+        ],
+    )
+    def test_an_adjective_after_another_word_is_kept(self, test_config, sentence: str, front: str) -> None:
+        assert front in {f for _highlight, f in self._mined(test_config, sentence)}
 
 
 def _classical_compound_records() -> list[dict]:
