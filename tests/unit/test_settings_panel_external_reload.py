@@ -91,6 +91,7 @@ class TestUIPanelLoadFromConfig:
 
     def test_all_widgets_follow_the_swapped_config(self, ui_panel, swapped_config):
         # The caller re-seeds Theme before reloading; do the same here.
+        ui_panel.show()  # the gallery is built on the first show
         Theme.set_mode(swapped_config.theme)
 
         ui_panel.load_from_config(swapped_config)
@@ -394,6 +395,7 @@ class TestSettingsTabLoadConfigFanOut:
         assert tab.audio_panel._packs_root == moved / "audio_packs"
 
     def test_ui_panel_is_repainted(self, tab, swapped_config):
+        tab.ui_panel.showEvent(QShowEvent())  # the gallery is built on the first show
         Theme.set_mode(swapped_config.theme)
         tab.config = swapped_config
 

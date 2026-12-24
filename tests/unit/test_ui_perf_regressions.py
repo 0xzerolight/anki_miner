@@ -130,6 +130,7 @@ def themes_panel(qtbot, tmp_path: Path) -> UISettingsPanel:
     Theme.initialize(active="light", favorites=(), shipped_dir=d)
     panel = UISettingsPanel(d)
     qtbot.addWidget(panel)
+    panel.show()  # the gallery is built on the first show
     return panel
 
 
@@ -165,6 +166,7 @@ def test_themes_family_toggle_does_not_call_populate(qtbot, tmp_path: Path):
     Theme.initialize(active="catppuccin-mocha", favorites=(), shipped_dir=d)
     panel = UISettingsPanel(d)
     qtbot.addWidget(panel)
+    panel.show()
     try:
         with patch.object(panel, "_populate") as populate_spy:
             panel._toggle_family_favorites(("catppuccin-mocha", "catppuccin-latte"))
@@ -177,18 +179,13 @@ def test_themes_family_toggle_does_not_call_populate(qtbot, tmp_path: Path):
 
 
 # ---------------------------------------------------------------------------
-# Fix 3: UISettingsPanel theme gallery built once at boot (__init__ +
-# load_from_config used to both unconditionally rebuild it).
+# Fix 3: UISettingsPanel theme gallery built once, on the first show, and
+# rebuilt by load_from_config only when what it draws moved.
 # ---------------------------------------------------------------------------
 
 
-def test_populate_skips_rebuild_when_boot_state_is_unchanged(themes_panel: UISettingsPanel, test_config):
-    """load_from_config right after construction, same config, does not rebuild.
-
-    Mirrors SettingsTab's actual boot sequence: __init__ populates once, then
-    _load_config calls load_from_config with the very config __init__ was
-    built from.
-    """
+def test_populate_skips_rebuild_when_nothing_it_draws_changed(themes_panel: UISettingsPanel, test_config):
+    """A reload for an unrelated field does not rebuild the gallery."""
     from dataclasses import replace
 
     boot_config = replace(

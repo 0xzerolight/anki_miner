@@ -122,17 +122,19 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         self._last_seen_theme: str | None = None
         # (theme key, favorites, themes_root) as of the state the gallery
         # widgets currently, honestly show — updated by both a full _populate()
-        # rebuild and _on_theme_activated's surgical marker move. Boot
-        # constructs this panel then immediately calls load_from_config with
-        # the same boot config, and both used to rebuild the ~150-200-widget
-        # gallery for nothing — see _populate.
+        # rebuild and _on_theme_activated's surgical marker move. An unrelated
+        # reload used to rebuild the ~150-200-widget gallery for nothing — see
+        # _populate.
         self._populated_state: tuple[str, tuple[str, ...], Path] | None = None
+
+        # The gallery is built when this page is first shown: Settings builds
+        # every page at once and opens on another one.
+        self._gallery_built = False
 
         self._setup_fields()
         # Seed the language combo after the widgets exist (set_language reads
         # self.language_combo); does not emit.
         self.set_language(ui_language)
-        self._populate()
         self._sync_zoom_combo()
 
     # ---- UI construction -------------------------------------------------
@@ -246,7 +248,7 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
         self.add_widget(intro)
 
         # No scroll of its own (C08): the Settings page already scrolls.
-        self.gallery = ThemeGalleryWidget(self)
+        self.gallery = ThemeGalleryWidget(self, populate=False)
         self.gallery.theme_activated.connect(self._on_theme_activated)
         self.gallery.favorite_toggled.connect(self._toggle_favorite)
         self.gallery.family_favorites_toggled.connect(self._toggle_family_favorites)
@@ -282,24 +284,34 @@ class UISettingsPanel(ScreenIssueHost, FormPanel):
     def _populate(self) -> None:
         """Rebuild the gallery from the current Theme state.
 
-        Skipped when the active theme, favorites and themes_root all match the
-        last rebuild's — __init__ and the boot-time load_from_config call this
-        back to back with identical state, and without the guard the gallery
-        gets built twice for nothing. A real change to any of the three still
-        rebuilds.
+        Skipped before the first show, which builds it from whatever is live
+        then, and when the active theme, favorites and themes_root all match
+        the last rebuild's: an unrelated reload must not rebuild the gallery.
+        A real change to any of the three still rebuilds.
         """
         state = self._gallery_state()
-        if state == self._populated_state:
+        if not self._gallery_built or state == self._populated_state:
             return
         self._populated_state = state
         self.gallery.refresh()
+        # New widgets join the end of the whole window's Tab order; the cards
+        # belong after this page's own buttons.
+        previous: QWidget = self.revert_btn
+        for widget in self.gallery.findChildren(QWidget):
+            if widget.focusPolicy() != Qt.FocusPolicy.NoFocus:
+                QWidget.setTabOrder(previous, widget)
+                previous = widget
 
     # ---- Events ----------------------------------------------------------
 
     def showEvent(self, event) -> None:  # noqa: N802 — Qt override
-        """Capture the active theme on first show so Revert is meaningful."""
+        """Capture the active theme on first show so Revert is meaningful, and build the gallery."""
         if self._preview_baseline is None:
             self._preview_baseline = Theme.get_current_mode()
+        if not self._gallery_built:
+            self._gallery_built = True
+            self._populated_state = None
+            self._populate()
         super().showEvent(event)
 
     def reset_baseline(self) -> None:
