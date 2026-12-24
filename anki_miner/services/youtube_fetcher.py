@@ -29,6 +29,7 @@ from anki_miner.exceptions.youtube import (
 )
 from anki_miner.models.youtube import FetchedMedia, PlaylistEntry, PlaylistInfo, SubMode, SubtitleSource, VideoInfo
 from anki_miner.services import ytdlp_invocation
+from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.logging_ext import capped, log_summary
 from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
 from anki_miner.utils.subprocess_log import STDERR_TAIL_LINES, log_command
@@ -45,7 +46,9 @@ logger = logging.getLogger(__name__)
 # Constants / helpers
 # ---------------------------------------------------------------------------
 
-_VIDEO_EXTS = {".mp4", ".webm", ".mkv"}
+# Beyond the local files the app mines: YouTube's webm, and what a direct media
+# link can point at (yt-dlp keeps the link's own extension).
+_VIDEO_EXTS = FilePairMatcher.VIDEO_EXTENSIONS | {".webm", ".flv", ".ts"}
 # Subtitle formats the parser reads that a yt-dlp site serves, best first.
 _SUBTITLE_EXTS = ("srt", "vtt", "ass", "ssa")
 _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")

@@ -3393,3 +3393,11 @@ class TestAutoTrackPickedInManualMode:
         assert "--write-info-json" in both
         assert "--write-info-json" not in service._build_fetch_cmd(url, tmp_path, "manual_only")
         assert "--write-info-json" not in service._build_fetch_cmd(url, tmp_path, "auto_only", fallback_allowed=True)
+
+
+@pytest.mark.parametrize("ext", ["mov", "m4v", "avi", "flv", "ts"])
+def test_a_direct_link_keeps_its_container(service: YouTubeFetcherService, tmp_path: Path, ext: str) -> None:
+    """yt-dlp keeps a direct link's extension; the app mines these files locally."""
+    _touch(tmp_path / f"lecture.{ext}", b"v")
+    result = service._resolve_outputs(tmp_path, "lecture", "transcribe")
+    assert result.video_file == tmp_path / f"lecture.{ext}"
