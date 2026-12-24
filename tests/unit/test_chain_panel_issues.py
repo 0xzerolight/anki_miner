@@ -45,6 +45,13 @@ class TestScanFailure:
         panel._on_scan_error("boom")
         assert panel._list.count() == 1
 
+    def test_the_rows_make_no_claim_about_an_unread_dictionary(self, panel):
+        """Nobody read the disk, so "missing, add again" would be a guess."""
+        panel._on_scan_error("boom")
+        row = panel._row_widget(0)
+        assert row.warning_text == ""
+        assert row.metadata_label.full_text == ""
+
     def test_the_repair_rescans(self, panel, monkeypatch):
         rescans: list[bool] = []
         monkeypatch.setattr(panel, "refresh_registry", lambda: rescans.append(True))

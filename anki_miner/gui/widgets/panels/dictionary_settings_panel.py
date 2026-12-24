@@ -316,7 +316,7 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
         meta = view.get(entry.dict_id) if (view is not None and entry.dict_id) else None
         display = meta.source_name if meta else (entry.dict_id or "(missing)")
         warning = ""
-        metadata: tuple[str, ...]
+        metadata: tuple[str, ...] = ()
         if meta is not None:
             # Zero entries is a fact about an installed dictionary; unknown
             # metadata is the absence of one, so it stays off the row.
@@ -324,7 +324,7 @@ class DictionarySettingsPanel(ChainSettingsPanelBase):
                 _FORMAT_LABELS.get(meta.format, meta.format),
                 tr_format(self.tr("%1 entries"), f"{meta.entry_count:,}"),
             )
-        else:
+        elif view is not None:
             metadata = (self.tr("not installed"),)
             warning = self.tr("⚠ missing — add again")
         stale = meta is not None and not meta.schema_ok
