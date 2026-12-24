@@ -404,7 +404,8 @@ class TestANewMiningRunDropsTheOldNote:
 
         registry.start(_spec("reading.novels", "Novels mining", self.MINING), now=0.0)
 
-        assert bar.operation_label.full_text == "Ready"
+        # Not "Ready" either: the run strip speaks alone while a job runs.
+        assert bar.operation_label.full_text == ""
 
     def test_a_note_of_the_run_itself_stays(self, bar, registry):
         handle = registry.start(_spec("reading.novels", "Novels mining", self.MINING), now=0.0)

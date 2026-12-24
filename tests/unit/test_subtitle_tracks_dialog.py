@@ -299,7 +299,8 @@ def test_title_tag_appended(qtbot) -> None:
     radios = _radios(dialog)
 
     # radios[1] is the jp track (sub_index=0)
-    assert "Signs & Songs" in radios[1].text()
+    # Doubled, so Qt draws the "&" instead of reading it as a shortcut marker.
+    assert "Signs && Songs" in radios[1].text()
 
 
 # ---------------------------------------------------------------------------

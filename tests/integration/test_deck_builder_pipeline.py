@@ -54,8 +54,9 @@ _DUPLICATE_ERROR = "cannot create note because it is a duplicate"
 
 
 @pytest.fixture(autouse=True)
-def _videos_have_a_picture(monkeypatch):
-    """The fixture videos are empty files and every cut is stubbed, so the picture check must not probe them."""
+def _media_checks_pass(monkeypatch):
+    """The fixture videos are empty files and every cut is stubbed, so no check may probe them or look for ffmpeg."""
+    monkeypatch.setattr(MediaExtractorService, "ffmpeg_available", lambda self: True)
     monkeypatch.setattr(MediaExtractorService, "has_picture", lambda self, video_file: True)
 
 
