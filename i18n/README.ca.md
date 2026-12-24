@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Baixeu el fitxer per a la vostra plataforma de la [darrera versió](https://gith
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (altres) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ No inclou les captures de pantalla AVIF ni l'eliminació de silencis per als subtítols generats.
+¹ No inclou les captures de pantalla AVIF, l'OCR de vídeo ni l'eliminació de silencis per als subtítols generats.
 
 <details>
 <summary><strong>Notes per al primer inici (versions sense signar)</strong></summary>
@@ -152,9 +152,9 @@ Per a la configuració de desenvolupament completa, vegeu [CONTRIBUTING.md](../C
 
 - **Vídeo**: extreu un parell de vídeo i subtítols, una carpeta per lots, URL de YouTube o Bilibili, o una sèrie sencera en una sola baralla ordenada per freqüència.
 - **Audiollibres**: extreu audiollibres, pòdcasts, ràdio i cançons (parells d'àudio i subtítols o transcripció).
-- **Lectura**: extreu manga (mokuro), novel·les (`.epub`, `.txt`; un sol llibre o una carpeta sencera), fitxers de subtítols independents o text enganxat.
+- **Lectura**: extreu manga (mokuro), novel·les (`.epub`, `.txt`, `.pdf`; un sol llibre o una carpeta sencera), fitxers de subtítols independents, text enganxat o articles web, o una baralla de frases que ja tingueu a l'Anki.
 - **Anàlisi**: historial d'extracció, classificacions de dificultat i fites.
-- **Utilitats**: genera subtítols (Whisper local), ajusta el temps dels subtítols (ffsubsync/alass), condensa el contingut multimèdia en àudio només amb diàleg, baixa vídeo, àudio o subtítols de qualsevol lloc que admeti el yt-dlp, copia la part que val la pena aprendre d'una baralla prefeta en una de nova, completa camps de targetes existents, aplica OCR a imatges de pàgines de manga per crear fitxers .mokuro (mokuro) i sincronitza un audiollibre amb el text del seu llibre (Sincronia).
+- **Utilitats**: genera subtítols (Whisper local), ajusta el temps dels subtítols (ffsubsync/alass), condensa el contingut multimèdia en àudio només amb diàleg, baixa vídeo, àudio o subtítols de qualsevol lloc que admeti el yt-dlp, copia la part que val la pena aprendre d'una baralla prefeta en una de nova, completa camps de targetes existents, aplica OCR a imatges de pàgines de manga per crear fitxers .mokuro (mokuro), sincronitza un audiollibre amb el text del seu llibre (Sincronia), llegeix subtítols incrustats (OCR de vídeo), desa les pistes d'un vídeo, comprova quant en saps ja (Llegibilitat) i iguala el volum de les targetes.
 - **Paràmetres**: tot el que es pot configurar.
 
 ## Altres funcions
@@ -163,7 +163,7 @@ Per a la configuració de desenvolupament completa, vegeu [CONTRIBUTING.md](../C
 - Curador de paraules: reviseu cada paraula candidata abans de crear les targetes, amb la seva escena, la pàgina del manga i l'entrada del diccionari una al costat de l'altra.
 - Desfer una execució: suprimiu les notes que acaba de crear una execució, directament des del seu diàleg de resultats.
 - Filtratge extens: i+1, interval de posicions de freqüència, llista negra, expressions regulars, conjunts de paraules i més.
-- Importació de diccionaris Yomitan fora de línia (definicions, accent tonal, freqüència), encadenats per prioritat.
+- Importació de diccionaris fora de línia (Yomitan, StarDict, CSV): definicions, accent tonal, freqüència, encadenats per prioritat.
 - Diverses llistes de freqüència encadenades per prioritat.
 - Àudio de paraules a les targetes des de paquets d'àudio locals, JapanesePod101, Google TTS o Microsoft Edge TTS.
 - Àudio de frases a les targetes de Lectura des de Google Translate TTS, o Naver Papago per al japonès i el coreà (desactivat per defecte).

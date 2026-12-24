@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Platformunuza uygun dosyayı [en son sürümden](https://github.com/0xzerolight/
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (diğer) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ AVIF ekran görüntüleri ve oluşturulan altyazılar için sessizlik giderme bu sürümde yoktur.
+¹ AVIF ekran görüntüleri, Video OCR ve oluşturulan altyazılar için sessizlik giderme bu sürümde yoktur.
 
 <details>
 <summary><strong>İlk çalıştırma notları (imzasız sürümler)</strong></summary>
@@ -152,9 +152,9 @@ Geliştirme ortamının tam kurulumu için [CONTRIBUTING.md](../CONTRIBUTING.md)
 
 - **Video** - tek bir video/altyazı çiftini, toplu bir klasörü, YouTube veya Bilibili URL'lerini ya da bütün bir diziyi sıklığa göre sıralanmış tek bir desteye toplayın.
 - **Sesli Kitaplar** - sesli kitapları, podcast'leri, radyoyu, şarkıları (ses + altyazı/transkript çiftleri) toplayın.
-- **Okuma** - mangayı (mokuro), romanları (`.epub`, `.txt`; tek kitap veya bütün bir klasör), bağımsız altyazı dosyalarını veya yapıştırılan metni toplayın.
+- **Okuma** - mangayı (mokuro), romanları (`.epub`, `.txt`, `.pdf`; tek kitap veya bütün bir klasör), bağımsız altyazı dosyalarını, yapıştırılan metni veya web makalelerini ya da Anki'de zaten bulunan bir cümle destesini toplayın.
 - **Analiz** - toplama geçmişi, zorluk sıralamaları, kilometre taşları.
-- **Yardımcılar** - altyazı oluşturun (yerel Whisper), altyazıların zamanlamasını düzeltin (ffsubsync/alass), medyayı yalnızca diyalog içeren sese yoğunlaştırın, yt-dlp'nin desteklediği her siteden video/ses/altyazı indirin, hazır bir destenin öğrenmeye değer kısmını yeni bir desteye kopyalayın, var olan kartlardaki alanları tamamlayın, manga sayfa görüntülerini OCR ile .mokuro dosyalarına dönüştürün (mokuro) ve bir sesli kitabı kitabın metniyle eşleyin (Kitap Eşitleme).
+- **Yardımcılar** - altyazı oluşturun (yerel Whisper), altyazıların zamanlamasını düzeltin (ffsubsync/alass), medyayı yalnızca diyalog içeren sese yoğunlaştırın, yt-dlp'nin desteklediği her siteden video/ses/altyazı indirin, hazır bir destenin öğrenmeye değer kısmını yeni bir desteye kopyalayın, var olan kartlardaki alanları tamamlayın, manga sayfa görüntülerini OCR ile .mokuro dosyalarına dönüştürün (mokuro), bir sesli kitabı kitabın metniyle eşleyin (Kitap Eşitleme), görüntüye gömülü altyazıları okuyun (Video OCR), bir videonun parçalarını kaydedin, ne kadarını zaten bildiğinize bakın (Okunabilirlik) ve kartların ses düzeyini eşitleyin.
 - **Ayarlar** - ayarlanabilen her şey.
 
 ## Diğer Özellikler
@@ -163,7 +163,7 @@ Geliştirme ortamının tam kurulumu için [CONTRIBUTING.md](../CONTRIBUTING.md)
 - Kelime Düzenleyici - kartlar oluşturulmadan önce her aday kelimeyi; sahnesi, manga sayfası ve sözlük kaydıyla yan yana gözden geçirin.
 - Bir çalıştırmayı geri alın - bir çalıştırmanın az önce oluşturduğu notları doğrudan sonuç penceresinden silin.
 - Kapsamlı filtreleme: i+1, sıklık derecesi aralığı, kara liste, regex, kelime kümeleri ve daha fazlası.
-- Çevrimdışı Yomitan sözlüğü içe aktarma - tanımlar, perde vurgusu, sıklık - önceliğe göre zincirlenir.
+- Çevrimdışı sözlük içe aktarma (Yomitan, StarDict, CSV) - tanımlar, perde vurgusu, sıklık - önceliğe göre zincirlenir.
 - Önceliğe göre zincirlenen birden çok sıklık listesi.
 - Yerel ses paketlerinden, JapanesePod101'den, Google TTS'ten veya Microsoft Edge TTS'ten kartlara kelime sesi.
 - Okuma kartlarında Google Translate TTS'ten veya Japonca ve Korece için Naver Papago'dan cümle sesi (varsayılan olarak kapalı).

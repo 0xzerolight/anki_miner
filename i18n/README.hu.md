@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Töltse le a platformjának megfelelő fájlt a [legújabb kiadásból](https://
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (egyéb) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ AVIF képernyőképek és a generált feliratok csendeltávolítása nélkül.
+¹ AVIF képernyőképek, videó-OCR és a generált feliratok csendeltávolítása nélkül.
 
 <details>
 <summary><strong>Megjegyzések az első indításhoz (aláíratlan kiadások)</strong></summary>
@@ -152,9 +152,9 @@ A teljes fejlesztői környezet beállításáról lásd: [CONTRIBUTING.md](../C
 
 - **Videó** - egyetlen videó–felirat pár, egy kötegelt mappa, YouTube- vagy Bilibili-URL-ek, illetve egy teljes sorozat gyűjtése egyetlen, gyakoriság szerint rangsorolt pakliba.
 - **Hangoskönyvek** - hangoskönyvek, podcastok, rádióadások, dalok gyűjtése (hang + felirat/átirat párok).
-- **Olvasás** - manga (mokuro), regények (`.epub`, `.txt`; egy könyv vagy egy teljes mappa), önálló feliratfájlok vagy beillesztett szöveg gyűjtése.
+- **Olvasás** - manga (mokuro), regények (`.epub`, `.txt`, `.pdf`; egy könyv vagy egy teljes mappa), önálló feliratfájlok, beillesztett szöveg vagy webes cikkek, illetve egy már az Ankiban lévő mondatpakli gyűjtése.
 - **Statisztika** - gyűjtési előzmények, nehézségi rangsorok, mérföldkövek.
-- **Segédeszközök** - feliratok generálása (helyi Whisper), feliratok újraidőzítése (ffsubsync/alass), média sűrítése csak párbeszédet tartalmazó hanggá, videó/hang/felirat letöltése bármely, a yt-dlp által támogatott oldalról, egy kész pakli tanulásra érdemes részének átmásolása új pakliba, meglévő kártyák mezőinek pótlása, mangaoldal-képek OCR-ezése .mokuro fájlokba (mokuro), valamint egy hangoskönyv időzítése a könyv szövegéhez (Könyvszinkron).
+- **Segédeszközök** - feliratok generálása (helyi Whisper), feliratok újraidőzítése (ffsubsync/alass), média sűrítése csak párbeszédet tartalmazó hanggá, videó/hang/felirat letöltése bármely, a yt-dlp által támogatott oldalról, egy kész pakli tanulásra érdemes részének átmásolása új pakliba, meglévő kártyák mezőinek pótlása, mangaoldal-képek OCR-ezése .mokuro fájlokba (mokuro), egy hangoskönyv időzítése a könyv szövegéhez (Könyvszinkron), beégetett feliratok kiolvasása (Videó-OCR), egy videó sávjainak mentése, annak ellenőrzése, mennyit tud már (Olvashatóság), valamint a kártyák hangerejének kiegyenlítése.
 - **Beállítások** - minden, ami beállítható.
 
 ## További funkciók
@@ -163,7 +163,7 @@ A teljes fejlesztői környezet beállításáról lásd: [CONTRIBUTING.md](../C
 - Szóválogató - minden jelölt szó áttekintése a kártyák létrehozása előtt, a jelenettel, a mangaoldallal és a szótári bejegyzéssel egymás mellett.
 - Futtatás visszavonása - egy futtatás által épp létrehozott jegyzetek törlése, közvetlenül az eredményablakból.
 - Széles körű szűrés: i+1, gyakorisági rangtartomány, tiltólista, regex, szókészletek és még sok más.
-- Offline Yomitan-szótárak importálása - definíciók, hangmagassági hangsúly, gyakoriság - prioritás szerint láncolva.
+- Offline szótárak importálása (Yomitan, StarDict, CSV) - definíciók, hangmagassági hangsúly, gyakoriság - prioritás szerint láncolva.
 - Több gyakorisági lista prioritás szerint láncolva.
 - Szókiejtés a kártyákon helyi hangcsomagokból, a JapanesePod101-ről, a Google TTS-ből vagy a Microsoft Edge TTS-ből.
 - Mondathang az Olvasás kártyáin a Google Fordító TTS-ből, illetve japán és koreai nyelvnél a Naver Papagóból (alapértelmezetten kikapcsolva).

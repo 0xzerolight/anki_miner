@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Android 上也能用 - <a href="https://github.com/0xzerolight/anki_miner_androi
 | Linux（Debian/Ubuntu） | `anki-miner_*_amd64.deb` |
 | Linux（其他） | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ 不含 AVIF 截圖，也不含生成字幕的靜音移除。
+¹ 不含 AVIF 截圖和影片 OCR，也不含生成字幕的靜音移除。
 
 <details>
 <summary><strong>首次執行注意事項（未簽章版本）</strong></summary>
@@ -152,9 +152,9 @@ anki_miner_gui
 
 - **影片** - 採集單一影片／字幕組合、批次資料夾、YouTube 或嗶哩嗶哩網址，或把整部影集採集成一個依頻率排序的牌組。
 - **有聲書** - 採集有聲書、Podcast、廣播、歌曲（音訊 + 字幕／逐字稿組合）。
-- **閱讀** - 採集漫畫（mokuro）、小說（`.epub`、`.txt`；單本書或整個資料夾）、獨立字幕檔，或貼上的文字。
+- **閱讀** - 採集漫畫（mokuro）、小說（`.epub`、`.txt`、`.pdf`；單本書或整個資料夾）、獨立字幕檔、貼上的文字或網頁文章，或 Anki 中已有的句子牌組。
 - **分析** - 採集歷史、難度排名、里程碑。
-- **實用工具** - 生成字幕（本機 Whisper）、重新校時字幕（ffsubsync/alass）、把媒體濃縮成只有對話的音訊、從 yt-dlp 支援的任何網站下載影片/音訊/字幕、把現成牌組中值得學的部分複製到新牌組、為既有卡片補齊欄位、把漫畫頁面圖片 OCR 成 .mokuro 檔案（mokuro），以及讓有聲書對齊書本文字（有聲書同步）。
+- **實用工具** - 生成字幕（本機 Whisper）、重新校時字幕（ffsubsync/alass）、把媒體濃縮成只有對話的音訊、從 yt-dlp 支援的任何網站下載影片/音訊/字幕、把現成牌組中值得學的部分複製到新牌組、為既有卡片補齊欄位、把漫畫頁面圖片 OCR 成 .mokuro 檔案（mokuro）、讓有聲書對齊書本文字（有聲書同步）、讀取硬字幕（影片 OCR）、儲存影片的軌道、查看自己已經會多少（可讀性），以及統一卡片的音量。
 - **設定** - 所有可調整的項目。
 
 ## 其他功能
@@ -163,7 +163,7 @@ anki_miner_gui
 - 單字整理工具 - 在製作卡片前逐一檢視每個候選單字，並排顯示它的場景、漫畫頁面與字典條目。
 - 復原一次執行 - 直接在結果對話框中刪除該次執行剛建立的筆記。
 - 完整的篩選機制：i+1、頻率排名區間、黑名單、正規表示式、單字集等等。
-- 離線 Yomitan 字典匯入 - 釋義、高低音調、頻率 - 依優先順序串接。
+- 離線字典匯入（Yomitan、StarDict、CSV） - 釋義、高低音調、頻率 - 依優先順序串接。
 - 多份頻率清單依優先順序串接。
 - 卡片上的單字音訊，來源可為本機音訊包、JapanesePod101、Google TTS 或 Microsoft Edge TTS。
 - 閱讀卡片上的句子音訊，來源可為 Google Translate TTS，日文與韓文也可用 Naver Papago（預設關閉）。

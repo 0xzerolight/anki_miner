@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Hent nedlastingen for plattformen din fra [den nyeste versjonen](https://github.
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (annet) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Uten AVIF-skjermbilder og fjerning av stillhet for genererte undertekster.
+¹ Uten AVIF-skjermbilder, video-OCR og fjerning av stillhet for genererte undertekster.
 
 <details>
 <summary><strong>Merknader ved første oppstart (usignerte versjoner)</strong></summary>
@@ -152,9 +152,9 @@ For et fullstendig utviklingsoppsett, se [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - **Video** – utvinn et enkelt video- og undertekstpar, en mappe satsvis, YouTube- eller Bilibili-URL-er, eller en hel serie til én frekvensrangert kortstokk.
 - **Lydbøker** – utvinn lydbøker, podkaster, radio og sanger (par av lyd og undertekst/transkripsjon).
-- **Lesing** – utvinn manga (mokuro), romaner (`.epub`, `.txt`; én bok eller en hel mappe), frittstående undertekstfiler eller innlimt tekst.
+- **Lesing** – utvinn manga (mokuro), romaner (`.epub`, `.txt`, `.pdf`; én bok eller en hel mappe), frittstående undertekstfiler, innlimt tekst eller nettartikler, eller en setningskortstokk som allerede er i Anki.
 - **Analyse** – utvinningshistorikk, vanskelighetsrangeringer, milepæler.
-- **Hjelpemidler** – generer undertekster (lokal Whisper), tidsjuster undertekster (ffsubsync/alass), kondenser medier til lyd med bare dialog, last ned video/lyd/undertekster fra alle nettsteder yt-dlp støtter, kopier den delen av en ferdig kortstokk som er verdt å lære, til en ny, etterfyll felt på eksisterende kort, kjør OCR på mangasider til .mokuro-filer (mokuro), og synkroniser en lydbok med teksten i boken (Lydboksynk).
+- **Hjelpemidler** – generer undertekster (lokal Whisper), tidsjuster undertekster (ffsubsync/alass), kondenser medier til lyd med bare dialog, last ned video/lyd/undertekster fra alle nettsteder yt-dlp støtter, kopier den delen av en ferdig kortstokk som er verdt å lære, til en ny, etterfyll felt på eksisterende kort, kjør OCR på mangasider til .mokuro-filer (mokuro), synkroniser en lydbok med teksten i boken (Lydboksynk), les innbrente undertekster (Video-OCR), lagre sporene i en video, sjekk hvor mye du allerede kan (Lesbarhet), og jevn ut lydvolumet på kort.
 - **Innstillinger** – alt som kan konfigureres.
 
 ## Andre funksjoner
@@ -163,7 +163,7 @@ For et fullstendig utviklingsoppsett, se [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Ordkurator – gå gjennom alle kandidatordene før kortene lages, med scenen, mangasiden og ordbokoppføringen side om side.
 - Angre en kjøring – slett notatene en kjøring nettopp opprettet, rett fra resultatdialogen.
 - Omfattende filtrering: i+1, område for frekvensrang, svarteliste, regex, ordsett og mer.
-- Frakoblet import av Yomitan-ordbøker – definisjoner, tonehøydeaksent, frekvens – kjedet etter prioritet.
+- Frakoblet import av ordbøker (Yomitan, StarDict, CSV) – definisjoner, tonehøydeaksent, frekvens – kjedet etter prioritet.
 - Flere frekvenslister kjedet etter prioritet.
 - Ordlyd på kortene fra lokale lydpakker, JapanesePod101, Google TTS eller Microsoft Edge TTS.
 - Setningslyd på lesekort fra Google Translate TTS, eller Naver Papago for japansk og koreansk (av som standard).

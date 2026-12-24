@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Preuzmite datoteku za svoju platformu iz [najnovijeg izdanja](https://github.com
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (ostali) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Bez AVIF snimki zaslona i uklanjanja tišine za generirane titlove.
+¹ Bez AVIF snimki zaslona, Video OCR-a i uklanjanja tišine za generirane titlove.
 
 <details>
 <summary><strong>Napomene za prvo pokretanje (nepotpisane verzije)</strong></summary>
@@ -152,9 +152,9 @@ Za potpuno razvojno okruženje pogledajte [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - **Video** - prikupljajte iz jednog para videozapisa i titlova, skupne mape, URL-ova s YouTubea ili Bilibilija ili cijele serije u jedan špil rangiran po učestalosti.
 - **Audioknjige** - prikupljajte iz audioknjiga, podcasta, radija i pjesama (parovi zvuka i titlova/transkripta).
-- **Čitanje** - prikupljajte iz mangi (mokuro), romana (`.epub`, `.txt`; jedna knjiga ili cijela mapa), samostalnih datoteka titlova ili zalijepljenog teksta.
+- **Čitanje** - prikupljajte iz mangi (mokuro), romana (`.epub`, `.txt`, `.pdf`; jedna knjiga ili cijela mapa), samostalnih datoteka titlova, zalijepljenog teksta ili web-članaka ili špila rečenica koji je već u Ankiju.
 - **Analitika** - povijest prikupljanja, ljestvice težine, prekretnice.
-- **Pomagala** - generiranje titlova (lokalni Whisper), poravnanje titlova (ffsubsync/alass), sažimanje medija na zvuk samo s dijalogom, preuzimanje videozapisa, zvuka i titlova s bilo koje stranice koju yt-dlp podržava, kopiranje dijela gotovog špila vrijednog učenja u novi špil, dopuna polja na postojećim karticama, OCR slika stranica mange u datoteke .mokuro (mokuro) i vremensko usklađivanje audioknjige s tekstom knjige (Sinkronizacija).
+- **Pomagala** - generiranje titlova (lokalni Whisper), poravnanje titlova (ffsubsync/alass), sažimanje medija na zvuk samo s dijalogom, preuzimanje videozapisa, zvuka i titlova s bilo koje stranice koju yt-dlp podržava, kopiranje dijela gotovog špila vrijednog učenja u novi špil, dopuna polja na postojećim karticama, OCR slika stranica mange u datoteke .mokuro (mokuro), vremensko usklađivanje audioknjige s tekstom knjige (Sinkronizacija), čitanje titlova utisnutih u sliku (Video OCR), spremanje zapisa iz videozapisa, provjera koliko već znate (Čitljivost) i ujednačavanje glasnoće kartica.
 - **Postavke** - sve što se može konfigurirati.
 
 ## Ostale značajke
@@ -163,7 +163,7 @@ Za potpuno razvojno okruženje pogledajte [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Kustos riječi - pregledajte svaku kandidatsku riječ prije izrade kartica, uz njezinu scenu, stranicu mange i unos u rječniku jedno pokraj drugog.
 - Poništavanje pokretanja - izbrišite bilješke koje je pokretanje upravo stvorilo, izravno iz dijaloškog okvira s rezultatima.
 - Opsežno filtriranje: i+1, raspon ranga učestalosti, crna lista, regularni izrazi, skupovi riječi i još mnogo toga.
-- Uvoz izvanmrežnih Yomitan rječnika - definicije, tonski naglasak, učestalost - povezanih u lanac po prioritetu.
+- Uvoz izvanmrežnih rječnika (Yomitan, StarDict, CSV) - definicije, tonski naglasak, učestalost - povezanih u lanac po prioritetu.
 - Više popisa učestalosti povezanih u lanac po prioritetu.
 - Zvuk riječi na karticama iz lokalnih zvučnih paketa, JapanesePod101, Google TTS-a ili Microsoft Edge TTS-a.
 - Zvuk rečenice na karticama iz Čitanja putem Google Translate TTS-a ili Naver Papaga za japanski i korejski (zadano isključeno).

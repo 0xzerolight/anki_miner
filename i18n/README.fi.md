@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Lataa alustasi tiedosto [uusimmasta julkaisusta](https://github.com/0xzerolight/
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (muu) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Ei sisällä AVIF-kuvakaappauksia eikä luotujen tekstitysten hiljaisuuden poistoa.
+¹ Ei sisällä AVIF-kuvakaappauksia, video-OCR:ää eikä luotujen tekstitysten hiljaisuuden poistoa.
 
 <details>
 <summary><strong>Ensimmäinen käynnistys (allekirjoittamattomat versiot)</strong></summary>
@@ -152,9 +152,9 @@ Täydelliset kehitysympäristön ohjeet: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 - **Video** - louhi yksittäinen video- ja tekstityspari, eräkansio, YouTube- tai Bilibili-URL-osoitteita tai koko sarja yhteen yleisyyden mukaan järjestettyyn pakkaan.
 - **Äänikirjat** - louhi äänikirjoja, podcasteja, radiota ja kappaleita (ääni + tekstitys- tai litterointiparit).
-- **Lukeminen** - louhi mangaa (mokuro), romaaneja (`.epub`, `.txt`; yksittäinen kirja tai koko kansio), erillisiä tekstitystiedostoja tai liitettyä tekstiä.
+- **Lukeminen** - louhi mangaa (mokuro), romaaneja (`.epub`, `.txt`, `.pdf`; yksittäinen kirja tai koko kansio), erillisiä tekstitystiedostoja, liitettyä tekstiä tai verkkoartikkeleita tai Ankissa jo olevaa lausepakkaa.
 - **Analytiikka** - louhintahistoria, vaikeusjärjestykset, virstanpylväät.
-- **Apuvälineet** - luo tekstityksiä (paikallinen Whisper), ajoita tekstityksiä uudelleen (ffsubsync/alass), tiivistä media pelkäksi dialogiääneksi, lataa videota, ääntä tai tekstityksiä mistä tahansa yt-dlp:n tukemasta palvelusta, kopioi valmiin pakan oppimisen arvoinen osa uuteen pakkaan, täydennä olemassa olevien korttien kenttiä, tunnista mangasivujen kuvista teksti OCR:llä .mokuro-tiedostoiksi (mokuro) ja ajoita äänikirja kirjansa tekstiin (Synkronointi).
+- **Apuvälineet** - luo tekstityksiä (paikallinen Whisper), ajoita tekstityksiä uudelleen (ffsubsync/alass), tiivistä media pelkäksi dialogiääneksi, lataa videota, ääntä tai tekstityksiä mistä tahansa yt-dlp:n tukemasta palvelusta, kopioi valmiin pakan oppimisen arvoinen osa uuteen pakkaan, täydennä olemassa olevien korttien kenttiä, tunnista mangasivujen kuvista teksti OCR:llä .mokuro-tiedostoiksi (mokuro), ajoita äänikirja kirjansa tekstiin (Synkronointi), lue kuvaan poltetut tekstitykset (Video-OCR), tallenna videon raidat, tarkista, kuinka paljon osaat jo (Luettavuus), ja tasaa korttien äänenvoimakkuus.
 - **Asetukset** - kaikki säädettävä.
 
 ## Muut ominaisuudet
@@ -163,7 +163,7 @@ Täydelliset kehitysympäristön ohjeet: [CONTRIBUTING.md](../CONTRIBUTING.md).
 - Sanakuraattori - tarkista jokainen ehdokassana ennen korttien luontia, ja näe sen kohtaus, mangasivu ja sanakirjamerkintä rinnakkain.
 - Ajon kumoaminen - poista ajon juuri luomat muistiinpanot suoraan sen tulosikkunasta.
 - Monipuolinen suodatus: i+1, yleisyyssijan väli, estolista, regex, sanastot ja paljon muuta.
-- Offline-Yomitan-sanakirjojen tuonti - määritelmät, sävelkorko, yleisyys - ketjutettuna tärkeysjärjestykseen.
+- Offline-sanakirjojen tuonti (Yomitan, StarDict, CSV) - määritelmät, sävelkorko, yleisyys - ketjutettuna tärkeysjärjestykseen.
 - Useita yleisyyslistoja ketjutettuna tärkeysjärjestykseen.
 - Sanojen ääni kortteihin paikallisista äänipaketeista, JapanesePod101:stä, Google TTS:stä tai Microsoft Edge TTS:stä.
 - Lauseen ääni Lukeminen-kortteihin Google Translate TTS:stä tai japanille ja korealle Naver Papagosta (oletuksena pois päältä).

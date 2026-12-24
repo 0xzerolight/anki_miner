@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Tải bản dành cho nền tảng của bạn từ [bản phát hành mới nh�
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (khác) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ Không có ảnh chụp AVIF và không loại bỏ khoảng lặng cho phụ đề được tạo.
+¹ Không có ảnh chụp AVIF, không có Video OCR và không loại bỏ khoảng lặng cho phụ đề được tạo.
 
 <details>
 <summary><strong>Lưu ý lần chạy đầu (bản dựng chưa ký)</strong></summary>
@@ -152,9 +152,9 @@ anki_miner_gui
 
 - **Video** - khai thác một cặp video/phụ đề đơn lẻ, một thư mục hàng loạt, các URL YouTube hoặc Bilibili, hoặc cả một loạt phim thành một bộ thẻ được xếp hạng theo tần suất.
 - **Sách nói** - khai thác sách nói, podcast, radio, bài hát (cặp âm thanh + phụ đề/bản chép lời).
-- **Cách đọc** - khai thác manga (mokuro), tiểu thuyết (`.epub`, `.txt`; một cuốn sách hoặc cả thư mục), tệp phụ đề độc lập, hoặc văn bản dán vào.
+- **Cách đọc** - khai thác manga (mokuro), tiểu thuyết (`.epub`, `.txt`, `.pdf`; một cuốn sách hoặc cả thư mục), tệp phụ đề độc lập, văn bản dán vào hoặc bài viết trên web, hoặc một bộ thẻ câu đã có trong Anki.
 - **Phân tích** - lịch sử khai thác, xếp hạng độ khó, cột mốc.
-- **Tiện ích** - tạo phụ đề (Whisper cục bộ), căn lại thời gian phụ đề (ffsubsync/alass), cô đọng media thành âm thanh chỉ có hội thoại, tải video/âm thanh/phụ đề từ bất kỳ trang nào yt-dlp hỗ trợ, sao chép phần đáng học của một bộ thẻ dựng sẵn sang một bộ thẻ mới, điền bổ sung các trường trên thẻ đã có, OCR ảnh trang manga thành tệp .mokuro (mokuro), và căn thời gian một sách nói theo văn bản của cuốn sách (Đồng bộ sách nói).
+- **Tiện ích** - tạo phụ đề (Whisper cục bộ), căn lại thời gian phụ đề (ffsubsync/alass), cô đọng media thành âm thanh chỉ có hội thoại, tải video/âm thanh/phụ đề từ bất kỳ trang nào yt-dlp hỗ trợ, sao chép phần đáng học của một bộ thẻ dựng sẵn sang một bộ thẻ mới, điền bổ sung các trường trên thẻ đã có, OCR ảnh trang manga thành tệp .mokuro (mokuro), căn thời gian một sách nói theo văn bản của cuốn sách (Đồng bộ sách nói), đọc phụ đề cứng (Video OCR), lưu các rãnh của một video, kiểm tra xem bạn đã biết bao nhiêu (Độ dễ đọc), và cân bằng âm lượng của thẻ.
 - **Cài đặt** - mọi thứ có thể cấu hình.
 
 ## Tính năng khác
@@ -163,7 +163,7 @@ anki_miner_gui
 - Word Curator - xem lại từng từ ứng viên trước khi thẻ được tạo, cùng với cảnh phim, trang manga và mục từ điển của nó đặt cạnh nhau.
 - Hoàn tác một lần chạy - xóa các ghi chú mà một lần chạy vừa tạo, ngay trong hộp thoại kết quả.
 - Bộ lọc phong phú: i+1, khoảng hạng tần suất, danh sách đen, regex, tập từ, và hơn thế nữa.
-- Nhập từ điển Yomitan ngoại tuyến - định nghĩa, trọng âm cao độ, tần suất - xâu chuỗi theo thứ tự ưu tiên.
+- Nhập từ điển ngoại tuyến (Yomitan, StarDict, CSV) - định nghĩa, trọng âm cao độ, tần suất - xâu chuỗi theo thứ tự ưu tiên.
 - Nhiều danh sách tần suất được xâu chuỗi theo thứ tự ưu tiên.
 - Âm thanh của từ trên thẻ, lấy từ gói âm thanh cục bộ, JapanesePod101, Google TTS, hoặc Microsoft Edge TTS.
 - Âm thanh câu trên thẻ Cách đọc, lấy từ Google Translate TTS, hoặc Naver Papago cho tiếng Nhật và tiếng Hàn (mặc định tắt).

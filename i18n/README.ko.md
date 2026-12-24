@@ -1,4 +1,4 @@
-<!-- i18n-source: README.md sha256:40d4749ba820d79d -->
+<!-- i18n-source: README.md sha256:e1684e8f959ebb1d -->
 
 <h1 align="center">
   <img src="https://raw.githubusercontent.com/0xzerolight/anki_miner/main/anki_miner/gui/resources/icons/anki_miner.svg" height="76" align="absmiddle" alt=""> Anki Miner
@@ -104,7 +104,7 @@ Anki Miner가 도움이 되었다면 ⭐ 별표를 남겨 주세요. 다른 사�
 | Linux (Debian/Ubuntu) | `anki-miner_*_amd64.deb` |
 | Linux (기타) | `AnkiMiner-*-Linux-x86_64.AppImage` |
 
-¹ AVIF 스크린샷과 생성된 자막의 무음 제거는 지원하지 않습니다.
+¹ AVIF 스크린샷, 동영상 OCR, 생성된 자막의 무음 제거는 지원하지 않습니다.
 
 <details>
 <summary><strong>첫 실행 시 참고 사항(서명되지 않은 빌드)</strong></summary>
@@ -152,9 +152,9 @@ anki_miner_gui
 
 - **동영상** - 동영상/자막 한 쌍, 일괄 처리 폴더, YouTube 또는 Bilibili URL, 또는 시리즈 전체를 빈도순으로 정렬된 하나의 덱으로 마이닝합니다.
 - **오디오북** - 오디오북, 팟캐스트, 라디오, 노래(오디오 + 자막/스크립트 쌍)를 마이닝합니다.
-- **읽기** - 만화(mokuro), 소설(`.epub`, `.txt`; 책 한 권 또는 폴더 전체), 단독 자막 파일, 붙여 넣은 텍스트를 마이닝합니다.
+- **읽기** - 만화(mokuro), 소설(`.epub`, `.txt`, `.pdf`; 책 한 권 또는 폴더 전체), 단독 자막 파일, 붙여 넣은 텍스트나 웹 기사, 이미 Anki에 있는 문장 덱을 마이닝합니다.
 - **분석** - 마이닝 기록, 난이도 순위, 달성 기록.
-- **유틸리티** - 자막 생성(로컬 Whisper), 자막 타이밍 조정(ffsubsync/alass), 미디어를 대사만 남긴 오디오로 압축, yt-dlp가 지원하는 모든 사이트에서 동영상/오디오/자막 다운로드, 기존 덱에서 학습할 가치가 있는 부분만 새 덱으로 복사, 기존 카드의 필드 보충, 만화 페이지 이미지를 OCR하여 .mokuro 파일 생성(mokuro), 오디오북을 책 텍스트에 맞춰 타이밍 조정(오디오북 싱크).
+- **유틸리티** - 자막 생성(로컬 Whisper), 자막 타이밍 조정(ffsubsync/alass), 미디어를 대사만 남긴 오디오로 압축, yt-dlp가 지원하는 모든 사이트에서 동영상/오디오/자막 다운로드, 기존 덱에서 학습할 가치가 있는 부분만 새 덱으로 복사, 기존 카드의 필드 보충, 만화 페이지 이미지를 OCR하여 .mokuro 파일 생성(mokuro), 오디오북을 책 텍스트에 맞춰 타이밍 조정(오디오북 싱크), 영상에 입혀진 자막 읽기(동영상 OCR), 동영상의 트랙 저장, 이미 얼마나 알고 있는지 확인(난이도), 카드 볼륨 고르게 맞추기.
 - **설정** - 설정할 수 있는 모든 항목.
 
 ## 기타 기능
@@ -163,7 +163,7 @@ anki_miner_gui
 - 단어 큐레이터 - 카드를 만들기 전에 후보 단어를 모두 검토하며, 장면, 만화 페이지, 사전 항목을 나란히 볼 수 있습니다.
 - 실행 취소 - 실행 결과 대화 상자에서 방금 만든 노트를 바로 삭제합니다.
 - 다양한 필터: i+1, 빈도 순위 범위, 블랙리스트, 정규식, 단어 세트 등.
-- 오프라인 Yomitan 사전 가져오기 - 정의, 피치 악센트, 빈도 - 우선순위에 따라 연결.
+- 오프라인 사전 가져오기(Yomitan, StarDict, CSV) - 정의, 피치 악센트, 빈도 - 우선순위에 따라 연결.
 - 우선순위에 따라 연결되는 여러 빈도 목록.
 - 로컬 오디오 팩, JapanesePod101, Google TTS 또는 Microsoft Edge TTS의 단어 오디오를 카드에 추가.
 - 읽기 카드에 Google 번역 TTS 또는 일본어와 한국어용 Naver Papago의 문장 오디오 추가(기본값은 꺼짐).
