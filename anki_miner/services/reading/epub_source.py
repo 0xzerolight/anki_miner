@@ -18,6 +18,7 @@ walking the container/OPF ourselves). The flow mirrors the reader spec:
    (表紙/目次/…) dropped; fewer than two usable entries falls back to spine index.
    Front/back matter (TS-08) → EPUB3 landmarks, the EPUB2 ``<guide>`` and a
    spine document's own ``epub:type``; skipped only near either end of the book.
+   The unmarked e-book notice page before a Japanese novel goes by its wording.
 6. Each spine XHTML → base text (ruby readings and ``<img>`` gaiji dropped),
    paragraph-split on block close / ``<br>`` → ``sentence_splitter`` → units.
    Each ``<ruby>``'s (base, reading) pair rides on the unit whose sentence holds
@@ -132,6 +133,28 @@ _MATTER_TYPES = frozenset(
 # Matter is skipped only within this share of the spine at either end, so a
 # mis-typed chapter in the middle of a book is never dropped (storyteller's zone).
 _MATTER_ZONE = 0.15
+
+# The digital edition's notice (fonts, layout, copyright) that Japanese publishers
+# put before the story as an unmarked page. Only a short page among the book's
+# first ones that names the edition and at least two such topics counts, so a
+# short first chapter that mentions an e-book is still the work.
+_NOTICE_PAGES = 8
+_NOTICE_MAX_CHARS = 600
+_NOTICE_EDITION = ("電子書籍", "電子版", "本作品")
+_NOTICE_TOPICS = (
+    "字体",
+    "ルビ",
+    "表記",
+    "表示",
+    "縦書き",
+    "レイアウト",
+    "サムネイル",
+    "リーディングシステム",
+    "著作権",
+    "無断",
+    "複製",
+    "転載",
+)
 
 _CONTENT_MEDIA_TYPES = frozenset({"application/xhtml+xml", "text/html"})
 _CONTENT_EXTS = (".xhtml", ".html", ".htm")
@@ -355,6 +378,10 @@ def load(
                 anchors=anchors,
                 labels_out=labels,
             )
+            if _is_edition_notice(paragraphs, spine_positions.get(entry, -1), len(spine_positions)):
+                matter_skipped += 1
+                _warn_once(doc.warnings, "Skipped the e-book notice page before the story.")
+                continue
             if anchors or carried is not None:
                 carried = labels[-1] if labels else label
             gaiji_total += gaiji
@@ -779,6 +806,19 @@ def _in_matter_zone(position: int, total: int) -> bool:
         return False
     edge = max(1, math.ceil(total * _MATTER_ZONE))
     return position < edge or position >= total - edge
+
+
+def _is_edition_notice(paragraphs: list[str], position: int, total: int) -> bool:
+    """Whether a page is the publisher's notice about the digital edition, ahead of the story.
+
+    As in :func:`_in_matter_zone`, a book's only content document is the work.
+    """
+    if total < 2 or not 0 <= position < _NOTICE_PAGES:
+        return False
+    text = "".join(paragraphs)
+    if len(text) > _NOTICE_MAX_CHARS or not any(name in text for name in _NOTICE_EDITION):
+        return False
+    return sum(topic in text for topic in _NOTICE_TOPICS) >= 2
 
 
 # A nav document's companions to its ``toc`` nav: they never mark a file on
