@@ -2522,7 +2522,9 @@ class TestLinkBoxMine:
         tab.url_edit.setPlainText(PLAYLIST_URL)
         tab._on_mine_clicked()
 
-        tab._add_flow._on_playlist_resolve_error("gone")
+        tab._add_flow._on_playlist_resolve_error(
+            PLAYLIST_URL, classify_youtube_url(PLAYLIST_URL), "gone", tab._add_flow._playlist_generation
+        )
         tab._add_flow._on_playlist_resolve_finished()
 
         assert "None of the videos can be mined" in tab.issue_banner().current_issue().summary
@@ -2604,6 +2606,24 @@ class TestLinkBoxMine:
         assert tab._queue_worker_cls.call_count == 0
         assert not tab._mine_pending
         assert "Skipped 1 already in the queue." in tab.log_widget.text_edit.toPlainText()
+        assert tab.issue_banner().current_issue().summary == "Already in the queue. Clear the queue to mine it again."
+
+        tab._on_clear_clicked()
+        assert tab.issue_banner().current_issue() is None
+
+    def test_a_playlist_of_finished_rows_says_they_are_queued(self, tab):
+        info = _make_playlist_info(n=2)
+        for entry in info.entries:
+            item = _add_ready_item(tab, entry.url, video_id=entry.video_id)
+            item.status = YouTubeItemStatus.COMPLETED
+        tab.url_edit.setPlainText(PLAYLIST_URL)
+        tab._on_mine_clicked()
+
+        _resolve_playlist(tab, PLAYLIST_URL, info)
+        tab._add_flow._on_playlist_resolve_finished()
+
+        assert tab._queue_worker_cls.call_count == 0
+        assert "Already in the queue" in tab.issue_banner().current_issue().summary
 
     def test_mine_waits_for_a_playlist_to_be_checked(self, tab):
         tab.url_edit.setPlainText(PLAYLIST_URL)

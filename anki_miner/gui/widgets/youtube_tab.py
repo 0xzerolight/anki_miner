@@ -118,7 +118,9 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
     _mine_pending: bool = False
     #: A link of the current Mine could not be read or mined; see _on_add_flow_error.
     _link_failed: bool = False
-    #: The "None of the videos can be mined" issue last shown; see _retire_nothing_to_mine_issue.
+    #: Whether a video this Mine queued was skipped because the queue holds it already.
+    _link_skipped: bool = False
+    #: The issue last shown for a Mine with nothing to mine; see _retire_nothing_to_mine_issue.
     _nothing_to_mine_issue: ScreenIssue | None = None
 
     TASK_ID = "queue.youtube"
@@ -224,7 +226,7 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
                 recompute_buttons=self._on_add_flow_changed,
                 run_active=self._queue_locked,
                 log_info=self.log_widget.append_info,
-                log_warning=self.log_widget.append_warning,
+                log_warning=self._on_add_flow_skip,
                 log_error=self._on_add_flow_error,
             ),
             parent=self,
@@ -369,7 +371,7 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         if self._queue_locked():
             return
         self.clear_screen_issue()
-        self._link_failed = False
+        self._link_failed = self._link_skipped = False
         if self._ytdlp_known_missing():
             # Every probe would fail the same way; refuse before queueing any.
             self._render_ytdlp_issue()
@@ -386,6 +388,7 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
             self._add_flow.add_urls(urls)
         if not self._add_flow.is_busy and not self._has_rows_to_mine():
             # Everything pasted was already queued and finished: nothing to wait for.
+            self._explain_nothing_to_mine()
             return
         self._mine_pending = True
         self.progress_widget.reset()
@@ -401,6 +404,11 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         """Add-flow callback: log a link or video that cannot be mined, and remember it."""
         self._link_failed = True
         self.log_widget.append_error(message)
+
+    def _on_add_flow_skip(self, message: str) -> None:
+        """Add-flow callback: log videos the queue already holds, and remember it."""
+        self._link_skipped = True
+        self.log_widget.append_warning(message)
 
     def _on_add_flow_changed(self) -> None:
         """Add-flow callback: re-derive the buttons, then start a waiting Mine if it can."""
@@ -421,17 +429,23 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         self.progress_widget.reset()
         self._recompute_buttons()
         if not any(i.status is YouTubeItemStatus.READY for i in self._queue.all_items()):
-            # Nothing failed when the user backed out of the playlist question.
-            if self._link_failed:
-                self._nothing_to_mine_issue = ScreenIssue(
-                    summary=self.tr("None of the videos can be mined. The Activity Log says why.")
-                )
-                self.show_screen_issue(self._nothing_to_mine_issue)
+            self._explain_nothing_to_mine()
             return
         self._start_run()
 
+    def _explain_nothing_to_mine(self) -> None:
+        """Say why a Mine started no run; silent when the user backed out of the playlist question."""
+        if self._link_failed:
+            summary = self.tr("None of the videos can be mined. The Activity Log says why.")
+        elif self._link_skipped:
+            summary = self.tr("Already in the queue. Clear the queue to mine it again.")
+        else:
+            return
+        self._nothing_to_mine_issue = ScreenIssue(summary=summary)
+        self.show_screen_issue(self._nothing_to_mine_issue)
+
     def _retire_nothing_to_mine_issue(self) -> None:
-        """Drop the "None of the videos can be mined" banner; any other issue stays up."""
+        """Drop the banner of a Mine with nothing to mine; any other issue stays up."""
         banner = self.issue_banner()
         issue = self._nothing_to_mine_issue
         if issue is not None and banner is not None and banner.current_issue() is issue:
