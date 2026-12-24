@@ -137,7 +137,8 @@ class LogWidget(QWidget):
     def _setup_ui(self) -> None:
         """Set up the user interface."""
         layout = QVBoxLayout()
-        layout.setContentsMargins(0, 0, 0, 0)
+        # The page's own side margin, so the log lines up with the cards above it.
+        layout.setContentsMargins(SPACING.md, 0, SPACING.md, SPACING.xs)
         layout.setSpacing(0)
 
         # Set minimum height to prevent collapsing
@@ -146,7 +147,7 @@ class LogWidget(QWidget):
         header = QWidget()
         header.setObjectName("log-header")
         header_layout = QVBoxLayout()
-        header_layout.setContentsMargins(SPACING.sm, SPACING.xs, SPACING.sm, SPACING.xs)
+        header_layout.setContentsMargins(0, SPACING.xs, 0, SPACING.xs)
         header_layout.setSpacing(SPACING.xs)
         header_layout.addLayout(self._build_title_row())
         header_layout.addLayout(self._build_filter_row())

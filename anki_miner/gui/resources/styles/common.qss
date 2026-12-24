@@ -1532,7 +1532,6 @@ QProgressBar#workflow-progress {
 /* Log header */
 QWidget#log-header {
     background-color: ${color-surface-alt};
-    border-bottom: 1px solid ${color-border};
 }
 
 /* Status badges */
