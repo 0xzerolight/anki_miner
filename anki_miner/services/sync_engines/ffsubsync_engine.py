@@ -117,7 +117,8 @@ def _moved_together(in_sub: Path, out: Path, scale: float) -> bool:
     try:
         before = sorted(event.start for event in _load(in_sub).events)
         after = sorted(event.start for event in _load(out).events)
-    except Exception:  # noqa: BLE001 — an unreadable output is the validator's to reject
+    except Exception as e:  # noqa: BLE001 — an unreadable output is the validator's to reject
+        logger.warning("ffsubsync line shifts not compared: %s: %s", type(e).__name__, e)
         return True
     if len(before) != len(after):
         return True

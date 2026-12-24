@@ -484,6 +484,7 @@ def test_failed_backend_not_memoized_as_success(monkeypatch, tmp_path):
     assert calls == ["from_path", "fallback"]
 
 
+@pytest.mark.asr  # needs the real huggingface_hub exception classes
 def test_download_connection_errors_cover_the_hub_and_its_http_client():
     """An unreachable Hub and a drop mid-transfer are different exception types."""
     httpx = pytest.importorskip("httpx")

@@ -181,8 +181,6 @@ class AnkiProbeController:
             return
 
         ankiconnect_url = self._anki_panel.get_ankiconnect_url().strip()
-        if not ankiconnect_url:
-            return
         # Patch the live config with the user's in-flight input values so the
         # service hits the URL/note type currently shown in the form, not
         # whatever was last saved to disk.
@@ -341,8 +339,6 @@ class AnkiProbeController:
             return
 
         ankiconnect_url = self._anki_panel.get_ankiconnect_url().strip()
-        if not ankiconnect_url:
-            return
         config = self._get_config()
         probe_config = replace(config, ankiconnect_url=ankiconnect_url)
 
@@ -435,8 +431,6 @@ class AnkiProbeController:
         as it does for an f-string.
         """
         ankiconnect_url = self._anki_panel.get_ankiconnect_url().strip()
-        if not ankiconnect_url:
-            return
         config = self._get_config()
         probe_config = replace(config, ankiconnect_url=ankiconnect_url)
 
