@@ -665,7 +665,7 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
         # (success, failure, or a cancel mid-mine) arrives as error=None with the
         # verdict inside the result. Classify both so a cancelled file isn't
         # logged as a green "Mined 0 cards." success.
-        outcome = self._record_item_outcome(result, error)
+        outcome = self._record_item_outcome(result, error, title)
         if outcome is MiningOutcome.SUCCESS:
             cards = int(getattr(result, "cards_created", 0) or 0)
             self.log_widget.append_success(tr_format(self.tr("Mined %1: %2 cards."), title, cards))

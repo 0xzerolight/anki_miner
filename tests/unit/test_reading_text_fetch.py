@@ -213,6 +213,20 @@ def test_mine_after_fetch_makes_one_item_per_article_with_its_source(tab, monkey
     assert all(item.source.kind == "text" and item.source.path is None for item in items)
 
 
+def test_view_details_names_the_page_behind_each_error(tab, monkeypatch):
+    _fetch(tab, monkeypatch, "https://example.com/neko\nhttps://example.org/inu", [_NEKO, _INU])
+    tab._on_mine_clicked()
+
+    tab._on_item_finished(0, None, "boom", 1)
+    tab._on_item_finished(1, None, "bang", 1)
+    tab._on_worker_finished()
+
+    assert tab._receipt_widget.receipt.aggregate_result().errors == [
+        "猫の話 — example.com: boom",
+        "犬の話 — example.org: bang",
+    ]
+
+
 def test_an_edited_single_article_keeps_its_source(tab, monkeypatch):
     _fetch(tab, monkeypatch, "https://example.com/neko", [_NEKO])
     _delete(tab, "\n\n名前はまだ無い。")
