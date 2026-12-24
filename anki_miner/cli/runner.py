@@ -50,7 +50,7 @@ from anki_miner.services.reading.web_article import ArticleFetchError, fetch_art
 from anki_miner.services.resource_staleness import stale_resource_reimport_error
 from anki_miner.services.stats_service import StatsService
 from anki_miner.services.youtube_fetcher import classify_probe_result
-from anki_miner.utils.file_pairing import FilePairMatcher
+from anki_miner.utils.file_pairing import FilePairMatcher, SubtitleLanguage
 from anki_miner.utils.logging_ext import log_summary
 from anki_miner.utils.youtube_url import classify_youtube_url
 from anki_miner.utils.ytdlp_resolver import ytdlp_available
@@ -175,9 +175,14 @@ def pair_jobs(pairs: Sequence[tuple[Path, Path]]) -> list[EpisodeJob]:
     return [EpisodeJob(video=_existing_file(v), subtitle=_existing_file(s)) for v, s in pairs]
 
 
-def batch_jobs(video_dir: Path, subtitle_dir: Path) -> list[EpisodeJob]:
-    """Pair two folders by episode number, exactly as Video -> Batch does."""
-    pairs = FilePairMatcher.find_pairs_by_episode_number(_existing_dir(video_dir), _existing_dir(subtitle_dir))
+def batch_jobs(video_dir: Path, subtitle_dir: Path, language: SubtitleLanguage | None = None) -> list[EpisodeJob]:
+    """Pair two folders by episode number, as Video -> Batch does when given the mining *language*'s tags.
+
+    ``None`` finds the same videos but may pick another language's subtitle.
+    """
+    pairs = FilePairMatcher.find_pairs_by_episode_number(
+        _existing_dir(video_dir), _existing_dir(subtitle_dir), language=language
+    )
     if not pairs:
         raise InputError("No subtitle file could be matched to any video file in those folders.")
     return [EpisodeJob(video=pair.video, subtitle=pair.subtitle) for pair in pairs]

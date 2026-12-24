@@ -99,7 +99,7 @@ def test_batch_jobs_uses_episode_matcher(tmp_path: Path) -> None:
     pair = SimpleNamespace(video=tmp_path / "v/e1.mkv", subtitle=tmp_path / "s/e1.srt", secondary=None)
     with patch.object(runner.FilePairMatcher, "find_pairs_by_episode_number", return_value=[pair]) as find:
         jobs = runner.batch_jobs(tmp_path / "v", tmp_path / "s")
-    find.assert_called_once_with((tmp_path / "v").resolve(), (tmp_path / "s").resolve())
+    find.assert_called_once_with((tmp_path / "v").resolve(), (tmp_path / "s").resolve(), language=None)
     assert [(j.video, j.subtitle) for j in jobs] == [(pair.video, pair.subtitle)]
 
 

@@ -170,6 +170,7 @@ def _dispatch(args_list: list[str], sink: EventSink) -> int:
 def _mine(args: argparse.Namespace, sink: EventSink) -> int:
     from anki_miner.cli import runner
     from anki_miner.gui.utils.config_manager import GUIConfigManager
+    from anki_miner.languages.registry import config_language, subtitle_language
     from anki_miner.services.anki_service import sync_after_run
 
     try:
@@ -189,6 +190,11 @@ def _mine(args: argparse.Namespace, sink: EventSink) -> int:
         _start_log(config.log_path)
         if args.deck:
             config = replace(config, anki_deck_name=args.deck)
+        if args.source == "batch":
+            # Paired above only to refuse bad folders before the lock; which of
+            # an episode's subtitles is mined depends on the saved mining language.
+            language = subtitle_language(config_language(config))
+            jobs = list(runner.batch_jobs(args.video_dir, args.subtitle_dir, language))
         cancel = threading.Event()
         sink.emit("start", schema=SCHEMA_VERSION, app_version=__version__, command=args.source, items=len(jobs))
         logger.info("CLI run start: command=%s items=%d", args.source, len(jobs))
