@@ -33,7 +33,6 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (
     QCheckBox,
     QFrame,
@@ -232,12 +231,19 @@ class AudiobookTab(_ListQueueMiningTabBase):
         )
         queue_layout.addWidget(self.subtitle_selector)
 
+        # Under the fields it takes, not under their labels.
         add_row = QHBoxLayout()
         add_row.setSpacing(SPACING.xs)
+        add_row.addSpacing(label_w + SPACING.xs)
         self.add_button = ModernButton(self.tr("Add"), variant="secondary")
         self.add_button.setToolTip(self.tr("Add the audio + subtitle pair to the queue."))
         self.add_button.clicked.connect(self._on_add_clicked)
         add_row.addWidget(self.add_button)
+        # Empty-state hint (shown when the list is empty).
+        self.empty_label = QLabel(self.tr("Pick an audio file and its subtitle, then Mine. Use Add to queue several."))
+        self.empty_label.setObjectName("helper-text")
+        self.empty_label.setWordWrap(True)
+        add_row.addWidget(self.empty_label, 1)
         add_row.addStretch()
         queue_layout.addLayout(add_row)
 
@@ -261,12 +267,6 @@ class AudiobookTab(_ListQueueMiningTabBase):
         # QueuePanel and the Reading file list.
         queue_layout.addWidget(self.list_widget)
         self._wire_queue_interaction()
-
-        # Empty-state hint (shown when the list is empty).
-        self.empty_label = QLabel(self.tr("Pick an audio file and its subtitle, then Mine. Use Add to queue several."))
-        self.empty_label.setObjectName("helper-text")
-        self.empty_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        queue_layout.addWidget(self.empty_label)
 
         # Issue #65: opt-in per-item word curation popup (default off).
         self.review_words_checkbox = QCheckBox(self.tr("Review words before mining"))
