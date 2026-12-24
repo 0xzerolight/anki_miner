@@ -22,7 +22,7 @@ import hashlib
 import html
 import logging
 import re
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Container, Iterable, Iterator, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 
@@ -436,7 +436,7 @@ class AnkiMediaStore:
         ``{pre-hash name: name Anki confirmed}``: a file left out was not
         stored, because Anki could not read its path (Flatpak's private /tmp,
         WSL, a remote Anki) or it failed validation. The caller learns from it
-        whether Anki reads our paths at all.
+        which folders Anki reads.
         """
         by_path, orig_by_sent = self._by_path_actions(paths_by_filename)
         if not by_path:
@@ -535,15 +535,22 @@ class AnkiMediaStore:
                 paths_by_filename[filename] = src_path
         return paths_by_filename, refs, vanished
 
-    def first_card_media(self, word_data_list: list[CardPayload]) -> tuple[str, Path] | None:
-        """The first mapped card media file on disk, as ``(pre-hash name, path)``; ``None`` when there is none."""
+    def sample_card_media(self, word_data_list: list[CardPayload], known: Container[Path]) -> dict[str, Path]:
+        """One mapped card media file on disk per folder not in ``known``, as ``{pre-hash name: path}``."""
+        samples: dict[str, Path] = {}
+        sampled: set[Path] = set()
         for item in word_data_list:
             for field_key, fn_attr, path_attr in _MEDIA_FIELD_ATTRS:
                 filename = getattr(item.media, fn_attr)
                 src_path = getattr(item.media, path_attr)
-                if self.config.anki_fields.get(field_key) and filename and src_path and src_path.exists():
-                    return filename, src_path
-        return None
+                if not self.config.anki_fields.get(field_key) or not filename or not src_path:
+                    continue
+                if src_path.parent in known or src_path.parent in sampled or filename in samples:
+                    continue
+                if src_path.exists():
+                    samples[filename] = src_path
+                    sampled.add(src_path.parent)
+        return samples
 
     def store_batch(self, word_data_list: list[CardPayload]) -> set[str]:
         """Store all media files in Anki collection via batched ``multi`` POSTs.

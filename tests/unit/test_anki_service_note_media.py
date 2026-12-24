@@ -216,6 +216,42 @@ def test_an_anki_that_cannot_read_our_paths_keeps_todays_upload(monkeypatch, tmp
     assert [len(r["params"]["actions"]) for r in probes] == [1, 4, 4]  # probe, by-path, inline
 
 
+@pytest.mark.parametrize("readable_cards", [1, 100])
+def test_a_folder_anki_cannot_read_is_uploaded_beside_one_it_can(monkeypatch, tmp_path, readable_cards):
+    """A deck source's clips sit in Anki's own media folder; a Flatpak Anki reads those but not our pictures.
+
+    The unreadable folder first turns up in the first request, or in the second (100 notes each).
+    """
+    clips, shots = tmp_path / "collection.media", tmp_path / "tmp"
+    clips.mkdir()
+    shots.mkdir()
+    payloads = [_payload(clips, f"語{i}", picture=False) for i in range(readable_cards)]
+    mixed = _payload(clips, "犬", picture=False)
+    mixed.media.screenshot_path = shots / "犬.jpg"
+    mixed.media.screenshot_path.write_bytes(b"shot")
+    mixed.media.screenshot_filename = "犬.jpg"
+    payloads.append(mixed)
+
+    anki = _Anki(monkeypatch, "current")
+    read = anki.fake._media_data
+
+    def sandboxed(entry: dict) -> str:
+        if str(entry.get("path", "")).startswith(str(shots)):
+            return read({"path": str(tmp_path / "hidden from Anki")})
+        return read(entry)
+
+    monkeypatch.setattr(anki.fake, "_media_data", sandboxed)
+    service = AnkiService(_config(tmp_path))
+    service.create_cards_batch(payloads)
+
+    note = anki.fake.notes()[-1]
+    assert note["Picture"] == f'<img src="{mixed.media.screenshot_filename}">'
+    assert note["SentenceAudio"] == f"[sound:{mixed.media.audio_filename}]"
+    assert anki.media_bytes()[mixed.media.screenshot_filename] == b"shot"
+    assert service.last_media_store_failures == 0
+    assert any(anki.sent_entries())  # the readable folder's clips still ride inside addNotes
+
+
 @pytest.mark.parametrize("media_mode", ["current", "legacy"])
 def test_a_refused_batch_adds_each_note_alone_with_its_media(monkeypatch, tmp_path, media_mode):
     config = _config(tmp_path)
