@@ -65,7 +65,7 @@ mypy anki_miner
 pytest -m "not youtube and not asr and not e2e and not golden"
 ```
 
-`scripts/health.sh` runs the full local gate in one command: the four above (black in `--check` mode), then the ASR suite (`pytest -m "asr and not e2e"`), then vulture, shellcheck and the Linux launcher smoke. The last three are skipped when their binary is missing; every step that runs, and fails, fails the gate.
+`scripts/health.sh` runs the full local gate in one command: the four above (black in `--check` mode), then the ASR suite (`pytest -m "asr and not e2e"`), then vulture, shellcheck, the Linux launcher smoke and the card CSS check. The last four are skipped when what they need is missing; every step that runs, and fails, fails the gate.
 
 ## Tests
 
@@ -93,6 +93,7 @@ Coverage is computed but never gated, so it is off by default. Opt in with `pyte
 | `soak` | Multi-session soak runs through the same harness. |
 | `real_ytdlp` | Exercises the real `ytdlp_supports_js_runtimes` / `ytdlp_supports_remote_components` probes in `services/ytdlp_invocation.py` (no autouse stub). |
 | `real_probe` | Exercises the real `AnkiService._probe_duplicates` (no autouse stub). |
+| `real_field_order` | Reads the note type's real field order in card creation (no autouse stub). |
 | `network` | Genuinely needs the network; suppresses the socket tripwire in `tests/_network_tripwire.py`. |
 | `golden` | Android-port engine parity contract. Clones a pinned revision and runs real exports, so it is on-demand only. |
 | `motion` | Needs real animation timing; opts out of the autouse instant-motion fixture. |
