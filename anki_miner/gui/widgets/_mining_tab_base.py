@@ -45,6 +45,8 @@ from anki_miner.gui.presenters import GUIProgressCallback
 from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils import result_copy
 from anki_miner.gui.utils.keyboard_shortcuts import primary_action_shortcut
+from anki_miner.gui.utils.qt_helpers import reveal_settings
+from anki_miner.gui.utils.run_failure import known_run_failure
 from anki_miner.gui.utils.run_off_thread import join_or_retain, run_off_thread, still_running
 from anki_miner.gui.utils.run_options import RunOptionsMixin
 from anki_miner.gui.widgets.base import (
@@ -104,11 +106,6 @@ _LEAKED_RUN_CLOSE_JOIN_MS = 2000
 # means a member is stuck in a socket read, and phase 3 then re-enters the same
 # fetcher alongside it (the log line says exactly that).
 _CURATION_PREFETCH_JOIN_MS = 3000
-
-#: The start of the English sentence ``services/_ankiconnect.py`` raises when
-#: AnkiConnect cannot be reached. Matched so the banner can say it in the
-#: user's language instead of "Mining failed." (A04).
-ANKI_UNREACHABLE_MARKER = "Cannot connect to AnkiConnect"
 
 
 class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidget):
@@ -340,17 +337,30 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         """Explain a failed run in this screen's banner (A04).
 
         The summary is a plain translated sentence; the raw error goes under
-        Details, as the ``ScreenIssue`` contract requires. A closed Anki gets its
-        own sentence because it is the most common first-run failure and the fix
-        is in the sentence.
+        Details, as the ``ScreenIssue`` contract requires. A setup failure the
+        user can fix gets its own sentence (:func:`known_run_failure`), and a
+        button to the Settings page that holds the fix.
 
         Args:
             details: The raw error text the run produced.
             summary: The screen's own summary for other failures; empty means
                 the shared "Mining failed.".
         """
-        if ANKI_UNREACHABLE_MARKER in details:
-            summary = QCoreApplication.translate("MiningTabBase", "Cannot connect to AnkiConnect. Is Anki running?")
+        known = known_run_failure(details)
+        if known is not None and known.settings_page:
+            page = known.settings_page
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=known.summary,
+                    details=details,
+                    action_id=f"settings.{page}",
+                    action_text=QCoreApplication.translate("MiningTabBase", "Open Settings"),
+                ),
+                action=lambda: reveal_settings(self, page),
+            )
+            return
+        if known is not None:
+            summary = known.summary
         elif not summary:
             summary = QCoreApplication.translate("MiningTabBase", "Mining failed.")
         self.show_screen_issue(ScreenIssue(summary=summary, details=details))

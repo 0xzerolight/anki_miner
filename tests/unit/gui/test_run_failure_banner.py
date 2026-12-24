@@ -84,3 +84,106 @@ def test_queue_run_level_failure(queue_youtube_tab):
     issue = _issue(queue_youtube_tab)
     assert issue.summary == ANKI_DOWN
     assert issue.details == ANKI_DOWN
+
+
+def _service_messages():
+    """Every recognised failure as the service words it today, so a reworded one fails here."""
+    from anki_miner.orchestration.episode_processor import _OFFLINE_DICTIONARY_REQUIRED_MESSAGE
+    from anki_miner.services._ankiconnect import _timeout_message
+    from anki_miner.services.anki_note_builder import (
+        field_mapping_error,
+        field_target_collision_message,
+        missing_fields_message,
+        missing_note_type_message,
+    )
+    from anki_miner.services.resource_staleness import format_stale_family_message
+
+    fields = "The card fields don't fit your note type. Fix them in Settings → Cards & Anki."
+    return [
+        (missing_note_type_message("", []), "No note type is chosen yet. Pick one in Settings → Cards & Anki.", "anki"),
+        (
+            missing_note_type_message("Lapis", []),
+            "Note type 'Lapis' is not in Anki. Pick one in Settings → Cards & Anki.",
+            "anki",
+        ),
+        (missing_fields_message("Lapis", {"Pitch"}, set()), fields, "anki"),
+        (field_target_collision_message("Lapis", ["A", "A"]), fields, "anki"),
+        (field_mapping_error("Lapis", ["Id"], set(), frozenset({"Word"})), fields, "anki"),
+        (
+            _OFFLINE_DICTIONARY_REQUIRED_MESSAGE,
+            "Mining needs a dictionary. Add one in Settings → Dictionaries.",
+            "dictionaries",
+        ),
+        (
+            format_stale_family_message("frequency", ["JPDB", "BCCWJ"]),
+            "'JPDB', 'BCCWJ' must be reimported after the app update. In Settings, use More → Reimport All.",
+            "frequency",
+        ),
+        (
+            format_stale_family_message("dictionary", ["JMdict"])
+            + "\n"
+            + format_stale_family_message("pitch", ["NHK"]),
+            "'JMdict', 'NHK' must be reimported after the app update. In Settings, use More → Reimport All.",
+            "dictionaries",
+        ),
+        (format_stale_family_message("pitch", ["NHK"]), None, "pitch"),
+        (format_stale_family_message("audio", ["Forvo"]), None, "audio"),
+        (
+            _timeout_message("version", 30),
+            "Anki is busy and did not answer. Wait for it to finish, then try again.",
+            "",
+        ),
+    ]
+
+
+def test_known_failures_are_named_with_their_settings_page():
+    from anki_miner.gui.capabilities import SUBTAB_KEYS
+    from anki_miner.gui.utils.run_failure import known_run_failure
+
+    for raw, summary, page in _service_messages():
+        known = known_run_failure(raw)
+        assert known is not None, raw
+        assert summary is None or known.summary == summary
+        assert known.settings_page == page
+        assert not page or page in SUBTAB_KEYS["settings"]
+
+
+def test_a_missing_deck_and_a_syncing_anki_are_named(test_config, monkeypatch):
+    from dataclasses import replace
+
+    from anki_miner.exceptions import AnkiBusyError, SetupError
+    from anki_miner.gui.utils.run_failure import known_run_failure
+    from anki_miner.services import _ankiconnect
+    from anki_miner.services.anki_service import AnkiService
+
+    fields = dict.fromkeys(AnkiService.REQUIRED_FIELD_KEYS, "") | {"word": "Word", "sentence": "Sentence"}
+    service = AnkiService(replace(test_config, anki_fields=fields, anki_deck_name="Gone"))
+    monkeypatch.setattr(service, "note_type_names", lambda: [test_config.anki_note_type])
+    monkeypatch.setattr(service, "ordered_note_type_field_names", lambda _name: ["Word", "Sentence"])
+    monkeypatch.setattr("anki_miner.services.anki_service.post_action", lambda *_a, **_k: ["Default"])
+    with pytest.raises(SetupError) as missing:
+        service.verify_card_target()
+    known = known_run_failure(str(missing.value))
+    assert known is not None
+    assert known.summary == "Deck 'Gone' is not in Anki. Pick an existing deck in Settings → Cards & Anki."
+    assert known.settings_page == "anki"
+
+    with pytest.raises(AnkiBusyError) as busy:
+        _ankiconnect._raise_if_busy("addNotes", "url", 0.0, _ankiconnect._COLLECTION_BUSY_ERROR)
+    known = known_run_failure(str(busy.value))
+    assert known is not None
+    assert known.summary == "Anki is syncing. Wait for it to finish, then try again."
+
+
+def test_a_setup_failure_offers_its_settings_page(single_tab, monkeypatch):
+    opened: list[str] = []
+    monkeypatch.setattr(
+        "anki_miner.gui.widgets._mining_tab_base.reveal_settings", lambda _origin, page: opened.append(page)
+    )
+
+    single_tab._on_processing_error("Note type 'Lapis' is not in Anki — pick one in Settings → Cards & Anki.")
+
+    banner = single_tab.issue_banner()
+    assert _issue(single_tab).action_text == "Open Settings"
+    banner.action_button.click()
+    assert opened == ["anki"]
