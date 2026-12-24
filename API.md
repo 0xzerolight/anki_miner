@@ -201,7 +201,7 @@ A failure refuses the call with `SETUP_ERROR`, or with `ANKI_UNREACHABLE` when A
 
 Episodes run one at a time, and each run's `result-<n>.json` is written as it ends, before the next starts. Nothing is retried: mine the same `run_id` again with any subset of the words. The media is cut again, and a word Anki now has comes back `duplicate` (with `allow_duplicate_cards` on, a word already in the run's deck).
 
-`mine` writes to Anki, to its run folder, and to the pronunciation-audio cache in Anki Miner's data folder, which the app shares.
+`mine` writes to Anki, to its run folder, and, in Anki Miner's data folder, to Analytics, the pronunciation-audio cache (both shared with the app) and the API log.
 
 `result-<n>.json`:
 
