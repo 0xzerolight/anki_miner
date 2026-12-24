@@ -125,6 +125,20 @@ class TestYouTubeTakesALink:
             second,
         ]
 
+    @pytest.mark.parametrize("with_text", [True, False])
+    @pytest.mark.parametrize(
+        "link",
+        [
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabcdefghijkl&ab_channel=%E6%97%A5%E6%9C%AC",
+            "https://example.com/video/My%20Show%2001",
+        ],
+    )
+    def test_a_percent_encoded_link_lands_once_as_given(self, youtube_tab, link, with_text):
+        """Browsers put the link on the drag as a URL and as text; Qt decodes the URL for display."""
+        _drop(youtube_tab, _mime(urls=(link,), text=link if with_text else None))
+
+        assert youtube_tab.url_edit.toPlainText().splitlines() == [link]
+
     def test_a_non_web_link_is_marked_invalid_and_refused(self, youtube_tab):
         youtube_tab._add_flow = MagicMock()
 

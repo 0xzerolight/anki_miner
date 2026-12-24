@@ -35,7 +35,7 @@ import logging
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QUrl, pyqtSignal
 from PyQt6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -535,8 +535,11 @@ class YouTubeTab(YtdlpAvailabilityMixin, _ListQueueMiningTabBase):
         mime = event.mimeData()
         if mime is None:
             return []
-        candidates = [url.toString() for url in urls_from_event(event)]
-        if mime.hasText():
+        # Encoded, as the browser wrote it: Qt's default form decodes %20 and
+        # non-ASCII, which breaks the link and never matches the text copy.
+        candidates = [url.toString(QUrl.ComponentFormattingOption.FullyEncoded) for url in urls_from_event(event)]
+        # hasText() is also true for a drag with URLs alone, whose text() is that decoded form.
+        if mime.hasFormat("text/plain"):
             candidates.extend(mime.text().splitlines())
         found: list[str] = []
         for candidate in candidates:
