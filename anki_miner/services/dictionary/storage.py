@@ -1331,7 +1331,9 @@ def term_rows(
 
     Keys that declare ``term_rows_match_reading`` (see :func:`_term_rows_match_reading`) also get the
     rows whose reading equals the folded term, after its term matches and each row once: the
-    ``term = ? OR reading = ?`` of ``_LOOKUP_SQL``.
+    ``term = ? OR reading = ?`` of ``_LOOKUP_SQL``. When a form row is spelt as the term (its reading,
+    or its key when it has none), the form rows spelt otherwise are left out: wty-ro-en keys ``păștile``
+    as ``pastile``, which is another word.
 
     ``keys`` folds the term key; ``None`` is the Japanese pair (see :func:`_folders`).
     """
@@ -1368,7 +1370,8 @@ def _term_or_reading_rows(
     fold_reading: Callable[[str | None], str | None],
 ) -> dict[str, list[tuple[str, str]]]:
     """:func:`term_rows` for keys that declare the reading column: term matches first, then reading matches."""
-    by_term: dict[str, list[tuple[str, str]]] = {}
+    #: Each term match with whether it is a form row spelt as the term; ``None`` for a lemma row.
+    by_term: dict[str, list[tuple[tuple[str, str], bool | None]]] = {}
     by_reading: dict[str, list[tuple[str, str]]] = {}
     canonical_terms = list(requested_by_term)
     # Two binds per term (term IN + reading IN), so _BIND_CHUNK terms stay under sqlite's 999 cap.
@@ -1393,14 +1396,19 @@ def _term_or_reading_rows(
         for term, reading, content, tags in rows:
             row = (content, tags or "")
             term_hits = requested_by_term[term] if term in in_chunk else []
+            spelt = None if is_lemma_row(row[1]) else (reading or term) == term
             for requested in term_hits:
-                by_term.setdefault(requested, []).append(row)
+                by_term.setdefault(requested, []).append((row, spelt))
             for requested in requested_by_reading.get(reading, []) if reading is not None else []:
                 if requested not in term_hits:
                     by_reading.setdefault(requested, []).append(row)
-    return {
-        requested: by_term.get(requested, []) + by_reading.get(requested, []) for requested in {**by_term, **by_reading}
-    }
+    found: dict[str, list[tuple[str, str]]] = {}
+    for requested in {**by_term, **by_reading}:
+        hits = by_term.get(requested, [])
+        exact = any(spelt for _row, spelt in hits)
+        found[requested] = [row for row, spelt in hits if not exact or spelt is not False]
+        found[requested] += by_reading.get(requested, [])
+    return found
 
 
 def terms_readings(conn: sqlite3.Connection, terms: list[str]) -> dict[str, list[str]]:
