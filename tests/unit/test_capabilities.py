@@ -174,7 +174,7 @@ def test_restyle_finds_card_backfill() -> None:
     # found it still land on that screen.
     for query in ("restyle", "restyle cards", "update styles"):
         assert search(query)[0].id == "card-backfill", query
-    # Generic styling words still reach Settings' card-styling entry first.
+    # Generic styling words still reach the card-styling entry first.
     for query in ("css", "card styling"):
         assert search(query)[0].id == "card-styling", query
     assert all(c.id != "restyle-mined-cards" for c in CAPABILITIES)

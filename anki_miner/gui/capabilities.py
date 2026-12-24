@@ -1227,7 +1227,7 @@ CAPABILITIES: tuple[Capability, ...] = (
         # that drops the previous name makes the screen unfindable to exactly
         # the people who already knew it — so the words that found the old
         # Restyle cards… entry land here, on its Styling option. Generic styling
-        # words (css, card styling) stay with Settings' card-styling entry.
+        # words (css, card styling) stay with the card-styling entry.
         keywords=(
             "backfill",
             "update notes",
@@ -1439,9 +1439,13 @@ CAPABILITIES: tuple[Capability, ...] = (
     Capability(
         id="card-styling",
         title=QT_TRANSLATE_NOOP("Capabilities", "Card styling / CSS"),
-        description=QT_TRANSLATE_NOOP("Capabilities", "Apply a built-in card style or your own CSS."),
+        description=QT_TRANSLATE_NOOP(
+            "Capabilities",
+            "Definitions are styled automatically, including each dictionary's own style. "
+            "To refresh the styling on older cards, use Styling in Utilities → Card Backfill.",
+        ),
         category=_CAT_CARDS,
-        target=CapabilityTarget("settings", "anki"),
+        target=CapabilityTarget("subtitles", "backfill"),
         keywords=("css", "style", "card design", "template", "minimal", "appearance"),
     ),
     Capability(
