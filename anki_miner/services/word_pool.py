@@ -41,6 +41,22 @@ def _leaf_copy(word: TokenizedWord) -> TokenizedWord:
     return dataclasses.replace(word, sentence_candidates=[])
 
 
+def _contribution(word: TokenizedWord) -> list[TokenizedWord]:
+    """One episode's leaf variants of ``word``, the one on its own line carrying its line merge.
+
+    ``_swap_word_to_line`` builds every variant unmerged, and the automatic cue
+    merge stamped only ``word`` itself, so without this the season pick would
+    move a word onto that line as a fragment.
+    """
+    if not word.sentence_candidates:
+        return [_leaf_copy(word)]
+    leaves = [_leaf_copy(candidate) for candidate in word.sentence_candidates]
+    for leaf in leaves:
+        if leaf.sentence == word.sentence and abs(leaf.start_time - word.start_time) <= 1e-3:
+            leaf.line_expansion = word.line_expansion
+    return leaves
+
+
 #: The season pool's best-sentence key (``word_filter.best_sentence_key``), lowest first.
 SentenceKey = Callable[[TokenizedWord], tuple[bool, int, bool, int]]
 
@@ -62,8 +78,8 @@ def _clearest_primary(
     subtitle order. Only a strictly lower key moves the word, and ``min`` returns
     the first of equals, so a tie keeps the earlier episode's line: the per-episode
     pick's "earlier line wins". A primary stamped by the automatic cue merge keeps
-    its line, as the merge's own re-dedup keeps a merged word's (L3a ruling 6): the
-    stamp was counted against that cue, and a variant carries none.
+    its line, as the merge's own re-dedup keeps a merged word's (L3a ruling 6). A
+    primary that moves takes the stamp of the line it lands on (``_contribution``).
 
     The new primary is a copy of the winning leaf, the object the curator returns
     when the user picks that line, so ``split_selection`` mines it from that
@@ -125,9 +141,7 @@ def merge_pools(
     for pool in pools:
         for word in pool:
             key = word.mined_form if dedup_fold is None else dedup_fold(word.mined_form)
-            contribution = (
-                [_leaf_copy(c) for c in word.sentence_candidates] if word.sentence_candidates else [_leaf_copy(word)]
-            )
+            contribution = _contribution(word)
             if key not in merged:
                 merged[key] = word
                 candidates[key] = contribution
