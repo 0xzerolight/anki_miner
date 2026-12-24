@@ -69,8 +69,6 @@ class MiningLanguageSettingsPanel(FormPanel):
         # bound.
         self._language_gate_pairs: list[tuple[QWidget, str]] = []
 
-        self.add_section(self.tr("Language"))
-
         self.mining_language_combo = QComboBox()
         self._populate_mining_languages()
         self.mining_language_combo.currentIndexChanged.connect(self._on_mining_language_changed)
