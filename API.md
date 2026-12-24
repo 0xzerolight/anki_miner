@@ -63,7 +63,7 @@ A verdict:
 
 - A call refused as a whole has `ok: false`, an `error` code, a `message` and `runs: []`.
 - With several runs, `ok` is false if any run failed. Each run carries its own `error` and `message`, and the top-level `error` stays null.
-- A run's `failure_is_transient` is true when running it again later can get past its failure: a dropped connection, a web article or YouTube video that could not be fetched for now.
+- A run's `failure_is_transient` is true when running it again later can get past its failure: a dropped connection, a web article that could not be fetched for now, and the YouTube failures listed under `fetch`.
 - `check`, `version`, `profiles`, `settings-import`, `setup` and `inspect` put their answer in `result`.
 
 `mine` runs one at a time, and beside an open window that is not mining. It gives `BUSY` in two cases, and the `message` says which:
@@ -346,7 +346,7 @@ The fetch file has `schema` (`1`), `run_dir`, `profile` and `language` as in the
 Per episode it probes the video, downloads it with its subtitle into `fetch-<n>/`, transcribes or aligns, and writes `fetch-<n>.json`: `video_file`, `subtitle_file` (absolute paths), `sub_source` (`manual`, `auto` for YouTube's automatic captions, or `generated` for a transcription), `video_id`, `title`, `duration` (whole seconds), and the `episode_name_override`, `series_name_override` and `source_label_override` a YouTube run in the window sets. Mine the files with an episode that sets those three, so its cards read like the window's YouTube cards.
 - Fetching a `run_id` again downloads again, into the next `fetch-<n>/`. It first removes every `fetch-<n>/` in that run folder with no `fetch-<n>.json`, so keep the json while you need its folder.
 - `progress.json` stages are probing, downloading, then transcribing or aligning; a run that does neither ends at stage 2 of 3. `done` and `total` count percent while downloading and transcribing, and stay 0 while probing and aligning. A `cancel` file stops the run as for `mine`.
-- `failure_is_transient` is true for a YouTube login wall, a rate limit, a locked browser cookie database and a timeout, which running again later can get past.
+- `failure_is_transient` is true for a YouTube login wall, a rate limit, a locked browser cookie database and a timeout, which running again later can get past. A refused download (HTTP 403) reports false, but may work on a second try.
 - Per run: `YOUTUBE_REFUSED`, `FETCH_FAILED`, `SETUP_ERROR` (the speech model a transcription needs, or yt-dlp or ffmpeg lost mid-call) and `CANCELLED`. A missing yt-dlp or ffmpeg refuses the whole call with `SETUP_ERROR`.
 
 ## Commands that make files
