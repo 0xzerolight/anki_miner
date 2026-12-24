@@ -30,7 +30,7 @@ from anki_miner.utils import (
     safe_filename,
 )
 from anki_miner.utils.audio_track_detector import TitleLanguage, pick_audio_stream
-from anki_miner.utils.ffmpeg_resolver import resolve_ffmpeg, resolve_ffprobe
+from anki_miner.utils.ffmpeg_resolver import binary_available, resolve_ffmpeg, resolve_ffprobe
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import log_summary
 from anki_miner.utils.subprocess_log import log_command, log_command_result, tail_for_log
@@ -421,6 +421,10 @@ class MediaExtractorService:
         # extract_media_batch draws every word's seq in input order before its
         # pool starts; a direct extract_media call draws its own.
         self._clip_seq = itertools.count()
+
+    def ffmpeg_available(self) -> bool:
+        """Whether the ffmpeg every cut would run is there. A path lookup, not a launch."""
+        return binary_available(resolve_ffmpeg(self.config))
 
     def media_plan(self, source: Path, word: TokenizedWord, track: int | None) -> dict[str, object] | None:
         """Describe only combinations covered by the versioned still + MP3 contract."""

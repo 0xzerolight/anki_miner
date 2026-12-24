@@ -17,6 +17,12 @@ from anki_miner.services import (
 )
 
 
+@pytest.fixture(autouse=True)
+def _ffmpeg_present(monkeypatch):
+    """These tests stub every cut, so the start-of-run ffmpeg check must not depend on the machine."""
+    monkeypatch.setattr(MediaExtractorService, "ffmpeg_available", lambda self: True)
+
+
 def _make_word(surface, lemma, start=1.0):
     return TokenizedWord(
         surface=surface,

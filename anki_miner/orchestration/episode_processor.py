@@ -220,6 +220,8 @@ _OFFLINE_DICTIONARY_REQUIRED_MESSAGE = (
     "No usable offline dictionary is installed. Use Tools → Download Recommended Resources or Settings → Dictionaries."
 )
 
+_FFMPEG_REQUIRED_MESSAGE = "ffmpeg was not found. Install it, then mine again."
+
 
 def require_usable_offline_provider(
     config: AnkiMinerConfig,
@@ -541,6 +543,9 @@ class EpisodeProcessor:
     #: Builder sets False, because those are integrity gates (R2), not the
     #: optional filters a build ignores. Not a setting: the caller decides.
     bypass_skips_dictionary_gates: bool = True
+    #: Whether a run that cuts media first makes sure ffmpeg is there. The --api
+    #: sets False: it checks once per call, and its dry run cuts nothing.
+    preflight_ffmpeg: bool = True
 
     def __init__(
         self,
@@ -2857,7 +2862,7 @@ class EpisodeProcessor:
         """Shared run skeleton for :meth:`process_episode` / :meth:`process_reading`.
 
         Owns ONLY the machinery both entry points share verbatim: the pre-flight
-        gates (staleness backstop, card-target verify, then offline dictionary),
+        gates (staleness backstop, card-target verify, offline dictionary, then ffmpeg),
         all *outside* the main try so a ``SetupError``/``AnkiConnectionError``
         propagates instead of collapsing into a "completed" result), the per-run
         temp folder, the partial-IDs reset, the per-run ``_external_cancel``
@@ -2906,6 +2911,8 @@ class EpisodeProcessor:
         try:
             self._preflight_card_target()
             self.check_offline_dictionary()
+            if ctx.kind != "reading":
+                self._check_ffmpeg()
         except AnkiMinerException:
             # SetupError (bad note type/field mapping, no offline dictionary) and
             # AnkiConnectionError (AnkiConnect unreachable) are the documented,
@@ -3514,8 +3521,8 @@ class EpisodeProcessor:
             ProcessingResult with statistics.
 
         Raises:
-            SetupError: note type / field mapping is misconfigured, or no usable
-                offline dictionary is installed.
+            SetupError: note type / field mapping is misconfigured, no usable
+                offline dictionary is installed, or ffmpeg is missing.
             AnkiConnectionError: AnkiConnect is unreachable.
         """
         # Cues: the closest match to _clean_line_text (annotation strip + regex
@@ -4377,6 +4384,14 @@ class EpisodeProcessor:
             self.config, self.definition_service, bypass_skips=self.bypass_skips_dictionary_gates
         )
 
+    def _check_ffmpeg(self) -> None:
+        """Fail before the parse and the word review when no picture or audio could be cut."""
+        fields = self.config.anki_fields
+        if not self.preflight_ffmpeg or not (fields.get("picture") or fields.get("audio")):
+            return
+        if not self.media_extractor.ffmpeg_available():
+            raise SetupError(_FFMPEG_REQUIRED_MESSAGE)
+
     def check_resource_staleness(self) -> None:
         """Raise SetupError if any enabled indexed slot needs reimport (4.0).
 
@@ -4541,8 +4556,8 @@ class EpisodeProcessor:
 
         Raises:
             RuntimeError: if no YouTubeFetcherService was injected.
-            SetupError: note type / field mapping is misconfigured, or no usable
-                offline dictionary is installed.
+            SetupError: note type / field mapping is misconfigured, no usable
+                offline dictionary is installed, or ffmpeg is missing.
             AnkiConnectionError: AnkiConnect is unreachable.
             Any fetcher exception propagates unchanged (no workspace cleanup
             happens here — the worker handles it).
@@ -4601,6 +4616,7 @@ class EpisodeProcessor:
             self.check_resource_staleness()
             self._preflight_card_target()
             self.check_offline_dictionary()
+            self._check_ffmpeg()
 
             # The fetch stage consults cancel_event directly (fetch_video gets it
             # verbatim and the post-fetch check below polls it); the mining stage

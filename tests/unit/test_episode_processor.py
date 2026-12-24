@@ -5397,6 +5397,52 @@ class TestPreflightCardTarget:
 
         mock_services["definition_service"].has_usable_offline_provider.assert_called_once_with()
 
+    @pytest.mark.parametrize("youtube", [False, True])
+    def test_missing_ffmpeg_stops_the_run_before_any_work(self, youtube, test_config, mock_services, tmp_path):
+        mock_services["media_extractor"].ffmpeg_available.return_value = False
+        fetcher = MagicMock()
+        processor = self._make_youtube_processor(test_config, mock_services, fetcher)
+
+        with pytest.raises(SetupError, match="ffmpeg was not found"):
+            if youtube:
+                processor.process_youtube_url(
+                    url="https://youtu.be/abc",
+                    video_id="abc",
+                    workspace=tmp_path,
+                    sub_mode="manual_only",
+                    cancel_event=threading.Event(),
+                )
+            else:
+                processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass")
+
+        fetcher.fetch_video.assert_not_called()
+        mock_services["subtitle_parser"].parse_subtitle_file.assert_not_called()
+
+    @pytest.mark.parametrize("unchecked", ["no media fields", "api"])
+    def test_a_run_that_cuts_nothing_ignores_missing_ffmpeg(self, unchecked, test_config, mock_services, tmp_path):
+        mock_services["media_extractor"].ffmpeg_available.return_value = False
+        mock_services["subtitle_parser"].parse_subtitle_file.return_value = []
+        config = test_config
+        if unchecked == "no media fields":
+            fields = {**test_config.anki_fields, "picture": "", "audio": ""}
+            config = replace(test_config, anki_fields=fields)
+        processor = build_processor(config=config, presenter=NullPresenter(), **mock_services)
+        processor.preflight_ffmpeg = unchecked != "api"
+
+        assert processor.process_episode(tmp_path / "v.mkv", tmp_path / "s.ass").success is True
+
+    def test_reading_run_ignores_missing_ffmpeg(self, test_config, mock_services):
+        mock_services["media_extractor"].ffmpeg_available.return_value = False
+        mock_services["subtitle_parser"].parse_text_units.return_value = ([], {}, {})
+        processor = build_processor(config=test_config, presenter=NullPresenter(), **mock_services)
+
+        assert (
+            processor.process_reading(
+                ReadingDocument(title="Book", kind="book", series="Books", episode="Book")
+            ).success
+            is True
+        )
+
     # --- process_youtube_url pre-flight tests ---
 
     def _make_youtube_processor(self, test_config, mock_services, mock_fetcher):
