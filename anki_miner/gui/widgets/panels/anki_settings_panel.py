@@ -309,6 +309,7 @@ class AnkiSettingsPanel(FormPanel):
     """
 
     ANCHOR_NAMESPACE = "anki"
+    FIELD_CH = 45
 
     test_connection_requested = pyqtSignal()
     name_lists_requested = pyqtSignal()
@@ -316,6 +317,8 @@ class AnkiSettingsPanel(FormPanel):
 
     def __init__(self, parent=None):
         """Initialize the Anki settings panel."""
+        # Before super(): a font change while the panel is built reads it.
+        self._card_type_inputs: dict[str, QLineEdit] = {}
         super().__init__(self.tr("Cards & Anki"), parent=parent)
         # Snapshot of the anki_fields mapping last loaded via set_card_fields.
         # get_card_fields() folds its owned inputs over this so keys the panel
@@ -329,6 +332,12 @@ class AnkiSettingsPanel(FormPanel):
         # gated, so every preset and row is open.
         self._capabilities: frozenset[str] = frozenset({"note_presets", *CAPABILITY_FIELD_KEYS})
         self._setup_fields()
+
+    def _apply_field_cap(self) -> None:
+        super()._apply_field_cap()
+        # The marker names sit in the disclosure's own form, outside the shared rows.
+        for field in self._card_type_inputs.values():
+            field.setMaximumWidth(self.FIELD_CH * field.fontMetrics().horizontalAdvance("0"))
 
     def _setup_fields(self) -> None:
         """Set up the panel fields."""
@@ -752,7 +761,7 @@ class AnkiSettingsPanel(FormPanel):
         self.card_type_click_input = QLineEdit(_CARD_TYPE_MARKER_DEFAULTS["click"])
         self.card_type_sentence_input = QLineEdit(_CARD_TYPE_MARKER_DEFAULTS["sentence"])
         self.card_type_audio_input = QLineEdit(_CARD_TYPE_MARKER_DEFAULTS["audio"])
-        self._card_type_inputs: dict[str, QLineEdit] = {
+        self._card_type_inputs = {
             "word_and_sentence": self.card_type_word_and_sentence_input,
             "click": self.card_type_click_input,
             "sentence": self.card_type_sentence_input,

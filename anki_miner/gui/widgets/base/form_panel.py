@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from PyQt6.QtCore import QEvent, Qt
 from PyQt6.QtWidgets import (
     QAbstractButton,
+    QComboBox,
     QFormLayout,
     QFrame,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QSizePolicy,
     QVBoxLayout,
     QWidget,
@@ -129,6 +133,10 @@ class FormPanel(SettingAnchorHost, QFrame):
         self._active_form_layout = self._new_form_layout()
         self._main_layout.addLayout(self._active_form_layout)
 
+    #: Width of every labelled text box and dropdown, in characters, or 0 to let
+    #: each run to the shared row measure. For a page of short names.
+    FIELD_CH: ClassVar[int] = 0
+
     def _apply_field_cap(self) -> None:
         """Stop the fields growing with the card (D5).
 
@@ -160,6 +168,10 @@ class FormPanel(SettingAnchorHost, QFrame):
                 label.setMinimumWidth(widest)
             spacing = self._form_layout.horizontalSpacing() if label is not None else 0
             cap = form_row_cap(field) - (widest + max(spacing, 0) if label is not None else 0)
+            if self.FIELD_CH and label is not None and isinstance(field, QLineEdit | QComboBox):
+                cap = min(cap, self.FIELD_CH * field.fontMetrics().horizontalAdvance("0"))
+                if isinstance(field, QComboBox):
+                    field.setMinimumWidth(cap)
             # Never below what the field itself needs: Qt applies a maximum
             # after a minimum, so a smaller cap clips rather than shrinks.
             field.setMaximumWidth(max(cap, field.minimumSizeHint().width()))
