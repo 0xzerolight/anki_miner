@@ -363,6 +363,11 @@ class AnkiMediaStore:
         # reuse that exact answer instead of the logical src.
         self._dict_media_names: dict[str, str] = {}
 
+    def forget_sent_dict_media(self) -> None:
+        """Forget which dict-media files were shipped, so the next run ships its own."""
+        self._dict_media_uploaded.clear()
+        self._dict_media_names.clear()
+
     def store_files(self, paths_by_filename: dict[str, Path]) -> dict[str, str]:
         """Upload files to Anki's media collection; return the confirmed names.
 

@@ -300,6 +300,9 @@ class _QueueMiningTabBase(MiningTabBase):
             # the last run are seen; queue items inside one run still share the
             # cache (BA-021).
             self._processor.anki_service.invalidate_existing_vocabulary_cache()
+            # The same goes for the dictionary images sent in earlier runs: Anki
+            # may have another profile open now, or have deleted unused media.
+            self._processor.anki_service.forget_sent_dict_media()
             # The Wikimedia breaker lasts one run; duck-typed like close().
             start_run = getattr(self._processor.expression_audio_fetcher, "start_run", None)
             if callable(start_run):

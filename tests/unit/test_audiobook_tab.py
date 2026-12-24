@@ -38,6 +38,7 @@ from PyQt6.QtCore import QThread, QTranslator
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.widgets.audiobook_tab import AudiobookTab
 from anki_miner.models.mining_queue import ReadyItemStatus
+from anki_miner.services.anki_service import AnkiService
 from anki_miner.services.expression_audio_fetcher import ChainedExpressionAudioFetcher
 from anki_miner.services.wikimedia_audio_fetcher import WikimediaAudioFetcher
 
@@ -1118,6 +1119,26 @@ class TestCachedProcessorVocabulary:
             chain.fetch("gato", "")
 
         assert session.get.call_count == 2
+
+    def test_a_new_run_sends_dictionary_images_again(self, tab, test_config, tmp_path):
+        """The collection may have changed since the last run (another Anki profile, unused media deleted)."""
+        media_dir = tmp_path / "dicts" / "d1" / "media"
+        media_dir.mkdir(parents=True)
+        (media_dir / "accent.svg").write_bytes(b"<svg/>")
+        service = AnkiService(replace(test_config, dicts_root=tmp_path / "dicts"))
+        tab._processor.anki_service = service
+        html = ['<img class="anki-miner-dict-media" src="d1__accent.svg">']
+        store = service._media_store
+        with patch.object(store, "_store_media_chunk", side_effect=lambda chunk: {n: n for n, _ in chunk}) as send:
+            store.upload_dict_media_srcs(html)
+            store.upload_dict_media_srcs(html)
+            assert send.call_count == 1
+
+            _add_pair(tab, tmp_path)
+            tab._on_mine_clicked()
+            store.upload_dict_media_srcs(html)
+
+        assert send.call_count == 2
 
 
 def test_base_class_failure_lines_are_translated(tab, qapp, tmp_path):

@@ -1321,6 +1321,10 @@ class AnkiService:
         self._existing_vocab_cache = None
         self._reviewed_vocab_cache = None
 
+    def forget_sent_dict_media(self) -> None:
+        """Send dictionary images again: a new run may meet another collection."""
+        self._media_store.forget_sent_dict_media()
+
     @property
     def _dict_media_uploaded(self) -> set[str]:
         """Dict-media srcs already shipped this run (owned by the media store)."""
