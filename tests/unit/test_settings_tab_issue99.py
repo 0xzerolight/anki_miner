@@ -42,7 +42,7 @@ def _seed_config(test_config: AnkiMinerConfig) -> AnkiMinerConfig:
     return replace(
         test_config,
         screenshot_offset=3.5,  # reset target (default 1.0)
-        theme="dark",  # UI-appearance preserve guard (default "light")
+        theme="nord",  # UI-appearance preserve guard (default "dark")
         dictionary_chain=(
             ChainEntry(kind="indexed", dict_id="seed-dict", enabled=True),
             *test_config.dictionary_chain,
@@ -79,7 +79,7 @@ def test_reset_confirmed_resets_and_preserves(test_config: AnkiMinerConfig, qtbo
     new = emitted[0]
     defaults = create_default_config()
     assert new.screenshot_offset == defaults.screenshot_offset  # reset
-    assert new.theme == "dark"  # UI-appearance preserved (fails if _RESET_PRESERVE_UI emptied)
+    assert new.theme == "nord"  # UI-appearance preserved (fails if _RESET_PRESERVE_UI emptied)
     assert any(e.dict_id == "seed-dict" for e in new.dictionary_chain)  # machine-specific preserved
 
 
