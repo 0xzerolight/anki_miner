@@ -12,10 +12,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from anki_miner.services.asr import _engine, transcriber
+from anki_miner.services.asr import _engine, model_manager, transcriber
 
 # Requires numpy (transitive asr dep via faster-whisper); gated to the asr CI job.
 pytestmark = pytest.mark.asr
+
+
+@pytest.fixture(autouse=True)
+def _standard_model_on_disk(monkeypatch):
+    """The faster-whisper model counts as downloaded (tmp_path holds none), so CUDA routes are tried."""
+    monkeypatch.setattr(model_manager, "is_downloaded", lambda name, models_root: True)
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -973,6 +980,39 @@ def test_deferred_cuda_failure_routes_the_next_queue_to_whisper_cpp(monkeypatch,
     assert [c["device"] for c in ct2_constructed] == ["cuda"]  # built once, never again
     assert len(cpp_constructed) == 2  # run 1 via the cpp reconsideration, run 2 directly
     assert _engine.ct2_cuda_unusable() == "cuDNN kernel launch failed"
+
+
+def test_a_missing_standard_model_is_not_recorded_as_a_cuda_failure(monkeypatch, tmp_path):
+    """Only the whisper.cpp model is downloaded: 'auto' uses it, and the standard model
+    downloaded afterwards still gets the CUDA GPU in the same session."""
+    downloaded: list[str] = []
+    constructed: list[str] = []
+
+    class LocalOnlyModel:
+        """Raises like faster-whisper's local_files_only lookup while the model is absent."""
+
+        def __init__(self, model_name, *, device, **kwargs):
+            if model_name not in downloaded:
+                raise RuntimeError("Cannot find an appropriate cached snapshot folder")
+            constructed.append(device)
+
+        def transcribe(self, audio, **kwargs):
+            return iter([make_segment(0.0, 1.0, "ct2")]), SimpleNamespace(language="ja")
+
+    monkeypatch.setattr(model_manager, "is_downloaded", lambda name, models_root: name in downloaded)
+    monkeypatch.setattr(_engine, "get_whisper_model_cls", lambda: LocalOnlyModel)
+    monkeypatch.setattr(transcriber, "_preload_cuda_libs", lambda root: None)
+    monkeypatch.setattr(transcriber, "_speech_mask", lambda _audio, _root: None)
+    _fake_ctranslate2(monkeypatch, device_count=1)
+    _make_cpp_route_ready(monkeypatch, True)
+    _spy_transcribe_cpp(monkeypatch)
+
+    assert _run_cpp_transcribe(monkeypatch, tmp_path, device="auto") == [(0.0, 1.0, "cpp")]
+    assert _engine.ct2_cuda_unusable() is None
+
+    downloaded.append("small")
+    assert _run_cpp_transcribe(monkeypatch, tmp_path, device="auto") == [(0.0, 1.0, "ct2")]
+    assert constructed == ["cuda"]
 
 
 def test_is_junk_segment_none_fields_do_not_crash():
