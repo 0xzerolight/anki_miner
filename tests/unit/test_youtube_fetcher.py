@@ -24,6 +24,7 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
     DubAudioUnavailableError,
     FfmpegNotFoundError,
     NoJapaneseSubtitlesError,
@@ -1369,11 +1370,11 @@ class TestBuildFetchCmdAutoDub:
         yt-dlp' would mislead — and must be typed as a deterministic failure."""
         tail = collections.deque(["ERROR: Requested format is not available"])
         with pytest.raises(DubAudioUnavailableError, match="dub audio track") as excinfo:
-            service._raise_for_error(tail, "auto_dub")
+            service._raise_for_error(tail, "auto_dub", Path())
         assert issubclass(DubAudioUnavailableError, YouTubeFetchError)
         assert "dub audio track" in str(excinfo.value)
         with pytest.raises(YouTubeFetchError, match="no downloadable format"):
-            service._raise_for_error(tail, "auto_only")
+            service._raise_for_error(tail, "auto_only", Path())
 
 
 class TestTranscribeMode:
@@ -1686,6 +1687,17 @@ class TestFetchVideoErrors:
             pytest.raises(CookieDatabaseLockedError),
         ):
             service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
+
+    def test_a_full_disk_names_the_folder(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
+        lines = ["", "ERROR: unable to write data: [Errno 28] No space left on device"]
+        workspace = tmp_path / "run-1"
+        with (
+            patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("subprocess.Popen", return_value=_FakePopen(lines, returncode=1)),
+            pytest.raises(DiskFullError) as exc,
+        ):
+            service.fetch_video("https://youtu.be/abc123", "abc123", workspace, "manual_only")
+        assert str(exc.value) == f"The disk that holds {tmp_path} is full. Free some space, then try again."
 
     def test_generic_failure(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
         lines = ["ERROR: Video unavailable"]

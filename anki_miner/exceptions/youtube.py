@@ -43,6 +43,15 @@ class CookieDatabaseLockedError(YouTubeFetchError):
         self.tag = tag
 
 
+class DiskFullError(YouTubeFetchError):
+    """Raised when the disk filled up during a download.
+
+    Deterministic: a retry downloads the same video into the same full disk.
+    """
+
+    pass
+
+
 class VideoTooLongError(YouTubeFetchError):
     """Raised when a video's duration exceeds the configured maximum."""
 

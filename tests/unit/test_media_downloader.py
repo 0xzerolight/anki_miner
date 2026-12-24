@@ -587,6 +587,14 @@ class TestErrors:
             )
         assert str(exc.value) == "The download failed: Unsupported URL: https://example.com/v"
 
+    def test_a_full_disk_names_the_folder(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
+    ) -> None:
+        line = "ERROR: unable to write data: [Errno 28] No space left on device"
+        with pytest.raises(MediaDownloadError) as exc:
+            _run_download(monkeypatch, service, tmp_path, _opts(), lines=[line], returncode=1)
+        assert str(exc.value) == f"The disk that holds {tmp_path} is full. Free some space, then try again."
+
     def test_failure_without_an_error_line_keeps_the_output(
         self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService, tmp_path: Path
     ) -> None:

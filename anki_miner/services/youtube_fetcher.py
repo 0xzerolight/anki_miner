@@ -19,6 +19,7 @@ from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
     DubAudioUnavailableError,
     FfmpegNotFoundError,
     NoSourceSubtitlesError,
@@ -29,6 +30,7 @@ from anki_miner.exceptions.youtube import (
 )
 from anki_miner.models.youtube import FetchedMedia, PlaylistEntry, PlaylistInfo, SubMode, SubtitleSource, VideoInfo
 from anki_miner.services import ytdlp_invocation
+from anki_miner.utils.failure_text import disk_full_message
 from anki_miner.utils.file_pairing import FilePairMatcher
 from anki_miner.utils.logging_ext import capped, log_summary
 from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
@@ -689,7 +691,7 @@ class YouTubeFetcherService:
         if process_result.state is SupervisedState.FAILED:
             if process_result.returncode is None and process_result.error is not None:
                 raise YouTubeFetchError(f"yt-dlp process failed: {process_result.error}") from process_result.error
-            self._raise_for_error(tail, sub_mode)
+            self._raise_for_error(tail, sub_mode, workspace)
 
         self._log_success_tail(tail)
 
@@ -881,14 +883,15 @@ class YouTubeFetcherService:
         self,
         tail: collections.deque[str],
         sub_mode: SubMode | None,
+        workspace: Path | None = None,
     ) -> YouTubeFetchError | None:
         """Return a typed error for a recognized yt-dlp failure, else None.
 
         Shared by every yt-dlp call site in this service — the two probes and
         the fetch — so a login wall, a cookie-source failure or a stale
         extractor reads the same whether it surfaces while checking a URL or
-        while downloading it. Probes pass ``sub_mode=None``; the one branch that
-        needs a mode guards on it explicitly.
+        while downloading it. Probes pass ``sub_mode=None`` and no workspace; the
+        branches that need them guard on it explicitly.
 
         Returning (rather than raising) lets each caller keep its own wording
         for the unrecognized case, which differs: a probe says "probe failed",
@@ -920,6 +923,9 @@ class YouTubeFetcherService:
                 ),
                 tag=str(classification),
             )
+
+        if classification == "disk_full" and workspace is not None:
+            return DiskFullError(disk_full_message(workspace.parent))
 
         # Extractor-freshness failures. YouTube keeps rolling out DRM and SABR-only
         # streaming experiments per client, and an older yt-dlp then finds no usable
@@ -954,7 +960,7 @@ class YouTubeFetcherService:
 
         return None
 
-    def _raise_for_error(self, tail: collections.deque[str], sub_mode: SubMode) -> None:
+    def _raise_for_error(self, tail: collections.deque[str], sub_mode: SubMode, workspace: Path) -> None:
         """Raise the fetch-side failure for a non-zero yt-dlp exit.
 
         The tail is logged here rather than left to the exception: a typed
@@ -963,7 +969,7 @@ class YouTubeFetcherService:
         reach the log at all.
         """
         self._log_failure_tail(tail)
-        error = self._classified_error(tail, sub_mode)
+        error = self._classified_error(tail, sub_mode, workspace)
         if error is not None:
             raise error
         raise YouTubeFetchError("yt-dlp could not download this video — see the log for what it reported.")

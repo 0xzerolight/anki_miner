@@ -12,6 +12,7 @@ fetcher, this function RAISES on failure (the worker catches per item).
 """
 
 import contextlib
+import errno
 import hashlib
 import logging
 import os
@@ -37,7 +38,7 @@ from anki_miner.services.download_resume import (
     parse_content_range,
     strong_validator,
 )
-from anki_miner.utils.failure_text import NO_INTERNET, is_offline
+from anki_miner.utils.failure_text import NO_INTERNET, disk_full_message, is_offline
 from anki_miner.utils.logging_ext import log_summary
 
 logger = logging.getLogger(__name__)
@@ -127,8 +128,10 @@ def _keeps_partial(exc: Exception) -> bool:
     )
 
 
-def _failure_message(exc: requests.RequestException | OSError) -> str:
-    """One plain sentence for the failure that ended a download; the log has the raw text."""
+def _failure_message(exc: requests.RequestException | OSError, folder: Path) -> str:
+    """One plain sentence for the failure that ended a download into *folder*; the log has the raw text."""
+    if exc.errno in (errno.ENOSPC, errno.EDQUOT):
+        return disk_full_message(folder)
     if isinstance(exc, requests.HTTPError) and exc.response is not None:
         status = exc.response.status_code
         if status in (404, 410):
@@ -328,6 +331,8 @@ def download_to_temp(
                 exc=type(exc).__name__,
                 detail=str(exc),
             )
+            # The bytes were going to the durable partial when there is one.
+            folder = state.part_path.parent if state is not None and state.part_path.exists() else dest_dir
             # A transport failure we have run out of attempts for still leaves
             # trustworthy bytes behind: the next launch offers to resume them.
             # A permanent HTTP failure does not.
@@ -338,7 +343,7 @@ def download_to_temp(
             # differently from bytes that arrived wrong (the size-cap and
             # truncation raises above stay plain SetupError for that reason).
             # It IS a SetupError, so no existing handler changes.
-            raise DownloadFailed(_failure_message(exc)) from exc
+            raise DownloadFailed(_failure_message(exc, folder)) from exc
 
     # Unreachable: the final attempt either returned or raised above.
     raise DownloadFailed("The download failed.")

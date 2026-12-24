@@ -305,7 +305,7 @@ def classify_error_tail(joined_lower: str) -> str | None:
     Returns ``"bot"`` (login/bot-check wall), one of the three cookie-source
     tags in :data:`_COOKIE_MARKERS` (``"cookie_locked"`` / ``"cookie_decrypt"`` /
     ``"cookie_missing"`` — pass any of them to :func:`cookie_failure_message`),
-    ``"format_missing"`` (no matching format), or ``None`` when nothing
+    ``"disk_full"``, ``"format_missing"`` (no matching format), or ``None`` when nothing
     recognizable matched. Each caller maps the classification to its own
     exception type; a caller with additional, service-specific failure
     signatures (e.g. youtube_fetcher's extractor-freshness markers) layers its
@@ -316,6 +316,9 @@ def classify_error_tail(joined_lower: str) -> str | None:
     for markers, tag in _COOKIE_MARKERS:
         if all(marker in joined_lower for marker in markers):
             return tag
+    # yt_dlp/downloader/http.py:277, strerror(ENOSPC) after "unable to write data:".
+    if "no space left on device" in joined_lower:
+        return "disk_full"
     if "requested format is not available" in joined_lower:
         return "format_missing"
     return None

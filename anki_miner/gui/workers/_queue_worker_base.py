@@ -63,6 +63,7 @@ from anki_miner.exceptions import SetupError
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
     DubAudioUnavailableError,
     NoJapaneseSubtitlesError,
     TranscriptionFailedError,
@@ -140,6 +141,7 @@ _DETERMINISTIC_FETCH_ERRORS: tuple[type[BaseException], ...] = (
     NoJapaneseSubtitlesError,
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
     VideoTooLongError,
     YtdlpNotFoundError,
     DubAudioUnavailableError,

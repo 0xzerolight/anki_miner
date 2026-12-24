@@ -497,3 +497,16 @@ def test_a_failed_download_gives_its_reason_in_plain_words(tmp_path, monkeypatch
         download_to_temp(URL, dest_dir=tmp_path)
     assert str(caught.value) == message
     assert caught.value.__cause__ is exc
+
+
+@pytest.mark.parametrize("resumable", [False, True])
+def test_a_full_disk_names_the_folder_being_written(tmp_path, resumable):
+    dest, resume_root = tmp_path / "dest", tmp_path / "resume"
+    response = _response(content=b"data", headers={"Content-Length": "4", "ETag": '"v1"'})
+    full = OSError(28, "No space left on device")
+    options = {"resume_key": "x", "resume_root": resume_root} if resumable else {}
+    response.iter_content.side_effect = full
+    with patch("requests.Session.get", return_value=response), pytest.raises(DownloadFailed) as caught:
+        download_to_temp(URL, dest_dir=dest, **options)
+    folder = resume_root if resumable else dest
+    assert str(caught.value) == f"The disk that holds {folder} is full. Free some space, then try again."

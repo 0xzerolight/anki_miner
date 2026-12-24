@@ -38,6 +38,7 @@ from anki_miner.exceptions.youtube import (
 )
 from anki_miner.services import ytdlp_invocation
 from anki_miner.services.audio_fetch_common import redact_url_for_log
+from anki_miner.utils.failure_text import disk_full_message
 from anki_miner.utils.ffmpeg_resolver import resolve_ffmpeg
 from anki_miner.utils.process_supervisor import SupervisedState, run_supervised
 from anki_miner.utils.subprocess_log import log_command, tail_for_log
@@ -359,7 +360,7 @@ class MediaDownloaderService:
         if result.state is SupervisedState.FAILED:
             if result.returncode is None and result.error is not None:
                 raise MediaDownloadError(f"yt-dlp process failed: {result.error}") from result.error
-            self._raise_for_error(tail, subtitles_only=options.subtitles_only)
+            self._raise_for_error(tail, subtitles_only=options.subtitles_only, dest_dir=dest_dir)
 
         if options.subtitles_only and not subtitle_state["written"] and not subtitle_state["already"]:
             # Nothing came down, and yt-dlp still exited 0. --ignore-no-formats-error
@@ -717,7 +718,12 @@ class MediaDownloaderService:
         return cmd
 
     def _raise_for_error(
-        self, tail: collections.deque[str], *, subtitles_only: bool = False, failure: str = "The download failed"
+        self,
+        tail: collections.deque[str],
+        *,
+        subtitles_only: bool = False,
+        dest_dir: Path | None = None,
+        failure: str = "The download failed",
     ) -> None:
         """Raise for a failed run; *failure* leads the message no signature matched. run_supervised logged the tail."""
         joined_lower = "\n".join(tail).lower()
@@ -743,6 +749,9 @@ class MediaDownloaderService:
                 ),
                 tag=str(classification),
             )
+
+        if classification == "disk_full" and dest_dir is not None:
+            raise MediaDownloadError(disk_full_message(dest_dir))
 
         if classification == "format_missing" and not subtitles_only:
             # A generic downloader with a raw-format field cannot blame extractor

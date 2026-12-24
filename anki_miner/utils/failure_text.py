@@ -1,6 +1,8 @@
-"""Plain sentences for the network failures that several downloaders report."""
+"""Plain sentences for the failures that several downloaders report."""
 
 from __future__ import annotations
+
+from pathlib import Path
 
 NO_INTERNET = "No internet connection."
 
@@ -15,6 +17,11 @@ _OFFLINE_MARKERS = (
     "getaddrinfo failed",
     "network is unreachable",
 )
+
+
+def disk_full_message(folder: Path) -> str:
+    """What to do about a download that ran out of room in *folder*."""
+    return f"The disk that holds {folder} is full. Free some space, then try again."
 
 
 def is_offline(text: str) -> bool:

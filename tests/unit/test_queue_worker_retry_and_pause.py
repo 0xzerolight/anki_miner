@@ -25,6 +25,7 @@ from anki_miner.exceptions import AnkiConnectionError, SetupError
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    DiskFullError,
     DubAudioUnavailableError,
     NoJapaneseSubtitlesError,
     TranscriptionFailedError,
@@ -123,6 +124,7 @@ def make_worker(qapp, processor, test_config):
         NoJapaneseSubtitlesError("none written"),
         BotDetectionError("sign in to confirm"),
         CookieDatabaseLockedError("locked"),
+        DiskFullError("full"),
         VideoTooLongError("too long"),
         YtdlpNotFoundError("missing"),
         DubAudioUnavailableError("gone"),
