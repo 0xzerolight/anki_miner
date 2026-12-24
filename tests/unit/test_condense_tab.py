@@ -1374,6 +1374,39 @@ def test_merge_run_overwrites_when_asked(qtbot, tmp_path):
     assert worker_cls.call_args.kwargs["merge_into"] == folder / "Season 1.mp3"
 
 
+def test_merge_rerun_does_not_take_its_own_output_as_an_input(qtbot, tmp_path):
+    folder = _merge_folder(tmp_path, episodes=2)
+    (folder / "Season 1.mp3").touch()  # an earlier run's merged file
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.media_folder_selector.set_path(str(folder))
+    tab.merge_checkbox.setChecked(True)
+    tab.overwrite_checkbox.setChecked(True)
+
+    worker_cls = _start_condense(tab, qtbot, _FakeWorker(), folder_mode=True)
+
+    items = worker_cls.call_args.args[1]
+    assert folder / "Season 1.mp3" not in [item.media for item in items]
+    assert len(items) == 2
+
+
+def test_merge_run_refuses_a_folder_holding_only_its_own_output(qtbot, tmp_path):
+    folder = _merge_folder(tmp_path, episodes=0)
+    (folder / "Season 1.mp3").touch()
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.media_folder_selector.set_path(str(folder))
+    tab.merge_checkbox.setChecked(True)
+    tab.overwrite_checkbox.setChecked(True)
+
+    with patch(_WORKER_CLS) as worker_cls:
+        tab._continue_condense([CondenseItem(folder / "Season 1.mp3")], single=False)
+
+    worker_cls.assert_not_called()
+    assert tab.condense_button.isEnabled()
+    assert tab.issue_banner().current_issue() is not None
+
+
 def test_merge_run_asks_for_one_metadata_row(qtbot, tmp_path, monkeypatch):
     from PyQt6.QtWidgets import QDialog
 
