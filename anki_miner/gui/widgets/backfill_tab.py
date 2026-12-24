@@ -253,6 +253,7 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
         # tests/unit/test_run_option_persistence.py::test_overwrite_is_never_persisted.
         self.overwrite_checkbox = QCheckBox(self.tr("Overwrite existing values"))
         self.overwrite_checkbox.toggled.connect(self._drop_plan_for_changed_options)
+        fields_layout.addSpacing(SPACING.md)  # it changes how the fields above are filled; it is not one
         fields_layout.addWidget(self.overwrite_checkbox)
         layout.addWidget(self.fields_card)
 
