@@ -209,6 +209,22 @@ class DeckBuilderTab(FolderSeriesScreenBase):
         self._seed_selection_controls()
         self._apply_run_state("idle")
 
+    def _label_column_width(self) -> int:
+        """One label column for both input cards, so their fields share an edge.
+
+        Measured on the TRANSLATED strings (see single_episode_tab): sizing on
+        the English literals clips every non-English locale.
+        """
+        return field_label_width(
+            self.tr("Video Folder:"),
+            self.tr("Subtitle Folder:"),
+            self.tr("Subtitle Offset:"),
+            self.tr("Translation Folder:"),
+            self.tr("Translation Offset:"),
+            self.tr("Deck Name:"),
+            self.tr("Word Selection:"),
+        )
+
     def _create_input_section(self) -> QFrame:
         """Build the Season folders card: the season's folder pair, plus their offsets.
 
@@ -223,15 +239,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
 
         layout.addWidget(SectionHeader(self.tr("Season folders")))
 
-        # Measure the TRANSLATED strings (see single_episode_tab): sizing on
-        # the English literals clips every non-English locale.
-        label_w = field_label_width(
-            self.tr("Video Folder:"),
-            self.tr("Subtitle Folder:"),
-            self.tr("Subtitle Offset:"),
-            self.tr("Translation Folder:"),
-            self.tr("Translation Offset:"),
-        )
+        label_w = self._label_column_width()
 
         self.video_folder_selector = FileSelector(
             label=self.tr("Video Folder:"),
@@ -292,7 +300,7 @@ class DeckBuilderTab(FolderSeriesScreenBase):
 
         layout.addWidget(SectionHeader(self.tr("Deck Settings")))
 
-        label_w = field_label_width(self.tr("Deck Name:"), self.tr("Word Selection:"))
+        label_w = self._label_column_width()
 
         # Deck name row.
         deck_row = QHBoxLayout()
