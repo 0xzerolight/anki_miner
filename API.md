@@ -192,7 +192,7 @@ A word:
 
 Before any episode runs, `mine` checks:
 - the language pack;
-- dictionary indexes that need re-importing;
+- a dictionary, frequency list, pitch list or audio pack that needs re-importing;
 - ffmpeg and ffprobe;
 - the Anki deck, note type and field mapping;
 - the offline dictionary.
@@ -561,7 +561,7 @@ A call starts by deleting the `progress.json` and `cancel` files an earlier call
 | `BAD_ARGUMENTS` | call | the command line does not parse, or names an unknown language or an `--out` or `--progress` folder that does not exist; for `settings-import`, a FILE it cannot apply, a name it refuses or the active profile; for `setup`, a language the profile has never used |
 | `BAD_RUN_FILE` | call | a command's file is not valid JSON or breaks the rules above |
 | `PROFILE_UNREADABLE` | call | the profile does not exist or cannot be read |
-| `SETUP_ERROR` | call, run | language pack, dictionary index, ffmpeg, deck, note type, fields or offline dictionary; for fetch, yt-dlp, ffmpeg or the speech model; for transcribe, assess and sync, the speech model; for video-ocr and ocr, their OCR engine |
+| `SETUP_ERROR` | call, run | language pack, resource index, ffmpeg, deck, note type, fields or offline dictionary; for fetch, yt-dlp, ffmpeg or the speech model; for transcribe, assess and sync, the speech model; for video-ocr and ocr, their OCR engine |
 | `ANKI_UNREACHABLE` | call, run | AnkiConnect does not answer, or Anki is busy syncing |
 | `VIDEO_UNREADABLE` | run | the video does not open |
 | `AUDIO_UNREADABLE` | run | the audio file does not open |
@@ -583,7 +583,7 @@ A call starts by deleting the `progress.json` and `cancel` files an earlier call
 
 For mining alone, add `--mine-only` when `version` lists `mine-readiness-v1`. It runs the same live checks through `ffprobe` and returns the same `ready` decision. The four optional diagnostics are omitted from `items`. Omit the flag for a complete setup report.
 
-`check --language CODE [--profile ID]` puts `{"ready": false, "items": [...]}` in `result`, one item per check. The items are `anki`, `deck`, `note_type`, `fields`, `dictionary`, `resources` (dictionary or frequency indexes that need re-importing), `language_pack`, `ffmpeg`, `ffprobe`, `yt_dlp`, `speech_model` (the model and an engine that runs it, for `fetch`, `transcribe`, `assess` and `sync`), `ocr` (Manga OCR: mokuro, and the language's text recognizer where it uses one) and `video_ocr` (Video OCR's engine and the language's models). `yt_dlp`, `speech_model`, `ocr` and `video_ocr` do not count toward `ready`: `mine` needs none of them. Each item has `name`, `ok` and `message` (null when ok). When Anki does not answer, `deck`, `note_type` and `fields` are reported as not checked.
+`check --language CODE [--profile ID]` puts `{"ready": false, "items": [...]}` in `result`, one item per check. The items are `anki`, `deck`, `note_type`, `fields`, `dictionary`, `resources` (a dictionary, frequency list, pitch list or audio pack that needs re-importing), `language_pack`, `ffmpeg`, `ffprobe`, `yt_dlp`, `speech_model` (the model and an engine that runs it, for `fetch`, `transcribe`, `assess` and `sync`), `ocr` (Manga OCR: mokuro, and the language's text recognizer where it uses one) and `video_ocr` (Video OCR's engine and the language's models). `yt_dlp`, `speech_model`, `ocr` and `video_ocr` do not count toward `ready`: `mine` needs none of them. Each item has `name`, `ok` and `message` (null when ok). When Anki does not answer, `deck`, `note_type` and `fields` are reported as not checked.
 
 `version` puts `{"schema": 1, "app": "3.5.0", "commands": [...], "features": [...]}` in `result`. `features` names each addition this build has (table below).
 

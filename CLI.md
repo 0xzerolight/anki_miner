@@ -75,7 +75,7 @@ Item `status` is `success`, `failed`, `cancelled` or `skipped` (not reached afte
 | `error` | 1 | Internal error; details are in Anki Miner's log. |
 | `usage_error` | 2 | Bad arguments, a missing file or folder, no pairs matched, or an unsupported URL. |
 | `busy` | 3 | An Anki Miner window or another command-line or API run is open, or Anki is busy syncing. |
-| `setup_error` | 4 | Nothing was mined: Anki Miner was never set up, the mining language's pack is missing, AnkiConnect is unreachable, the deck or note type is wrong, there is no offline dictionary, a dictionary needs re-importing, or yt-dlp is missing. |
+| `setup_error` | 4 | Nothing was mined: Anki Miner was never set up, the mining language's pack is missing, AnkiConnect is unreachable, the deck or note type is wrong, there is no offline dictionary, a dictionary, frequency list, pitch list or audio pack needs re-importing, or yt-dlp is missing. |
 | `cancelled` | 130 | Stopped by SIGINT/SIGTERM. |
 
 `schema` is 1. New fields may be added without changing it; a change that breaks existing readers increases it.
