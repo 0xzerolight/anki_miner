@@ -100,6 +100,12 @@ def test_run_config_forces_sentence_dedup_and_i_plus_one_off(test_config) -> Non
     assert config.use_i_plus_one_filter is False
 
 
+def test_run_config_turns_best_sentence_off(test_config) -> None:
+    """F-07: a word named without a line keeps its first one (API.md, Choosing the line)."""
+    GUIConfigManager.save_config(replace(test_config, pick_best_sentence=True))
+    assert settings.resolve_run_config(None, "ja", {}).pick_best_sentence is False
+
+
 def test_run_config_keeps_every_subtitle_line(test_config) -> None:
     """R25 / F-08: the caller names its own lines, so OP/ED skipping is off for API runs."""
     GUIConfigManager.save_config(replace(test_config, skip_opening_ending=True))
