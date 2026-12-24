@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any
 from anki_miner.services.audio_fetch_common import (
     FAILURE_KEYS,
     MAX_AUDIO_BYTES,
+    SourceBreaker,
     aggregate_failure_stats,
     audio_extension_for_media_type,
     classify_request_exception,
@@ -32,11 +33,14 @@ from anki_miner.services.audio_fetch_common import (
     download_audio_to_cache,
     find_cached_by_stem,
     first_candidate_hit,
+    got_no_answer,
     is_mp3,
     log_fetch_outcome,
     new_browser_session,
     new_failure_counts,
+    newly_stopped,
     scrub_url_secrets,
+    start_run_all,
 )
 from anki_miner.utils.file_utils import safe_stem
 from anki_miner.utils.text_utils import is_kana_only
@@ -173,6 +177,7 @@ class JPod101AudioFetcher:
         # transient-failure branches below; a confirmed .miss (word genuinely
         # absent) is NOT a failure and never counted. Read via stats().
         self._failure_counts = _new_failure_counts()
+        self.breaker = SourceBreaker("JapanesePod101")
 
     def fetch(
         self,
@@ -222,6 +227,8 @@ class JPod101AudioFetcher:
             # resetting the TTL clock.
             if miss_path.exists() and not _miss_marker_expired(miss_path):
                 return None
+            if self.breaker.stopped:
+                return None
 
             # Sweep orphaned .part files left by previous crashes. Only runs on
             # cold paths (cache miss), so warm-cache calls skip the glob entirely.
@@ -255,6 +262,7 @@ class JPod101AudioFetcher:
 
             try:
                 if response.status_code != 200:
+                    self.breaker.answered()
                     self._failure_counts["http_status"] += 1
                     log_fetch_outcome(
                         logger,
@@ -292,6 +300,7 @@ class JPod101AudioFetcher:
                         return None
                     chunks.append(chunk)
                 body = b"".join(chunks)
+                self.breaker.answered()
 
                 # Zero-byte 200 is ambiguous (network glitch, premature close) —
                 # treat as transient failure, not a confirmed miss.
@@ -362,6 +371,8 @@ class JPod101AudioFetcher:
         # phase-3 loop calls fetch() with no try/except by design, so this
         # fetcher must own every failure mode, not just network/OS ones.
         except Exception as exc:  # noqa: BLE001 — never raise per the fetcher protocol contract
+            if got_no_answer(exc):
+                self.breaker.failed()
             self._failure_counts[_classify_request_exception(exc)] += 1
             # The word and the exception message, not a hash of the word and a
             # bare type name: "every expression audio fetch failed" is
@@ -707,10 +718,11 @@ class ChainedExpressionAudioFetcher:
 
         For a chain reused across runs; optional/duck-typed like ``close()``.
         """
-        for fetcher in self._fetchers:
-            start_run = getattr(fetcher, "start_run", None)
-            if callable(start_run):
-                start_run()
+        start_run_all(self._fetchers)
+
+    def newly_stopped(self) -> list[str]:
+        """The sources given up on for this run since the last call (``SourceBreaker``)."""
+        return newly_stopped(self._fetchers)
 
     def close(self) -> None:
         """Fan out ``close()`` to every member fetcher that defines one.

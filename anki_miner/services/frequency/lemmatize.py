@@ -75,13 +75,27 @@ def build_frequency_lemmatizer(language: str, dicts_root: Path | None = None) ->
     def lemmatize(words: list[str]) -> list[str]:
         from anki_miner.languages.registry import get_profile
         from anki_miner.languages.tagger_provider import get_tagger
+        from anki_miner.services.tagger import PREFETCH_BATCH, LockedTagger
 
         # The tagger first: building the Persian one is what lets its normalize split mi-.
         tagger = get_tagger(language)
         words = [get_profile(language).normalize(word) for word in words]
+        # One model call for many words where the engine has it, as the parser
+        # does per line (SubtitleParserService._batch_tagger): same tokens.
+        batch = tagger if isinstance(tagger, LockedTagger) and tagger.can_prefetch else None
         repair = front_repair()
+        keys: list[str] = []
         with repair.opened() if repair is not None else nullcontext(_tagger_key) as key:
-            return [key(word, list(tagger(word))) for word in words]
+            try:
+                for start in range(0, len(words), PREFETCH_BATCH):
+                    group = words[start : start + PREFETCH_BATCH]
+                    if batch is not None:
+                        batch.prefetch(group)
+                    keys.extend(key(word, list(tagger(word))) for word in group)
+            finally:
+                if batch is not None:
+                    batch.discard_prefetch()
+        return keys
 
     return lemmatize
 

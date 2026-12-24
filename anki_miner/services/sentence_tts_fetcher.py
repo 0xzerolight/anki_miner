@@ -33,6 +33,15 @@ from typing import TYPE_CHECKING
 import requests
 
 from anki_miner.services.audio_fetch_common import (
+    SourceBreaker,
+    download_audio_to_cache,
+    got_no_answer,
+    log_fetch_outcome,
+    newly_stopped,
+    scrub_url_secrets,
+    start_run_all,
+)
+from anki_miner.services.audio_fetch_common import (
     aggregate_failure_stats as _aggregate_failure_stats,
 )
 from anki_miner.services.audio_fetch_common import (
@@ -40,11 +49,6 @@ from anki_miner.services.audio_fetch_common import (
 )
 from anki_miner.services.audio_fetch_common import (
     close_all as _close_all,
-)
-from anki_miner.services.audio_fetch_common import (
-    download_audio_to_cache,
-    log_fetch_outcome,
-    scrub_url_secrets,
 )
 from anki_miner.services.audio_fetch_common import (
     find_cached_by_stem as _find_cached_by_stem,
@@ -126,6 +130,7 @@ class GoogleSentenceTtsFetcher:
         self._gtts_lang = gtts_lang
         self._cache_stem_prefix = cache_stem_prefix
         self._failure_counts = _new_failure_counts()
+        self.breaker = SourceBreaker("Google Translate")
 
     def fetch(
         self,
@@ -153,6 +158,7 @@ class GoogleSentenceTtsFetcher:
             cancelled_check=cancelled_check,
             lang=self._gtts_lang,
             source="googletts_sentence",
+            breaker=self.breaker,
         )
 
     def stats(self) -> dict[str, int]:
@@ -195,6 +201,7 @@ class EdgeSentenceTtsFetcher:
         self._voice = voice
         self._cache_stem_prefix = cache_stem_prefix
         self._failure_counts = _new_failure_counts()
+        self.breaker = SourceBreaker("Microsoft Edge")
 
     def fetch(
         self,
@@ -218,6 +225,7 @@ class EdgeSentenceTtsFetcher:
             cancelled_check=cancelled_check,
             source="edgetts_sentence",
             word=stem,
+            breaker=self.breaker,
         )
 
     def stats(self) -> dict[str, int]:
@@ -259,6 +267,7 @@ class PapagoSentenceTtsFetcher:
         self._speaker = speaker
         self._cache_stem_prefix = cache_stem_prefix
         self._failure_counts = _new_failure_counts()
+        self.breaker = SourceBreaker("Papago")
         self._session = _new_browser_session()
         self._session.headers.update(_PAPAGO_HEADERS)
 
@@ -281,6 +290,8 @@ class PapagoSentenceTtsFetcher:
         cached = _find_cached_by_stem(self._cache_dir, stem)
         if cached is not None:
             return cached
+        if self.breaker.stopped:
+            return None
 
         # The except tuple is deliberately broad: on a scraped endpoint a
         # response-shape drift (JSON list instead of dict, error object,
@@ -309,6 +320,7 @@ class PapagoSentenceTtsFetcher:
                 },
                 timeout=10,
             )
+            self.breaker.answered()
             if response.status_code != 200:
                 self._failure_counts["http_status"] += 1
                 log_fetch_outcome(
@@ -356,8 +368,11 @@ class PapagoSentenceTtsFetcher:
                 cancelled_check=cancelled_check,
                 source="papago",
                 word=stem,
+                breaker=self.breaker,
             )
         except (requests.RequestException, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            if got_no_answer(exc):
+                self.breaker.failed()
             self._failure_counts[_classify_request_exception(exc)] += 1
             # The stem, not the sentence: it identifies the item (a content
             # hash) without copying the reader's text into the log.
@@ -414,6 +429,14 @@ class ChainedSentenceAudioFetcher:
     def stats(self) -> dict[str, int]:
         """Aggregate per-run failure-cause counts across members (duck-typed)."""
         return _aggregate_failure_stats(self._fetchers)
+
+    def start_run(self) -> None:
+        """Tell every member that a new run begins (duck-typed), for a chain reused across runs."""
+        start_run_all(self._fetchers)
+
+    def newly_stopped(self) -> list[str]:
+        """The sources given up on for this run since the last call (``SourceBreaker``)."""
+        return newly_stopped(self._fetchers)
 
     def close(self) -> None:
         """Fan out ``close()`` to every member that defines one (duck-typed)."""

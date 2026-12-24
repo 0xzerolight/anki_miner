@@ -9,7 +9,7 @@ import logging
 from collections import OrderedDict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from functools import partial
+from functools import cached_property, partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -97,7 +97,7 @@ from anki_miner.models import SentenceEdit, TokenizedWord
 from anki_miner.services.cue_merge import auto_line_expansion, merge_budget_seconds
 from anki_miner.services.dictionary.preview_html import PREVIEW_CSS, to_preview_html
 from anki_miner.services.media_extractor import resolve_screenshot_time
-from anki_miner.services.secondary_subtitles import match_secondary_line
+from anki_miner.services.secondary_subtitles import SecondaryCues
 from anki_miner.services.word_filter import MergedLineWindow, find_cue_index, merge_cue_window
 from anki_miner.utils.audio_track_detector import JAPANESE_LANGUAGE_CODES, TitleLanguage
 from anki_miner.utils.i18n import tr_format
@@ -273,7 +273,7 @@ class CurationMediaContext:
     # subtitle_entries, plus the offset the run was started with. Empty on
     # every path but Video -> Single with the feature on. Feeds the player's
     # second strip and the Translation column; the card text comes from the
-    # processor, which runs the same match_secondary_line over the same cues.
+    # processor, which runs the same SecondaryCues.match over the same cues.
     secondary_entries: list[tuple[float, float, str]] = dataclasses.field(default_factory=list)
     secondary_offset: float = 0.0
     #: Season curation (batch tab): resolves another episode's video to its own
@@ -290,6 +290,11 @@ class CurationMediaContext:
     #: the page a manga card keeps. Carried for the same reason as
     #: ``audio_padding``: the dialog is built without a config.
     crop_manga_to_text: bool = False
+
+    @cached_property
+    def secondary_cues(self) -> SecondaryCues:
+        """``secondary_entries`` sorted once for the Translation column's per-row lookups."""
+        return SecondaryCues(self.secondary_entries)
 
 
 def auto_translation_of(processor: object | None, video: Path | None) -> list[tuple[float, float, str]]:
@@ -2585,7 +2590,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
         """``(column, text, tooltip, copy_text)`` for the Translation column.
 
         Computed from the media context's secondary cues with the same
-        ``match_secondary_line`` the processor stamps onto the card, over the
+        ``SecondaryCues.match`` the processor stamps onto the card, over the
         window the row currently shows: the chosen sentence variant, widened
         by any active line expansion. Reads the chosen variant off ``_chosen``
         rather than taking it as an argument because ``_apply_expansion``
@@ -2607,7 +2612,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             return ((TRANSLATION_COLUMN, "", "", ""),)
         window = self._expanded_window(chosen, idx)
         start, end = (window.start, window.end) if window is not None else (chosen.start_time, chosen.end_time)
-        text = match_secondary_line(active.secondary_entries, start, end, offset=active.secondary_offset)
+        text = active.secondary_cues.match(start, end, offset=active.secondary_offset)
         return ((TRANSLATION_COLUMN, self._sentence_display(text, 1), text, text),)
 
     def _pick_cell_values(self, word: TokenizedWord, chosen: TokenizedWord) -> tuple[tuple[int, str, str, str], ...]:

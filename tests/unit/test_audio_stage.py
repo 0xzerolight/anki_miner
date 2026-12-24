@@ -1406,3 +1406,49 @@ class TestRecoveredFailuresStayQuiet:
         stage.fetch_expression_audio(self._words(20), None)
 
         presenter.show_warning.assert_not_called()
+
+
+class TestStoppedSourceIsNamed:
+    """A source given up on is named once: a warning when words went without audio, else a note."""
+
+    @staticmethod
+    def _run(test_config, *members):
+        from anki_miner.services.audio_fetch_common import SourceBreaker
+        from anki_miner.services.expression_audio_fetcher import ChainedExpressionAudioFetcher
+
+        class _Dead(_DownWordSource):
+            def __init__(self):
+                super().__init__()
+                self.breaker = SourceBreaker("JapanesePod101")
+
+            def fetch_candidates(self, candidates, cancelled_check=None):
+                if self.breaker.stopped:
+                    return None
+                self.breaker.failed()
+                return super().fetch_candidates(candidates, cancelled_check)
+
+        presenter = MagicMock()
+        config = TestAudioStageLogging._enabled_config(test_config)
+        stage = TestAudioStageLogging._stage(config, ChainedExpressionAudioFetcher([_Dead(), *members]), presenter)
+        for _episode in range(2):
+            stage.fetch_expression_audio(TestRecoveredFailuresStayQuiet._words(20), None)
+        named = [
+            (kind, call.args[0])
+            for kind in ("show_warning", "show_info")
+            for call in getattr(presenter, kind).call_args_list
+            if "is not answering" in call.args[0]
+        ]
+        return named, presenter
+
+    def test_a_warning_when_the_words_have_no_audio(self, test_config):
+        named, presenter = self._run(test_config)
+        assert [kind for kind, _text in named] == ["show_warning"]
+        assert named[0][1].startswith("JapanesePod101 is not answering.")
+        assert presenter.show_warning.call_count == 1
+
+    def test_a_note_when_the_next_source_has_them(self, test_config, tmp_path):
+        hit = tmp_path / "hit.mp3"
+        hit.write_bytes(b"x")
+        named, presenter = self._run(test_config, _FlakyThenFine(hit, 0))
+        assert [kind for kind, _text in named] == ["show_info"]
+        presenter.show_warning.assert_not_called()

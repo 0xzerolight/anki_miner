@@ -98,6 +98,7 @@ def prepare_card_image(
     archive_handles: dict[Path, zipfile.ZipFile] | None = None,
     *,
     block_box: tuple[int, int, int, int] | None = None,
+    page_cache: dict[ImageRef, Image.Image] | None = None,
 ) -> Path:
     """Materialize ``ref`` as a downscaled RGB JPEG under ``dest_dir``.
 
@@ -118,6 +119,10 @@ def prepare_card_image(
     ``block_box`` (F-11), when given, crops the page to that text block's
     padded box (:func:`manga_crop_box`) before the downscale, and is part of the
     output name: two words on one page with different blocks get two files.
+
+    ``page_cache``, if given, is a caller-owned map holding the one page decoded
+    last: the next block of the same page is cut from it instead of decoding the
+    page again. Only one page is kept, as a large scan is tens of MB.
     """
     dest_dir.mkdir(parents=True, exist_ok=True)
     # F-11: the crop is part of the picture's identity. Keyed by the page alone,
@@ -133,10 +138,28 @@ def prepare_card_image(
     if out_path.exists():
         return out_path
 
+    # Only a boxed page is cached (see _encode_jpeg), and only a boxed cut reads it.
+    if page_cache is not None and block_box is not None:
+        page = page_cache.get(ref)
+        if page is not None:
+            try:
+                _save_jpeg(page, out_path, block_box, keep=True)
+            except _MEMBER_ERRORS as exc:
+                logger.debug(
+                    "Reading image crop failed: source=%s entry=%s error=%s detail=%s",
+                    ref.source,
+                    ref.entry,
+                    type(exc).__name__,
+                    exc,
+                )
+                raise ReadingImageMemberError(str(exc)) from exc
+            return out_path
+        page_cache.clear()
+
     if ref.entry is None:
         try:
             with Image.open(ref.source) as img:
-                _encode_jpeg(img, out_path, block_box)
+                _encode_jpeg(img, ref, out_path, block_box, page_cache)
         except _MEMBER_ERRORS as exc:
             logger.debug(
                 "Reading image decode failed: source=%s error=%s detail=%s",
@@ -162,7 +185,7 @@ def prepare_card_image(
         _validate_archive_once(zf, ref.source, dest_dir)
         try:
             with zf.open(ref.entry) as member, Image.open(member) as img:
-                _encode_jpeg(img, out_path, block_box)
+                _encode_jpeg(img, ref, out_path, block_box, page_cache)
         except _MEMBER_ERRORS as exc:
             logger.debug(
                 "Reading image member failed: source=%s entry=%s error=%s detail=%s",
@@ -187,7 +210,7 @@ def prepare_card_image(
             _validate_archive_once(zf, ref.source, dest_dir)
             try:
                 with zf.open(ref.entry) as member, Image.open(member) as img:
-                    _encode_jpeg(img, out_path, block_box)
+                    _encode_jpeg(img, ref, out_path, block_box, page_cache)
             except _MEMBER_ERRORS as exc:
                 logger.debug(
                     "Reading image member failed: source=%s entry=%s error=%s detail=%s",
@@ -263,17 +286,39 @@ def _validate_archive_once(zf: zipfile.ZipFile, source: Path, dest_dir: Path) ->
             _VALIDATED_ARCHIVES.popitem(last=False)
 
 
-def _encode_jpeg(img: Image.Image, out_path: Path, block_box: tuple[int, int, int, int] | None = None) -> None:
-    """Convert to RGB, crop to ``block_box``'s padded box if any, cap the long edge at ``_MAX_EDGE``, save JPEG 85.
+def _encode_jpeg(
+    img: Image.Image,
+    ref: ImageRef,
+    out_path: Path,
+    block_box: tuple[int, int, int, int] | None,
+    page_cache: dict[ImageRef, Image.Image] | None,
+) -> None:
+    """Decode ``img`` to an RGB page and write its card JPEG.
 
     Without a box the picture is turned upright by its EXIF tag, which the JPEG
-    does not keep. A boxed page is not: the box is in the stored pixels.
+    does not keep. A boxed page is not, as the box is in the stored pixels; that
+    page goes into ``page_cache``, if there is one, for its next block.
     """
     validate_image_pixel_budget(img)
-    rgb = (img if block_box is not None else ImageOps.exif_transpose(img)).convert("RGB")
+    if block_box is None:
+        _save_jpeg(ImageOps.exif_transpose(img).convert("RGB"), out_path, None, keep=False)
+        return
+    rgb = img.convert("RGB")
+    if page_cache is not None:
+        page_cache[ref] = rgb
+    _save_jpeg(rgb, out_path, block_box, keep=page_cache is not None)
+
+
+def _save_jpeg(rgb: Image.Image, out_path: Path, block_box: tuple[int, int, int, int] | None, *, keep: bool) -> None:
+    """Crop to ``block_box``'s padded box if any, cap the long edge at ``_MAX_EDGE``, save JPEG 85.
+
+    ``keep`` leaves ``rgb`` untouched for the next block of the page.
+    """
     crop = manga_crop_box(block_box, rgb.size) if block_box is not None else None
     if crop is not None:
         rgb = rgb.crop(crop)
+    elif keep:
+        rgb = rgb.copy()  # thumbnail() below resizes in place
     # thumbnail() preserves aspect ratio and only ever shrinks — it never
     # upscales — so a page already within the cap is saved at its native size.
     rgb.thumbnail((_MAX_EDGE, _MAX_EDGE), Image.Resampling.LANCZOS)

@@ -134,6 +134,8 @@ def _pipeline_outcome(result: ProcessingResult) -> str:
 
 
 if TYPE_CHECKING:
+    from PIL import Image
+
     from anki_miner.interfaces.expression_audio import ExpressionAudioFetcher
     from anki_miner.interfaces.sentence_audio import SentenceAudioFetcher
     from anki_miner.languages.profile import LanguageProfile
@@ -3582,32 +3584,6 @@ class EpisodeProcessor:
             # Parsed here, not lazily: a second file that will not parse should
             # fail the run before filtering and curation spend their time.
             secondary_entries = self._load_secondary_entries(secondary_subtitle_file)
-            # F-04: the feature is on and no file was chosen, so the run picks a
-            # translation itself (a sidecar named for the video or a text track
-            # inside it). That track sits on the video's own timeline: the
-            # offset the caller passed belongs to a chosen file, not to it.
-            # Audiobooks and the YouTube inner run have no translation input;
-            # --api runs turn the switch off in resolve_run_config (the caller
-            # names its own track).
-            translation_offset = secondary_subtitle_offset
-            if (
-                secondary_entries is None
-                and self.config.secondary_subtitle_enabled
-                and not audio_only
-                and _outer_kind is None
-            ):
-                # A scratch folder of its own, gone before the word review: the
-                # run's media folder is made only when phase 3 needs it (see
-                # _run_pipeline_body), and this one must not wait through the
-                # review either.
-                scratch = self._allocate_run_temp_folder()
-                try:
-                    secondary_entries = self._auto_secondary_entries(video_file, scratch)
-                finally:
-                    shutil.rmtree(scratch, ignore_errors=True)
-                if self.cancelled:
-                    return self._cancelled_result_from_ctx(ctx)
-                translation_offset = 0.0
             # The --api callback (cli/api/lines.py WordSelection) can make a named
             # word from its named line, so an empty parse, phase 2 or merge stamp
             # does not end its run: it gets whatever is left, possibly nothing.
@@ -3683,6 +3659,35 @@ class EpisodeProcessor:
                 # The merge's caps and dedup can drop words; a curator re-stamps
                 # this from its selection, a run without one reports it as is.
                 ctx.new_words_found = len(unknown_words)
+
+            # F-04: the feature is on and no file was chosen, so the run picks a
+            # translation itself (a sidecar named for the video or a text track
+            # inside it). That track sits on the video's own timeline: the
+            # offset the caller passed belongs to a chosen file, not to it.
+            # Audiobooks and the YouTube inner run have no translation input;
+            # --api runs turn the switch off in resolve_run_config (the caller
+            # names its own track). Only once there is something to mine: an
+            # embedded track is read out of the whole video file. Before
+            # curation: the curator's Translation column shows the pick.
+            translation_offset = secondary_subtitle_offset
+            if (
+                secondary_entries is None
+                and self.config.secondary_subtitle_enabled
+                and not audio_only
+                and _outer_kind is None
+            ):
+                # A scratch folder of its own, gone before the word review: the
+                # run's media folder is made only when phase 3 needs it (see
+                # _run_pipeline_body), and this one must not wait through the
+                # review either.
+                scratch = self._allocate_run_temp_folder()
+                try:
+                    secondary_entries = self._auto_secondary_entries(video_file, scratch)
+                finally:
+                    shutil.rmtree(scratch, ignore_errors=True)
+                if self.cancelled:
+                    return self._cancelled_result_from_ctx(ctx)
+                translation_offset = 0.0
 
             if curation_callback is not None and fixed_subset is None:
                 # count_fronts reuses the phase-1 parse cache, so no second MeCab pass.
@@ -3958,6 +3963,9 @@ class EpisodeProcessor:
         # refs share a handful of archives across hundreds of pages) instead of
         # re-parsing the central directory on every prepare_card_image call.
         archive_handles: dict[Path, zipfile.ZipFile] = {}
+        # The page decoded last: words come in reading order, so the next crop is
+        # usually cut from the same page.
+        page_cache: dict[ImageRef, Image.Image] = {}
 
         media_results: list[tuple[TokenizedWord, MediaData]] = []
 
@@ -3990,7 +3998,9 @@ class EpisodeProcessor:
                             if crop_box is None:
                                 image_path = prepare_card_image(ref, images_dir, archive_handles)
                             else:
-                                image_path = prepare_card_image(ref, images_dir, archive_handles, block_box=crop_box)
+                                image_path = prepare_card_image(
+                                    ref, images_dir, archive_handles, block_box=crop_box, page_cache=page_cache
+                                )
                         except SetupError as exc:
                             # Appending to document.warnings here would be lost (the
                             # up-front drain already ran) — surface directly, once
@@ -4081,6 +4091,7 @@ class EpisodeProcessor:
                         tr_format(image_item_template, word.mined_form),
                     )
         finally:
+            page_cache.clear()  # tens of MB, not needed through the audio stages
             for zf in archive_handles.values():
                 # Isolate each close(): one archive's OSError must not skip
                 # closing the rest of the still-open handles.

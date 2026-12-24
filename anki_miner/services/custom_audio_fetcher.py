@@ -27,12 +27,14 @@ from urllib.parse import urljoin
 import requests
 
 from anki_miner.services.audio_fetch_common import (
-    classify_request_exception as _classify_request_exception,
-)
-from anki_miner.services.audio_fetch_common import (
+    SourceBreaker,
     download_audio_to_cache,
+    got_no_answer,
     log_fetch_outcome,
     scrub_url_secrets,
+)
+from anki_miner.services.audio_fetch_common import (
+    classify_request_exception as _classify_request_exception,
 )
 from anki_miner.services.audio_fetch_common import (
     find_cached_by_stem as _find_cached_by_stem,
@@ -48,6 +50,7 @@ from anki_miner.services.audio_fetch_common import (
 )
 from anki_miner.utils.file_utils import safe_stem
 from anki_miner.utils.text_utils import is_kana_only
+from anki_miner.utils.url_redaction import split_loggable_url
 
 logger = logging.getLogger(__name__)
 
@@ -127,6 +130,9 @@ class CustomAudioFetcher:
         self._speakable = speakable
         self._session = _new_browser_session()
         self._failure_counts = _new_failure_counts()
+        # The host names the source in the Activity Log; a URL may hold a key.
+        loggable = split_loggable_url(url_template)
+        self.breaker = SourceBreaker(loggable[1] if loggable is not None and loggable[1] else "Custom URL")
 
     def _accepts(self, mined_form: str, reading: str) -> bool:
         """Whether the input guard lets this pair through to the cache or the network."""
@@ -164,6 +170,8 @@ class CustomAudioFetcher:
         existing = _find_cached_by_stem(self._cache_dir, stem)
         if existing is not None:
             return existing
+        if self.breaker.stopped:
+            return None
 
         if cancelled_check is not None and cancelled_check():
             return None
@@ -189,6 +197,7 @@ class CustomAudioFetcher:
                 source=self._kind,
                 word=mined_form,
                 reading=reading,
+                breaker=self.breaker,
             )
             if result is not None:
                 return result
@@ -206,6 +215,7 @@ class CustomAudioFetcher:
         """
         try:
             response = self._session.get(url, timeout=10)
+            self.breaker.answered()
             try:
                 if response.status_code != 200:
                     self._failure_counts["http_status"] += 1
@@ -237,6 +247,8 @@ class CustomAudioFetcher:
             )
             return []
         except (requests.RequestException, OSError) as exc:
+            if got_no_answer(exc):
+                self.breaker.failed()
             self._failure_counts[_classify_request_exception(exc)] += 1
             log_fetch_outcome(
                 logger,

@@ -31,9 +31,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 import gtts  # type: ignore[import-untyped]
+from gtts import gTTSError
 
 from anki_miner.services.audio_fetch_common import (
     MAX_AUDIO_BYTES,
+    SourceBreaker,
+    got_no_answer,
     log_fetch_outcome,
     scrub_url_secrets,
 )
@@ -70,6 +73,7 @@ def _synthesize_gtts_to_cache(
     source: str = "googletts",
     word: str = "",
     reading: str = "",
+    breaker: SourceBreaker | None = None,
 ) -> Path | None:
     """Synthesize *text* via gTTS and atomically cache it as ``<stem>.mp3``.
 
@@ -89,6 +93,8 @@ def _synthesize_gtts_to_cache(
 
         if mp3_path.exists() and mp3_path.stat().st_size > 0:
             return mp3_path
+        if breaker is not None and breaker.stopped:
+            return None
 
         if cancelled_check is not None and cancelled_check():
             return None
@@ -111,6 +117,8 @@ def _synthesize_gtts_to_cache(
         tts = gtts.gTTS(text=text, lang=lang, timeout=10, lang_check=False)
         tts.write_to_fp(buffer)
         body = buffer.getvalue()
+        if breaker is not None:
+            breaker.answered()
 
         # Oversized body is almost certainly an error response — transient,
         # nothing written.
@@ -163,6 +171,12 @@ def _synthesize_gtts_to_cache(
     # try/except by design — the fetcher owns all error handling and must
     # never raise per the fetcher protocol contracts.
     except Exception as exc:
+        if breaker is not None:
+            if isinstance(exc, gTTSError) and exc.rsp is not None:
+                breaker.answered()
+            # gtts turns a connection failure into a gTTSError without a response.
+            elif got_no_answer(exc) or (isinstance(exc, gTTSError) and exc.tts is not None):
+                breaker.failed()
         # gtts wraps requests, so a network/SSL failure surfaces as a
         # requests exception _classify_request_exception recognizes; a
         # gTTSError or other synthesis fault falls to "connection".
@@ -227,6 +241,7 @@ class GoogleTranslateAudioFetcher:
         # negative markers, so every non-hit is a transient failure; bumped only
         # in the branches below. Read via stats().
         self._failure_counts = _new_failure_counts()
+        self.breaker = SourceBreaker("Google Translate")
 
     def _speakable_text(self, mined_form: str, reading: str) -> str | None:
         """The text to synthesise for this pair, or None when the pair is skipped."""
@@ -286,6 +301,7 @@ class GoogleTranslateAudioFetcher:
             lang=self._gtts_lang,
             word=mined_form,
             reading=reading,
+            breaker=self.breaker,
         )
 
     def fetch_candidates(

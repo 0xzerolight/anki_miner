@@ -74,7 +74,7 @@ from anki_miner.services.dictionary.card_style_block import (
     is_legacy_markup,
     refresh_style_block,
 )
-from anki_miner.services.frequency.multi_frequency_service import harmonic_rank
+from anki_miner.services.frequency.multi_frequency_service import FreqSources, harmonic_rank
 from anki_miner.services.frequency.render import render_frequency_html
 from anki_miner.services.morphology import extract_lemma
 from anki_miner.services.pitch_accent.render import (
@@ -597,7 +597,6 @@ def _scan_backfill_impl(
     # render fields in isolation).
     want_styling = bool(selected & {"definition", "glossary"}) or bool(hook_keys) or bool(styling_keys)
     dict_css_entries = collect_dictionary_css_entries(config) if want_styling else []
-    definition_lookups = definition_lookup_keys(config, selected)
 
     scanned = skipped_no_identity = identical_skips = 0
     guessed_reading_skips = legacy_markup_skips = 0
@@ -625,39 +624,49 @@ def _scan_backfill_impl(
 
         # Identity resolution and lookups serve the field groups only; a
         # Styling-only scan skips both, so a whole-collection styling refresh
-        # stays seconds, not a tokenizer run per note.
-        contexts: list[_NoteContext] = []
+        # stays seconds, not a tokenizer run per note. The same goes for a note
+        # whose picked fields are all filled: nothing would be written to it.
+        note_keys = [_writable_keys(fields, anki_fields, selected, options) for _id, fields, _f in identities]
+        contexts: list[_NoteContext | None] = [None] * len(identities)
         definitions: list[str | None] = []
         glossaries: list[str | None] = []
-        if selected:
+        frequencies: list[FreqSources] = []
+        if any(note_keys):
             # The chunk's attested readings as one batch, the prefetch-then-emit
             # shape mining uses — only for a profile whose reading tier asks for
             # them, so no other language pays for the call.
             attested_readings: dict[str, list[str]] = {}
-            if wants_attested_readings and identities:
-                attested_readings = definition_service.offline_term_readings([form for _id, _f, form in identities])
+            if wants_attested_readings:
+                attested_readings = definition_service.offline_term_readings(
+                    [form for (_id, _f, form), keys in zip(identities, note_keys, strict=True) if keys]
+                )
 
-            for note_id, fields, mined_form in identities:
-                contexts.append(
-                    _resolve_context(
-                        note_id,
-                        fields,
-                        mined_form,
-                        anki_fields,
-                        tagger,
-                        tagger_failures,
-                        reading_support=reading_support,
-                        attested=tuple(attested_readings.get(mined_form) or ()),
-                    )
+            for idx, (note_id, fields, mined_form) in enumerate(identities):
+                if not note_keys[idx]:
+                    continue
+                contexts[idx] = _resolve_context(
+                    note_id,
+                    fields,
+                    mined_form,
+                    anki_fields,
+                    tagger,
+                    tagger_failures,
+                    reading_support=reading_support,
+                    attested=tuple(attested_readings.get(mined_form) or ()),
                 )
 
             definitions, glossaries = _chunk_definition_lookups(
                 definition_service,
                 contexts,
-                definition_lookups,
+                [definition_lookup_keys(config, keys) for keys in note_keys],
                 stacked_definition=profile.stacked_definition,
                 is_cancelled=is_cancelled,
             )
+            if selected & _FREQ_KEYS:
+                frequencies = _chunk_frequency_lookups(
+                    frequency_service,
+                    [ctx if keys & _FREQ_KEYS else None for ctx, keys in zip(contexts, note_keys, strict=True)],
+                )
 
         # Progress and cancellation are per NOTE, not per chunk. Every other
         # proposal is a local lookup, so a chunk-boundary tick was invisible;
@@ -672,14 +681,15 @@ def _scan_backfill_impl(
                 break
             changes: list[FieldChange] = []
             settled: frozenset[str] = frozenset()
-            if selected:
+            ctx = contexts[idx]
+            if ctx is not None:
                 changes, note_identicals, note_guessed, settled = _compute_note_changes(
-                    contexts[idx],
+                    ctx,
                     config,
-                    selected,
+                    note_keys[idx],
                     options,
                     pitch_service=pitch_service,
-                    frequency_service=frequency_service,
+                    frequency_sources=frequencies[idx] if frequencies else [],
                     definition=definitions[idx],
                     glossary=glossaries[idx],
                     dict_css_entries=dict_css_entries,
@@ -688,7 +698,7 @@ def _scan_backfill_impl(
                     audio_candidates=audio_candidates,
                     style_direction=style_direction,
                     render_hooks=profile.render_hooks,
-                    hook_keys=hook_keys,
+                    hook_keys=hook_keys & note_keys[idx],
                     raw_hook_keys=raw_hook_keys,
                     is_cancelled=is_cancelled,
                 )
@@ -961,10 +971,29 @@ def _resolve_context(
     )
 
 
+def _writable_keys(
+    fields: dict,
+    anki_fields: Mapping[str, str],
+    selected: set[str],
+    options: BackfillOptions,
+) -> frozenset[str]:
+    """The ``selected`` keys this scan may write on one note: in fill-empty mode, only the fillable ones.
+
+    Overwrite keeps them all; :func:`_compute_note_changes` counts what it skips there.
+    """
+    if options.overwrite:
+        return frozenset(selected)
+    return frozenset(
+        key
+        for key in selected
+        if (current := _field_value(fields, anki_fields.get(key))) is not None and _is_fillable(key, current)
+    )
+
+
 def _chunk_definition_lookups(
     definition_service: Any,
-    contexts: list[_NoteContext],
-    lookups: Collection[str],
+    contexts: Sequence[_NoteContext | None],
+    lookups: Sequence[Collection[str]],
     *,
     stacked_definition: bool,
     is_cancelled: Callable[[], bool] | None = None,
@@ -981,31 +1010,41 @@ def _chunk_definition_lookups(
     Unlike phase 4, no ``pos_context`` rides along: a note carries no token
     part of speech, only the rendered Pos label.
 
-    ``lookups`` is which of the two to run, which is the selected keys plus the
-    definition when a render hook needs a gloss to read — a lookup is not a
-    write, and the caller still gates the proposal on the user's selection.
+    ``lookups`` is, per context, which of the two to run: the note's writable
+    keys plus the definition when a render hook needs a gloss to read — a lookup
+    is not a write, and the caller still gates the proposal on the user's
+    selection. A note with nothing to write has no context.
     """
     definitions: list[str | None] = [None] * len(contexts)
     glossaries: list[str | None] = [None] * len(contexts)
-    if definition_service is None or not contexts:
+    if definition_service is None:
         return definitions, glossaries
 
-    pairs: list[tuple[str, str | None]] = [(ctx.mined_form, ctx.reading or None) for ctx in contexts]
     fallback_context: dict[str, tuple[str, str | None]] = {}
     for ctx in contexts:
-        fallback_context.setdefault(ctx.mined_form, (ctx.lemma, None))
+        if ctx is not None:
+            fallback_context.setdefault(ctx.mined_form, (ctx.lemma, None))
 
-    if "definition" in lookups and not (is_cancelled and is_cancelled()):
-        lookup_batch = (
-            definition_service.get_glossaries_batch if stacked_definition else definition_service.get_definitions_batch
-        )
-        definitions = lookup_batch(pairs, None, fallback_context, is_cancelled=is_cancelled)
-    if "glossary" in lookups and not (is_cancelled and is_cancelled()):
-        glossaries = (
-            list(definitions)
-            if stacked_definition and "definition" in lookups
-            else definition_service.get_glossaries_batch(pairs, None, fallback_context, is_cancelled=is_cancelled)
-        )
+    def run(lookup_batch: Any, key: str, results: list[str | None], skip: Collection[int] = ()) -> list[int]:
+        wanted = [
+            (idx, (ctx.mined_form, ctx.reading or None))
+            for idx, ctx in enumerate(contexts)
+            if ctx is not None and key in lookups[idx] and idx not in skip
+        ]
+        if not wanted or (is_cancelled and is_cancelled()):
+            return []
+        found = lookup_batch([pair for _idx, pair in wanted], None, fallback_context, is_cancelled=is_cancelled)
+        for (idx, _pair), value in zip(wanted, found, strict=True):
+            results[idx] = value
+        return [idx for idx, _pair in wanted]
+
+    glossaries_batch = definition_service.get_glossaries_batch
+    definitions_batch = glossaries_batch if stacked_definition else definition_service.get_definitions_batch
+    done = run(definitions_batch, "definition", definitions)
+    reused = frozenset(done) if stacked_definition else frozenset()
+    for idx in reused:
+        glossaries[idx] = definitions[idx]
+    run(glossaries_batch, "glossary", glossaries, skip=reused)
 
     return definitions, glossaries
 
@@ -1013,11 +1052,11 @@ def _chunk_definition_lookups(
 def _compute_note_changes(
     ctx: _NoteContext,
     config: AnkiMinerConfig,
-    selected: set[str],
+    selected: frozenset[str],
     options: BackfillOptions,
     *,
     pitch_service: Any,
-    frequency_service: Any,
+    frequency_sources: FreqSources,
     definition: str | None,
     glossary: str | None,
     dict_css_entries: list[tuple[str, str, str]],
@@ -1047,7 +1086,7 @@ def _compute_note_changes(
         proposals.update(_pitch_proposals(ctx, config, selected, pitch_service))
 
     if selected & _FREQ_KEYS:
-        proposals.update(_frequency_proposals(ctx, selected, frequency_service))
+        proposals.update(_frequency_proposals(selected, frequency_sources))
 
     if "definition" in selected and definition:
         proposals["definition"] = definition
@@ -1225,7 +1264,7 @@ def _styling_changes(
 def _pitch_proposals(
     ctx: _NoteContext,
     config: AnkiMinerConfig,
-    selected: set[str],
+    selected: frozenset[str],
     pitch_service: Any,
 ) -> dict[str, str]:
     """Pitch graph/text values on mining's identity ladder (EpisodeProcessor._phase4).
@@ -1265,28 +1304,44 @@ def _pitch_proposals(
     return proposals
 
 
-def _frequency_proposals(
-    ctx: _NoteContext,
-    selected: set[str],
+def _chunk_frequency_lookups(
     frequency_service: Any,
-) -> dict[str, str]:
-    """Frequency display/sort values (the _phase2 recipe).
+    contexts: Sequence[_NoteContext | None],
+) -> list[FreqSources]:
+    """Batch the chunk's per-source ranks (the _phase2 recipe); ``[]`` for a ``None`` context.
 
     Keyed on mined_form + hiragana reading with the WHOLE-RESULT miss-only
     lemma fallback (never per-source — Issues #19/#5; see the long rationale
-    in EpisodeProcessor._phase2_filter, mirrored here). A miss proposes NO sort
-    value at all, mirroring mining: the field never claims a rank the word
-    does not have.
+    in EpisodeProcessor._phase2_filter, mirrored here).
     """
-    sources = frequency_service.lookup_all(ctx.mined_form, ctx.reading)
-    if (
-        not sources
+    results: list[FreqSources] = [[] for _ in contexts]
+    wanted = [(idx, ctx) for idx, ctx in enumerate(contexts) if ctx is not None]
+    if not wanted:
+        return results
+    found = frequency_service.lookup_all_many([(ctx.mined_form, ctx.reading) for _idx, ctx in wanted])
+    for (idx, _ctx), sources in zip(wanted, found, strict=True):
+        results[idx] = sources
+    retry = [
+        (idx, ctx)
+        for idx, ctx in wanted
+        if not results[idx]
         and ctx.lemma
         and ctx.lemma != ctx.mined_form
         and _differs_by_okurigana_only(ctx.mined_form, ctx.lemma)
-    ):
-        sources = frequency_service.lookup_all(ctx.lemma, ctx.reading)
+    ]
+    if retry:
+        found = frequency_service.lookup_all_many([(ctx.lemma, ctx.reading) for _idx, ctx in retry])
+        for (idx, _ctx), sources in zip(retry, found, strict=True):
+            results[idx] = sources
+    return results
 
+
+def _frequency_proposals(selected: frozenset[str], sources: FreqSources) -> dict[str, str]:
+    """Frequency display/sort values from one note's per-source ranks.
+
+    A miss proposes NO sort value at all, mirroring mining: the field never
+    claims a rank the word does not have.
+    """
     proposals: dict[str, str] = {}
     if "frequency" in selected and sources:
         rendered = render_frequency_html(sources)

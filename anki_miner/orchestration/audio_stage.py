@@ -506,10 +506,30 @@ class AudioStage:
         The tally counts failed requests per source, including those a later
         source then satisfied, so it only names the cause: the warning needs at
         least half the attempted items to have ended without audio.
+
+        A source given up on during the run (``newly_stopped()``, duck-typed
+        too) is named instead: it was asked only a few times, so its failures
+        never dominate the tally. Info when the other sources filled in.
         """
         current = self._failure_counts(fetcher)
         counts = {key: max(0, value - counts_before.get(key, 0)) for key, value in current.items()}
-        diagnosis = diagnose_fn(counts, attempts) if misses * 2 >= attempts else None
+        mostly_missing = misses * 2 >= attempts
+        newly_stopped = getattr(fetcher, "newly_stopped", None)
+        stopped = newly_stopped() if callable(newly_stopped) else None
+        if isinstance(stopped, list) and stopped:
+            show = self.presenter.show_warning if mostly_missing else self.presenter.show_info
+            for name in stopped:
+                show(
+                    tr_format(
+                        QCoreApplication.translate(
+                            "EpisodeProcessor",
+                            "%1 is not answering. It is skipped for the rest of this run; the next run tries it again.",
+                        ),
+                        name,
+                    )
+                )
+            return counts
+        diagnosis = diagnose_fn(counts, attempts) if mostly_missing else None
         if diagnosis is not None:
             log_summary(
                 logger,

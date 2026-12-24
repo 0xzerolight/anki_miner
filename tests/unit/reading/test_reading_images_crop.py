@@ -9,6 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 from anki_miner.models.reading import ImageRef
+from anki_miner.services.reading import images
 from anki_miner.services.reading.images import MANGA_CROP_SCALE, manga_crop_box, prepare_card_image
 
 
@@ -81,3 +82,33 @@ def test_a_box_on_an_archive_page_crops_too(tmp_path):
 
     with Image.open(out) as img:
         assert img.size == (300, 600)
+
+
+def test_a_kept_page_gives_the_same_bytes_and_is_decoded_once(tmp_path, monkeypatch):
+    pages = {}
+    for name in ("a.png", "b.png"):
+        # Larger than _MAX_EDGE, so the uncropped picture is resized too.
+        page = Image.effect_noise((1500, 1700), 90).convert("P")
+        page.save(tmp_path / name)
+        pages[name] = ImageRef(tmp_path / name)
+    # A block, one off the page (whole page kept), a block again, then the next page.
+    wanted = [
+        ("a.png", (100, 200, 300, 600)),
+        ("a.png", (5000, 5000, 5100, 5100)),
+        ("a.png", (0, 0, 1400, 1600)),
+        ("b.png", (100, 200, 300, 600)),
+    ]
+    alone = [prepare_card_image(pages[n], tmp_path / "alone", block_box=box).read_bytes() for n, box in wanted]
+    decoded = []
+    open_image = Image.open
+    monkeypatch.setattr(images.Image, "open", lambda source: decoded.append(source) or open_image(source))
+    cache: dict = {}
+
+    kept = [
+        prepare_card_image(pages[n], tmp_path / "kept", block_box=box, page_cache=cache).read_bytes()
+        for n, box in wanted
+    ]
+
+    assert kept == alone
+    assert decoded == [tmp_path / "a.png", tmp_path / "b.png"]
+    assert list(cache) == [pages["b.png"]]

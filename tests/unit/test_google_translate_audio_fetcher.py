@@ -4,6 +4,7 @@ import logging
 from unittest.mock import patch
 
 import pytest
+from gtts import gTTSError
 
 from anki_miner.services.expression_audio_fetcher import MAX_AUDIO_BYTES
 from anki_miner.services.google_translate_audio_fetcher import GoogleTranslateAudioFetcher
@@ -436,3 +437,26 @@ class TestGoogleTranslateHasCached:
         fetcher = GoogleTranslateAudioFetcher(cache_dir=tmp_path, delay=0, cache_stem_prefix="googletts_zh")
 
         assert fetcher.has_cached("中", "ちゅう") is True
+
+
+@pytest.mark.parametrize(("response", "asked"), [(None, 3), (object(), 5)])
+def test_gtts_without_a_response_stops_after_three_and_an_http_error_does_not(tmp_path, response, asked):
+    """gTTS reports an unreachable Google as a gTTSError with no response."""
+    calls = []
+
+    class _Failing:
+        tld = "com"
+
+        def __init__(self, **kwargs):
+            calls.append(kwargs)
+
+        def write_to_fp(self, fp):
+            error = gTTSError("failed")
+            error.tts, error.rsp = self, response
+            raise error
+
+    fetcher = GoogleTranslateAudioFetcher(cache_dir=tmp_path, delay=0)
+    with patch(f"{MODULE}.gtts.gTTS", _Failing):
+        for word in "一二三四五":
+            assert fetcher.fetch(word, "よみ") is None
+    assert len(calls) == asked
