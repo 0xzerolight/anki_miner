@@ -84,8 +84,12 @@ QLabel#small {
     min-height: 16px;
 }
 
+/* No inset on the leading side, and no automatic indent: a label with a
+   stylesheet box is otherwise pushed in by half an 'x', a different amount per
+   font size, so headings, labels and hints in one card start at three edges. */
 QLabel#field-label {
-    padding: ${spacing-xxs}px ${spacing-xs}px;
+    padding: ${spacing-xxs}px ${spacing-xs}px ${spacing-xxs}px 0;
+    qproperty-indent: 0;
     border-radius: ${border-radius-small}px;
 }
 
@@ -590,6 +594,7 @@ QLabel#section-header {
     font-size: ${font-size-h3}px;
     font-weight: 600;
     padding: ${spacing-xs}px 0;
+    qproperty-indent: 0;
 }
 
 /* Stat card */
@@ -730,6 +735,7 @@ QLabel#validation-status {
 QLabel#helper-text {
     font-size: ${font-size-caption}px;
     padding: 2px 0;
+    qproperty-indent: 0;
     border-radius: ${border-radius-small}px;
     margin-top: ${spacing-xxs}px;
 }
