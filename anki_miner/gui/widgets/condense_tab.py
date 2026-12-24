@@ -246,7 +246,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         """Adopt a new application config (e.g. after the ffmpeg path changes).
 
         A config change is exactly when ffmpeg can appear/disappear, so the
-        availability cache is recomputed here, except when only this screen's
+        availability cache is due a recompute here, except when only this screen's
         own options moved: leaving a number box saves it, and the re-probe would
         disable Condense under the click that left the box. Option-widget
         defaults are re-seeded only when idle AND only when the new config's
@@ -261,7 +261,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             self._apply_config_defaults()
         masked = replace(old_config, **{name: getattr(self.config, name) for name in _OWN_FIELDS})
         if masked != self.config:
-            self._refresh_engine_state()
+            self._queue_engine_check()
 
     def _apply_config_defaults(self) -> None:
         """Seed the option widgets from the current config's persisted defaults.
@@ -623,7 +623,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         """Probe whether both ffmpeg and ffprobe are reachable for the config.
 
         Runs the PATH scan (resolve_ffmpeg / resolve_ffprobe + shutil.which /
-        Path.exists). Called only from ``__init__`` and ``update_config`` —
+        Path.exists). Called only from ``__init__`` and after a config change —
         readers use the cached bool via :meth:`_ffmpeg_available`.
         """
         return self._binary_available(resolve_ffmpeg(config)) and self._binary_available(resolve_ffprobe(config))

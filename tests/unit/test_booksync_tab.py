@@ -239,9 +239,7 @@ def test_update_config_adopts_new_model(qtbot, tmp_path):
 
     config = _make_config(tmp_path)
     tab = _make_tab(config, qtbot)
-    with patch(_ENGINE_AVAILABLE, return_value=True):
-        tab.update_config(dataclasses.replace(config, asr_model="small"))
-        assert tab._availability_worker.wait(3000)
+    tab.update_config(dataclasses.replace(config, asr_model="small"))
     assert tab.config.asr_model == "small"
 
 

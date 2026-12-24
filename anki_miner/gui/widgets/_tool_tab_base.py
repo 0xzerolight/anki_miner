@@ -211,6 +211,27 @@ class _ToolTabBase(TaskPublisherMixin, ScreenIssueHost, QWidget):
     #: disabled until that scan has started its worker or been refused, so a
     #: config refresh cannot re-arm it for a second, overlapping run.
     _folder_scan_pending: bool = False
+    #: True when a config arrived while this tool was hidden: check at the next show.
+    _engine_check_due: bool = False
+
+    def _queue_engine_check(self) -> None:
+        """Check the engine for a new config: now if the tool is on show or busy, else when next shown.
+
+        A hidden tool with a run (or its folder scan) in flight still checks at
+        once: a problem that run reports picks its repair from the verdict.
+        """
+        if self.isVisible() or self._folder_scan_pending or still_running(self.worker_thread):
+            self._engine_check_due = False
+            self._refresh_engine_state()
+        else:
+            self._engine_check_due = True
+
+    def showEvent(self, a0) -> None:  # noqa: N802 - Qt override
+        """Run the check a config change left due while the tool was hidden."""
+        super().showEvent(a0)
+        if self._engine_check_due:
+            self._engine_check_due = False
+            self._refresh_engine_state()
 
     def _refresh_engine_state(self) -> None:
         """Disable the primary action, then probe availability off the GUI thread.

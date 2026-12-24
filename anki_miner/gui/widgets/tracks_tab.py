@@ -161,7 +161,7 @@ class TracksTab(_ToolTabBase):
         """
         language_changed = config_language(config) != config_language(self.config)
         self.config = config
-        self._refresh_engine_state()
+        self._queue_engine_check()
         if language_changed and self._probe is not None:
             codes = get_profile(config_language(config)).audio_track_codes
             self._apply_input_probe(replace(self._probe, preselected=preferred_refs(self._probe.tracks, codes)))
