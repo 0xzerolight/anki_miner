@@ -94,6 +94,10 @@ _VISIBLE_FILE_ROWS = 4
 # snapshot, not the live list).
 _ITEM_ROLE = Qt.ItemDataRole.UserRole
 
+# The worker is through with these rows, but it never releases a claim, so
+# ``try_skip_item`` refuses them like the running one: remove without asking.
+_FINISHED_STATUSES = (ReadyItemStatus.COMPLETED, ReadyItemStatus.ERROR)
+
 # Item-data role holding each row's full path (A18). The row itself shows only
 # the file name; the path lives here, in the tooltip, and in COPY_ROLE so a
 # copied row still hands back the whole path. Above SORT_ROLE/COPY_ROLE
@@ -432,7 +436,7 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
             if worker is not None and queue_item is not None:
                 if queue_item.status == self._status_processing:
                     continue  # leave the row currently being mined in place
-                if not worker.try_skip_item(queue_item):
+                if queue_item.status not in _FINISHED_STATUSES and not worker.try_skip_item(queue_item):
                     continue
             self.file_list.takeItem(self.file_list.row(item))
         self._recompute_buttons()
@@ -457,7 +461,11 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
             queue_item = list_item.data(_ITEM_ROLE)
             if queue_item is not None and queue_item.status == self._status_processing:
                 continue  # keep the row being mined
-            if queue_item is not None and not worker.try_skip_item(queue_item):
+            if (
+                queue_item is not None
+                and queue_item.status not in _FINISHED_STATUSES
+                and not worker.try_skip_item(queue_item)
+            ):
                 continue
             self.file_list.takeItem(row)
         self._recompute_buttons()

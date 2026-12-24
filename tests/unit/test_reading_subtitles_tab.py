@@ -173,17 +173,22 @@ class TestMidRunSkip:
         assert [p.name for p in tab.listed_paths()] == ["Ep01.srt"]
         worker.try_skip_item.assert_not_called()
 
-    def test_remove_after_item_finished_is_removable(self, tab, tmp_path):
+    @pytest.mark.parametrize("status", [ReadyItemStatus.COMPLETED, ReadyItemStatus.ERROR])
+    @pytest.mark.parametrize("clear", [False, True])
+    def test_a_finished_row_is_removable_mid_run(self, tab, tmp_path, status, clear):
         _mine(tab, [_sub_file(tmp_path, "Ep01.srt"), _sub_file(tmp_path, "Ep02.srt")])
-        worker = tab.worker_thread
-        tab._on_item_started(0)
-        item1 = tab._run_items[0]
-        tab._on_item_finished(0, object(), None, 1)  # Ep01 done -> row freed
+        # Like the real worker, which never releases a claim.
+        tab.worker_thread.try_skip_item.return_value = False
+        item1, item2 = tab._run_items
+        item1.status = status
+        item2.status = tab._status_processing
 
-        tab.file_list.setCurrentRow(0)
-        tab._on_remove_selected_clicked()
+        if clear:
+            tab._on_clear_clicked()
+        else:
+            tab.file_list.setCurrentRow(0)
+            tab._on_remove_selected_clicked()
 
-        worker.try_skip_item.assert_called_once_with(item1)
         assert [p.name for p in tab.listed_paths()] == ["Ep02.srt"]
 
     def test_clear_during_run_preserves_in_flight_and_skips_rest(self, tab, tmp_path):
