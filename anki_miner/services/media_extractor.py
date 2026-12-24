@@ -1820,6 +1820,19 @@ class MediaExtractorService:
                 self._audio_stream_cache.pop(video_file, None)
                 self._no_jp_audio_warned.discard(video_file)
 
+    def unmatched_audio_track(self, video_file: Path, audio_track_override: int | None) -> AudioStream | None:
+        """The first audio track, when the cards' clips come from it for want of one in the mining language.
+
+        ``None`` when a track was chosen or matched, and for a lone track that
+        names no language: ordinary unlabelled videos stay quiet.
+        """
+        if self._resolve_audio_track_global_index(video_file, audio_track_override) is not None:
+            return None
+        streams = self._list_audio_streams_cached(video_file)
+        if not streams or (len(streams) == 1 and streams[0].language_tag in (None, "und")):
+            return None
+        return streams[0]
+
     def _warn_no_japanese_audio_once(self, video_file: Path) -> None:
         """Warn about the first-audio-stream fallback once per file per run."""
         with self._cache_lock:

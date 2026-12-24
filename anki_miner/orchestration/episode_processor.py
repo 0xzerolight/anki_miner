@@ -23,7 +23,7 @@ from PyQt6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.exceptions import AnkiBusyError, AnkiMinerException, OperationCancelled, SetupError, SubtitleParseError
 from anki_miner.interfaces import PresenterProtocol, ProgressCallback
-from anki_miner.languages.registry import config_language, get_profile
+from anki_miner.languages.registry import audio_track_language_name, config_language, get_profile
 from anki_miner.models import (
     CANCELLED_ERROR,
     AnkiWriteState,
@@ -76,6 +76,7 @@ from anki_miner.services.word_filter import (
 from anki_miner.services.word_list_service import active_whitelist
 from anki_miner.services.youtube_postfetch import StepReport, align_fetched, transcribe_fetched
 from anki_miner.utils import ensure_directory, katakana_to_hiragana
+from anki_miner.utils.audio_track_detector import AudioStream
 from anki_miner.utils.ffmpeg_resolver import resolve_ffprobe
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import capped, log_summary, suppressed
@@ -1790,6 +1791,29 @@ class EpisodeProcessor:
                 len(sample),
             )
         )
+
+    def _warn_if_other_audio(self, video_file: Path, audio_track_override: int | None) -> None:
+        """Warn when the clips will come from a track not in the mining language (I1-012)."""
+        if not self.config.anki_fields.get("audio"):
+            return
+        track = self.media_extractor.unmatched_audio_track(video_file, audio_track_override)
+        if not isinstance(track, AudioStream):
+            return
+        language = self.profile.english_name
+        if track.language_tag in (None, "und"):
+            message = tr_format(
+                QCoreApplication.translate("EpisodeProcessor", "No %1 audio track found. Using track %2."),
+                language,
+                track.audio_index + 1,
+            )
+        else:
+            message = tr_format(
+                QCoreApplication.translate("EpisodeProcessor", "No %1 audio track found. Using track %2 (%3)."),
+                language,
+                track.audio_index + 1,
+                audio_track_language_name(track.language_tag),
+            )
+        self.presenter.show_warning(message)
 
     def _phase2_coverage_filters(
         self,
@@ -3716,6 +3740,10 @@ class EpisodeProcessor:
                 # The merge's caps and dedup can drop words; a curator re-stamps
                 # this from its selection, a run without one reports it as is.
                 ctx.new_words_found = len(unknown_words)
+
+            if fixed_subset is None:  # the season's pre-pass already said it
+                # Before the review, so a Cancel there costs no picks.
+                self._warn_if_other_audio(video_file, audio_track_override)
 
             if curation_callback is not None and fixed_subset is None:
                 # count_fronts reuses the phase-1 parse cache, so no second MeCab pass.

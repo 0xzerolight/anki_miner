@@ -20,6 +20,7 @@ from anki_miner.services.media_extractor import (
     resolve_audio_window,
     resolve_screenshot_time,
 )
+from anki_miner.utils.audio_track_detector import AudioStream
 
 MODULE = "anki_miner.services.media_extractor"
 DETECTOR_MODULE = "anki_miner.utils.audio_track_detector"
@@ -1941,12 +1942,6 @@ class TestAudioOnlyMode:
         assert len(result) == 1
 
 
-# ---------------------------------------------------------------------------
-# Helper: import AudioStream from public API
-# ---------------------------------------------------------------------------
-from anki_miner.utils import AudioStream  # noqa: E402
-
-
 def _make_audio_stream(audio_index: int, global_index: int) -> AudioStream:
     return AudioStream(
         global_index=global_index,
@@ -2377,6 +2372,30 @@ class TestFfmpegResolverWiring:
 
         _, kwargs = mock_find.call_args
         assert kwargs.get("ffprobe_cmd") == str(fake_ffprobe)
+
+
+def _audio_track(index, tag, title=None):
+    return AudioStream(index + 1, index, tag, title, "aac", 2, index == 0)
+
+
+@pytest.mark.parametrize(
+    ("tracks", "override", "expected"),
+    [
+        ([_audio_track(0, "eng"), _audio_track(1, "jpn")], None, None),
+        ([_audio_track(0, "eng")], None, 0),
+        ([_audio_track(0, None), _audio_track(1, None)], None, 0),
+        ([_audio_track(0, "und")], None, None),
+        ([_audio_track(0, "eng"), _audio_track(1, "spa")], 1, None),
+        ([], None, None),
+    ],
+)
+def test_unmatched_audio_track(service, video_file, tracks, override, expected):
+    with (
+        patch(f"{MODULE}.list_audio_streams", return_value=tracks),
+        patch(f"{DETECTOR_MODULE}.list_audio_streams", return_value=tracks),
+    ):
+        track = service.unmatched_audio_track(video_file, override)
+    assert (track.audio_index if track else None) == expected
 
 
 @pytest.mark.parametrize(
