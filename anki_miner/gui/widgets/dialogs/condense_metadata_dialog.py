@@ -119,6 +119,10 @@ class CondenseMetadataDialog(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
+        ok_button = buttons.button(QDialogButtonBox.StandardButton.Ok)
+        if ok_button is not None:
+            # No default button here (below), so the accent has to be asked for.
+            ok_button.setObjectName("primary")
         layout.addWidget(buttons)
         # Return commits kana in the Artist and Genre fields; it must not start
         # the run (D49). Ctrl+Enter confirms, as everywhere else.

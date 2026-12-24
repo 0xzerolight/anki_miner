@@ -200,6 +200,8 @@ class PlaylistPickerDialog(QDialog):
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         self.add_button = QPushButton(self.tr("Add"))
+        # No default button here (below), so the accent has to be asked for.
+        self.add_button.setObjectName("primary")
         buttons.addButton(self.add_button, QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
