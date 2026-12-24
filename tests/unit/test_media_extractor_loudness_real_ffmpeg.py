@@ -92,3 +92,19 @@ def test_a_normalised_clip_is_48k_mono_full_length_and_louder(test_config, tmp_p
     assert (rate, channels) == (48000, 1)
     assert duration == pytest.approx(2.6, abs=0.05)
     assert _mean_volume_db(out) > _mean_volume_db(source) + 6.0
+
+
+@pytest.mark.parametrize("normalize", [True, False])
+@pytest.mark.parametrize(("audio_format", "encoder"), [("mp3", "libmp3lame"), ("opus", "libopus")])
+def test_a_cut_past_the_end_of_the_audio_fails(test_config, tmp_path, audio_format, encoder, normalize):
+    """ffmpeg writes a headers-only file there and, on its own, still exits 0."""
+    encoders = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
+    if f" {encoder} " not in encoders:
+        pytest.skip(f"this ffmpeg has no {encoder} encoder")
+    source = _quiet_source(tmp_path / "part1.mka")
+    service = MediaExtractorService(
+        dataclasses.replace(test_config, normalize_audio_loudness=normalize, audio_format=audio_format)
+    )
+
+    assert service._extract_audio(source, 15.0, 2.0, tmp_path / f"past.{audio_format}") is False
+    assert service._extract_audio(source, 11.0, 2.0, tmp_path / f"tail.{audio_format}") is True
