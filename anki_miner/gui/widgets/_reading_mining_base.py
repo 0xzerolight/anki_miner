@@ -73,7 +73,13 @@ from anki_miner.gui.utils.service_factory import create_episode_processor
 from anki_miner.gui.widgets._queue_mining_tab_base import _QueueMiningTabBase, _QueueRunStrings
 from anki_miner.gui.widgets.base import ScreenIssue
 from anki_miner.gui.workers.reading_queue_worker import ReadingQueueWorker
-from anki_miner.models import MiningOutcome, TerminalOutcome, classify_result, classify_terminal_outcome
+from anki_miner.models import (
+    MiningOutcome,
+    TerminalOutcome,
+    classify_result,
+    classify_terminal_outcome,
+    result_error_text,
+)
 from anki_miner.models.mining_queue import ReadyItemStatus
 from anki_miner.services.reading import detector
 from anki_miner.utils.i18n import tr_format
@@ -230,6 +236,9 @@ class _ReadingMiningTabBase(_QueueMiningTabBase):
             self._run_cancelled_count += 1
         else:
             self._run_failed_count += 1
+            if len(self._run_items) == 1:
+                # A run of several keeps its receipt; each reason is in Activity.
+                self._show_run_failure(str(error) if error is not None else result_error_text(result))
         return outcome
 
     def _freeze_run_bar(self, widget) -> None:
