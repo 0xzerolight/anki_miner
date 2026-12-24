@@ -122,6 +122,17 @@ _OFFSET_MIN_S = -600.0
 _OFFSET_MAX_S = 600.0
 _OFFSET_STEP_S = 0.1
 
+#: What this screen saves itself, plus the counter every save raises.
+_OWN_FIELDS = (
+    "config_version",
+    "condenser_padding_ms",
+    "condenser_offset_ms",
+    "condenser_output_format",
+    "condenser_write_subtitles",
+    "condenser_tag_outputs",
+    "condenser_merge_output",
+)
+
 
 class CondenseTab(RunOptionsMixin, _ToolTabBase):
     """Tab for condensing media files to dialogue-only audio.
@@ -235,17 +246,22 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         """Adopt a new application config (e.g. after the ffmpeg path changes).
 
         A config change is exactly when ffmpeg can appear/disappear, so the
-        availability cache is recomputed here. Option-widget defaults are
-        re-seeded only when idle AND only when the new config's condenser_*
-        values actually differ from the live widgets: a run already in flight
-        captured its own values, and an unrelated refresh (e.g. a header theme
-        toggle) must not stomp what the user typed but hasn't yet committed.
+        availability cache is recomputed here, except when only this screen's
+        own options moved: leaving a number box saves it, and the re-probe would
+        disable Condense under the click that left the box. Option-widget
+        defaults are re-seeded only when idle AND only when the new config's
+        condenser_* values actually differ from the live widgets: a run already
+        in flight captured its own values, and an unrelated refresh (e.g. a
+        header theme toggle) must not stomp what the user typed but hasn't yet
+        committed.
         """
-        self.config = config
+        old_config, self.config = self.config, self.with_unsaved_run_options(config)
         idle = self.worker_thread is None or not self.worker_thread.isRunning()
         if idle and self._options_differ_from_widgets():
             self._apply_config_defaults()
-        self._refresh_engine_state()
+        masked = replace(old_config, **{name: getattr(self.config, name) for name in _OWN_FIELDS})
+        if masked != self.config:
+            self._refresh_engine_state()
 
     def _apply_config_defaults(self) -> None:
         """Seed the option widgets from the current config's persisted defaults.
@@ -287,6 +303,12 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             condenser_write_subtitles=self.write_subs_checkbox.isChecked(),
             condenser_tag_outputs=self.tag_outputs_checkbox.isChecked(),
             condenser_merge_output=self.merge_checkbox.isChecked(),
+        )
+
+    def _on_number_changed(self, *_: object) -> None:
+        """Persist a stepped number once it settles (every step would save the whole config)."""
+        self.persist_run_options_soon(
+            condenser_padding_ms=self.padding_spinbox.value(), condenser_offset_ms=self._offset_ms()
         )
 
     # ------------------------------------------------------------------
@@ -506,8 +528,9 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
 
         # Persist any run-option edit to config (survives restart). The seed
         # guard keeps _apply_config_defaults' programmatic writes from persisting.
-        self.padding_spinbox.valueChanged.connect(self._on_option_changed)
-        self.offset_spinbox.valueChanged.connect(self._on_option_changed)
+        for spinbox in (self.padding_spinbox, self.offset_spinbox):
+            spinbox.valueChanged.connect(self._on_number_changed)
+            spinbox.editingFinished.connect(self.flush_run_options)
         self.format_combo.currentIndexChanged.connect(self._on_option_changed)
         self.write_subs_checkbox.toggled.connect(self._on_option_changed)
         self.tag_outputs_checkbox.toggled.connect(self._on_option_changed)
@@ -811,6 +834,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         # over a live thread.
         if self.worker_thread is not None and self.worker_thread.isRunning():
             return
+        self.flush_run_options()
 
         # A fresh attempt supersedes the complaint about the last one -- both a
         # refusal ("Choose a media file first") and a problem the previous run

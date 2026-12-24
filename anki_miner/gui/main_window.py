@@ -64,6 +64,7 @@ from anki_miner.gui.utils.dialog_paths import resolve_start_dir
 from anki_miner.gui.utils.key_bindings import about_rows, resolve_bindings, tab_action_id
 from anki_miner.gui.utils.qt_helpers import fit_window_minimum, widget_alive
 from anki_miner.gui.utils.run_off_thread import run_off_thread, still_running
+from anki_miner.gui.utils.run_options import RunOptionsMixin
 from anki_miner.gui.widgets.base import ScreenIssue, ScreenIssueHost, install_animated_tab_bar
 from anki_miner.gui.widgets.base.icon_link_button import IconLinkButton
 from anki_miner.gui.widgets.dialogs.results_dialog import ResultsDialog
@@ -2621,6 +2622,10 @@ class MainWindow(ScreenIssueHost, QMainWindow):
             flush = getattr(self.tabs.widget(settings_idx), "flush_pending_settings", None)
             if callable(flush):
                 flush()
+        # Same for a number on a work screen that has not settled yet.
+        for screen in self.findChildren(QWidget):
+            if isinstance(screen, RunOptionsMixin):
+                screen.flush_run_options()
 
         # Stop the main-thread stall watchdog so its monitor thread and
         # heartbeat timer don't outlive shutdown. The monitor is daemon=True as

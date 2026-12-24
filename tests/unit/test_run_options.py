@@ -93,6 +93,63 @@ def test_a_screen_whose_config_moved_underneath_still_compares_against_it(screen
     assert screen.persist_run_options(review_words_before_mining=True) is False
 
 
+def test_a_stepped_number_is_adopted_at_once_and_saved_once_it_settles(screen, qtbot):
+    seen: list[AnkiMinerConfig] = []
+    screen.run_options_changed.connect(seen.append)
+
+    for value in (1, 15, 150, 1500):
+        screen.persist_run_options_soon(deck_builder_top_n=value)
+
+    assert screen.config.deck_builder_top_n == 1500
+    assert seen == []
+    qtbot.waitUntil(lambda: bool(seen), timeout=5000)
+    assert [config.deck_builder_top_n for config in seen] == [1500]
+
+
+def test_flushing_saves_a_waiting_number_once(screen):
+    seen: list[AnkiMinerConfig] = []
+    screen.run_options_changed.connect(seen.append)
+    screen.flush_run_options()
+    assert seen == []
+
+    screen.persist_run_options_soon(deck_builder_top_n=1500)
+    screen.flush_run_options()
+    screen.flush_run_options()
+
+    assert [config.deck_builder_top_n for config in seen] == [1500]
+    assert not screen._settle_timer.isActive()
+
+
+def test_another_option_saves_the_waiting_number_with_it(screen):
+    seen: list[AnkiMinerConfig] = []
+    screen.run_options_changed.connect(seen.append)
+
+    screen.persist_run_options_soon(deck_builder_top_n=1500)
+    screen.persist_run_options(review_words_before_mining=True)
+
+    assert [(c.deck_builder_top_n, c.review_words_before_mining) for c in seen] == [(1500, True)]
+    screen.flush_run_options()
+    assert len(seen) == 1
+
+
+def test_an_incoming_config_keeps_the_waiting_number(screen):
+    incoming = replace(screen.config, theme="nord")
+    screen.persist_run_options_soon(deck_builder_top_n=1500)
+
+    merged = screen.with_unsaved_run_options(incoming)
+    assert (merged.deck_builder_top_n, merged.theme) == (1500, "nord")
+
+    screen.flush_run_options()
+    assert screen.with_unsaved_run_options(incoming) is incoming
+
+
+def test_nothing_waits_while_seeding(screen):
+    with screen.seeding():
+        screen.persist_run_options_soon(deck_builder_top_n=1500)
+    assert screen.config.deck_builder_top_n != 1500
+    assert screen._settle_timer is None
+
+
 # ---------------------------------------------------------------------------
 # Condense / Download / Manga OCR: a saved gui_config.json reopens unchanged.
 # Signal-name agnostic on purpose (it reads tab.config), so it guards those

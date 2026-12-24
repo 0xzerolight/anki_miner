@@ -165,6 +165,20 @@ def test_coverage_change_persists(tab):
     assert tab.config.deck_builder_coverage_pct == 77.5
 
 
+def test_an_unsettled_count_survives_a_settings_update(tab):
+    before = tab.config
+    seen = []
+    tab.run_options_changed.connect(seen.append)
+    tab.top_n_spinbox.setValue(42)
+    assert seen == []
+
+    tab.update_config(replace(before, theme="nord"))
+    assert tab.top_n_spinbox.value() == 42
+
+    tab.top_n_spinbox.editingFinished.emit()
+    assert [(config.deck_builder_top_n, config.theme) for config in seen] == [(42, "nord")]
+
+
 def test_skip_known_change_persists(tab):
     original = tab.skip_known_checkbox.isChecked()
     tab.skip_known_checkbox.setChecked(not original)

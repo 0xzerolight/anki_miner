@@ -155,6 +155,17 @@ def test_a_remembered_source_reaches_the_add_flow_at_construction(qtbot, test_co
         window.deleteLater()
 
 
+def test_closing_the_window_saves_an_unsettled_count(wired_window):
+    window, _titles, _tabs = wired_window
+    tab = _screen(window, "DeckBuilderTab")
+    tab.top_n_spinbox.setValue(321)
+    assert window.config.deck_builder_top_n != 321
+
+    window.close()
+
+    assert window.config.deck_builder_top_n == 321
+
+
 def test_the_deck_builder_controls_reopen_where_they_were(wired_window):
     from anki_miner.models.deck_build import DeckSelectionMode
 

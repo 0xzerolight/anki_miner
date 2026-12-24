@@ -20,7 +20,6 @@ No real ffmpeg/ffprobe runs: CondenseWorker and the availability check are patch
 
 from __future__ import annotations
 
-import types
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -843,22 +842,18 @@ def test_file_finished_error_logs_error(qtbot, tmp_path):
 # ---------------------------------------------------------------------------
 
 
-def _config_with_defaults(tmp_path: Path, **overrides):
-    """A stand-in config carrying the condenser_* defaults."""
-    base = {
-        "ffmpeg_location": None,
-        "ffprobe_location": None,
-        "condenser_padding_ms": 1234,
-        "condenser_offset_ms": -321,
-        "condenser_output_format": "flac",
-        "condenser_write_subtitles": True,
-        "condenser_tag_outputs": True,
-        "condenser_bitrate_kbps": 128,
-        "condenser_filtered_chars": "XYZ",
-        "condenser_merge_output": True,
-    }
-    base.update(overrides)
-    return types.SimpleNamespace(**base)
+def _config_with_defaults(tmp_path: Path):
+    """A config carrying non-default condenser_* values."""
+    return replace(
+        _make_config(tmp_path),
+        condenser_padding_ms=1234,
+        condenser_offset_ms=-321,
+        condenser_output_format="flac",
+        condenser_write_subtitles=True,
+        condenser_tag_outputs=True,
+        condenser_filtered_chars="XYZ",
+        condenser_merge_output=True,
+    )
 
 
 def test_update_config_refreshes_defaults_when_idle(qtbot, tmp_path):
@@ -880,6 +875,7 @@ def test_update_config_does_not_refresh_defaults_during_run(qtbot, tmp_path):
     tab = _make_tab(_make_config(tmp_path), qtbot)
     tab.padding_spinbox.setValue(500)
     tab.offset_spinbox.setValue(0)
+    tab.flush_run_options()
 
     running = _FakeWorker()
     running._started = True  # isRunning() → True
@@ -951,6 +947,39 @@ def test_unrelated_refresh_keeps_edited_option(qtbot, tmp_path):
         tab.update_config(refreshed)
 
     assert tab.padding_spinbox.value() == 777
+
+
+def test_a_settings_update_does_not_put_an_unsettled_number_back(qtbot, tmp_path):
+    config = _make_config(tmp_path)
+    tab = _make_tab(config, qtbot)
+    emitted: list = []
+    tab.run_options_changed.connect(emitted.append)
+    tab.padding_spinbox.setValue(777)
+    assert emitted == []
+
+    with patch(_AVAILABLE, return_value=True):
+        tab.update_config(replace(config, ffmpeg_location="/x", condenser_output_format="flac"))
+
+    assert tab.padding_spinbox.value() == 777
+    assert tab.format_combo.currentData() == "flac"
+
+    tab.padding_spinbox.editingFinished.emit()
+    assert [(c.condenser_padding_ms, c.condenser_output_format, str(c.ffmpeg_location)) for c in emitted] == [
+        (777, "flac", "/x")
+    ]
+
+
+def test_saving_its_own_options_leaves_the_condense_button_on(qtbot, tmp_path):
+    """Clicking Condense takes the focus from a number box, which saves it: a
+    re-probe there would disable the button under the click."""
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.run_options_changed.connect(lambda c: tab.update_config(replace(c, config_version=c.config_version + 1)))
+
+    tab.padding_spinbox.setValue(777)
+    tab.flush_run_options()
+
+    assert tab.config.condenser_padding_ms == 777
+    assert tab.condense_button.isEnabled()
 
 
 # ---------------------------------------------------------------------------
