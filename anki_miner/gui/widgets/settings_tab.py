@@ -1669,6 +1669,8 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         MainWindow.update_config, which writes gui_config.json and updates
         MainWindow.config, so both close paths persist the edit.
         """
+        # May mark the tab dirty: a rank still being typed has not reported yet.
+        self.filtering_panel.commit_typed_ranks()
         if self._settings_dirty:
             self._debounce_timer.stop()
             self._commit_settings_and_log(closing=True)
@@ -2363,6 +2365,9 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         """
         if self._committing:
             self.config = config
+            # Not a widget value: whether a source is enabled comes from the
+            # Frequency page's chain, so Word Filters has to be told.
+            self.filtering_panel.set_frequency_active(config.frequency_active)
             return
         changed = {
             f.name for f in dataclasses.fields(config) if getattr(config, f.name) != getattr(self.config, f.name)
