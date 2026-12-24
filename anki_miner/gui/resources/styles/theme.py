@@ -565,6 +565,8 @@ class Theme:
             (QPalette.ColorRole.Text, "text"),
             (QPalette.ColorRole.Button, "surface"),
             (QPalette.ColorRole.ButtonText, "text"),
+            # QWizard draws the line above its buttons in this role.
+            (QPalette.ColorRole.Mid, "border"),
             (QPalette.ColorRole.BrightText, "text-on-primary"),
             (QPalette.ColorRole.PlaceholderText, "text-muted"),
             (QPalette.ColorRole.ToolTipBase, "tooltip-bg"),

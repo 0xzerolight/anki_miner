@@ -26,6 +26,7 @@ from PyQt6.QtCore import QEvent, Qt, QTimer, pyqtSignal
 from PyQt6.QtWidgets import QAbstractButton, QDialog, QPushButton, QWidget, QWizard
 
 from anki_miner.config import AnkiMinerConfig
+from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.keyboard_shortcuts import primary_action_shortcut
 from anki_miner.gui.utils.qt_helpers import add_min_max_buttons
 from anki_miner.gui.workers.base_worker import CancellableWorker
@@ -124,6 +125,7 @@ class SetupWizard(QWizard):
         # B05: one visible way out. Skip Setup is it; Escape and the title-bar
         # close still mean "ask again next launch" (see run_setup_wizard).
         self.setOption(QWizard.WizardOption.NoCancelButton, True)
+        self.resize(560, 460)
         # Resizable like the app's other dialogs; Windows then shows min/max too.
         add_min_max_buttons(self)
 
@@ -173,6 +175,7 @@ class SetupWizard(QWizard):
         self._activation_recheck.setInterval(300)
         self._activation_recheck.timeout.connect(self._recheck_current_page)
         self.currentIdChanged.connect(self._on_current_page_changed)
+        self.currentIdChanged.connect(self._align_button_row)
         self._drop_default_buttons()
         primary_action_shortcut(self, self._activate_primary_action)
 
@@ -201,6 +204,22 @@ class SetupWizard(QWizard):
             if isinstance(button, QPushButton):
                 button.setAutoDefault(False)
                 button.setDefault(False)
+
+    def _align_button_row(self) -> None:
+        """Give the button row the page's side margins, like EnhancedDialog's footer.
+
+        QWizard lays the row out with the style's own margins and rebuilds it
+        when its layout changes, so this runs on every page turn.
+        """
+        button = self.button(QWizard.WizardButton.NextButton)
+        host = button.parentWidget() if button is not None else None
+        grid = host.layout() if host is not None else None
+        for index in range(grid.count() if grid is not None else 0):
+            item = grid.itemAt(index)
+            row = item.layout() if item is not None else None
+            if row is not None and row.indexOf(button) >= 0:
+                row.setContentsMargins(SPACING.lg, SPACING.sm, SPACING.lg, SPACING.md)
+                row.setSpacing(SPACING.sm)
 
     def _primary_action_button(self) -> QAbstractButton | None:
         """The button ``Ctrl+Return`` would press: the live Finish, else Next.
