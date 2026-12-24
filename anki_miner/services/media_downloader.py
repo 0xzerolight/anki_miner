@@ -105,6 +105,9 @@ _ALREADY_RE = re.compile(r"^\[download\] (.+) has already been downloaded")
 # already/DONE marker decides the status, never this one.
 _SUBTITLE_ALREADY_RE = re.compile(r"^\[info\] Video subtitle (.+) is already present$")
 
+#: Keys yt-dlp files viewer comments under, beside the real subtitle languages.
+_COMMENT_TRACKS = frozenset({"live_chat", "danmaku"})
+
 #: A language code safe to interpolate into a yt-dlp format filter. Anything
 #: else is dropped rather than escaped — the picker only ever produces codes, so
 #: a non-matching value is a bug or an injection attempt, not a preference.
@@ -404,12 +407,16 @@ class MediaDownloaderService:
             "--skip-download",
             "--dump-single-json",
             "--no-playlist",
+            # Most extractors fill the subtitle maps only when asked to write
+            # them; --dump-single-json implies --simulate, so nothing is written.
+            "--write-subs",
+            "--write-auto-subs",
         ]
         data = self._probe_json(cmd, url, timeout_s, op="yt-dlp track probe", cancel_event=cancel_event)
 
         subtitles = data.get("subtitles") or {}
         automatic = data.get("automatic_captions") or {}
-        manual = sorted(k for k in subtitles if isinstance(k, str) and k != "live_chat")
+        manual = sorted(k for k in subtitles if isinstance(k, str) and k not in _COMMENT_TRACKS)
 
         # YouTube publishes its one real auto track as "<lang>-orig" and then
         # machine-translates it into ~200 more, all of which land in

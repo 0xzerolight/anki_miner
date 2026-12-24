@@ -1082,6 +1082,20 @@ class TestProbeTracks:
         assert "--no-playlist" in cmd
         assert cmd[-2:] == ["--", "https://example.com/v"]
 
+    def test_probe_asks_for_subtitles(self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService) -> None:
+        """Most extractors fill the subtitle maps only when asked to write them."""
+        recorder, _ = self._probe(monkeypatch, service, self._payload())
+        cmd = _cmd(recorder)
+        assert "--write-subs" in cmd
+        assert "--write-auto-subs" in cmd
+
+    def test_bilibili_comment_track_is_not_a_language(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
+    ) -> None:
+        payload = json.dumps({"title": "V", "subtitles": {"danmaku": [{"ext": "xml"}], "zh-CN": [{"ext": "srt"}]}})
+        _, tracks = self._probe(monkeypatch, service, payload)
+        assert tracks.manual_sub_langs == ("zh-CN",)
+
     def test_manual_langs_exclude_live_chat(
         self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
     ) -> None:
