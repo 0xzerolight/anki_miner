@@ -245,6 +245,7 @@ class AnkiProbeController:
             return
         self._anki_panel.set_fetch_fields_button_enabled(True)
         if note_type != self._anki_panel.get_note_type().strip():
+            self._anki_panel.set_fill_status(None, "")
             return
         if ankiconnect_url is not None and ankiconnect_url != self._anki_panel.get_ankiconnect_url().strip():
             return
@@ -302,6 +303,7 @@ class AnkiProbeController:
             return
         self._anki_panel.set_fetch_fields_button_enabled(True)
         if note_type is not None and note_type != self._anki_panel.get_note_type().strip():
+            self._anki_panel.set_fill_status(None, "")
             return
         if ankiconnect_url is not None and ankiconnect_url != self._anki_panel.get_ankiconnect_url().strip():
             return
