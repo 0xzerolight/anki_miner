@@ -214,6 +214,12 @@ def test_secondary_subtitles_is_findable() -> None:
     assert hits[0].target == CapabilityTarget("video", "single")
 
 
+def test_timing_by_ear_opens_the_screen_with_the_test_timing_button() -> None:
+    # Utilities -> Retime has no line list to nudge by ear; Video -> Single's Test Timing does.
+    [cap] = [c for c in CAPABILITIES if c.id == "retime-workbench"]
+    assert cap.target == CapabilityTarget("video", "single")
+
+
 def test_name_wordsets_is_findable() -> None:  # audit AP3-010
     hits = search("surname")
     capability = next(c for c in hits if c.id == "name-wordsets")
