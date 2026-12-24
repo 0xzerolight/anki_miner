@@ -147,9 +147,12 @@ _AFFIX_SPACING_PATTERNS: tuple[tuple[str, str], ...] = (
     (f"({_HEH})({_HEH}{_ALEF})", f"\\1{ZWNJ}\\2"),
 )
 
-# hazm constants.py:22-34 (PUNCTUATION_SPACING_PATTERNS), verbatim.
+# hazm constants.py:22-34 (PUNCTUATION_SPACING_PATTERNS), verbatim but for the
+# first: hazm's '" ([^\n"]+) "' also starts at a CLOSING quote, and took the
+# spaces off the words between two quoted parts. The second branch steps over a
+# span with nothing to trim, so quotes pair up from the left.
 _PUNCTUATION_SPACING_PATTERNS: tuple[tuple[str, str], ...] = (
-    (r'" ([^\n"]+) "', r'"\1"'),
+    (r'"(?: ([^\n"]+) |([^\n"]*))"', r'"\1\2"'),
     (f" ([{_PUNC_AFTER}])", r"\1"),
     (f"([{_PUNC_BEFORE}]) ", r"\1"),
     (

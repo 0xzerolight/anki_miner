@@ -109,6 +109,14 @@ class TestNormalize:
         doubled = KETAB + "\N{ARABIC LETTER BEH}"
         assert fa_normalize(doubled) == doubled
 
+    def test_the_words_between_two_quoted_parts_keep_their_spaces(self, no_engine):
+        line = f'{MIZ} "{KETAB}" {KHANE} "{MIZ}" {KETAB}'
+        assert fa_normalize(line) == line
+
+    def test_the_spaces_inside_each_quoted_part_are_trimmed(self, no_engine):
+        line = f'{MIZ} " {KETAB} " {KHANE} " {MIZ} "'
+        assert fa_normalize(line) == f'{MIZ} "{KETAB}" {KHANE} "{MIZ}"'
+
     def test_the_normalised_sentence_is_the_stored_sentence(self, known_verbs):
         # Surfaces are slices of the NORMALISED line, so normalising twice is a
         # no-op or the parser's spans stop lining up.
