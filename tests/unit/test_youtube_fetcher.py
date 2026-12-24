@@ -1072,8 +1072,8 @@ class TestFetchVideoCommand:
         assert "--write-auto-sub" not in cmd
         assert "--sub-lang" in cmd and cmd[cmd.index("--sub-lang") + 1] == "ja"
         # srt first: YouTube serves it directly, so no ffmpeg postprocessor is
-        # needed to reach SubRip. vtt stays as the fall-through tier.
-        assert cmd[cmd.index("--sub-format") + 1] == "srt/vtt/best"
+        # needed to reach SubRip. The rest are fall-through tiers for other sites.
+        assert cmd[cmd.index("--sub-format") + 1] == "srt/vtt/ass/ssa/best"
         assert "--convert-subs" not in cmd
 
     def test_manual_only_with_fallback_allowed_adds_both_flags(
@@ -3338,3 +3338,28 @@ def test_timeouts_are_typed(service: YouTubeFetcherService, tmp_path: Path) -> N
             pytest.raises(YouTubeTimeoutError, match="timed out"),
         ):
             service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
+
+
+class TestSubtitleFormatsOfOtherSites:
+    """bilibili.tv serves .ass, ndr.de only .ttml: the probe and the fetch must agree on what can be mined."""
+
+    def _info(self, service: YouTubeFetcherService, exts: list[str]) -> VideoInfo:
+        payload = _make_metadata(extractor_key="BiliIntl", subtitles={"ja": [{"ext": ext} for ext in exts]})
+        with patch(
+            "anki_miner.services.youtube_fetcher.run_supervised", return_value=_fake_run(0, json.dumps(payload))
+        ):
+            return service.probe_metadata("https://www.bilibili.tv/en/video/1")
+
+    @pytest.mark.parametrize("ext", ["srt", "vtt", "ass", "ssa"])
+    def test_a_readable_track_counts(self, service: YouTubeFetcherService, ext: str) -> None:
+        assert self._info(service, ["ttml", ext]).has_manual_ja_subs is True
+
+    def test_an_unreadable_track_does_not_count(self, service: YouTubeFetcherService) -> None:
+        assert self._info(service, ["ttml"]).has_manual_ja_subs is False
+
+    @pytest.mark.parametrize("ext", ["ass", "ssa"])
+    def test_a_downloaded_ass_track_is_used(self, service: YouTubeFetcherService, tmp_path: Path, ext: str) -> None:
+        _touch(tmp_path / "abc123.mp4", b"v")
+        _touch(tmp_path / f"abc123.ja.{ext}", b"[Script Info]\n")
+        result = service._resolve_outputs(tmp_path, "abc123", "manual_only")
+        assert result.subtitle_file == tmp_path / f"abc123.ja.{ext}"

@@ -46,6 +46,8 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 _VIDEO_EXTS = {".mp4", ".webm", ".mkv"}
+# Subtitle formats the parser reads that a yt-dlp site serves, best first.
+_SUBTITLE_EXTS = ("srt", "vtt", "ass", "ssa")
 _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 # Any id another site hands back, held to what is safe as a file-name stem and
 # a glob pattern (_resolve_outputs globs f"{video_id}*"). Bilibili's is
@@ -265,7 +267,12 @@ class YouTubeFetcherService:
         captions = self._captions()
         subs = data.get("subtitles") or {}
         auto_captions = data.get("automatic_captions") or {}
-        has_manual_ja = any(subs.get(code) for code in captions.accepted_codes)
+        manual_tracks = [subs.get(code) or [] for code in captions.accepted_codes]
+        if not youtube:
+            # YouTube converts every track to srt; another site may serve only a
+            # format the parser cannot read (ndr.de: ttml), which is no subtitle.
+            manual_tracks = [[fmt for fmt in track if fmt.get("ext") in _SUBTITLE_EXTS] for track in manual_tracks]
+        has_manual_ja = any(manual_tracks)
         has_auto_ja = self._has_native_auto_ja(data, captions=captions)
         # Auto-dub relaxation: machine-translated ja captions are normally
         # rejected because they do not match the audio — but when YouTube also
@@ -791,8 +798,9 @@ class YouTubeFetcherService:
                     # predates that and paid an ffmpeg postprocessor to reach the
                     # same bytes. vtt stays as a middle tier because pysubs2 parses
                     # it natively, so a fall-through still yields a usable subtitle.
+                    # ass/ssa are what bilibili.tv and others serve instead.
                     "--sub-format",
-                    "srt/vtt/best",
+                    "/".join((*_SUBTITLE_EXTS, "best")),
                 ]
             )
 
@@ -986,13 +994,13 @@ class YouTubeFetcherService:
             # "<id>.ja.vtt" too: the tier list falls through to vtt on a source that
             # serves no srt — and pysubs2 parses vtt natively, so refusing it threw
             # away a perfectly usable subtitle and reported "expected output files
-            # are missing" instead.
+            # are missing" instead. The same goes for ass and ssa.
             #
             # No "ja-orig" handling here on purpose: yt-dlp matches --sub-lang with a
             # regex fullmatch, so "ja" can never select the "ja-orig" track and such a
             # file can never be written.
             code = next(
-                (code for code in captions.codes if c.name.endswith(f".{code}.srt") or c.name.endswith(f".{code}.vtt")),
+                (code for code in captions.codes if c.name.endswith(tuple(f".{code}.{ext}" for ext in _SUBTITLE_EXTS))),
                 None,
             )
             if code is not None:
