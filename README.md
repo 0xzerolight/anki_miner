@@ -161,7 +161,7 @@ For full development setup, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - Word Curator - review every candidate word before cards are made, with its scene, manga page, and dictionary entry side by side.
 - Undo a run - delete the notes a run just created, straight from its results dialog.
 - Extensive filtering: i+1, frequency rank range, blacklist, regex, wordsets, and more.
-- Offline Yomitan dictionary import - definitions, pitch accent, frequency - chained by priority.
+- Offline dictionary import (Yomitan, StarDict, CSV) - definitions, pitch accent, frequency - chained by priority.
 - Multiple frequency lists chained by priority.
 - Word audio on cards from local audio packs, JapanesePod101, Google TTS, or Microsoft Edge TTS.
 - Sentence audio on Reading cards from Google Translate TTS, or Naver Papago for Japanese and Korean (off by default).
