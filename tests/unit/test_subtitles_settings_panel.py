@@ -2039,3 +2039,26 @@ def test_a_failed_download_keeps_its_message_on_the_row(qtbot, tmp_path, monkeyp
 
     assert label.text() == message
     assert button.isEnabled()
+
+
+def test_a_model_change_during_the_first_probe_keeps_the_gpu_pack_installed(qtbot, tmp_path, monkeypatch):
+    """The queued second probe must ask about the configured pack folder, not None."""
+    _patch_cuda(monkeypatch, supported=True, gpu_count=1, installed=True)
+    release = threading.Event()
+
+    def _slow_available() -> bool:
+        release.wait(5)
+        return True
+
+    monkeypatch.setattr(f"{_PANEL_MOD}._engine.available", _slow_available)
+    panel = SubtitlesSettingsPanel()
+    qtbot.addWidget(panel)
+    panel.load_from_config(AnkiMinerConfig(asr_model="small", cuda_libs_root=tmp_path))
+    assert panel._state_in_flight
+
+    panel.set_model("large-v3")
+    release.set()
+    qtbot.waitUntil(lambda: not panel._state_in_flight and panel._pending_state_request is None, timeout=5000)
+
+    assert panel.cuda_status_label.text() == "Installed"
+    assert not panel.download_cuda_button.isVisibleTo(panel)

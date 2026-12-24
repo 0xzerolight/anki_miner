@@ -1474,6 +1474,9 @@ class SubtitlesSettingsPanel(FormPanel):
         self._bin_root = config.bin_root
         self._alass_location = config.alass_location
         self._onnx_pack_root = config.onnx_pack_root
+        # Before the probe: a model change while it runs queues a second one
+        # with these roots.
+        self._cuda_libs_root = config.cuda_libs_root
         # One unified off-thread probe drives every status label + button state.
         if self._suppress_optional_startup:
             self._show_checking_status()
