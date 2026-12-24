@@ -177,6 +177,10 @@ QPushButton#iconButton {
  * the text scale instead of a flat pixel constant; this rule only carries the
  * chrome that the QSS pipeline owns. Color rules live further down with the
  * other themed button rules. */
+QLabel#theme-family {
+    font-weight: 600;
+}
+
 QToolButton#starToggle {
     background: transparent;
     border: none;
