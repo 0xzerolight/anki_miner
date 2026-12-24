@@ -28,7 +28,8 @@ from __future__ import annotations
 
 import contextlib
 import logging
-from collections.abc import Sequence
+import threading
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -215,8 +216,24 @@ def _parse(parser: RawEntryParser, path: Path, label: str) -> list[tuple[float, 
         return []
 
 
+class _CancelProbe(threading.Event):
+    """The run's cancel check, in the event form the ffmpeg extract polls."""
+
+    def __init__(self, is_cancelled: Callable[[], bool]) -> None:
+        super().__init__()
+        self._is_cancelled = is_cancelled
+
+    def is_set(self) -> bool:
+        return self._is_cancelled()
+
+
 def _read_candidate(
-    video: Path, candidate: TranslationCandidate, config: AnkiMinerConfig, parser: RawEntryParser, temp_dir: Path
+    video: Path,
+    candidate: TranslationCandidate,
+    config: AnkiMinerConfig,
+    parser: RawEntryParser,
+    temp_dir: Path,
+    is_cancelled: Callable[[], bool],
 ) -> list[tuple[float, float, str]]:
     if candidate.sidecar is not None:
         return _parse(parser, candidate.sidecar, candidate.label)
@@ -226,8 +243,12 @@ def _read_candidate(
     from anki_miner.services.audio_condenser import AudioCondenserService
 
     temp_dir.mkdir(parents=True, exist_ok=True)
-    extracted = AudioCondenserService(config).extract_embedded_subtitle(video, candidate.stream, temp_dir)
+    extracted = AudioCondenserService(config).extract_embedded_subtitle(
+        video, candidate.stream, temp_dir, cancel_event=_CancelProbe(is_cancelled)
+    )
     if extracted is None:
+        if is_cancelled():
+            return []
         logger.warning("secondary subtitle: could not extract track %s from %s", candidate.label, video.name)
         return []
     try:
@@ -238,7 +259,12 @@ def _read_candidate(
 
 
 def load_auto_translation(
-    video: Path, config: AnkiMinerConfig, parser: RawEntryParser, temp_dir: Path
+    video: Path,
+    config: AnkiMinerConfig,
+    parser: RawEntryParser,
+    temp_dir: Path,
+    *,
+    is_cancelled: Callable[[], bool] = lambda: False,
 ) -> AutoTranslation | None:
     """Pick and read a translation track for *video* when the user chose none (F-04).
 
@@ -247,7 +273,8 @@ def load_auto_translation(
     text streams tagged with one of those languages. Ranked by
     :func:`rank_translation_candidates`; the first that reads into at least one
     cue wins. A stream is extracted into *temp_dir* and deleted after parsing.
-    A bad candidate is logged and skipped, never raised. ``None`` when nothing fits.
+    A bad candidate is logged and skipped, never raised. ``None`` when nothing fits
+    or *is_cancelled* turned true, which also kills an extract in flight.
     """
     mining = subtitle_language(config_language(config))
     preferred = translation_languages(config.ui_language)
@@ -257,7 +284,9 @@ def load_auto_translation(
     ]
     candidates += _embedded_candidates(video, mining.mining, preferred, resolve_ffprobe(config))
     for candidate in rank_translation_candidates(candidates):
-        entries = _read_candidate(video, candidate, config, parser, temp_dir)
+        if is_cancelled():
+            return None
+        entries = _read_candidate(video, candidate, config, parser, temp_dir, is_cancelled)
         if entries:
             return AutoTranslation(candidate, entries)
     return None

@@ -3372,7 +3372,11 @@ class EpisodeProcessor:
         """
         if video_file in self._auto_translations:
             return self._auto_translations[video_file]
-        picked = load_auto_translation(video_file, self.config, self.subtitle_parser, temp_dir)
+        picked = load_auto_translation(
+            video_file, self.config, self.subtitle_parser, temp_dir, is_cancelled=lambda: self.cancelled
+        )
+        if picked is None and self.cancelled:
+            return None  # not an answer: a later run looks again
         if picked is None:
             self._auto_translations[video_file] = None
             logger.info("secondary subtitle: no translation track found for %s", video_file.name)
@@ -3599,6 +3603,8 @@ class EpisodeProcessor:
                     secondary_entries = self._auto_secondary_entries(video_file, scratch)
                 finally:
                     shutil.rmtree(scratch, ignore_errors=True)
+                if self.cancelled:
+                    return self._cancelled_result_from_ctx(ctx)
                 translation_offset = 0.0
             # The --api callback (cli/api/lines.py WordSelection) can make a named
             # word from its named line, so an empty parse, phase 2 or merge stamp
