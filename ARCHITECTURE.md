@@ -504,6 +504,7 @@ Loaded in-process through the `python-mpv` binding — see [Video Preview (embed
 ```
 AnkiMinerException (base)
 ├── SetupError
+│   ├── AlreadyInstalledError
 │   ├── OperationCancelled
 │   ├── DownloadFailed
 │   ├── EngineLoadError           (declared in services/video_ocr/errors.py)
@@ -521,8 +522,11 @@ AnkiMinerException (base)
 └── YouTubeFetchError
     ├── BotDetectionError
     ├── CookieDatabaseLockedError
+    ├── RateLimitedError
+    ├── DiskFullError
     ├── VideoTooLongError
     ├── YouTubeTimeoutError
+    │   └── DownloadTimeoutError
     ├── YtdlpNotFoundError
     ├── NoJapaneseSubtitlesError   (alias: NoSourceSubtitlesError)
     ├── DubAudioUnavailableError
