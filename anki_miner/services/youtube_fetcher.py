@@ -20,6 +20,7 @@ from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
     DiskFullError,
+    DownloadTimeoutError,
     DubAudioUnavailableError,
     FfmpegNotFoundError,
     NoSourceSubtitlesError,
@@ -60,12 +61,17 @@ _VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
 _SITE_VIDEO_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 _PLAYLIST_UNAVAILABLE_TITLES = {"[Private video]", "[Deleted video]"}
 
-_YTDLP_FETCH_TIMEOUT_S = 3 * 60 * 60
+_FETCH_TIMEOUT_HOURS = 3
+_YTDLP_FETCH_TIMEOUT_S = _FETCH_TIMEOUT_HOURS * 60 * 60
 
 # Max video height (px) fetched from YouTube; the format selector caps both the
 # video and best-fallback streams. Was the hidden `config.youtube_max_height`
 # knob (ARC-004: inlined, never surfaced in any panel).
 YOUTUBE_MAX_HEIGHT = 720
+
+
+def _probe_timeout_message(site: str, timeout_s: float) -> str:
+    return f"{site} did not answer within {timeout_s:.0f} seconds. Check your connection, then retry."
 
 
 def _log_probe_tail(label: str, reason: str, stderr: str | None) -> None:
@@ -217,7 +223,9 @@ class YouTubeFetcherService:
         if isinstance(proc.error, FileNotFoundError):
             raise YtdlpNotFoundError(ytdlp_invocation.YTDLP_MISSING_HINT) from proc.error
         if proc.state is SupervisedState.TIMED_OUT:
-            raise YouTubeTimeoutError(f"yt-dlp metadata probe timed out after {timeout_s}s")
+            raise YouTubeTimeoutError(
+                _probe_timeout_message("YouTube" if is_youtube_host(url) else "The site", timeout_s)
+            )
 
         if proc.state is SupervisedState.FAILED:
             if proc.returncode is None and proc.error is not None:
@@ -391,7 +399,7 @@ class YouTubeFetcherService:
         if isinstance(proc.error, FileNotFoundError):
             raise YtdlpNotFoundError(ytdlp_invocation.YTDLP_MISSING_HINT) from proc.error
         if proc.state is SupervisedState.TIMED_OUT:
-            raise YouTubeTimeoutError(f"yt-dlp playlist probe timed out after {timeout_s}s")
+            raise YouTubeTimeoutError(_probe_timeout_message("YouTube", timeout_s))
 
         if proc.state is SupervisedState.FAILED:
             if proc.returncode is None and proc.error is not None:
@@ -618,7 +626,7 @@ class YouTubeFetcherService:
             BotDetectionError / CookieDatabaseLockedError: well-known yt-dlp
                 failure modes detected in the tail of stderr.
             NoJapaneseSubtitlesError: yt-dlp succeeded but wrote no subtitle.
-            YouTubeTimeoutError: yt-dlp ran past the download deadline.
+            DownloadTimeoutError: yt-dlp ran past the download deadline.
             YouTubeFetchError: any other non-zero exit, cancellation, or
                 missing/zero-byte output file.
         """
@@ -687,7 +695,7 @@ class YouTubeFetcherService:
         if process_result.state is SupervisedState.CANCELLED:
             raise YouTubeFetchError("Cancelled by user")
         if process_result.state is SupervisedState.TIMED_OUT:
-            raise YouTubeTimeoutError(f"yt-dlp download timed out after {_YTDLP_FETCH_TIMEOUT_S}s")
+            raise DownloadTimeoutError(f"The download did not finish within {_FETCH_TIMEOUT_HOURS} hours.")
         if process_result.state is SupervisedState.FAILED:
             if process_result.returncode is None and process_result.error is not None:
                 raise YouTubeFetchError(f"yt-dlp process failed: {process_result.error}") from process_result.error

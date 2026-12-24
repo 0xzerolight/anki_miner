@@ -1885,7 +1885,7 @@ def test_ytdlp_hang_killed_by_deadline(service: YouTubeFetcherService, tmp_path:
         patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
         patch("anki_miner.services.youtube_fetcher.run_supervised", side_effect=timed_out, create=True),
         patch("subprocess.Popen", side_effect=AssertionError("legacy Popen path used")),
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not finish within 3 hours"),
     ):
         service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
 
@@ -2154,7 +2154,7 @@ def test_probe_metadata_timeout_wrapped(service: YouTubeFetcherService) -> None:
             "anki_miner.services.youtube_fetcher.run_supervised",
             return_value=timed_out,
         ),
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not answer within"),
     ):
         service.probe_metadata("https://youtu.be/abc123")
 
@@ -2163,7 +2163,7 @@ def test_probe_metadata_uses_supervisor_timeout(service: YouTubeFetcherService) 
     timed_out = SupervisedResult(SupervisedState.TIMED_OUT, None, "", "")
     with (
         patch("anki_miner.services.youtube_fetcher.run_supervised", return_value=timed_out) as supervised,
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not answer within"),
     ):
         service.probe_metadata("https://youtu.be/abc123", timeout_s=0.1)
     assert supervised.call_args.kwargs["timeout_s"] == 0.1
@@ -2182,7 +2182,7 @@ def test_probe_timeout_terminates_helper_tree(
     assert _REAL_KILLPG is not None
     with (
         patch("anki_miner.utils.process_supervisor.os.killpg", side_effect=_REAL_KILLPG),
-        pytest.raises(YouTubeFetchError, match="timed out"),
+        pytest.raises(YouTubeFetchError, match="did not answer within"),
     ):
         if probe == "metadata":
             service.probe_metadata("https://youtu.be/abc123", timeout_s=1.0)
@@ -2209,7 +2209,7 @@ def _assert_windows_probe_timeout_terminates_helper_tree(
     service = YouTubeFetcherService(replace(yt_config, ytdlp_location=helper))
     started = time.monotonic()
 
-    with pytest.raises(YouTubeFetchError, match="timed out"):
+    with pytest.raises(YouTubeFetchError, match="did not answer within"):
         if probe == "metadata":
             service.probe_metadata("https://youtu.be/abc123", timeout_s=2.0)
         else:
@@ -2945,7 +2945,7 @@ class TestProbePlaylist:
                 "anki_miner.services.youtube_fetcher.run_supervised",
                 return_value=timed_out,
             ),
-            pytest.raises(YouTubeFetchError, match="timed out"),
+            pytest.raises(YouTubeFetchError, match="did not answer within"),
         ):
             service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50)
 
@@ -2953,7 +2953,7 @@ class TestProbePlaylist:
         timed_out = SupervisedResult(SupervisedState.TIMED_OUT, None, "", "")
         with (
             patch("anki_miner.services.youtube_fetcher.run_supervised", return_value=timed_out) as supervised,
-            pytest.raises(YouTubeFetchError, match="timed out"),
+            pytest.raises(YouTubeFetchError, match="did not answer within"),
         ):
             service.probe_playlist("https://www.youtube.com/playlist?list=PLtest123456789", limit=50, timeout_s=0.1)
         assert supervised.call_args.kwargs["timeout_s"] == 0.1
@@ -3359,17 +3359,19 @@ class TestYtdlpEvidenceLogging:
 
 
 def test_timeouts_are_typed(service: YouTubeFetcherService, tmp_path: Path) -> None:
-    from anki_miner.exceptions.youtube import YouTubeTimeoutError
+    from anki_miner.exceptions.youtube import DownloadTimeoutError, YouTubeTimeoutError
 
     timed_out = SupervisedResult(SupervisedState.TIMED_OUT, None, "", "")
     with patch("anki_miner.services.youtube_fetcher.run_supervised", return_value=timed_out):
-        with pytest.raises(YouTubeTimeoutError, match="timed out"):
+        with pytest.raises(YouTubeTimeoutError, match="^YouTube did not answer within 60 seconds."):
             service.probe_metadata("https://youtu.be/abc123")
-        with pytest.raises(YouTubeTimeoutError, match="timed out"):
+        with pytest.raises(YouTubeTimeoutError, match="^The site did not answer within 60 seconds."):
+            service.probe_metadata("https://www.bilibili.com/video/BV12N4y1M7rh")
+        with pytest.raises(YouTubeTimeoutError, match="^YouTube did not answer within 120 seconds."):
             service.probe_playlist("https://www.youtube.com/playlist?list=PLtest", limit=5)
         with (
             patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
-            pytest.raises(YouTubeTimeoutError, match="timed out"),
+            pytest.raises(DownloadTimeoutError, match="did not finish within 3 hours"),
         ):
             service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
 

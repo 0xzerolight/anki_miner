@@ -61,9 +61,18 @@ class VideoTooLongError(YouTubeFetchError):
 class YouTubeTimeoutError(YouTubeFetchError):
     """Raised when a yt-dlp probe or download ran past its time limit.
 
-    Not deterministic (absent from the queue worker's no-retry set): a slow
-    network can pass a second time. Typed so ``--api fetch`` reports it
-    transient without matching message text.
+    Typed so ``--api fetch`` reports it transient, a slow network can pass a
+    second time, without matching message text.
+    """
+
+    pass
+
+
+class DownloadTimeoutError(YouTubeTimeoutError):
+    """Raised when a download ran past its three hours.
+
+    In the queue worker's no-retry set: every attempt starts from nothing, so a
+    repeat would spend the same three hours again.
     """
 
     pass
