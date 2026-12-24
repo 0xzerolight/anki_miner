@@ -1587,7 +1587,7 @@ QGroupBox::indicator:checked:disabled, QCheckBox::indicator:indeterminate:disabl
 QAbstractItemView::indicator {
     width: 12px;
     height: 12px;
-    border: 1px solid ${color-border-subtle};
+    border: 1px solid ${color-text-muted};
     border-radius: ${border-radius-small}px;
     background-color: ${color-input-bg};
 }
