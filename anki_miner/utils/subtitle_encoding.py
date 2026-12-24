@@ -25,7 +25,7 @@ import codecs
 import logging
 from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, TypedDict, TypeVar
 
 import pysubs2
 
@@ -33,6 +33,8 @@ from anki_miner.utils.cjk_encoding import decode_tolerating_truncation, prefers_
 from anki_miner.utils.logging_ext import log_summary
 
 logger = logging.getLogger(__name__)
+
+_Loaded = TypeVar("_Loaded")
 
 #: One-shot latch for the charset-normalizer absence notice. The detector leg is
 #: consulted once per failed decode, so an un-latched notice would repeat for
@@ -301,7 +303,7 @@ def _log_decode(
 _PREFIX_SNIFFED_FORMATS = frozenset({"sami", "vtt"})
 
 
-def by_extension_on_sniff_failure(path: str | Path, load: Callable[[str | None], Any]) -> Any:
+def by_extension_on_sniff_failure(path: str | Path, load: Callable[[str | None], _Loaded]) -> _Loaded:
     """``load(None)``; on a failed sniff, ``load`` with the format *path*'s extension names.
 
     A UTF-8 BOM, a lowercase <sami> or a leading comment defeats the

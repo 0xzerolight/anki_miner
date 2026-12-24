@@ -2241,7 +2241,7 @@ def _takes_past_or_te(token) -> bool:
 
 def _ends_past_or_te_form(tokens: list, i: int) -> bool:
     """Whether ``tokens[i]`` is the た or で (or てく's でけ) attached to a conjugated word: 育っ|た, 飛ん|で."""
-    if i == 0 or getattr(tokens[i], "white_space", ""):
+    if i == 0 or bool(getattr(tokens[i], "white_space", "")):
         return False
     feature = getattr(tokens[i], "feature", None)
     ending = (getattr(feature, "pos1", None), getattr(feature, "lemma", None))

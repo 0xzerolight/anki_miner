@@ -1673,9 +1673,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             self.expand_prev_button.clicked.connect(lambda: self._on_expand_line(-1))
             self.expand_next_button.clicked.connect(lambda: self._on_expand_line(1))
             self.expand_reset_button.clicked.connect(self._on_expand_reset)
-            for button in (self.expand_prev_button, self.expand_next_button, self.expand_reset_button):
-                button.setEnabled(False)
-                actions_row.addWidget(button)
+            for expand_button in (self.expand_prev_button, self.expand_next_button, self.expand_reset_button):
+                expand_button.setEnabled(False)
+                actions_row.addWidget(expand_button)
             self.expand_reset_button.hide()  # A08: shown only while there is an expansion to undo
         # Screenshot frame pick. Gated on an actual picture — an animated
         # screenshot's window comes from the audio clip, and a preview-disabled
@@ -1697,9 +1697,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             self.frame_reset_button.setToolTip(self.tr("Restore this word's default screenshot frame."))
             self.use_frame_button.clicked.connect(self._on_use_current_frame)
             self.frame_reset_button.clicked.connect(self._on_frame_reset)
-            for button in (self.use_frame_button, self.frame_reset_button):
-                button.setEnabled(False)
-                actions_row.addWidget(button)
+            for frame_button in (self.use_frame_button, self.frame_reset_button):
+                frame_button.setEnabled(False)
+                actions_row.addWidget(frame_button)
             self.frame_reset_button.hide()  # A08: shown only while a frame is picked
         if actions_row.count():
             actions_row.addStretch(1)
