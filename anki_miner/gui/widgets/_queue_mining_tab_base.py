@@ -1070,7 +1070,7 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
         cards = int(getattr(result, "cards_created", 0) or 0)
         outcome = MiningOutcome.FAILED if error is not None else classify_result(result)
         label = self._item_finished_label(item)
-        self._record_receipt_result(result, error)
+        self._record_receipt_result(result, error, name=self._item_started_label(item))
         if outcome is MiningOutcome.SUCCESS:
             item.status = self._status_completed
             item.cards_created = cards

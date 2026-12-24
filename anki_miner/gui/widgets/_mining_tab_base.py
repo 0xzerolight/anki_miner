@@ -392,10 +392,13 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         )
         self._receipt_widget.clear()
 
-    def _record_receipt_result(self, result: object | None, error: object = None) -> None:
-        """Record one item from the ``(result, error)`` pair its worker emitted."""
+    def _record_receipt_result(self, result: object | None, error: object = None, *, name: str = "") -> None:
+        """Record one item from the ``(result, error)`` pair its worker emitted.
+
+        ``name`` is the queue item's title, shown with its errors in View details.
+        """
         if self._receipt_accumulator is not None:
-            self._receipt_accumulator.record_result(result, error)
+            self._receipt_accumulator.record_result(result, error, name=name)
 
     def _record_receipt_counts(self, *, notes_added: int, failed: bool, interrupted: bool = False) -> None:
         """Record one item that reported counts but no result object."""

@@ -235,6 +235,33 @@ class TestDetails:
         assert aggregate.errors == ["deck missing"]
         assert aggregate.success is False
 
+    def test_a_queue_names_the_item_behind_each_error(self):
+        acc = _accumulator(3)
+        acc.record_result(_result(1, ids=[1]), name="Episode 1")
+        acc.record_result(_result(0, errors=["deck missing"]), name="Episode 2")
+        acc.record_result(None, "Cannot connect to AnkiConnect. Is Anki running?", name="Episode 3")
+
+        aggregate = _finish(acc).aggregate_result()
+
+        assert aggregate is not None
+        assert aggregate.errors == [
+            "Episode 2: deck missing",
+            "Episode 3: Cannot connect to AnkiConnect. Is Anki running?",
+        ]
+
+    def test_a_queue_where_every_item_raised_still_has_details(self):
+        acc = _accumulator(2)
+        acc.record_result(None, "boom", name="A")
+        acc.record_result(None, "bang", name="B")
+
+        receipt = _finish(acc)
+
+        assert receipt.has_details is True
+        aggregate = receipt.aggregate_result()
+        assert aggregate is not None
+        assert aggregate.errors == ["A: boom", "B: bang"]
+        assert aggregate.cards_created == 0
+
     def test_the_aggregate_result_carries_the_receipt_outcome(self):
         acc = _accumulator(2)
         acc.record_result(_result(1, ids=[1]))
