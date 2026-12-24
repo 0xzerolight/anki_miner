@@ -758,8 +758,7 @@ class ValidationService:
             return _record(
                 "offline-dictionary",
                 False,
-                "No offline dictionary is enabled, so mined cards will have no definitions. "
-                "Import one in Settings → Dictionaries, or use Tools → Download Recommended Resources.",
+                "Mining needs a dictionary. Add one in Settings → Dictionaries.",
                 root=self.config.dicts_root,
                 reason="none-enabled",
             )

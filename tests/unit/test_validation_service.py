@@ -1117,7 +1117,7 @@ class TestOptionalResourceWarnings:
 
         ok, message = _check("good-dict", enabled=False)
         assert ok is False
-        assert "No offline dictionary is enabled" in message
+        assert message == "Mining needs a dictionary. Add one in Settings → Dictionaries."
 
         ok, message = _check("absent-dict")
         assert ok is False

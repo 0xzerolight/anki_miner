@@ -253,7 +253,7 @@ def build_definition_service(
     definition_service = DefinitionService(config, providers=providers, registry=registry, **_lookup_kwarg(config))
 
     # Fully-disabled chain: nothing below the indexed gate can fire, so warn
-    # here — otherwise mining silently produces definition-less cards.
+    # here.
     if load_result is not None and not any(e.enabled for e in config.dictionary_chain):
         load_result.warnings.append(_no_dictionary_warning())
 
@@ -287,8 +287,7 @@ def build_definition_service(
                             ", ".join(failed),
                         )
                     )
-                # Nothing in the chain can answer: mining would make cards with
-                # no definition (Issue #100), so say so.
+                # Nothing in the chain can answer (Issue #100), so say so.
                 if not available:
                     load_result.warnings.append(_no_dictionary_warning())
 
@@ -298,8 +297,17 @@ def build_definition_service(
 def _no_dictionary_warning() -> str:
     """The actionable no-definition-source warning (Issue #100)."""
     return QCoreApplication.translate(
-        "ServiceFactory", "Cards will have no definitions until you add a dictionary in Settings → Dictionaries."
+        "ServiceFactory", "Mining needs a dictionary. Add one in Settings → Dictionaries."
     )
+
+
+def mining_warnings(load_result: ServiceLoadResult) -> list[str]:
+    """The load warnings a mining run shows: all but the no-dictionary one.
+
+    A mining run refuses to start without a dictionary and says so itself.
+    """
+    no_dictionary = _no_dictionary_warning()
+    return [message for message in load_result.warnings if message != no_dictionary]
 
 
 def _build_pitch_service(
@@ -1168,7 +1176,7 @@ def create_episode_processor(
     # Surface service load feedback to the user
     for msg in services.load_result.info:
         presenter.show_info(msg)
-    for msg in services.load_result.warnings:
+    for msg in mining_warnings(services.load_result):
         presenter.show_warning(msg)
 
     return EpisodeProcessor(

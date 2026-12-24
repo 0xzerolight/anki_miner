@@ -13,6 +13,7 @@ from anki_miner.gui.utils.service_factory import (
     SharedLookupServices,
     create_episode_processor,
     create_shared_lookup_services,
+    mining_warnings,
 )
 from anki_miner.gui.workers._queue_worker_base import CurationEpisode, RunBoundaryControls, queue_preflight_error
 from anki_miner.gui.workers.base_worker import ProcessorOwningWorker
@@ -288,7 +289,7 @@ class BatchQueueWorkerThread(RunBoundaryControls, ProcessorOwningWorker):
         shared_lookup = create_shared_lookup_services(self.config)
         for msg in shared_lookup.load_result.info:
             self.presenter.show_info(msg)
-        for msg in shared_lookup.load_result.warnings:
+        for msg in mining_warnings(shared_lookup.load_result):
             self.presenter.show_warning(msg)
         try:
             preflight_error = queue_preflight_error(

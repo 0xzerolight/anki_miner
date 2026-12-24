@@ -28,6 +28,7 @@ from anki_miner.gui.utils.service_factory import (
     create_episode_processor,
     create_shared_lookup_services,
     create_youtube_fetcher,
+    mining_warnings,
 )
 from anki_miner.gui.workers._queue_worker_base import (
     anki_write_state_of,
@@ -283,7 +284,7 @@ class MiningRun:
         try:
             for message in shared.load_result.info:
                 self._presenter.show_info(message)
-            for message in shared.load_result.warnings:
+            for message in mining_warnings(shared.load_result):
                 self._presenter.show_warning(message)
             try:
                 check_card_target(self._config, anki_service, shared.definition_service)
