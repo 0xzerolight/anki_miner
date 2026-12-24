@@ -1104,6 +1104,10 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         def _apply(result: object) -> None:
             self._folder_scan_pending = False
             all_media, file_pairs = cast("tuple[list[Path], list[FilePair]]", result)
+            if not all_media:
+                self.show_screen_issue(ScreenIssue(summary=self.tr("No media files were found in that folder.")))
+                on_items([])
+                return
             total_media = len(all_media)
             n_matched = len(file_pairs)
 

@@ -808,6 +808,10 @@ class SubtitleRetimeTab(_ToolTabBase):
         def _apply(result: object) -> None:
             self._folder_scan_pending = False
             all_videos, file_pairs = cast("tuple[list[Path], list[FilePair]]", result)
+            if not all_videos:
+                self.show_screen_issue(ScreenIssue(summary=self.tr("No videos were found in that folder.")))
+                on_pairs([])
+                return
             total_videos = len(all_videos)
             n_matched = len(file_pairs)
 

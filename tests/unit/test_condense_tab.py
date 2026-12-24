@@ -523,6 +523,26 @@ def test_folder_mode_subfolder_sidecars_are_not_counted_as_media(qtbot, tmp_path
     assert "No subtitle found" not in log_text
 
 
+def test_folder_mode_empty_media_folder_does_not_blame_the_subtitles(qtbot, tmp_path):
+    media_folder = tmp_path / "media"
+    sub_folder = tmp_path / "subs"
+    media_folder.mkdir()
+    sub_folder.mkdir()
+    (sub_folder / "ep01.srt").write_text("1\n")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.media_folder_selector.set_path(str(media_folder))
+    tab.subtitle_folder_selector.set_path(str(sub_folder))
+
+    result: list[list[CondenseItem]] = []
+    tab._collect_folder_items_async(result.append)
+    qtbot.waitUntil(lambda: bool(result), timeout=3000)
+
+    assert result == [[]]
+    assert tab.issue_banner().current_issue().summary == "No media files were found in that folder."
+    assert "Matched" not in tab.log_widget.text_edit.toPlainText()
+
+
 def test_folder_mode_subfolder_no_pairs_warns(qtbot, tmp_path):
     """Subtitle folder with no matched pairs → warning, returns []."""
     config = _make_config(tmp_path)

@@ -363,6 +363,26 @@ def test_folder_mode_unmatched_logs_warning(qtbot, tmp_path):
     assert tab.issue_banner().current_issue() is None
 
 
+def test_folder_mode_empty_video_folder_does_not_blame_the_subtitles(qtbot, tmp_path):
+    video_folder = tmp_path / "videos"
+    sub_folder = tmp_path / "subs"
+    video_folder.mkdir()
+    sub_folder.mkdir()
+    (sub_folder / "ep01.srt").write_text("1\n")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.video_folder_selector.set_path(str(video_folder))
+    tab.subtitle_folder_selector.set_path(str(sub_folder))
+
+    result: list[list[tuple[Path, Path]]] = []
+    tab._collect_folder_pairs_async(result.append)
+    qtbot.waitUntil(lambda: bool(result), timeout=3000)
+
+    assert result == [[]]
+    assert tab.issue_banner().current_issue().summary == "No videos were found in that folder."
+    assert "Matched" not in tab.log_widget.text_edit.toPlainText()
+
+
 def test_folder_mode_no_pairs_warns(qtbot, tmp_path):
     """Folder mode with no matched pairs → QMessageBox warning, returns []."""
     config = _make_config(tmp_path)
