@@ -151,11 +151,12 @@ class ChainSourceRow(QWidget):
 
         self.title_label = ElidingLabel(spec.title)
         self.title_label.setObjectName("chain-row-title")
-        # Leading edge of the UI, not of the text: a resource name is Latin
-        # ("jmdict-english"), and QLabel would align it left in a right-to-left
-        # UI, away from its own status line below.
+        # Leading edge of the UI, not of the text, on both lines: a resource name
+        # is Latin ("jmdict-english"), and so is the start of its status line
+        # ("Yomitan"). QLabel would align them left in a right-to-left UI.
         leading = Qt.AlignmentFlag.AlignRight if self.title_label.isRightToLeft() else Qt.AlignmentFlag.AlignLeft
-        self.title_label.setAlignment(leading | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter)
+        alignment = leading | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter
+        self.title_label.setAlignment(alignment)
         text.addWidget(self.title_label)
 
         # The second line is built even when it is empty, so every row in a list
@@ -173,6 +174,7 @@ class ChainSourceRow(QWidget):
         # answers that with a horizontal scrollbar rather than a shorter line.
         self.metadata_label = ElidingLabel(METADATA_SEPARATOR.join(spec.metadata))
         self.metadata_label.setObjectName("chain-row-meta")
+        self.metadata_label.setAlignment(alignment)
         if spec.metadata_tooltip:
             # Not setToolTip: this tooltip explains the metadata rather than
             # repeating it, and elision rewrites the plain tooltip on every
@@ -182,6 +184,7 @@ class ChainSourceRow(QWidget):
 
         self.warning_label = ElidingLabel(spec.warning)
         self.warning_label.setObjectName("chain-row-warning")
+        self.warning_label.setAlignment(alignment)
         detail.addWidget(self.warning_label)
         detail.addStretch()
         text.addLayout(detail)

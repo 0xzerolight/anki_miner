@@ -1021,9 +1021,17 @@ def _chunk_definition_lookups(
         return definitions, glossaries
 
     fallback_context: dict[str, tuple[str, str | None]] = {}
+    lemma_context: dict[str, str] = {}
     for ctx in contexts:
-        if ctx is not None:
-            fallback_context.setdefault(ctx.mined_form, (ctx.lemma, None))
+        if ctx is None:
+            continue
+        fallback_context.setdefault(ctx.mined_form, (ctx.lemma, None))
+        # Phase 4's Rule A′ scope: a kana front's lemma keeps its own word's rows
+        # (とこ → 所) instead of the highest-scored homograph's (床). As there,
+        # passed only when some front has one.
+        if ctx.lemma and ctx.lemma != ctx.mined_form:
+            lemma_context.setdefault(ctx.mined_form, ctx.lemma)
+    token_kwargs: dict[str, dict[str, str]] = {"lemma_context": lemma_context} if lemma_context else {}
 
     def run(lookup_batch: Any, key: str, results: list[str | None], skip: Collection[int] = ()) -> list[int]:
         wanted = [
@@ -1033,7 +1041,9 @@ def _chunk_definition_lookups(
         ]
         if not wanted or (is_cancelled and is_cancelled()):
             return []
-        found = lookup_batch([pair for _idx, pair in wanted], None, fallback_context, is_cancelled=is_cancelled)
+        found = lookup_batch(
+            [pair for _idx, pair in wanted], None, fallback_context, is_cancelled=is_cancelled, **token_kwargs
+        )
         for (idx, _pair), value in zip(wanted, found, strict=True):
             results[idx] = value
         return [idx for idx, _pair in wanted]

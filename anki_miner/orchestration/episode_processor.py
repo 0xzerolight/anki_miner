@@ -2251,6 +2251,7 @@ class EpisodeProcessor:
                     )
                 )
 
+        dropped_media: dict[str, MediaData] = {}
         if picture_mapped or audio_mapped:
             media_results = self.media_extractor.extract_media_batch(
                 video_file,
@@ -2262,6 +2263,7 @@ class EpisodeProcessor:
                 audio_only=audio_only,
                 include_screenshot=picture_mapped,
                 include_audio=audio_mapped,
+                dropped_media=dropped_media,
                 **extra_kwargs,
             )
         else:
@@ -2273,16 +2275,17 @@ class EpisodeProcessor:
         self._audio_stage.fetch_expression_audio(media_results, progress_callback)
 
         # Which mapped cut each word came out without (the API's per-word
-        # media_missing). A word extract_media_batch dropped lost every cut.
+        # media_missing), a word extract_media_batch dropped included.
         # Expression audio is not a cut: a word no source has is not "missing".
         produced = {word.mined_form: media for word, media in media_results}
+        cuts = {**dropped_media, **produced}
         wants_picture = picture_mapped and not audio_only
         self.last_media_missing = {
             word.mined_form: [
                 name
                 for name, wanted, path in (
-                    ("picture", wants_picture, getattr(produced.get(word.mined_form), "screenshot_path", None)),
-                    ("audio", audio_mapped, getattr(produced.get(word.mined_form), "audio_path", None)),
+                    ("picture", wants_picture, getattr(cuts.get(word.mined_form), "screenshot_path", None)),
+                    ("audio", audio_mapped, getattr(cuts.get(word.mined_form), "audio_path", None)),
                 )
                 if wanted and path is None
             ]
