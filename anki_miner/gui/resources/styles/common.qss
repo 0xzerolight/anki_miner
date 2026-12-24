@@ -126,9 +126,11 @@ QLabel#field-label[column="true"] {
 
    No `min-height` (D40): a pixel floor is generous at 100% text and below the
    glyphs at 150%, so the height is one line of text plus this padding, and it
-   tracks the UI text scale by construction. */
+   tracks the UI text scale by construction. 5px, not the fields' 4px: Qt adds
+   1px of its own above and below a field's text, and a button beside a field
+   must come out as tall as it. */
 QPushButton {
-    padding: ${spacing-xxs}px ${spacing-sm}px;
+    padding: 5px ${spacing-sm}px;
     border-radius: ${border-radius-default}px;
     font-weight: 500;
     border: 1px solid;
