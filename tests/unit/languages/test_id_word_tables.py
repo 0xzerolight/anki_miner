@@ -59,7 +59,7 @@ def test_only_the_curated_core_carries_the_stopword_read_through():
 
 
 def test_the_colloquial_table_is_indocollex_under_the_curated_core():
-    assert len(ID_COLLOQUIAL) == 1924
+    assert len(ID_COLLOQUIAL) == 1921
     core = {
         "lo": "kamu",
         "nggak": "tidak",
@@ -98,6 +98,12 @@ def test_an_english_word_is_not_a_colloquial_spelling():
         "orang",
     )
     assert ID_COLLOQUIAL["bang"] == ID_COLLOQUIAL_CORE["bang"] == "abang"  # never the backslang ngab
+
+
+def test_a_standard_word_gets_no_wrong_formal_spelling():
+    """IndoCollex rows that are plainly wrong: three standard words given another spelling, one wrong province."""
+    assert not {"diubah", "keempat", "pileg"} & ID_COLLOQUIAL.keys()
+    assert (ID_COLLOQUIAL["sulteng"], ID_COLLOQUIAL["sultra"]) == ("sulawesi tengah", "sulawesi tenggara")
 
 
 def test_both_tables_record_their_source_and_notice():

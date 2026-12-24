@@ -9,10 +9,12 @@ that are English words, not Indonesian spellings (``it`` -> ``itu``, ``is`` -> `
 code-switched ``I love it`` misses instead of carding ``itu``: a key in stopwords-iso ``stopwords-en`` (commit
 ccc8898188850d8fb019d5f69c14a6635c3bd115; less the country codes and domains only its seobook source lists, which
 here are chat abbreviations such as ``tp`` -> ``tetapi``, ``org`` -> ``orang``) that is no wty-id-en (revision
-2026.09.20) headword. Loans outside that list stay (``bro``, ``app``, ``congrats``). The 33-row C.5 curated core is
-laid over it (``lo``/``lu`` -> ``kamu``, ``bgt``/``banget`` -> ``sangat``, ``bikin`` -> ``membuat``, ``bang`` ->
+2026.09.20) headword. Loans outside that list stay (``bro``, ``app``, ``congrats``). Three rows whose key is a
+standard word of its own are dropped (``diubah`` -> ``dirubah``, ``keempat`` -> ``ke empat``, ``pileg`` -> ``pilek``) and
+``sulteng`` is corrected from ``sulawesi tenggara`` (that is ``sultra``) to ``sulawesi tengah``. The 33-row C.5
+curated core is laid over it (``lo``/``lu`` -> ``kamu``, ``bgt``/``banget`` -> ``sangat``, ``bikin`` -> ``membuat``, ``bang`` ->
 ``abang`` over IndoCollex's backslang ``ngab``; ``tau`` ``kalo`` ``liat`` ``abis`` -> ``tahu`` ``kalau`` ``lihat`` ``habis``, ruling ID-02);
-``gue``/``gua``/``gw`` keep IndoCollex's formal ``saya`` (plan D7). 1924 pairs, one per line, ``informal formal``.
+``gue``/``gua``/``gw`` keep IndoCollex's formal ``saya`` (plan D7). 1921 pairs, one per line, ``informal formal``.
 
 ``ID_COLLOQUIAL_CORE`` is the curated core alone. Only it expands the stopword tier
 (:func:`anki_miner.languages.id.morphology.is_stopword`): IndoCollex is crowd-derived and its formal side is
@@ -474,7 +476,6 @@ ditanyain ditanyai
 ditempat di tempat
 ditengah di tengah
 ditinggalin ditinggalkan
-diubah dirubah
 diujung di ujung
 diwaktu di waktu
 djakarta jakarta
@@ -893,7 +894,6 @@ kedaton istana
 kedepan ke depan
 kedepannya ke depan
 kedhai kedai
-keempat ke empat
 kejepit terjepit
 kel kelurahan
 kelen kalian
@@ -1463,7 +1463,6 @@ php pemberi harapan palsu
 pics gambar
 pictures foto
 pikirin pikirkan
-pileg pilek
 pilpres pemilihan presiden
 pingin ingin
 pinjem pinjam
@@ -1732,7 +1731,7 @@ styles gaya
 su anjing
 sucks payah
 sukak suka
-sulteng sulawesi tenggara
+sulteng sulawesi tengah
 sulthan sultan
 sultra sulawesi tenggara
 sumsel sumatera selatan
