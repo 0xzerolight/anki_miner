@@ -131,6 +131,7 @@ class DeckFilterTab(_AnkiPlanTabBase):
         container = QWidget()
         layout = QVBoxLayout(container)
         layout.setSpacing(SPACING.sm)
+        layout.setContentsMargins(SPACING.md, SPACING.md, SPACING.md, SPACING.md)
 
         # E07: cards like every other tool, and no page heading repeating the
         # tab label.

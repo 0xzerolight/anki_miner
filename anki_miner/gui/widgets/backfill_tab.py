@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QFrame,
+    QHBoxLayout,
     QLabel,
     QMessageBox,
     QScrollArea,
@@ -50,6 +51,7 @@ from anki_miner.gui.widgets._anki_plan_tab_base import _AnkiPlanTabBase, _PlanTa
 from anki_miner.gui.widgets.base import (
     PageWidth,
     ScreenIssue,
+    cap_row_field,
     configure_card_layout,
     install_workflow_shell,
     page_filler,
@@ -168,6 +170,7 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
         container = QWidget()
         layout = QVBoxLayout(container)
         layout.setSpacing(SPACING.sm)
+        layout.setContentsMargins(SPACING.md, SPACING.md, SPACING.md, SPACING.md)
         self._language_gate_pairs: list[tuple[QWidget, str]] = []
 
         # E07: cards like every other tool, and no page heading repeating the
@@ -189,7 +192,11 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
         self.deck_combo.setAccessibleName(self.tr("Deck"))
         self.deck_combo.addItem(self.tr("All decks"))
         self.deck_combo.currentIndexChanged.connect(self._drop_plan_for_changed_options)
-        deck_layout.addWidget(self.deck_combo)
+        combo_row = QHBoxLayout()
+        combo_row.addWidget(self.deck_combo, stretch=1)
+        cap_row_field(self.deck_combo, 0)
+        combo_row.addStretch()
+        deck_layout.addLayout(combo_row)
         layout.addWidget(self.deck_card)
 
         self.fields_card = QFrame()
