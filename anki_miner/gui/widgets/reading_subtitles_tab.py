@@ -229,7 +229,7 @@ class ReadingSubtitlesTab(_ReadingMiningTabBase):
         configure_card_layout(card_layout)
 
         note = QLabel(self.tr("Mines subtitle files as text — no screenshots or audio extracted from video."))
-        note.setObjectName("caption")
+        note.setObjectName("helper-text")
         note.setWordWrap(True)
         card_layout.addWidget(note)
 

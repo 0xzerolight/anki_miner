@@ -205,7 +205,7 @@ class ReadingDeckTab(_ReadingMiningTabBase):
                 "Each new card reuses that card's audio and picture. The deck itself is not changed."
             )
         )
-        note.setObjectName("caption")
+        note.setObjectName("helper-text")
         note.setWordWrap(True)
         card_layout.addWidget(note)
 
