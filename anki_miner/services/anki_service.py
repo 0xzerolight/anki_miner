@@ -1846,21 +1846,33 @@ class AnkiService:
         same-collection copy's ``<img>``/``[sound:]`` refs already resolve.
 
         Returns ids positionally aligned with ``notes`` (``None`` = not
-        created). Write provenance mirrors ``create_cards_batch``: the state
+        created). A chunk Anki answers with an error was rolled back whole, so
+        its notes go one at a time and a refused one costs only itself; the
+        reasons are logged. Write provenance mirrors ``create_cards_batch``: the state
         is ``NOTE_WRITE_UNCERTAIN`` while a chunk is in flight (and stays so
         if the request escapes), ``NOTE_WRITE_CONFIRMED`` once any id comes
         back non-null, else restored to what held before the chunk.
         """
         log_summary(logger, "Anki add raw notes", notes=len(notes))
         results: list[int | None] = []
+        refusals: Counter[str] = Counter()
         batch_size = 100
         for i in range(0, len(notes), batch_size):
-            results.extend(self._submit_add_notes(notes[i : i + batch_size]))
+            chunk = notes[i : i + batch_size]
+            try:
+                results.extend(self._submit_add_notes(chunk))
+            except AnkiActionError:
+                for note in chunk:
+                    note_id, reason = self._add_note_alone(note)
+                    results.append(note_id)
+                    if reason is not None:
+                        refusals[reason[:_NULL_REASON_CHARS]] += 1
         log_summary(
             logger,
             "Anki add raw notes done",
             notes=len(notes),
             created=sum(1 for nid in results if nid is not None),
+            refused=capped((f"{count}x{reason}" for reason, count in refusals.most_common()), _FAILED_WORDS_LOGGED),
         )
         return results
 
