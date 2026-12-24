@@ -40,6 +40,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from anki_miner.services.subtitle_cleaner import _load
 from anki_miner.services.sync_engines import SyncResult
 from anki_miner.services.sync_engines._ffsubsync_child import CHILD_FLAG
 from anki_miner.utils.ffmpeg_resolver import resolve_ffmpeg
@@ -63,6 +64,10 @@ _FFSUBSYNC_TIMEOUT_S = 60 * 60
 #: verdict is one short JSON line, so this is generous for the real case and
 #: still bounded when the child spewed a traceback instead.
 _VERDICT_LOG_CHARS = 200
+
+#: Lines whose shifts differ by no more than this moved together: .ass stores
+#: centiseconds, and a scaled start is rounded.
+_ONE_SHIFT_SPREAD_MS = 50
 
 
 def _child_command(argv: list[str]) -> list[str]:
@@ -100,6 +105,25 @@ def _parse_verdict(stdout: str) -> dict[str, Any] | None:
 def _number_or_none(value: object) -> float | None:
     """Keep :class:`SyncResult`'s float fields floats: the verdict crosses JSON."""
     return float(value) if isinstance(value, (int, float)) else None
+
+
+def _moved_together(in_sub: Path, out: Path, scale: float) -> bool:
+    """Whether every line of *out* took one shift (after *scale*).
+
+    Split mode reports the median of its per-line shifts as the offset, which
+    is the shift of no particular line when the blocks moved apart. A file that
+    cannot be compared counts as one shift: the validator rejects it anyway.
+    """
+    try:
+        before = sorted(event.start for event in _load(in_sub).events)
+        after = sorted(event.start for event in _load(out).events)
+    except Exception:  # noqa: BLE001 — an unreadable output is the validator's to reject
+        return True
+    if len(before) != len(after):
+        return True
+    # A line at 00:00 may have been clamped there, so its shift says nothing.
+    shifts = [new - old * scale for old, new in zip(before, after, strict=True) if new > 0]
+    return not shifts or max(shifts) - min(shifts) <= _ONE_SHIFT_SPREAD_MS
 
 
 def sync_with_ffsubsync(
@@ -199,6 +223,8 @@ def sync_with_ffsubsync(
     successful = bool(result.get("sync_was_successful")) and result.get("retval", 1) == 0
     offset = _number_or_none(result.get("offset_seconds"))
     scale = _number_or_none(result.get("framerate_scale_factor"))
+    if split_mode and successful and out.exists() and not _moved_together(in_sub, out, scale or 1.0):
+        offset = None
     if log_cb is not None and offset is not None:
         log_cb(f"ffsubsync offset {offset:+.3f}s, framerate scale {scale or 1.0:.4f}")
 
