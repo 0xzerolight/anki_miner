@@ -1423,12 +1423,12 @@ QCheckBox, QRadioButton {
 
 QCheckBox::indicator, QRadioButton::indicator, QGroupBox::indicator {
     background-color: ${color-input-bg};
-    border-color: ${color-border-subtle};
+    border-color: ${color-text-muted};
 }
 
 /* Hovering an unchecked box is not a state change; only checking it is. */
 QCheckBox::indicator:hover, QRadioButton::indicator:hover, QGroupBox::indicator:hover {
-    border-color: ${color-border};
+    border-color: ${color-text};
 }
 
 QCheckBox::indicator:checked, QRadioButton::indicator:checked, QGroupBox::indicator:checked {
