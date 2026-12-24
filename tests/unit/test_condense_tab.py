@@ -1374,6 +1374,44 @@ def test_merge_run_overwrites_when_asked(qtbot, tmp_path):
     assert worker_cls.call_args.kwargs["merge_into"] == folder / "Season 1.mp3"
 
 
+def test_merge_rerun_does_not_take_its_own_output_as_an_input(qtbot, tmp_path):
+    """The file being replaced must not be condensed into its replacement."""
+    folder = _merge_folder(tmp_path, episodes=2)
+    (folder / "Season 1.mp3").write_bytes(b"old")
+    (folder / "Season 1.srt").write_text("1\n")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.media_folder_selector.set_path(str(folder))
+    tab.merge_checkbox.setChecked(True)
+    tab.overwrite_checkbox.setChecked(True)
+
+    worker_cls = _start_condense(tab, qtbot, _FakeWorker(), folder_mode=True)
+
+    assert [item.media.name for item in worker_cls.call_args.args[1]] == ["ep01.mkv", "ep02.mkv"]
+    assert tab._item_total() == 3
+
+
+def test_merge_run_with_only_its_own_output_refuses(qtbot, tmp_path):
+    folder = _merge_folder(tmp_path, episodes=0)
+    (folder / "Season 1.mp3").write_bytes(b"old")
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+    tab.folder_mode_button.click()
+    tab.media_folder_selector.set_path(str(folder))
+    tab.merge_checkbox.setChecked(True)
+    tab.overwrite_checkbox.setChecked(True)
+
+    with (
+        patch(_AVAILABLE, return_value=True),
+        patch(_OS_ACCESS, return_value=True),
+        patch(_WORKER_CLS, return_value=_FakeWorker()) as worker_cls,
+    ):
+        tab.condense_button.click()
+        qtbot.waitUntil(lambda: tab.issue_banner().current_issue() is not None, timeout=3000)
+
+    worker_cls.assert_not_called()
+    assert tab.condense_button.isEnabled()
+
+
 def test_merge_run_asks_for_one_metadata_row(qtbot, tmp_path, monkeypatch):
     from PyQt6.QtWidgets import QDialog
 

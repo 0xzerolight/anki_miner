@@ -78,7 +78,7 @@ from anki_miner.services.audio_tagger import TrackMetadata, prefill_track_metada
 from anki_miner.utils import list_audio_streams
 from anki_miner.utils.audio_track_detector import list_subtitle_streams, matches_language_tag, pick_audio_stream
 from anki_miner.utils.ffmpeg_resolver import binary_available, resolve_ffmpeg, resolve_ffprobe
-from anki_miner.utils.file_pairing import FilePairMatcher, resolve_output_path
+from anki_miner.utils.file_pairing import FilePairMatcher, output_path_identity, resolve_output_path
 from anki_miner.utils.file_utils import bounded_output_name, is_junk_path, safe_filename
 from anki_miner.utils.i18n import tr_format
 
@@ -887,6 +887,14 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         if not single and self.merge_checkbox.isChecked():
             merge_into = self._plan_merged_output(items, out_dir, output_format)
             if merge_into is None:
+                self.condense_button.setEnabled(True)
+                return
+            # An earlier merge wrote this file into the folder just listed; it is
+            # the file being replaced, never one of its own parts.
+            replaced = output_path_identity(merge_into)
+            items = [item for item in items if output_path_identity(item.media) != replaced]
+            if not items:
+                self.show_screen_issue(ScreenIssue(summary=self.tr("No media files were found in that folder.")))
                 self.condense_button.setEnabled(True)
                 return
             # The parts are staged by the worker in its own temp folder, so
