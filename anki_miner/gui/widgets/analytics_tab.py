@@ -11,6 +11,7 @@ from pathlib import Path
 from PyQt6.QtCore import QEvent, QPointF, QRectF, QSize, Qt, pyqtProperty
 from PyQt6.QtGui import QColor, QFont, QHelpEvent, QPainter, QPalette
 from PyQt6.QtWidgets import (
+    QWIDGETSIZE_MAX,
     QComboBox,
     QFrame,
     QGridLayout,
@@ -134,18 +135,24 @@ def _japanese(item: SortableTableWidgetItem, style: ContentTextStyle) -> Sortabl
     return item
 
 
-def _apply_height_floor(table: QTableWidget) -> None:
-    """Give ``table`` a minimum height measured in rows, not in pixels.
+def _fit_table_height(table: QTableWidget) -> None:
+    """Give ``table`` a height measured in rows, not in pixels.
 
     Both tables used to sit under a flat 200px floor while their rows grew with
     the text scale, so at 150% the "table" showed 0.78 rows of 20 (Issue #102's
     class). A floor only means anything relative to the rows it holds, so it is
     derived from the same row height the shared data surface applies.
+
+    A table with fewer rows than the floor ends with its last row instead of
+    leaving a blank box below it. Call again after each populate.
     """
+    rows = table.rowCount()
     header = table.horizontalHeader()
     header_h = header.sizeHint().height() if header is not None else 0
     frame = 2 * table.frameWidth()
-    table.setMinimumHeight(header_h + frame + MIN_VISIBLE_ROWS * data_row_height(table))
+    height = header_h + frame + min(max(rows, 1), MIN_VISIBLE_ROWS) * data_row_height(table)
+    table.setMinimumHeight(height)
+    table.setMaximumHeight(height if rows <= MIN_VISIBLE_ROWS else QWIDGETSIZE_MAX)
 
 
 @dataclass(frozen=True)
@@ -576,7 +583,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             ):
                 if table is not None:
                     configure_data_view(table)
-                    _apply_height_floor(table)
+                    _fit_table_height(table)
 
     def _setup_accessibility(self) -> None:
         self.setAccessibleName(self.tr("Analytics Tab"))
@@ -692,7 +699,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.sessions_table.setSortingEnabled(True)
         configure_data_view(self.sessions_table, number_columns=_SESSION_COUNT_COLUMNS)
         install_copy_rows(self.sessions_table)
-        _apply_height_floor(self.sessions_table)
+        _fit_table_height(self.sessions_table)
         self.sessions_table.hide()
         layout.addWidget(self.sessions_table)
 
@@ -702,13 +709,14 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.history_groups_table.setHorizontalHeaderLabels(
             [self.tr("Period"), self.tr("Sessions"), self.tr("Words"), self.tr("New Words"), self.tr("Cards")]
         )
-        configure_table_header(self.history_groups_table, fit_columns=(0, *_GROUP_COUNT_COLUMNS))
+        # The period takes the spare width, as the names do in the tables around it.
+        configure_table_header(self.history_groups_table, fit_columns=_GROUP_COUNT_COLUMNS)
         self.history_groups_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.history_groups_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.history_groups_table.setSortingEnabled(True)
         configure_data_view(self.history_groups_table, number_columns=_GROUP_COUNT_COLUMNS)
         install_copy_rows(self.history_groups_table)
-        _apply_height_floor(self.history_groups_table)
+        _fit_table_height(self.history_groups_table)
         self.history_groups_table.hide()
         layout.addWidget(self.history_groups_table)
 
@@ -777,7 +785,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         configure_data_view(self.difficulty_table, number_columns=_DIFFICULTY_COUNT_COLUMNS)
         install_copy_rows(self.difficulty_table)
 
-        _apply_height_floor(self.difficulty_table)
+        _fit_table_height(self.difficulty_table)
         self.difficulty_table.hide()
 
         layout.addWidget(self.difficulty_table)
@@ -808,14 +816,14 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.coverage_table.setHorizontalHeaderLabels(
             [self.tr("Rank band"), self.tr("Known"), self.tr("Not known"), self.tr("Known %")]
         )
-        configure_table_header(self.coverage_table, fit_columns=(0, *_COVERAGE_COUNT_COLUMNS))
+        configure_table_header(self.coverage_table, fit_columns=_COVERAGE_COUNT_COLUMNS)
         self.coverage_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.coverage_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.coverage_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         # No sorting: the bands read in rank order, and a row's index is its band's.
         configure_data_view(self.coverage_table, number_columns=_COVERAGE_COUNT_COLUMNS)
         install_copy_rows(self.coverage_table)
-        _apply_height_floor(self.coverage_table)
+        _fit_table_height(self.coverage_table)
         self.coverage_table.itemSelectionChanged.connect(self._sync_missing_button)
         layout.addWidget(self.coverage_table)
 
@@ -1103,6 +1111,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         finally:
             self.sessions_table.blockSignals(was_blocked)
         hold_numeric_columns(self.sessions_table, _SESSION_COUNT_COLUMNS)
+        _fit_table_height(self.sessions_table)
         self._sync_run_actions()
 
     # === ST-02: range, grouping, chart ===
@@ -1175,6 +1184,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             table.setSortingEnabled(was_sorting)
             table.setUpdatesEnabled(True)
         hold_numeric_columns(table, _GROUP_COUNT_COLUMNS)
+        _fit_table_height(table)
 
     def _history_header(self) -> list[str]:
         """The column titles of the table on show, as the CSV header."""
@@ -1448,6 +1458,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             self.difficulty_table.setSortingEnabled(was_sorting)
             self.difficulty_table.setUpdatesEnabled(True)
         hold_numeric_columns(self.difficulty_table, _DIFFICULTY_COUNT_COLUMNS)
+        _fit_table_height(self.difficulty_table)
 
     def _update_milestones(self, milestones: list[Milestone]) -> None:
         # Clear existing milestone widgets
@@ -1599,6 +1610,7 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
             for col_idx, item in enumerate(items):
                 table.setItem(row_idx, col_idx, item)
         hold_numeric_columns(table, _COVERAGE_COUNT_COLUMNS)
+        _fit_table_height(table)
         table.show()
         self.show_missing_button.show()
         self._sync_missing_button()
