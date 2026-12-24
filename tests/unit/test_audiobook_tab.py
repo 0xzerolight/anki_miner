@@ -321,11 +321,11 @@ class TestRunStartup:
         tab._on_mine_clicked()
         worker = tab.worker_thread
 
-        worker.item_started.connect.assert_called_once_with(tab._on_item_started)
+        worker.item_started.connect.assert_any_call(tab._on_item_started)
         worker.item_progress.connect.assert_called_once_with(tab._on_item_progress)
-        worker.item_finished.connect.assert_called_once_with(tab._on_item_finished)
+        worker.item_finished.connect.assert_any_call(tab._on_item_finished)
         worker.queue_finished.connect.assert_called_once_with(tab._on_queue_finished)
-        worker.finished.connect.assert_called_once_with(tab._on_worker_finished)
+        worker.finished.connect.assert_any_call(tab._on_worker_finished)
 
     def test_mine_passes_ready_items_only(self, tab, tmp_path):
         item_done = _add_pair(tab, tmp_path, "done")

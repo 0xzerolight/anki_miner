@@ -335,6 +335,9 @@ class _QueueMiningTabBase(MiningTabBase):
         # QThread.finished fires on every run() exit (success, cancel, exception),
         # so run-end cleanup converges here rather than only on the success path.
         worker.finished.connect(self._on_worker_finished)
+        # Last on each signal: the slots above settle the row's status first.
+        for boundary in (worker.item_started, worker.item_finished, worker.finished):
+            boundary.connect(self._save_queue_state)
         self._worker_config_generation = self._config_generation
         self.worker_thread = worker
 
@@ -348,6 +351,7 @@ class _QueueMiningTabBase(MiningTabBase):
         # Published before the thread starts, so the first queued item slot
         # already has a handle to report its position through.
         self._begin_task(items)
+        self._save_queue_state()
         worker.start()
         return True
 

@@ -43,7 +43,7 @@ from anki_miner.gui.constants import SUBTITLE_OFFSET_MAX, SUBTITLE_OFFSET_MIN
 from anki_miner.gui.controllers.run_receipt import RunReceiptAccumulator
 from anki_miner.gui.presenters import GUIProgressCallback
 from anki_miner.gui.resources.styles import SPACING
-from anki_miner.gui.utils import result_copy
+from anki_miner.gui.utils import queue_state_store, result_copy
 from anki_miner.gui.utils.keyboard_shortcuts import primary_action_shortcut
 from anki_miner.gui.utils.qt_helpers import reveal_settings
 from anki_miner.gui.utils.run_failure import known_run_failure
@@ -443,6 +443,27 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
         """Note a run-level fatal (a preflight refusal, a worker exception)."""
         if self._receipt_accumulator is not None:
             self._receipt_accumulator.mark_failed()
+
+    def _save_queue_state(self, *_args: object) -> None:
+        """Save this screen's queue mid-session, so a crash does not lose it (D16-C).
+
+        Connected after the slots that settle row status, so a finished row is
+        saved as finished. Nothing on a screen without a durable queue. Nothing
+        once the app is closing either: ``closeEvent`` has already saved the
+        running row as interrupted, and the cancel that follows would replace it
+        with a ready one.
+        """
+        if not getattr(self, "QUEUE_STATE_KEY", None):
+            return
+        closing = getattr(self.window(), "is_shutting_down", None)
+        if callable(closing) and closing():
+            return
+        try:
+            snapshot = self.queue_snapshot()  # type: ignore[attr-defined]
+        except Exception:
+            logger.exception("Could not read the queue on %s", type(self).__name__)
+            return
+        queue_state_store.save(snapshot)
 
     def _on_run_thread_finished(self) -> None:
         """Seal the receipt when the run's own worker thread actually ends.
