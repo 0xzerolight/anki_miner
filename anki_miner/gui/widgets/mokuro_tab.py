@@ -46,7 +46,7 @@ from anki_miner.gui.workers.mokuro_worker import MokuroWorker
 from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.services import mokuro_installer
 from anki_miner.services.mokuro_installer import MangaOcrState, manga_ocr_state
-from anki_miner.services.mokuro_runner import MokuroOptions
+from anki_miner.services.mokuro_runner import MokuroOptions, failure_cause
 from anki_miner.services.mokuro_volumes import MokuroVolume, scan_volumes
 from anki_miner.services.ocr import ONNXRUNTIME_WHEEL_MB, model_installer
 from anki_miner.services.ocr.recognizers import RECOGNIZERS, RecognizerSpec
@@ -156,6 +156,18 @@ class MokuroTab(RunOptionsMixin, _ToolTabBase):
         if isinstance(exc, MokuroNotFoundError):
             return self.tr("mokuro is not installed. Install it in the Manga OCR setup section.")
         return None
+
+    def _run_problem_issue(self, message: str) -> tuple[ScreenIssue, Callable[[], None] | None]:
+        """Name the two failures mokuro's output gives away; its raw text stays the Details."""
+        issue, action = super()._run_problem_issue(message)
+        cause = failure_cause(message)
+        if cause == "gpu_memory":
+            summary = self.tr("The graphics card ran out of memory. Untick Use GPU when available and run again.")
+        elif cause == "model_download":
+            summary = self.tr("The OCR models could not be downloaded. Check your connection.")
+        else:
+            return issue, action
+        return dataclasses.replace(issue, summary=summary), action
 
     # ------------------------------------------------------------------
     # Config
