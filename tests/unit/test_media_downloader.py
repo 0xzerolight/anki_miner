@@ -1332,6 +1332,68 @@ class TestProbePlaylist:
         assert pl.truncated is False
         assert len(pl.entries) == 20
 
+    @staticmethod
+    def _channel(monkeypatch: pytest.MonkeyPatch, videos: int, shorts: int) -> list[str]:
+        """Answer like yt-dlp on a channel link: one nested playlist per tab, each cut to the asked window."""
+        windows: list[str] = []
+
+        def fake_run(cmd: list[str], **_kwargs: Any) -> Any:
+            window = cmd[cmd.index("--playlist-items") + 1]
+            windows.append(window)
+            first, last = (int(n) for n in window.split(":"))
+            tabs = [
+                {
+                    "_type": "playlist",
+                    "title": f"X - {tab}",
+                    "webpage_url": f"https://yt/@x/{tab}",
+                    "entries": [{"title": f"{tab} {n}", "url": f"https://yt/{tab}/{n}"} for n in range(1, count + 1)][
+                        first - 1 : last
+                    ],
+                }
+                for tab, count in (("videos", videos), ("shorts", shorts))
+            ]
+            proc = _fake_result()
+            proc.stdout = json.dumps({"title": "X", "playlist_count": 2, "entries": tabs[first - 1 : last]})
+            return proc
+
+        monkeypatch.setattr(md, "run_supervised", fake_run)
+        return windows
+
+    def test_a_channel_link_lists_its_videos_not_its_tabs(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
+    ) -> None:
+        windows = self._channel(monkeypatch, videos=3, shorts=2)
+        pl = service.probe_playlist("https://yt/@x", limit=5)
+        assert [e.url for e in pl.entries] == [
+            "https://yt/videos/1",
+            "https://yt/videos/2",
+            "https://yt/videos/3",
+            "https://yt/shorts/1",
+            "https://yt/shorts/2",
+        ]
+        assert [e.index for e in pl.entries] == [1, 2, 3, 4, 5]
+        assert pl.total_count is None  # yt-dlp counted the tabs
+        assert pl.truncated is False
+        assert windows == ["1:6"]
+
+    def test_the_next_page_of_a_channel_continues_every_tab(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
+    ) -> None:
+        self._channel(monkeypatch, videos=7, shorts=2)
+        first = service.probe_playlist("https://yt/@x", limit=5)
+        assert first.truncated is True
+        assert len(first.entries) == 7
+        second = service.probe_playlist("https://yt/@x", limit=5, start=6)
+        assert [e.url for e in second.entries] == ["https://yt/videos/6", "https://yt/videos/7"]
+        assert second.truncated is False
+
+    def test_a_page_past_the_end_is_still_empty(
+        self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService
+    ) -> None:
+        self._channel(monkeypatch, videos=3, shorts=2)
+        with pytest.raises(MediaDownloadError, match="is empty"):
+            service.probe_playlist("https://yt/@x", limit=5, start=6)
+
     def test_an_empty_playlist_says_so(self, monkeypatch: pytest.MonkeyPatch, service: MediaDownloaderService) -> None:
         with pytest.raises(MediaDownloadError, match="is empty"):
             self._probe(monkeypatch, service, self._payload(entries=[]))
