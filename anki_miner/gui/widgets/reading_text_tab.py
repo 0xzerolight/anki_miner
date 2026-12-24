@@ -441,7 +441,7 @@ class ReadingTextTab(_ReadingMiningTabBase):
         )
 
     def _on_fetch_done(self, results: object) -> None:
-        """Put the fetched articles in the box; log each page that failed."""
+        """Put the fetched articles in the box; log each page that failed and count them in the banner."""
         articles: list[WebArticle] = []
         failures: list[ArticleFetchError] = []
         for result in results if isinstance(results, list) else []:
@@ -460,6 +460,15 @@ class ReadingTextTab(_ReadingMiningTabBase):
                 summary = self.tr("None of the pages could be fetched.")
             self.show_screen_issue(ScreenIssue(summary=summary, details="\n".join(str(f) for f in failures)))
             return
+        if failures:
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=tr_format(
+                        self.tr("%1 of %2 pages could not be fetched."), len(failures), len(failures) + len(articles)
+                    ),
+                    details="\n".join(str(f) for f in failures),
+                )
+            )
         for article in articles:
             self.log_widget.append_success(tr_format(self.tr("Fetched %1."), article.source_label))
         # Replace through the cursor, not setPlainText, so Undo brings back

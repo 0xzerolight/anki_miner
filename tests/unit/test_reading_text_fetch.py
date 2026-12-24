@@ -101,7 +101,7 @@ def test_fetch_uses_the_mining_languages_rules(qtbot, test_config, monkeypatch):
     assert fake.call_args.kwargs["rules"] == get_profile("es").sentence_rules
 
 
-def test_a_failed_page_is_logged_and_the_others_still_land(tab, monkeypatch):
+def test_a_failed_page_is_reported_and_the_others_still_land(tab, monkeypatch):
     dead = ArticleFetchError("https://bad.example/x", "no_text", "No article text found at https://bad.example/x.")
 
     _fetch(tab, monkeypatch, "https://bad.example/x\nhttps://example.com/neko", [dead, _NEKO])
@@ -111,7 +111,9 @@ def test_a_failed_page_is_logged_and_the_others_still_land(tab, monkeypatch):
         "Could not fetch https://bad.example/x: No article text found on this page. "
         "Pages that draw their text with JavaScript cannot be read."
     ) in _log(tab)
-    assert tab.issue_banner().current_issue() is None
+    issue = tab.issue_banner().current_issue()
+    assert issue.summary == "1 of 2 pages could not be fetched."
+    assert issue.details == "No article text found at https://bad.example/x."
 
 
 def test_when_every_page_fails_the_banner_says_why_and_the_editor_is_kept(tab, monkeypatch):
