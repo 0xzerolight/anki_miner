@@ -47,6 +47,13 @@ def test_a_later_page_selects_by_the_numbers_shown() -> None:
         parse_index_selection("3", total=5, first=501)
 
 
+@pytest.mark.parametrize("spec", ["1-20", "20-1", "-20", "506-600", "506-", "502,1-20"])
+def test_a_range_wholly_outside_the_page_is_reported(spec: str) -> None:
+    with pytest.raises(SelectionError) as info:
+        parse_index_selection(spec, total=5, first=501)
+    assert (info.value.kind, info.value.value) == ("no_such_video", spec.split(",")[-1])
+
+
 def test_colon_is_an_alias_for_dash() -> None:
     assert parse_index_selection("1:20,25", total=30) == parse_index_selection("1-20,25", total=30)
     assert parse_index_selection("8:", total=10) == {8, 9, 10}
