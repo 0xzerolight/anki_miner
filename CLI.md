@@ -16,6 +16,8 @@ Requirements: Anki is running with the AnkiConnect add-on, and Anki Miner has be
 | macOS | `/Applications/AnkiMiner.app/Contents/MacOS/AnkiMiner` |
 | Windows | `%LOCALAPPDATA%\Programs\AnkiMiner\AnkiMiner.exe` |
 
+Except with pip, the first word must be `mine`, `version` or `--api`; anything else opens the window. Use `mine --help` for help.
+
 On Windows, `AnkiMiner.exe` is a GUI-subsystem program. Its output reaches a caller that captures stdout (for example `subprocess.run(..., capture_output=True)`), but `cmd.exe` shows nothing.
 
 ## Commands
