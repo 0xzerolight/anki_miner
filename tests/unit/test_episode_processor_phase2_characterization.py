@@ -467,7 +467,6 @@ _EXPECTED = {
             ),
             ("show_success", ("0 new word(s) to mine",)),
             ("show_info", ("Comprehension: 100.0% of words already known",)),
-            ("show_warning", ("All 2 word(s) from this run are already known — no new cards created",)),
         ],
         "log": [
             (

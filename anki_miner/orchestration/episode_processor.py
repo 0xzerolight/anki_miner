@@ -1035,6 +1035,8 @@ class EpisodeProcessor:
                 )
             )
         else:
+            # Never drop this line: Issue #20's reporter re-mined an episode and
+            # took the silent zero-card run for a broken card option.
             # Kept byte-identical to ``gui.utils.result_copy.nothing_new_to_mine``
             # (D47-B). Orchestration must not import the GUI, so the sentence is
             # duplicated rather than shared; ``test_result_copy`` fails if the two
@@ -1350,22 +1352,6 @@ class EpisodeProcessor:
         )
         ctx.comprehension_percentage = comprehension
         ctx.known_share_assessed = True
-
-        # Surface the "everything was already known" case explicitly. Without
-        # this, users who enable a card-format option (bold target word, etc.)
-        # and re-mine the same episode see no visible change because every
-        # word was filtered out before card creation. The pipeline silently
-        # produces zero cards. Issue #20 (reopened): user mistook silent
-        # no-op for "bold isn't working".
-        if all_words and not unknown_words:
-            self.presenter.show_warning(
-                QCoreApplication.translate(
-                    "EpisodeProcessor",
-                    "All %n word(s) from this run are already known — no new cards created",
-                    "",
-                    len(all_words),
-                )
-            )
 
         # Issue #74: snapshot the full unknown-lemma set before optional
         # filters (frequency, word-list, script-type, wordset) shrink it.
