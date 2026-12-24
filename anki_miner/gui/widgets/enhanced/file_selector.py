@@ -320,9 +320,7 @@ class FileSelector(QWidget):
             self._picker_open = False
             if path:
                 session_state.remember_accepted_path(self._history_key, path, file_mode=self._file_mode)
-                self.input.setText(path)
-                self.input.setCursorPosition(0)
-                self.input.setToolTip(path)
+                self.set_path(path)
 
         self._picker_open = True
         if self._file_mode:
@@ -372,6 +370,15 @@ class FileSelector(QWidget):
             on_done=_on_picked,
         )
 
+    def _exists(self, path_str: str) -> bool:
+        """Whether the path is on disk now, as the kind this field takes."""
+        if not path_str:
+            return False
+        path = Path(path_str)
+        if self._allow_folder:
+            return path.is_file() or path.is_dir()
+        return path.is_file() if self._file_mode else path.is_dir()
+
     def _validate_path(self, path_str: str) -> None:
         """Validate the provided path.
 
@@ -391,13 +398,7 @@ class FileSelector(QWidget):
             self.path_validated.emit(False, "")
             return
 
-        path = Path(path_str)
-
-        if self._allow_folder:
-            is_valid = path.is_file() or path.is_dir()
-        else:
-            is_valid = path.is_file() if self._file_mode else path.is_dir()
-
+        is_valid = self._exists(path_str)
         self._is_valid = is_valid
 
         # Update input styling. An optional resource whose path is simply
@@ -485,6 +486,10 @@ class FileSelector(QWidget):
         Args:
             path: Path to set
         """
+        if path == self.input.text():
+            # setText emits nothing for the same text, but the file may have
+            # come or gone since (a drive mounted after the first try).
+            self._validate_path(path)
         self.input.setText(path)
         self.input.setCursorPosition(0)
         self.input.setToolTip(path)
@@ -492,9 +497,14 @@ class FileSelector(QWidget):
     def is_valid(self) -> bool:
         """Check if current path is valid.
 
+        Asks the disk again: the file can come or go while the text stays.
+
         Returns:
             True if path is valid, False otherwise
         """
+        text = self.input.text()
+        if self._exists(text) != self._is_valid:
+            self._validate_path(text)
         return self._is_valid
 
     def clear(self) -> None:
