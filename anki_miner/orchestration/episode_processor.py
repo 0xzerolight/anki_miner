@@ -3417,6 +3417,8 @@ class EpisodeProcessor:
         and ``parse_text_units``), so ``mined_form`` is a stable key that
         survives every phase-2 filter, the i+1 sentence swap and the curator's
         sentence-variant substitution — none of which change the card front.
+        A curator sentence edit can, so this runs before
+        :meth:`_materialize_sentence_edits`, which keeps the list order.
 
         This is the ONLY site that restores order, which is why it runs after
         curation: from here to ``addNotes`` every stage is strictly positional
@@ -3699,6 +3701,8 @@ class EpisodeProcessor:
             # calls fast-path out when nothing was stamped or edited, so an
             # untouched run pays nothing for standing here.
             unknown_words = self._materialize_line_expansions(unknown_words, subtitle_file, subtitle_offset)
+            # Before the edits: one can give a word a front the parse never saw.
+            unknown_words = self._apply_strict_card_order(unknown_words, all_words)
             unknown_words = self._materialize_sentence_edits(unknown_words)
 
             if secondary_entries is not None:
@@ -3707,8 +3711,6 @@ class EpisodeProcessor:
                 # matches against. The curator painted its column from the same
                 # cues with the same function, so the card agrees with it.
                 attach_translations(unknown_words, secondary_entries, offset=translation_offset)
-
-            unknown_words = self._apply_strict_card_order(unknown_words, all_words)
 
             with timed_phase("extract", logger):
                 media_results = self._phase3_extract(
@@ -4287,9 +4289,10 @@ class EpisodeProcessor:
                 if isinstance(outcome, ProcessingResult):
                     return outcome
                 unknown_words = self._materialize_reading_expansions(outcome, document)
-                unknown_words = self._materialize_sentence_edits(unknown_words)
 
+            # Before the edits: one can give a word a front the parse never saw.
             unknown_words = self._apply_strict_card_order(unknown_words, all_words)
+            unknown_words = self._materialize_sentence_edits(unknown_words)
 
             with timed_phase("reading-media", logger):
                 media_results = self._phase3_reading_media(
