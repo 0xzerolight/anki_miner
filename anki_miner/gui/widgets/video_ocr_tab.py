@@ -622,6 +622,13 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
         if ok:
             self._refresh_engine_state()
 
+    def _on_worker_finished(self) -> None:
+        """Release the QThread, then re-apply a verdict that changed during the run."""
+        super()._on_worker_finished()
+        self._apply_setup_state()
+        if not self._engine_is_available:
+            self._primary_button.setEnabled(False)
+
     # ------------------------------------------------------------------
     # Run
     # ------------------------------------------------------------------

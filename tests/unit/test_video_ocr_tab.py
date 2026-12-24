@@ -166,6 +166,26 @@ def test_an_install_turns_the_card_to_installed_and_a_missing_model_turns_it_bac
     assert tab.install_status_label.property("status") == "info"
 
 
+def test_a_run_ending_after_the_models_went_missing_offers_the_download(qtbot, test_config, tmp_path):
+    """The mining language changed mid-run to one whose models are not on disk."""
+    tab = _make(qtbot, test_config)
+    video = tmp_path / "v.mp4"
+    video.write_bytes(b"x")
+    tab.file_selector.set_path(str(video))
+    tab._set_region(Region(0.1, 0.8, 0.8, 0.15))
+    with patch.object(mod, "VideoOcrWorker", FakeToolWorker), patch(OS_ACCESS, return_value=True):
+        tab.ocr_button.click()
+    tab._apply_probe_result(_EngineState(False, True))
+    assert not tab.install_button.isEnabled()
+
+    tab.worker_thread._started = False
+    tab._on_queue_finished()
+    tab._on_worker_finished()
+
+    assert tab.install_button.isEnabled()
+    assert not tab.ocr_button.isEnabled()
+
+
 def test_setup_card_on_an_unsupported_platform_points_to_pip(qtbot, test_config):
     with patch.object(mod.onnx_pack_installer, "onnx_pack_supported", return_value=False):
         tab = _make(qtbot, test_config, _EngineState(False, False))

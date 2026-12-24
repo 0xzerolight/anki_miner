@@ -536,6 +536,55 @@ def test_pair_preview_clears_on_scan_error(qtbot, tmp_path):
     assert tab.pair_preview_label.isHidden()
 
 
+def test_pair_preview_follows_a_mining_language_switch(qtbot, tmp_path):
+    from dataclasses import replace
+
+    config = replace(_make_config(tmp_path), language="ja")
+    tab = _make_tab(config, qtbot)
+    folder = tmp_path / "show"
+    folder.mkdir()
+    for name in ("EP01.mkv", "EP01.ja.srt", "EP01.ko.srt"):
+        (folder / name).touch()
+    tab._on_folder_mode()
+    tab.video_folder_selector.set_path(str(folder))
+    tab.subtitle_folder_selector.set_path(str(folder))
+    qtbot.waitUntil(lambda: tab.pair_preview.count() == 1, timeout=3000)
+    assert "EP01.ja.srt" in tab.pair_preview.item(0).text()
+
+    with patch(_COMPUTE_AVAILABLE, return_value=True):
+        tab.update_config(replace(config, language="ko"))
+        qtbot.waitUntil(lambda: "EP01.ko.srt" in tab.pair_preview.item(0).text(), timeout=3000)
+
+
+def test_pair_preview_drops_a_listing_made_for_the_old_language(qtbot, tmp_path):
+    from dataclasses import replace
+
+    config = replace(_make_config(tmp_path), language="ja")
+    tab = _make_tab(config, qtbot)
+    folder = tmp_path / "show"
+    folder.mkdir()
+    for name in ("EP01.mkv", "EP01.ja.srt", "EP01.ko.srt"):
+        (folder / name).touch()
+    tab._on_folder_mode()
+    held: list[tuple] = []
+    with (
+        patch(
+            "anki_miner.gui.widgets.subtitle_retime_tab.run_off_thread",
+            side_effect=lambda *args, **kwargs: held.append(args),
+        ),
+        patch.object(tab, "_refresh_engine_state"),
+    ):
+        tab.video_folder_selector.set_path(str(folder))
+        tab.subtitle_folder_selector.set_path(str(folder))
+        tab.update_config(replace(config, language="ko"))
+    assert len(held) == 2
+    # The new language's listing lands first, the old one's last.
+    for _owner, scan, on_done, _on_error in reversed(held):
+        on_done(scan())
+
+    assert "EP01.ko.srt" in tab.pair_preview.item(0).text()
+
+
 def test_pair_preview_hidden_in_single_file_mode(qtbot, tmp_path):
     tab = _make_tab(_make_config(tmp_path), qtbot)
     video_dir, sub_dir = _folder_fixture(tmp_path)

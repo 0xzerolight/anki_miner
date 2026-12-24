@@ -240,6 +240,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         values actually differ from the live widgets: a run already in flight
         captured its own values, and an unrelated refresh (e.g. a header theme
         toggle) must not stomp what the user typed but hasn't yet committed.
+        A re-seed skipped for a run happens in :meth:`_on_worker_finished`.
         """
         self.config = config
         idle = self.worker_thread is None or not self.worker_thread.isRunning()
@@ -1128,6 +1129,12 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
     # ------------------------------------------------------------------
     # Worker signal slots
     # ------------------------------------------------------------------
+
+    def _on_worker_finished(self) -> None:
+        """Release the QThread, then adopt options that changed during the run (a profile switch)."""
+        super()._on_worker_finished()
+        if self._options_differ_from_widgets():
+            self._apply_config_defaults()
 
     def _on_file_started(self, idx: int) -> None:
         self.progress_widget.set_status(

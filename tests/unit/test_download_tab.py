@@ -294,6 +294,39 @@ class TestOptionPersistence:
         assert received[-1].downloader_subtitle_langs == ko.downloader_subtitle_langs
         assert received[-1].downloader_audio_lang == ko.downloader_audio_lang
 
+    def test_profile_switch_mid_run_reseeds_when_the_run_ends(self, qtbot, tmp_path: Path) -> None:
+        """The new profile's options must not be overwritten by the old profile's widgets."""
+        tab = _make_tab(_make_config(tmp_path, downloader_format_preset="audio_m4a"), qtbot)
+        tab.url_input.setPlainText("https://example.com/v")
+        fake = _FakeWorker()
+        _start_download(tab, fake)
+        tab.update_config(replace(tab.config, downloader_format_preset="720p"))
+
+        fake._started = False
+        tab._on_queue_finished()
+        tab._on_worker_finished()
+
+        assert tab.preset_combo.currentData() == "720p"
+        received: list[AnkiMinerConfig] = []
+        tab.run_options_changed.connect(received.append)
+        tab.embed_metadata_checkbox.setChecked(not tab.embed_metadata_checkbox.isChecked())
+        assert received[-1].downloader_format_preset == "720p"
+
+    def test_a_run_ending_keeps_a_format_still_being_typed(self, qtbot, tmp_path: Path) -> None:
+        tab = _make_tab(_make_config(tmp_path), qtbot)
+        tab.url_input.setPlainText("https://example.com/v")
+        fake = _FakeWorker()
+        _start_download(tab, fake)
+        tab.preset_combo.setCurrentIndex(tab.preset_combo.findData(CUSTOM_FORMAT_ITEM))
+        tab.custom_format_edit.setText("bv*[height<=480]")  # not committed yet
+
+        fake._started = False
+        tab._on_queue_finished()
+        tab._on_worker_finished()
+
+        assert tab.preset_combo.currentData() == CUSTOM_FORMAT_ITEM
+        assert tab.custom_format_edit.text() == "bv*[height<=480]"
+
     def test_sub_langs_enabled_with_checkbox(self, qtbot, tmp_path: Path) -> None:
         tab = _make_tab(_make_config(tmp_path), qtbot)
         assert not tab.sub_langs_button.isEnabled()
@@ -336,6 +369,22 @@ class TestConfigLoopAndRefusal:
         changed_elsewhere = dataclasses.replace(tab.config, youtube_cookies_from_browser="firefox")
         tab.update_config(changed_elsewhere)
         assert calls == [1]
+
+    def test_committing_a_custom_format_leaves_download_enabled(self, qtbot, tmp_path: Path) -> None:
+        """Leaving the format field to click Download must not disable the button under the click."""
+        tab = _make_tab(_make_config(tmp_path), qtbot)
+        # What MainWindow.update_config does with every save.
+        tab.run_options_changed.connect(
+            lambda config: tab.update_config(replace(config, config_version=config.config_version + 1))
+        )
+        with patch.object(tab, "_run_availability_scan") as probe:
+            tab.preset_combo.setCurrentIndex(tab.preset_combo.findData(CUSTOM_FORMAT_ITEM))
+            tab.custom_format_edit.setText("bv*[height<=480]+ba")
+            tab.custom_format_edit.editingFinished.emit()
+
+        assert tab.config.downloader_custom_format == "bv*[height<=480]+ba"
+        assert tab.download_button.isEnabled()
+        probe.assert_not_called()
 
     def test_probe_result_never_enables_button_mid_run(self, qtbot, tmp_path: Path, monkeypatch) -> None:
         tab = _make_tab(_make_config(tmp_path), qtbot)
@@ -524,6 +573,34 @@ class TestDetectTracks:
         assert tab.detect_button.isEnabled() is False
         tab.url_input.setPlainText("https://example.com/v")
         assert tab.detect_button.isEnabled() is True
+
+    def test_url_actions_enable_when_ytdlp_arrives(self, qtbot, tmp_path: Path) -> None:
+        with patch(_COMPUTE_AVAILABLE, return_value=False):
+            tab = DownloadTab(_make_config(tmp_path))
+            qtbot.addWidget(tab)
+            qtbot.waitUntil(lambda: tab.issue_banner().current_issue() is not None, timeout=3000)
+        tab.url_input.setPlainText("https://example.com/playlist")
+        assert not tab.expand_playlist_button.isEnabled()
+
+        tab._apply_probe_result(True)
+
+        assert tab.expand_playlist_button.isEnabled()
+        assert tab.detect_button.isEnabled()
+
+    def test_url_actions_enable_when_the_run_ends(self, qtbot, tmp_path: Path) -> None:
+        tab = _make_tab(_make_config(tmp_path), qtbot)
+        tab.url_input.setPlainText("https://example.com/v")
+        fake = _FakeWorker()
+        _start_download(tab, fake)
+        tab.url_input.setPlainText("https://example.com/playlist")
+        assert not tab.expand_playlist_button.isEnabled()
+
+        fake._started = False
+        tab._on_queue_finished()
+        tab._on_worker_finished()
+
+        assert tab.expand_playlist_button.isEnabled()
+        assert tab.detect_button.isEnabled()
 
     def test_detect_probes_the_first_url(self, qtbot, tmp_path: Path) -> None:
         tab = _make_tab(_make_config(tmp_path), qtbot)
@@ -906,6 +983,19 @@ class TestCustomFormatItem:
         options = tab._build_options()
         assert options.subtitles_only is True
         assert options.format_selector == ""
+
+    def test_a_custom_format_chosen_over_subtitles_only_survives_a_restart(self, qtbot, tmp_path: Path) -> None:
+        tab = _make_tab(_make_config(tmp_path, downloader_format_preset="subtitles"), qtbot)
+        tab.preset_combo.setCurrentIndex(tab.preset_combo.findData(CUSTOM_FORMAT_ITEM))
+        tab.custom_format_edit.setText("bv*[height<=480]+ba")
+        tab.custom_format_edit.editingFinished.emit()
+
+        reopened = _make_tab(tab.config, qtbot)
+
+        assert reopened.preset_combo.currentData() == CUSTOM_FORMAT_ITEM
+        options = reopened._build_options()
+        assert options.subtitles_only is False
+        assert options.format_selector == "bv*[height<=480]+ba"
 
     def test_custom_with_nothing_typed_falls_back_to_a_stored_subtitles_only(self, qtbot, tmp_path: Path) -> None:
         tab = _make_tab(_make_config(tmp_path, downloader_format_preset="subtitles"), qtbot)
