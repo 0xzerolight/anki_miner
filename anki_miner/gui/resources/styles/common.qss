@@ -330,6 +330,10 @@ QPlainTextEdit {
     font-size: ${font-size-body-sm}px;
 }
 
+QTextEdit#curator-definition {
+    padding: 0;
+}
+
 /* The activity log is machine output: fixed pitch so timestamps and levels line
    up down the column. The family comes from the platform (D44-B) — 'Consolas'
    and 'JetBrains Mono' exist on one desktop each. */

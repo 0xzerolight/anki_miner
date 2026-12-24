@@ -1503,6 +1503,7 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
 
         if self._show_dict:
             self.definition_view = QTextBrowser()
+            self.definition_view.setObjectName("curator-definition")
             self.definition_view.setReadOnly(True)
             self.definition_view.setOpenExternalLinks(False)
             # F-10: the pane's own links pick a dictionary; nothing in it navigates.
@@ -1515,6 +1516,9 @@ class WordCurationDialog(ScreenIssueHost, QDialog):
             document = self.definition_view.document()
             if document is not None:
                 document.setDefaultStyleSheet(PREVIEW_CSS)
+                # The inset is the text's, not the frame's: padding on the view
+                # moved its scroll bar in from the edge along with the text.
+                document.setDocumentMargin(SPACING.sm)
             panes.append(("dict", self.definition_view, 2, 4 * row))
 
         self._side_key = "+".join(name for name, _, _, _ in panes)
