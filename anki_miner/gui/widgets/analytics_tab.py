@@ -513,7 +513,8 @@ class AnalyticsTab(ScreenIssueHost, QWidget):
         self.empty_state_label.setWordWrap(True)
         self.empty_state_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_state_label.hide()
-        layout.addWidget(self.empty_state_label)
+        # Stretched: the only thing on the page sits in the middle of it.
+        layout.addWidget(self.empty_state_label, 1)
 
         # Section 1: Overview Dashboard
         self._dashboard_card = self._create_dashboard_section()
