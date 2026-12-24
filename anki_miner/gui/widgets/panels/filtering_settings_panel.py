@@ -214,11 +214,12 @@ class FilteringSettingsPanel(FormPanel):
         )
         self.add_field("", self.keep_unranked_checkbox)
 
-        # Shown by load_from_config only when a band is set but no frequency
-        # source is enabled. In that state the pipeline gates the cutoff off (it
+        # Shown by _sync_frequency_range_state only when a band is set but no
+        # frequency source is enabled. In that state the pipeline gates the cutoff off (it
         # would otherwise drop every word and create zero cards), so warn here
         # instead of letting the spinboxes look active, and link to the panel
         # that owns the frequency source chain.
+        self._frequency_active = True
         warning_row = QHBoxLayout()
         self.max_frequency_warning = QLabel(self.tr("No frequency source is loaded, so this range is ignored."))
         self.max_frequency_warning.setObjectName("helper-text")
@@ -782,9 +783,17 @@ class FilteringSettingsPanel(FormPanel):
         self._sync_frequency_range_state()
 
     def _sync_frequency_range_state(self) -> None:
-        """Unranked-word handling only means anything while a bound is set."""
+        """Unranked-word handling only means anything while a bound is set; so does the no-source warning."""
         band_set = self.min_frequency_spinbox.value() > 0 or self.max_frequency_spinbox.value() > 0
         self.keep_unranked_checkbox.setEnabled(band_set)
+        show_warning = band_set and not self._frequency_active
+        self.max_frequency_warning.setVisible(show_warning)
+        self.max_frequency_warning_action.setVisible(show_warning)
+
+    def set_frequency_active(self, active: bool) -> None:
+        """Take whether any frequency source is enabled (``config.frequency_active``)."""
+        self._frequency_active = active
+        self._sync_frequency_range_state()
 
     # --- Known words DB ---
 
@@ -886,15 +895,12 @@ class FilteringSettingsPanel(FormPanel):
             self.min_frequency_spinbox.blockSignals(False)
             self.max_frequency_spinbox.blockSignals(False)
         self.set_frequency_keep_unranked(config.frequency_keep_unranked)
-        self._sync_frequency_range_state()
         # A band with no enabled frequency source is inert (the pipeline skips
         # it). Surface that here so the setting doesn't look active. frequency_active
         # is derived from the enabled sources in the chain (Frequency panel).
+        self.set_frequency_active(config.frequency_active)
         band_set = config.min_frequency_rank > 0 or config.max_frequency_rank > 0
-        show_frequency_warning = band_set and not config.frequency_active
-        self.max_frequency_warning.setVisible(show_frequency_warning)
-        self.max_frequency_warning_action.setVisible(show_frequency_warning)
-        if show_frequency_warning:
+        if band_set and not config.frequency_active:
             log_summary(
                 logger,
                 "Filtering config degraded",
