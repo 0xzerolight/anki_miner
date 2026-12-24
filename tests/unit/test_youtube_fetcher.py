@@ -28,6 +28,7 @@ from anki_miner.exceptions.youtube import (
     DubAudioUnavailableError,
     FfmpegNotFoundError,
     NoJapaneseSubtitlesError,
+    RateLimitedError,
     VideoTooLongError,
     YouTubeFetchError,
     YtdlpNotFoundError,
@@ -1720,6 +1721,18 @@ class TestFetchVideoErrors:
         ):
             service.fetch_video("https://youtu.be/abc123", "abc123", workspace, "manual_only")
         assert str(exc.value) == f"The disk that holds {tmp_path} is full. Free some space, then try again."
+
+    def test_a_rate_limit_is_typed(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
+        lines = [
+            "[youtube] abc123: Downloading webpage",
+            "ERROR: Unable to download video subtitles for 'ja': HTTP Error 429: Too Many Requests",
+        ]
+        with (
+            patch("anki_miner.services.youtube_fetcher.shutil.which", return_value="/usr/bin/ffmpeg"),
+            patch("subprocess.Popen", return_value=_FakePopen(lines, returncode=1)),
+            pytest.raises(RateLimitedError, match="^YouTube is limiting your downloads. Wait up to an hour"),
+        ):
+            service.fetch_video("https://youtu.be/abc123", "abc123", tmp_path, "manual_only")
 
     def test_generic_failure(self, service: YouTubeFetcherService, tmp_path: Path) -> None:
         lines = ["ERROR: Video unavailable"]

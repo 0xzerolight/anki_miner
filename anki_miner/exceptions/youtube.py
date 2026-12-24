@@ -43,6 +43,16 @@ class CookieDatabaseLockedError(YouTubeFetchError):
         self.tag = tag
 
 
+class RateLimitedError(YouTubeFetchError):
+    """Raised when the site answers that it is limiting this computer's requests.
+
+    The block lasts up to an hour, so the queue worker does not repeat the
+    download by itself; ``--api fetch`` reports it transient.
+    """
+
+    pass
+
+
 class DiskFullError(YouTubeFetchError):
     """Raised when the disk filled up during a download.
 

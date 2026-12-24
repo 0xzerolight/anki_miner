@@ -31,6 +31,7 @@ from anki_miner.services.ytdlp_invocation import (
     cookie_args,
     cookie_failure_message,
     login_with_cookies_message,
+    rate_limit_message,
     ytdlp_supports_js_runtimes,
     ytdlp_supports_remote_components,
 )
@@ -118,6 +119,28 @@ class TestNonCookieClassification:
     def test_unrecognized_returns_none(self, stderr: str) -> None:
         """Unknown failures must stay unclassified so callers show the raw tail."""
         assert classify_error_tail(stderr.lower()) is None
+
+    @pytest.mark.parametrize(
+        ("stderr", "site"),
+        [
+            (
+                "ERROR: [youtube] abc123: Video unavailable. This content isn't available, try again later. The current "
+                "session has been rate-limited by YouTube for up to an hour. It is recommended to use `-t sleep`",
+                "YouTube",
+            ),
+            (
+                "[youtube] abc123: Downloading webpage\n"
+                "ERROR: Unable to download video subtitles for 'ja': HTTP Error 429: Too Many Requests",
+                "YouTube",
+            ),
+            ("ERROR: [vimeo] 1: Unable to download webpage: HTTP Error 429: Too Many Requests", "The site"),
+        ],
+    )
+    def test_rate_limit(self, stderr: str, site: str) -> None:
+        assert classify_error_tail(stderr.lower()) == "rate_limited"
+        assert rate_limit_message(stderr.lower()) == (
+            f"{site} is limiting your downloads. Wait up to an hour, then retry."
+        )
 
     @pytest.mark.parametrize(
         ("stderr", "expected"),

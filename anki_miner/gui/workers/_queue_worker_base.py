@@ -67,6 +67,7 @@ from anki_miner.exceptions.youtube import (
     DownloadTimeoutError,
     DubAudioUnavailableError,
     NoJapaneseSubtitlesError,
+    RateLimitedError,
     TranscriptionFailedError,
     TranscriptionProducedNothingError,
     VideoTooLongError,
@@ -135,7 +136,7 @@ def _emit_active_queue_warning(idx: int, item_description: str, error_message: s
 
 
 #: Fetch failures not worth an automatic repeat: a second download costs another
-#: full transfer and, but for a timeout, fails identically. Each is a :class:`YouTubeFetchError` subclass,
+#: full transfer and, but for a timeout or a rate limit, fails identically. Each is a :class:`YouTubeFetchError` subclass,
 #: so they must be excluded explicitly before the generic clause below lets a
 #: fetch error retry.
 _DETERMINISTIC_FETCH_ERRORS: tuple[type[BaseException], ...] = (
@@ -144,6 +145,7 @@ _DETERMINISTIC_FETCH_ERRORS: tuple[type[BaseException], ...] = (
     CookieDatabaseLockedError,
     DiskFullError,
     DownloadTimeoutError,
+    RateLimitedError,
     VideoTooLongError,
     YtdlpNotFoundError,
     DubAudioUnavailableError,

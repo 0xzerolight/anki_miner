@@ -24,6 +24,7 @@ from anki_miner.exceptions.youtube import (
     DubAudioUnavailableError,
     FfmpegNotFoundError,
     NoSourceSubtitlesError,
+    RateLimitedError,
     VideoTooLongError,
     YouTubeFetchError,
     YouTubeTimeoutError,
@@ -941,6 +942,9 @@ class YouTubeFetcherService:
 
         if classification == "disk_full" and workspace is not None:
             return DiskFullError(disk_full_message(workspace.parent))
+
+        if classification == "rate_limited":
+            return RateLimitedError(ytdlp_invocation.rate_limit_message(joined_lower))
 
         if classification in ytdlp_invocation.UNAVAILABLE_MESSAGES:
             return YouTubeFetchError(ytdlp_invocation.UNAVAILABLE_MESSAGES[classification])

@@ -34,6 +34,7 @@ from anki_miner.exceptions.cancel import OperationCancelled
 from anki_miner.exceptions.youtube import (
     BotDetectionError,
     CookieDatabaseLockedError,
+    RateLimitedError,
     YtdlpNotFoundError,
 )
 from anki_miner.services import ytdlp_invocation
@@ -371,7 +372,7 @@ class MediaDownloaderService:
             # check it), so a real bot wall must be diagnosed from the tail
             # rather than assumed away as an honest "no subtitles" miss.
             classification = ytdlp_invocation.classify_error_tail("\n".join(tail).lower())
-            if classification == "bot" or classification in ytdlp_invocation.COOKIE_TAGS:
+            if classification in ("bot", "rate_limited") or classification in ytdlp_invocation.COOKIE_TAGS:
                 self._raise_for_error(tail, subtitles_only=True)
             raise MediaDownloadError("No subtitles were found for the requested language(s).")
 
@@ -753,6 +754,9 @@ class MediaDownloaderService:
 
         if classification == "disk_full" and dest_dir is not None:
             raise MediaDownloadError(disk_full_message(dest_dir))
+
+        if classification == "rate_limited":
+            raise RateLimitedError(ytdlp_invocation.rate_limit_message(joined_lower))
 
         if classification in ytdlp_invocation.UNAVAILABLE_MESSAGES:
             raise MediaDownloadError(ytdlp_invocation.UNAVAILABLE_MESSAGES[classification])

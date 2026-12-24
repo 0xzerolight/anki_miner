@@ -328,7 +328,7 @@ def classify_error_tail(joined_lower: str) -> str | None:
     Returns ``"bot"`` (login/bot-check wall), one of the three cookie-source
     tags in :data:`_COOKIE_MARKERS` (``"cookie_locked"`` / ``"cookie_decrypt"`` /
     ``"cookie_missing"`` — pass any of them to :func:`cookie_failure_message`),
-    ``"disk_full"``, a key of :data:`UNAVAILABLE_MESSAGES`, ``"format_missing"`` (no matching format), or ``None`` when nothing
+    ``"disk_full"``, ``"rate_limited"`` (see :func:`rate_limit_message`), a key of :data:`UNAVAILABLE_MESSAGES`, ``"format_missing"`` (no matching format), or ``None`` when nothing
     recognizable matched. Each caller maps the classification to its own
     exception type; a caller with additional, service-specific failure
     signatures (e.g. youtube_fetcher's extractor-freshness markers) layers its
@@ -344,6 +344,10 @@ def classify_error_tail(joined_lower: str) -> str | None:
         return "disk_full"
     # Only what yt-dlp gave up on: it also warns about a request it then repeats.
     errors = "\n".join(line for line in joined_lower.splitlines() if line.startswith("error:"))
+    # The sentence is yt-dlp's own (extractor/youtube/_video.py:4072); the status is
+    # what a throttled request, usually the subtitle one, ends in.
+    if "rate-limited by youtube" in joined_lower or "http error 429" in errors:
+        return "rate_limited"
     for marker, tag in _UNAVAILABLE_MARKERS:
         if marker in errors:
             return tag
@@ -370,6 +374,12 @@ def login_with_cookies_message(config: AnkiMinerConfig, site: str, site_again: s
             f"Log in to {site_again} in {browser}, then retry."
         )
     return None
+
+
+def rate_limit_message(joined_lower: str) -> str:
+    """The message for a ``"rate_limited"`` tail; names YouTube only when the tail does."""
+    site = "YouTube" if "youtube" in joined_lower else "The site"
+    return f"{site} is limiting your downloads. Wait up to an hour, then retry."
 
 
 def cookie_failure_message(tag: str, browser: str | None, joined_lower: str, *, platform: str) -> str:
