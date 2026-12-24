@@ -2165,6 +2165,27 @@ def test_resources_page_clears_stale_status_when_download_does_not_start(qtbot, 
     assert wiz.resources_page.download_button.isEnabled()
 
 
+def test_a_refused_download_says_why_on_both_pages(qtbot, wiz_config):
+    """Mining or the prewarm holds the indexed resources: the refusal must be readable."""
+    from anki_miner.gui.widgets.dialogs.setup_wizard import SetupWizard  # noqa: PLC0415
+
+    wiz = SetupWizard(wiz_config)
+    qtbot.addWidget(wiz)
+    wiz._release_resources = lambda: False
+    page = wiz.resources_page
+    done = wiz.done_page
+    done._results = {"ankiconnect": True, "deck": True, "note_type": True, "fields": True, "dictionary": False}
+
+    page._on_download_clicked()
+
+    refusal = "Another task is using the indexed resources"
+    assert refusal in page.status_label.text()
+    assert not page.status_label.isHidden()
+    assert refusal in done.summary_label.text()
+    assert 'href="download"' in done.summary_label.text()
+    assert page.download_button.isEnabled()
+
+
 # ---------------------------------------------------------------------------
 # ResourcesPage: the dictionary is required (D26)
 # ---------------------------------------------------------------------------
@@ -3451,6 +3472,43 @@ def test_rerun_fills_a_note_type_the_user_picks_in_the_wizard(qtbot, monkeypatch
     assert after.anki_note_type == "Lapis"
     assert after.anki_fields["definition"] == "MainDefinition"
     assert after.anki_fields["sentence"] == "Sentence"
+
+
+def test_rerun_restores_the_opened_note_types_mapping_after_a_look_at_another(qtbot, monkeypatch):
+    """Lapis -> Basic -> Lapis on a re-run ends on the user's own Lapis mapping, not the preset."""
+    from anki_miner.gui.widgets.dialogs.setup_wizard import SetupWizard  # noqa: PLC0415
+
+    base = AnkiMinerConfig()
+    fields = dict(base.anki_fields)
+    fields.update({"expression_audio": "", "source": "", "definition": "Glossary", "glossary": ""})
+    config = replace(
+        base,
+        ankiconnect_url="http://127.0.0.1:8765",
+        anki_note_type="Lapis",
+        anki_fields=fields,
+        pitch_category_format="jp",
+        first_run_setup_done=True,
+    )
+    wiz = SetupWizard(config, start_page="anki")
+    qtbot.addWidget(wiz)
+    page = wiz.notetype_page
+    monkeypatch.setattr(page, "_fetch_fields", lambda *a, **kw: None)
+    page._on_notetypes_fetched(["Basic", "Lapis"])
+    page._on_fields_fetched("Lapis", _LAPIS_FIELDS)
+    opened = wiz.working_config()
+
+    page.select_note_type("Basic")
+    page._on_fields_fetched("Basic", ["Front", "Back"])
+    assert wiz.working_config().anki_fields["word"] == "Front"
+    page.select_note_type("Lapis")
+
+    # Closing before Lapis's fields arrive persists this config too.
+    assert wiz.working_config() == opened
+    page._on_fields_fetched("Lapis", _LAPIS_FIELDS)
+    assert wiz.working_config() == opened
+    assert page.isComplete()
+    # Basic's "Fields filled automatically" line does not describe this mapping.
+    assert page.mapping_summary.text() == ""
 
 
 def test_resources_page_activator_stands_down_after_an_in_wizard_language_change(qtbot, wiz_config, monkeypatch):

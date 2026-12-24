@@ -896,7 +896,17 @@ class NoteTypePage(_WizardSection):
         self._notetypes_loaded = False
         # The note type the wizard was opened on: only its mapping is the user's
         # own on a re-run. One they pick here still takes its preset.
-        self._opened_note_type = wizard.working_config().anki_note_type
+        opened = wizard.working_config()
+        self._opened_note_type = opened.anki_note_type
+        self._opened_language = config_language(opened)
+        # Everything a look at another note type rewrites (sanitise, fill).
+        self._opened_mapping: dict[str, Any] = {
+            "anki_fields": opened.anki_fields,
+            "card_type": opened.card_type,
+            "card_type_marker_fields": opened.card_type_marker_fields,
+            "pitch_category_format": opened.pitch_category_format,
+            "bold_target_in_sentence": opened.bold_target_in_sentence,
+        }
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -1005,8 +1015,20 @@ class NoteTypePage(_WizardSection):
 
     def _write_notetype_to_config(self) -> None:
         name = self.current_note_type()
-        if name and name != self._wizard.working_config().anki_note_type:
-            self._wizard.update_working_config(replace(self._wizard.working_config(), anki_note_type=name))
+        config = self._wizard.working_config()
+        if not name or name == config.anki_note_type:
+            return
+        changes: dict[str, Any] = {"anki_note_type": name}
+        # Back on the opened note type after another one: its own mapping comes
+        # back with it, now and not when its fields arrive, because every close
+        # path persists the working config.
+        if (
+            config.first_run_setup_done
+            and name == self._opened_note_type
+            and config_language(config) == self._opened_language
+        ):
+            changes.update(self._opened_mapping)
+        self._wizard.update_working_config(replace(config, **changes))
 
     def stage_current_edits(self) -> None:
         """Stage editor state without fetching note-type fields."""
@@ -1288,6 +1310,7 @@ class NoteTypePage(_WizardSection):
         # close path persists the working config. First runs, a note type picked
         # here and a mapping that does not work yet still fill (D8/D13).
         if config.first_run_setup_done and note_type == self._opened_note_type and self.isComplete():
+            self.mapping_summary.setText("")
             self._update_guidance()
             self._show_field_problem()
             self.completeChanged.emit()
@@ -1516,6 +1539,7 @@ class ResourcesPage(_LiveCheckPage):
         self._download_language: str | None = None
         #: How the last run ended, for the Ready page: "", "failed" or "cancelled".
         self._download_ending = ""
+        self._refusal = ""
         #: The registry's latest detailed line for the running download.
         self._progress_text = ""
         self._registry: TaskRegistry | None = None
@@ -1630,6 +1654,7 @@ class ResourcesPage(_LiveCheckPage):
             # A finished run for the outgoing language describes nothing on screen now.
             self._session = None
             self._download_ending = ""
+            self._refusal = ""
             self._set_status("")
         specs = self.selected_specs()
         if specs:
@@ -1823,6 +1848,7 @@ class ResourcesPage(_LiveCheckPage):
 
         if self._download_running or self._download_waiting:
             return
+        self._refusal = ""
         self._set_status("")
         specs = self.selected_specs()
         if not specs:
@@ -1845,6 +1871,7 @@ class ResourcesPage(_LiveCheckPage):
             release_resources=self._wizard._release_resources,
             task_registry=registry,
             adopt_worker=self._wizard.register_worker,
+            blocked=self._on_download_refused,
             specs=specs,
             show_window=False,
         )
@@ -1862,6 +1889,12 @@ class ResourcesPage(_LiveCheckPage):
             registry.snapshot_changed.connect(self._on_registry_snapshot)
         self._render_progress()
         self.completeChanged.emit()
+        self.download_state_changed.emit()
+
+    def _on_download_refused(self, message: str) -> None:
+        """Mining or the prewarm holds the indexed resources: say so here and on the Ready page."""
+        self._refusal = message
+        self._set_status(_html_text(message))
         self.download_state_changed.emit()
 
     def _waiting_text(self) -> str:
@@ -2025,13 +2058,13 @@ class ResourcesPage(_LiveCheckPage):
             return _html_text(self.tr("Downloads: still running…"))
         if self._download_waiting:
             return _html_text(self._waiting_text())
-        if self._download_ending == "failed":
+        if self._download_ending == "failed" and not self._refusal:
             failed = self.tr("Dictionary: download failed.")
             retry = self.tr("Retry")
             return f'{_html_text(failed)} <a href="download">{_html_text(retry)}</a>'
-        missing = self.tr("Dictionary: not downloaded yet (required)")
+        line = self._refusal or self.tr("Dictionary: not downloaded yet (required)")
         download = self.tr("Download")
-        return f'{_html_text(missing)} <a href="download">{_html_text(download)}</a>'
+        return f'{_html_text(line)} <a href="download">{_html_text(download)}</a>'
 
 
 #: The final page's required checks, in the order they are reported. Optional
