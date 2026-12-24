@@ -716,6 +716,16 @@ def test_unreadable_store_is_reported_without_raising(tmp_path: Path, monkeypatc
     assert "known_words.db: rows=3" in stores
 
 
+def test_store_counts_survive_uri_characters_in_the_data_folder(tmp_path: Path) -> None:
+    home = tmp_path / "anki#1 50%25"
+    home.mkdir()
+    _seed_known_words(home / "known_words.db")
+
+    lines = bundle.collect_store_lines(_seeded_config(home))
+
+    assert lines[0].startswith("known_words.db: rows=3")
+
+
 def test_unreadable_resource_root_is_reported_without_raising(tmp_path: Path, monkeypatch) -> None:
     home = _seed_home(tmp_path, monkeypatch)
     _disable_early_crash_member(monkeypatch, tmp_path)
