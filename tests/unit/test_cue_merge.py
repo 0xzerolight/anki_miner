@@ -66,6 +66,24 @@ class TestEndsSentence:
     def test_the_period_model_applies_where_the_language_declares_it(self, text, rules, expected):
         assert ends_sentence(text, rules) is expected
 
+    @pytest.mark.parametrize(
+        ("text", "rules", "expected"),
+        [
+            ('He said, "I will be back."', EN_RULES, True),
+            ("He said, 'I will be back.'", EN_RULES, True),
+            ("He said, \u2018I will be back.\u2019", EN_RULES, True),
+            ('"I will be back." ', DE_RULES, True),
+            ('"갔습니다."', KO_RULES, True),
+            ('"行きました。"', JA_RULES, True),
+            ('He said, "I will be', EN_RULES, False),
+            ('They call him "Bob"', EN_RULES, False),  # a quoted word is no sentence end
+            ("the soldiers'", EN_RULES, False),  # nor is an apostrophe
+            ('He said, "I will..."', EN_RULES, False),
+        ],
+    )
+    def test_a_closing_quote_does_not_hide_the_sentence_end(self, text, rules, expected):
+        assert ends_sentence(text, rules) is expected
+
 
 class TestAutoLineExpansion:
     def test_terminated_cue_is_its_own_sentence(self):
@@ -145,6 +163,11 @@ class TestAutoLineExpansion:
         entries = _cues("He was a client of...", "Martin Blower.", "Respected solicitor.")
         assert auto_line_expansion(entries, 0, EN_RULES) == (0, 1)
         assert auto_line_expansion(entries, 1, EN_RULES) == (1, 0)
+
+    def test_a_quoted_sentence_stays_on_its_own_cue(self):
+        entries = _cues('He said, "I will be back."', "Then he left the house.")
+        assert auto_line_expansion(entries, 0, EN_RULES) == (0, 0)
+        assert auto_line_expansion(entries, 1, EN_RULES) == (0, 0)
 
 
 class TestMergeBudget:

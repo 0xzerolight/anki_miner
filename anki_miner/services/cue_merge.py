@@ -47,6 +47,12 @@ MAX_MERGED_SECONDS = 30.0
 #: change, not a comma.
 MAX_MERGE_GAP_SECONDS = 2.0
 
+#: Quotes stripped from a cue's tail besides the profile's closers. Profiles
+#: leave them out because the straight ones open and close alike and ``’`` is
+#: also the apostrophe, which matters to the splitter's bracket depth. After a
+#: terminator at the end of a cue they can only close.
+_TAIL_QUOTES = frozenset("\"'’”")
+
 
 def merge_budget_seconds(audio_padding: float) -> float:
     """The window budget for one merge at this ``config.audio_padding``.
@@ -72,7 +78,7 @@ def ends_sentence(text: str, rules: SentenceRules) -> bool:
     """
     terminators, openers, closers, punct, _space_aware, abbreviations = _policy(rules)
     stripped = text.rstrip()
-    while stripped and stripped[-1] in closers:
+    while stripped and (stripped[-1] in closers or stripped[-1] in _TAIL_QUOTES):
         stripped = stripped[:-1].rstrip()
     cut = len(stripped)
     while cut > 0 and stripped[cut - 1] in punct:
