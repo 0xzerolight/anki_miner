@@ -39,6 +39,7 @@ class _FakeWorker:
             "queue_finished",
             "error",
             "book_report",
+            "gpu_fallback",
             "finished",
         ):
             setattr(self, name, MagicMock())
@@ -365,6 +366,15 @@ def test_the_report_line_shows_under_the_book_after_the_run(qtbot, tmp_path):
     ):
         tab._on_sync()  # the next run clears the old report
     assert not tab.report_label.isVisibleTo(tab) and tab.report_label.text() == ""
+
+
+def test_a_dropped_graphics_card_is_logged(qtbot, tmp_path):
+    tab = _make_tab(_make_config(tmp_path), qtbot)
+
+    tab._on_gpu_fallback()
+
+    assert "Transcribing on the processor, which is slower." in tab.log_widget.text_edit.toPlainText()
+    assert tab.issue_banner().current_issue() is None
 
 
 def test_every_run_listens_for_book_reports(qtbot, tmp_path):

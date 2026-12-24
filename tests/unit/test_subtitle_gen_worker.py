@@ -346,8 +346,11 @@ def test_two_file_queue_retries_cpp_after_fallback_and_reuses_ct2(qapp, tmp_path
 
     worker = _make_worker(videos, config, extractor=_FakeExtractor())
     cap = _capture(worker)
+    fallbacks: list[int] = []
+    worker.gpu_fallback.connect(lambda: fallbacks.append(1))
     worker.run()
 
+    assert fallbacks == [1]
     assert cpp_constructions == 2
     assert ct2_constructions == 1
     assert ct2_decodes == 2

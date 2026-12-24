@@ -405,7 +405,14 @@ class SubtitleCreationTab(_ToolTabBase):
             output_dir=out_dir,
             overwrite=self.overwrite_checkbox.isChecked(),
         )
+        worker.gpu_fallback.connect(self._on_gpu_fallback)
         self._start_queue_worker(worker)
+
+    def _on_gpu_fallback(self) -> None:
+        """Say why the run just became slower."""
+        self.log_widget.append_warning(
+            self.tr("The graphics card could not be used. Transcribing on the processor, which is slower.")
+        )
 
     def _collect_single_video_file(self) -> list[Path]:
         """Single-file mode: return [media], or [] on validation failure."""

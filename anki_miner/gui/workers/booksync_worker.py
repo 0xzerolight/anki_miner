@@ -61,6 +61,8 @@ class BookSyncWorker(FileQueueWorker):
 
     #: A finished book's :class:`~anki_miner.services.book_sync.report.BookSyncReport`.
     book_report = pyqtSignal(object)
+    #: The graphics card could not be used, so the run transcribes on the processor (at most once per run).
+    gpu_fallback = pyqtSignal()
 
     def __init__(
         self,
@@ -106,7 +108,7 @@ class BookSyncWorker(FileQueueWorker):
         if len(self._jobs) == 1:
             # One book: every file depends on it, so a load failure fails the run.
             self._start_book(0, raise_on_failure=True)
-        session = Ct2ModelSession()
+        session = Ct2ModelSession(on_gpu_fallback=self.gpu_fallback.emit)
         self._ct2_model_session = session
         try:
             super()._process_queue()

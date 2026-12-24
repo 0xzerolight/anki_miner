@@ -533,9 +533,16 @@ class BookSyncTab(_ToolTabBase):
         self.progress_widget.reset()
 
     def _start_sync_worker(self, worker: BookSyncWorker) -> None:
-        """Connect the per-book report, then hand the worker to the shared launch."""
+        """Connect this tool's own signals, then hand the worker to the shared launch."""
         worker.book_report.connect(self._on_book_report)
+        worker.gpu_fallback.connect(self._on_gpu_fallback)
         self._start_queue_worker(worker)
+
+    def _on_gpu_fallback(self) -> None:
+        """Say why the run just became slower."""
+        self.log_widget.append_warning(
+            self.tr("The graphics card could not be used. Transcribing on the processor, which is slower.")
+        )
 
     def _on_book_report(self, report: object) -> None:
         """One synced book's report line, logged now and shown when the run ends (MS-25)."""

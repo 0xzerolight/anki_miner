@@ -982,6 +982,37 @@ def test_deferred_cuda_failure_routes_the_next_queue_to_whisper_cpp(monkeypatch,
     assert _engine.ct2_cuda_unusable() == "cuDNN kernel launch failed"
 
 
+def test_the_queue_owner_hears_once_that_the_gpu_gave_way_to_the_cpu(monkeypatch, tmp_path):
+    """Both runs of a broken GPU say it; a decode on the reused CPU model does not repeat it."""
+    constructed: list[dict] = []
+    monkeypatch.setattr(_engine, "get_whisper_model_cls", lambda: _recording_model_cls(constructed, cuda_raises=True))
+    monkeypatch.setattr(transcriber, "_preload_cuda_libs", lambda root: None)
+    monkeypatch.setattr(transcriber, "_speech_mask", lambda _audio, _root: None)
+    _fake_ctranslate2(monkeypatch, device_count=1)
+    _make_cpp_route_ready(monkeypatch, False)
+    noted: list[str] = []
+
+    for run in ("first", "second"):
+        session = transcriber.Ct2ModelSession(on_gpu_fallback=lambda run=run: noted.append(run))
+        _run_cpp_transcribe(monkeypatch, tmp_path, device="auto", ct2_model_session=session)
+        _run_cpp_transcribe(monkeypatch, tmp_path, device="auto", ct2_model_session=session)
+
+    assert noted == ["first", "second"]
+
+
+def test_auto_without_a_gpu_is_no_fallback(monkeypatch, tmp_path):
+    monkeypatch.setattr(_engine, "get_whisper_model_cls", lambda: _recording_model_cls([]))
+    monkeypatch.setattr(transcriber, "_speech_mask", lambda _audio, _root: None)
+    _fake_ctranslate2(monkeypatch, device_count=0)
+    _make_cpp_route_ready(monkeypatch, False)
+    noted: list[int] = []
+    session = transcriber.Ct2ModelSession(on_gpu_fallback=lambda: noted.append(1))
+
+    _run_cpp_transcribe(monkeypatch, tmp_path, device="auto", ct2_model_session=session)
+
+    assert noted == []
+
+
 def test_a_missing_standard_model_is_not_recorded_as_a_cuda_failure(monkeypatch, tmp_path):
     """Only the whisper.cpp model is downloaded: 'auto' uses it, and the standard model
     downloaded afterwards still gets the CUDA GPU in the same session."""
