@@ -34,8 +34,9 @@ _BLOCK_TAGS = frozenset({"br", "div", "li", "ol", "ul", "p"})
 #: the stylesheet attach_card_style_block appends to the card definition.
 _SKIPPED_TAGS = frozenset({"rt", "rp", "style", "script"})
 # 1 red / 2 orange / 3 green / 4 blue / 5 grey (surveyed convention, spec 9.1).
-# The hex is the fallback every other note type renders; Anki Miner Note sets
-# per-theme --amn-tone-* values that clear 4.5:1 in both themes. The fallback's
+# The hex is the fallback a note type renders unless it sets --amn-tone-*
+# values of its own; Anki Miner Note sets none and reaches 4.5:1 in both themes
+# through its brightness filter. The fallback's
 # lightness sits in the one band that clears 3.5:1 on BOTH a stock white Anki
 # card and Anki night mode (#2f2f31): a fixed colour cannot adapt to the theme,
 # and 4.5:1 on white would force under 3:1 on night mode.
