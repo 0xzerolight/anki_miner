@@ -650,7 +650,7 @@ class VideoOcrTab(RunOptionsMixin, _ToolTabBase):
     def _on_ocr(self) -> None:
         if not self._engine_is_available or still_running(self.worker_thread):
             return
-        self.clear_screen_issue()
+        self._clear_last_attempt()
         if not self.file_selector.isHidden():
             files = self._collect_single_video_file()
             if not files:

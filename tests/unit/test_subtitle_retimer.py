@@ -18,7 +18,13 @@ import pytest
 
 from anki_miner.exceptions.subtitle import AlassNotFoundError
 from anki_miner.services.retime_reference import RetimeReference
-from anki_miner.services.subtitle_retimer import TMP_SUBDIR_NAME, no_fit_reason, retime_subtitle
+from anki_miner.services.subtitle_retimer import (
+    TMP_SUBDIR_NAME,
+    no_audio_reason,
+    no_fit_reason,
+    no_lines_reason,
+    retime_subtitle,
+)
 from anki_miner.services.sync_engines import SyncResult
 from anki_miner.utils.file_pairing import FilePairMatcher
 
@@ -26,6 +32,7 @@ _FFS = "anki_miner.services.subtitle_retimer.sync_with_ffsubsync"
 _ALASS = "anki_miner.services.subtitle_retimer.sync_with_alass"
 _REF = "anki_miner.services.subtitle_retimer.resolve_reference"
 _DUR = "anki_miner.services.subtitle_retimer.get_media_duration_seconds"
+_NO_AUDIO = "anki_miner.services.subtitle_retimer.has_no_audio"
 _FFPROBE = "anki_miner.services.subtitle_retimer.resolve_ffprobe"
 
 
@@ -83,7 +90,12 @@ def cfg() -> MagicMock:
 @pytest.fixture(autouse=True)
 def quiet_probes():
     """No reference resolution and no ffprobe duration probe by default."""
-    with patch(_REF, return_value=None), patch(_DUR, return_value=None), patch(_FFPROBE, return_value="ffprobe"):
+    with (
+        patch(_REF, return_value=None),
+        patch(_DUR, return_value=None),
+        patch(_FFPROBE, return_value="ffprobe"),
+        patch(_NO_AUDIO, return_value=False),
+    ):
         yield
 
 
@@ -373,6 +385,39 @@ class TestCleaningRoundTrip:
         long_cue = pysubs2.load(str(out_sub)).events[2]
         assert long_cue.start == _starts(5)[2] + 3000
         assert long_cue.end - long_cue.start == 14_000
+
+
+class TestNothingToAlign:
+    def test_a_video_without_audio_fails_without_running_an_engine(self, cfg, video, in_sub, out_sub):
+        with patch(_NO_AUDIO, return_value=True), patch(_FFS) as ffs, patch(_ALASS) as alass:
+            outcome = retime_subtitle(cfg, video, in_sub, out_sub)
+
+        assert not outcome and outcome.reason == no_audio_reason()
+        ffs.assert_not_called()
+        alass.assert_not_called()
+        assert not (out_sub.parent / TMP_SUBDIR_NAME).exists()
+
+    def test_an_embedded_reference_needs_no_audio(self, cfg, video, in_sub, out_sub, tmp_path):
+        reference = RetimeReference(
+            path=_write_sub(tmp_path / "ref.srt", _starts()), kind="subtitle", temp=None, label="track 1"
+        )
+        with (
+            patch(_NO_AUDIO, return_value=True),
+            patch(_REF, return_value=reference),
+            patch(_FFS, side_effect=_fake_engine(1500)),
+            patch(_ALASS, side_effect=_fake_engine(1500)),
+        ):
+            assert retime_subtitle(cfg, video, in_sub, out_sub)
+
+    def test_an_empty_subtitle_fails_without_running_an_engine(self, cfg, video, out_sub, tmp_path):
+        empty = tmp_path / "empty.srt"
+        empty.touch()
+        with patch(_FFS) as ffs, patch(_ALASS) as alass:
+            outcome = retime_subtitle(cfg, video, empty, out_sub)
+
+        assert not outcome and outcome.reason == no_lines_reason()
+        ffs.assert_not_called()
+        alass.assert_not_called()
 
 
 class TestCommit:

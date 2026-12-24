@@ -49,6 +49,7 @@ from anki_miner.languages.registry import config_language, get_profile
 from anki_miner.services.retime_reference import ReferenceOverride, resolve_reference, subtitle_file_reference
 from anki_miner.services.subtitle_cleaner import (
     clean_for_alignment,
+    has_no_lines,
     map_deltas_back,
     transcode_for_alignment,
 )
@@ -56,7 +57,7 @@ from anki_miner.services.sync_engines import SyncResult
 from anki_miner.services.sync_engines.alass_engine import sync_with_alass
 from anki_miner.services.sync_engines.ffsubsync_engine import sync_with_ffsubsync
 from anki_miner.services.sync_validator import validate_candidate
-from anki_miner.utils.audio_track_detector import get_media_duration_seconds
+from anki_miner.utils.audio_track_detector import get_media_duration_seconds, has_no_audio
 from anki_miner.utils.ffmpeg_resolver import resolve_ffprobe
 from anki_miner.utils.file_utils import bounded_output_name
 from anki_miner.utils.i18n import tr_format
@@ -136,6 +137,16 @@ def no_fit_reason() -> str:
     )
 
 
+def no_audio_reason() -> str:
+    """The :attr:`RetimeOutcome.reason` when the video offers neither a subtitle track nor audio to align against."""
+    return QCoreApplication.translate("SubtitleRetimer", "This video has no audio track.")
+
+
+def no_lines_reason() -> str:
+    """The :attr:`RetimeOutcome.reason` when the subtitle to retime is empty."""
+    return QCoreApplication.translate("SubtitleRetimer", "The subtitle file has no lines.")
+
+
 def retime_subtitle(
     config,
     video: Path,
@@ -176,6 +187,17 @@ def retime_subtitle(
         log_cb: Called with human-readable progress/decision lines.
     """
     logger.info("retime: %s <- %s (out %s)", video.name, in_sub.name, out_sub.name)
+    # The user's subtitle is decoded with the mining language's ladder, not
+    # the built-in Japanese one: the original map_deltas_back reads is what
+    # gets saved, so a Chinese file that lost its gb18030/big5 legs is
+    # mojibake on disk.
+    profile = get_profile(config_language(config))
+    if has_no_lines(
+        in_sub,
+        encodings=profile.import_encodings,
+        **script_check_kwarg(profile.import_encodings, profile.script),
+    ):
+        return RetimeOutcome(ok=False, reason=no_lines_reason())
     tmp_dir = out_sub.parent / TMP_SUBDIR_NAME
     tmp_key = tmp_dir.resolve()
     temps: list[Path] = []
@@ -205,16 +227,13 @@ def retime_subtitle(
             )
         if _cancelled(cancel_event):
             return RetimeOutcome(ok=False, cancelled=True, reason="cancelled")
+        if reference is None and has_no_audio(video, resolve_ffprobe(config)):
+            return RetimeOutcome(ok=False, reason=no_audio_reason())
 
         reference_label = reference.label if reference is not None else "raw video"
         reference_path = reference.path if reference is not None else video
         sub_reference = reference is not None and reference.kind == "subtitle"
 
-        # The user's subtitle is decoded with the mining language's ladder, not
-        # the built-in Japanese one: the original map_deltas_back reads is what
-        # gets saved, so a Chinese file that lost its gb18030/big5 legs is
-        # mojibake on disk.
-        profile = get_profile(config_language(config))
         align_suffix = _alignment_suffix(in_sub)
         cleaned = clean_for_alignment(
             in_sub,

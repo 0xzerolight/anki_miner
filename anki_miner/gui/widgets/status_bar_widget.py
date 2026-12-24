@@ -28,6 +28,9 @@ OPERATION_EXPIRY_MS = 8000
 #: pushed the badges off the right edge at the 1024px window minimum (Z.5).
 TASK_STRIP_MAX_SHARE = 0.5
 
+#: Main tabs whose runs mine words and report them in the operation message.
+_MINING_TABS = frozenset({"video", "audiobook", "reading"})
+
 
 def _health_presentation(state: bool | None, *, unknown: str, ok: str, failed: str) -> tuple[str, str]:
     """Map a tri-state dependency health value to (badge status, tooltip).
@@ -92,6 +95,9 @@ class StatusBarWidget(QStatusBar):
         # run_token) and nothing else. Not progress state: the numbers are
         # re-read from the registry on every repaint.
         self._displayed_run: tuple[str, int] | None = None
+        # Newest mining run seen, so its first snapshot clears the note before it.
+        self._last_mining_token = 0
+        self._operation_is_ongoing = False
         # The strip's whole line, kept so a resize can re-elide it.
         self._task_line_text = ""
         self._setup_ui()
@@ -185,14 +191,29 @@ class StatusBarWidget(QStatusBar):
         """
         return self._displayed_run
 
-    def _on_task_snapshot_changed(self, _task_id: str) -> None:
+    def _on_task_snapshot_changed(self, task_id: str) -> None:
         """Any task changing re-resolves the whole strip.
 
         Deliberately not "update the task that changed": the count, the named
         run and the clock are one rendering of the registry's current state, and
         patching a line in place is how a view starts to disagree with it.
         """
+        self._clear_note_of_earlier_run(task_id)
         self._refresh_tasks()
+
+    def _clear_note_of_earlier_run(self, task_id: str) -> None:
+        """A mining run that just started drops the last note, which would read as its own.
+
+        A line about work still going on (``transient=False``) stays.
+        """
+        snapshot = self._task_registry.snapshot(task_id) if self._task_registry is not None else None
+        if snapshot is None or snapshot.owner.main_tab not in _MINING_TABS:
+            return
+        if snapshot.run_token <= self._last_mining_token:
+            return
+        self._last_mining_token = snapshot.run_token
+        if not self._operation_is_ongoing:
+            self.clear_operation()
 
     def _refresh_tasks(self) -> None:
         """Repaint the strip from the registry."""
@@ -308,6 +329,7 @@ class StatusBarWidget(QStatusBar):
                 otherwise left the bar reading "Ready" while it ran.
         """
         self._operation_timer.stop()
+        self._operation_is_ongoing = not transient
         self._render_operation(message, level)
 
         # Errors stay put; so does active work. Everything else is a transient
@@ -318,6 +340,7 @@ class StatusBarWidget(QStatusBar):
     def clear_operation(self) -> None:
         """Revert to the idle message. Safe to call repeatedly."""
         self._operation_timer.stop()
+        self._operation_is_ongoing = False
         # Literal, not a constant: Qt extracts translatable strings
         # statically, so tr(SOME_CONST) yields no catalog entry.
         # "Ready" beside a running job would contradict it, so the strip speaks alone.

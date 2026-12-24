@@ -303,6 +303,38 @@ class TestEnvelopeChrome:
         assert indent == 0
 
 
+def folded(name: str, content: str, attrs: str = "") -> str:
+    """One section of a Wiktionary row, as the renderer stores it."""
+    return (
+        f'<details class="gloss-sc-details" data-sc-content="details-entry-{name}"{attrs}>'
+        f'<summary class="gloss-sc-summary">{name}</summary><div class="gloss-sc-div">{content}</div></details>'
+    )
+
+
+class TestFoldedSections:
+    """What the card shows closed is left out of the pane, which cannot fold it."""
+
+    GLOSSES = '<ol class="gloss-sc-ol" data-sc-content="glosses"><li class="gloss-sc-li">metre</li></ol>'
+
+    def wty(self, *sections: str) -> str:
+        preamble = f'<div class="gloss-sc-div" data-sc-content="preamble">{"".join(sections)}</div>'
+        return envelope(f'<div class="gloss-sc-div">{preamble}</div>{self.GLOSSES}', name="wty-ro-en")
+
+    def test_the_meaning_is_the_first_line(self, qapp):
+        entry = self.wty(folded("Grammar", "metru m (plural metri)"), folded("Etymology", "From French mètre."))
+        assert [text for _, _, text in blocks(adapt_entry(entry))] == ["metre"]
+
+    def test_a_nested_section_goes_with_its_parent(self):
+        adapted = adapt_entry(self.wty(folded("Etymology", "tree " + folded("Tree", "Latin") + " tail")))
+        assert "tail" not in adapted and "<details" not in adapted and "metre" in adapted
+
+    def test_a_section_the_card_shows_open_stays(self):
+        assert "metru m" in adapt_entry(self.wty(folded("Grammar", "metru m", ' open=""')))
+
+    def test_an_entry_of_folded_sections_only_is_shown_whole(self):
+        assert "metru m" in adapt_entry(envelope(folded("Grammar", "metru m")))
+
+
 class TestTransformContract:
     @LIST_FORMS
     def test_adapting_twice_changes_nothing(self, entry):

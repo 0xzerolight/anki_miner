@@ -122,7 +122,7 @@ def _transcribe_one(
     )
     if result.status is SubtitleGenStatus.CANCELLED:
         raise ApiError(CANCELLED, CANCELLED_MESSAGE)
-    if result.status is SubtitleGenStatus.EXTRACTION_FAILED:
+    if result.status in (SubtitleGenStatus.EXTRACTION_FAILED, SubtitleGenStatus.NO_AUDIO):
         code = VIDEO_UNREADABLE if episode.is_video else AUDIO_UNREADABLE
         raise ApiError(code, f"The audio could not be extracted from {media}")
     if result.status is SubtitleGenStatus.NO_SPEECH:

@@ -353,7 +353,7 @@ class BookSyncTab(_ToolTabBase):
             return
 
         # A fresh attempt supersedes the complaint about the last one (D24).
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         if not self.file_selector.isHidden():
             # Single-file mode: no directory scan, stays synchronous.

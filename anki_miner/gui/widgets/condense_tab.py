@@ -252,6 +252,8 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
             return self.tr("The subtitles inside this file could not be read. Choose a subtitle file.")
         if status is CondenseStatus.NO_DIALOGUE:
             return self.tr("No dialogue found in the subtitles for this file.")
+        if status is CondenseStatus.NO_AUDIO:
+            return self.tr("This file has no audio track.")
         return None
 
     def _offset_ms(self) -> int:
@@ -872,7 +874,7 @@ class CondenseTab(RunOptionsMixin, _ToolTabBase):
         # refusal ("Choose a media file first") and a problem the previous run
         # logged through `_ToolTabBase._on_log_problem`, which nothing else ever
         # cleared. After the reentrancy guard, before anything that re-raises.
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         # Clear the log before collecting: pair collection logs the pairing
         # summary ("Matched N of M") we must not wipe afterwards.

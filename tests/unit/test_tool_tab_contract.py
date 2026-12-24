@@ -565,6 +565,20 @@ def test_a_finished_run_states_its_completion_in_the_pinned_bar(spec, qtbot, tmp
     assert tab.action_bar.stage_label.full_text == tab._strings.complete_line(1)
 
 
+@pytest.mark.parametrize("spec", _RUN_TABS, ids=_spec_id)
+def test_a_refused_run_drops_the_last_result(spec, qtbot, tmp_path):
+    """The banner's refusal must not stand above the line of the run before."""
+    tab = _make_tab(spec, qtbot, tmp_path)
+    tab.action_bar.set_last_result("Complete")
+    assert tab.action_bar.stage_label.full_text == "Complete"
+
+    with _patched(spec.run_patches):
+        getattr(tab, spec.primary).click()  # nothing chosen: refused
+
+    assert tab.issue_banner().current_issue() is not None
+    assert tab.action_bar.stage_label.full_text == ""
+
+
 class _NumerusRecorder(QTranslator):
     """Passes every string through untouched and records the count tr() was given."""
 

@@ -3,6 +3,7 @@
 import json
 import logging
 import subprocess
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -16,6 +17,7 @@ from anki_miner.utils.audio_track_detector import (
     find_japanese_audio_stream,
     get_media_duration_seconds,
     get_primary_video_codec,
+    has_no_audio,
     has_video_stream,
     list_audio_streams,
     list_subtitle_streams,
@@ -59,6 +61,19 @@ def _mock_proc(returncode: int = 0, stdout: str = "", stderr: str = "") -> Magic
 @pytest.fixture
 def video_file(tmp_path):
     return tmp_path / "episode.mkv"
+
+
+@pytest.mark.parametrize(
+    ("proc", "expected"),
+    [
+        ({"stdout": '{"streams": []}'}, True),
+        ({"stdout": '{"streams": [{"index": 1}]}'}, False),
+        ({"stdout": "", "returncode": 1}, False),
+    ],
+)
+def test_has_no_audio_needs_a_probe_that_worked(proc, expected):
+    with patch(f"{MODULE}.subprocess.run", return_value=_mock_proc(**proc)):
+        assert has_no_audio(Path("v.mkv")) is expected
 
 
 class TestFindJapaneseAudioStream:

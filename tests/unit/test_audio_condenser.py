@@ -1686,6 +1686,18 @@ def test_condense_one_condense_failed(tmp_path):
     assert result.status is CondenseStatus.CONDENSE_FAILED
 
 
+def test_condense_one_names_a_file_without_audio(tmp_path, monkeypatch):
+    monkeypatch.setattr("anki_miner.services.audio_condenser.has_no_audio", lambda *_a: True)
+    media = tmp_path / "Silent.mkv"
+    media.write_bytes(b"")
+    sub = _write_srt(tmp_path / "explicit.srt", [(1000, 2000, "hi")])
+    svc = _StubCondenser(condense_result=False)
+
+    result = condense_one(svc, _make_config(tmp_path), media, sub, tmp_path / "o.mp3")
+
+    assert result.status is CondenseStatus.NO_AUDIO
+
+
 def test_condense_one_carries_the_ffmpeg_failure_reason(tmp_path):
     """CONDENSE_FAILED must say WHY — it covers three unrelated faults."""
     media = tmp_path / "ep01.mkv"

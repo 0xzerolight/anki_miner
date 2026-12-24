@@ -392,3 +392,33 @@ class TestExistingBehaviourSurvives:
 
         assert widget.task_button.isHidden()
         assert widget.displayed_run is None
+
+
+class TestANewMiningRunDropsTheOldNote:
+    """The last run's message must not read as the new run's result."""
+
+    MINING = CapabilityTarget("reading", "novels")
+
+    def test_the_note_goes_when_a_mining_run_starts(self, bar, registry):
+        bar.set_operation("No words found in this document", "error")
+
+        registry.start(_spec("reading.novels", "Novels mining", self.MINING), now=0.0)
+
+        assert bar.operation_label.full_text == "Ready"
+
+    def test_a_note_of_the_run_itself_stays(self, bar, registry):
+        handle = registry.start(_spec("reading.novels", "Novels mining", self.MINING), now=0.0)
+        bar.set_operation("Found 12 words", "info")
+
+        handle.count(current=1, total=2, detail="", now=1.0)
+
+        assert bar.operation_label.full_text == "Found 12 words"
+
+    def test_work_still_going_on_and_other_runs_leave_it(self, bar, registry):
+        bar.set_operation("Preparing the JMdict dictionary…", transient=False)
+        registry.start(_spec("reading.novels", "Novels mining", self.MINING), now=0.0)
+        assert bar.operation_label.full_text == "Preparing the JMdict dictionary…"
+
+        bar.set_operation("Downloading dictionary updates…")
+        registry.start(_spec(), now=1.0)
+        assert bar.operation_label.full_text == "Downloading dictionary updates…"

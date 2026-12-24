@@ -139,6 +139,8 @@ class SubtitleCreationTab(_ToolTabBase):
     def _item_status_summary(self, status: object) -> str | None:
         if status is SubtitleGenStatus.EXTRACTION_FAILED:
             return self.tr("The audio in this file could not be read.")
+        if status is SubtitleGenStatus.NO_AUDIO:
+            return self.tr("This file has no audio track.")
         return None
 
     # ------------------------------------------------------------------
@@ -350,7 +352,7 @@ class SubtitleCreationTab(_ToolTabBase):
         # the previous run logged through `_ToolTabBase._on_log_problem`, which
         # nothing else ever cleared. After the reentrancy guard, before anything
         # that re-raises.
-        self.clear_screen_issue()
+        self._clear_last_attempt()
 
         if not self.file_selector.isHidden():
             # Single-file mode: no directory scan, stays synchronous.

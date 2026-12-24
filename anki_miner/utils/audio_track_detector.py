@@ -315,6 +315,12 @@ def get_media_duration_seconds(video_path: Path, ffprobe_cmd: str = "ffprobe") -
     return duration if duration > 0 else None
 
 
+def has_no_audio(video_path: Path, ffprobe_cmd: str = "ffprobe") -> bool:
+    """Whether ffprobe read *video_path* and found no audio stream; a failed probe is False."""
+    data = _run_ffprobe_json(video_path, "a", ffprobe_cmd)
+    return data is not None and not data.get("streams")
+
+
 def list_audio_streams(video_path: Path, ffprobe_cmd: str = "ffprobe") -> list[AudioStream]:
     """Probe a video file with ffprobe and return all audio streams.
 
