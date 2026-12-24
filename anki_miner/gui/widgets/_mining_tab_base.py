@@ -460,7 +460,7 @@ class MiningTabBase(RunOptionsMixin, TaskPublisherMixin, ScreenIssueHost, QWidge
             return
         try:
             snapshot = self.queue_snapshot()  # type: ignore[attr-defined]
-        except Exception:
+        except Exception:  # noqa: BLE001 — bucket A: the saved queue keeps its last state.
             logger.exception("Could not read the queue on %s", type(self).__name__)
             return
         queue_state_store.save(snapshot)

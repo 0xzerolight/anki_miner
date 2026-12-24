@@ -163,6 +163,7 @@ def has_no_lines(
     except pysubs2.exceptions.FormatAutodetectionError:
         return True
     except Exception:  # noqa: BLE001 — an unparsable input still goes to the engines as-is
+        logger.debug("Could not read %s to count its lines", path.name, exc_info=True)
         return False
     return all(event.is_comment for event in subs.events)
 
