@@ -139,6 +139,18 @@ def test_one_pick_per_video_for_the_processor_life(test_config, mock_services, t
     assert sum("ep01.en.srt" in message for message in _infos(presenter)) == 1
 
 
+def test_an_episode_without_new_words_never_probes(test_config, mock_services, tmp_path):
+    # An embedded track is read out of the whole video file; nothing to mine must not pay for it.
+    config = replace(test_config, secondary_subtitle_enabled=True)
+    _wire(mock_services, [make_word("食べる", start_time=1.0)])
+    mock_services["word_filter"].filter_unknown.return_value = []
+    proc = build_processor(config, **mock_services)
+    with patch(_PICK) as pick:
+        result = proc.process_episode(tmp_path / "ep01.mkv", tmp_path / "ep01.ass")
+    pick.assert_not_called()
+    assert result.new_words_found == 0
+
+
 def test_no_track_found_leaves_the_field_empty_and_says_nothing(test_config, mock_services, tmp_path):
     config = replace(test_config, secondary_subtitle_enabled=True)
     _wire(mock_services, [make_word("食べる", start_time=1.0)])
@@ -176,7 +188,7 @@ def test_the_youtube_inner_run_does_not_auto_pick(test_config, mock_services, tm
 
 
 @pytest.mark.parametrize("by_event", [True, False])
-def test_stop_during_the_pick_ends_the_run_before_filtering(test_config, mock_services, tmp_path, by_event):
+def test_stop_during_the_pick_ends_the_run_before_extraction(test_config, mock_services, tmp_path, by_event):
     # Single mining cancels through the event, the batch queue through processor.cancel().
     config = replace(test_config, secondary_subtitle_enabled=True)
     _wire(mock_services, [make_word("食べる", start_time=1.0)])
@@ -195,7 +207,7 @@ def test_stop_during_the_pick_ends_the_run_before_filtering(test_config, mock_se
     with patch(_PICK, side_effect=_pick):
         result = proc.process_episode(tmp_path / "ep01.mkv", tmp_path / "ep01.ass", cancel_event=event)
     assert result.errors == [CANCELLED_ERROR]
-    mock_services["word_filter"].filter_unknown.assert_not_called()
+    mock_services["media_extractor"].extract_media_batch.assert_not_called()
     assert seen == [False, True]
     # The stopped pick is no answer: a later run on this processor looks again.
     assert tmp_path / "ep01.mkv" not in proc._auto_translations
