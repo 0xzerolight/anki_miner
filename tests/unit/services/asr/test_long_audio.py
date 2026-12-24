@@ -428,6 +428,35 @@ def test_a_language_switch_transcribes_again(tmp_path, monkeypatch, cache_dir):
     assert len(list(cache_dir.iterdir())) == 2
 
 
+def test_a_transcript_made_without_silence_removal_is_redone_once_it_is_installed(tmp_path, monkeypatch, cache_dir):
+    """The first run had no speech mask, so its cues can hold music garbage the installed pack would drop."""
+    from anki_miner.services.asr import transcriber
+
+    media = _real_media(tmp_path)
+    calls: list = []
+    _patch_transcribe(monkeypatch, record=calls)
+
+    def _run() -> None:
+        transcribe_media(
+            _make_config(tmp_path),
+            _FakeExtractor(total_s=20.0),
+            media,
+            probe_duration=lambda p: 20.0,
+            use_cache=True,
+        )
+
+    monkeypatch.setattr(transcriber, "vad_available", lambda onnx_pack_root=None: False)
+    _run()
+    _run()
+    assert len(calls) == 1  # still not installed: the saved transcript is as good as it gets
+
+    monkeypatch.setattr(transcriber, "vad_available", lambda onnx_pack_root=None: True)
+    _run()
+    assert len(calls) == 2
+    _run()
+    assert len(calls) == 2  # the entry made with the mask is reused
+
+
 def test_an_empty_or_cancelled_transcript_is_not_saved(tmp_path, monkeypatch, cache_dir):
     record: list = []
     _patch_transcribe(monkeypatch, record=record, per_window=lambda d: [])

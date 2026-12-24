@@ -66,14 +66,20 @@ def cache_key(media_path: Path, *, model: str, language: str) -> str | None:
     return f"{digest.hexdigest()[:32]}-{_UNSAFE.sub('_', model)}-{_UNSAFE.sub('_', language)}"
 
 
-def load_transcript(key: str) -> list[Segment] | None:
-    """The stored segments for ``key``, or None on a miss (absent, unreadable, stale or malformed)."""
+def load_transcript(key: str, *, speech_mask: bool = False) -> list[Segment] | None:
+    """The stored segments for ``key``, or None on a miss (absent, unreadable, stale or malformed).
+
+    ``speech_mask`` says silence removal can run now: an entry saved without it
+    is then a miss, because its cues can hold the music garbage the mask drops.
+    """
     path = cache_root() / f"{key}.json"
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError):
         return None
     if not isinstance(payload, dict) or payload.get("format") != CACHE_FORMAT:
+        return None
+    if speech_mask and not payload.get("speech_mask"):
         return None
     raw = payload.get("segments")
     if not isinstance(raw, list):
@@ -93,10 +99,17 @@ def load_transcript(key: str) -> list[Segment] | None:
     return segments
 
 
-def store_transcript(key: str, segments: list[Segment]) -> None:
-    """Save ``segments`` under ``key`` atomically. A failure is logged, never raised."""
+def store_transcript(key: str, segments: list[Segment], *, speech_mask: bool = False) -> None:
+    """Save ``segments`` under ``key`` atomically. A failure is logged, never raised.
+
+    ``speech_mask``: silence removal could run when they were transcribed.
+    """
     root = cache_root()
-    payload = {"format": CACHE_FORMAT, "segments": [[s, e, t] for s, e, t in segments]}
+    payload = {
+        "format": CACHE_FORMAT,
+        "speech_mask": speech_mask,
+        "segments": [[s, e, t] for s, e, t in segments],
+    }
     try:
         root.mkdir(parents=True, exist_ok=True)
         with atomic_write_path(root / f"{key}.json") as staged:
