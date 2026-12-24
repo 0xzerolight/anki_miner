@@ -27,6 +27,13 @@ def test_natural_sort_mixed_chunks():
     assert natural_sort_key("ch3-p12") == ["ch", 3, "-p", 12, ""]
 
 
+def test_natural_sort_takes_circled_and_superscript_digits_as_text():
+    """``str.isdigit`` is true for them, but ``int()`` refuses them."""
+    assert natural_sort_key("①") == ["①"]
+    assert natural_sort_key("10②") == ["", 10, "②"]
+    assert sorted(["②", "1", "①"], key=natural_sort_key) == ["1", "①", "②"]
+
+
 def test_junk_names_is_frozenset():
     assert isinstance(JUNK_NAMES, frozenset)
 
