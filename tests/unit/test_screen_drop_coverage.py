@@ -297,6 +297,18 @@ class TestBackfillRefusesEverything:
 
         assert backfill_tab.status_label.text() == ""
 
+    def test_a_finished_runs_receipt_comes_back_when_the_drag_leaves(self, backfill_tab, tmp_path):
+        """The bar is the only place the run's counts are stated."""
+        episode = tmp_path / "ep01.mkv"
+        episode.touch()
+        backfill_tab._set_run_line("Updated 3 notes.")
+
+        _enter(backfill_tab, _mime(urls=(_local(episode),)))
+        assert backfill_tab.status_label.text() == "Card Backfill works on the selected Anki deck."
+        backfill_tab.dragLeaveEvent(QDragLeaveEvent())
+
+        assert backfill_tab.status_label.text() == "Updated 3 notes."
+
 
 # ---------------------------------------------------------------------------
 # Anki Deck: the deck is picked from Anki, never dropped
