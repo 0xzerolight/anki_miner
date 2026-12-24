@@ -822,6 +822,11 @@ _READING_CONTEXT: tuple[_ReadingRow, ...] = (
     _reading_row("私", ("代名詞",), "ワタクシ", "ワタシ"),
     # 明日: the tagger says the formal あす; a card takes the everyday あした.
     _reading_row("明日", _NOUN_POS, "アス", "アシタ"),
+    # 今日: the tagger says こんにち directly before some nouns (今日学校で,
+    # 今日会社を); a word of its own is きょう. こんにち stays before a suffix
+    # (今日的, 今日性).
+    _reading_row("今日", _NOUN_POS, "コンニチ", "コンニチ", after="[的性風]"),
+    _reading_row("今日", _NOUN_POS, "コンニチ", "キョウ"),
     # 日本: the tagger says にっぽん; 日本語, 日本人 and 日本一 follow the token.
     # 大日本 keeps にっぽん.
     _reading_row("日本", _NOUN_POS, "ニッポン", "ニッポン", before="大$"),
@@ -948,6 +953,10 @@ _READING_CONTEXT: tuple[_ReadingRow, ...] = (
         "|(?:ボタン|ホック|ファスナー|ピン|クリップ|鳥|蝶|虫|蜂|蝉|ハエ)(?:が|は|も))$",
     ),
     _reading_row("留まる", ("動詞",), "トマ", "トドマ", base=True),
+    # 隙: the tagger says the obsolete ひま before some に (見た隙に); it is すき.
+    _reading_row("隙", _NOUN_POS, "ヒマ", "スキ"),
+    # 下手: the tagger says しもて (stage left) in 下手をすれば, where it is へた.
+    _reading_row("下手", _NOUN_POS, "シモテ", "ヘタ", after="を[すし打]"),
     # 空く: すく, to get empty, of the stomach (お腹が空いた); あく elsewhere (席が空いた).
     _reading_row("空く", ("動詞",), "ア", "ス", base=True, before="(?:お腹|腹|おなか|小腹)(?:が|も|を|は|の)?$"),
     # 開く: あく of what opens by itself (穴, ドア, 窓, 鍵, 店, with が or no

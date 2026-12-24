@@ -91,6 +91,9 @@ _LISTED_READINGS: dict[str, set[str]] = {
     "空く": {"すく", "あく"},
     "開く": {"あく", "ひらく"},
     "体": {"からだ", "たい", "てい"},
+    "今日": {"きょう", "こんにち"},
+    "隙": {"すき", "ひま"},
+    "下手": {"へた", "したて", "しもて"},
 }
 
 
@@ -466,3 +469,33 @@ class TestWhatTime:
 
     def test_itsu_is_untouched(self) -> None:
         assert _kana("何時から始まる", "何時") == ["イツ"]
+
+
+@needs_tagger
+class TestTodayBesideANoun:
+    """今日 is きょう wherever it stands as a word; こんにち stays in 今日的 and 今日性."""
+
+    @pytest.mark.parametrize(
+        "sentence",
+        ["今日学校へ行った", "今日会社で寝た", "今日 先生が来た", "今日英語を習う", "今日一限だけ出た", "今日は休みだ"],
+    )
+    def test_kyou_on_the_card_and_in_the_sentence(self, sentence: str) -> None:
+        word = _words(sentence)["今日"]
+        assert word.expression_reading == "きょう"
+        assert "今日[きょう]" in word.sentence_furigana
+
+    @pytest.mark.parametrize("sentence", ["今日的な課題", "今日性がある"])
+    def test_konnichi_before_a_suffix(self, sentence: str) -> None:
+        assert _kana(sentence, "今日") == ["コンニチ"]
+
+    @pytest.mark.parametrize(
+        ("sentence", "surface", "kana"),
+        [
+            ("皆が横を見た隙に私は逃げた", "隙", "スキ"),
+            ("隙がない", "隙", "スキ"),
+            ("俺は下手をすればクビだ", "下手", "ヘタ"),
+            ("歌が下手だ", "下手", "ヘタ"),
+        ],
+    )
+    def test_an_opening_and_a_blunder(self, sentence: str, surface: str, kana: str) -> None:
+        assert _kana(sentence, surface) == [kana]
