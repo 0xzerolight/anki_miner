@@ -54,7 +54,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QCoreApplication, Qt
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import QBoxLayout, QListWidget, QListWidgetItem
 
@@ -1053,7 +1053,13 @@ class _ListQueueMiningTabBase(_QueueMiningTabBase):
         else:
             # The model's default is untranslated (it has no tr context); the
             # row and the log are UI, so the fallback is translated here.
-            message = str(error) if error is not None else result_error_text(result, default=self.tr("Mining failed"))
+            message = (
+                str(error)
+                if error is not None
+                else result_error_text(
+                    result, default=QCoreApplication.translate("_ListQueueMiningTabBase", "Mining failed")
+                )
+            )
             item.status = self._status_error
             item.cards_created = cards
             item.error_message = message

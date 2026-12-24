@@ -32,11 +32,13 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
-from PyQt6.QtCore import QThread
+from PyQt6.QtCore import QThread, QTranslator
 
 from anki_miner.config import AnkiMinerConfig
 from anki_miner.gui.widgets.audiobook_tab import AudiobookTab
 from anki_miner.models.mining_queue import ReadyItemStatus
+
+DE_QM = Path(__file__).resolve().parents[2] / "anki_miner" / "gui" / "resources" / "translations" / "anki_miner_de.qm"
 
 
 class _BlockingQueueWorker(QThread):
@@ -1072,3 +1074,20 @@ class TestCachedProcessorVocabulary:
         tab._on_mine_clicked()
 
         processor.anki_service.invalidate_existing_vocabulary_cache.assert_called_once_with()
+
+
+def test_base_class_failure_lines_are_translated(tab, qapp, tmp_path):
+    """``self.tr()`` in a base class looks up the runtime class name, which holds neither string."""
+    item = _add_pair(tab, tmp_path)
+    tab._on_mine_clicked()
+    translator = QTranslator()
+    assert translator.load(str(DE_QM)) is True
+    qapp.installTranslator(translator)
+    try:
+        tab._on_progress_error("食べる", "x")
+        tab._on_item_finished(0, None, None, 1)
+    finally:
+        qapp.removeTranslator(translator)
+
+    assert "Fehlgeschlagen: 食べる — x" in tab.log_widget.text_edit.toPlainText()
+    assert item.error_message == "Mining fehlgeschlagen"
