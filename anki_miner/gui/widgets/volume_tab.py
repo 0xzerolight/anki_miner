@@ -292,7 +292,7 @@ class VolumeTab(_AnkiPlanTabBase):
         if count := plan.skip_count(SkipReason.MISSING):
             parts.append(self.tr("%n clip(s) skipped — not in Anki's media.", "", count))
         if count := plan.skip_count(SkipReason.UNREADABLE):
-            parts.append(self.tr("%n clip(s) skipped — could not be read (see log).", "", count))
+            parts.append(self.tr("%n clip(s) skipped — could not be read.", "", count))
         return " ".join(parts)
 
     # ------------------------------------------------------------------
@@ -320,11 +320,11 @@ class VolumeTab(_AnkiPlanTabBase):
         self._drop_plan()
         parts = []
         if result.failed:
-            parts.append(
-                self.tr(
-                    "Finished with errors — see log. %n clip(s) could not be replaced; scan again to retry.",
-                    "",
-                    len(result.failed),
+            parts.append(self.tr("Finished with errors."))
+            self.show_screen_issue(
+                ScreenIssue(
+                    summary=self.tr("%n clip(s) could not be replaced; scan again to retry.", "", len(result.failed)),
+                    details="\n".join(result.failed),
                 )
             )
             self._run_failed = True

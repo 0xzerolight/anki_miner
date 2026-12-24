@@ -778,7 +778,7 @@ class CardBackfillTab(RunOptionsMixin, _AnkiPlanTabBase):
         if result.skipped_stale:
             parts.append(self.tr("%n skipped — changed or deleted since the scan.", "", result.skipped_stale))
         if result.tagged < result.notes_updated:
-            parts.append(self.tr("Tagging failed for some notes (see log)."))
+            parts.append(self.tr("Tagging failed for some notes."))
         if result.failed:
             parts.append(
                 self.tr("%n note update(s) were not confirmed by Anki; scan again to retry.", "", result.failed)
