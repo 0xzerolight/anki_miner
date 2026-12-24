@@ -32,6 +32,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from anki_miner.gui.resources.styles import SPACING
 from anki_miner.gui.utils.qt_helpers import add_min_max_buttons
 from anki_miner.gui.widgets.base.vertical_scroll_area import VerticalScrollArea
 from anki_miner.utils.i18n import tr_format
@@ -69,6 +70,9 @@ class _TrackPickerDialog(QDialog):
         self._track_scroll: VerticalScrollArea | None = None
 
         layout = QVBoxLayout(self)
+        # The same frame as every other dialog (EnhancedDialog).
+        layout.setContentsMargins(SPACING.lg, SPACING.lg, SPACING.lg, SPACING.lg)
+        layout.setSpacing(SPACING.sm)
 
         if len(streams) == 0:
             self._build_zero_track(layout)
@@ -127,6 +131,8 @@ class _TrackPickerDialog(QDialog):
         layout.addWidget(QLabel(self._zero_track_text()))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.accept)
+        layout.addStretch()
+        layout.addSpacing(SPACING.sm)
         layout.addWidget(buttons)
 
     def _build_single_track(self, layout: QVBoxLayout, stream: Any) -> None:
@@ -134,6 +140,8 @@ class _TrackPickerDialog(QDialog):
         layout.addWidget(QLabel(self._format_track_label(stream)))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.accept)
+        layout.addStretch()
+        layout.addSpacing(SPACING.sm)
         layout.addWidget(buttons)
 
     def _build_multi_track(
@@ -208,6 +216,8 @@ class _TrackPickerDialog(QDialog):
             ok_btn.setText(self._apply_button_text())
         buttons.accepted.connect(self._on_accept)
         buttons.rejected.connect(self.reject)
+        layout.addStretch()
+        layout.addSpacing(SPACING.sm)
         layout.addWidget(buttons)
 
     # ------------------------------------------------------------------
