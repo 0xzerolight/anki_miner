@@ -1162,6 +1162,60 @@ class TestScanReadingFurigana:
 
 
 class TestScanFillPolicy:
+    def test_fill_mode_looks_up_only_what_a_note_is_missing(self, backfill_config):
+        class SpyDefinitions(FakeDefinitionService):
+            def __init__(self, **tables):
+                super().__init__(**tables)
+                self.asked: dict[str, list[str]] = {"definition": [], "glossary": []}
+
+            def get_definitions_batch(self, pairs, *args, **kwargs):
+                self.asked["definition"] += [word for word, _reading in pairs]
+                return super().get_definitions_batch(pairs, *args, **kwargs)
+
+            def get_glossaries_batch(self, pairs, *args, **kwargs):
+                self.asked["glossary"] += [word for word, _reading in pairs]
+                return super().get_glossaries_batch(pairs, *args, **kwargs)
+
+        class SpyPitch(FakePitchService):
+            asked: list[str] = []
+
+            def lookup_detailed(self, word, *args, **kwargs):
+                self.asked.append(word)
+                return super().lookup_detailed(word, *args, **kwargs)
+
+        words = {1: "猫", 2: "犬", 3: "鳥", 4: "魚"}
+        filled = {"definition": "old", "Glossary": "old", "PitchGraph": _SVG_GRAPH, "PitchText": "old"}
+        gaps = {1: {}, 2: {"definition": ""}, 3: {"Glossary": ""}, 4: {"definition": "", "PitchText": ""}}
+        anki = FakeAnkiService(
+            {
+                nid: _note(nid, word=word, ExpressionReading="よみ", **{**filled, **gaps[nid]})
+                for nid, word in words.items()
+            }
+        )
+        table = {word: f"new {word}" for word in words.values()}
+        defs = SpyDefinitions(defs=table, glossaries=table)
+        pitch = SpyPitch({(word, "よみ"): "0" for word in words.values()})
+        ticks: list[tuple[int, int]] = []
+
+        plan = scan_backfill(
+            anki,
+            backfill_config,
+            _services(pitch=pitch, defs=defs),
+            _options({"definition", "glossary", "pitch_graph", "pitch_text"}),
+            progress=lambda done, total: ticks.append((done, total)),
+        )
+
+        assert {note.note_id: {c.field_key for c in note.changes} for note in plan.notes} == {
+            2: {"definition"},
+            3: {"glossary"},
+            4: {"definition", "pitch_text"},
+        }
+        assert _changes_by_key(plan, 3)["glossary"] == "new 鳥"
+        assert defs.asked == {"definition": ["犬", "魚"], "glossary": ["鳥"]}
+        assert pitch.asked == ["魚"]
+        assert plan.scanned == 4
+        assert ticks == [(1, 4), (2, 4), (3, 4), (4, 4)]
+
     def test_filled_target_skipped_without_overwrite(self, backfill_config):
         anki = FakeAnkiService({1: _note(1, word="猫", ExpressionReading="ねこ", Frequency="<ul><li>old</li></ul>")})
         freq = FakeFrequencyService({("猫", "ねこ"): [("JPDB", 42, None)]})
@@ -1877,6 +1931,12 @@ class TestScanProfileCardFields:
         defs = FakeDefinitionService(defs={"银行": "bank; CL:家[jia1]"})
         plan = scan_backfill(anki, zh_backfill_config, _services(defs=defs), _options({"measure_word"}))
         assert _changes_by_key(plan, 1)["measure_word"] == "家"
+
+    def test_measure_word_still_reads_the_gloss_of_a_card_whose_definition_is_filled(self, zh_backfill_config):
+        anki = _zh_anki(_note(1, word="银行", MeasureWord="", definition="kept"))
+        defs = FakeDefinitionService(defs={"银行": "bank; CL:家[jia1]"})
+        plan = scan_backfill(anki, zh_backfill_config, _services(defs=defs), _options({"measure_word", "definition"}))
+        assert _changes_by_key(plan, 1) == {"measure_word": "家"}
 
     def test_measure_word_reads_the_definition_the_field_receives(self, zh_backfill_config):
         gloss = (
