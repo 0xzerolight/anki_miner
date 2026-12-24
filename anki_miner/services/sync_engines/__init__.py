@@ -20,7 +20,8 @@ class SyncResult:
 
     ``block_shifts_seconds`` is alass's parsed per-block shift list (one entry
     per ``shifted block`` stdout line); ffsubsync reports a single
-    ``offset_seconds`` + ``framerate_scale`` instead. ``warnings`` carries
+    ``offset_seconds`` + ``framerate_scale`` instead, the offset ``None`` when its
+    split mode moved the lines by different shifts. ``warnings`` carries
     engine-emitted suspicion signals (negative timestamps, FPS-ratio guesses)
     for the validator to weigh.
     """

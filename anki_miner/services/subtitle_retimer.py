@@ -58,6 +58,7 @@ from anki_miner.services.sync_engines.ffsubsync_engine import sync_with_ffsubsyn
 from anki_miner.services.sync_validator import validate_candidate
 from anki_miner.utils.audio_track_detector import get_media_duration_seconds
 from anki_miner.utils.ffmpeg_resolver import resolve_ffprobe
+from anki_miner.utils.file_utils import bounded_output_name
 from anki_miner.utils.i18n import tr_format
 from anki_miner.utils.logging_ext import log_summary
 from anki_miner.utils.subtitle_encoding import script_check_kwarg
@@ -178,7 +179,7 @@ def retime_subtitle(
             tmp_dir.mkdir(exist_ok=True)
         duration_s = get_media_duration_seconds(video, resolve_ffprobe(config))
         if reference_subtitle is not None:
-            reference = subtitle_file_reference(reference_subtitle, tmp_dir / (out_sub.stem + ".retime-ref.srt"))
+            reference = subtitle_file_reference(reference_subtitle, _work_path(tmp_dir, out_sub, ".retime-ref.srt"))
             if reference is None:
                 return RetimeOutcome(
                     ok=False,
@@ -210,7 +211,7 @@ def retime_subtitle(
         align_suffix = _alignment_suffix(in_sub)
         cleaned = clean_for_alignment(
             in_sub,
-            tmp_dir / (out_sub.stem + ".retime-clean" + align_suffix),
+            _work_path(tmp_dir, out_sub, ".retime-clean" + align_suffix),
             encodings=profile.import_encodings,
             **script_check_kwarg(profile.import_encodings, profile.script),
         )
@@ -223,7 +224,7 @@ def retime_subtitle(
             # their length at 10 s, which only the map-back undoes.
             cleaned = transcode_for_alignment(
                 in_sub,
-                tmp_dir / (out_sub.stem + ".retime-clean" + align_suffix),
+                _work_path(tmp_dir, out_sub, ".retime-clean" + align_suffix),
                 encodings=profile.import_encodings,
                 **script_check_kwarg(profile.import_encodings, profile.script),
             )
@@ -262,7 +263,7 @@ def retime_subtitle(
             # transcode -- a candidate in a format the engine was not given
             # would be committed under the wrong extension. Identical to
             # out_sub.suffix for every format the engines read natively.
-            candidate = tmp_dir / f"{out_sub.stem}.retime-cand-{len(attempts)}{align_input.suffix}"
+            candidate = _work_path(tmp_dir, out_sub, f".retime-cand-{len(attempts)}{align_input.suffix}")
             temps.append(candidate)
             try:
                 result = runner(reference_path, align_input, candidate, log_cb)
@@ -307,12 +308,13 @@ def retime_subtitle(
                 candidate,
                 result,
                 candidate_events=mapped_subs.events if mapped_subs is not None else None,
+                kept_indices=cleaned.kept_indices if cleaned is not None else None,
                 video_duration_seconds=duration_s,
             )
             if verdict.ok:
                 final_candidate = candidate
                 if mapped_subs is not None:
-                    final_candidate = tmp_dir / f"{out_sub.stem}.retime-map-{len(attempts)}{out_sub.suffix}"
+                    final_candidate = _work_path(tmp_dir, out_sub, f".retime-map-{len(attempts)}{out_sub.suffix}")
                     temps.append(final_candidate)
                     try:
                         mapped_subs.save(str(final_candidate), encoding="utf-8")
@@ -440,6 +442,12 @@ def _engine_chain(config, *, sub_reference: bool, fix_framerate: bool, cancel_ev
     yield "alass", run_alass_split
     yield "alass (single offset)", run_alass_offset
     yield "ffsubsync (single offset)", run_ffsubsync_offset
+
+
+def _work_path(tmp_dir: Path, out_sub: Path, fixed: str) -> Path:
+    """A working file named after *out_sub*'s stem, shortened to fit: the
+    output's own name may already be at the file system's limit."""
+    return tmp_dir / bounded_output_name(out_sub.stem, fixed, tmp_dir)
 
 
 def _commit(candidate: Path, out_sub: Path) -> None:
