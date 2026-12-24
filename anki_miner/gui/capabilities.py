@@ -79,6 +79,7 @@ UTILITY_SUBTABS: tuple[str, ...] = (
     "readability",
     "tracks",
     "videoocr",
+    "volume",
 )
 # Valid sub-tab keys per container main tab (resolved by the container's
 # duck-typed ``open_subtab``). Main tabs absent here have no sub-tabs.
@@ -110,6 +111,7 @@ def utility_labels() -> dict[str, str]:
         "readability": QCoreApplication.translate("MainWindow", "Readability"),
         "tracks": QCoreApplication.translate("MainWindow", "Tracks"),
         "videoocr": QCoreApplication.translate("MainWindow", "Video OCR"),
+        "volume": QCoreApplication.translate("MainWindow", "Volume"),
     }
 
 
@@ -1788,6 +1790,27 @@ CAPABILITIES: tuple[Capability, ...] = (
             "srt",
             "sup",
             "pgs",
+        ),
+    ),
+    Capability(
+        id="even-out-volume",
+        title=QT_TRANSLATE_NOOP("Capabilities", "Even out the volume of existing cards"),
+        description=QT_TRANSLATE_NOOP(
+            "Capabilities",
+            "Measure the sentence audio on cards already in Anki, then bring the clips that are too quiet or too "
+            "loud to one loudness. Only the audio files change, never the notes. There is no undo.",
+        ),
+        category=_CAT_TOOLS,
+        target=CapabilityTarget("subtitles", "volume"),
+        keywords=(
+            "volume",
+            "loudness",
+            "normalize",
+            "too quiet",
+            "too loud",
+            "lufs",
+            "existing cards",
+            "old cards",
         ),
     ),
     Capability(

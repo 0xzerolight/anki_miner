@@ -280,6 +280,7 @@ class TestAnkiReachableRefetch:
         subtitles_tab = SimpleNamespace(
             deck_filter_tab=SimpleNamespace(ensure_decks=MagicMock()),
             backfill_tab=SimpleNamespace(ensure_decks=MagicMock()),
+            volume_tab=SimpleNamespace(ensure_decks=MagicMock()),
         )
         reading_tab = SimpleNamespace(deck_tab=SimpleNamespace(ensure_decks=MagicMock()))
         app_module._connect_anki_reachable(window, settings_tab, subtitles_tab, reading_tab)
@@ -296,6 +297,7 @@ class TestAnkiReachableRefetch:
         names.assert_called_once_with()
         subtitles_tab.deck_filter_tab.ensure_decks.assert_called_once_with()
         subtitles_tab.backfill_tab.ensure_decks.assert_called_once_with()
+        subtitles_tab.volume_tab.ensure_decks.assert_called_once_with()
         subtitles_tab.reading_tab.deck_tab.ensure_decks.assert_called_once_with()
 
     def test_unreachable_sweep_refetches_nothing(self, controlled_validation, monkeypatch):
@@ -316,4 +318,5 @@ class TestAnkiReachableRefetch:
         names.assert_not_called()
         subtitles_tab.deck_filter_tab.ensure_decks.assert_not_called()
         subtitles_tab.backfill_tab.ensure_decks.assert_not_called()
+        subtitles_tab.volume_tab.ensure_decks.assert_not_called()
         subtitles_tab.reading_tab.deck_tab.ensure_decks.assert_not_called()

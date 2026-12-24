@@ -61,6 +61,7 @@ from anki_miner.gui.widgets.subtitle_creation_tab import SubtitleCreationTab
 from anki_miner.gui.widgets.subtitle_retime_tab import SubtitleRetimeTab
 from anki_miner.gui.widgets.tracks_tab import TracksTab
 from anki_miner.gui.widgets.video_ocr_tab import VideoOcrTab
+from anki_miner.gui.widgets.volume_tab import VolumeTab
 from anki_miner.gui.widgets.youtube_tab import YouTubeTab
 
 #: The declared minimum window plus the two monitor widths the complaint named.
@@ -91,6 +92,7 @@ PAGES = (
     ReadabilityTab,
     TracksTab,
     VideoOcrTab,
+    VolumeTab,
 )
 
 PAGE_NAMES = sorted(cls.__name__ for cls in PAGES)
@@ -122,6 +124,7 @@ def _build_page(name: str, config):
         "ReadabilityTab": lambda: ReadabilityTab(config, suppress_optional_startup=True),
         "TracksTab": lambda: TracksTab(config, suppress_optional_startup=True),
         "VideoOcrTab": lambda: VideoOcrTab(config, suppress_optional_startup=True),
+        "VolumeTab": lambda: VolumeTab(config),
     }
     return builders[name]()
 
@@ -137,11 +140,12 @@ PAGE_KIND = PageWidth.PAGE
 
 @pytest.fixture
 def quiet_show(monkeypatch):
-    """Silence the three pages that fetch from Anki the first time they show."""
+    """Silence the pages that fetch from Anki the first time they show."""
     monkeypatch.setattr(SettingsTab, "showEvent", lambda self, event: QWidget.showEvent(self, event))
     monkeypatch.setattr(AnalyticsTab, "refresh_data", lambda self, *a, **k: None)
     monkeypatch.setattr(CardBackfillTab, "_load_decks", lambda self, *a, **k: None)
     monkeypatch.setattr(DeckFilterTab, "_load_decks", lambda self, *a, **k: None)
+    monkeypatch.setattr(VolumeTab, "_load_decks", lambda self, *a, **k: None)
 
 
 def _scrolled_page(kind: PageWidth, *, content_minimum: int = 0):

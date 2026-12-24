@@ -413,6 +413,7 @@ class TestCallSiteRoles:
             "subtitle_retime_tab.py",
             "tracks_tab.py",
             "video_ocr_tab.py",
+            "volume_tab.py",
         ],
     )
     def test_each_screen_offers_a_single_primary_action(self, module):

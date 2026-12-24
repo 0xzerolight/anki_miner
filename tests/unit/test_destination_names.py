@@ -143,6 +143,7 @@ def test_stable_keys_did_not_move_with_the_labels():
             "readability",
             "tracks",
             "videoocr",
+            "volume",
         }
     )
     assert "audio" in SETTINGS_SUBTABS
