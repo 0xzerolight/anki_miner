@@ -311,7 +311,7 @@ def _parse_pitch_row(row: list[str], column_order: _ColumnOrder = "reading-term"
 
 def _header_column_order(row: list[str]) -> _ColumnOrder | None:
     """Resolve first-two-column roles from an explicit header."""
-    first = row[0].strip().lstrip("\ufeff").lower()
+    first = row[0].strip().lower()
     second = row[1].strip().lower()
     if first in _READING_HEADERS and second in _TERM_HEADERS:
         return "reading-term"
@@ -358,7 +358,7 @@ def iter_pitch_csv_rows(path: Path) -> Iterator[_ParsedRow]:
     malformed_exemplar = "-"
     parsed_rows = 0
     try:
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8-sig") as f:
             sample = f.read(4096)
             f.seek(0)
             delimiter = detect_delimiter(sample, prefer_tab=True)
