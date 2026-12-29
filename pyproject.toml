@@ -303,7 +303,7 @@ ru = [
 # Capped below 9.6: the tokenizer loads the v2.0 POS model from its path inside the package,
 # because pos_tag(model="v2.0") raises UnboundLocalError on every call after the first (9.5.0).
 vi = [
-    "underthesea>=9.5,<9.6",
+    "underthesea>=9.5,<9.7",
 ]
 # Thai mining engine: PyThaiNLP (Apache-2.0, pure Python) carries the newmm
 # dictionary tokenizer, the perceptron tagger and the TNC/TTC frequency lists.
