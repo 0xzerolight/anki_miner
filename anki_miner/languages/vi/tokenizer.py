@@ -14,10 +14,9 @@ old style. A word that cannot be found is dropped, as ``iter_token_spans`` would
 drop it.
 
 POS comes from ``FastCRFSequenceTagger`` loaded from the v2.0 model's path inside
-the package, not ``pos_tag(model="v2.0")``: in 9.5.0 that function raises
-UnboundLocalError on every call after the first, and re-tokenises with
+the package, not ``pos_tag(model="v2.0")``: that function re-tokenises with
 ``use_token_normalize=True`` (plan decision 3; the ``[vi]`` extra is capped
-<9.6 for the path). ``use_token_normalize=False`` keeps segmentation output a
+<9.7 for the path). ``use_token_normalize=False`` keeps segmentation output a
 set of verbatim substrings. The CRF sometimes glues a punctuation piece to a
 word; ``regroup_punctuation`` splits it off before tagging.
 
@@ -43,7 +42,7 @@ from anki_miner.services.tagger import LockedTagger
 
 logger = logging.getLogger(__name__)
 
-#: underthesea 9.5.0's v2.0 POS model, relative to ``underthesea/pipeline/pos_tag/``.
+#: underthesea 9.6.0's v2.0 POS model, relative to ``underthesea/pipeline/pos_tag/``.
 POS_MODEL_DIR = "models/pos_crf_vlsp2013_20230303"
 
 #: One line (the tagging copy) -> its words, each a substring of that line.
