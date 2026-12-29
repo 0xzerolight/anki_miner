@@ -45,7 +45,9 @@ class _Span:
 
 def _gate_view(frame: np.ndarray) -> np.ndarray:
     step = max(1, -(-frame.shape[1] // GATE_WIDTH))
-    return frame[::step, ::step, :3].astype(np.float32) @ _LUMA_BGR
+    # numpy 2.6 types a matmul of unshaped arrays as Any.
+    view: np.ndarray = frame[::step, ::step, :3].astype(np.float32) @ _LUMA_BGR
+    return view
 
 
 def _changed(anchor: np.ndarray, view: np.ndarray) -> bool:
