@@ -31,7 +31,7 @@ def _component(name):
 
 
 def test_the_manifest_pins():
-    assert PACK.code == "vi" and PACK.requires == () and PACK.approx_download_mb == 10
+    assert PACK.code == "vi" and PACK.requires == () and PACK.approx_download_mb == 12
     assert [comp.import_name for comp in PACK.components] == [
         "underthesea",
         "underthesea_core",
@@ -40,8 +40,8 @@ def test_the_manifest_pins():
     ]
     assert all(comp.required for comp in PACK.components)
     engine = _component("underthesea")
-    assert engine.universal.sha256 == "81400f41b75ceff6f80c52b4ad043806c80f5899ec555d8e6374d468a59bce56"
-    assert engine.universal.url.endswith("/underthesea-9.5.0-py3-none-any.whl")
+    assert engine.universal.sha256 == "b028ae8912b5cedfe6e61437af08e98fd41cc917581c63addc2ee5846060b17b"
+    assert engine.universal.url.endswith("/underthesea-9.6.0-py3-none-any.whl")
     assert engine.universal.member_prefix == "underthesea/" and engine.universal.exclude == UNDERTHESEA_EXCLUDES
     assert engine.sentinels == (
         "__init__.py",
@@ -59,10 +59,10 @@ def test_the_rust_core_is_pinned_per_platform_at_the_bundle_abi():
     assert core.universal is None and core.abi == _BUNDLE_PYTHON == (3, 12)
     assert set(core.per_platform) == RELEASE_KEYS  # linux aarch64 too: every release-matrix key
     for spec in core.per_platform.values():
-        assert "underthesea_core-3.3.2-cp312-cp312-" in spec.url and spec.member_prefix == "underthesea_core/"
+        assert "underthesea_core-3.3.3-cp312-cp312-" in spec.url and spec.member_prefix == "underthesea_core/"
         assert spec.root_members == ()  # the extension sits inside the package dir
     assert core.per_platform[("linux", "x86_64")].sha256 == (
-        "a80ddbedbb3e2092ea9a5c3fba09fb1c66c5ebbc7695c42a4b789933ef58f99b"
+        "646a1126105054c5113f7a670b2974aa8d5f261beaf4c866996d1a52820c9278"
     )
 
 
@@ -129,7 +129,7 @@ def test_the_pip_extra_and_its_typing_override():
     with (ROOT / "pyproject.toml").open("rb") as handle:
         data = tomllib.load(handle)
     extras = data["project"]["optional-dependencies"]
-    assert extras["vi"] == ["underthesea>=9.5,<9.6"]
+    assert extras["vi"] == ["underthesea>=9.6,<9.7"]
     assert "anki-miner[vi]" in extras["languages"]
     ignored = {m for o in data["tool"]["mypy"]["overrides"] if o.get("ignore_missing_imports") for m in o["module"]}
     assert "underthesea.*" in ignored
