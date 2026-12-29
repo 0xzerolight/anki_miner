@@ -10,7 +10,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any, Protocol, cast, runtime_checkable
 
-from PyQt6.QtCore import QCoreApplication, QObject, QRect, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QCoreApplication, QEvent, QObject, QPoint, QRect, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QAction, QFont
 from PyQt6.QtWidgets import (
     QAbstractScrollArea,
@@ -1560,7 +1560,17 @@ class SettingsTab(ScreenIssueHost, SettingAnchorHost, QWidget):
         anchor = entry.anchor
         page = self.pages.widget(self._subtab_index[entry.page_key]) if entry.page_key else None
         if isinstance(page, QScrollArea):
-            page.ensureWidgetVisible(anchor.scroll_widget)
+            # General builds its theme gallery when first shown, and the layout
+            # requests that posts can still be queued here: the page would be
+            # measured, and scrolled, at its height without the gallery.
+            QCoreApplication.sendPostedEvents(None, QEvent.Type.LayoutRequest.value)
+            target, content = anchor.scroll_widget, page.widget()
+            viewport, bar = page.viewport(), page.verticalScrollBar()
+            page.ensureWidgetVisible(target)
+            # Qt centres a target taller than the page, which puts the start of
+            # the gallery, and the card that takes focus, above the top edge.
+            if content is not None and viewport is not None and bar is not None and target.height() > viewport.height():
+                bar.setValue(target.mapTo(content, QPoint(0, 0)).y())
         focus: QWidget | None = anchor.focus_widget
         if not anchor.focus_widget.isVisibleTo(self):
             # The control an anchor names can be hidden by its own state: an
